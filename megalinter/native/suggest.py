@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 
+from megalinter import config, flavor_factory
 from megalinter.native import selection as native_selection
 from megalinter.native.installer import NativeInstaller
 from megalinter.native.resolve import spec_from_linter
@@ -25,8 +26,15 @@ def build_native_linters_suggestion(mega_linter):
         for key in native_selection.configured_native_linters(mega_linter.request_id)
         if key.lower() != native_selection.ALL_KEYWORD
     }
+    flavor, flavor_linters = read_flavor_linters(mega_linter.request_id)
     rows = [
-        build_row(linter, installer, measured.get(linter.name), listed)
+        build_row(
+            linter,
+            installer,
+            measured.get(linter.name),
+            listed,
+            outside_flavor_reason(linter, flavor, flavor_linters, listed),
+        )
         for linter in mega_linter.active_linters
     ]
     recommended = sorted(row["key"] for row in rows if row["recommended"])
@@ -40,20 +48,49 @@ def build_native_linters_suggestion(mega_linter):
         "reason": (
             "Only the linters listed in NATIVE_LINTERS run without Docker. The fast linters "
             "are proposed for your machine, and the slow ones or the ones scanning the whole "
-            "repository stay in CI, which still runs every active linter"
+            "repository stay in CI, which still runs every active linter. Linters missing "
+            "from the MEGALINTER_FLAVOR image are not proposed, as CI does not run them, "
+            "but you can still add them"
         ),
         "details": rows,
     }
 
 
-def build_row(linter, installer, measured_seconds, listed):
+# The linters of the MEGALINTER_FLAVOR image that CI runs, or None when CI runs them all
+# (all, a custom flavor or a single linter image)
+def read_flavor_linters(request_id):
+    flavor = config.get(request_id, "MEGALINTER_FLAVOR", "all")
+    all_flavors = flavor_factory.get_all_flavors()
+    if flavor not in all_flavors:
+        return flavor, None
+    return flavor, set(all_flavors[flavor]["linters"])
+
+
+# A linter missing from the flavor is not proposed: CI does not run it, so a native run
+# would report or fix files that CI never checks. Listing it in NATIVE_LINTERS still runs it
+def outside_flavor_reason(linter, flavor, flavor_linters, listed):
+    if flavor_linters is None or linter.name in flavor_linters:
+        return None
+    if getattr(linter, "is_plugin", False) is True or linter.name in listed:
+        return None
+    return (
+        f"the {flavor} flavor does not include it "
+        "(add it to NATIVE_LINTERS to run it anyway)"
+    )
+
+
+def build_row(linter, installer, measured_seconds, listed, outside_flavor=None):
     status, status_reason = installer.status(spec_from_linter(linter))
-    recommended, reason = recommend(linter, status, status_reason, measured_seconds)
+    if outside_flavor is not None:
+        recommended, reason = False, outside_flavor
+    else:
+        recommended, reason = recommend(linter, status, status_reason, measured_seconds)
     row = {
         "key": linter.name,
         "recommended": recommended,
         "reason": reason,
         "listed": linter.name in listed,
+        "in_flavor": outside_flavor is None,
         "cli_lint_mode": linter.cli_lint_mode,
         "linter_speed": linter.linter_speed,
         "is_formatter": linter.is_formatter,
@@ -113,8 +150,20 @@ def read_measured_seconds(report_folder):
 
 def format_native_rows(details):
     lines = []
-    for row in sorted(details, key=lambda item: (not item["recommended"], item["key"])):
-        mark = "run natively" if row["recommended"] else "CI only"
+    for row in sorted(
+        details,
+        key=lambda item: (
+            not item["recommended"],
+            not item.get("in_flavor", True),
+            item["key"],
+        ),
+    ):
+        if row["recommended"]:
+            mark = "run natively"
+        elif row.get("in_flavor", True):
+            mark = "CI only"
+        else:
+            mark = "not in CI"
         lines.append(f"  {row['key']:<40} {mark}: {row['reason']}")
     return lines
 

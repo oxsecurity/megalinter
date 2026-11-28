@@ -64,6 +64,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Set up native mode in one command**: `npx mega-linter-runner@beta --native-setup` analyzes your repository, proposes the linters to run on your machine, writes **`NATIVE_LINTERS`** in `.mega-linter.yml`, installs them and runs a first lint. See [Native mode](https://megalinter.io/latest/install-native/#which-linters-to-run-natively)
     - **CI keeps running every active linter**: the proposal only scopes your local runs, and leaves the slow linters (spell, type and link checkers) and the ones scanning the whole repository to CI
     - A linter that took **10 seconds or more** on your previous run is left to CI, and one that is slow by design (`linter_speed` 2 or less) too, until it has run
+    - Linters **missing from your `MEGALINTER_FLAVOR`** are not proposed, as your CI does not run them. You can still add them to `NATIVE_LINTERS`
     - In a terminal it asks you to confirm or edit the list. Give the linter keys as arguments (`--native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT`) to skip the question
     - `--native --prerun` shows the proposal without installing or running anything, and your comments and the rest of `.mega-linter.yml` are kept when it is written
     - New `megalinter setup` and `megalinter prerun` commands, and `--json` / `--sarif` options of `megalinter run`
