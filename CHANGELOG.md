@@ -160,6 +160,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **SSH mode** (`MEGALINTER_SSH=true`) run as a non-root user no longer logs `Unsupported option UsePAM` when the SSH server starts. Fixes [#9578](https://github.com/oxsecurity/megalinter/issues/9578)
   - **ENABLE_LINTERS** and **DISABLE_LINTERS** now log a **warning** (and show it in the tips of the reports) for names that match no linter, such as a misspelled linter key
   - The **guidance for known linter errors** (such as `[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]`) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter
+  - **REPOSITORY_TRIVY** and **REPOSITORY_TRIVY_SBOM** do not end the run with `--skip-db-update cannot be specified on the first run` anymore when a registry rate-limits the download of the vulnerability database ([#8807](https://github.com/oxsecurity/megalinter/issues/8807))
+    - trivy is now pointed at **all official database mirrors** (`mirror.gcr.io`, `ghcr.io` and `public.ecr.aws`) and uses the first one that answers
+    - Download retries are **spaced with increasing waits** (10s, 20s, 40s, 60s), so they no longer all land within the same rate limit minute
+    - The final attempt against an already downloaded database now runs only when there is one, and an explicit message tells you what to do when there is not
+    - New variables to tune it: `REPOSITORY_TRIVY_DB_REPOSITORIES`, `REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES`, `REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS`, `REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY`, `REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY`, and their `REPOSITORY_TRIVY_SBOM_` counterparts
 
 - Reporters
 
