@@ -5,13 +5,18 @@ from unittest import mock
 import megalinter
 from megalinter.MegaLinter import Megalinter
 from megalinter.native.catalog import load_native_specs
-from megalinter.native.installer import NativeInstaller, host_version_matches
+from megalinter.native.installer import (
+    NativeInstaller,
+    host_version_matches,
+    tool_names,
+)
 from megalinter.native.resolve import (
     NativeLinterSpec,
     apply_native_overrides,
     platform_native_install,
     resolve_native_install,
     resolve_version_reference,
+    spec_from_linter,
 )
 from megalinter.native.runtimes import ask_user, satisfies, version_tuple
 
@@ -95,6 +100,20 @@ class ResolveTest(unittest.TestCase):
         self.assertIs(
             apply_native_overrides(descriptor, "linux/amd64", "X", {}, "/h"), descriptor
         )
+
+    # Installing PYTHON_RUFF_FORMAT from a run looked for a ruff-format executable
+    def test_spec_from_linter_checks_the_cli_executable(self):
+        linter = mock.Mock(
+            descriptor_id="PYTHON",
+            linter_name="ruff-format",
+            cli_executable=["ruff"],
+            install={"pip": ["ruff==0.1.0"]},
+            native_install={"method": "pip"},
+            descriptor_install=None,
+        )
+        linter.name = "PYTHON_RUFF_FORMAT"
+        spec = spec_from_linter(linter)
+        self.assertEqual(tool_names(spec, spec.native_install), ["ruff"])
 
 
 class AskUserTest(unittest.TestCase):
