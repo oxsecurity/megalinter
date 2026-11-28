@@ -1135,6 +1135,45 @@
         <loc>https://megalinter.io/beta/plugins/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/plugins/blinter/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/docker-compose-linter/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/fmlint/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/gawk/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/glsec/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/j2lint/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/jupyfmt/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/linkcheck/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/lintlang/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/mustache/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/nitpick/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/repolinter/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/salt-lint/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/quick-start/</loc>
       </url>
       <url>
