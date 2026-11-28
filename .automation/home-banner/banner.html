@@ -1,0 +1,137 @@
+<!doctype html>
+<!-- Banner of the home page: docs/assets/images/megalinter-banner.png. Rendered by render.py, see README.md -->
+<!-- The figures come from the query string (?linters=135&pulls=29&repos=6400&major=10), filled by render.py -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="description"
+      content="Banner of the MegaLinter home page, rendered by render.py"
+    />
+    <title>MegaLinter banner</title>
+    <style>
+      @font-face {
+        font-family: "Satoshi";
+        src: url("../../docs/assets/fonts/Satoshi-500.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Satoshi";
+        src: url("../../docs/assets/fonts/Satoshi-700.woff2") format("woff2");
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: "Satoshi";
+        src: url("../../docs/assets/fonts/Satoshi-900.woff2") format("woff2");
+        font-weight: 900;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 2200px;
+        height: 528px;
+        overflow: hidden;
+        background: #1d124a;
+        font-family: "Satoshi", sans-serif;
+        color: #f0edff;
+      }
+      .art {
+        position: absolute;
+        right: 0;
+        top: 0;
+        height: 528px;
+      }
+      .text {
+        position: absolute;
+        left: 75px;
+        top: 50px;
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 132px;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -2px;
+        color: #ffffff;
+      }
+      .major {
+        background: #c6f43c;
+        color: #1d124a;
+        font-size: 58px;
+        font-weight: 900;
+        border-radius: 18px;
+        padding: 6px 22px 10px;
+        margin-top: 12px;
+      }
+      .by {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-top: 18px;
+        font-size: 52px;
+        font-weight: 500;
+        color: #e8e4ff;
+      }
+      .by img {
+        height: 63px;
+      }
+      ul {
+        list-style: none;
+        margin: 34px 0 0;
+        padding: 0;
+      }
+      li {
+        position: relative;
+        padding-left: 50px;
+        font-size: 38px;
+        font-weight: 500;
+        line-height: 70px;
+        white-space: nowrap;
+      }
+      li::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 23px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #9a8fd0;
+      }
+      b {
+        font-weight: 700;
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="art" src="art.png" alt="" />
+    <div class="text">
+      <div class="title">
+        <h1>MegaLinter</h1>
+        <span class="major" id="major">v10</span>
+      </div>
+      <div class="by">by <img src="ox-wordmark.png" alt="OX Security" /></div>
+      <ul>
+        <li>Runs in <b>CI</b>, on <b>your machine</b> or with <b>AI agents</b></li>
+        <li><b id="linters">135 linters</b>, and <b>your own</b> with plugins</li>
+        <li>Used by <b id="repos">6,400+</b> repos, <b id="pulls">29M</b> downloads</li>
+      </ul>
+    </div>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const fill = (id, text) => {
+        if (text) document.getElementById(id).textContent = text;
+      };
+      fill("major", params.get("major") && `v${params.get("major")}`);
+      fill("linters", params.get("linters") && `${params.get("linters")} linters`);
+      fill("repos", params.get("repos") && `${Number(params.get("repos")).toLocaleString("en-US")}+`);
+      fill("pulls", params.get("pulls") && `${params.get("pulls")}M`);
+    </script>
+  </body>
+</html>

@@ -124,13 +124,13 @@ hide:
 
     [:octicons-arrow-right-24: LLM Advisor](llm-advisor.md)
 
--   :material-tune-variant:{ .lg .middle } **Fits your project**
+-   :material-puzzle-outline:{ .lg .middle } **Runs your own linters**
 
     ---
 
-    Flavors and custom flavors keep only the linters you need, plugins add community linters, and everything is configurable.
+    Add your own linters, internal or public, with a plugin: one YAML descriptor, no fork. Flavors keep only the linters you need.
 
-    [:octicons-arrow-right-24: Configuration](config-file.md)
+    [:octicons-arrow-right-24: Create your own plugin](plugins.md#create-your-own-plugin)
 
 -   :material-chart-line:{ .lg .middle } **Shows trends**
 
