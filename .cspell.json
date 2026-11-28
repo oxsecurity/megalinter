@@ -2,6 +2,7 @@
     "ignorePaths": [
         "**/.automation/generated/**",
         "**/docs/plugins/**",
+        "**/megalinter/descriptors/plugins-pages.json",
         "**/skills/megalinter-fix/linters/**",
         "**/.cspell.json",
         "**/.gitignore",
