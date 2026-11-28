@@ -219,7 +219,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - `docs/index.md` is a hand-written page: `build.py` refreshes only its `home-*` blocks (`generate_home_page()`: counts, badges, logos, and the "They use MegaLinter" carousel from `docs/used-by-stats.md` and `USED_BY_ORGANIZATIONS`)
     - The linters, flavors, plugins and referring linters tables are written in `docs/supported-linters.md`, `docs/flavors.md`, `docs/plugins.md` and `docs/articles.md` (`replace_in_doc_page()`)
     - `.automation/home-animation/render.py` renders `docs/assets/images/megalinter-tour.gif` from the captures of real runs with Edge or Chrome in headless mode and Pillow (new dev requirement), see its README
-    - `.automation/home-banner/render.py` renders `docs/assets/images/megalinter-banner.png` from `banner.html`, with the figures of the documentation, see its README
+    - `.automation/home-banner/render_banner.py` renders `docs/assets/images/megalinter-banner.png` from `banner.html`, with the figures of the documentation, see its README
   - **Plugins audit**: new module `megalinter/plugin_audit.py` and script `.automation/plugins_audit.py` (`--check-added <base ref>` for pull requests), writing `.automation/generated/plugins-audit.json`
     - Each descriptor of `.automation/plugins.yml` (and its optional `<name>.megalinter-native-lock.json`) is checked against the descriptor schema, `megalinter.native.spec.validate_spec`, the SARIF properties, the core linter keys and descriptor file names, and the required / recommended properties
     - An unreachable descriptor keeps its last results, so an outage is never reported as a gap

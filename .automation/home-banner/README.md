@@ -1,6 +1,6 @@
 # Banner of the home page
 
-`render.py` draws `docs/assets/images/megalinter-banner.png`, the banner at the top of the
+`render_banner.py` draws `docs/assets/images/megalinter-banner.png`, the banner at the top of the
 [home page](https://megalinter.io/latest/), from `banner.html`:
 
 | File              | Content                                                                    |
@@ -24,7 +24,7 @@ banner again after a release to refresh them:
 Needs Microsoft Edge or Google Chrome:
 
 ```shell
-python .automation/home-banner/render.py
+python .automation/home-banner/render_banner.py
 ```
 
 Pass `--browser <path>` when the browser is not found.

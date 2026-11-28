@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Renders docs/assets/images/megalinter-banner.png, the banner of the home page, from banner.html,
 # with the figures of the documentation (see README.md).
-# Usage: python .automation/home-banner/render.py [--browser <path to Edge or Chrome>]
+# Usage: python .automation/home-banner/render_banner.py [--browser <path to Edge or Chrome>]
 import argparse
 import json
 import re
