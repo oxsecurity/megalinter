@@ -3,9 +3,10 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import yaml
-from megalinter import plugin_audit, utilstest
+from megalinter import plugin_audit, plugin_factory, utilstest
 from megalinter.native.lock import LOCK_FORMAT_VERSION, compute_spec_hash
 from megalinter.native.resolve import NativeLinterSpec, resolve_native_install
 
@@ -249,6 +250,32 @@ class plugin_audit_test(unittest.TestCase):
         self.assertIsNone(
             plugin_audit.github_repository("https://gitlab.com/owner/repo/-/raw/main/x")
         )
+
+    # A run loading a plugin of the catalog, even from a pinned raw URL, links to its page
+    def test_plugin_doc_page(self):
+        blob_url = "https://github.com/Owner/repo/blob/main/mega-linter-plugin-x/x.megalinter-descriptor.yml"
+        pinned_url = (
+            "https://raw.githubusercontent.com/owner/repo/v1.2.0"
+            "/mega-linter-plugin-x/x.megalinter-descriptor.yml"
+        )
+        key = plugin_factory.plugin_page_key(blob_url)
+        self.assertEqual(key, plugin_factory.plugin_page_key(pinned_url))
+        with tempfile.TemporaryDirectory() as descriptor_dir:
+            with open(
+                os.path.join(descriptor_dir, plugin_factory.PLUGINS_PAGES_FILE_NAME),
+                "w",
+                encoding="utf-8",
+            ) as f:
+                json.dump({key: "x-lint"}, f)
+            with mock.patch.object(
+                plugin_factory.utils, "get_descriptor_dir", return_value=descriptor_dir
+            ):
+                self.assertEqual(plugin_factory.plugin_doc_page(pinned_url), "x-lint")
+                self.assertIsNone(
+                    plugin_factory.plugin_doc_page(
+                        "file://mega-linter-plugin-x/x.megalinter-descriptor.yml"
+                    )
+                )
 
     def test_unreachable_keeps_previous_results(self):
         text = read_fixture(

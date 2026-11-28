@@ -34,7 +34,7 @@ from bs4 import BeautifulSoup
 from docker_pulls_chart import generate_docker_pulls_chart
 from docker_stats import update_docker_pulls_counter
 from giturlparse import parse
-from megalinter import config, plugin_audit, utils
+from megalinter import config, plugin_audit, plugin_factory, utils
 from megalinter.constants import (
     DEFAULT_DOCKERFILE_APK_PACKAGES,
     DEFAULT_DOCKERFILE_ARGS,
@@ -3062,9 +3062,11 @@ def generate_plugins_documentation():
     os.makedirs(DOCS_PLUGINS_DIR, exist_ok=True)
     page_names = set()
     nav_lines = []
+    doc_pages = {}
     for plugin in plugins:
         slug = plugin_audit.plugin_slug(plugin["name"])
         page_names.add(f"{slug}.md")
+        doc_pages[plugin_factory.plugin_page_key(plugin["pluginUrl"])] = slug
         with open(
             f"{DOCS_PLUGINS_DIR}/{slug}.md", "w", encoding="utf-8", newline="\n"
         ) as f:
@@ -3079,6 +3081,14 @@ def generate_plugins_documentation():
         "# plugins-end",
         "\n".join(nav_lines),
     )
+    # Lets the reporters link a plugin loaded by a run to its page
+    with open(
+        f"{REPO_HOME}/megalinter/descriptors/{plugin_factory.PLUGINS_PAGES_FILE_NAME}",
+        "w",
+        encoding="utf-8",
+        newline="\n",
+    ) as f:
+        f.write(json.dumps(dict(sorted(doc_pages.items())), indent=2) + "\n")
     logging.info(f"Generated {len(nav_lines)} plugin pages in {DOCS_PLUGINS_DIR}")
 
 

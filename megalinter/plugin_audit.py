@@ -23,6 +23,7 @@ from megalinter.native.spec import (
     load_runtime_names,
     validate_spec,
 )
+from megalinter.plugin_factory import GITHUB_REPOSITORY_URL_REGEX
 from megalinter.utils import get_descriptor_dir
 
 DESCRIPTOR_SUFFIX = ".megalinter-descriptor.yml"
@@ -34,9 +35,6 @@ AUDIT_FILE_HEADER = (
 MAX_ERROR_LENGTH = 300
 DATE_FIELDS = ["changed_at", "last_success_at"]
 GITHUB_BLOB_URL_REGEX = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/blob/(.+)$")
-GITHUB_REPOSITORY_URL_REGEX = re.compile(
-    r"^https://(?:raw\.githubusercontent\.com|github\.com)/([^/]+)/([^/]+)/"
-)
 
 # Missing required items make the plugin "incomplete" (or "invalid" for url and schema)
 REQUIRED_CHECKS = {

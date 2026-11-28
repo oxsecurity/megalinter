@@ -422,10 +422,14 @@ def linter_display_name(linter):
     return linter.linter_name
 
 
-# A plugin has no page in the MegaLinter documentation: link to the tool of its community author,
-# or to the plugins page when its descriptor gives no valid URL (SARIF requires a URI)
+# A plugin of the catalog links to its page in the MegaLinter documentation. Other plugins link
+# to the tool of their community author, or to the plugins catalog when their descriptor gives
+# no valid URL (SARIF requires a URI)
 def get_linter_doc_url(linter):
     if getattr(linter, "is_plugin", False) is True:
+        doc_page = getattr(linter, "plugin_doc_page", None)
+        if isinstance(doc_page, str) and re.match(r"^[a-z0-9-]+$", doc_page):
+            return f"{ML_DOC_URL}/plugins/{doc_page}"
         linter_url = getattr(linter, "linter_url", None)
         if isinstance(linter_url, str) and re.match(
             r"^https?://[^\s()<>\[\]`\"']+$", linter_url

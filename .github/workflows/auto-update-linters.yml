@@ -193,7 +193,7 @@ jobs:
       - name: Export plugins documentation changes
         if: (github.event_name != 'workflow_dispatch' && steps.compute_versions.outputs.has_updated_versions != 1 && steps.plugins_changes.outputs.changed == '1')
         run: |
-          git add -- .automation/generated/plugins-audit.json docs/plugins docs/plugins.md README.md docs/index.md mkdocs.yml
+          git add -- .automation/generated/plugins-audit.json megalinter/descriptors/plugins-pages.json docs/plugins docs/plugins.md README.md docs/index.md mkdocs.yml
           git status --short
           git diff --cached --binary > "${RUNNER_TEMP}/auto-update.patch"
       - name: Upload generated changes

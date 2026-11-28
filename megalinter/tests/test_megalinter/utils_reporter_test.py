@@ -342,7 +342,16 @@ class utils_reporter_test(unittest.TestCase):
             _build_missing_output_message(linter, "", "No output available"),
         )
 
-    # A plugin has no page in the MegaLinter documentation, and is maintained by its author
+    def test_catalog_plugin_linter_link(self):
+        linter = FakeLinter(linter_name="plugin-lint")
+        linter.is_plugin = True
+        linter.linter_url = "https://example.com/plugin-lint"
+        linter.plugin_doc_page = "plugin-lint"
+        self.assertTrue(get_linter_doc_url(linter).endswith("/plugins/plugin-lint"))
+        linter.plugin_doc_page = "../evil"
+        self.assertEqual("https://example.com/plugin-lint", get_linter_doc_url(linter))
+
+    # A plugin out of the catalog has no page in the MegaLinter documentation
     def test_plugin_linter_link(self):
         linter = FakeLinter(linter_name="plugin-lint")
         linter.is_plugin = True
