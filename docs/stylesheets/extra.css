@@ -134,3 +134,141 @@
   --md-footer-bg-color: #03101f;
   --md-footer-bg-color--dark: #020b16;
 }
+
+/* Home page (docs/index.md) */
+.ml-hero {
+  text-align: center;
+}
+
+.md-typeset .ml-hero-banner {
+  max-height: 140px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.md-typeset .ml-hero-tagline {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0.6rem 0;
+}
+
+.md-typeset .ml-hero-counts {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.95rem;
+}
+
+.md-typeset .ml-hero .md-button {
+  margin: 0.3rem;
+}
+
+/* The animation has its own navy background: framed as a card on both schemes */
+.md-typeset .ml-tour {
+  border-radius: 0.8rem;
+  box-shadow: 0 0.6rem 2rem rgba(6, 28, 55, 0.35);
+  display: block;
+  margin: 1.5rem auto;
+  max-width: min(100%, 960px);
+}
+
+.md-typeset .ml-beta {
+  background-color: var(--md-accent-fg-color--transparent);
+  border: 1px solid var(--md-accent-fg-color);
+  border-radius: 0.6rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  margin-left: 0.3rem;
+  padding: 0 0.4rem;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.md-typeset .ml-ways pre {
+  margin: 0.6rem 0;
+}
+
+/* "They use MegaLinter": the logos scroll, the second copy makes the loop seamless */
+.md-typeset .ml-users {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  overflow: hidden;
+  padding: 0.6rem 0;
+}
+
+.md-typeset .ml-users-track {
+  animation: ml-users-scroll 60s linear infinite;
+  display: flex;
+  gap: 1.2rem;
+  width: max-content;
+}
+
+.md-typeset .ml-users:hover .ml-users-track {
+  animation-play-state: paused;
+}
+
+.md-typeset .ml-users-copy {
+  display: contents;
+}
+
+.md-typeset .ml-user {
+  align-items: center;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+  color: var(--md-default-fg-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  width: 7.5rem;
+}
+
+.md-typeset .ml-user img {
+  border-radius: 0.4rem;
+  height: 48px;
+  width: 48px;
+}
+
+.md-typeset .ml-user span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@keyframes ml-users-scroll {
+  to {
+    transform: translateX(calc(-50% - 0.6rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .ml-users-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+
+  .md-typeset .ml-users-copy {
+    display: none;
+  }
+}
+
+.md-typeset .grid.ml-features {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.md-typeset .ml-user,
+.md-typeset .ml-user:hover {
+  text-decoration: none;
+}
+
+/* Dark scheme: the primary color is the background color, the animation shares the navy background */
+[data-md-color-scheme="slate"] .md-typeset .ml-hero .md-button--primary {
+  background-color: var(--md-accent-fg-color);
+  border-color: var(--md-accent-fg-color);
+  color: #061c37;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-tour {
+  box-shadow: 0 0 0 1px #1d3a5f, 0 0.6rem 2rem rgba(0, 0, 0, 0.5);
+}

@@ -56,6 +56,8 @@ markdown_extensions:
       restrict_base_path: false
   - mdx_truly_sane_lists
   - attr_list
+  # Markdown inside the HTML blocks of the home page (grid cards)
+  - md_in_html
 extra_javascript:
   - https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.2.1/tablesort.min.js
   - javascripts/tables.js

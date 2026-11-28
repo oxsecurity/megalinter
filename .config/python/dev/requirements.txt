@@ -31,3 +31,4 @@ yq==4.4.5
 zensical==0.1.1
 pyjwt==2.15.1
 idna==3.20
+pillow==13.0.0

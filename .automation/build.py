@@ -163,6 +163,90 @@ IDE_LIST = {
     "vscode": {"label": "Visual Studio Code", "url": "https://code.visualstudio.com/"},
 }
 
+# Logos of the README and of the home page: (icon, label, page of /docs)
+INTEGRATION_LOGOS = [
+    ("github", "GitHub", "reporters/GitHubCommentReporter.md"),
+    ("gitlab", "GitLab", "reporters/GitlabCommentReporter.md"),
+    ("azure", "Azure", "reporters/AzureCommentReporter.md"),
+    ("bitbucket", "Bitbucket", "reporters/BitbucketCommentReporter.md"),
+    ("jenkins", "Jenkins", "install-jenkins.md"),
+    ("drone", "Drone", "install-drone.md"),
+    ("concourse", "Concourse", "install-concourse.md"),
+    ("docker", "Docker", "install-docker.md"),
+    ("sarif", "SARIF", "reporters/SarifReporter.md"),
+    ("grafana", "Grafana", "observability/grafana.md"),
+    ("datadog", "Datadog", "observability/datadog.md"),
+    ("newrelic", "New Relic", "observability/newrelic.md"),
+    ("elastic", "Elastic", "observability/elastic.md"),
+]
+AGENT_LOGOS = [
+    ("claude", "Claude Code"),
+    ("cursor", "Cursor"),
+    ("github-copilot", "GitHub Copilot CLI"),
+    ("codex", "Codex"),
+    ("antigravity", "Antigravity"),
+    ("opencode", "OpenCode"),
+    ("gemini-cli", "Gemini CLI"),
+    ("windsurf", "Windsurf"),
+    ("cline", "Cline"),
+    ("roo-code", "Roo Code"),
+    ("kilo-code", "Kilo Code"),
+    ("amp", "Amp"),
+    ("goose", "Goose"),
+    ("openhands", "OpenHands"),
+    ("qwen-code", "Qwen Code"),
+]
+# Organizations shown in the "They use MegaLinter" carousel of the home page, when one of their
+# repositories is in docs/used-by-stats.md (github-dependents-info): login -> label
+# cspell:disable
+USED_BY_ORGANIZATIONS = {
+    "microsoft": "Microsoft",
+    "Azure": "Microsoft Azure",
+    "GoogleCloudPlatform": "Google Cloud",
+    "awslabs": "AWS Labs",
+    "github": "GitHub",
+    "elastic": "Elastic",
+    "newrelic": "New Relic",
+    "Boeing": "Boeing",
+    "cisagov": "CISA",
+    "NationalSecurityAgency": "NSA",
+    "GSA": "U.S. General Services Administration",
+    "ministryofjustice": "UK Ministry of Justice",
+    "ZEISS": "ZEISS",
+    "philips-software": "Philips",
+    "RedHatProductSecurity": "Red Hat",
+    "ExpediaGroup": "Expedia Group",
+    "linuxfoundation": "Linux Foundation",
+    "OpenZeppelin": "OpenZeppelin",
+    "apigee": "Apigee",
+    "rasa": "Rasa",
+    "bevyengine": "Bevy",
+    "argoproj-labs": "Argo",
+    "input-output-hk": "Input Output",
+    "OvertureMaps": "Overture Maps",
+    "svt": "SVT",
+    "nektos": "nektos/act",
+    "PRQL": "PRQL",
+    "uxlfoundation": "UXL Foundation",
+    "dysonltd": "Dyson",
+    "XeroAPI": "Xero",
+    "pantheon-systems": "Pantheon",
+    "hackclub": "Hack Club",
+}
+# cspell:enable
+USED_BY_STATS_ROW_REGEX = re.compile(
+    r'<img [^>]*src="(?P<avatar>[^"?]+)[^"]*"[^>]*>\s*&nbsp;\s*'
+    r"\[(?P<owner>[^\]]+)\]\(https://github\.com/[^)]+\) / "
+    r"\[(?P<repo>[^\]]+)\]\((?P<url>https://github\.com/[^)]+)\)\s*\|\s*(?P<stars>\d+)"
+)
+# The docker pulls count is updated by .automation/docker_stats.py
+HOME_BADGES_MD = """![GitHub release](https://img.shields.io/github/v/release/oxsecurity/megalinter?sort=semver&color=%23FD80CD)
+[![Docker Pulls](https://img.shields.io/badge/docker%20pulls-29.8M-blue?color=%23FD80CD)](https://megalinter.io/flavors/)
+[![Downloads/week](https://img.shields.io/npm/dw/mega-linter-runner.svg?color=%23FD80CD)](https://npmjs.org/package/mega-linter-runner)
+[![GitHub stars](https://img.shields.io/github/stars/oxsecurity/megalinter?cacheSeconds=3600&color=%23FD80CD)](https://github.com/oxsecurity/megalinter/stargazers/)
+[![Dependents](https://img.shields.io/static/v1?label=Used%20by&message=2180&color=%23FD80CD&logo=slickpic)](https://github.com/oxsecurity/megalinter/network/dependents)
+[![GitHub contributors](https://img.shields.io/github/contributors/oxsecurity/megalinter.svg?color=%23FD80CD)](https://github.com/oxsecurity/megalinter/graphs/contributors/)"""  # noqa: E501
+
 DESCRIPTORS_FOR_BUILD_CACHE = None
 
 MAIN_DOCKERFILE = f"{REPO_HOME}/Dockerfile"
@@ -997,7 +1081,7 @@ def generate_documentation():
     # Build descriptors documentation
     for descriptor in descriptors:
         generate_descriptor_documentation(descriptor)
-    # Build README linters table and linters documentation
+    # Build the linters tables and the linters documentation
     linters_tables_md = []
     process_type(linters_by_type, "language", "Languages", linters_tables_md)
     process_type(linters_by_type, "format", "Formats", linters_tables_md)
@@ -1006,12 +1090,11 @@ def generate_documentation():
     )
     process_type(linters_by_type, "other", "Other", linters_tables_md)
     linters_tables_md_str = "\n".join(linters_tables_md)
-    logging.info("Generated Linters table for README:\n" + linters_tables_md_str)
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- linters-table-start -->",
-        "<!-- linters-table-end -->",
-        linters_tables_md_str,
+    logging.info("Generated Linters table:\n" + linters_tables_md_str)
+    replace_in_doc_page(
+        "supported-linters",
+        "linters-table",
+        re.sub(r"^###", "##", linters_tables_md_str, flags=re.MULTILINE),
     )
     replace_in_file(
         f"{REPO_HOME}/mega-linter-runner/README.md",
@@ -1019,118 +1102,25 @@ def generate_documentation():
         "<!-- linters-table-end -->",
         linters_tables_md_str,
     )
-    # Update welcome phrase
-    welcome_phrase = (
-        "MegaLinter is an **open-source** tool for **CI/CD workflows** "
-        + "that analyzes the **consistency of your "
-        + "code**, **IaC**, **configuration**, and **scripts** in your repository "
-        + "to **ensure all your project sources are clean and formatted**, no matter which IDE or toolbox is used by "
-        + "your developers. Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
-        + f"Supports [**{count_active_linters(linters_by_type['language'])}** languages]"
-        + "(#languages), "
-        + f"[**{count_active_linters(linters_by_type['format'])}** formats](#formats), "
-        + f"[**{count_active_linters(linters_by_type['tooling_format'])}** tooling formats](#tooling-formats), "
-        + "and is **ready to use out of the box** as a GitHub Action or with any CI system. "
-        + "It is **highly configurable** and **free for all uses**.\n\n"
-        + "MegaLinter has **native integrations** with popular CI/CD tools "
-        + "and is compliant with most "
-        + "[**Coding Agents**](https://megalinter.io/latest/coding-agents/).\n\n"
-        + '<div align="center">\n'
-        + "\n".join(
-            '<a href="https://github.com/oxsecurity/megalinter/tree/main/docs/'
-            + doc_page
-            + '"><img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/integrations/'
-            + icon
-            + '.png?raw=true" alt="'
-            + label
-            + '" height="40" style="height:40px;vertical-align:middle;margin:4px"></a>'
-            for icon, label, doc_page in [
-                ("github", "GitHub", "reporters/GitHubCommentReporter.md"),
-                ("gitlab", "GitLab", "reporters/GitlabCommentReporter.md"),
-                ("azure", "Azure", "reporters/AzureCommentReporter.md"),
-                ("bitbucket", "Bitbucket", "reporters/BitbucketCommentReporter.md"),
-                ("jenkins", "Jenkins", "install-jenkins.md"),
-                ("drone", "Drone", "install-drone.md"),
-                ("concourse", "Concourse", "install-concourse.md"),
-                ("docker", "Docker", "install-docker.md"),
-                ("sarif", "SARIF", "reporters/SarifReporter.md"),
-                ("grafana", "Grafana", "observability/grafana.md"),
-                ("datadog", "Datadog", "observability/datadog.md"),
-                ("newrelic", "New Relic", "observability/newrelic.md"),
-                ("elastic", "Elastic", "observability/elastic.md"),
-            ]
-        )
-        + "\n</div>\n\n"
-        + '<div align="center">\n'
-        + "\n".join(
-            '<a href="https://github.com/oxsecurity/megalinter/tree/main/docs/coding-agents.md">'
-            + '<img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/'
-            + icon
-            + '.png?raw=true" alt="'
-            + label
-            + '" height="40" style="height:40px;vertical-align:middle;margin:4px"></a>'
-            for icon, label in [
-                ("claude", "Claude Code"),
-                ("cursor", "Cursor"),
-                ("github-copilot", "GitHub Copilot CLI"),
-                ("codex", "Codex"),
-                ("antigravity", "Antigravity"),
-                ("opencode", "OpenCode"),
-                ("gemini-cli", "Gemini CLI"),
-                ("windsurf", "Windsurf"),
-                ("cline", "Cline"),
-                ("roo-code", "Roo Code"),
-                ("kilo-code", "Kilo Code"),
-                ("amp", "Amp"),
-                ("goose", "Goose"),
-                ("openhands", "OpenHands"),
-                ("qwen-code", "Qwen Code"),
-            ]
-        )
-        + "\n</div>\n\n"
-    )
-    # Update README.md file
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- welcome-phrase-start -->",
-        "<!-- welcome-phrase-end -->",
-        welcome_phrase,
-    )
-    # Update mkdocs.yml file
-    replace_in_file(
-        f"{REPO_HOME}/mkdocs.yml",
-        "# site_description-start",
-        "# site_description-end",
-        "site_description: " + md_to_text(welcome_phrase.replace("\n", "")),
-    )
+    update_welcome_phrase(linters_by_type)
+    generate_home_page(linters_by_type)
     # Build & Update flavors table
     flavors_table_md = build_flavors_md_table()
     flavors_table_md_str = "\n".join(flavors_table_md)
     logging.info("Generated Flavors table for README:\n" + flavors_table_md_str)
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- flavors-table-start -->",
-        "<!-- flavors-table-end -->",
-        flavors_table_md_str,
-    )
+    replace_in_doc_page("flavors", "flavors-table", flavors_table_md_str)
 
     # Build & Update flavors table
     plugins_table_md = build_plugins_md_table()
     plugins_table_md_str = "\n".join(plugins_table_md)
     logging.info("Generated Plugins table for README:\n" + plugins_table_md_str)
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- plugins-table-start -->",
-        "<!-- plugins-table-end -->",
-        plugins_table_md_str,
-    )
+    replace_in_doc_page("plugins", "plugins-table", plugins_table_md_str)
     generate_plugins_documentation()
 
     # Generate flavors individual documentations
     flavors = megalinter.flavor_factory.get_all_flavors()
     for flavor, flavor_info in flavors.items():
         generate_flavor_documentation(flavor, flavor_info, linters_tables_md)
-    # Automate generation of /docs items generated from README sections
     finalize_doc_build()
 
 
@@ -3953,84 +3943,124 @@ def copy_md_file(source_file, target_file):
         f.write(f"{comment}\n{content}")
 
 
-def move_to_file(file_path, start, end, target_file, keep_in_source=False):
-    # Read in the file
-    file_content = Path(file_path).read_text(encoding="utf-8")
-    # Replace the target string
-    replacement_content = ""
-    replacement = f"{start}\n{replacement_content}\n{end}"
-    regex = rf"{start}([\s\S]*?){end}"
-    bracket_contents = re.findall(regex, file_content, re.DOTALL)
-    if bracket_contents:
-        bracket_content = bracket_contents[0]
-    else:
-        bracket_content = ""
-    if keep_in_source is False:
-        file_content = re.sub(
-            regex, replacement, file_content, count=1, flags=re.DOTALL
+# Introduction of the README, and description of the documentation site
+def update_welcome_phrase(linters_by_type):
+    welcome_phrase = (
+        "MegaLinter is an **open-source** tool for **CI/CD workflows** "
+        + "that analyzes the **consistency of your "
+        + "code**, **IaC**, **configuration**, and **scripts** in your repository "
+        + "to **ensure all your project sources are clean and formatted**, no matter which IDE or toolbox is used by "
+        + "your developers. Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
+        + f"Supports [**{count_active_linters(linters_by_type['language'])}** languages]"
+        + f"({DOCS_URL_ROOT}/supported-linters.md#languages), "
+        + f"[**{count_active_linters(linters_by_type['format'])}** formats]"
+        + f"({DOCS_URL_ROOT}/supported-linters.md#formats), "
+        + f"[**{count_active_linters(linters_by_type['tooling_format'])}** tooling formats]"
+        + f"({DOCS_URL_ROOT}/supported-linters.md#tooling-formats), "
+        + "and is **ready to use out of the box** as a GitHub Action or with any CI system. "
+        + "It is **highly configurable** and **free for all uses**.\n\n"
+        + "MegaLinter has **native integrations** with popular CI/CD tools "
+        + "and is compliant with most "
+        + "[**Coding Agents**](https://megalinter.io/latest/coding-agents/).\n\n"
+        + logo_rows_html(f"{DOCS_URL_ROOT}/", f"{DOCS_URL_RAW_ROOT}/")
+    )
+    # Update README.md file
+    replace_in_file(
+        f"{REPO_HOME}/README.md",
+        "<!-- welcome-phrase-start -->",
+        "<!-- welcome-phrase-end -->",
+        welcome_phrase,
+    )
+    # Update mkdocs.yml file
+    replace_in_file(
+        f"{REPO_HOME}/mkdocs.yml",
+        "# site_description-start",
+        "# site_description-end",
+        "site_description: " + md_to_text(welcome_phrase.replace("\n", "")),
+    )
+
+
+# Generated block of a page of /docs: the links to the files of the repository become relative
+def replace_in_doc_page(page, marker, content):
+    replace_in_file(
+        f"{REPO_HOME}/docs/{page}.md",
+        f"<!-- {marker}-start -->",
+        f"<!-- {marker}-end -->",
+        content.replace(DOCS_URL_ROOT + "/", ""),
+    )
+
+
+def logo_row_html(items, link_root, image_root, folder):
+    return (
+        '<div align="center">\n'
+        + "\n".join(
+            f'<a href="{link_root}{doc_page}"><img src="{image_root}assets/icons/{folder}/{icon}.png" '
+            + f'alt="{label}" height="40" style="height:40px;vertical-align:middle;margin:4px"></a>'
+            for icon, label, doc_page in items
         )
-    # Write the file out again
-    Path(file_path).write_text(file_content, encoding="utf-8")
-    logging.info("Updated " + file_path + " between " + start + " and " + end)
-    if "<!-- install-" in start or "<!-- config-" in start:
-        bracket_content = (
-            bracket_content.replace("####", "#TWO#")
-            .replace("###", "#ONE#")
-            .replace("#TWO#", "##")
-            .replace("#ONE#", "#")
+        + "\n</div>\n\n"
+    )
+
+
+# CI integrations and coding agents: links and images absolute in the README, relative in /docs
+def logo_rows_html(link_root, image_root):
+    return logo_row_html(
+        INTEGRATION_LOGOS, link_root, image_root, "integrations"
+    ) + logo_row_html(
+        [(icon, label, "coding-agents.md") for icon, label in AGENT_LOGOS],
+        link_root,
+        image_root,
+        "agents",
+    )
+
+
+# Blocks of the home page (docs/index.md) that follow the linters and the integrations
+def generate_home_page(linters_by_type):
+    home_page = "index"
+    replace_in_doc_page(home_page, "home-badges", HOME_BADGES_MD)
+    linters_number = sum(
+        count_active_linters(linters_by_type[linter_type])
+        for linter_type in ["language", "format", "tooling_format", "other"]
+    )
+    replace_in_doc_page(
+        home_page,
+        "home-counts",
+        f"**{linters_number} linters** for "
+        f"[**{count_active_linters(linters_by_type['language'])} languages**](supported-linters.md#languages), "
+        f"[**{count_active_linters(linters_by_type['format'])} formats**](supported-linters.md#formats) and "
+        f"[**{count_active_linters(linters_by_type['tooling_format'])} tooling formats**]"
+        "(supported-linters.md#tooling-formats), ready to use in any CI or on your machine.",
+    )
+    replace_in_doc_page(home_page, "home-logos", logo_rows_html("", ""))
+    replace_in_doc_page(home_page, "home-users", used_by_carousel_html())
+
+
+# Most starred repository of each organization of USED_BY_ORGANIZATIONS using MegaLinter,
+# scrolled twice in a row so the CSS animation loops without a jump
+def used_by_carousel_html():
+    with open(f"{REPO_HOME}/docs/used-by-stats.md", "r", encoding="utf-8") as f:
+        used_by_stats = f.read()
+    items = []
+    owners = set()
+    for match in USED_BY_STATS_ROW_REGEX.finditer(used_by_stats):
+        owner = match.group("owner")
+        if owner not in USED_BY_ORGANIZATIONS or owner in owners:
+            continue
+        owners.add(owner)
+        items.append(
+            f'<a class="ml-user" href="{match.group("url")}" target="_blank" '
+            f'title="{owner}/{match.group("repo")} ({int(match.group("stars"))} stars)">'
+            f'<img src="{match.group("avatar")}?s=96&v=4" alt="" loading="lazy">'
+            f"<span>{html_escape(USED_BY_ORGANIZATIONS[owner])}</span></a>"
         )
-    else:
-        bracket_content = (
-            bracket_content.replace("####", "#THREE#")
-            .replace("###", "#TWO#")
-            .replace("##", "#ONE#")
-            .replace("#THREE#", "###")
-            .replace("#TWO#", "##")
-            .replace("#ONE#", "#")
-        )
-
-    if not os.path.isfile(target_file):
-        mdl_disable = "<!-- markdownlint-disable MD013 -->"
-        comment = f"<!-- {'@'}generated by .automation/build.py, please don't update manually -->"
-        with open(target_file, "w", encoding="utf-8") as file2:
-            file2.write(
-                f"{mdl_disable}\n{comment}\n{start}\n{bracket_content}\n{end}\n"
-            )
-    else:
-        replace_in_file(target_file, start, end, bracket_content)
-
-
-def replace_full_url_links(target_file, full_url__base, shorten_url=""):
-    with open(target_file, "r+", encoding="utf-8") as f:
-        content = f.read()
-        f.seek(0)
-        f.truncate()
-        f.write(content.replace(full_url__base, shorten_url))
-
-
-def replace_anchors_by_links(file_path, moves):
-    file_content = Path(file_path).read_text(encoding="utf-8")
-    file_content_new = file_content
-    for move in moves:
-        file_content_new = file_content_new.replace(f"(#{move})", f"({move}.md)")
-    for pair in [
-        ["languages", "supported-linters.md#languages"],
-        ["formats", "supported-linters.md#formats"],
-        ["tooling-formats", "supported-linters.md#tooling-formats"],
-        ["other", "supported-linters.md#other"],
-        ["apply-fixes", "config-apply-fixes.md"],
-        ["installation", "install-assisted.md"],
-        ["configuration", "config-file.md"],
-        ["activation-and-deactivation", "config-activation.md"],
-        ["filter-linted-files", "config-filtering.md"],
-        ["pre-commands", "config-precommands.md"],
-        ["post-commands", "config-postcommands.md"],
-        ["environment-variables-security", "config-variables-security.md"],
-    ]:
-        file_content_new = file_content_new.replace(f"(#{pair[0]})", f"({pair[1]})")
-    if file_content_new != file_content:
-        Path(file_path).write_text(file_content_new, encoding="utf-8")
-        logging.info(f"Updated links in {file_path}")
+    track = "\n".join(items)
+    return (
+        '<div class="ml-users" markdown="0">\n<div class="ml-users-track">\n'
+        + track
+        + '\n<div class="ml-users-copy" aria-hidden="true">\n'
+        + track
+        + "\n</div>\n</div>\n</div>"
+    )
 
 
 # Apply descriptor JSON Schema to every descriptor file
@@ -4174,138 +4204,7 @@ def validate_sarif_support():
         )
 
 
-# README.md sections copied into their own page of /docs
-README_DOC_SECTIONS = [
-    "quick-start",
-    "coding-agents",
-    "supported-linters",
-    # 'languages',
-    # 'format',
-    # 'tooling-formats',
-    # 'other',
-    "install-agent-skills",
-    "agent-plugins",
-    "install-assisted",
-    "install-version",
-    "install-github",
-    "install-gitlab",
-    "install-azure",
-    "install-bitbucket",
-    "install-jenkins",
-    "install-concourse",
-    "install-drone",
-    "install-docker",
-    "install-locally",
-    "config-file",
-    "config-variables",
-    "config-activation",
-    "config-filtering",
-    "config-apply-fixes",
-    "config-linters",
-    "config-precommands",
-    "config-postcommands",
-    "config-variables-security",
-    "config-cli-lint-mode",
-    "reporters",
-    "flavors",
-    "badge",
-    "plugins",
-    "articles",
-    "frequently-asked-questions",
-    "how-to-contribute",
-    "special-thanks",
-    "license",
-    "mega-linter-vs-super-linter",
-]
-
-
 def finalize_doc_build():
-    # Copy README.md into /docs/index.md
-    target_file = f"{REPO_HOME}{os.path.sep}docs{os.path.sep}index.md"
-    copy_md_file(
-        f"{REPO_HOME}{os.path.sep}README.md",
-        target_file,
-    )
-    # README.md has no level 1 heading, so the doc engine builds the home page
-    # title from the file name ("Index"). Front matter makes it "Home" again.
-    with open(target_file, "r+", encoding="utf-8") as f:
-        index_content = f.read()
-        f.seek(0)
-        f.truncate()
-        f.write(f"---\ntitle: Home\n---\n{index_content}")
-    # Split README sections into individual files
-    moves = README_DOC_SECTIONS
-    for move in moves:
-        section_page_md_file = f"{REPO_HOME}{os.path.sep}docs{os.path.sep}{move}.md"
-        move_to_file(
-            target_file,
-            f"<!-- {move}-section-start -->",
-            f"<!-- {move}-section-end -->",
-            section_page_md_file,
-            move in ["supported-linters", "demo"],
-        )
-        replace_anchors_by_links(section_page_md_file, moves)
-        replace_full_url_links(section_page_md_file, DOCS_URL_ROOT + "/", "")
-
-    # Replace hardcoded links into relative links
-    replace_full_url_links(target_file, DOCS_URL_ROOT + "/", "")
-    logging.info(f"Copied and updated {target_file}")
-    # Add header intro
-    replace_in_file(
-        target_file,
-        "<!-- header-intro-start -->",
-        "<!-- header-intro-end -->",
-        "<h2>Verify your code consistency with an open-source tool.<br/>"
-        + 'Powered by <a href="https://www.ox.security/?ref=megalinter" target="_blank">OX Security</a>.</h2>',
-    )
-    # Add header badges
-    replace_in_file(
-        target_file,
-        "<!-- mega-linter-badges-start -->",
-        "<!-- mega-linter-badges-end -->",
-        """![GitHub release](https://img.shields.io/github/v/release/oxsecurity/megalinter?sort=semver&color=%23FD80CD)
-[![Docker Pulls](https://img.shields.io/badge/docker%20pulls-29.8M-blue?color=%23FD80CD)](https://megalinter.io/flavors/)
-[![Downloads/week](https://img.shields.io/npm/dw/mega-linter-runner.svg?color=%23FD80CD)](https://npmjs.org/package/mega-linter-runner)
-[![Coding Agents](https://img.shields.io/badge/Coding%20Agents-compatible-%23FD80CD?logo=githubcopilot&logoColor=white)](https://megalinter.io/latest/coding-agents/)
-[![GitHub stars](https://img.shields.io/github/stars/oxsecurity/megalinter?cacheSeconds=3600&color=%23FD80CD)](https://github.com/oxsecurity/megalinter/stargazers/)
-[![Dependents](https://img.shields.io/static/v1?label=Used%20by&message=2180&color=%23FD80CD&logo=slickpic)](https://github.com/oxsecurity/megalinter/network/dependents)
-[![GitHub contributors](https://img.shields.io/github/contributors/oxsecurity/megalinter.svg?color=%23FD80CD)](https://github.com/oxsecurity/megalinter/graphs/contributors/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square&color=%23FD80CD)](http://makeapullrequest.com)""",  # noqa: E501
-    )
-
-    # Remove TOC in target file
-    replace_in_file(
-        target_file,
-        "<!-- mega-linter-title-start -->",
-        "<!-- mega-linter-title-end -->",
-        "",
-    )
-    replace_in_file(
-        target_file,
-        "<!-- table-of-contents-start -->",
-        "<!-- table-of-contents-end -->",
-        "",
-    )
-    replace_in_file(
-        target_file,
-        "<!-- configuration-section-start -->",
-        "<!-- configuration-section-end -->",
-        "",
-    )
-    replace_in_file(
-        target_file,
-        "<!-- installation-section-start -->",
-        "<!-- installation-section-end -->",
-        "",
-    )
-    # Remove link to online doc
-    replace_in_file(
-        target_file,
-        "<!-- online-doc-start -->",
-        "<!-- online-doc-end -->",
-        "",
-    )
-    replace_anchors_by_links(target_file, moves)
     # Copy mega-linter-runner/README.md into /docs/mega-linter-runner.md
     target_file_readme_runner = (
         f"{REPO_HOME}{os.path.sep}docs{os.path.sep}mega-linter-runner.md"
@@ -4689,14 +4588,9 @@ def generate_documentation_all_linters():
         logging.warning("Error during process: Don't regenerate list of linters")
         return
 
-    # Write referring linters to README
+    # Write referring linters in the articles page
     hearth_linters_md_str = "\n".join(hearth_linters_md)
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- referring-linters-start -->",
-        "<!-- referring-linters-end -->",
-        hearth_linters_md_str,
-    )
+    replace_in_doc_page("articles", "referring-linters", hearth_linters_md_str)
 
     # Write in file
     with open(REPO_HOME + "/docs/all_linters.md", "w", encoding="utf-8") as outfile:

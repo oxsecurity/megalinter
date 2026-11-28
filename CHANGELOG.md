@@ -175,6 +175,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - New **[home page](https://megalinter.io/latest/)**: the three ways to run MegaLinter (in CI with Docker, on your machine with **native mode (beta)**, from your coding agent) with their command, the main features at a glance, and the organizations using MegaLinter
+    - A new **animation** shows a native run, the MegaLinter comment on a pull request, then a coding agent fixing the errors. It is built from real runs on the [megalinter-demo](https://github.com/oxsecurity/megalinter-demo) repository
+    - The **README** is now a short introduction with links to the documentation
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
 
@@ -210,6 +213,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - **Documentation sources**: the pages of `docs/` are edited directly, `README.md` is not split into them anymore
+    - `docs/index.md` is a hand-written page: `build.py` refreshes only its `home-*` blocks (`generate_home_page()`: counts, badges, logos, and the "They use MegaLinter" carousel from `docs/used-by-stats.md` and `USED_BY_ORGANIZATIONS`)
+    - The linters, flavors, plugins and referring linters tables are written in `docs/supported-linters.md`, `docs/flavors.md`, `docs/plugins.md` and `docs/articles.md` (`replace_in_doc_page()`)
+    - `.automation/home-animation/render.py` renders `docs/assets/images/megalinter-tour.gif` from the captures of real runs with Edge or Chrome in headless mode and Pillow (new dev requirement), see its README
   - **Plugins audit**: new module `megalinter/plugin_audit.py` and script `.automation/plugins_audit.py` (`--check-added <base ref>` for pull requests), writing `.automation/generated/plugins-audit.json`
     - Each descriptor of `.automation/plugins.yml` (and its optional `<name>.megalinter-native-lock.json`) is checked against the descriptor schema, `megalinter.native.spec.validate_spec`, the SARIF properties, the core linter keys and descriptor file names, and the required / recommended properties
     - An unreachable descriptor keeps its last results, so an outage is never reported as a gap
