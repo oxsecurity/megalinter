@@ -9,9 +9,9 @@ description: arm-ttk is available to analyze ARM files in MegaLinter
 
 ## Linters
 
-| Linter                                                            | Additional                                                                                                               |
-|-------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
-| [**arm-ttk**](arm_arm_ttk.md)<br/>[_ARM_ARM_TTK_](arm_arm_ttk.md) | [![GitHub stars](https://img.shields.io/github/stars/Azure/arm-ttk?cacheSeconds=3600)](https://github.com/Azure/arm-ttk) |
+| Linter                                                            | Additional                                                                                                                                                                |
+|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [**arm-ttk**](arm_arm_ttk.md)<br/>[_ARM_ARM_TTK_](arm_arm_ttk.md) | [![GitHub stars](https://img.shields.io/github/stars/Azure/arm-ttk?cacheSeconds=3600)](https://github.com/Azure/arm-ttk) ![sarif](https://shields.io/badge/-SARIF-orange) |
 
 ## Linted files
 
@@ -39,7 +39,7 @@ description: arm-ttk is available to analyze ARM files in MegaLinter
 ```dockerfile
 ARG TARGETPLATFORM
 # renovate: datasource=github-tags depName=PowerShell/PowerShell
-ARG POWERSHELL_VERSION=7.6.7
+ARG POWERSHELL_VERSION=7.6.10
 RUN case ${TARGETPLATFORM} in \
   "linux/amd64")  POWERSHELL_ARCH=musl-x64 ;; \
   "linux/arm64")  POWERSHELL_ARCH=arm64    ;; \
@@ -47,6 +47,7 @@ esac \
     && curl -L https://github.com/PowerShell/PowerShell/releases/download/v${POWERSHELL_VERSION}/powershell-${POWERSHELL_VERSION}-linux-${POWERSHELL_ARCH}.tar.gz -o /tmp/powershell.tar.gz \
     && mkdir -p /opt/microsoft/powershell/7 \
     && tar zxf /tmp/powershell.tar.gz -C /opt/microsoft/powershell/7 \
+    && rm -f /tmp/powershell.tar.gz \
     && chmod +x /opt/microsoft/powershell/7/pwsh \
     && ln -s /opt/microsoft/powershell/7/pwsh /usr/bin/pwsh
 

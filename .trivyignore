@@ -112,6 +112,21 @@ CVE-2026-78667
 CVE-2026-78669
 CVE-2026-97031
 
+# Go 1.27.4 / 1.26.11 security release: one more stdlib CVE, flagged on the toolchain
+# baked into every Go binary of the images.
+# - CVE-2026-97054 (net/http, HIGH): for HTTP/1 *servers*, exceeding a MaxBytesReader
+#   limit leaves the connection open instead of closing it. Only a process accepting
+#   HTTP/1 requests from a hostile client is affected; every linter runs as a one-shot
+#   CLI over workspace files and binds no listener (trivy and vale run as clients only).
+# revive and dustilock (compiled in-repo, GO_IMAGE_VERSION) and betterleaks (v1.10.1) are
+# genuinely fixed by PR #9554. The other Go binaries have no release built with a fixed
+# toolchain yet: golangci-lint 2.15.0, vale 3.27.0, actionlint 1.7.12, editorconfig-checker
+# 4.0.2, kubeconform 0.8.0, ls-lint 2.3.2, protolint 0.58.0, shfmt 3.14.1, terraform,
+# tflint 0.66.0, tofu 1.13.9, terragrunt (alpine/terragrunt 1.17.1), grype 0.122.1,
+# syft 1.57.2 and trivy 0.76.2 are all copied from upstream images or release archives.
+# Remove once those binaries are built with go >= 1.27.4 / 1.26.11.
+CVE-2026-97054
+
 # --- Go x/mod module-authentication (editorconfig-checker, syft, trivy) ---
 # CVE-2026-56864 and CVE-2026-56865 are supply-chain integrity flaws in
 # golang.org/x/mod < 0.40.0: a malicious GOSUMDB could serve arbitrary module content
@@ -168,6 +183,15 @@ CVE-2026-42502
 CVE-2026-42508
 CVE-2026-46595
 CVE-2026-46597
+# CVE-2026-78661 (golang.org/x/net/html, HIGH, fixed in x/net 0.62.0): quadratic CPU and
+# memory use when html.Parse coalesces text nodes of crafted HTML, so a service parsing
+# attacker-controlled HTML can be taken down. Only terraform 1.17.1, tflint 0.66.0 and
+# trivy 0.76.2 ship x/net 0.62.0; the latest opentofu (0.57), grype and syft (0.61),
+# protolint (0.58), vale (0.57) and terragrunt (0.61) do not, so bumping pins cannot clear
+# the finding. None of these CLIs renders or serves HTML from untrusted sources: they read
+# the user's own workspace, and the worst case is a CPU-bound CI step, not a service outage.
+# Remove once opentofu, grype, syft, protolint, vale and terragrunt release with x/net >= 0.62.0.
+CVE-2026-78661
 
 # --- Go modules embedded in scanner / k8s / IaC linters ---
 # Library CVEs in Go modules that trivy, grype, syft, terragrunt and tflint statically
@@ -858,3 +882,53 @@ CVE-2026-63209
 # grype.anchore.io), syft (update check), kubeconform (schema download over HTTPS).
 # Remove once grype, syft, kubeconform and the binaries above ship Go >= 1.26.10 builds.
 CVE-2026-111943
+
+# --- Image-wide advisories, late October 2026 (blocked every Renovate PR's DEV scan) ---
+# - CVE-2026-56857 (Go stdlib os.Root, CRITICAL, fixed in Go 1.26.9 / 1.27.2): Root.Mkdir /
+#   Root.MkdirAll can create a directory outside the root when the last path component is a
+#   Windows junction. Windows-only: junctions do not exist on Linux, and every MegaLinter image
+#   is Linux (amd64/arm64), so the vulnerable code path is never reached. Flagged in golangci-lint, vale, actionlint, betterleaks, editorconfig-checker,
+#   kubeconform, protolint, shfmt (+ snakefmt's copy), grype and syft.
+# - CVE-2026-116587 (go-jose/v4 < 4.1.6): CPU DoS when parsing a JWK holding a crafted RSA key.
+#   Flagged in terraform, terragrunt, tflint, tofu (v4.1.4) and grype, syft, trivy (v4.1.5).
+#   These tools only parse JWKs from OIDC/registry auth they initiate themselves, never from
+#   workspace files; worst case is one CPU-bound CI step. trivy 0.76.1 is the latest release.
+# - CVE-2026-102554 (guava < 33.7.2): uncontrolled allocation during Java *native
+#   deserialization* of CompactHashMap/CompactHashSet/MapMakerInternalMap. Flagged copies
+#   33.4.8, 33.6.0 and 33.7.1 (pmd, salesforce code analyzer, npm-groovy-lint). None of these
+#   CLIs deserializes Java object streams from the workspace or the network; memory DoS only.
+# - CVE-2026-87018 (undici): uncaught assertion when a TLS 1.2 server renegotiates with a
+#   different certificate; a crash of one linter run, and only against a malicious server.
+# - CVE-2026-109829 (undici): shared-cache poisoning, reachable only with an originless Agent
+#   composing compose(redirect(), cache()) with type 'shared'. No bundled tool configures the
+#   undici cache interceptor that way.
+# - CVE-2026-109383 (undici): a custom tls.checkServerIdentity callback passed to Agent is
+#   dropped. Node's default hostname and chain validation still apply; only extra pinning
+#   written by the caller is lost. The Salesforce tools do not set checkServerIdentity.
+#   undici copies: @salesforce/cli 2.155.7 (6.28.0, 7.30.0, 8.11.2), plugin-code-analyzer
+#   5.16.0 (latest, 7.29.0). sfdx-hardis was upgraded to 8.20.1, which pins undici 8.12.2.
+# - CVE-2026-114613 (msgpack < 1.2.3): memory leak in the _cmsgpack *C extension*. The 1.1.2
+#   copy is pip's vendored SBOM entry (see "Python deps vendored by pip" above): pip ships only
+#   msgpack's pure-Python fallback, which the advisory states is not affected.
+# Remove once the Go tools ship builds with go-jose >= 4.1.6, guava >= 33.7.2 reaches pmd /
+# code analyzer / npm-groovy-lint, @salesforce/cli + plugin-code-analyzer ship undici
+# >= 6.29.1 / 7.30.1 / 8.12.2, and pip revendors msgpack >= 1.2.3. CVE-2026-56857 can stay
+# until the Go binaries are rebuilt with Go >= 1.26.9 (not exploitable on Linux regardless).
+CVE-2026-56857
+CVE-2026-116587
+CVE-2026-102554
+CVE-2026-87018
+CVE-2026-109829
+CVE-2026-109383
+CVE-2026-114613
+
+# --- npm marked 2.1.3 (Salesforce CLI -> @salesforce/plugin-info -> marked-terminal) ---
+# CVE-2022-21680 / CVE-2022-21681: ReDoS in marked's block.def and inline.reflinkSearch
+# regexes on crafted Markdown. @salesforce/cli >= 2.156 ships @salesforce/plugin-info 4.0.18,
+# whose marked-terminal 4.2.0 peer-depends on marked ^1 || ^2, so npm now installs marked
+# 2.1.3 for it (older CLIs resolved an out-of-range 4.3.0). marked-terminal only renders
+# Salesforce's own release notes for `sf info releasenotes display`, which no MegaLinter
+# linter calls; workspace Markdown never reaches it. Worst case is a CPU-bound CI step.
+# Remove once @salesforce/plugin-info drops marked-terminal 4.x or moves to marked >= 4.0.10.
+CVE-2022-21680
+CVE-2022-21681

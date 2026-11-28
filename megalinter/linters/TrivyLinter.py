@@ -205,7 +205,7 @@ class TrivyLinter(Linter):
         attempt = 0
         while attempt < max_retries - 1 and self.is_db_download_error(return_output):
             delay = self.get_retry_delay(attempt)
-            logging.info(
+            self.log_linter_notice(
                 f"[{self.linter_name}] Vulnerability database download failed "
                 "(registry rate limit or outage): waiting "
                 f"{delay:.0f}s before attempt {attempt + 2}/{max_retries}"

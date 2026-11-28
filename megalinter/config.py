@@ -6,8 +6,8 @@ import re
 import shlex
 import tempfile
 import time
+from urllib.parse import urlsplit
 
-import requests
 import yaml
 
 RUN_CONFIGS = {}  # type: ignore[var-annotated]
@@ -33,6 +33,24 @@ DEFAULT_SECURED_ENV_VARIABLES = (
 )
 
 
+CONFIG_FILE_CANDIDATES = [
+    ".mega-linter.yml",
+    ".megalinter.yml",
+    ".mega-linter.yaml",
+    ".megalinter.yaml",
+    # Also support the project-level .config subfolder convention
+    # (https://dot-config.github.io), with or without the leading dot
+    ".config/mega-linter.yml",
+    ".config/megalinter.yml",
+    ".config/mega-linter.yaml",
+    ".config/megalinter.yaml",
+    ".config/.mega-linter.yml",
+    ".config/.megalinter.yml",
+    ".config/.mega-linter.yaml",
+    ".config/.megalinter.yaml",
+]
+
+
 # Fetch a remote config file with a request timeout and bounded retries.
 # Remote configs live on raw.githubusercontent.com, whose CDN edge cache can
 # lag behind a fresh push (transient 404) and occasionally returns 5xx; a bare
@@ -40,6 +58,9 @@ DEFAULT_SECURED_ENV_VARIABLES = (
 # Retries cover network exceptions and every non-200; the last response is
 # returned so callers keep their own specific status-code error messages.
 def http_get_with_retry(url, headers=None, retries=3, timeout=30, backoff_base=2):
+    # Imported on use: loading this library at startup slows down every run
+    import requests
+
     last_response = None
     last_error = None
     for attempt in range(retries):
@@ -64,6 +85,19 @@ def http_get_with_retry(url, headers=None, retries=3, timeout=30, backoff_base=2
         return last_response
     raise RuntimeError(
         f"Unable to retrieve {url} after {retries} attempts: {last_error}"
+    )
+
+
+# Only the real raw.githubusercontent.com host may receive GITHUB_TOKEN: a string
+# prefix also matches raw.githubusercontent.com.evil.example and
+# raw.githubusercontent.com@evil.example
+def is_github_raw_url(url):
+    parsed = urlsplit(url)
+    return (
+        parsed.scheme == "https"
+        and parsed.hostname == "raw.githubusercontent.com"
+        and parsed.username is None
+        and parsed.password is None
     )
 
 
@@ -120,22 +154,7 @@ def init_config(request_id, workspace=None, params=None):
     else:
         # Local configuration file found with default name
         config_file = workspace + os.path.sep + ".mega-linter.yml"
-        for candidate in [
-            ".mega-linter.yml",
-            ".megalinter.yml",
-            ".mega-linter.yaml",
-            ".megalinter.yaml",
-            # Also support the project-level .config subfolder convention
-            # (https://dot-config.github.io), with or without the leading dot
-            ".config/mega-linter.yml",
-            ".config/megalinter.yml",
-            ".config/mega-linter.yaml",
-            ".config/megalinter.yaml",
-            ".config/.mega-linter.yml",
-            ".config/.megalinter.yml",
-            ".config/.mega-linter.yaml",
-            ".config/.megalinter.yaml",
-        ]:
+        for candidate in CONFIG_FILE_CANDIDATES:
             if os.path.isfile(workspace + os.path.sep + candidate):
                 config_file = workspace + os.path.sep + candidate
                 break
@@ -171,6 +190,16 @@ def init_config(request_id, workspace=None, params=None):
     set_config(request_id, runtime_config)
 
 
+# Native mode runs on the host: commands, plugins and remote configuration coming from the
+# analyzed repository are only used when the user trusts it explicitly from the environment
+# (never from .mega-linter.yml, which belongs to the analyzed repository)
+def native_repo_untrusted():
+    return (
+        os.environ.get("MEGALINTER_NATIVE", "false") == "true"
+        and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
+    )
+
+
 def combine_config(workspace, config, combined_config, config_source):
     config_properties_to_append = []
 
@@ -181,12 +210,16 @@ def combine_config(workspace, config, combined_config, config_source):
     if isinstance(extends, str):
         extends = extends.split(",")
     for extends_item in extends:
+        if extends_item.startswith("http") and native_repo_untrusted():
+            logging.warning(
+                f"[native] Remote EXTENDS {extends_item} ignored: trust the repository "
+                "with --trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the "
+                "environment) to use it"
+            )
+            continue
         if extends_item.startswith("http"):
             headers = {}
-            if (
-                extends_item.startswith("https://raw.githubusercontent.com")
-                and "GITHUB_TOKEN" in os.environ
-            ):
+            if is_github_raw_url(extends_item) and "GITHUB_TOKEN" in os.environ:
                 github_token = os.environ["GITHUB_TOKEN"]
                 headers["Authorization"] = f"token {github_token}"
             r = http_get_with_retry(extends_item, headers=headers)
@@ -232,6 +265,11 @@ def is_initialized_for(request_id):
     if request_id in RUN_CONFIGS:
         return True
     return False
+
+
+def refresh_env_snapshot():
+    global _ENV_CACHE
+    _ENV_CACHE = None
 
 
 def get_config(request_id=None):
@@ -302,8 +340,9 @@ def get_list(request_id, config_var, default=None):
         # Serialized JSON
         if var.startswith("["):
             return json.loads(var)
-        # String with comma-separated elements
-        return var.split(",")
+        # String with comma-separated elements: spaces around the elements are
+        # ignored (ex: "BASH_SHELLCHECK, BASH_SHFMT", or a YAML folded scalar)
+        return [element.strip() for element in var.split(",") if element.strip()]
     return default
 
 
@@ -350,7 +389,7 @@ def copy(request_id):
 # Modules holding per-request caches register a cleaner here, so that delete()
 # drops them along with the config. Avoids config importing them back, which
 # would be circular
-_CACHE_CLEANERS = []
+_CACHE_CLEANERS: list = []
 
 
 def register_cache_cleaner(cleaner):
@@ -399,7 +438,9 @@ def build_env(request_id, secured=True, allow_list=[]):
     )
     allow_set = frozenset(allow_list)
     env_dict = {}
-    for key, value in get_config(request_id).items():
+    # Iterate a copy: linters running in parallel threads can set
+    # variables meanwhile, and dict() copies it without releasing the GIL
+    for key, value in dict(get_config(request_id)).items():
         if key not in allow_set and (
             key in secured_plain_vars
             or match_variable_regexes(key, secured_env_variables_regex)

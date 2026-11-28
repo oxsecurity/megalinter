@@ -10,7 +10,6 @@ import re
 import urllib.parse
 
 import git
-import requests
 from megalinter import config, utils
 from megalinter.ci_providers.CiProvider import CiProvider
 
@@ -109,6 +108,42 @@ class CiProviderAzurePipelines(CiProvider):
             return ""
         return f"{job_url}&view=artifacts&pathAsName=false&type=publishedArtifacts"
 
+    # Azure links the published artifacts rather than the build page
+    def get_report_url(self) -> str:
+        return self.get_artifacts_url()
+
+    def get_pr_reference(self) -> str:
+        return f"{self.get_team_project()} #PR{self.get_pr_number()}"
+
+    def get_pr_labels(self):
+        # Imported on use: loading this library at startup slows down every run
+        import requests
+
+        pr_id = self.get_pr_number()
+        if self.get_auth_token() is None or pr_id is None:
+            logging.info(
+                f"[{self.name}] No Azure token or Pull Request found, "
+                "so Pull Request labels are unavailable"
+            )
+            return None
+        try:
+            response = requests.get(
+                self.build_git_api_url(
+                    f"/repositories/{self.get_repository_id()}/pullRequests/{pr_id}/labels"
+                ),
+                headers=self.get_api_headers(),
+                timeout=60,
+            )
+            response.raise_for_status()
+            return [
+                label["name"]
+                for label in response.json().get("value", [])
+                if label.get("active", True)
+            ]
+        except Exception as e:
+            logging.warning(f"[{self.name}] Unable to read Pull Request labels: {e}")
+            return None
+
     def get_pr_number(self):
         pr_id = config.get(self.request_id, "SYSTEM_PULLREQUEST_PULLREQUESTID", "")
         return pr_id if pr_id != "" else None
@@ -134,6 +169,9 @@ class CiProviderAzurePipelines(CiProvider):
     # gives the real repository even when the build runs from a fork, so it is
     # preferred over BUILD_REPOSITORY_ID, which stays the fallback
     def get_repository_id(self):
+        # Imported on use: loading this library at startup slows down every run
+        import requests
+
         build_repository_id = config.get(self.request_id, "BUILD_REPOSITORY_ID")
         source_repository_uri = config.get(
             self.request_id, "SYSTEM_PULLREQUEST_SOURCEREPOSITORYURI", ""

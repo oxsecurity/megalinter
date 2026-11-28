@@ -5,14 +5,13 @@ Main MegaLinter class, encapsulating all linters process and reporting
 """
 
 import argparse
-import faulthandler
 import logging
 import multiprocessing as mp
 import os
 import shutil
 import sys
 import threading
-from logging.handlers import QueueHandler, QueueListener
+from multiprocessing.pool import ThreadPool
 from shutil import copytree
 from uuid import uuid1
 
@@ -34,12 +33,21 @@ from megalinter.constants import (
     ML_DOC_URL,
 )
 from megalinter.logger import display_header, initialize_logger, manage_upgrade_message
+from megalinter.native import selection as native_selection
+from megalinter.native.context import (
+    NativeError,
+    is_native_mode,
+    require_git_bash,
+)
+from megalinter.native.installer import NativeInstaller, host_version_matches
+from megalinter.native.resolve import spec_from_linter
 from megalinter.prerun_report import run_prerun
 from megalinter.removed_linters import (
     REMOVED_LINTERS_DOC_URL,
     find_removed_references,
 )
 from megalinter.utils_reporter import (
+    build_native_suggestion,
     log_section_end,
     log_section_start,
     register_user_notification,
@@ -65,44 +73,19 @@ REMOVED_LINTERS_NOTIFICATION_TEMPLATE = (
 )
 
 
-# initialize worker processes
-def init_worker(request_config_in, log_queue, log_level):
-    # declare scope of a new global variable
-    global REQUEST_CONFIG
-    # store argument in the global variable for this process
-    REQUEST_CONFIG = request_config_in
-    # Report worker crashes instead of letting the pool hang on a dead worker
-    faulthandler.enable()
-    # Send the worker log records to the main process through the queue, whatever the
-    # multiprocessing start method is. A worker started with "fork" (the default up to
-    # Python 3.13) inherits the parent logger config, but a worker started with
-    # "forkserver" (the default on Linux since Python 3.14) or "spawn" starts with no
-    # handler and the default WARNING level, so its records would be lost.
-    # The %(message)s formatter is explicit because CI annotation commands like
-    # "::group::" must appear at the very start of a line, with no level prefix.
-    queue_handler = QueueHandler(log_queue)
-    queue_handler.setFormatter(logging.Formatter("%(message)s"))
-    root_logger = logging.getLogger()
-    root_logger.handlers = [queue_handler]
-    root_logger.setLevel(log_level)
-
-
-# Function to run linters using multiprocessing pool
-def run_linters(linters, request_id):
-    global REQUEST_CONFIG
-    config.set_config(request_id, REQUEST_CONFIG)
+# Runs a group of linters in a thread of the pool
+def run_linters_group(linters):
     for linter in linters:
-        # Skip console reporter in workers: output will be produced in the
-        # main process to avoid interleaved CI log section markers
+        # Skip console reporter in the threads: output is produced by the main
+        # thread to avoid interleaved CI log section markers
         linter.run(
             run_commands_before_linters=False,
             run_commands_after_linters=False,
             skip_console_reporter=True,
         )
-        # Pre-cache linter version so the main process console report
-        # does not need to run the linter executable
+        # Pre-cache linter version in parallel, so the console report of the
+        # main thread does not need to run the linter executables one by one
         linter.get_linter_version()
-    return linters
 
 
 # Main MegaLinter class, orchestrating files collection, linter processes and reporters
@@ -111,6 +94,10 @@ class Megalinter:
     def __init__(self, params=None):
         if params is None:
             params = {}
+
+        # Actionable advice and skipped linters, for the JSON report
+        self.tips = []
+        self.skipped_linters_details = []
 
         # megalinter_exec cli variables
         self.cli = params["cli"] if "cli" in params else False
@@ -126,6 +113,11 @@ class Megalinter:
 
         # Initialization for lint request cases
         self.workspace = self.get_workspace(params)
+        self.native_mode = is_native_mode()
+        if self.native_mode is True:
+            utils.add_workspace_replacements(self.workspace)
+            if sys.platform == "win32":
+                require_git_bash()
         # Do not send secrets to linter executables
         config.init_config(self.request_id, self.workspace, params)
 
@@ -156,6 +148,7 @@ class Megalinter:
         self.ignore_generated_files = False
         self.validate_all_code_base = True
         self.prerun = False
+        self.prerun_report = None
         self.filter_regex_include = None
         self.filter_regex_exclude = None
         self.default_linter_activation = True
@@ -213,6 +206,7 @@ class Megalinter:
         self.updated_sources_failure = False
         self.fail_if_updated_sources = self.read_fail_if_updated_sources()
         self.flavor_suggestions = None
+        self.native_suggestion = None
 
         # Initialize plugins
         self.pre_commands_results = pre_post_factory.run_pre_commands(
@@ -319,7 +313,7 @@ class Megalinter:
                 # must not be notified by an analysis-only run
                 if reporter.name == "CONSOLE" and reporter.is_active:
                     reporter.initialize()
-            run_prerun(self)
+            self.prerun_report = run_prerun(self)
             self.before_exit()
             config.delete(self.request_id)
             return
@@ -352,13 +346,11 @@ class Megalinter:
                     active_linter.master, active_linter, run_before_linters=True
                 )
 
-            # Locate the excluded directories to forward once, here in the main
-            # process: the workspace walk is cached per process, so it would
-            # otherwise be repeated in every worker of the pool (and the cache
-            # is not even inherited with the "forkserver" start method, the
-            # Python 3.14 default on Linux). Done after the linter pre-commands
-            # so the directories they create are taken into account, and before
-            # the pool, so the computed values are pickled into the workers
+            # Locate the excluded directories to forward once, before the linter
+            # threads start: otherwise several of them could walk the workspace at
+            # the same time, before the first walk fills the cache. Done after the
+            # linter pre-commands so the directories they create are taken into
+            # account
             self.prepare_project_exclude_directories()
 
             self.process_linters_parallel(self.active_linters, linters_do_fixes)
@@ -414,14 +406,20 @@ class Megalinter:
         # Check if a MegaLinter flavor can be used for this repo, except if:
         # - FLAVOR_SUGGESTIONS: false is defined
         # - VALIDATE_ALL_CODE_BASE is false, or diff failed (we don't have all the files to calculate the suggestion)
+        # - native mode, where flavors (Docker images) do not apply
         if (
             self.validate_all_code_base is True
             and config.get(self.request_id, "FLAVOR_SUGGESTIONS", "true") == "true"
             and not flavor_factory.is_custom_flavor()
+            and self.native_mode is not True
         ):
             self.flavor_suggestions = flavor_factory.get_megalinter_flavor_suggestions(
                 self.active_linters
             )
+
+        self.native_suggestion = build_native_suggestion(
+            self.request_id, self.native_mode
+        )
 
         # Run user-defined commands
         self.post_commands_results = pre_post_factory.run_post_commands(self)
@@ -526,25 +524,15 @@ class Megalinter:
             for linter in active_linters:
                 initial_groups += [[linter]]
         initial_groups = linter_factory.sort_linters_groups_by_speed(initial_groups)
-        # Execute linters in asynchronous pool to improve overall performances
-        process_number = self.get_parallel_process_number()
-        # Tunnel log records of worker processes through a multiprocessing queue,
-        # so they are emitted by the initial handlers in the main process without
-        # being garbled (stdlib equivalent of the former multiprocessing_logging dep)
-        root_logger = logging.getLogger()
-        initial_handlers = root_logger.handlers[:]
-        log_level = root_logger.getEffectiveLevel()
-        log_queue = mp.Queue()
-        log_queue_listener = QueueListener(
-            log_queue, *initial_handlers, respect_handler_level=True
+        group_count = len(initial_groups) + sum(
+            len(groups) for groups in follower_groups.values()
         )
-        root_logger.handlers = [QueueHandler(log_queue)]
-        log_queue_listener.start()
-        pool = mp.Pool(
-            process_number,
-            initializer=init_worker,
-            initargs=(config.get(self.request_id), log_queue, log_level),
-        )
+        # Linters are sub-processes: a thread of the pool only waits for them, so all
+        # the cores are used, and it starts instantly, where a worker process loaded
+        # MegaLinter again. The linters, the configuration and the log handlers of
+        # this process are shared with the threads. Never more threads than groups
+        process_number = min(self.get_parallel_process_number(), group_count)
+        pool = ThreadPool(process_number)
         pool_results = []
         lock = threading.RLock()
         pending_groups = {"count": 0}
@@ -565,8 +553,8 @@ class Megalinter:
                 pending_groups["count"] += 1
                 descriptor_id = linter_group[0].descriptor_id
                 result = pool.apply_async(
-                    run_linters,
-                    args=[linter_group, self.request_id],
+                    run_linters_group,
+                    args=[linter_group],
                     callback=lambda res, d=descriptor_id: on_group_processed(d),
                     error_callback=lambda exc, d=descriptor_id: on_group_processed(d),
                 )
@@ -592,18 +580,9 @@ class Megalinter:
             all_groups_processed.wait()
         pool.close()
         pool.join()
-        # Update self.linters objects with results from async processing
-        # Build index for O(1) lookup by linter name
-        linter_index = {linter.name: i for i, linter in enumerate(self.linters)}
+        # The threads ran the linters in place: only raise the error of a failed group
         for pool_result in pool_results:
-            updated_linters = pool_result.get()
-            for updated_linter in updated_linters:
-                idx = linter_index.get(updated_linter.name)
-                if idx is not None:
-                    self.linters[idx] = updated_linter
-        # Drain pending worker log records, then restore direct logging handlers
-        log_queue_listener.stop()
-        root_logger.handlers = initial_handlers
+            pool_result.get()
 
     # noinspection PyMethodMayBeStatic
     def get_workspace(self, params):
@@ -729,6 +708,23 @@ class Megalinter:
         if args.linterversion == "yes":
             self.linter_version_only = True
 
+    @staticmethod
+    def resolve_linter_rules_path(github_workspace, linter_rules_path_val):
+        if linter_rules_path_val.startswith("http"):
+            return linter_rules_path_val
+        # A leading slash always means an absolute path, whatever the platform (#9606)
+        is_absolute = os.path.isabs(
+            linter_rules_path_val
+        ) or linter_rules_path_val.startswith(("/", os.path.sep))
+        workspace_path = github_workspace + os.path.sep + linter_rules_path_val
+        if not is_absolute and os.path.isdir(workspace_path):
+            return workspace_path
+        if os.path.isdir(linter_rules_path_val):
+            return linter_rules_path_val
+        raise ValueError(
+            f"LINTER_RULES_PATH should be a valid directory ({linter_rules_path_val})"
+        )
+
     # Manage configuration variables
     def load_config_vars(self):
         _sentinel = object()
@@ -737,20 +733,9 @@ class Megalinter:
             self.request_id, "LINTER_RULES_PATH", _sentinel
         )
         if linter_rules_path_val is not _sentinel:
-            if linter_rules_path_val.startswith("http"):
-                self.linter_rules_path = linter_rules_path_val
-            elif os.path.isdir(
-                self.github_workspace + os.path.sep + linter_rules_path_val
-            ):
-                self.linter_rules_path = (
-                    self.github_workspace + os.path.sep + linter_rules_path_val
-                )
-            elif os.path.isdir(linter_rules_path_val):
-                self.linter_rules_path = linter_rules_path_val
-            else:
-                raise ValueError(
-                    f"LINTER_RULES_PATH should be a valid directory ({linter_rules_path_val})"
-                )
+            self.linter_rules_path = self.resolve_linter_rules_path(
+                self.github_workspace, linter_rules_path_val
+            )
         # Filtering regex (inclusion)
         _val = config.get(self.request_id, "FILTER_REGEX_INCLUDE", _sentinel)
         if _val is not _sentinel:
@@ -791,6 +776,9 @@ class Megalinter:
                 if config.get(self.request_id, env_var) == "true":
                     self.default_linter_activation = False
 
+    def add_tip(self, category, message):
+        self.tips.append({"category": category, "message": message})
+
     # Warn once about linters and descriptors removed from previous major versions
     def check_removed_linters_references(self):
         removed_references = find_removed_references(
@@ -806,6 +794,36 @@ class Megalinter:
                 value=removed_reference,
                 extras={"doc_url": REMOVED_LINTERS_DOC_URL},
             )
+            self.add_tip(
+                "deprecation",
+                f"{removed_reference} has been removed from MegaLinter: "
+                f"remove it from your configuration. See {REMOVED_LINTERS_DOC_URL}",
+            )
+
+    # Warn about names of ENABLE_LINTERS / DISABLE_LINTERS matching no linter (typo...)
+    def check_unknown_linters_references(self, known_linter_names):
+        removed_references = find_removed_references(
+            {}, self.enable_linters + self.disable_linters, []
+        )
+        unknown_references = sorted(
+            {
+                name
+                for name in self.enable_linters + self.disable_linters
+                if isinstance(name, str)
+                and name not in known_linter_names
+                and name not in removed_references
+            }
+        )
+        if len(unknown_references) == 0:
+            return
+        message = (
+            "ENABLE_LINTERS / DISABLE_LINTERS reference no linter available in "
+            f"this MegaLinter image: {', '.join(unknown_references)}. Check their "
+            "spelling in your configuration, see the "
+            "[linters list](https://megalinter.io/latest/supported-linters/)"
+        )
+        logging.warning(message)
+        self.add_tip("configuration", message)
 
     # Load and initialize all linters
     def load_linters(self):
@@ -850,6 +868,12 @@ class Megalinter:
             # main flavor
             all_linters = linter_factory.list_all_linters(linter_init_params)
 
+        # A single linter image only knows its own linter
+        if self.megalinter_flavor != "none":
+            self.check_unknown_linters_references(
+                {linter.name for linter in all_linters}
+            )
+
         skipped_linters = []
         activation_skip_reasons = {}
         # Remove inactive, disabled or skipped linters
@@ -872,17 +896,33 @@ class Megalinter:
                 skipped_linters += [linter.name]
                 if linter.activation_skip_reason is not None:
                     activation_skip_reasons[linter.name] = linter.activation_skip_reason
+                    self.add_tip(
+                        "activation",
+                        f"[Activation] {linter.name}: {linter.activation_skip_reason}",
+                    )
                 if linter.disabled is True:
                     disabled_reason = (
                         linter.disabled_reason
                         if linter.disabled_reason is not None
                         else "Undefined"
                     )
+                    self.skipped_linters_details.append(
+                        {
+                            "key": linter.name,
+                            "reason": f"disabled in MegaLinter: {disabled_reason}",
+                        }
+                    )
                     logging.warning(
                         f"{linter.name} has been disabled in MegaLinter for the following reason: "
                         + disabled_reason
                     )
                 if linter.cli_lint_mode in skip_cli_lint_modes:
+                    self.skipped_linters_details.append(
+                        {
+                            "key": linter.name,
+                            "reason": f"CLI lint mode {linter.cli_lint_mode} is in SKIP_CLI_LINT_MODES",
+                        }
+                    )
                     logging.info(
                         f"{linter.name} has been skipped because its CLI lint mode"
                         f" {linter.cli_lint_mode} is in SKIP_CLI_LINT_MODES variable."
@@ -896,13 +936,15 @@ class Megalinter:
                     and linter.deprecated_description
                     else "This linter is deprecated."
                 )
-                logging.warning(
+                deprecation_message = (
                     f"{linter.name} is deprecated and will be removed in a future major release. "
                     + deprecated_description
                     + " Add "
                     + linter.name
                     + " to DISABLE_LINTERS in your .mega-linter.yml to disable it."
                 )
+                logging.warning(deprecation_message)
+                self.add_tip("deprecation", deprecation_message)
         # Display skipped linters in log
         show_skipped_linters = (
             config.get(self.request_id, "SHOW_SKIPPED_LINTERS", "true") == "true"
@@ -919,10 +961,103 @@ class Megalinter:
                     "Some linters were skipped due to activation rules:\n"
                     + reasons_lines
                 )
+        # The prerun analysis suggests the linters to run natively: nothing is selected or installed
+        if self.native_mode is True and self.prerun is not True:
+            self.apply_native_selection(
+                {linter.name for linter in all_linters}, self.linter_version_only
+            )
         # Sort linters by language and linter_name
         self.linters = sorted(
             self.linters, key=lambda lamb: (lamb.processing_order, lamb.descriptor_id)
         )
+
+    # Keep only the linters explicitly enabled for native mode, install the missing ones
+    def apply_native_selection(self, known_linter_keys, versions_only=False):
+        if versions_only is True:
+            return
+        selection = native_selection.select_native_linters(
+            self.request_id, self.linters, known_linter_keys
+        )
+        if len(selection.selected) == 0 and selection.wants_all is False:
+            logging.warning(native_selection.EMPTY_MESSAGE)
+        if len(selection.listed_not_active) > 0:
+            logging.info(
+                "Listed in NATIVE_LINTERS but not active for this repository "
+                "(activation rules, ENABLE/DISABLE...): "
+                + ", ".join(selection.listed_not_active)
+            )
+        for linter in selection.not_listed:
+            self.skipped_linters_details.append(
+                {"key": linter.name, "reason": "not listed in NATIVE_LINTERS"}
+            )
+        if len(selection.not_listed) > 0 and self.show_skipped_native_linters():
+            logging.info(
+                "Skipped linters (not listed in NATIVE_LINTERS): "
+                + ", ".join(sorted(linter.name for linter in selection.not_listed))
+            )
+        installer = NativeInstaller(self.request_id)
+        missing_policy = config.get(
+            self.request_id, "NATIVE_MISSING_LINTERS", "install"
+        )
+        ready_linters = []
+        errors = []
+        for linter in selection.selected:
+            spec = spec_from_linter(linter)
+            try:
+                status, reason = installer.status(spec)
+                if status == "unsupported":
+                    raise NativeError(reason)
+                if status == "not installed":
+                    if missing_policy == "skip":
+                        logging.warning(f"{linter.name} is not installed: skipped")
+                        self.skipped_linters_details.append(
+                            {
+                                "key": linter.name,
+                                "reason": "not installed (NATIVE_MISSING_LINTERS: skip)",
+                            }
+                        )
+                        continue
+                    if missing_policy == "fail":
+                        raise NativeError(
+                            f"{linter.name} is not installed: run `megalinter install-linters`"
+                        )
+                    installer.install(spec)
+                linter.native_toolchain = installer.toolchain(spec)
+                self.check_host_linter_version(
+                    linter, installer.pinned_host_version(spec)
+                )
+                ready_linters.append(linter)
+            except NativeError as e:
+                if selection.wants_all is True:
+                    logging.warning(f"{linter.name} skipped in native mode: {e}")
+                    self.skipped_linters_details.append(
+                        {"key": linter.name, "reason": str(e)}
+                    )
+                else:
+                    errors.append(f"{linter.name}: {e}")
+        if len(errors) > 0:
+            raise NativeError("\n".join(errors))
+        self.linters = ready_linters
+
+    # A tool taken from the host can differ from the one of the Docker image used in CI
+    def check_host_linter_version(self, linter, pinned_version):
+        if pinned_version is None:
+            return
+        host_version = linter.get_linter_version()
+        if host_version == "ERROR" or host_version_matches(
+            host_version, pinned_version
+        ):
+            return
+        host_message = (
+            f"{linter.name}: {linter.linter_name} {host_version} found on this machine, "
+            f"but the MegaLinter Docker image uses {pinned_version}: results may differ from CI. "
+            f"Install {linter.linter_name} {pinned_version} to get the same results"
+        )
+        logging.warning(host_message)
+        self.add_tip("native", host_message)
+
+    def show_skipped_native_linters(self):
+        return config.get(self.request_id, "SHOW_SKIPPED_LINTERS", "true") == "true"
 
     # List all reporters, then instantiate each of them
     def load_reporters(self):
@@ -1413,7 +1548,7 @@ class Megalinter:
                 if len(heavy_dirs) > 0
                 else ""
             )
-            logging.warning(
+            gitignored_message = (
                 f"⚠️ More than 300 .gitignored files have been detected ({len(ignored_files)}). "
                 "To improve MegaLinter performances, consider adding more excluded directories "
                 "using the ADDITIONAL_EXCLUDED_DIRECTORIES variable. "
@@ -1423,6 +1558,8 @@ class Megalinter:
                 f"{heavy_dirs_info} "
                 f"See {ML_DOC_URL}/config-filtering/"
             )
+            logging.warning(gitignored_message)
+            self.add_tip("performance", gitignored_message)
         return ignored_files
 
     def initialize_output(self):

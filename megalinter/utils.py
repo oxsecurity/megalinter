@@ -32,6 +32,7 @@ REPO_HOME_DEFAULT = (
 )
 
 ANSI_ESCAPE_REGEX = re.compile(r"(\x9B|\x1B\[)[0-?]*[ -\/]*[@-~]")
+JSON_START_REGEX = re.compile(r"[\[{]")
 
 # Workspaces whose "git diff" already failed: list_updated_files runs once per
 # linted file, and a workspace that fails once keeps failing for the whole run
@@ -735,16 +736,17 @@ def file_is_generated(file_name: str) -> bool:
 
 
 def get_default_rules_location() -> str:
-    default_rules_location = (
-        "/action/lib/.automation"
-        if os.path.isdir("/action/lib/.automation")
-        else os.path.relpath(
-            os.path.relpath(
-                os.path.dirname(os.path.abspath(__file__)) + "/../TEMPLATES"
-            )
-        )
+    if os.path.isdir("/action/lib/.automation"):
+        return "/action/lib/.automation"
+    # Templates bundled in the PyPI package (native mode)
+    bundled_templates = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "_templates"
     )
-    return default_rules_location
+    if os.path.isdir(bundled_templates):
+        return bundled_templates
+    return os.path.relpath(
+        os.path.relpath(os.path.dirname(os.path.abspath(__file__)) + "/../TEMPLATES")
+    )
 
 
 def clean_string(stdout, sanitize=True) -> str:
@@ -912,7 +914,8 @@ def check_updated_file(file, repo_home, changed_files=None):
         changed_files = list_updated_files(repo_home)
     file_absolute = os.path.abspath(file)
     for changed_file in changed_files:
-        if changed_file in file_absolute:
+        # git lists paths with "/": on Windows, the linted file paths use "\"
+        if os.path.normpath(changed_file) in file_absolute:
             return True
     return False
 
@@ -933,6 +936,39 @@ def format_bullet_list(files):
     prefix = list_separator if any(files) is True else ""
     file_list = list_separator.join(files) if len(files) > 0 else ""
     return "{}{}".format(prefix, file_list)
+
+
+# Find the first JSON value of the expected type in a text that can also contain
+# other lines (logs, progress...). Uses the first value accepted by the predicate
+def find_json_value(text: str, value_type=(dict, list), predicate=None):
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"[\[{]", text):
+        try:
+            value, _ = decoder.raw_decode(text, match.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, value_type) and (predicate is None or predicate(value)):
+            return value
+    return None
+
+
+# Every top-level JSON value of a text mixing JSON and logs, in order of appearance
+def find_json_values(text: str, value_type=(dict, list), predicate=None) -> list:
+    decoder = json.JSONDecoder()
+    values: list = []
+    position = 0
+    while True:
+        match = JSON_START_REGEX.search(text, position)
+        if match is None:
+            return values
+        try:
+            value, end = decoder.raw_decode(text, match.start())
+        except json.JSONDecodeError:
+            position = match.start() + 1
+            continue
+        position = end
+        if isinstance(value, value_type) and (predicate is None or predicate(value)):
+            values.append(value)
 
 
 def find_json_in_stdout(stdout: str, sarif=True):
@@ -1254,3 +1290,11 @@ def blue(text):
 
 def cyan(text):
     return f"\033[36m{text}\033[0m"
+
+
+def add_workspace_replacements(workspace: str) -> None:
+    normalized = os.path.abspath(workspace).rstrip("/\\")
+    for separator in ("/", "\\"):
+        prefix = normalized.replace("\\", "/").replace("/", separator) + separator
+        if [prefix, ""] not in LIST_OF_REPLACEMENTS:
+            LIST_OF_REPLACEMENTS.insert(0, [prefix, ""])

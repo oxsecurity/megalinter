@@ -41,6 +41,7 @@ def make_linter(request_id, name="REPOSITORY_TRIVY", config_file=None):
     linter.linter_name = "trivy"
     linter.final_config_file = config_file
     linter.common_linter_errors = []
+    linter.log_lines_pre = []
     return linter
 
 
