@@ -5,6 +5,7 @@ mirror repositories, spaced retries, and offline fallback only when a
 database has already been downloaded.
 """
 
+# cspell:ignore misconf
 import os
 import tempfile
 import unittest
@@ -54,7 +55,8 @@ def cache_dir_with_db(root):
     return root
 
 
-class TrivyLinterDbRepositoriesTest(unittest.TestCase):
+# Each test gets its own configuration
+class TrivyConfigTestCase(unittest.TestCase):
     def setUp(self):
         self.request_id = str(uuid.uuid1())
         config.set_config(self.request_id, {})
@@ -62,6 +64,8 @@ class TrivyLinterDbRepositoriesTest(unittest.TestCase):
     def tearDown(self):
         config.delete(self.request_id)
 
+
+class TrivyLinterDbRepositoriesTest(TrivyConfigTestCase):
     def test_mirrors_added_by_default(self):
         linter = make_linter(self.request_id)
         cmd = linter.add_db_repository_arguments(["trivy", "fs", "."])
@@ -135,14 +139,7 @@ class TrivyLinterDbRepositoriesTest(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--db-repository") + 1], "sbom/trivy-db:2")
 
 
-class TrivyLinterCacheTest(unittest.TestCase):
-    def setUp(self):
-        self.request_id = str(uuid.uuid1())
-        config.set_config(self.request_id, {})
-
-    def tearDown(self):
-        config.delete(self.request_id)
-
+class TrivyLinterCacheTest(TrivyConfigTestCase):
     def test_cached_db_found_in_trivy_cache_dir(self):
         with tempfile.TemporaryDirectory() as cache_dir:
             cache_dir_with_db(cache_dir)
@@ -199,14 +196,7 @@ class TrivyLinterCacheTest(unittest.TestCase):
             self.assertEqual(cmd[-2:], ["--cache-dir", image_cache_dir])
 
 
-class TrivyLinterRetryTest(unittest.TestCase):
-    def setUp(self):
-        self.request_id = str(uuid.uuid1())
-        config.set_config(self.request_id, {})
-
-    def tearDown(self):
-        config.delete(self.request_id)
-
+class TrivyLinterRetryTest(TrivyConfigTestCase):
     # Replace Linter.execute_lint_command, which spawns a real process, by a
     # stub returning the given outputs, and neutralize the retry waits
     def run_lint(self, outputs, command=None, common_linter_errors=None):
