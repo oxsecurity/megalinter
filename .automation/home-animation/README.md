@@ -4,11 +4,11 @@
 [home page](https://megalinter.io/latest/) and of the README. Every scene shows the output of a real
 run on [oxsecurity/megalinter-demo](https://github.com/oxsecurity/megalinter-demo):
 
-| Scene                   | Capture                                                            | Source                                                                                                          |
-|-------------------------|--------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| Native mode             | `captures/native-run.txt`                                          | `npx mega-linter-runner@beta --native` on the `feature/weather-alerts` branch                                    |
-| Pull request comment    | `captures/pr-comment.md`                                           | Comment of MegaLinter on [pull request #1](https://github.com/oxsecurity/megalinter-demo/pull/1)                |
-| Coding agent            | `captures/agent-fix.md`, `captures/agent-fix.diff`, `captures/native-rerun.txt` | Fixes of the `fix/megalinter-errors` branch, then `npx mega-linter-runner@beta --native` on it                  |
+| Scene                | Capture                                                                         | Source                                                                                           |
+|----------------------|---------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| Native mode          | `captures/native-run.txt`                                                       | `npx mega-linter-runner@beta --native` on the `feature/weather-alerts` branch                    |
+| Pull request comment | `captures/pr-comment.md`                                                        | Comment of MegaLinter on [pull request #1](https://github.com/oxsecurity/megalinter-demo/pull/1) |
+| Coding agent         | `captures/agent-fix.md`, `captures/agent-fix.diff`, `captures/native-rerun.txt` | Fixes of the `fix/megalinter-errors` branch, then `npx mega-linter-runner@beta --native` on it   |
 
 ## Refresh the captures
 

@@ -2,14 +2,14 @@
 
 
 
-| Descriptor  |                                    Linter                                    |Files|Fixed|                                  Errors                                   |Max errors|Warnings|Elapsed time|
-|-------------|------------------------------------------------------------------------------|----:|----:|--------------------------------------------------------------------------:|---------:|-------:|-----------:|
-|❌ BASH      |[shellcheck](https://megalinter.io/10.2.0/descriptors/bash_shellcheck)        |    1|     |[1](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172)|          |       0|       0.46s|
-|❌ DOCKERFILE|[hadolint](https://megalinter.io/10.2.0/descriptors/dockerfile_hadolint)      |    1|     |[1](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172)|          |       0|       0.45s|
-|⚠️ MARKDOWN  |[markdownlint](https://megalinter.io/10.2.0/descriptors/markdown_markdownlint)|    1|     |[1](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172)|          |       0|       0.43s|
-|❌ PYTHON    |[bandit](https://megalinter.io/10.2.0/descriptors/python_bandit)              |    1|     |[2](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172)|          |       0|       1.13s|
-|❌ PYTHON    |[ruff](https://megalinter.io/10.2.0/descriptors/python_ruff)                  |    1|     |[1](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172)|          |       0|       0.02s|
-|❌ YAML      |[yamllint](https://megalinter.io/10.2.0/descriptors/yaml_yamllint)            |    1|     |[2](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172)|          |       0|       0.54s|
+| Descriptor    | Linter                                                                         | Files | Fixed |                                                                      Errors | Max errors | Warnings | Elapsed time |
+|---------------|--------------------------------------------------------------------------------|------:|------:|----------------------------------------------------------------------------:|-----------:|---------:|-------------:|
+| ❌ BASH       | [shellcheck](https://megalinter.io/10.2.0/descriptors/bash_shellcheck)         |     1 |       | [1](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172) |            |        0 |        0.46s |
+| ❌ DOCKERFILE | [hadolint](https://megalinter.io/10.2.0/descriptors/dockerfile_hadolint)       |     1 |       | [1](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172) |            |        0 |        0.45s |
+| ⚠️ MARKDOWN   | [markdownlint](https://megalinter.io/10.2.0/descriptors/markdown_markdownlint) |     1 |       | [1](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172) |            |        0 |        0.43s |
+| ❌ PYTHON     | [bandit](https://megalinter.io/10.2.0/descriptors/python_bandit)               |     1 |       | [2](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172) |            |        0 |        1.13s |
+| ❌ PYTHON     | [ruff](https://megalinter.io/10.2.0/descriptors/python_ruff)                   |     1 |       | [1](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172) |            |        0 |        0.02s |
+| ❌ YAML       | [yamllint](https://megalinter.io/10.2.0/descriptors/yaml_yamllint)             |     1 |       | [2](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172) |            |        0 |        0.54s |
 
 ## Detailed Issues
 
@@ -25,9 +25,9 @@ Test results:
    CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
    Location: ./app/alerts.py:2:0
-1	import os
-2	import subprocess
-3	
+1 import os
+2 import subprocess
+3 
 
 --------------------------------------------------
 >> Issue: [B602:subprocess_popen_with_shell_equals_true] subprocess call with shell=True identified, security issue.
@@ -35,28 +35,28 @@ Test results:
    CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b602_subprocess_popen_with_shell_equals_true.html
    Location: ./app/alerts.py:8:4
-7	    message="Storm alert for %s: level %s" % (city,level)
-8	    subprocess.call("notify-team " + message, shell=True)
-9	    return message
+7     message="Storm alert for %s: level %s" % (city,level)
+8     subprocess.call("notify-team " + message, shell=True)
+9     return message
 
 --------------------------------------------------
 
 Code scanned:
-	Total lines of code: 6
-	Total lines skipped (#nosec): 0
-	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+ Total lines of code: 6
+ Total lines skipped (#nosec): 0
+ Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
 Run metrics:
-	Total issues (by severity):
-		Undefined: 0
-		Low: 1
-		Medium: 0
-		High: 1
-	Total issues (by confidence):
-		Undefined: 0
-		Low: 0
-		Medium: 0
-		High: 2
+ Total issues (by severity):
+  Undefined: 0
+  Low: 1
+  Medium: 0
+  High: 1
+ Total issues (by confidence):
+  Undefined: 0
+  Low: 0
+  Medium: 0
+  High: 2
 Files skipped (0):
 ```
 
