@@ -55,11 +55,18 @@ def cache_dir_with_db(root):
     return root
 
 
-# Each test gets its own configuration
+# Each test gets its own configuration, and does not see the database shipped in the
+# MegaLinter docker image, where the tests run in CI
 class TrivyConfigTestCase(unittest.TestCase):
     def setUp(self):
         self.request_id = str(uuid.uuid1())
         config.set_config(self.request_id, {})
+        image_cache_patch = mock.patch(
+            "megalinter.linters.TrivyLinter.IMAGE_CACHE_DIR",
+            os.path.join(tempfile.gettempdir(), f"no-trivy-image-cache-{uuid.uuid1()}"),
+        )
+        image_cache_patch.start()
+        self.addCleanup(image_cache_patch.stop)
 
     def tearDown(self):
         config.delete(self.request_id)
