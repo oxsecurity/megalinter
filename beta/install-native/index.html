@@ -13165,6 +13165,7 @@ npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--nati
 <li>it is not available natively on your platform, or the tool it needs from your machine is missing</li>
 <li>it runs in project mode (it scans the whole repository)</li>
 <li>it took 10 seconds or more on your last run (the report of the previous run is read), or, when it has not run yet, its <code>linter_speed</code> is 2 or less (out of 5). The first run after a linter is installed is slower than the next ones, so it is not counted</li>
+<li>it is not in the flavor set by <code>MEGALINTER_FLAVOR</code>, so your CI does not run it: a Python linter with the <code>javascript</code> flavor would report errors, or fix files, that CI never checks. You can still add it to <code>NATIVE_LINTERS</code> to run it on your machine</li>
 </ul>
 <p>The linters left to CI are listed with their reason, and in the console of each run (<code>Skipped linters (not listed in NATIVE_LINTERS)</code>). A green native run is not a green CI: the skipped linters still run there.</p>
 <h2 id="what-is-installed-and-how">What is installed, and how</h2>

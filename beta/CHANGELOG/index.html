@@ -16264,6 +16264,7 @@
 <ul>
 <li><strong>CI keeps running every active linter</strong>: the proposal only scopes your local runs, and leaves the slow linters (spell, type and link checkers) and the ones scanning the whole repository to CI</li>
 <li>A linter that took <strong>10 seconds or more</strong> on your previous run is left to CI, and one that is slow by design (<code>linter_speed</code> 2 or less) too, until it has run</li>
+<li>Linters <strong>missing from your <code>MEGALINTER_FLAVOR</code></strong> are not proposed, as your CI does not run them. You can still add them to <code>NATIVE_LINTERS</code></li>
 <li>In a terminal it asks you to confirm or edit the list. Give the linter keys as arguments (<code>--native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT</code>) to skip the question</li>
 <li><code>--native --prerun</code> shows the proposal without installing or running anything, and your comments and the rest of <code>.mega-linter.yml</code> are kept when it is written</li>
 <li>New <code>megalinter setup</code> and <code>megalinter prerun</code> commands, and <code>--json</code> / <code>--sarif</code> options of <code>megalinter run</code></li>
@@ -16430,6 +16431,7 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li>Native mode: <strong>PYTHON_RUFF_FORMAT</strong> installs again from a run, instead of failing with <code>executable(s) not found after install: ruff-format</code></li>
 <li>Restore the <strong>GitHub repository cards</strong> on linter documentation pages and on the users page, after the <code>gh-card.dev</code> service shut down (#9433)</li>
 <li><strong>phplint</strong>: the default configuration uses <code>file-extensions</code>, removing the deprecation warning printed by phplint 9.8 on every run</li>
 <li>Windows: the <strong>Fixed</strong> column of the summary counts the files fixed in subfolders (it showed 0 for them)</li>
