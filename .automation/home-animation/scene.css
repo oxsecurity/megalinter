@@ -1,4 +1,5 @@
-/* Frames of 1280x720: OX Security navy background, readable on the light and dark themes of the site */
+/* Frames of 1280x720 in the colors of ox.security: hero gradient (blue, violet, pink, mint), white titles,
+   lime call-to-action pills with navy text, dark product windows. Reads well on light and dark pages */
 @font-face {
   font-family: "Satoshi";
   font-weight: 700;
@@ -24,15 +25,15 @@ body {
 }
 
 #stage {
-  background:
-    radial-gradient(circle at 12% 0%, rgb(63 17 247 / 45%), transparent 45%),
-    radial-gradient(
-      circle at 100% 100%,
-      rgb(198 244 60 / 10%),
-      transparent 40%
-    ),
-    #061c37;
-  color: #f7f7ff;
+  background: linear-gradient(
+    180deg,
+    #1c37ed 0%,
+    #5a4ff0 28%,
+    #9164f0 52%,
+    #e8a2f3 80%,
+    #d1f1f2 100%
+  );
+  color: #fff;
   display: flex;
   flex-direction: column;
   font-family: Satoshi, "Segoe UI", sans-serif;
@@ -48,13 +49,16 @@ body {
 }
 
 #caption b {
-  color: #c6f43c;
+  background: #c6f43c;
+  border-radius: 8px;
+  color: #061c37;
+  padding: 2px 12px;
 }
 
 #caption i {
-  border: 1px solid #c6f43c;
+  border: 1px solid #fff;
   border-radius: 10px;
-  color: #c6f43c;
+  color: #fff;
   font-size: 15px;
   font-style: normal;
   padding: 1px 8px;
@@ -81,28 +85,33 @@ body {
 
 .card-scene .tagline,
 .card-scene .ways {
-  color: #c6f43c;
+  color: #fff;
   font-size: 30px;
   font-weight: 700;
   margin: 0;
+  text-shadow: 0 2px 12px rgb(6 28 55 / 35%);
 }
 
 .card-scene .ways span + span::before {
-  color: #f7f7ff;
+  color: #fff;
   content: " · ";
 }
 
 .card-scene .site {
-  font-size: 22px;
-  margin-top: 18px;
-  opacity: 0.8;
+  background: #c6f43c;
+  border-radius: 10px;
+  color: #061c37;
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 26px;
+  padding: 8px 22px;
 }
 
 .window {
-  background: #03101f;
-  border: 1px solid #1d3a5f;
+  background: #111114;
+  border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 14px;
-  box-shadow: 0 18px 50px rgb(0 0 0 / 45%);
+  box-shadow: 0 24px 60px rgb(6 28 55 / 45%);
   flex: 1;
   flex-direction: column;
   overflow: hidden;
@@ -110,7 +119,7 @@ body {
 
 .window-bar {
   align-items: center;
-  background: #0b2547;
+  background: #1c1c22;
   display: flex;
   gap: 8px;
   height: 38px;
@@ -145,7 +154,7 @@ body {
 }
 
 .url {
-  background: #03101f;
+  background: #111114;
   border-radius: 8px;
   flex: 0 1 620px;
   margin: 0 auto;
@@ -177,8 +186,8 @@ body {
 }
 
 .console .side {
-  background: #061c37;
-  border: 1px solid #1d3a5f;
+  background: #18181d;
+  border: 1px solid #2c2c36;
   border-radius: 10px;
   flex: 1;
   overflow: hidden;

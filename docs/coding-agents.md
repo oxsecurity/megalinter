@@ -26,9 +26,35 @@ MegaLinter is designed to work hand in hand with your coding agent:
 
 ## Get started
 
-Install the [MegaLinter agent skills](https://github.com/oxsecurity/megalinter/tree/main/skills) at the root of your repository:
+### As a plugin (recommended)
 
-With **Claude Code** (the skills are copied directly into `.claude/skills/`):
+One command installs the four [MegaLinter agent skills](https://github.com/oxsecurity/megalinter/tree/main/skills) and the three sub-agents together, and keeps them updated.
+
+With **Claude Code**:
+
+```bash
+claude plugin marketplace add oxsecurity/megalinter
+claude plugin install megalinter@megalinter
+```
+
+In a Claude Code session, the same commands are `/plugin marketplace add oxsecurity/megalinter` then `/plugin install megalinter@megalinter`.
+
+With **another coding agent** (details in [Coding Agents (Plugins)](agent-plugins.md)):
+
+| Coding agent             | Install                                                                                                    |
+|:-------------------------|:-----------------------------------------------------------------------------------------------------------|
+| Cursor                   | Add `https://github.com/oxsecurity/megalinter` from **Customize → Plugins**, then install **MegaLinter**   |
+| GitHub Copilot           | `copilot plugin marketplace add oxsecurity/megalinter` then `copilot plugin install megalinter@megalinter` |
+| Codex                    | `codex plugin marketplace add oxsecurity/megalinter`, then install from the `/plugins` browser             |
+| Gemini CLI / Antigravity | `gemini extensions install https://github.com/oxsecurity/megalinter`                                       |
+
+The sub-agents ship with the plugin on Claude Code and Cursor. The other coding agents install the skills only, which run the same steps in the main conversation.
+
+### As skills committed in your repository
+
+When your agent has no plugin system, or when you want the skills versioned with your repository, copy them at the root of your repository with the skills CLI.
+
+With **Claude Code** (the skills are copied into `.claude/skills/`):
 
 ```bash
 npx skills add oxsecurity/megalinter/skills -s '*' -a claude-code -y

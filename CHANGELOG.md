@@ -175,11 +175,14 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
-  - New **[home page](https://megalinter.io/latest/)**: the three ways to run MegaLinter (in CI with Docker, on your machine with **native mode (beta)**, from your coding agent) with their command, the main features at a glance, and the organizations using MegaLinter
+  - New **[home page](https://megalinter.io/latest/)** in the ox.security colors: a native run in the hero, the key figures, a carousel of the organizations using MegaLinter, the three ways to run it (in CI with Docker, on your machine with **native mode (beta)**, from your coding agent) with their command, and the main features at a glance
+    - The **header** of every page links to the main sections: Get started, Install, Configuration, Linters, Reporters, Plugins and Coding agents
     - A new **animation** shows a native run, the MegaLinter comment on a pull request, then a coding agent fixing the errors. It is built from real runs on the [megalinter-demo](https://github.com/oxsecurity/megalinter-demo) repository
-    - A new **banner** shows where MegaLinter runs, your own linters as plugins, and up-to-date download and usage figures
+    - A new **banner** at the top of the README shows where MegaLinter runs, your own linters as plugins, and up-to-date download and usage figures
     - A feature card explains how to **run your own linters** with a [plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin)
     - The **README** is now a short introduction with links to the documentation
+  - The **[Configuration](https://megalinter.io/latest/configuration/)** page, linked from the header and from the console log of failing runs, is now an overview of the configuration pages, instead of an outdated copy of them
+  - The [Coding Agents](https://megalinter.io/latest/coding-agents/) and installation pages recommend installing MegaLinter as an **agent plugin** (`claude plugin install megalinter@megalinter` with Claude Code): one command installs the skills and the sub-agents, and keeps them updated. Copying the skills in your repository with `npx skills add` stays available
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
 
@@ -216,7 +219,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Dev
 
   - **Documentation sources**: the pages of `docs/` are edited directly, `README.md` is not split into them anymore
-    - `docs/index.md` is a hand-written page: `build.py` refreshes only its `home-*` blocks (`generate_home_page()`: counts, badges, logos, and the "They use MegaLinter" carousel from `docs/used-by-stats.md` and `USED_BY_ORGANIZATIONS`)
+    - `docs/index.md` is a hand-written page: `build.py` refreshes only its `home-*` blocks (`generate_home_page()`: counts, figures, logos, and the "They use MegaLinter" carousel from `docs/used-by-stats.md`, in the order of `USED_BY_ORGANIZATIONS`)
+    - The docker pulls figure of the home page comes from `DOCKER_PULLS_BADGE` in `build.py`, updated by `docker_stats.py`
+    - The linter documentation pages link to `config-activation` and `config-apply-fixes` instead of the anchors of `configuration`
+    - `docs/overrides/partials/header.html` copies the header of the theme to add the links of `extra.header_links` (`mkdocs.yml`): keep it in sync when upgrading Zensical
     - The linters, flavors, plugins and referring linters tables are written in `docs/supported-linters.md`, `docs/flavors.md`, `docs/plugins.md` and `docs/articles.md` (`replace_in_doc_page()`)
     - `.automation/home-animation/render.py` renders `docs/assets/images/megalinter-tour.gif` from the captures of real runs with Edge or Chrome in headless mode and Pillow (new dev requirement), see its README
     - `.automation/home-banner/render_banner.py` renders `docs/assets/images/megalinter-banner.png` from `banner.html`, with the figures of the documentation, see its README

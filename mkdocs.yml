@@ -67,6 +67,22 @@ extra_javascript:
 extra_css:
   - stylesheets/extra.css
 extra:
+  # Links of the header, on every page (docs/overrides/partials/header.html)
+  header_links:
+    - name: Get started
+      link: quick-start/
+    - name: Install
+      link: install-assisted/
+    - name: Configuration
+      link: configuration/
+    - name: Linters
+      link: supported-linters/
+    - name: Reporters
+      link: reporters/
+    - name: Plugins
+      link: plugins/
+    - name: Coding agents
+      link: coding-agents/
   version:
     provider: mike
     default: latest
@@ -88,8 +104,8 @@ nav:
   - "Quick Start": "quick-start.md"
   - "Coding Agents": "coding-agents.md"
   - "Installation":
-    - "Coding Agents (Skills)": "install-agent-skills.md"
     - "Coding Agents (Plugins)": "agent-plugins.md"
+    - "Coding Agents (Skills)": "install-agent-skills.md"
     - "Assisted Installation": "install-assisted.md"
     - "Which version to use ?": "install-version.md"
     - "GitHub Actions": "install-github.md"
@@ -102,7 +118,8 @@ nav:
     - "Docker (CLI)": "install-docker.md"
     - "Without Docker (beta)": "install-native.md"
     - "Run locally": "install-locally.md"
-  - "Configuration": 
+  - "Configuration":
+    - "Overview": "configuration.md"
     - ".mega-linter.yml file": "config-file.md"
     - "Common Variables": "config-variables.md"
     - "Activation / Deactivation": "config-activation.md"

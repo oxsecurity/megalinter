@@ -196,40 +196,41 @@ AGENT_LOGOS = [
     ("openhands", "OpenHands"),
     ("qwen-code", "Qwen Code"),
 ]
-# Organizations shown in the "They use MegaLinter" carousel of the home page, when one of their
-# repositories is in docs/used-by-stats.md (github-dependents-info): login -> label
+# Organizations shown in the "They use MegaLinter" carousel of the home page, in this order,
+# when one of their repositories is in docs/used-by-stats.md (github-dependents-info):
+# login -> label
 # cspell:disable
 USED_BY_ORGANIZATIONS = {
     "microsoft": "Microsoft",
-    "Azure": "Microsoft Azure",
-    "GoogleCloudPlatform": "Google Cloud",
-    "awslabs": "AWS Labs",
     "github": "GitHub",
-    "elastic": "Elastic",
-    "newrelic": "New Relic",
+    "awslabs": "AWS Labs",
+    "GoogleCloudPlatform": "Google Cloud",
     "Boeing": "Boeing",
-    "cisagov": "CISA",
     "NationalSecurityAgency": "NSA",
-    "GSA": "U.S. General Services Administration",
-    "ministryofjustice": "UK Ministry of Justice",
-    "ZEISS": "ZEISS",
-    "philips-software": "Philips",
+    "cisagov": "CISA",
+    "elastic": "Elastic",
+    "Azure": "Microsoft Azure",
     "RedHatProductSecurity": "Red Hat",
+    "nektos": "nektos/act",
+    "newrelic": "New Relic",
+    "philips-software": "Philips",
+    "ZEISS": "ZEISS",
     "ExpediaGroup": "Expedia Group",
     "linuxfoundation": "Linux Foundation",
-    "OpenZeppelin": "OpenZeppelin",
-    "apigee": "Apigee",
-    "rasa": "Rasa",
-    "bevyengine": "Bevy",
-    "argoproj-labs": "Argo",
-    "input-output-hk": "Input Output",
-    "OvertureMaps": "Overture Maps",
-    "svt": "SVT",
-    "nektos": "nektos/act",
-    "PRQL": "PRQL",
-    "uxlfoundation": "UXL Foundation",
     "dysonltd": "Dyson",
     "XeroAPI": "Xero",
+    "PRQL": "PRQL",
+    "ministryofjustice": "UK Ministry of Justice",
+    "GSA": "U.S. General Services Administration",
+    "OpenZeppelin": "OpenZeppelin",
+    "apigee": "Apigee",
+    "uxlfoundation": "UXL Foundation",
+    "bevyengine": "Bevy",
+    "OvertureMaps": "Overture Maps",
+    "argoproj-labs": "Argo",
+    "input-output-hk": "Input Output",
+    "rasa": "Rasa",
+    "svt": "SVT",
     "pantheon-systems": "Pantheon",
     "hackclub": "Hack Club",
 }
@@ -239,13 +240,9 @@ USED_BY_STATS_ROW_REGEX = re.compile(
     r"\[(?P<owner>[^\]]+)\]\(https://github\.com/[^)]+\) / "
     r"\[(?P<repo>[^\]]+)\]\((?P<url>https://github\.com/[^)]+)\)\s*\|\s*(?P<stars>\d+)"
 )
-# The docker pulls count is updated by .automation/docker_stats.py
-HOME_BADGES_MD = """![GitHub release](https://img.shields.io/github/v/release/oxsecurity/megalinter?sort=semver&color=%23FD80CD)
-[![Docker Pulls](https://img.shields.io/badge/docker%20pulls-29.8M-blue?color=%23FD80CD)](https://megalinter.io/flavors/)
-[![Downloads/week](https://img.shields.io/npm/dw/mega-linter-runner.svg?color=%23FD80CD)](https://npmjs.org/package/mega-linter-runner)
-[![GitHub stars](https://img.shields.io/github/stars/oxsecurity/megalinter?cacheSeconds=3600&color=%23FD80CD)](https://github.com/oxsecurity/megalinter/stargazers/)
-[![Dependents](https://img.shields.io/static/v1?label=Used%20by&message=2180&color=%23FD80CD&logo=slickpic)](https://github.com/oxsecurity/megalinter/network/dependents)
-[![GitHub contributors](https://img.shields.io/github/contributors/oxsecurity/megalinter.svg?color=%23FD80CD)](https://github.com/oxsecurity/megalinter/graphs/contributors/)"""  # noqa: E501
+USED_BY_TOTAL_REGEX = re.compile(r"label=Used%20by&message=(?P<total>\d+)")
+# The docker pulls count of this badge is updated by .automation/docker_stats.py
+DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-29.8M-blue"
 
 DESCRIPTORS_FOR_BUILD_CACHE = None
 
@@ -1632,8 +1629,8 @@ def build_linter_doc_body(linter, plugin=None):
     else:
         logging.warning(f"Unable to find github repository for {linter.linter_name}")
     # Mega-linter variables
-    activation_url = MKDOCS_URL_ROOT + "/configuration/#activation-and-deactivation"
-    apply_fixes_url = MKDOCS_URL_ROOT + "/configuration/#apply-fixes"
+    activation_url = MKDOCS_URL_ROOT + "/config-activation/"
+    apply_fixes_url = MKDOCS_URL_ROOT + "/config-apply-fixes/"
     linter_doc_md += [
         "## Configuration in MegaLinter",
         "",
@@ -4017,41 +4014,68 @@ def logo_rows_html(link_root, image_root):
 # Blocks of the home page (docs/index.md) that follow the linters and the integrations
 def generate_home_page(linters_by_type):
     home_page = "index"
-    replace_in_doc_page(home_page, "home-badges", HOME_BADGES_MD)
     linters_number = sum(
         count_active_linters(linters_by_type[linter_type])
         for linter_type in ["language", "format", "tooling_format", "other"]
     )
+    languages_number = count_active_linters(linters_by_type["language"])
+    formats_number = count_active_linters(linters_by_type["format"])
+    tooling_formats_number = count_active_linters(linters_by_type["tooling_format"])
     replace_in_doc_page(
         home_page,
         "home-counts",
         f"**{linters_number} linters** for "
-        f"[**{count_active_linters(linters_by_type['language'])} languages**](supported-linters.md#languages), "
-        f"[**{count_active_linters(linters_by_type['format'])} formats**](supported-linters.md#formats) and "
-        f"[**{count_active_linters(linters_by_type['tooling_format'])} tooling formats**]"
-        "(supported-linters.md#tooling-formats), ready to use in any CI or on your machine.",
+        f"[**{languages_number} languages**](supported-linters.md#languages), "
+        f"[**{formats_number} formats**](supported-linters.md#formats) and "
+        f"[**{tooling_formats_number} tooling formats**](supported-linters.md#tooling-formats), "
+        "in one open-source tool. Run it in your CI, on your machine, or from your coding agent.",
     )
-    replace_in_doc_page(home_page, "home-logos", logo_rows_html("", ""))
-    replace_in_doc_page(home_page, "home-users", used_by_carousel_html())
-
-
-# Most starred repository of each organization of USED_BY_ORGANIZATIONS using MegaLinter,
-# scrolled twice in a row so the CSS animation loops without a jump
-def used_by_carousel_html():
     with open(f"{REPO_HOME}/docs/used-by-stats.md", "r", encoding="utf-8") as f:
         used_by_stats = f.read()
-    items = []
-    owners = set()
+    stats = [
+        (str(linters_number), "linters, and your own with plugins"),
+        (
+            str(languages_number),
+            f"languages, and {formats_number + tooling_formats_number} file formats",
+        ),
+        (re.search(r"pulls-([^-]+)-blue", DOCKER_PULLS_BADGE).group(1), "Docker pulls"),
+        (
+            f"{int(USED_BY_TOTAL_REGEX.search(used_by_stats).group('total')):,}",
+            "repositories use it",
+        ),
+    ]
+    replace_in_doc_page(
+        home_page,
+        "home-stats",
+        '<div class="ml-stats" markdown="0">\n'
+        + "\n".join(
+            f'<div class="ml-stat"><strong>{value}</strong><span>{label}</span></div>'
+            for value, label in stats
+        )
+        + "\n</div>",
+    )
+    replace_in_doc_page(home_page, "home-logos", logo_rows_html("", ""))
+    replace_in_doc_page(home_page, "home-users", used_by_carousel_html(used_by_stats))
+
+
+# Most starred repository of each organization of USED_BY_ORGANIZATIONS using MegaLinter, in the
+# order of USED_BY_ORGANIZATIONS, scrolled twice in a row so the CSS animation loops without a jump
+def used_by_carousel_html(used_by_stats):
+    best_repos = {}
     for match in USED_BY_STATS_ROW_REGEX.finditer(used_by_stats):
         owner = match.group("owner")
-        if owner not in USED_BY_ORGANIZATIONS or owner in owners:
+        if owner in USED_BY_ORGANIZATIONS and owner not in best_repos:
+            best_repos[owner] = match
+    items = []
+    for owner, label in USED_BY_ORGANIZATIONS.items():
+        if owner not in best_repos:
             continue
-        owners.add(owner)
+        match = best_repos[owner]
         items.append(
             f'<a class="ml-user" href="{match.group("url")}" target="_blank" '
             f'title="{owner}/{match.group("repo")} ({int(match.group("stars"))} stars)">'
             f'<img src="{match.group("avatar")}?s=96&v=4" alt="" loading="lazy">'
-            f"<span>{html_escape(USED_BY_ORGANIZATIONS[owner])}</span></a>"
+            f"<span>{html_escape(label)}</span></a>"
         )
     track = "\n".join(items)
     return (

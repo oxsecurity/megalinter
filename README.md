@@ -81,7 +81,7 @@ MegaLinter has **native integrations** with popular CI/CD tools and is compliant
 
 - **In your CI, with Docker** (default): `npx mega-linter-runner --install` generates the workflow for [GitHub Actions](https://megalinter.io/latest/install-github/), [GitLab CI](https://megalinter.io/latest/install-gitlab/), [Azure Pipelines](https://megalinter.io/latest/install-azure/), [Bitbucket Pipelines](https://megalinter.io/latest/install-bitbucket/), [Jenkins](https://megalinter.io/latest/install-jenkins/) and [other CI tools](https://megalinter.io/latest/install-assisted/).
 - **On your machine, without Docker** ([native mode](https://megalinter.io/latest/install-native/), beta): `npx mega-linter-runner@beta --native-setup` proposes the linters your repository needs and installs only those, then `npx mega-linter-runner@beta --native` lints in seconds, on Linux, macOS (Apple Silicon), Windows (Git Bash) or WSL.
-- **With your coding agent**: `npx skills add oxsecurity/megalinter/skills`, then ask your agent to _"setup megalinter"_. It sets MegaLinter up, runs it and fixes the errors it finds. Works with [Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and more](https://megalinter.io/latest/coding-agents/).
+- **With your coding agent**: `claude plugin marketplace add oxsecurity/megalinter` then `claude plugin install megalinter@megalinter`, then ask your agent to _"setup megalinter"_. It sets MegaLinter up, runs it and fixes the errors it finds. Works with [Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and more](https://megalinter.io/latest/coding-agents/).
 
 ## What MegaLinter does
 

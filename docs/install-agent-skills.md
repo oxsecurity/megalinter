@@ -6,7 +6,9 @@ description: Setup and drive MegaLinter from Claude Code, Cursor, GitHub Copilot
 
 # Coding agents (skills)
 
-MegaLinter ships [**agent skills**](https://github.com/oxsecurity/megalinter/tree/main/skills) making it easy to drive from coding agents like **Claude Code, Cursor CLI, GitHub Copilot CLI, Codex, Antigravity or OpenCode**:
+MegaLinter ships [**agent skills**](https://github.com/oxsecurity/megalinter/tree/main/skills) making it easy to drive from coding agents like **Claude Code, Cursor CLI, GitHub Copilot CLI, Codex, Antigravity or OpenCode**.
+
+The [agent plugin](agent-plugins.md) is the recommended way to install them: one command installs the skills and the sub-agents, and keeps them updated. Use the commands below when your agent has no plugin system, or to copy the skills in your repository.
 
 With **Claude Code** (the skills are copied directly into `.claude/skills/`):
 
