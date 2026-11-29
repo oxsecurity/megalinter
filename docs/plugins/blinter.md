@@ -31,8 +31,8 @@ Error and Security findings fail the run. Warning, Style, and Performance findin
 
 ## Configuration in MegaLinter
 
-- Enable blinter by adding `BATCH_BLINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable blinter by adding `BATCH_BLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable blinter by adding `BATCH_BLINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable blinter by adding `BATCH_BLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                   | Description                                                                                                                                                                                                                                                             | Default value      |
 |--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|

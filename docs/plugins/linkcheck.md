@@ -25,10 +25,10 @@ Plugin to check and validate markdown links exist and working
 
 ## Configuration in MegaLinter
 
-- Enable linkcheck by adding `MDLINKCHECK_LINKCHECK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable linkcheck by adding `MDLINKCHECK_LINKCHECK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable linkcheck by adding `MDLINKCHECK_LINKCHECK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable linkcheck by adding `MDLINKCHECK_LINKCHECK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `MDLINKCHECK_LINKCHECK` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `MDLINKCHECK_LINKCHECK` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                          | Description                                                                                                                                                                                                         | Default value    |
 |---------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------|

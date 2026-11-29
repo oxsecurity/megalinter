@@ -481,6 +481,8 @@ nav:
       - "lintlang": "plugins/lintlang.md"
       - "blinter": "plugins/blinter.md"
       - "glsec": "plugins/glsec.md"
+      - "onpush-census": "plugins/onpush-census.md"
+      - "compose-lint": "plugins/compose-lint.md"
 # plugins-end
   - "Special thanks": "special-thanks.md"
   - "Sponsoring": 'sponsor.md'

@@ -25,10 +25,10 @@ The uncompromising Jupyter notebook formatter
 
 ## Configuration in MegaLinter
 
-- Enable jupyfmt by adding `JUPYTER_JUPYFMT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable jupyfmt by adding `JUPYTER_JUPYFMT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable jupyfmt by adding `JUPYTER_JUPYFMT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable jupyfmt by adding `JUPYTER_JUPYFMT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `JUPYTER_JUPYFMT` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `JUPYTER_JUPYFMT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                    | Description                                                                                                                                                                                                         | Default value      |
 |---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|

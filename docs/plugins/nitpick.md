@@ -23,10 +23,10 @@ Command-line tool and flake8 plugin to enforce the same settings across multiple
 
 ## Configuration in MegaLinter
 
-- Enable nitpick by adding `NITPICK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable nitpick by adding `NITPICK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable nitpick by adding `NITPICK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable nitpick by adding `NITPICK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `NITPICK` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `NITPICK` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                            | Description                                                                                                                                                                                                         | Default value      |
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|

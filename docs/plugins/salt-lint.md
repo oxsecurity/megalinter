@@ -27,8 +27,8 @@ Checks Salt State files (SLS) for best practices and behavior that could potenti
 
 ## Configuration in MegaLinter
 
-- Enable saltlint by adding `SALT_SALTLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable saltlint by adding `SALT_SALTLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable saltlint by adding `SALT_SALTLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable saltlint by adding `SALT_SALTLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                  | Description                                                                                                                                                                                                         | Default value      |
 |-------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|

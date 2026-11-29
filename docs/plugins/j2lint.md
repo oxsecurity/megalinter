@@ -27,8 +27,8 @@ Plugin to lint Jinja2 files
 
 ## Configuration in MegaLinter
 
-- Enable j2lint by adding `PYTHON_J2LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable j2lint by adding `PYTHON_J2LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable j2lint by adding `PYTHON_J2LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable j2lint by adding `PYTHON_J2LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                  | Description                                                                                                                                                                                                         | Default value                  |
 |-------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------|
