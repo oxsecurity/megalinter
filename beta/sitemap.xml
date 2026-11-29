@@ -10,6 +10,9 @@
         <loc>https://megalinter.io/beta/agent-plugins/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/agentic-engineering/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/all_linters/</loc>
       </url>
       <url>
@@ -1138,6 +1141,9 @@
         <loc>https://megalinter.io/beta/plugins/blinter/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/plugins/compose-lint/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/plugins/docker-compose-linter/</loc>
       </url>
       <url>
@@ -1166,6 +1172,9 @@
       </url>
       <url>
         <loc>https://megalinter.io/beta/plugins/nitpick/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/plugins/onpush-census/</loc>
       </url>
       <url>
         <loc>https://megalinter.io/beta/plugins/repolinter/</loc>

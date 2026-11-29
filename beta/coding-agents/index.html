@@ -16,7 +16,7 @@
       
       
       
-        <link rel="prev" href="../quick-start/">
+        <link rel="prev" href="../agentic-engineering/">
       
       
         <link rel="next" href="../agent-plugins/">
@@ -325,6 +325,81 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Coding Agents
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Coding Agents
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agentic-engineering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter for coding agents
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
     <li class="md-nav__item md-nav__item--active">
       
       
@@ -340,7 +415,7 @@
   <span class="md-ellipsis">
     
   
-  Coding Agents
+  Skills and sub-agents
 
     
   </span>
@@ -357,7 +432,7 @@
   <span class="md-ellipsis">
     
   
-  Coding Agents
+  Skills and sub-agents
 
     
   </span>
@@ -457,6 +532,15 @@
     </ul>
   
 </nav>
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -12311,6 +12395,60 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/onpush-census/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  onpush-census
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/compose-lint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  compose-lint
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -12852,7 +12990,8 @@
 <!-- markdownlint-disable MD013 -->
 
 <h1 id="coding-agents">Coding Agents</h1>
-<p>MegaLinter is designed to work hand in hand with your coding agent:</p>
+<p>Coding agents write code faster than anyone can review it: linters give them deterministic feedback they can not argue with, and catch what they slip in (secrets, vulnerable dependencies, insecure defaults). MegaLinter checks your agent's changes in seconds, guides its fixes, and checks every pull request again in CI. Why it matters and the recommended setup: <a href="../agentic-engineering/">MegaLinter for coding agents</a>.</p>
+<p>MegaLinter works hand in hand with your coding agent:</p>
 <p><a href="https://claude.com/product/claude-code"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/claude.png?raw=true" data-type="image"><img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/claude.png?raw=true" alt="Claude Code" height="40" style="height:40px"></a></a>
 <a href="https://cursor.com"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/cursor.png?raw=true" data-type="image"><img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/cursor.png?raw=true" alt="Cursor" height="40" style="height:40px"></a></a>
 <a href="https://github.com/features/copilot"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/github-copilot.png?raw=true" data-type="image"><img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/github-copilot.png?raw=true" alt="GitHub Copilot CLI" height="40" style="height:40px"></a></a>
@@ -12937,11 +13076,11 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
 </tr>
 <tr>
 <td style="text-align: left;"><strong>megalinter-check</strong></td>
-<td style="text-align: left;">Collects errors: watches a MegaLinter CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or runs MegaLinter locally with docker/podman</td>
+<td style="text-align: left;">Collects errors: watches a MegaLinter CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or runs MegaLinter locally: natively without Docker when <code>NATIVE_LINTERS</code> is set (seconds per run), otherwise with docker/podman</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>megalinter-fix</strong></td>
-<td style="text-align: left;">Fixes errors guided by a per-linter fix guide (one for each of the 124 linters, loaded only when its linter has errors), asks you before disabling rules or pushing</td>
+<td style="text-align: left;">Fixes errors guided by a per-linter fix guide (one for each linter, loaded only when its linter has errors), asks you before disabling rules or pushing</td>
 </tr>
 </tbody>
 </table>
@@ -12955,7 +13094,7 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
     C --&gt;|"watch mode"| W[["👀 megalinter-watcher&lt;br/&gt;sub-agent, low-cost model"]]
     W --&gt; CI[/"CI job logs&lt;br/&gt;GitHub / GitLab / Azure / Bitbucket"/]
     C --&gt;|"local mode"| RUN[["🐳 megalinter-runner&lt;br/&gt;sub-agent, low-cost model"]]
-    RUN --&gt; IMG[/"MegaLinter Docker image&lt;br/&gt;docker or podman"/]
+    RUN --&gt; IMG[/"Native linters (NATIVE_LINTERS, seconds)&lt;br/&gt;or the MegaLinter Docker image"/]
     W --&gt; ERR[/"📋 Compact error list&lt;br/&gt;grouped by linter"/]
     RUN --&gt; ERR
     ERR --&gt; F["🔧 megalinter-fix"]
@@ -12963,7 +13102,7 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
     F --&gt; FX2[["🤖 megalinter-fixer&lt;br/&gt;+ markdown_markdownlint fix guide"]]
     FX1 --&gt; RES[/"✏️ Fixed files&lt;br/&gt;+ proposed rule disables"/]
     FX2 --&gt; RES
-    RES --&gt;|"you confirm disables"| RC["♻️ Targeted re-check&lt;br/&gt;parallel standalone linter images"]
+    RES --&gt;|"you confirm disables"| RC["♻️ Targeted re-check&lt;br/&gt;native run, or parallel standalone linter images"]
     RC --&gt;|"errors remain (max 3 loops)"| F
     RC --&gt;|"clean"| DONE(["✅ Commit on a branch&lt;br/&gt;(never on main)"])
 
@@ -13073,7 +13212,7 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../quick-start/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Quick Start">
+          <a href="../agentic-engineering/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MegaLinter for coding agents">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -13083,7 +13222,7 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
                 Previous
               </span>
               <div class="md-ellipsis">
-                Quick Start
+                MegaLinter for coding agents
               </div>
             </div>
           </a>
