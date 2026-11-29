@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="List of all configuration variables that can be used to customize the use of MegaLinter (activation, filtering, auto-update, pre-post commands…)">
+        <meta name="description" content="Configure MegaLinter with a .mega-linter.yml file or environment variables - activation, filtering, fixes, linter variables, pre and post commands">
       
       
         <meta name="author" content="Nicolas Vuillamy">
@@ -16,6 +16,10 @@
       
       
       
+        <link rel="prev" href="../install-locally/">
+      
+      
+        <link rel="next" href="../config-file/">
       
       
         
@@ -26,7 +30,7 @@
     
     
       
-        <title>MegaLinter configuration Guide - MegaLinter by OX Security</title>
+        <title>Configure MegaLinter - MegaLinter by OX Security</title>
       
     
     
@@ -64,13 +68,13 @@
 <meta name="twitter:image:src" content="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-logo.png" />
 <meta name="twitter:site" content="@nvuillam" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="MegaLinter configuration Guide" />
-<meta name="twitter:description" content="List of all configuration variables that can be used to customize the use of MegaLinter (activation, filtering, auto-update, pre-post commands…)" />
+<meta name="twitter:title" content="Configure MegaLinter" />
+<meta name="twitter:description" content="Configure MegaLinter with a .mega-linter.yml file or environment variables - activation, filtering, fixes, linter variables, pre and post commands" />
 <meta property="og:image" content="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-logo.png" />
-<meta property="og:image:alt" content="🦙 MegaLinter analyzes 48 languages, 22 formats, 19 tooling formats, excessive copy-pastes and spelling mistakes in your repository sources with a GitHub Action, other CI tools or locally." />
+<meta property="og:image:alt" content="MegaLinter by OX Security" />
 <meta property="og:site_name" content="MegaLinter" />
-<meta property="og:title" content="MegaLinter configuration Guide" />
-<meta property="og:description" content="List of all configuration variables that can be used to customize the use of MegaLinter (activation, filtering, auto-update, pre-post commands…)" />
+<meta property="og:title" content="Configure MegaLinter" />
+<meta property="og:description" content="Configure MegaLinter with a .mega-linter.yml file or environment variables - activation, filtering, fixes, linter variables, pre and post commands" />
 
 
 
@@ -130,12 +134,31 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MegaLinter configuration Guide
+              Configure MegaLinter
             
           </span>
         </div>
       </div>
     </div>
+    
+      <div class="ml-header-links">
+        
+          <a href="../quick-start/" class="ml-header-link">Get started</a>
+        
+          <a href="../install-assisted/" class="ml-header-link">Install</a>
+        
+          <a href="././" class="ml-header-link">Configuration</a>
+        
+          <a href="../supported-linters/" class="ml-header-link">Linters</a>
+        
+          <a href="../reporters/" class="ml-header-link">Reporters</a>
+        
+          <a href="../plugins/" class="ml-header-link">Plugins</a>
+        
+          <a href="../coding-agents/" class="ml-header-link">Coding agents</a>
+        
+      </div>
+    
     
       
         <form class="md-header__option" data-md-component="palette">
@@ -373,14 +396,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../install-agent-skills/" class="md-nav__link">
+      <a href="../agent-plugins/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Coding Agents (Skills)
+  Coding Agents (Plugins)
 
     
   </span>
@@ -400,14 +423,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../agent-plugins/" class="md-nav__link">
+      <a href="../install-agent-skills/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Coding Agents (Plugins)
+  Coding Agents (Skills)
 
     
   </span>
@@ -756,18 +779,20 @@
       
   
   
+    
   
   
+  
     
     
     
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
         
           
           <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
@@ -788,7 +813,7 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
             <label class="md-nav__title" for="__nav_5">
               <span class="md-nav__icon md-icon"></span>
               
@@ -797,6 +822,91 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#going-further" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Going further
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
               
                 
                   
@@ -12589,143 +12699,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#common-variables" class="md-nav__link">
+  <a href="#going-further" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Common variables
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#activation-and-deactivation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Activation and deactivation
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#filter-linted-files" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Filter linted files
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#apply-fixes" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Apply fixes
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Apply fixes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#apply-fixes-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Apply fixes issues
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#notes" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Notes
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#linter-specific-variables" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Linter specific variables
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pre-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Pre-commands
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#post-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Post-commands
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#environment-variables-security" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Environment variables security
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Environment variables security">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#security-boundaries-and-threat-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Security boundaries and threat model
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#cli-lint-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        CLI lint mode
+        Going further
       </span>
     </span>
   </a>
@@ -12752,439 +12729,87 @@
   
 
 
-<!-- markdownlint-disable MD013 -->
-<!-- Generated by .automation/build.py, please do not update manually -->
-<!-- configuration-section-start -->
+<!-- markdownlint-disable MD013 MD030 MD033 -->
 
 <h1 id="configuration">Configuration</h1>
-<p>MegaLinter configuration variables are defined in a <strong>.mega-linter.yml</strong> file at the root of the repository or with <strong>environment variables</strong>.
-You can see an example config file in this repo: <a href="https://github.com/oxsecurity/megalinter/blob/main/.mega-linter.yml"><strong>.mega-linter.yml</strong></a></p>
-<p>Configuration is assisted with autocompletion and validation in most commonly used IDEs, thanks to <a href="https://megalinter.io/json-schemas/configuration.html">JSON schema</a> stored on <a href="https://www.schemastore.org/">schemastore.org</a></p>
-<ul>
-<li>VSCode: You need a VSCode extension like <a href="https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml">Red Hat YAML</a></li>
-<li>IDEA family: Auto-completion natively supported</li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/assisted-configuration.gif"><img alt="Assisted configuration" src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/assisted-configuration.gif" /></a></p>
-<h2 id="common-variables">Common variables</h2>
-<table>
-<thead>
-<tr>
-<th><strong>ENV VAR</strong></th>
-<th><strong>Default Value</strong></th>
-<th><strong>Notes</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>ADDITIONAL_EXCLUDED_DIRECTORIES</strong></td>
-<td>[]</td>
-<td>List of additional excluded directory basenames. they're excluded at any nested level.</td>
-</tr>
-<tr>
-<td><a href="../configuration/#apply-fixes"><strong>APPLY_FIXES</strong></a></td>
-<td><code>none</code></td>
-<td>Activates formatting and autofix <a href="../configuration/#apply-fixes">(more info)</a></td>
-</tr>
-<tr>
-<td><strong>CLEAR_REPORT_FOLDER</strong></td>
-<td><code>false</code></td>
-<td>Flag to clear files from report folder (usually megalinter-reports) before starting the linting process</td>
-</tr>
-<tr>
-<td><strong>DEFAULT_BRANCH</strong></td>
-<td><code>HEAD</code></td>
-<td>Deprecated: The name of the repository's default branch.</td>
-</tr>
-<tr>
-<td><strong>DEFAULT_WORKSPACE</strong></td>
-<td><code>/tmp/lint</code></td>
-<td>The location containing files to lint if you are running locally.</td>
-</tr>
-<tr>
-<td><strong>DISABLE_ERRORS</strong></td>
-<td><code>false</code></td>
-<td>Flag to have the linter complete with exit code 0 even if errors were detected.</td>
-</tr>
-<tr>
-<td><a href="#activation-and-deactivation"><strong>DISABLE</strong></a></td>
-<td><!-- --></td>
-<td>List of disabled descriptors keys <a href="#activation-and-deactivation">(more info)</a></td>
-</tr>
-<tr>
-<td><a href="#activation-and-deactivation"><strong>DISABLE_LINTERS</strong></a></td>
-<td><!-- --></td>
-<td>List of disabled linters keys <a href="#activation-and-deactivation">(more info)</a></td>
-</tr>
-<tr>
-<td><a href="#activation-and-deactivation"><strong>DISABLE_ERRORS_LINTERS</strong></a></td>
-<td><!-- --></td>
-<td>List of enabled but not blocking linters keys <a href="#activation-and-deactivation">(more info)</a></td>
-</tr>
-<tr>
-<td><a href="#activation-and-deactivation"><strong>ENABLE</strong></a></td>
-<td><!-- --></td>
-<td>List of enabled descriptors keys <a href="#activation-and-deactivation">(more info)</a></td>
-</tr>
-<tr>
-<td><a href="#activation-and-deactivation"><strong>ENABLE_LINTERS</strong></a></td>
-<td><!-- --></td>
-<td>List of enabled linters keys <a href="#activation-and-deactivation">(more info)</a></td>
-</tr>
-<tr>
-<td><strong>EXCLUDED_DIRECTORIES</strong></td>
-<td>[…many values…]</td>
-<td>List of excluded directory basenames. they're excluded at any nested level.</td>
-</tr>
-<tr>
-<td><strong>EXTENDS</strong></td>
-<td><!-- --></td>
-<td>Base <code>mega-linter.yml</code> config file(s) to extend local configuration from. Can be a single URL or a list of <code>.mega-linter.yml</code> config files URLs. Later files take precedence.</td>
-</tr>
-<tr>
-<td><strong>FAIL_IF_MISSING_LINTER_IN_FLAVOR</strong></td>
-<td><code>false</code></td>
-<td>If set to <code>true</code>, MegaLinter fails if a linter is missing in the selected flavor</td>
-</tr>
-<tr>
-<td><strong>FAIL_IF_UPDATED_SOURCES</strong></td>
-<td><code>false</code></td>
-<td>If set to <code>true</code>, MegaLinter fails if a linter or formatter has autofixed sources, even if there are no errors</td>
-</tr>
-<tr>
-<td><a href="#filter-linted-files"><strong>FILTER_REGEX_EXCLUDE</strong></a></td>
-<td><code>none</code></td>
-<td>Regular expression defining which files will be excluded from linting <a href="#filter-linted-files">(more info)</a> .ex: <code>.*src/test.*</code>)</td>
-</tr>
-<tr>
-<td><a href="#filter-linted-files"><strong>FILTER_REGEX_INCLUDE</strong></a></td>
-<td><code>all</code></td>
-<td>Regular expression defining which files will be processed by linters <a href="#filter-linted-files">(more info)</a> .ex: <code>.*src/.*</code>)</td>
-</tr>
-<tr>
-<td><strong>FLAVOR_SUGGESTIONS</strong></td>
-<td><code>true</code></td>
-<td>Provides suggestions about different MegaLinter flavors to use to improve runtime performances</td>
-</tr>
-<tr>
-<td><strong>FORMATTERS_DISABLE_ERRORS</strong></td>
-<td><code>true</code></td>
-<td>Formatter errors will be reported as errors (and not warnings) if this variable is set to <code>false</code></td>
-</tr>
-<tr>
-<td><strong>FORWARD_EXCLUDED_DIRECTORIES</strong></td>
-<td><code>true</code></td>
-<td>In project CLI lint mode, forward excluded directories (and .gitignored directories, see <code>FORWARD_GITIGNORED_DIRECTORIES</code>) to the linters through their native exclusion arguments or generated ignore/config files. Override per-linter with *_FORWARD_EXCLUDED_DIRECTORIES</td>
-</tr>
-<tr>
-<td><strong>FORWARD_GITIGNORED_DIRECTORIES</strong></td>
-<td><code>true</code></td>
-<td>When <code>IGNORE_GITIGNORED_FILES</code> is <code>true</code>, forward the directories ignored by git to project CLI lint mode linters, with the excluded directories</td>
-</tr>
-<tr>
-<td><strong>GIT_AUTHORIZATION_BEARER</strong></td>
-<td><!-- --></td>
-<td>If set, calls git with <strong><code>Authorization: Bearer</code>+value</strong></td>
-</tr>
-<tr>
-<td><strong>GITHUB_WORKSPACE</strong></td>
-<td><!-- --></td>
-<td>Base directory for <code>REPORT_OUTPUT_FOLDER</code>, for user-defined linter rules location, for location of linted files if <code>DEFAULT_WORKSPACE</code> isn't set</td>
-</tr>
-<tr>
-<td><strong>IGNORE_GENERATED_FILES</strong></td>
-<td><code>false</code></td>
-<td>If set to <code>true</code>, MegaLinter will skip files containing <code>@generated</code> marker but without <code>@not-generated</code> marker (more info at <a href="https://generated.at/">https://generated.at</a>)</td>
-</tr>
-<tr>
-<td><strong>IGNORE_GITIGNORED_FILES</strong></td>
-<td><code>true</code></td>
-<td>If set to <code>true</code>, MegaLinter will skip files ignored by git using <code>.gitignore</code> file, and forward the ignored directories to project lint mode linters (see <code>FORWARD_GITIGNORED_DIRECTORIES</code>)</td>
-</tr>
-<tr>
-<td><strong>JAVASCRIPT_DEFAULT_STYLE</strong></td>
-<td><code>standard</code></td>
-<td>Javascript default style to check/apply. <code>standard</code>,<code>prettier</code></td>
-</tr>
-<tr>
-<td><strong>LINTER_RULES_PATH</strong></td>
-<td><code>.github/linters</code></td>
-<td>Directory for all linter configuration rules.<br/> Can be a local folder or a remote URL (ex: <code>https://raw.githubusercontent.com/some_org/some_repo/mega-linter-rules</code> )</td>
-</tr>
-<tr>
-<td><strong>LOG_FILE</strong></td>
-<td><code>mega-linter.log</code></td>
-<td>The file name for outputting logs. All output is sent to the log file regardless of <code>LOG_LEVEL</code>. Use <code>none</code> to not generate this file.</td>
-</tr>
-<tr>
-<td><strong>LOG_LEVEL</strong></td>
-<td><code>INFO</code></td>
-<td>How much output the script will generate to the console. One of <code>INFO</code>, <code>DEBUG</code>, <code>WARNING</code> or <code>ERROR</code>.</td>
-</tr>
-<tr>
-<td><strong>MARKDOWN_DEFAULT_STYLE</strong></td>
-<td><code>markdownlint</code></td>
-<td>Markdown default style to check/apply. <code>markdownlint</code>,<code>rumdl</code></td>
-</tr>
-<tr>
-<td><strong>MEGALINTER_CONFIG</strong></td>
-<td><code>.mega-linter.yml</code></td>
-<td>Name of MegaLinter configuration file. Can be defined remotely, in that case set this environment variable with the remote URL of <code>.mega-linter.yml</code> config file</td>
-</tr>
-<tr>
-<td><strong>MEGALINTER_FILES_TO_LINT</strong></td>
-<td>[]</td>
-<td>Comma-separated list of files to analyze. Using this variable will bypass other file listing methods</td>
-</tr>
-<tr>
-<td><strong>PARALLEL</strong></td>
-<td><code>true</code></td>
-<td>Process linters in parallel to improve overall MegaLinter performance. If true, linters of same language or formats are grouped in the same parallel process to avoid lock issues if fixing the same files</td>
-</tr>
-<tr>
-<td><a href="../plugins/"><strong>PLUGINS</strong></a></td>
-<td>[]</td>
-<td>List of plugin urls to install and run during MegaLinter run</td>
-</tr>
-<tr>
-<td><a href="#post-commands"><strong>POST_COMMANDS</strong></a></td>
-<td>[]</td>
-<td>Custom bash commands to run after linters</td>
-</tr>
-<tr>
-<td><a href="#pre-commands"><strong>PRE_COMMANDS</strong></a></td>
-<td>[]</td>
-<td>Custom bash commands to run before linters</td>
-</tr>
-<tr>
-<td><strong>PRINT_ALPACA</strong></td>
-<td><code>true</code></td>
-<td>Enable printing alpaca image to console</td>
-</tr>
-<tr>
-<td><strong>PRINT_ALL_FILES</strong></td>
-<td><code>false</code></td>
-<td>Display all files analyzed by the linter instead of only the number</td>
-</tr>
-<tr>
-<td><strong>REPORT_OUTPUT_FOLDER</strong></td>
-<td><code>${GITHUB_WORKSPACE}/megalinter-reports</code></td>
-<td>Directory for generating report files. Set to <code>none</code> to not generate reports</td>
-</tr>
-<tr>
-<td><a href="#environment-variables-security"><strong>SECURED_ENV_VARIABLES</strong></a></td>
-<td>[]</td>
-<td>Additional list of secured environment variables to hide when calling linters.</td>
-</tr>
-<tr>
-<td><a href="#environment-variables-security"><strong>SECURED_ENV_VARIABLES_DEFAULT</strong></a></td>
-<td>MegaLinter &amp; CI platforms sensitive variables</td>
-<td>List of secured environment variables to hide when calling linters. <a href="#environment-variables-security">Default list</a>. This is not recommended to override this variable, use SECURED_ENV_VARIABLES</td>
-</tr>
-<tr>
-<td><strong>SHOW_ELAPSED_TIME</strong></td>
-<td><code>false</code></td>
-<td>Displays elapsed time in reports</td>
-</tr>
-<tr>
-<td><strong>SHOW_SKIPPED_LINTERS</strong></td>
-<td><code>true</code></td>
-<td>Displays all disabled linters mega-linter could have run</td>
-</tr>
-<tr>
-<td><strong>SKIP_CLI_LINT_MODES</strong></td>
-<td>[]</td>
-<td>Comma-separated list of cli_lint_modes. To use if you want to skip linters with some CLI lint modes (ex: <code>file,project</code>). Available values: <code>file</code>,<code>cli_lint_mode</code>,<code>project</code>.</td>
-</tr>
-<tr>
-<td><strong>TYPESCRIPT_DEFAULT_STYLE</strong></td>
-<td><code>standard</code></td>
-<td>Typescript default style to check/apply. <code>standard</code>,<code>prettier</code></td>
-</tr>
-<tr>
-<td><strong>VALIDATE_ALL_CODEBASE</strong></td>
-<td><code>true</code></td>
-<td>Will parse the entire repository and find all files to validate across all types. <strong>NOTE:</strong> When set to <code>false</code>, only <strong>new</strong> or <strong>edited</strong> files will be parsed for validation.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="activation-and-deactivation">Activation and deactivation</h2>
-<p>MegaLinter have all linters enabled by default, but allows to enable only some, or disable only some</p>
-<ul>
-<li>If <code>ENABLE</code> isn't set, all descriptors are activated by default. If set, all linters of listed descriptors will be activated by default</li>
-<li>If <code>ENABLE_LINTERS</code> is set, only listed linters will be processed</li>
-<li>If <code>DISABLE</code> is set, the linters in the listed descriptors will be skipped</li>
-<li>If <code>DISABLE_LINTERS</code> is set, the listed linters will be skipped</li>
-<li>If <code>DISABLE_ERRORS_LINTERS</code> is set, the listed linters will be run, but if errors are found, they will be considered as non blocking</li>
-</ul>
-<p>Examples:</p>
-<ul>
-<li>Run all javascript and groovy linters except STANDARD javascript linter. DevSkim errors will be non-blocking</li>
-</ul>
-<div class="highlight"><pre><span></span><code><span class="nt">ENABLE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">JAVASCRIPT,GROOVY</span>
-<span class="nt">DISABLE_LINTERS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">JAVASCRIPT_STANDARD</span>
-<span class="nt">DISABLE_ERRORS_LINTERS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">REPOSITORY_DEVSKIM</span>
+<p>MegaLinter works out of the box. To adapt it to your repository, set its variables in a <strong><code>.mega-linter.yml</code></strong> file at the root of the repository, or as <strong>environment variables</strong>, which take priority.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># .mega-linter.yml</span>
+<span class="nt">APPLY_FIXES</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">all</span><span class="w">                        </span><span class="c1"># Apply the fixes of formatters and linters</span>
+<span class="nt">DISABLE_LINTERS</span><span class="p">:</span><span class="w">                        </span><span class="c1"># Linters you do not want</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPELL_CSPELL</span>
+<span class="nt">FILTER_REGEX_EXCLUDE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(test/fixtures/)</span><span class="w">  </span><span class="c1"># Files that must not be linted</span>
 </code></pre></div>
+<p>Your IDE completes and checks the variables of <code>.mega-linter.yml</code> thanks to its <a href="../config-file/">JSON schema</a>.</p>
+<div class="grid cards">
 <ul>
-<li>Run all linters except PHP linters (PHP_BUILTIN, PHP_PHPCS, PHP_PHPSTAN, PHP_PSALM)</li>
-</ul>
-<div class="highlight"><pre><span></span><code><span class="nt">DISABLE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PHP</span>
-</code></pre></div>
-<ul>
-<li>Run all linters except PHP_PHPSTAN and PHP_PSALM linters</li>
-</ul>
-<div class="highlight"><pre><span></span><code><span class="nt">DISABLE_LINTERS</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PHP_PHPSTAN</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PHP_PSALM</span>
-</code></pre></div>
-<h2 id="filter-linted-files">Filter linted files</h2>
-<p>If you need to lint only a folder or exclude some files from linting, you can use optional environment parameters <code>FILTER_REGEX_INCLUDE</code> and <code>FILTER_REGEX_EXCLUDE</code>
-You can apply filters to a single linter by defining variable <code>&lt;LINTER_KEY&gt;_FILTER_REGEX_INCLUDE</code> and <code>&lt;LINTER_KEY&gt;_FILTER_REGEX_EXCLUDE</code></p>
-<p>Examples:</p>
-<ul>
-<li>Lint only src folder: <code>FILTER_REGEX_INCLUDE: (src/)</code></li>
-<li>Don't lint files inside test and example folders: <code>FILTER_REGEX_EXCLUDE: (test/|examples/)</code></li>
-<li>Don't lint javascript files inside test folder: <code>FILTER_REGEX_EXCLUDE: (test/.*\.js)</code></li>
-</ul>
-<p>Warning: not applicable with linters using CLI lint mode <code>project</code> (<a href="#cli-lint-mode">see details</a>)</p>
-<h2 id="apply-fixes">Apply fixes</h2>
-<p>Mega-linter is able to apply fixes provided by linters. To use this capability, you need 3 <strong>env variables</strong> defined at top level</p>
-<ul>
-<li><strong>APPLY_FIXES</strong>: <code>all</code> to apply fixes of all linters, or a list of linter keys (ex: <code>JAVASCRIPT_ES</code>,<code>MARKDOWN_MARKDOWNLINT</code>)</li>
-</ul>
-<p>Only for GitHub Action Workflow file if you use it:</p>
-<ul>
-<li><strong>APPLY_FIXES_EVENT</strong>: <code>all</code>, <code>push</code>, <code>pull_request</code>, <code>none</code> <em>(use none in case of use of <a href="../reporters/UpdatedSourcesReporter/">Updated sources reporter</a>)</em></li>
-<li><strong>APPLY_FIXES_MODE</strong>: <code>commit</code> to create a new commit and push it on the same branch, or <code>pull_request</code> to create a new PR targeting the branch.</li>
-</ul>
-<h3 id="apply-fixes-issues">Apply fixes issues</h3>
-<p>You may see <strong>github permission errors</strong>, or workflows not run on the new commit.</p>
-<p>To solve these issues, you can apply one of the following solutions.</p>
-<ul>
-<li>Method 1: The most secured<ul>
-<li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token#creating-a-fine-grained-personal-access-token">Create Fine Grained Personal Access Token</a>, scoped only on your repository and then copy the PAT value</li>
-<li><a href="https://docs.github.com/en/actions/security-guides/encrypted-secrets#creating-encrypted-secrets-for-an-environment">Define environment secret variable</a> named <strong>PAT</strong> on your repository, and paste the PAT value</li>
-<li>Update your Github Actions Workflow to add the environment name</li>
-</ul>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16c0 1.11.89 2 2 2h6v-2H6V4h7v5h5v3h2V8l-6-6m4 12a.26.26 0 0 0-.26.21l-.19 1.32c-.3.13-.59.29-.85.47l-1.24-.5c-.11 0-.24 0-.31.13l-1 1.73c-.06.11-.04.24.06.32l1.06.82a4.2 4.2 0 0 0 0 1l-1.06.82a.26.26 0 0 0-.06.32l1 1.73c.06.13.19.13.31.13l1.24-.5c.26.18.54.35.85.47l.19 1.32c.02.12.12.21.26.21h2c.11 0 .22-.09.24-.21l.19-1.32c.3-.13.57-.29.84-.47l1.23.5c.13 0 .26 0 .33-.13l1-1.73a.26.26 0 0 0-.06-.32l-1.07-.82c.02-.17.04-.33.04-.5s-.01-.33-.04-.5l1.06-.82a.26.26 0 0 0 .06-.32l-1-1.73c-.06-.13-.19-.13-.32-.13l-1.23.5c-.27-.18-.54-.35-.85-.47l-.19-1.32A.236.236 0 0 0 20 14m-1 3.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5c-.84 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5"/></svg></span> <strong id="configuration-file">.mega-linter.yml file</strong><hr />
+<p>Where to put the configuration, how to extend a shared one, and the autocompletion in your IDE.</p>
+<p><a href="../config-file/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Configuration file</a></p>
 </li>
 </ul>
 <ul>
-<li>Method 2: Easier, but any contributor with write access can see your Personal Access Token<ul>
-<li><a href="https://docs.github.com/en/free-pro-team@latest/github/authenticating-to-github/creating-a-personal-access-token#creating-a-token">Create Classic Personal Access Token</a>, then copy the PAT value</li>
-<li><a href="https://docs.github.com/en/free-pro-team@latest/actions/reference/encrypted-secrets#creating-encrypted-secrets-for-a-repository">Define secret variable</a> named <strong>PAT</strong> on your repository, and paste the PAT value</li>
-</ul>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 5h14v2H7zm0 8v-2h14v2zM4 4.5A1.5 1.5 0 0 1 5.5 6 1.5 1.5 0 0 1 4 7.5 1.5 1.5 0 0 1 2.5 6 1.5 1.5 0 0 1 4 4.5m0 6A1.5 1.5 0 0 1 5.5 12 1.5 1.5 0 0 1 4 13.5 1.5 1.5 0 0 1 2.5 12 1.5 1.5 0 0 1 4 10.5M7 19v-2h14v2zm-3-2.5A1.5 1.5 0 0 1 5.5 18 1.5 1.5 0 0 1 4 19.5 1.5 1.5 0 0 1 2.5 18 1.5 1.5 0 0 1 4 16.5"/></svg></span> <strong id="common-variables">Common variables</strong><hr />
+<p>All the variables that apply to the whole run: workspace, reports, excluded directories, errors...</p>
+<p><a href="../config-variables/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Common variables</a></p>
 </li>
 </ul>
-<h3 id="notes">Notes</h3>
 <ul>
-<li>You can use <a href="../reporters/UpdatedSourcesReporter/"><strong>Updated sources reporter</strong></a> if you don't want fixes to be automatically applied on git branch, but <strong>download them in a zipped file</strong> and manually <strong>extract them in your project</strong></li>
-<li>If used, <strong>APPLY_FIXES_EVENT</strong> and <strong>APPLY_FIXES_MODE</strong> can not be defined in <code>.mega-linter.yml</code>config file, they must be set as environment variables</li>
-<li>If you use <strong>APPLY_FIXES</strong>, add the following line in your <code>.gitignore file</code></li>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4m0-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg></span> <strong id="activation-and-deactivation">Activation and deactivation</strong><hr />
+<p>Enable or disable languages and linters, make a linter not blocking, or allow a number of errors.</p>
+<p><a href="../config-activation/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Activation and deactivation</a></p>
+</li>
 </ul>
-<div class="highlight"><pre><span></span><code>megalinter-reports/
-</code></pre></div>
-<h2 id="linter-specific-variables">Linter specific variables</h2>
-<p>See variables related to a single linter behavior in <a href="../supported-linters/">linters documentations</a></p>
-<h2 id="pre-commands">Pre-commands</h2>
-<p>MegaLinter can run custom commands before running linters (for example, installing an plugin required by one of the linters you use)</p>
-<p>Example in <code>.mega-linter.yml</code> config file</p>
-<div class="highlight"><pre><span></span><code><span class="nt">PRE_COMMANDS</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm install eslint-plugin-whatever</span>
-<span class="w">    </span><span class="nt">cwd</span><span class="p">:</span><span class="w"> </span><span class="s">"root"</span><span class="w">        </span><span class="c1"># Will be run at the root of MegaLinter docker image</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "pre-test command has been called"</span>
-<span class="w">    </span><span class="nt">cwd</span><span class="p">:</span><span class="w"> </span><span class="s">"workspace"</span><span class="w">   </span><span class="c1"># Will be run at the root of the workspace (usually your repository root)</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pip install flake8-cognitive-complexity</span>
-<span class="w">    </span><span class="nt">venv</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flake8</span><span class="w"> </span><span class="c1"># Will be run within flake8 python virtualenv. There is one virtualenv per python-based linter, with the same name</span>
-</code></pre></div>
-<h2 id="post-commands">Post-commands</h2>
-<p>MegaLinter can run custom commands after running linters (for example, running additional tests)</p>
-<p>Example in <code>.mega-linter.yml</code> config file</p>
-<div class="highlight"><pre><span></span><code><span class="nt">POST_COMMANDS</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm run test</span>
-<span class="w">    </span><span class="nt">cwd</span><span class="p">:</span><span class="w"> </span><span class="s">"workspace"</span><span class="w">   </span><span class="c1"># Will be run at the root of the workspace (usually your repository root)</span>
-</code></pre></div>
-<h2 id="environment-variables-security">Environment variables security</h2>
-<p>MegaLinter runs on a docker image and calls the linters via command line to gather their results.</p>
-<p>If you run it from your <strong>CI/CD pipelines</strong>, the docker image may have <strong>access to your environment variables, that can contain secrets</strong> defined in CI/CD variables.</p>
-<p>As it can be complicated to <strong>trust</strong> the authors of all the open-source linters, <strong>MegaLinter removes variables from the environment used to call linters</strong>.</p>
-<p>Thanks to this feature, you only need to <a href="https://github.com/oxsecurity/megalinter/blob/main/pyproject.toml"><strong>trust MegaLinter and its internal python dependencies</strong></a>, but there is <strong>no need to trust all the linters that are used</strong> !</p>
-<p>You can add secured variables to the default list using configuration property <strong>SECURED_ENV_VARIABLES</strong> in .mega-linter.yml or in an environment variable (priority is given to ENV variables above <code>.mega-linter.yml</code> property).</p>
-<p>SECURED_ENV_VARIABLES_DEFAULT contains exact names and (regular expressions) matching patterns for commonly used sensitive environment variables:</p>
 <ul>
-<li>(^|<em>)(PAT)($|</em>)</li>
-<li>SYSTEM_ACCESSTOKEN</li>
-<li>(^|<em>)(USERNAME)($|</em>)</li>
-<li>(^|<em>)(PASSWORD|PASSWD|PASS|PWD)($|</em>)</li>
-<li>(^|<em>)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER)($|</em>)</li>
-<li>(^|<em>)(SECRET|SECRETS)($|</em>)</li>
-<li>(^|<em>)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|</em>)</li>
-<li>(^|<em>)(AUTH|AUTHORIZATION)($|</em>)</li>
-<li>(^|<em>)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG)($|</em>)</li>
-<li>(^|<em>)(CONNECTION_STRING|DATABASE_URL|DB_URL|DSN)($|</em>)</li>
-<li>(GOOGLE_APPLICATION_CREDENTIALS)</li>
-<li>(GCP_SERVICE_ACCOUNT.*)</li>
-<li>(SFDX_CLIENT_ID_.*)</li>
-<li>(SFDX_CLIENT_KEY_.*)</li>
-<li>(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)<em>URL($|</em>)</li>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15 19.88c.04.3-.06.62-.29.83a.996.996 0 0 1-1.41 0L9.29 16.7a.99.99 0 0 1-.29-.83v-5.12L4.21 4.62a1 1 0 0 1 .17-1.4c.19-.14.4-.22.62-.22h14c.22 0 .43.08.62.22a1 1 0 0 1 .17 1.4L15 10.75zM7.04 5 11 10.06v5.52l2 2v-7.53L16.96 5z"/></svg></span> <strong id="filter-linted-files">Filter linted files</strong><hr />
+<p>Include or exclude files with regular expressions, for all the linters or for one of them.</p>
+<p><a href="../config-filtering/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Filtering files</a></p>
+</li>
 </ul>
-<p>This compact list is intentionally pattern-based: variables such as GITHUB_TOKEN, CI_JOB_TOKEN, NPM_TOKEN, GIT_AUTHORIZATION_BEARER, AWS_SECRET_ACCESS_KEY, AZURE_CLIENT_SECRET, OPENAI_API_KEY, DOCKER_PASSWORD, SMTP_PASSWORD, AZURE_PAT, and PAT_GITHUB_COM are hidden through these broader matchers.</p>
-<h3 id="security-boundaries-and-threat-model">Security boundaries and threat model</h3>
-<p>When a linter or plugin command is executed, MegaLinter builds a child-process environment where matched sensitive variables are replaced with HIDDEN_BY_MEGALINTER.</p>
-<p>This means:</p>
 <ul>
-<li>The original value of a matched environment variable is not accessible from that environment variable entry in the child process.</li>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 5.6 5 7l1.4-2.5L5 2l2.5 1.4L10 2 8.6 4.5 10 7zm12 9.8L22 14l-1.4 2.5L22 19l-2.5-1.4L17 19l1.4-2.5L17 14zM22 2l-1.4 2.5L22 7l-2.5-1.4L17 7l1.4-2.5L17 2l2.5 1.4zm-8.66 10.78 2.44-2.44-2.12-2.12-2.44 2.44zm1.03-5.49 2.34 2.34c.39.37.39 1.02 0 1.41L5.04 22.71c-.39.39-1.04.39-1.41 0l-2.34-2.34c-.39-.37-.39-1.02 0-1.41L12.96 7.29c.39-.39 1.04-.39 1.41 0"/></svg></span> <strong id="apply-fixes">Apply fixes</strong><hr />
+<p>Let formatters and linters fix your files, then commit the fixes or open a pull request with them.</p>
+<p><a href="../config-apply-fixes/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Apply fixes</a></p>
+</li>
 </ul>
-<p>This does not mean full sandboxing. A malicious dependency can still attempt to collect secrets from other channels, such as:</p>
 <ul>
-<li>Unmatched variables (for example after custom overrides of SECURED_ENV_VARIABLES_DEFAULT)</li>
-<li>Variables explicitly unhidden with (linter-key)_UNSECURED_ENV_VARIABLES</li>
-<li>Files mounted in the workspace, command arguments, or generated config files</li>
-<li>External credential sources (cloud metadata services, secret managers, network endpoints)</li>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 17v2h6v-2zM3 5v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm14 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"/></svg></span> <strong id="linter-specific-variables">Linter specific variables</strong><hr />
+<p>Arguments, configuration file, rules folder, file extensions and more, for each linter.</p>
+<p><a href="../config-linters/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Linter scopes variables</a></p>
+</li>
 </ul>
-<p>To maximize protection:</p>
 <ul>
-<li>Keep SECURED_ENV_VARIABLES_DEFAULT unchanged when possible</li>
-<li>Add your project-specific patterns with SECURED_ENV_VARIABLES</li>
-<li>Minimize extra credentials exposed to the MegaLinter runtime</li>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m23 12-4 4v-3H6.83A2.99 2.99 0 0 1 4 15a3 3 0 0 1-3-3 3 3 0 0 1 3-3c1.31 0 2.42.83 2.83 2H19V8z"/></svg></span> <strong id="pre-commands">Pre-commands</strong><hr />
+<p>Run commands before the linters, to install linter extensions with npm, pip or any other tool.</p>
+<p><a href="../config-precommands/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Pre-commands</a></p>
+</li>
 </ul>
-<p>Example (compromised dependency scenario):</p>
 <ul>
-<li>If a linter dependency (for example axios) is compromised and executes malicious code, it can read the environment passed to that linter process.</li>
-<li>In that environment, matched variables are already replaced by HIDDEN_BY_MEGALINTER.</li>
-<li>So reading GITHUB_TOKEN, NPM_TOKEN, OPENAI_API_KEY, or AWS_SECRET_ACCESS_KEY from the process environment returns HIDDEN_BY_MEGALINTER, not the original secret value.</li>
-<li>The same attack could still try to obtain secrets from other channels listed above (files, arguments, external services, etc.).</li>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 9c-1.31 0-2.42.83-2.83 2H2v2h15.17c.41 1.17 1.52 2 2.83 2a3 3 0 0 0 3-3 3 3 0 0 0-3-3"/></svg></span> <strong id="post-commands">Post-commands</strong><hr />
+<p>Run commands after the linters, for example to publish the reports.</p>
+<p><a href="../config-postcommands/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Post-commands</a></p>
+</li>
 </ul>
-<p>Example of adding extra secured variables <code>.mega-linter.yml</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">SECURED_ENV_VARIABLES</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MY_SECRET_TOKEN</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ANOTHER_VAR_CONTAINING_SENSITIVE_DATA</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">OX_API_KEY</span>
-</code></pre></div>
-<p>Example of adding extra secured variables in CI variables, so they can not be overridden in .mega-linter.yml:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">SECURED_ENV_VARIABLES</span><span class="o">=</span>MY_SECRET_TOKEN,ANOTHER_VAR_CONTAINING_SENSITIVE_DATA,OX_API_KEY
-</code></pre></div>
-<p>Notes:</p>
 <ul>
-<li>If you override SECURED_ENV_VARIABLES_DEFAULT, it replaces the default list, so it's better to only define SECURED_ENV_VARIABLES to add them to the default list !</li>
-<li>Environment variables are secured for each command line called (linters, plugins, sarif formatter...) except for <a href="#pre-commands">PRE_COMMANDS</a> , as you might need secured values within their code.</li>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m2.8-10V9.5C14.8 8.1 13.4 7 12 7S9.2 8.1 9.2 9.5V11c-.6 0-1.2.6-1.2 1.2v3.5c0 .7.6 1.3 1.2 1.3h5.5c.7 0 1.3-.6 1.3-1.2v-3.5c0-.7-.6-1.3-1.2-1.3m-1.3 0h-3V9.5c0-.8.7-1.3 1.5-1.3s1.5.5 1.5 1.3z"/></svg></span> <strong id="environment-variables-security">Environment variables security</strong><hr />
+<p>Hide from the linters the environment variables that can contain secrets.</p>
+<p><a href="../config-variables-security/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> ENV variables security</a></p>
+</li>
 </ul>
-<h2 id="cli-lint-mode">CLI lint mode</h2>
-<p>Each linter has a lint mode by default, visible in its MegaLinter documentation (<a href="https://megalinter.io/latest/descriptors/repository_trivy/#how-the-linting-is-performed">example</a>):</p>
 <ul>
-<li><code>list_of_files</code>: All files are sent in single call to the linter</li>
-<li><code>project</code>: The linter is called from the root of the project, without specifying any file name</li>
-<li><code>file</code>: The linter is called once by file (so the performances may not be very good)</li>
+<li><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 19V7H4v12zm0-16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-7 14v-2h5v2zm-3.42-4L5.57 9H8.4l3.3 3.3c.39.39.39 1.03 0 1.42L8.42 17H5.59z"/></svg></span> <strong id="cli-lint-mode">CLI lint mode</strong><hr />
+<p>Lint file by file, a list of files at once, or the whole project: how each linter is called.</p>
+<p><a href="../config-cli-lint-mode/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> CLI lint mode</a></p>
+</li>
 </ul>
-<p>You can override the CLI_LINT_MODE by using configuration variable for each linter (see <a href="https://megalinter.io/supported-linters/">linters documentation</a>)</p>
+</div>
+<h2 id="going-further">Going further</h2>
 <ul>
-<li>Linters with <code>file</code> default lint mode can not be overridden to <code>list_of_files</code></li>
-<li>Linters with <code>project</code> default lint mode can not be overridden to <code>list_of_files</code> or <code>file</code></li>
+<li><a href="../flavors/">Flavors</a>: smaller Docker images with only the linters of your languages</li>
+<li><a href="../reporters/">Reporters</a>: pull request comments, SARIF, console and file reports</li>
+<li><a href="../plugins/">Plugins</a>: add your own linters</li>
+<li><a href="../llm-advisor/">LLM Advisor</a>: AI suggestions to fix the errors</li>
+<li><a href="../observability/">Observability</a>: send the results of each run to your dashboards</li>
 </ul>
-<p>Allowing <code>file</code> or <code>list_of_files</code> to be overridden to <code>project</code> is mostly for workarounds, for example with linters that have a problem to find their config file when the current folder isn't the repo root.</p>
-<p>Special considerations:</p>
-<ul>
-<li>As list of files isn't sent to the linter command, linters using <code>project</code> lint mode don't take in account some variables like FILTER_REGEX_INCLUDE and FILTER_REGEX_EXCLUDE. For those linters, you must check their documentation to define ignore configuration as it's awaited by the linter (for example with a <code>.secretlintignore</code> file for secretlint)</li>
-</ul>
-<!-- configuration-section-end -->
 
 
 
@@ -13268,13 +12893,51 @@ You can apply filters to a single linter by defining variable <code>&lt;LINTER_K
         <footer class="md-footer">
   
     
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../install-locally/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Run locally">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Run locally
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../config-file/" class="md-footer__link md-footer__link--next" aria-label="Next: .mega-linter.yml file">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                .mega-linter.yml file
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
   
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Copyright &copy; 2024 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
+      Copyright &copy; 2026 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
     </div>
   
   
