@@ -20,14 +20,18 @@ class FakeInstaller:
         return self.statuses.get(spec, ("installed", None))
 
 
-def fake_linter(key, speed=3, mode="list_of_files", executable="tool"):
+def fake_linter(key, speed=3, mode="list_of_files", executable="tool", is_plugin=False):
     return SimpleNamespace(
         name=key,
         linter_speed=speed,
         cli_lint_mode=mode,
         cli_executable=[executable],
         is_formatter=False,
+        is_plugin=is_plugin,
     )
+
+
+FAKE_FLAVORS = {"javascript": {"linters": ["BASH_SHELLCHECK", "TYPESCRIPT_ES"]}}
 
 
 @patch("megalinter.native.suggest.NativeInstaller", FakeInstaller)
@@ -40,8 +44,11 @@ class SuggestTest(unittest.TestCase):
         self.addCleanup(self.folder.cleanup)
         self.addCleanup(config.delete, self.request_id)
 
-    def master(self, linters, native_linters=None):
-        config.set_config(self.request_id, {"NATIVE_LINTERS": native_linters or []})
+    def master(self, linters, native_linters=None, flavor=None):
+        runtime_config = {"NATIVE_LINTERS": native_linters or []}
+        if flavor is not None:
+            runtime_config["MEGALINTER_FLAVOR"] = flavor
+        config.set_config(self.request_id, runtime_config)
         return SimpleNamespace(
             request_id=self.request_id,
             active_linters=linters,
@@ -192,6 +199,59 @@ class SuggestTest(unittest.TestCase):
         self.assertIn("run natively", lines[0])
         self.assertIn("A_SLOW", lines[1])
         self.assertIn("CI only", lines[1])
+
+    @patch("megalinter.flavor_factory.get_all_flavors", lambda: FAKE_FLAVORS)
+    def test_linters_missing_from_the_flavor_are_not_proposed(self):
+        master = self.master(
+            [
+                fake_linter("BASH_SHELLCHECK", speed=5),
+                fake_linter("PYTHON_BLACK", speed=5),
+                fake_linter("PYTHON_RUFF", speed=5),
+            ],
+            flavor="javascript",
+        )
+        suggestion = suggest.build_native_linters_suggestion(master)
+        rows = self.rows(suggestion)
+        self.assertEqual(suggestion["values"], ["BASH_SHELLCHECK"])
+        self.assertTrue(rows["BASH_SHELLCHECK"]["in_flavor"])
+        self.assertFalse(rows["PYTHON_BLACK"]["recommended"])
+        self.assertFalse(rows["PYTHON_BLACK"]["in_flavor"])
+        self.assertIn(
+            "javascript flavor does not include", rows["PYTHON_BLACK"]["reason"]
+        )
+        lines = suggest.format_native_rows(suggestion["details"])
+        self.assertIn("BASH_SHELLCHECK", lines[0])
+        self.assertIn("not in CI", lines[2])
+
+    @patch("megalinter.flavor_factory.get_all_flavors", lambda: FAKE_FLAVORS)
+    def test_listed_linter_missing_from_the_flavor_stays_proposed(self):
+        master = self.master(
+            [
+                fake_linter("BASH_SHELLCHECK", speed=5),
+                fake_linter("PYTHON_BLACK", speed=5),
+            ],
+            native_linters=["PYTHON_BLACK"],
+            flavor="javascript",
+        )
+        rows = self.rows(suggest.build_native_linters_suggestion(master))
+        self.assertTrue(rows["PYTHON_BLACK"]["recommended"])
+        self.assertTrue(rows["PYTHON_BLACK"]["in_flavor"])
+
+    @patch("megalinter.flavor_factory.get_all_flavors", lambda: FAKE_FLAVORS)
+    def test_plugin_linters_ignore_the_flavor(self):
+        master = self.master(
+            [fake_linter("CUSTOM_PLUGIN", speed=5, is_plugin=True)],
+            flavor="javascript",
+        )
+        suggestion = suggest.build_native_linters_suggestion(master)
+        self.assertEqual(suggestion["values"], ["CUSTOM_PLUGIN"])
+
+    @patch("megalinter.flavor_factory.get_all_flavors", lambda: FAKE_FLAVORS)
+    def test_all_and_custom_flavors_propose_every_linter(self):
+        for flavor in ["all", "my-custom-flavor"]:
+            master = self.master([fake_linter("PYTHON_BLACK", speed=5)], flavor=flavor)
+            suggestion = suggest.build_native_linters_suggestion(master)
+            self.assertEqual(suggestion["values"], ["PYTHON_BLACK"], flavor)
 
 
 if __name__ == "__main__":

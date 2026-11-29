@@ -116,6 +116,7 @@ NATIVE_LINTERS:
 - it is not available natively on your platform, or the tool it needs from your machine is missing
 - it runs in project mode (it scans the whole repository)
 - it took 10 seconds or more on your last run (the report of the previous run is read), or, when it has not run yet, its `linter_speed` is 2 or less (out of 5). The first run after a linter is installed is slower than the next ones, so it is not counted
+- it is not in the flavor set by `MEGALINTER_FLAVOR`, so your CI does not run it: a Python linter with the `javascript` flavor would report errors, or fix files, that CI never checks. You can still add it to `NATIVE_LINTERS` to run it on your machine
 
 The linters left to CI are listed with their reason, and in the console of each run (`Skipped linters (not listed in NATIVE_LINTERS)`). A green native run is not a green CI: the skipped linters still run there.
 
