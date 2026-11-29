@@ -12,12 +12,12 @@
 The figures are read from the files that `.automation/build.py` keeps up to date, so render the
 banner again after a release to refresh them:
 
-| Figure                | Source                                                                  |
-|-----------------------|-------------------------------------------------------------------------|
-| Major version (`v10`) | `version` of `mega-linter-runner/package.json`                          |
-| Number of linters     | `**N linters**` in `docs/index.md`                                      |
-| Downloads             | Docker pulls badge of `docs/index.md`, rounded down to the million      |
-| Repositories          | `Used by` badge of `docs/used-by-stats.md`, rounded down to the hundred |
+| Figure                | Source                                                                      |
+|-----------------------|-----------------------------------------------------------------------------|
+| Major version (`v10`) | `version` of `mega-linter-runner/package.json`                              |
+| Number of linters     | `**N linters**` in `docs/index.md`                                          |
+| Downloads             | `DOCKER_PULLS_BADGE` of `.automation/build.py`, rounded down to the million |
+| Repositories          | `Used by` badge of `docs/used-by-stats.md`, rounded down to the hundred     |
 
 ## Render
 

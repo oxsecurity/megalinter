@@ -4,6 +4,7 @@
 # Usage: python .automation/home-banner/render_banner.py [--browser <path to Edge or Chrome>]
 import argparse
 import json
+import logging
 import re
 import subprocess
 import sys
@@ -27,7 +28,7 @@ def main():
     arguments = parser.parse_args()
     browser = find_browser(arguments.browser)
     figures = read_figures()
-    print(f"Figures: {figures}")
+    logging.info(f"Figures: {figures}")
     url = (HERE / "banner.html").as_uri() + "?" + urlencode(figures)
     with tempfile.TemporaryDirectory() as work_dir:
         subprocess.run(
@@ -47,18 +48,20 @@ def main():
             capture_output=True,
             check=True,
         )
-    print(f"Written {OUTPUT_PNG.relative_to(REPO_HOME)}")
+    logging.info(f"Written {OUTPUT_PNG.relative_to(REPO_HOME)}")
 
 
 # The figures shown on the banner, from the files that build.py keeps up to date
 def read_figures():
     home = (REPO_HOME / "docs" / "index.md").read_text(encoding="utf-8")
+    build = (REPO_HOME / ".automation" / "build.py").read_text(encoding="utf-8")
     used_by = (REPO_HOME / "docs" / "used-by-stats.md").read_text(encoding="utf-8")
     runner = json.loads(
         (REPO_HOME / "mega-linter-runner" / "package.json").read_text(encoding="utf-8")
     )
     linters = re.search(r"\*\*(\d+) linters\*\*", home).group(1)
-    pulls = float(re.search(r"docker%20pulls-([\d.]+)M", home).group(1))
+    # DOCKER_PULLS_BADGE of build.py, updated by docker_stats.py
+    pulls = float(re.search(r"docker%20pulls-([\d.]+)M", build).group(1))
     repos = int(re.search(r"label=Used%20by&message=(\d+)", used_by).group(1))
     return {
         "major": runner["version"].split(".")[0],
@@ -70,4 +73,5 @@ def read_figures():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

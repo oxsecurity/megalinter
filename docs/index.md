@@ -120,7 +120,7 @@ npx mega-linter-runner --install
 <a class="ml-user" href="https://github.com/svt/open-source-project-template" target="_blank" title="svt/open-source-project-template (17 stars)"><img src="https://avatars.githubusercontent.com/u/1532834?s=96&v=4" alt="" loading="lazy"><span>SVT</span></a>
 <a class="ml-user" href="https://github.com/pantheon-systems/documentation" target="_blank" title="pantheon-systems/documentation (207 stars)"><img src="https://avatars.githubusercontent.com/u/513357?s=96&v=4" alt="" loading="lazy"><span>Pantheon</span></a>
 <a class="ml-user" href="https://github.com/hackclub/hackatime-desktop" target="_blank" title="hackclub/hackatime-desktop (32 stars)"><img src="https://avatars.githubusercontent.com/u/5633654?s=96&v=4" alt="" loading="lazy"><span>Hack Club</span></a>
-<div class="ml-users-copy" aria-hidden="true">
+<div class="ml-users-copy" aria-hidden="true" inert>
 <a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2761 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
 <a class="ml-user" href="https://github.com/github/local-action" target="_blank" title="github/local-action (463 stars)"><img src="https://avatars.githubusercontent.com/u/9919?s=96&v=4" alt="" loading="lazy"><span>GitHub</span></a>
 <a class="ml-user" href="https://github.com/awslabs/aws-deployment-framework" target="_blank" title="awslabs/aws-deployment-framework (704 stars)"><img src="https://avatars.githubusercontent.com/u/3299148?s=96&v=4" alt="" loading="lazy"><span>AWS Labs</span></a>

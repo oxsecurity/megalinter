@@ -84,12 +84,12 @@ function agentFrames() {
     frames.push({
       ...base,
       console: [
-        `<span class="prompt">&gt;</span> ${typed}<span class="cursor"> </span>`,
+        `<span class="prompt">&gt;</span> ${escapeHtml(typed)}<span class="cursor"> </span>`,
       ],
       duration: 60,
     });
   }
-  let lines = [`<span class="prompt">&gt;</span> ${DATA.agentPrompt}`, ""];
+  let lines = [`<span class="prompt">&gt;</span> ${escapeHtml(DATA.agentPrompt)}`, ""];
   const steps = DATA.agentSteps.map(
     (step) => `<span class="step">●</span> ${escapeHtml(step)}`,
   );

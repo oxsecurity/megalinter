@@ -4041,11 +4041,14 @@ def generate_home_page(linters_by_type):
             f"languages, and {formats_number + tooling_formats_number} file formats",
         ),
         (re.search(r"pulls-([^-]+)-blue", DOCKER_PULLS_BADGE).group(1), "Docker pulls"),
-        (
-            f"{int(USED_BY_TOTAL_REGEX.search(used_by_stats).group('total')):,}",
-            "repositories use it",
-        ),
     ]
+    used_by_total = USED_BY_TOTAL_REGEX.search(used_by_stats)
+    if used_by_total is None:
+        logging.warning(
+            "No Used by badge in docs/used-by-stats.md: home page figure skipped"
+        )
+    else:
+        stats.append((f"{int(used_by_total.group('total')):,}", "repositories use it"))
     replace_in_doc_page(
         home_page,
         "home-stats",
@@ -4083,7 +4086,8 @@ def used_by_carousel_html(used_by_stats):
     return (
         '<div class="ml-users" markdown="0">\n<div class="ml-users-track">\n'
         + track
-        + '\n<div class="ml-users-copy" aria-hidden="true">\n'
+        # inert: the copy only makes the loop seamless, it is neither focused nor read
+        + '\n<div class="ml-users-copy" aria-hidden="true" inert>\n'
         + track
         + "\n</div>\n</div>\n</div>"
     )
