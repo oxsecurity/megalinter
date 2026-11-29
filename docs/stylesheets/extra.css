@@ -134,3 +134,716 @@
   --md-footer-bg-color: #03101f;
   --md-footer-bg-color--dark: #020b16;
 }
+
+
+/* Links of the header (docs/overrides/partials/header.html), where the header has room */
+.ml-header-links {
+  display: none;
+}
+
+@media screen and (min-width: 76.25em) {
+  .ml-header-links {
+    display: flex;
+    flex-shrink: 0;
+    gap: 1.1rem;
+    margin: 0 0.8rem 0 auto;
+  }
+
+  /* The links replace the title, unless the window is wide enough for both */
+  .md-header__inner:has(.ml-header-links) .md-header__title {
+    display: none;
+  }
+
+  .ml-header-link {
+    color: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .ml-header-link:hover {
+    color: var(--md-accent-fg-color);
+    opacity: 1;
+  }
+}
+
+@media screen and (min-width: 90em) {
+  .md-header__inner:has(.ml-header-links) {
+    max-width: 76rem;
+  }
+
+  .md-header__inner:has(.ml-header-links) .md-header__title {
+    display: block;
+    flex: 0 0 13rem;
+  }
+}
+
+/* Home page (docs/index.md): ox.security colors, the hero and the tour band span the window */
+.md-main:has(.ml-home) {
+  overflow-x: clip;
+}
+
+.md-typeset .ml-home h2 {
+  font-size: 1.9rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 4rem 0 1.6rem;
+}
+
+.md-typeset .ml-eyebrow {
+  color: #5a4ff0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.4rem;
+  text-transform: uppercase;
+}
+
+.md-typeset .ml-hero {
+  background: linear-gradient(118deg, #1c37ed 0%, #4e46ef 28%, #9164f0 56%, #e8a2f3 84%, #d1f1f2 100%);
+  color: #fff;
+  margin: -2.6rem calc(50% - 50vw) 0;
+  padding: 3.6rem calc(50vw - 50%) 5.6rem;
+}
+
+.md-typeset .ml-hero-inner {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.4rem;
+}
+
+.md-typeset .ml-hero-text {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.md-typeset .ml-hero-pill {
+  align-items: center;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.7rem;
+  font-weight: 500;
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+}
+
+.md-typeset .ml-hero-pill:hover {
+  background: rgba(255, 255, 255, 0.26);
+  color: #fff;
+}
+
+.md-typeset .ml-hero-pill span {
+  background: #c6f43c;
+  border-radius: 999px;
+  color: #061c37;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+}
+
+.md-typeset .ml-hero-brand {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 1.4rem 0 0.6rem;
+}
+
+.md-typeset .ml-hero-brand img {
+  /* Light grey tile of the official logo: its colors and the white llama stay readable on the gradient */
+  background: #eeeded;
+  border-radius: 0.9rem;
+  box-shadow: 0 0.4rem 1.2rem rgba(6, 28, 55, 0.25);
+  box-sizing: content-box;
+  height: 3.2rem;
+  padding: 0.35rem 0.5rem;
+  width: auto;
+}
+
+.md-typeset .ml-hero h1 {
+  color: #fff;
+  font-size: 2.6rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin: 0;
+}
+
+@media screen and (max-width: 34em) {
+  .md-typeset .ml-hero-brand img {
+    height: 2.4rem;
+  }
+
+  .md-typeset .ml-hero h1 {
+    font-size: 2rem;
+  }
+
+  .md-typeset .ml-hero-headline {
+    font-size: 2.6rem;
+  }
+}
+
+.md-typeset .ml-hero-headline {
+  color: #fff;
+  font-size: 3.2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  margin: 0 0 1rem;
+}
+
+.md-typeset .ml-hero-powered {
+  margin: 0 0 1rem;
+}
+
+.md-typeset .ml-hero-powered a {
+  align-items: baseline;
+  color: rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 500;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+
+.md-typeset .ml-hero-powered a:hover {
+  color: #fff;
+}
+
+.md-typeset .ml-hero-powered img {
+  /* The letters of the logo stand at 80% of its height: lowered so they sit on the text baseline */
+  height: 1.2rem;
+  position: relative;
+  top: 0.24rem;
+  width: auto;
+}
+
+.md-typeset .ml-hero-counts {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.md-typeset .ml-hero-counts a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+}
+
+.md-typeset .ml-hero .md-button {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-radius: 0.6rem;
+  color: #fff;
+  margin: 0.4rem 0.6rem 0.4rem 0;
+}
+
+.md-typeset .ml-hero .md-button:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #fff;
+  color: #fff;
+}
+
+.md-typeset .ml-hero .md-button--primary,
+.md-typeset .ml-cta .md-button--primary {
+  background: #c6f43c;
+  border-color: #c6f43c;
+  color: #061c37;
+}
+
+.md-typeset .ml-hero .md-button--primary:hover,
+.md-typeset .ml-cta .md-button--primary:hover {
+  background: #d6ff63;
+  border-color: #d6ff63;
+  color: #061c37;
+}
+
+.md-typeset .ml-hero-command .highlight {
+  display: inline-block;
+  margin-top: 0.6rem;
+  max-width: 100%;
+}
+
+.md-typeset .ml-hero-command pre {
+  margin: 0;
+}
+
+.md-typeset .ml-hero-command pre > code {
+  background: rgba(6, 28, 55, 0.55);
+  border-radius: 0.6rem;
+  font-size: 0.75rem;
+  padding: 0.7rem 3rem 0.7rem 1rem;
+}
+
+.md-typeset .ml-hero-command pre > code,
+.md-typeset .ml-hero-command pre > code span {
+  color: #fff;
+}
+
+.md-typeset .ml-hero-command .md-code__button {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Terminal of the hero: a real native run on oxsecurity/megalinter-demo */
+.md-typeset .ml-terminal {
+  background: #111114;
+  border-radius: 0.8rem;
+  box-shadow: 0 1.5rem 4rem rgba(6, 28, 55, 0.45);
+  flex: 1 1 24rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.md-typeset .ml-terminal-bar {
+  align-items: center;
+  background: #1c1c22;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.md-typeset .ml-terminal-bar span {
+  border-radius: 50%;
+  height: 0.6rem;
+  width: 0.6rem;
+}
+
+.md-typeset .ml-terminal-bar span:nth-child(1) {
+  background: #ff5f57;
+}
+
+.md-typeset .ml-terminal-bar span:nth-child(2) {
+  background: #febc2e;
+}
+
+.md-typeset .ml-terminal-bar span:nth-child(3) {
+  background: #28c840;
+}
+
+.md-typeset .ml-terminal-bar em {
+  color: #9a9aae;
+  flex: 1;
+  font-size: 0.65rem;
+  font-style: normal;
+  margin-right: 2.4rem;
+  text-align: center;
+}
+
+.md-typeset .ml-terminal pre {
+  margin: 0;
+}
+
+.md-typeset .ml-terminal .md-code__nav,
+.md-typeset .ml-terminal .md-code__button {
+  display: none;
+}
+
+.md-typeset .ml-terminal pre > code {
+  background: transparent;
+  box-shadow: none;
+  color: #d8d8e4;
+  font-size: 0.65rem;
+  line-height: 1.75;
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.md-typeset .ml-terminal b {
+  color: #c6f43c;
+}
+
+.md-typeset .ml-terminal i {
+  color: #9a9aae;
+  font-style: normal;
+}
+
+.md-typeset .ml-terminal u,
+.md-typeset .ml-terminal s,
+.md-typeset .ml-terminal ins {
+  text-decoration: none;
+}
+
+.md-typeset .ml-terminal u {
+  color: #ff6b81;
+}
+
+.md-typeset .ml-terminal s {
+  color: #ffc266;
+}
+
+.md-typeset .ml-terminal ins {
+  background: none;
+  color: #6ee7a8;
+}
+
+/* Numbers, generated by .automation/build.py, on a card overlapping the hero */
+.md-typeset .ml-stats {
+  background: var(--md-default-bg-color);
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2.5rem rgba(6, 28, 55, 0.12);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  margin: -3.2rem auto 0;
+  max-width: 61rem;
+  position: relative;
+}
+
+.md-typeset .ml-stat {
+  border-left: 1px solid var(--md-default-fg-color--lightest);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1.3rem 1.5rem;
+}
+
+.md-typeset .ml-stat:first-child {
+  border-left: 0;
+}
+
+.md-typeset .ml-stat strong {
+  color: #1c37ed;
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.md-typeset .ml-stat span {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.75rem;
+}
+
+.md-typeset .ml-section-head {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  justify-content: space-between;
+  margin-top: 4rem;
+}
+
+.md-typeset .ml-section-head h2 {
+  margin: 0;
+}
+
+.md-typeset .ml-section-head p {
+  margin: 0;
+}
+
+.md-typeset .ml-section-head > p a {
+  font-weight: 700;
+}
+
+/* "They use MegaLinter": the logos scroll, the second copy makes the loop seamless */
+.md-typeset .ml-users {
+  margin-top: 1.2rem;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  overflow: hidden;
+  padding: 0.4rem 0;
+}
+
+.md-typeset .ml-users-track {
+  animation: ml-users-scroll 70s linear infinite;
+  display: flex;
+  gap: 0.7rem;
+  width: max-content;
+}
+
+.md-typeset .ml-users:hover .ml-users-track {
+  animation-play-state: paused;
+}
+
+.md-typeset .ml-users-copy {
+  display: contents;
+}
+
+.md-typeset .ml-user,
+.md-typeset .ml-user:hover {
+  text-decoration: none;
+}
+
+.md-typeset .ml-user {
+  align-items: center;
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.7rem;
+  color: var(--md-default-fg-color);
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+  transition: border-color 0.2s;
+  white-space: nowrap;
+}
+
+.md-typeset .ml-user:hover {
+  border-color: #9164f0;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .ml-user img {
+  border-radius: 0.4rem;
+  height: 36px;
+  width: 36px;
+}
+
+.md-typeset .ml-user span {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@keyframes ml-users-scroll {
+  to {
+    transform: translateX(calc(-50% - 0.35rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .ml-users-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+
+  .md-typeset .ml-users-copy {
+    display: none;
+  }
+}
+
+/* Cards of the three ways and of the features */
+.md-typeset .ml-home .grid.cards > ul > li {
+  border-radius: 1rem;
+  padding: 1.2rem;
+}
+
+/* Grid of each card: icon, title and badge on the first row, then the separator, the description
+   that takes the free height, and the command and the link aligned at the bottom of the cards row */
+.md-typeset .ml-home .grid.ml-ways > ul > li,
+.md-typeset .ml-home .grid.ml-features > ul > li {
+  align-items: center;
+  column-gap: 0.4rem;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-rows: auto auto 1fr auto auto;
+}
+
+.md-typeset .ml-home .grid.ml-ways > ul > li > :is(hr, p, .highlight),
+.md-typeset .ml-home .grid.ml-features > ul > li > :is(hr, p) {
+  align-self: start;
+  grid-column: 1 / -1;
+}
+
+.md-typeset .ml-home .grid.cards > ul > li > .ml-beta {
+  justify-self: start;
+}
+
+.md-typeset .ml-home .grid.cards > ul > li > p:last-child {
+  margin-bottom: 0;
+}
+
+.md-typeset .ml-home .grid.ml-ways > ul > li:nth-child(2) {
+  border: 2px solid #9164f0;
+}
+
+.md-typeset .ml-ways pre {
+  margin: 0.6rem 0;
+}
+
+.md-typeset .ml-ways pre > code {
+  white-space: pre-wrap;
+}
+
+/* "Works with your tools": the heading is centered above the logos */
+.md-typeset .ml-home #works-with-your-tools {
+  text-align: center;
+}
+
+.md-typeset .grid.ml-features {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.md-typeset .ml-beta {
+  background: #c6f43c;
+  border-radius: 999px;
+  color: #061c37;
+  font-size: 0.6rem;
+  font-weight: 700;
+  margin-left: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* "See it in action": the animation has its own background, framed as a card */
+.md-typeset .ml-tour-section {
+  align-items: center;
+  background: var(--md-default-bg-color--light);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.4rem;
+  margin: 4rem calc(50% - 50vw) 0;
+  padding: 3.6rem calc(50vw - 50%);
+}
+
+.md-typeset .ml-tour-steps {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.md-typeset .ml-tour-steps h2 {
+  margin-top: 0;
+}
+
+.md-typeset .ml-tour-steps ol {
+  counter-reset: ml-step;
+  list-style: none;
+  margin-left: 0;
+  padding: 0;
+}
+
+.md-typeset .ml-tour-steps ol li {
+  counter-increment: ml-step;
+  font-size: 0.85rem;
+  line-height: 1.6rem;
+  margin: 0 0 0.9rem;
+  padding-left: 2.3rem;
+  position: relative;
+}
+
+.md-typeset .ml-tour-steps ol li::before {
+  background: #1c37ed;
+  border-radius: 50%;
+  color: #fff;
+  content: counter(ml-step);
+  font-size: 0.75rem;
+  font-weight: 700;
+  height: 1.6rem;
+  left: 0;
+  position: absolute;
+  text-align: center;
+  top: 0;
+  width: 1.6rem;
+}
+
+.md-typeset .ml-tour-steps ol li:nth-child(2)::before {
+  background: #7a4fe0;
+}
+
+.md-typeset .ml-tour-steps ol li:nth-child(3)::before {
+  background: #b4359f;
+}
+
+.md-typeset .ml-tour-section > p {
+  flex: 2 1 28rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.md-typeset .ml-tour {
+  border-radius: 0.8rem;
+  box-shadow: 0 1.2rem 3rem rgba(6, 28, 55, 0.18);
+  display: block;
+  width: 100%;
+}
+
+/* Call to action at the end of the page */
+.md-typeset .ml-cta {
+  align-items: center;
+  background: #061c37;
+  border-radius: 1.4rem;
+  color: #b9c2d6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  justify-content: space-between;
+  margin: 4rem 0 1rem;
+  padding: 2.8rem 3.2rem;
+}
+
+.md-typeset .ml-cta h2 {
+  color: #fff;
+  margin: 0 0 0.4rem;
+}
+
+.md-typeset .ml-cta p {
+  margin: 0;
+}
+
+.md-typeset .ml-cta .md-button {
+  border-radius: 0.6rem;
+  margin: 0.3rem 0.6rem 0.3rem 0;
+}
+
+.md-typeset .ml-cta .md-button:not(.md-button--primary) {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+
+/* Dark scheme: navy surfaces, lime accents */
+[data-md-color-scheme="slate"] .md-typeset .ml-eyebrow {
+  color: #b8a8ff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-stats {
+  background: #07224a;
+  box-shadow: 0 0 0 1px #1d3a5f, 0 1rem 2.5rem rgba(0, 0, 0, 0.4);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-stat strong {
+  color: #c6f43c;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-user {
+  background: #07224a;
+  border-color: #1d3a5f;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-tour-section {
+  background: #03101f;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-cta {
+  background: #03101f;
+  box-shadow: 0 0 0 1px #1d3a5f;
+}
+
+/* Icons of the reporters table (docs/reporters.md) */
+.md-typeset img.ml-reporter-icon {
+  height: 32px;
+  object-fit: contain;
+  vertical-align: middle;
+  width: 32px;
+}
+
+.md-typeset .twemoji.ml-reporter-icon {
+  align-items: center;
+  background: #eaedfe;
+  border-radius: 0.4rem;
+  color: #3f11f7;
+  height: 32px;
+  justify-content: center;
+  vertical-align: middle;
+  width: 32px;
+}
+
+.md-typeset .twemoji.ml-reporter-icon svg {
+  height: 20px;
+  width: 20px;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .twemoji.ml-reporter-icon {
+  background: #07224a;
+  color: #c6f43c;
+}
+
+/* Dark scheme: the logos of the tools are drawn for a light background */
+[data-md-color-scheme="slate"] .md-typeset .ml-home div[align="center"] img {
+  background: #f7f7ff;
+  border-radius: 0.4rem;
+  box-sizing: content-box;
+  padding: 3px;
+}

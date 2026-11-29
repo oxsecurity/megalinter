@@ -2,6 +2,7 @@
     "ignorePaths": [
         "**/.automation/generated/**",
         "**/docs/plugins/**",
+        "**/.automation/home-animation/captures/**",
         "**/megalinter/descriptors/plugins-pages.json",
         "**/skills/megalinter-fix/linters/**",
         "**/.cspell.json",
@@ -1817,6 +1818,7 @@
         "updaterm",
         "upgrader",
         "upshape",
+        "urlencode",
         "urllib3",
         "usergroup",
         "utilstest",
@@ -1862,6 +1864,7 @@
         "WIPO",
         "wireit",
         "WORDDASH",
+        "wordmark",
         "WORKDIR",
         "workdir",
         "workerpool",

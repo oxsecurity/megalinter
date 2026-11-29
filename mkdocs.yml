@@ -7,7 +7,7 @@ site_author: Nicolas Vuillamy
 # site_description-start
 site_description: MegaLinter is an open-source tool for CI/CD workflows that analyzes the consistency of your code, IaC, configuration, and scripts in your repository to ensure all your project sources are clean and formatted, no matter which IDE or toolbox is used by your developers. Powered by OX Security.Supports 68 languages, 23 formats, 22 tooling formats, and is ready to use out of the box as a GitHub Action or with any CI system. It is highly configurable and free for all uses.MegaLinter has native integrations with popular CI/CD tools and is compliant with most Coding Agents.
 # site_description-end
-copyright: Copyright &copy; 2024 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
+copyright: Copyright &copy; 2026 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
 theme:
   name: material
   # Satoshi is not a Google Font: it is self-hosted from docs/assets/fonts and
@@ -56,6 +56,8 @@ markdown_extensions:
       restrict_base_path: false
   - mdx_truly_sane_lists
   - attr_list
+  # Markdown inside the HTML blocks of the home page (grid cards)
+  - md_in_html
 extra_javascript:
   - https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.2.1/tablesort.min.js
   - javascripts/tables.js
@@ -65,6 +67,22 @@ extra_javascript:
 extra_css:
   - stylesheets/extra.css
 extra:
+  # Links of the header, on every page (docs/overrides/partials/header.html)
+  header_links:
+    - name: Get started
+      link: quick-start/
+    - name: Install
+      link: install-assisted/
+    - name: Configuration
+      link: configuration/
+    - name: Linters
+      link: supported-linters/
+    - name: Reporters
+      link: reporters/
+    - name: Plugins
+      link: plugins/
+    - name: Coding agents
+      link: coding-agents/
   version:
     provider: mike
     default: latest
@@ -86,8 +104,8 @@ nav:
   - "Quick Start": "quick-start.md"
   - "Coding Agents": "coding-agents.md"
   - "Installation":
-    - "Coding Agents (Skills)": "install-agent-skills.md"
     - "Coding Agents (Plugins)": "agent-plugins.md"
+    - "Coding Agents (Skills)": "install-agent-skills.md"
     - "Assisted Installation": "install-assisted.md"
     - "Which version to use ?": "install-version.md"
     - "GitHub Actions": "install-github.md"
@@ -100,7 +118,8 @@ nav:
     - "Docker (CLI)": "install-docker.md"
     - "Without Docker (beta)": "install-native.md"
     - "Run locally": "install-locally.md"
-  - "Configuration": 
+  - "Configuration":
+    - "Overview": "configuration.md"
     - ".mega-linter.yml file": "config-file.md"
     - "Common Variables": "config-variables.md"
     - "Activation / Deactivation": "config-activation.md"
