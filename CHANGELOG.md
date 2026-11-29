@@ -191,6 +191,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - The **[Reporters](https://megalinter.io/latest/reporters/)** table shows an icon for each reporter
   - The **[Configuration](https://megalinter.io/latest/configuration/)** page, linked from the header and from the console log of failing runs, is now an overview of the configuration pages, instead of an outdated copy of them
   - The [Coding Agents](https://megalinter.io/latest/coding-agents/) and installation pages recommend installing MegaLinter as an **agent plugin** (`claude plugin install megalinter@megalinter` with Claude Code): one command installs the skills and the sub-agents, and keeps them updated. Copying the skills in your repository with `npx skills add` stays available
+  - New **[MegaLinter for coding agents](https://megalinter.io/latest/agentic-engineering/)** page: why linters matter even more with coding agents, the recommended setup (plugin, native linters, CI), the linters that catch what agents slip in, and rules to paste in your `AGENTS.md`
+  - The home page presents MegaLinter as **the guardrail your coding agents need**
+    - The agent loop: MegaLinter checks the changes in seconds, the agent fixes them with the fix guide of each linter, then CI checks the pull request again
+    - What agents slip in (secrets, vulnerable dependencies, insecure infrastructure and code, copy-pastes), and the linters catching it
+  - Each **linter page** explains how to fix its errors with your coding agent, and whether it is fast enough to run in the agent loop without Docker
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
 
@@ -230,6 +235,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - `docs/index.md` is a hand-written page: `build.py` refreshes only its `home-*` blocks (`generate_home_page()`: counts, figures, logos, and the "They use MegaLinter" carousel from `docs/used-by-stats.md`, in the order of `USED_BY_ORGANIZATIONS`)
     - The docker pulls figure of the home page comes from `DOCKER_PULLS_BADGE` in `build.py`, updated by `docker_stats.py`
     - The linter documentation pages link to `config-activation` and `config-apply-fixes` instead of the anchors of `configuration`
+    - The linter documentation pages get a `ml-agent-fix` block (`build_agent_fix_md()`): link to the fix guide of `skills/megalinter-fix/linters/`, and native mode advice from `native_install`, `cli_lint_mode` and `linter_speed`. Community plugins get none
     - `docs/overrides/partials/header.html` copies the header of the theme to add the links of `extra.header_links` (`mkdocs.yml`): keep it in sync when upgrading Zensical
     - The linters, flavors, plugins and referring linters tables are written in `docs/supported-linters.md`, `docs/flavors.md`, `docs/plugins.md` and `docs/articles.md` (`replace_in_doc_page()`)
     - `.automation/home-animation/render.py` renders `docs/assets/images/megalinter-tour.gif` from the captures of real runs with Edge or Chrome in headless mode and Pillow (new dev requirement), see its README

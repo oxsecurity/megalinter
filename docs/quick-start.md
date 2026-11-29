@@ -6,7 +6,7 @@ description: Setup MegaLinter in 5 minutes thanks to its assisted installation t
 
 # Quick Start
 
-- **With a coding agent**: install the MegaLinter plugin (`claude plugin marketplace add oxsecurity/megalinter` then `claude plugin install megalinter@megalinter` with Claude Code, [other coding agents](agent-plugins.md)), then ask your agent to _"setup megalinter"_.
+- **With a coding agent**: install the MegaLinter plugin (`claude plugin marketplace add oxsecurity/megalinter` then `claude plugin install megalinter@megalinter` with Claude Code, [other coding agents](agent-plugins.md)), then ask your agent to _"setup megalinter"_. Your agent then checks its changes in seconds and fixes what MegaLinter finds: see [MegaLinter for coding agents](agentic-engineering.md).
 - **Or with the interactive wizard**: run `npx mega-linter-runner --install` to generate configuration files (you need [Node.js](https://nodejs.org/en/) installed).
 - Commit, push, and create a pull request.
 - Watch!

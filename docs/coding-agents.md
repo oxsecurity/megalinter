@@ -6,7 +6,9 @@ description: Setup, run and fix MegaLinter errors from Claude Code, Cursor, GitH
 
 # Coding Agents
 
-MegaLinter is designed to work hand in hand with your coding agent:
+Coding agents write code faster than anyone can review it: linters give them deterministic feedback they can not argue with, and catch what they slip in (secrets, vulnerable dependencies, insecure defaults). MegaLinter checks your agent's changes in seconds, guides its fixes, and checks every pull request again in CI. Why it matters and the recommended setup: [MegaLinter for coding agents](agentic-engineering.md).
+
+MegaLinter works hand in hand with your coding agent:
 
 [<img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/claude.png?raw=true" alt="Claude Code" height="40" style="height:40px">](https://claude.com/product/claude-code)
 [<img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/cursor.png?raw=true" alt="Cursor" height="40" style="height:40px">](https://cursor.com)
@@ -74,12 +76,12 @@ Then just talk to your agent:
 
 ## What the skills do
 
-| Skill                | Role                                                                                                                                                                |
-|:---------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **megalinter**       | Entry point: detects the repository state and orchestrates the other skills in a check → fix → re-check loop (3 iterations max)                                     |
-| **megalinter-setup** | Installs or upgrades MegaLinter using `npx mega-linter-runner --install` (non-interactive), then refines `.mega-linter.yml`                                         |
-| **megalinter-check** | Collects errors: watches a MegaLinter CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or runs MegaLinter locally with docker/podman        |
-| **megalinter-fix**   | Fixes errors guided by a per-linter fix guide (one for each of the 124 linters, loaded only when its linter has errors), asks you before disabling rules or pushing |
+| Skill                | Role                                                                                                                                                                                                                                            |
+|:---------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **megalinter**       | Entry point: detects the repository state and orchestrates the other skills in a check → fix → re-check loop (3 iterations max)                                                                                                                 |
+| **megalinter-setup** | Installs or upgrades MegaLinter using `npx mega-linter-runner --install` (non-interactive), then refines `.mega-linter.yml`                                                                                                                     |
+| **megalinter-check** | Collects errors: watches a MegaLinter CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or runs MegaLinter locally: natively without Docker when `NATIVE_LINTERS` is set (seconds per run), otherwise with docker/podman |
+| **megalinter-fix**   | Fixes errors guided by a per-linter fix guide (one for each linter, loaded only when its linter has errors), asks you before disabling rules or pushing                                                                                         |
 
 ## Sub-agents orchestration
 
@@ -94,7 +96,7 @@ flowchart TD
     C -->|"watch mode"| W[["👀 megalinter-watcher<br/>sub-agent, low-cost model"]]
     W --> CI[/"CI job logs<br/>GitHub / GitLab / Azure / Bitbucket"/]
     C -->|"local mode"| RUN[["🐳 megalinter-runner<br/>sub-agent, low-cost model"]]
-    RUN --> IMG[/"MegaLinter Docker image<br/>docker or podman"/]
+    RUN --> IMG[/"Native linters (NATIVE_LINTERS, seconds)<br/>or the MegaLinter Docker image"/]
     W --> ERR[/"📋 Compact error list<br/>grouped by linter"/]
     RUN --> ERR
     ERR --> F["🔧 megalinter-fix"]
@@ -102,7 +104,7 @@ flowchart TD
     F --> FX2[["🤖 megalinter-fixer<br/>+ markdown_markdownlint fix guide"]]
     FX1 --> RES[/"✏️ Fixed files<br/>+ proposed rule disables"/]
     FX2 --> RES
-    RES -->|"you confirm disables"| RC["♻️ Targeted re-check<br/>parallel standalone linter images"]
+    RES -->|"you confirm disables"| RC["♻️ Targeted re-check<br/>native run, or parallel standalone linter images"]
     RC -->|"errors remain (max 3 loops)"| F
     RC -->|"clean"| DONE(["✅ Commit on a branch<br/>(never on main)"])
 

@@ -783,6 +783,326 @@
   color: #fff;
 }
 
+/* Hero: the coding agents tagline, under the headline */
+.md-typeset .ml-hero-tagline {
+  color: #c6f43c;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: -0.4rem 0 1rem;
+}
+
+@media screen and (max-width: 34em) {
+  .md-typeset .ml-hero-tagline {
+    font-size: 1.1rem;
+  }
+}
+
+/* "The best friend of your coding agents": cards next to the agent loop, then the plugin install */
+.md-typeset .ml-agents {
+  margin-top: 4rem;
+}
+
+.md-typeset .ml-agents-head {
+  text-align: center;
+}
+
+.md-typeset .ml-agents-head h2 {
+  margin: 0 0 0.8rem;
+}
+
+.md-typeset .ml-agents-head > p:last-child {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.95rem;
+  margin: 0 auto;
+  max-width: 42rem;
+}
+
+.md-typeset .ml-agents-body {
+  align-items: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  margin-top: 2rem;
+}
+
+.md-typeset .grid.ml-agents-cards {
+  flex: 1 1 30rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin: 0;
+  min-width: 0;
+}
+
+.md-typeset .ml-home .grid.ml-agents-cards > ul > li > p:last-child {
+  margin-bottom: 0;
+}
+
+/* The agent loop: check, findings and fix repeat until clean (the bracket on the right), then
+   the pull request */
+.md-typeset .ml-loop {
+  background: #061c37;
+  border-radius: 1rem;
+  color: #f7f7ff;
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 22rem;
+  padding: 1.4rem 1.6rem;
+}
+
+.md-typeset .ml-loop-title {
+  color: #c6f43c;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.md-typeset .ml-loop-step {
+  background: #07224a;
+  border-radius: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 0.55rem 0.8rem;
+  position: relative;
+}
+
+.md-typeset .ml-loop-step span {
+  color: #b4bfcc;
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+/* The steps outside the cycle keep the width of the ones inside it, so the arrows line up */
+.md-typeset .ml-loop > .ml-loop-step {
+  margin-right: 2.4rem;
+}
+
+.md-typeset .ml-loop-step:not(.ml-loop-pr)::after {
+  bottom: -1.05rem;
+  color: #959ea9;
+  content: "↓";
+  font-size: 0.75rem;
+  left: 50%;
+  line-height: 1;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.md-typeset .ml-loop-check {
+  background: #3f11f7;
+}
+
+.md-typeset .ml-loop-check span {
+  color: #d8d4ff;
+}
+
+.md-typeset .ml-loop-pr {
+  background: #c6f43c;
+  color: #061c37;
+}
+
+.md-typeset .ml-loop-pr span {
+  color: #061c37;
+}
+
+.md-typeset .ml-loop-cycle {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding-right: 2.4rem;
+  position: relative;
+}
+
+.md-typeset .ml-loop-cycle::before {
+  border: 2px solid #c6f43c;
+  border-left: 0;
+  border-radius: 0 0.6rem 0.6rem 0;
+  bottom: 1.3rem;
+  content: "";
+  position: absolute;
+  right: 0.5rem;
+  top: 1.3rem;
+  width: 1.4rem;
+}
+
+/* Arrow head of the bracket, back to "MegaLinter checks" */
+.md-typeset .ml-loop-cycle::after {
+  border-bottom: 0.3rem solid transparent;
+  border-right: 0.4rem solid #c6f43c;
+  border-top: 0.3rem solid transparent;
+  content: "";
+  position: absolute;
+  right: 1.9rem;
+  top: calc(1.3rem - 0.3rem + 1px);
+}
+
+.md-typeset .ml-loop-back {
+  color: #c6f43c;
+  font-size: 0.6rem;
+  font-weight: 700;
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+}
+
+.md-typeset .ml-agents-prompt {
+  align-items: center;
+  background: #eaedfe;
+  border-radius: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  margin-top: 1.6rem;
+  padding: 1rem 1.4rem;
+}
+
+.md-typeset .ml-agents-prompt p {
+  margin: 0;
+}
+
+.md-typeset .ml-agents-ask {
+  font-size: 0.8rem;
+}
+
+.md-typeset .ml-agents-ask strong {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.md-typeset .ml-agents-prompt .highlight {
+  flex: 1 1 22rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.md-typeset .ml-agents-prompt pre {
+  margin: 0;
+}
+
+.md-typeset .ml-agents-prompt pre > code {
+  white-space: pre-wrap;
+}
+
+.md-typeset .ml-agents-prompt > p:last-child {
+  font-weight: 700;
+}
+
+/* "What agents slip in": navy band, one tile per kind of risk with the linters catching it */
+.md-typeset .ml-guard {
+  background: #061c37;
+  color: #b4bfcc;
+  margin: 4rem calc(50% - 50vw) 0;
+  padding: 3.6rem calc(50vw - 50%);
+  text-align: center;
+}
+
+.md-typeset .ml-guard .ml-eyebrow,
+[data-md-color-scheme="slate"] .md-typeset .ml-guard .ml-eyebrow {
+  color: #c6f43c;
+}
+
+/* Right after the animation band: no white strip between the two bands */
+.md-typeset .ml-tour-section + .ml-guard {
+  margin-top: 0;
+}
+
+.md-typeset .ml-guard h2 {
+  color: #fff;
+  margin-top: 0;
+}
+
+.md-typeset .ml-guard > p {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 40rem;
+}
+
+.md-typeset .ml-guard a {
+  color: #c6f43c;
+}
+
+.md-typeset .ml-guard > p:last-child a {
+  font-weight: 700;
+}
+
+.md-typeset .grid.ml-guard-grid {
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  margin: 2rem 0;
+  text-align: left;
+}
+
+.md-typeset .ml-guard-item {
+  background: #07224a;
+  border-radius: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.2rem;
+}
+
+.md-typeset .ml-guard-item p {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.md-typeset .ml-guard-item p.ml-guard-title {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.md-typeset .ml-guard a.ml-chip {
+  background: #0b2e5e;
+  border-radius: 999px;
+  color: #f7f7ff;
+  display: inline-block;
+  font-size: 0.7rem;
+  margin: 0.15rem 0.15rem 0 0;
+  padding: 0.1rem 0.6rem;
+  text-decoration: none;
+}
+
+.md-typeset .ml-guard a.ml-chip:hover {
+  background: #3f11f7;
+  color: #fff;
+}
+
+.md-typeset .ml-guard-item.ml-guard-silenced {
+  background: #c6f43c;
+  color: #061c37;
+}
+
+.md-typeset .ml-guard-silenced p.ml-guard-title,
+.md-typeset .ml-guard-silenced a {
+  color: #061c37;
+}
+
+.md-typeset .ml-guard-silenced a {
+  font-weight: 700;
+}
+
+/* Linter pages: fix the errors of the linter with a coding agent (generated by build.py) */
+.md-typeset .ml-agent-fix {
+  background: #f4f2ff;
+  border: 1px solid #c9c2ff;
+  border-radius: 0.8rem;
+  margin: 1.2rem 0;
+  padding: 0.4rem 1.1rem;
+}
+
+.md-typeset .ml-agent-fix p {
+  margin: 0.5rem 0;
+}
+
 /* Dark scheme: navy surfaces, lime accents */
 [data-md-color-scheme="slate"] .md-typeset .ml-eyebrow {
   color: #b8a8ff;
@@ -809,6 +1129,21 @@
 [data-md-color-scheme="slate"] .md-typeset .ml-cta {
   background: #03101f;
   box-shadow: 0 0 0 1px #1d3a5f;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-loop,
+[data-md-color-scheme="slate"] .md-typeset .ml-guard {
+  background: #03101f;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-loop {
+  box-shadow: 0 0 0 1px #1d3a5f;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .ml-agents-prompt,
+[data-md-color-scheme="slate"] .md-typeset .ml-agent-fix {
+  background: #07224a;
+  border-color: #1d3a5f;
 }
 
 /* Icons of the reporters table (docs/reporters.md) */
