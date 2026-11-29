@@ -3992,7 +3992,9 @@ def logo_row_html(items, link_root, image_root, folder):
         '<div align="center">\n'
         + "\n".join(
             f'<a href="{link_root}{doc_page}"><img src="{image_root}assets/icons/{folder}/{icon}.png" '
-            + f'alt="{label}" height="40" style="height:40px;vertical-align:middle;margin:4px"></a>'
+            + f'alt="{label}" height="40" style="height:40px;vertical-align:middle;margin:4px" '
+            # off-glb: the documentation lightbox would wrap the image in a second link
+            + 'class="off-glb"></a>'
             for icon, label, doc_page in items
         )
         + "\n</div>\n\n"

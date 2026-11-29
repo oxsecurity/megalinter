@@ -175,7 +175,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
-  - New **[home page](https://megalinter.io/latest/)** in the ox.security colors: a native run in the hero, the key figures, a carousel of the organizations using MegaLinter, the three ways to run it (in CI with Docker, on your machine with **native mode (beta)**, from your coding agent) with their command, and the main features at a glance
+  - New **[home page](https://megalinter.io/latest/)** in the ox.security colors: the MegaLinter logo with its ox and llama mascots, "Powered by OX Security", a native run in the hero, the key figures, a carousel of the organizations using MegaLinter, the three ways to run it (in CI with Docker, on your machine with **native mode (beta)**, from your coding agent) with their command, and the main features at a glance
+    - Clicking a logo of the integrations opens its documentation page again, instead of a zoom of the logo
     - The **header** of every page links to the main sections: Get started, Install, Configuration, Linters, Reporters, Plugins and Coding agents
     - A new **animation** shows a native run, the MegaLinter comment on a pull request, then a coding agent fixing the errors. It is built from real runs on the [megalinter-demo](https://github.com/oxsecurity/megalinter-demo) repository
     - A new **banner** at the top of the README shows where MegaLinter runs, your own linters as plugins, and up-to-date download and usage figures

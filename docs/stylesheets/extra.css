@@ -204,7 +204,7 @@
   background: linear-gradient(118deg, #1c37ed 0%, #4e46ef 28%, #9164f0 56%, #e8a2f3 84%, #d1f1f2 100%);
   color: #fff;
   margin: -2.6rem calc(50% - 50vw) 0;
-  padding: 3.6rem 1.2rem 5.6rem;
+  padding: 3.6rem calc(50vw - 50%) 5.6rem;
 }
 
 .md-typeset .ml-hero-inner {
@@ -212,8 +212,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2.4rem;
-  margin: 0 auto;
-  max-width: 61rem;
 }
 
 .md-typeset .ml-hero-text {
@@ -248,13 +246,81 @@
   padding: 0.1rem 0.5rem;
 }
 
+.md-typeset .ml-hero-brand {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 1.4rem 0 0.6rem;
+}
+
+.md-typeset .ml-hero-brand img {
+  /* Light grey tile of the official logo: its colors and the white llama stay readable on the gradient */
+  background: #eeeded;
+  border-radius: 0.9rem;
+  box-shadow: 0 0.4rem 1.2rem rgba(6, 28, 55, 0.25);
+  box-sizing: content-box;
+  height: 3.2rem;
+  padding: 0.35rem 0.5rem;
+  width: auto;
+}
+
 .md-typeset .ml-hero h1 {
+  color: #fff;
+  font-size: 2.6rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin: 0;
+}
+
+@media screen and (max-width: 34em) {
+  .md-typeset .ml-hero-brand img {
+    height: 2.4rem;
+  }
+
+  .md-typeset .ml-hero h1 {
+    font-size: 2rem;
+  }
+
+  .md-typeset .ml-hero-headline {
+    font-size: 2.6rem;
+  }
+}
+
+.md-typeset .ml-hero-headline {
   color: #fff;
   font-size: 3.2rem;
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1.02;
-  margin: 1.2rem 0 1rem;
+  margin: 0 0 1rem;
+}
+
+.md-typeset .ml-hero-powered {
+  margin: 0 0 1rem;
+}
+
+.md-typeset .ml-hero-powered a {
+  align-items: baseline;
+  color: rgba(255, 255, 255, 0.92);
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 500;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+
+.md-typeset .ml-hero-powered a:hover {
+  color: #fff;
+}
+
+.md-typeset .ml-hero-powered img {
+  /* The letters of the logo stand at 80% of its height: lowered so they sit on the text baseline */
+  height: 1.2rem;
+  position: relative;
+  top: 0.24rem;
+  width: auto;
 }
 
 .md-typeset .ml-hero-counts {
@@ -553,12 +619,46 @@
   padding: 1.2rem;
 }
 
+/* Grid of each card: icon, title and badge on the first row, then the separator, the description
+   that takes the free height, and the command and the link aligned at the bottom of the cards row */
+.md-typeset .ml-home .grid.ml-ways > ul > li,
+.md-typeset .ml-home .grid.ml-features > ul > li {
+  align-items: center;
+  column-gap: 0.4rem;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-rows: auto auto 1fr auto auto;
+}
+
+.md-typeset .ml-home .grid.ml-ways > ul > li > :is(hr, p, .highlight),
+.md-typeset .ml-home .grid.ml-features > ul > li > :is(hr, p) {
+  align-self: start;
+  grid-column: 1 / -1;
+}
+
+.md-typeset .ml-home .grid.cards > ul > li > .ml-beta {
+  justify-self: start;
+}
+
+.md-typeset .ml-home .grid.cards > ul > li > p:last-child {
+  margin-bottom: 0;
+}
+
 .md-typeset .ml-home .grid.ml-ways > ul > li:nth-child(2) {
   border: 2px solid #9164f0;
 }
 
 .md-typeset .ml-ways pre {
   margin: 0.6rem 0;
+}
+
+.md-typeset .ml-ways pre > code {
+  white-space: pre-wrap;
+}
+
+/* "Works with your tools": the heading is centered above the logos */
+.md-typeset .ml-home #works-with-your-tools {
+  text-align: center;
 }
 
 .md-typeset .grid.ml-features {
@@ -585,7 +685,7 @@
   flex-wrap: wrap;
   gap: 2.4rem;
   margin: 4rem calc(50% - 50vw) 0;
-  padding: 3.6rem max(1.2rem, calc(50vw - 30.5rem));
+  padding: 3.6rem calc(50vw - 50%);
 }
 
 .md-typeset .ml-tour-steps {
@@ -738,4 +838,12 @@
 [data-md-color-scheme="slate"] .md-typeset .twemoji.ml-reporter-icon {
   background: #07224a;
   color: #c6f43c;
+}
+
+/* Dark scheme: the logos of the tools are drawn for a light background */
+[data-md-color-scheme="slate"] .md-typeset .ml-home div[align="center"] img {
+  background: #f7f7ff;
+  border-radius: 0.4rem;
+  box-sizing: content-box;
+  padding: 3px;
 }
