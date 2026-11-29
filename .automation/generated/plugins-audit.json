@@ -98,6 +98,104 @@
       "required_missing": [],
       "status": "incomplete"
     },
+    "compose-lint": {
+      "changed_at": "2026-11-29",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "COMPOSE",
+        "descriptor_label": "Docker Compose",
+        "descriptor_type": "tooling_format",
+        "file_names_regex": [
+          "(docker-)?compose(\\.[\\w.-]+)?\\.ya?ml"
+        ],
+        "linters": [
+          {
+            "can_output_sarif": true,
+            "cli_config_arg_name": "--config",
+            "cli_lint_errors_count": "regex_number",
+            "cli_lint_errors_regex": "FAIL\\s+\u00b7\\s+([0-9]+) findings? at or above",
+            "cli_lint_extra_args": [
+              "check"
+            ],
+            "cli_lint_extra_args_after": [
+              "--"
+            ],
+            "cli_lint_mode": "list_of_files",
+            "cli_sarif_args": [
+              "--format",
+              "sarif"
+            ],
+            "common_linter_errors": [
+              {
+                "identifier": "COMPOSE_COMPOSE_LINT_ERROR_COVERAGE_GAP",
+                "message": "compose-lint could not read part of the stack (for example an unresolved `include:` or cross-file `extends:`), so it reported an error instead of grading a partial view.\nCorrect the reference named in the message above, or accept the gap in your .mega-linter.yml:\nCOMPOSE_COMPOSE_LINT_ARGUMENTS: [\"--allow-partial-coverage\"]",
+                "regex": "pass --allow-partial-coverage to accept it"
+              }
+            ],
+            "config_file_name": ".compose-lint.yml",
+            "examples": [
+              "compose-lint check -- compose.yml",
+              "compose-lint check --config .compose-lint.yml -- compose.yml docker-compose.prod.yml",
+              "compose-lint check --format sarif -- compose.yml"
+            ],
+            "install": {
+              "dockerfile": [
+                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.9.0\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
+              ]
+            },
+            "linter_name": "compose-lint",
+            "linter_repo": "https://github.com/tmatens/compose-lint",
+            "linter_rules_configuration_url": "https://tmatens.github.io/compose-lint/configuration/",
+            "linter_rules_ignore_config_url": "https://tmatens.github.io/compose-lint/configuration/",
+            "linter_rules_url": "https://github.com/tmatens/compose-lint/tree/main/docs/rules",
+            "linter_spdx_license": "MIT",
+            "linter_text": "**compose-lint** is a security linter for Docker Compose files. It reports dangerous settings in `compose.yml` / `docker-compose.yml` files, with the fix for each finding and a reference to the OWASP Docker Security Cheat Sheet or the CIS Docker Benchmark.\n\nThe build fails on `high` and `critical` findings by default. Lower severities are reported without failing.\n\ncompose-lint does not validate the Compose schema, lint Dockerfiles or scan images for vulnerabilities.\n",
+            "linter_url": "https://tmatens.github.io/compose-lint/",
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          }
+        ]
+      },
+      "descriptor_id": "COMPOSE",
+      "descriptor_sha256": "0aedd42e34696efbde52e38530f80170d27e07168a51e6179a636e68ec5faa1f",
+      "descriptor_url": "https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
+      "errors": [],
+      "last_success_at": "2026-11-29",
+      "linters": {
+        "COMPOSE_COMPOSE_LINT": {
+          "linter_name": "compose-lint",
+          "linter_url": "https://tmatens.github.io/compose-lint/",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [],
+            "status": "missing",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_inline_disable_url",
+            "linter_speed",
+            "linter_icon_png_url",
+            "ide",
+            "test_folder"
+          ],
+          "required_missing": [
+            "native_install"
+          ],
+          "sarif": "native"
+        }
+      },
+      "lock": "none",
+      "name": "compose-lint",
+      "raw_url": "https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
+      "repository": "tmatens/compose-lint",
+      "required_missing": [],
+      "status": "incomplete"
+    },
     "docker-compose-linter": {
       "changed_at": "2026-11-28",
       "descriptor": {
@@ -980,6 +1078,108 @@
       "name": "nitpick",
       "raw_url": "https://raw.githubusercontent.com/andreoliwa/nitpick/master/mega-linter-plugin-nitpick/nitpick.megalinter-descriptor.yml",
       "repository": "andreoliwa/nitpick",
+      "required_missing": [],
+      "status": "incomplete"
+    },
+    "onpush-census": {
+      "changed_at": "2026-11-29",
+      "descriptor": {
+        "active_only_if_file_found": [
+          "angular.json",
+          "nx.json"
+        ],
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "ANGULAR",
+        "descriptor_type": "other",
+        "file_extensions": [
+          ".ts"
+        ],
+        "linters": [
+          {
+            "can_output_sarif": true,
+            "cli_help_arg_name": "--help",
+            "cli_lint_errors_count": "regex_number",
+            "cli_lint_errors_regex": "Gate --fail-on [a-z,]+: ([0-9]+) component",
+            "cli_lint_extra_args": [
+              "--fail-on",
+              "blocked"
+            ],
+            "cli_lint_mode": "project",
+            "cli_lint_mode_project_exclude_arg_name": "--exclude",
+            "cli_sarif_args": [
+              "--format",
+              "sarif",
+              "--out",
+              "{{SARIF_OUTPUT_FILE}}"
+            ],
+            "cli_version_arg_name": "--version",
+            "examples": [
+              "onpush-census",
+              "onpush-census --fail-on blocked,probable",
+              "onpush-census --format sarif --out onpush-census.sarif"
+            ],
+            "install": {
+              "dockerfile": [
+                "RUN npm install -g --ignore-scripts --no-audit --no-fund onpush-census@0.2.0"
+              ]
+            },
+            "linter_name": "onpush-census",
+            "linter_repo": "https://github.com/MuslumYilmaz/onpush-census",
+            "linter_rules_configuration_url": "https://github.com/MuslumYilmaz/onpush-census#command-line",
+            "linter_rules_ignore_config_url": "https://github.com/MuslumYilmaz/onpush-census#command-line",
+            "linter_rules_url": "https://github.com/MuslumYilmaz/onpush-census#the-rules",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 3,
+            "linter_text": "**onpush-census** reads every Angular component of the workspace and says whether it is ready for `ChangeDetectionStrategy.OnPush`, the default since Angular 22. Each component gets one verdict (`ready`, `probable`, `blocked` or `unknown`) and every verdict other than ready comes with the lines of code behind it. It is a static reading with the TypeScript compiler API and Angular's template parser: nothing in the workspace is executed.\n\nThe run fails on `blocked` components; set `ANGULAR_ONPUSH_CENSUS_ARGUMENTS` to `--fail-on blocked,probable` to tighten the gate. Test files are skipped unless `--include-tests` is added, and MegaLinter 10 and later also forward the directories they exclude (`EXCLUDED_DIRECTORIES`) through `--exclude`. The rules and their validation are described in the report linked as web site.\n",
+            "linter_url": "https://frontendatlas.com/research/angular-onpush-readiness",
+            "name": "ANGULAR_ONPUSH_CENSUS",
+            "supported_cli_lint_modes": [
+              "project"
+            ],
+            "supported_platforms": {
+              "platform": [
+                "linux/amd64",
+                "linux/arm64"
+              ]
+            }
+          }
+        ]
+      },
+      "descriptor_id": "ANGULAR",
+      "descriptor_sha256": "b10ec5ef65751ba321b2d0f56fae5972774f4dba95c873bbad19ffd02a0b8e93",
+      "descriptor_url": "https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml",
+      "errors": [],
+      "last_success_at": "2026-11-29",
+      "linters": {
+        "ANGULAR_ONPUSH_CENSUS": {
+          "linter_name": "onpush-census",
+          "linter_url": "https://frontendatlas.com/research/angular-onpush-readiness",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [],
+            "status": "missing",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_inline_disable_url",
+            "linter_icon_png_url",
+            "ide",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [
+            "native_install"
+          ],
+          "sarif": "native"
+        }
+      },
+      "lock": "none",
+      "name": "onpush-census",
+      "raw_url": "https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml",
+      "repository": "MuslumYilmaz/onpush-census",
       "required_missing": [],
       "status": "incomplete"
     },

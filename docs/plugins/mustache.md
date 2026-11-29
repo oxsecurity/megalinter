@@ -27,8 +27,8 @@ Plugin to validate [Logstash](https://www.elastic.co/guide/en/logstash/current/c
 
 ## Configuration in MegaLinter
 
-- Enable mustache by adding `LOGSTASH_MUSTACHE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable mustache by adding `LOGSTASH_MUSTACHE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable mustache by adding `LOGSTASH_MUSTACHE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable mustache by adding `LOGSTASH_MUSTACHE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                      | Description                                                                                                                                                                                                         | Default value      |
 |-----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|

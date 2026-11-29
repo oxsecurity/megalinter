@@ -32,8 +32,8 @@ It runs offline and needs no GitLab API token.
 
 ## Configuration in MegaLinter
 
-- Enable glsec by adding `GITLAB_GLSEC` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable glsec by adding `GITLAB_GLSEC` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable glsec by adding `GITLAB_GLSEC` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable glsec by adding `GITLAB_GLSEC` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                         | Default value                                        |
 |------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|

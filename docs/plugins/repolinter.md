@@ -26,8 +26,8 @@ Plugin to run TODO Group's repolinter to look for repository best practices (dep
 
 ## Configuration in MegaLinter
 
-- Enable repolinter by adding `REPOSITORY_REPOLINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable repolinter by adding `REPOSITORY_REPOLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable repolinter by adding `REPOSITORY_REPOLINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable repolinter by adding `REPOSITORY_REPOLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                           | Description                                                                                                                                                                                                                                                             | Default value     |
 |----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------|

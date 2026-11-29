@@ -24,8 +24,8 @@ Plugin to lint GNU Awk files
 
 ## Configuration in MegaLinter
 
-- Enable gawk by adding `AWK_GAWK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable gawk by adding `AWK_GAWK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable gawk by adding `AWK_GAWK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable gawk by adding `AWK_GAWK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                             | Description                                                                                                                                                                                                         | Default value      |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|

@@ -27,10 +27,10 @@ Plugin to lint docker-compose files
 
 ## Configuration in MegaLinter
 
-- Enable dclint by adding `DOCKERFILE_DCLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable dclint by adding `DOCKERFILE_DCLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable dclint by adding `DOCKERFILE_DCLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable dclint by adding `DOCKERFILE_DCLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `DOCKERFILE_DCLINT` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `DOCKERFILE_DCLINT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                      | Description                                                                                                                                                                                                         | Default value                       |
 |-----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------|

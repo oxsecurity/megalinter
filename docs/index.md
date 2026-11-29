@@ -70,7 +70,7 @@ npx mega-linter-runner --install
 <div class="ml-stat"><strong>135</strong><span>linters, and your own with plugins</span></div>
 <div class="ml-stat"><strong>68</strong><span>languages, and 45 file formats</span></div>
 <div class="ml-stat"><strong>29.8M</strong><span>Docker pulls</span></div>
-<div class="ml-stat"><strong>6,454</strong><span>repositories use it</span></div>
+<div class="ml-stat"><strong>6,456</strong><span>repositories use it</span></div>
 </div>
 <!-- home-stats-end -->
 
@@ -90,17 +90,17 @@ npx mega-linter-runner --install
 <!-- home-users-start -->
 <div class="ml-users" markdown="0">
 <div class="ml-users-track">
-<a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2761 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
+<a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2760 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
 <a class="ml-user" href="https://github.com/github/local-action" target="_blank" title="github/local-action (463 stars)"><img src="https://avatars.githubusercontent.com/u/9919?s=96&v=4" alt="" loading="lazy"><span>GitHub</span></a>
 <a class="ml-user" href="https://github.com/awslabs/aws-deployment-framework" target="_blank" title="awslabs/aws-deployment-framework (704 stars)"><img src="https://avatars.githubusercontent.com/u/3299148?s=96&v=4" alt="" loading="lazy"><span>AWS Labs</span></a>
-<a class="ml-user" href="https://github.com/GoogleCloudPlatform/apigee-samples" target="_blank" title="GoogleCloudPlatform/apigee-samples (142 stars)"><img src="https://avatars.githubusercontent.com/u/2810941?s=96&v=4" alt="" loading="lazy"><span>Google Cloud</span></a>
-<a class="ml-user" href="https://github.com/Boeing/config-file-validator" target="_blank" title="Boeing/config-file-validator (517 stars)"><img src="https://avatars.githubusercontent.com/u/13895029?s=96&v=4" alt="" loading="lazy"><span>Boeing</span></a>
-<a class="ml-user" href="https://github.com/NationalSecurityAgency/emissary" target="_blank" title="NationalSecurityAgency/emissary (333 stars)"><img src="https://avatars.githubusercontent.com/u/11298292?s=96&v=4" alt="" loading="lazy"><span>NSA</span></a>
-<a class="ml-user" href="https://github.com/cisagov/ScubaGear" target="_blank" title="cisagov/ScubaGear (2814 stars)"><img src="https://avatars.githubusercontent.com/u/18539691?s=96&v=4" alt="" loading="lazy"><span>CISA</span></a>
+<a class="ml-user" href="https://github.com/GoogleCloudPlatform/apigee-samples" target="_blank" title="GoogleCloudPlatform/apigee-samples (143 stars)"><img src="https://avatars.githubusercontent.com/u/2810941?s=96&v=4" alt="" loading="lazy"><span>Google Cloud</span></a>
+<a class="ml-user" href="https://github.com/Boeing/config-file-validator" target="_blank" title="Boeing/config-file-validator (518 stars)"><img src="https://avatars.githubusercontent.com/u/13895029?s=96&v=4" alt="" loading="lazy"><span>Boeing</span></a>
+<a class="ml-user" href="https://github.com/NationalSecurityAgency/emissary" target="_blank" title="NationalSecurityAgency/emissary (334 stars)"><img src="https://avatars.githubusercontent.com/u/11298292?s=96&v=4" alt="" loading="lazy"><span>NSA</span></a>
+<a class="ml-user" href="https://github.com/cisagov/ScubaGear" target="_blank" title="cisagov/ScubaGear (2816 stars)"><img src="https://avatars.githubusercontent.com/u/18539691?s=96&v=4" alt="" loading="lazy"><span>CISA</span></a>
 <a class="ml-user" href="https://github.com/elastic/go-elasticsearch" target="_blank" title="elastic/go-elasticsearch (6068 stars)"><img src="https://avatars.githubusercontent.com/u/6764390?s=96&v=4" alt="" loading="lazy"><span>Elastic</span></a>
 <a class="ml-user" href="https://github.com/Azure/ARO-RP" target="_blank" title="Azure/ARO-RP (122 stars)"><img src="https://avatars.githubusercontent.com/u/6844498?s=96&v=4" alt="" loading="lazy"><span>Microsoft Azure</span></a>
 <a class="ml-user" href="https://github.com/RedHatProductSecurity/oscal-profiles" target="_blank" title="RedHatProductSecurity/oscal-profiles (9 stars)"><img src="https://avatars.githubusercontent.com/u/8826520?s=96&v=4" alt="" loading="lazy"><span>Red Hat</span></a>
-<a class="ml-user" href="https://github.com/nektos/act" target="_blank" title="nektos/act (72815 stars)"><img src="https://avatars.githubusercontent.com/u/3813618?s=96&v=4" alt="" loading="lazy"><span>nektos/act</span></a>
+<a class="ml-user" href="https://github.com/nektos/act" target="_blank" title="nektos/act (72821 stars)"><img src="https://avatars.githubusercontent.com/u/3813618?s=96&v=4" alt="" loading="lazy"><span>nektos/act</span></a>
 <a class="ml-user" href="https://github.com/newrelic/newrelic-python-agent" target="_blank" title="newrelic/newrelic-python-agent (223 stars)"><img src="https://avatars.githubusercontent.com/u/31739?s=96&v=4" alt="" loading="lazy"><span>New Relic</span></a>
 <a class="ml-user" href="https://github.com/philips-software/amp-embedded-infra-lib" target="_blank" title="philips-software/amp-embedded-infra-lib (269 stars)"><img src="https://avatars.githubusercontent.com/u/39734771?s=96&v=4" alt="" loading="lazy"><span>Philips</span></a>
 <a class="ml-user" href="https://github.com/ZEISS/libczi" target="_blank" title="ZEISS/libczi (71 stars)"><img src="https://avatars.githubusercontent.com/u/36280239?s=96&v=4" alt="" loading="lazy"><span>ZEISS</span></a>
@@ -123,17 +123,17 @@ npx mega-linter-runner --install
 <a class="ml-user" href="https://github.com/pantheon-systems/documentation" target="_blank" title="pantheon-systems/documentation (207 stars)"><img src="https://avatars.githubusercontent.com/u/513357?s=96&v=4" alt="" loading="lazy"><span>Pantheon</span></a>
 <a class="ml-user" href="https://github.com/hackclub/hackatime-desktop" target="_blank" title="hackclub/hackatime-desktop (32 stars)"><img src="https://avatars.githubusercontent.com/u/5633654?s=96&v=4" alt="" loading="lazy"><span>Hack Club</span></a>
 <div class="ml-users-copy" aria-hidden="true" inert>
-<a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2761 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
+<a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2760 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
 <a class="ml-user" href="https://github.com/github/local-action" target="_blank" title="github/local-action (463 stars)"><img src="https://avatars.githubusercontent.com/u/9919?s=96&v=4" alt="" loading="lazy"><span>GitHub</span></a>
 <a class="ml-user" href="https://github.com/awslabs/aws-deployment-framework" target="_blank" title="awslabs/aws-deployment-framework (704 stars)"><img src="https://avatars.githubusercontent.com/u/3299148?s=96&v=4" alt="" loading="lazy"><span>AWS Labs</span></a>
-<a class="ml-user" href="https://github.com/GoogleCloudPlatform/apigee-samples" target="_blank" title="GoogleCloudPlatform/apigee-samples (142 stars)"><img src="https://avatars.githubusercontent.com/u/2810941?s=96&v=4" alt="" loading="lazy"><span>Google Cloud</span></a>
-<a class="ml-user" href="https://github.com/Boeing/config-file-validator" target="_blank" title="Boeing/config-file-validator (517 stars)"><img src="https://avatars.githubusercontent.com/u/13895029?s=96&v=4" alt="" loading="lazy"><span>Boeing</span></a>
-<a class="ml-user" href="https://github.com/NationalSecurityAgency/emissary" target="_blank" title="NationalSecurityAgency/emissary (333 stars)"><img src="https://avatars.githubusercontent.com/u/11298292?s=96&v=4" alt="" loading="lazy"><span>NSA</span></a>
-<a class="ml-user" href="https://github.com/cisagov/ScubaGear" target="_blank" title="cisagov/ScubaGear (2814 stars)"><img src="https://avatars.githubusercontent.com/u/18539691?s=96&v=4" alt="" loading="lazy"><span>CISA</span></a>
+<a class="ml-user" href="https://github.com/GoogleCloudPlatform/apigee-samples" target="_blank" title="GoogleCloudPlatform/apigee-samples (143 stars)"><img src="https://avatars.githubusercontent.com/u/2810941?s=96&v=4" alt="" loading="lazy"><span>Google Cloud</span></a>
+<a class="ml-user" href="https://github.com/Boeing/config-file-validator" target="_blank" title="Boeing/config-file-validator (518 stars)"><img src="https://avatars.githubusercontent.com/u/13895029?s=96&v=4" alt="" loading="lazy"><span>Boeing</span></a>
+<a class="ml-user" href="https://github.com/NationalSecurityAgency/emissary" target="_blank" title="NationalSecurityAgency/emissary (334 stars)"><img src="https://avatars.githubusercontent.com/u/11298292?s=96&v=4" alt="" loading="lazy"><span>NSA</span></a>
+<a class="ml-user" href="https://github.com/cisagov/ScubaGear" target="_blank" title="cisagov/ScubaGear (2816 stars)"><img src="https://avatars.githubusercontent.com/u/18539691?s=96&v=4" alt="" loading="lazy"><span>CISA</span></a>
 <a class="ml-user" href="https://github.com/elastic/go-elasticsearch" target="_blank" title="elastic/go-elasticsearch (6068 stars)"><img src="https://avatars.githubusercontent.com/u/6764390?s=96&v=4" alt="" loading="lazy"><span>Elastic</span></a>
 <a class="ml-user" href="https://github.com/Azure/ARO-RP" target="_blank" title="Azure/ARO-RP (122 stars)"><img src="https://avatars.githubusercontent.com/u/6844498?s=96&v=4" alt="" loading="lazy"><span>Microsoft Azure</span></a>
 <a class="ml-user" href="https://github.com/RedHatProductSecurity/oscal-profiles" target="_blank" title="RedHatProductSecurity/oscal-profiles (9 stars)"><img src="https://avatars.githubusercontent.com/u/8826520?s=96&v=4" alt="" loading="lazy"><span>Red Hat</span></a>
-<a class="ml-user" href="https://github.com/nektos/act" target="_blank" title="nektos/act (72815 stars)"><img src="https://avatars.githubusercontent.com/u/3813618?s=96&v=4" alt="" loading="lazy"><span>nektos/act</span></a>
+<a class="ml-user" href="https://github.com/nektos/act" target="_blank" title="nektos/act (72821 stars)"><img src="https://avatars.githubusercontent.com/u/3813618?s=96&v=4" alt="" loading="lazy"><span>nektos/act</span></a>
 <a class="ml-user" href="https://github.com/newrelic/newrelic-python-agent" target="_blank" title="newrelic/newrelic-python-agent (223 stars)"><img src="https://avatars.githubusercontent.com/u/31739?s=96&v=4" alt="" loading="lazy"><span>New Relic</span></a>
 <a class="ml-user" href="https://github.com/philips-software/amp-embedded-infra-lib" target="_blank" title="philips-software/amp-embedded-infra-lib (269 stars)"><img src="https://avatars.githubusercontent.com/u/39734771?s=96&v=4" alt="" loading="lazy"><span>Philips</span></a>
 <a class="ml-user" href="https://github.com/ZEISS/libczi" target="_blank" title="ZEISS/libczi (71 stars)"><img src="https://avatars.githubusercontent.com/u/36280239?s=96&v=4" alt="" loading="lazy"><span>ZEISS</span></a>

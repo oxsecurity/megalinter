@@ -27,8 +27,8 @@ Plugin to lint YAML frontmatter in Markdown documents
 
 ## Configuration in MegaLinter
 
-- Enable fmlint by adding `MARKDOWN_FMLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable fmlint by adding `MARKDOWN_FMLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable fmlint by adding `MARKDOWN_FMLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable fmlint by adding `MARKDOWN_FMLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                    | Description                                                                                                                                                                                                         | Default value      |
 |---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
