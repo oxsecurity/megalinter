@@ -1540,6 +1540,10 @@ def build_linter_doc_body(linter, plugin=None):
         linter_doc_md += [""]
         linter_doc_md += linter.linter_text.splitlines()
 
+    # How to fix its errors with a coding agent (community plugins have no fix guide)
+    if not is_plugin and getattr(linter, "disabled", False) is not True:
+        linter_doc_md += [""] + build_agent_fix_md(linter)
+
     # Linter-specific configuration
     linter_doc_md += ["", f"## {linter.linter_name} documentation", ""]
     # Linter URL & version
@@ -2337,6 +2341,57 @@ def build_common_linter_errors_md(linter):
 AGENT_SKILLS_FIX_LINTERS_DIR = f"{REPO_HOME}/skills/megalinter-fix/linters"
 AGENT_SKILLS_MARKER_START = "<!-- generated-descriptor-info-start -->"
 AGENT_SKILLS_MARKER_END = "<!-- generated-descriptor-info-end -->"
+
+
+# Box of a linter page: fix its errors with a coding agent, from its fix guide of the megalinter-fix
+# skill, and run it in native mode when it is fast enough for the agent loop
+def build_agent_fix_md(linter):
+    name = linter.linter_name
+    fix_guide_url = (
+        f"{ML_REPO_URL}/blob/{BRANCH}/skills/megalinter-fix/linters/"
+        f"{linter.name.lower()}.md"
+    )
+    if linter.cli_lint_fix_arg_name is not None or (
+        getattr(linter, "is_formatter", False) is True
+    ):
+        how = (
+            "it applies the safe fixes of the linter, "
+            "fixes the others from the rules documentation"
+        )
+    else:
+        how = "it fixes the errors from the rules documentation"
+    md = [
+        '<div class="ml-agent-fix" markdown>',
+        "",
+        f"**Fix {name} errors with your coding agent**",
+        "",
+        f'Ask your agent to _"fix the {name} errors"_. With the '
+        f"[MegaLinter plugin]({MKDOCS_URL_ROOT}/agent-plugins/), it follows the "
+        f"[{name} fix guide]({fix_guide_url}){{target=_blank}}: {how}, "
+        "and it asks you before disabling a rule.",
+    ]
+    native = getattr(linter, "native_install", None) or {}
+    if len(native.get("platforms", [])) > 0:
+        native_url = f"{MKDOCS_URL_ROOT}/install-native/"
+        speed = getattr(linter, "linter_speed", None)
+        if linter.cli_lint_mode == "project" or (speed is not None and speed <= 2):
+            reason = (
+                "it scans the whole repository"
+                if linter.cli_lint_mode == "project"
+                else "it is one of the slower linters"
+            )
+            md += [
+                "",
+                f"{name} also runs [without Docker]({native_url}), but {reason}: "
+                "it is usually left to CI, where every pull request is checked.",
+            ]
+        else:
+            md += [
+                "",
+                f"{name} runs [without Docker]({native_url}): add `{linter.name}` to "
+                "`NATIVE_LINTERS` so your agent checks its changes in seconds.",
+            ]
+    return md + ["", "</div>"]
 
 
 def build_agent_skills_descriptor_info_md(linter):
@@ -3956,9 +4011,9 @@ def update_welcome_phrase(linters_by_type):
         + f"({DOCS_URL_ROOT}/supported-linters.md#tooling-formats), "
         + "and is **ready to use out of the box** as a GitHub Action or with any CI system. "
         + "It is **highly configurable** and **free for all uses**.\n\n"
-        + "MegaLinter has **native integrations** with popular CI/CD tools "
-        + "and is compliant with most "
-        + "[**Coding Agents**](https://megalinter.io/latest/coding-agents/).\n\n"
+        + "MegaLinter has **native integrations** with popular CI/CD tools, and is "
+        + "**the guardrail your [coding agents](https://megalinter.io/latest/coding-agents/) need**, "
+        + "checking their changes in seconds and guiding their fixes.\n\n"
         + logo_rows_html(f"{DOCS_URL_ROOT}/", f"{DOCS_URL_RAW_ROOT}/")
     )
     # Update README.md file
@@ -4030,7 +4085,8 @@ def generate_home_page(linters_by_type):
         f"[**{languages_number} languages**](supported-linters.md#languages), "
         f"[**{formats_number} formats**](supported-linters.md#formats) and "
         f"[**{tooling_formats_number} tooling formats**](supported-linters.md#tooling-formats), "
-        "in one open-source tool. Run it in your CI, on your machine, or from your coding agent.",
+        "in one open-source tool. Run it in your CI, on your machine, "
+        "or let your coding agent run it and fix what it finds.",
     )
     with open(f"{REPO_HOME}/docs/used-by-stats.md", "r", encoding="utf-8") as f:
         used_by_stats = f.read()
