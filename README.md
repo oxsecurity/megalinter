@@ -34,7 +34,7 @@ MegaLinter is an **open-source** tool for **CI/CD workflows** that analyzes the 
 
 Supports [**68** languages](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#languages), [**23** formats](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#formats), [**22** tooling formats](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#tooling-formats), and is **ready to use out of the box** as a GitHub Action or with any CI system. It is **highly configurable** and **free for all uses**.
 
-MegaLinter has **native integrations** with popular CI/CD tools and is compliant with most [**Coding Agents**](https://megalinter.io/latest/coding-agents/).
+MegaLinter has **native integrations** with popular CI/CD tools, and is **the guardrail your [coding agents](https://megalinter.io/latest/coding-agents/) need**, checking their changes in seconds and guiding their fixes.
 
 <div align="center">
 <a href="https://github.com/oxsecurity/megalinter/tree/main/docs/reporters/GitHubCommentReporter.md"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/integrations/github.png" alt="GitHub" height="40" style="height:40px;vertical-align:middle;margin:4px" class="off-glb"></a>

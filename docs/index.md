@@ -15,22 +15,24 @@ comments: false
 <div class="ml-hero-inner" markdown>
 <div class="ml-hero-text" markdown>
 
-[<span>NEW</span> Native mode: lint in seconds, without Docker](install-native.md){ .ml-hero-pill }
+[<span>NEW</span> MegaLinter for coding agents: lint in seconds, fix in a loop](agentic-engineering.md){ .ml-hero-pill }
 
 <div class="ml-hero-brand"><img src="assets/images/megalinter-logo-mascots.png" alt="" class="off-glb"><h1>MegaLinter</h1></div>
 
 <p class="ml-hero-headline">Lint everything,<br>everywhere.</p>
 
+<p class="ml-hero-tagline">The guardrail your coding agents need.</p>
+
 <p class="ml-hero-powered"><a href="https://www.ox.security/?ref=megalinter" target="_blank">Powered by <img src="assets/images/ox-security-logo-white.png" alt="OX Security" class="off-glb"></a></p>
 
 <div class="ml-hero-counts" markdown>
 <!-- home-counts-start -->
-**135 linters** for [**68 languages**](supported-linters.md#languages), [**23 formats**](supported-linters.md#formats) and [**22 tooling formats**](supported-linters.md#tooling-formats), in one open-source tool. Run it in your CI, on your machine, or from your coding agent.
+**135 linters** for [**68 languages**](supported-linters.md#languages), [**23 formats**](supported-linters.md#formats) and [**22 tooling formats**](supported-linters.md#tooling-formats), in one open-source tool. Run it in your CI, on your machine, or let your coding agent run it and fix what it finds.
 <!-- home-counts-end -->
 </div>
 
 [Get started](quick-start.md){ .md-button .md-button--primary }
-[Supported linters](supported-linters.md){ .md-button }
+[Use it with your agent](agentic-engineering.md){ .md-button }
 
 <div class="ml-hero-command" markdown>
 
@@ -159,6 +161,75 @@ npx mega-linter-runner --install
 <!-- home-users-end -->
 <!-- cspell:enable -->
 
+<div class="ml-agents" markdown>
+
+<div class="ml-agents-head" markdown>
+<p class="ml-eyebrow">Agentic engineering</p>
+
+## The best friend of your coding agents
+
+Agents write more code, faster than anyone can review it. MegaLinter gives them deterministic feedback in seconds, guides their fixes, and checks every pull request again in CI.
+
+</div>
+
+<div class="ml-agents-body" markdown>
+
+<div class="grid cards ml-agents-cards" markdown>
+
+-   :material-lightning-bolt-outline:{ .lg .middle } **Feedback in seconds**
+
+    ---
+
+    [Native mode](install-native.md) <span class="ml-beta">beta</span> runs the linters on the machine, without Docker: 7 linters in 8 seconds on the [demo repository](https://github.com/oxsecurity/megalinter-demo), so the agent checks after every change.
+
+-   :material-shield-check-outline:{ .lg .middle } **The same answer as CI**
+
+    ---
+
+    [135 deterministic linters](supported-linters.md), with the same configuration in the agent loop and in CI. No guesswork: a rule passes or fails.
+
+-   :material-code-json:{ .lg .middle } **Output made for agents**
+
+    ---
+
+    A [JSON report](install-native.md#reports-for-tools-and-coding-agents) with the file, line, rule and message of each finding. Sub-agents keep long logs out of the agent's context: fewer tokens.
+
+-   :material-wrench-check-outline:{ .lg .middle } **Fixes done right**
+
+    ---
+
+    A fix guide for each linter. The agent fixes the code instead of silencing it: disabling a rule or a linter always [needs your confirmation](coding-agents.md#safety-rules).
+
+</div>
+
+<div class="ml-loop" markdown="0">
+<p class="ml-loop-title">The agent loop</p>
+<div class="ml-loop-step">Your agent writes code</div>
+<div class="ml-loop-cycle">
+<div class="ml-loop-step ml-loop-check">MegaLinter checks<span>native mode, a few seconds</span></div>
+<div class="ml-loop-step">Findings<span>file, line, rule and message, in JSON</span></div>
+<div class="ml-loop-step">The agent fixes<span>guided by the fix guide of each linter</span></div>
+<span class="ml-loop-back">until clean</span>
+</div>
+<div class="ml-loop-step ml-loop-pr">Pull request<span>CI runs every linter again, in Docker</span></div>
+</div>
+
+</div>
+
+<div class="ml-agents-prompt" markdown>
+<p class="ml-agents-ask">Install the plugin, then ask your agent <strong>"setup megalinter"</strong></p>
+
+```shell
+claude plugin marketplace add oxsecurity/megalinter
+claude plugin install megalinter@megalinter
+```
+
+[MegaLinter for coding agents :octicons-arrow-right-24:](agentic-engineering.md)
+
+</div>
+
+</div>
+
 ## Three ways to run MegaLinter
 
 <div class="grid cards ml-ways" markdown>
@@ -215,6 +286,69 @@ npx mega-linter-runner --install
 </div>
 
 ![MegaLinter in action: a native run on your machine, the report on the pull request, then a coding agent fixing the errors](assets/images/megalinter-tour.gif){ .ml-tour }
+
+</div>
+
+<div class="ml-guard" markdown>
+<p class="ml-eyebrow">The guardrail</p>
+
+## What agents slip in, MegaLinter catches
+
+Generated code compiles and passes its tests, and can still carry what a reviewer misses at agent speed.
+
+<div class="grid ml-guard-grid" markdown>
+
+<div class="ml-guard-item" markdown>
+<p class="ml-guard-title">Secrets</p>
+
+An API key pasted into a test, a token in a configuration file.
+
+[betterleaks](descriptors/repository_betterleaks.md){ .ml-chip } [secretlint](descriptors/repository_secretlint.md){ .ml-chip } [trufflehog](descriptors/repository_trufflehog.md){ .ml-chip }
+</div>
+
+<div class="ml-guard-item" markdown>
+<p class="ml-guard-title">Vulnerable dependencies</p>
+
+A package version learned from old code, with known vulnerabilities.
+
+[trivy](descriptors/repository_trivy.md){ .ml-chip } [osv-scanner](descriptors/repository_osv_scanner.md){ .ml-chip } [grype](descriptors/repository_grype.md){ .ml-chip }
+</div>
+
+<div class="ml-guard-item" markdown>
+<p class="ml-guard-title">Insecure infrastructure</p>
+
+A public bucket, a container running as root, a wide-open port.
+
+[checkov](descriptors/repository_checkov.md){ .ml-chip } [trivy](descriptors/repository_trivy.md){ .ml-chip } [hadolint](descriptors/dockerfile_hadolint.md){ .ml-chip }
+</div>
+
+<div class="ml-guard-item" markdown>
+<p class="ml-guard-title">Insecure code patterns</p>
+
+SQL built from strings, shell injection, weak cryptography.
+
+[semgrep](descriptors/repository_semgrep.md){ .ml-chip } [bandit](descriptors/python_bandit.md){ .ml-chip } [devskim](descriptors/repository_devskim.md){ .ml-chip }
+</div>
+
+<div class="ml-guard-item" markdown>
+<p class="ml-guard-title">Copy-pasted code</p>
+
+The same block generated again instead of reused.
+
+[jscpd](descriptors/copypaste_jscpd.md){ .ml-chip }
+</div>
+
+<div class="ml-guard-item ml-guard-silenced" markdown>
+<p class="ml-guard-title">Silenced warnings</p>
+
+An agent that disables a rule to get green. The MegaLinter skills never do it without your confirmation.
+
+[Safety rules :octicons-arrow-right-24:](coding-agents.md#safety-rules)
+</div>
+
+</div>
+
+All part of the 135 linters, in the same run. [Security linters :octicons-arrow-right-24:](supported-linters.md#other)
 
 </div>
 
