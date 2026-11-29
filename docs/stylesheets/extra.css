@@ -710,3 +710,32 @@
   background: #03101f;
   box-shadow: 0 0 0 1px #1d3a5f;
 }
+
+/* Icons of the reporters table (docs/reporters.md) */
+.md-typeset img.ml-reporter-icon {
+  height: 32px;
+  object-fit: contain;
+  vertical-align: middle;
+  width: 32px;
+}
+
+.md-typeset .twemoji.ml-reporter-icon {
+  align-items: center;
+  background: #eaedfe;
+  border-radius: 0.4rem;
+  color: #3f11f7;
+  height: 32px;
+  justify-content: center;
+  vertical-align: middle;
+  width: 32px;
+}
+
+.md-typeset .twemoji.ml-reporter-icon svg {
+  height: 20px;
+  width: 20px;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .twemoji.ml-reporter-icon {
+  background: #07224a;
+  color: #c6f43c;
+}
