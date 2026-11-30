@@ -148,6 +148,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **Markdownlint** now recognizes local `.markdownlint.jsonc`, `.markdownlint.json`, `.markdownlint.yaml`, and `.markdownlint.yml` files automatically. The bundled rules are still available when you have no local configuration. Fixes [#2056](https://github.com/oxsecurity/megalinter/issues/2056)
   - Native mode: **PYTHON_RUFF_FORMAT** installs again from a run, instead of failing with `executable(s) not found after install: ruff-format`
   - Restore the **GitHub repository cards** on linter documentation pages and on the users page, after the `gh-card.dev` service shut down (#9433)
   - **phplint**: the default configuration uses `file-extensions`, removing the deprecation warning printed by phplint 9.8 on every run

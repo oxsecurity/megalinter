@@ -1572,9 +1572,19 @@ def build_linter_doc_body(linter, plugin=None):
     # Default rules
     if linter.config_file_name is not None and not is_plugin:
         config_file = f"TEMPLATES{os.path.sep}{linter.config_file_name}"
-        if os.path.isfile(f"{REPO_HOME}{os.path.sep}{config_file}"):
+        if linter.config_file_names:
+            local_names = ", ".join(f"`{name}`" for name in linter.config_file_names)
             linter_doc_md += [
-                f"  - If custom `{linter.config_file_name}` config file isn't found, "
+                f"  - MegaLinter looks for {local_names} in that order within each local rules directory."
+            ]
+        if os.path.isfile(f"{REPO_HOME}{os.path.sep}{config_file}"):
+            missing_config = (
+                "no custom config file is found"
+                if linter.config_file_names
+                else f"custom `{linter.config_file_name}` config file isn't found"
+            )
+            linter_doc_md += [
+                f"  - If {missing_config}, "
                 f"[{linter.config_file_name}]({TEMPLATES_URL_ROOT}/{linter.config_file_name}){{target=_blank}}"
                 " will be used"
             ]
