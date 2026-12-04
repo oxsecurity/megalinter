@@ -10,6 +10,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Breaking changes
 
+  - **Remote configuration only reaches public addresses**: MegaLinter no longer downloads `LINTER_RULES_PATH`, `<LINTER>_RULES_PATH`, `EXTENDS` or `PLUGINS` from loopback, private or link-local addresses (cloud metadata services included), see [Remote configuration fetches](https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches)
+    - To keep using configuration hosted on an internal server, set **`REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true`** in the environment of the job (it is ignored in `.mega-linter.yml`)
+    - In [native mode](https://megalinter.io/latest/install-native/), without `--trust-repo-commands`, a remote `LINTER_RULES_PATH` declared by the analyzed repository is ignored, and so are the **servers it declares** (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`...): set them in the environment instead
   - **stylelint-config-sass-guidelines** is no longer bundled in the MegaLinter images: it does not support **stylelint 18** yet
     - If your stylelint configuration `extends` it, switch to another shared config such as `stylelint-config-standard-scss`
     - Or install it yourself with `CSS_STYLELINT_PRE_COMMANDS` once a release supporting stylelint 18 is published
@@ -292,6 +295,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - Downloads of remote linter rules, `EXTENDS` and `PLUGINS` go through the new `megalinter/remote_fetch.py`, which validates the resolved address, every redirect and the connected peer, drops `Authorization` when a redirect leaves the host, its port or downgrades to http, honors `REQUESTS_CA_BUNDLE` / `CURL_CA_BUNDLE`, writes a rules file only once fully downloaded, and times out after 30 s; `Linter.fetch_remote_rules_file()` replaces the two duplicated fetch blocks of the configuration and ignore files; in untrusted native mode, `config.drop_repository_endpoints()` removes the `*_URL`, `*URI`, `*_HOST`, `*_SITE`, `*_ENDPOINT` and `*_API_BASE` variables coming from the repository configuration
   - Descriptors: **`config_file_names`** declared for 54 more linters, with the names each tool discovers natively (checked in its documentation or source)
     - Shared files (`pyproject.toml`, `package.json`, `setup.cfg`, `tox.ini`, `Cargo.toml`, `robot.toml`) are never listed: MegaLinter only checks that a name exists, not that it holds a section for the tool
     - `config_file_names_test.py` checks every declared name: it is found alone, `config_file_name` wins when several exist, and the list holds `config_file_name`, no duplicate, no path and no shared file

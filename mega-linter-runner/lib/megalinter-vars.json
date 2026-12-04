@@ -15582,7 +15582,7 @@
       "name": "LINTER_RULES_PATH",
       "type": "string",
       "title": "Linter rules path",
-      "description": "Directory for all linter configuration rules. Can be a local folder or a remote URL. Not necessary if your linters configuration files are at the root of your repository",
+      "description": "Directory for all linter configuration rules. Can be a local folder or a remote URL, which must resolve to a public address. Not necessary if your linters configuration files are at the root of your repository",
       "default": ".github/linters",
       "examples": [
         "myrulesfolder",

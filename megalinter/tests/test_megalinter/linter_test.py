@@ -5,7 +5,6 @@ Unit tests for Linter class
 """
 
 import contextlib
-import io
 import json
 import os
 import tempfile
@@ -187,17 +186,25 @@ class LinterTest(unittest.TestCase):
             local = root / ".markdownlint.jsonc"
             local.write_text("{}", encoding="utf-8")
             with mock.patch(
-                "urllib.request.urlopen", return_value=io.BytesIO(b"{}")
+                "megalinter.remote_fetch.fetch_to_file",
+                side_effect=lambda url, path, allow_private: Path(path).write_text(
+                    "{}", encoding="utf-8"
+                ),
             ) as fetch:
                 self.assertEqual(
                     self.markdownlint_config_arg(root, rules_path=remote),
                     root / ".markdownlint.json",
                 )
-                fetch.assert_called_once_with(remote + ".markdownlint.json")
+                fetch.assert_called_once_with(
+                    remote + ".markdownlint.json",
+                    str(root / ".markdownlint.json"),
+                    False,
+                )
 
             (root / ".markdownlint.json").unlink()
             with mock.patch(
-                "urllib.request.urlopen", side_effect=OSError("unavailable")
+                "megalinter.remote_fetch.fetch_to_file",
+                side_effect=OSError("unavailable"),
             ):
                 self.assertEqual(
                     self.markdownlint_config_arg(root, rules_path=remote), local

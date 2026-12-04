@@ -17867,7 +17867,7 @@
     },
     "LINTER_RULES_PATH": {
       "default": ".github/linters",
-      "description": "Directory for all linter configuration rules. Can be a local folder or a remote URL. Not necessary if your linters configuration files are at the root of your repository",
+      "description": "Directory for all linter configuration rules. Can be a local folder or a remote URL, which must resolve to a public address. Not necessary if your linters configuration files are at the root of your repository",
       "examples": [
         "myrulesfolder",
         "https://raw.githubusercontent.com/some_org/some_repo/mega-linter-rules"
