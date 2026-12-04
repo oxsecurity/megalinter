@@ -20,6 +20,16 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 
 **Note**: In MegaLinter, only syntactic rules are applied as there is no prior compilation or semantic database generation. Semantic options cannot be used in this context.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix scalafix errors with your coding agent**
+
+Ask your agent to _"fix the scalafix errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [scalafix fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/scala_scalafix.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+scalafix runs [without Docker](https://megalinter.io/beta/install-native/): add `SCALA_SCALAFIX` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## scalafix documentation
 
 - Version in MegaLinter: **0.14.10**
@@ -33,8 +43,8 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 
 ## Configuration in MegaLinter
 
-- Enable scalafix by adding `SCALA_SCALAFIX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable scalafix by adding `SCALA_SCALAFIX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable scalafix by adding `SCALA_SCALAFIX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable scalafix by adding `SCALA_SCALAFIX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                    | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -62,7 +72,7 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       133        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
 
 ## Behind the scenes
 

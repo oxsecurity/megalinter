@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/php_phpcs/>
 - Official documentation: <https://github.com/PHPCSStandards/PHP_CodeSniffer>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `phpcs.xml` (custom path can be defined with `PHP_PHPCS_CONFIG_FILE`)
+- Configuration file: `phpcs.xml` (else `.phpcs.xml`, `.phpcs.xml.dist`, `phpcs.xml.dist`, in that order; custom path can be defined with `PHP_PHPCS_CONFIG_FILE`)
 - Rules index: <https://gist.github.com/tmsnvd/057ef1cf4fd412e8c8e866e5ba5119bc>
 - Rules configuration: <https://github.com/PHPCSStandards/PHP_CodeSniffer/wiki/Advanced-Usage#using-a-default-configuration-file>
 - How to disable rules inline: <https://github.com/PHPCSStandards/PHP_CodeSniffer/wiki/Advanced-Usage#ignoring-parts-of-a-file>

@@ -484,6 +484,24 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [bicep_linter](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter) from 0.48.1 to **0.49.2** on 2026-11-27
   - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.59.0 to **1.60.1** on 2026-11-27
   - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.4.1 to **10.5.0** on 2026-11-27
+  - [djlint](https://djlint.com/) from 1.49.10 to **1.54.0** on 2026-12-04
+  - [prettier](https://prettier.io/) from 3.9.10 to **3.10.1** on 2026-12-04
+  - [npm-package-json-lint](https://npmpackagejsonlint.org/) from 11.0.1 to **11.4.0** on 2026-12-04
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.4 to **0.3.5** on 2026-12-04
+  - [php-cs-fixer](https://cs.symfony.com/) from 3.95.30 to **3.95.32** on 2026-12-04
+  - [psalm](https://psalm.dev) from Psalm.7.0.5@ to **Psalm.7.12.0@** on 2026-12-04
+  - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.6.10 to **7.7.0** on 2026-12-04
+  - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.6.10 to **7.7.0** on 2026-12-04
+  - [nbqa](https://github.com/nbQA-dev/nbQA) from 1.9.1 to **1.10.0** on 2026-12-04
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.16.0 to **2.19.1** on 2026-12-04
+  - [semgrep](https://semgrep.dev/) from 1.184.0 to **1.186.0** on 2026-12-04
+  - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.1.2 to **9.4.0** on 2026-12-04
+  - [clippy](https://github.com/rust-lang/rust-clippy) from 0.1.99 to **0.1.100** on 2026-12-04
+  - [code-analyzer-apex](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [code-analyzer-apexguru](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-apexguru.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [code-analyzer-aura](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [code-analyzer-flow](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-flow.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [code-analyzer-lwc](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html) from 5.16.0 to **5.17.0** on 2026-12-04
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

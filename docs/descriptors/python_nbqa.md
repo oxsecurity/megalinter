@@ -28,9 +28,19 @@ description: How to use nbqa (configure, ignore files, ignore errors, help & ver
 
 **Note**: This linter only checks `.ipynb` files. Use PYTHON_MYPY for `.py` and `.pyi` files.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix nbqa errors with your coding agent**
+
+Ask your agent to _"fix the nbqa errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [nbqa fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_nbqa_mypy.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+nbqa also runs [without Docker](https://megalinter.io/beta/install-native/), but it is one of the slower linters: it is usually left to CI, where every pull request is checked.
+
+</div>
+
 ## nbqa documentation
 
-- Version in MegaLinter: **1.9.1**
+- Version in MegaLinter: **1.10.0**
 - Visit [Official Web Site](https://github.com/nbQA-dev/nbQA#readme){target=_blank}
 - See [Index of problems detected by nbqa](https://github.com/nbQA-dev/nbQA){target=_blank}
 
@@ -38,8 +48,8 @@ description: How to use nbqa (configure, ignore files, ignore errors, help & ver
 
 ## Configuration in MegaLinter
 
-- Enable nbqa by adding `PYTHON_NBQA_MYPY` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable nbqa by adding `PYTHON_NBQA_MYPY` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable nbqa by adding `PYTHON_NBQA_MYPY` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable nbqa by adding `PYTHON_NBQA_MYPY` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                      | Description                                                                                                                                                                                                                                                             | Default value      |
 |-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
@@ -65,8 +75,8 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
 |       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        71        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
 
 ## Behind the scenes
@@ -146,14 +156,14 @@ options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=nbqa
-ARG PIP_NBQA_VERSION=1.9.1
+ARG PIP_NBQA_VERSION=1.10.0
 # renovate: datasource=pypi depName=mypy
 ARG PIP_MYPY_VERSION=2.4.1
 ENV MYPY_CACHE_DIR=/tmp/.mypy_cache
 ```
 
 - PIP packages (Python):
-  - [nbqa==1.9.1](https://pypi.org/project/nbqa/1.9.1)
+  - [nbqa==1.10.0](https://pypi.org/project/nbqa/1.10.0)
   - [mypy==2.4.1](https://pypi.org/project/mypy/2.4.1)
 
 ### Installation without Docker (native mode)
@@ -161,7 +171,7 @@ ENV MYPY_CACHE_DIR=/tmp/.mypy_cache
 This linter can run without Docker, see [native mode](https://megalinter.io/latest/install-native/).
 
 - Install method: Python package (isolated virtual environment)
-- Requires the python runtime >=3.10
+- Requires the python runtime >=3.11
 
 ```yaml
 NATIVE_LINTERS: [PYTHON_NBQA_MYPY]
@@ -179,8 +189,8 @@ NATIVE_LINTERS: [PYTHON_NBQA_MYPY]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_NBQA_MYPY"
-    uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "nbqa==1.9.1" "mypy==2.4.1"
+    uv venv "$INSTALL_DIR" --python ">=3.11"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "nbqa==1.10.0" "mypy==2.4.1"
     export PATH="$INSTALL_DIR/bin:$PATH"
     export MYPY_CACHE_DIR="$INSTALL_DIR/mypy-cache"
     ```
@@ -189,8 +199,8 @@ NATIVE_LINTERS: [PYTHON_NBQA_MYPY]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_NBQA_MYPY"
-    uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "nbqa==1.9.1" "mypy==2.4.1"
+    uv venv "$INSTALL_DIR" --python ">=3.11"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "nbqa==1.10.0" "mypy==2.4.1"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     export MYPY_CACHE_DIR="$INSTALL_DIR/mypy-cache"
     ```

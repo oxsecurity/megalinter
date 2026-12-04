@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/bash_shellcheck/>
 - Official documentation: <https://github.com/koalaman/shellcheck>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.shellcheckrc` (custom path can be defined with `BASH_SHELLCHECK_CONFIG_FILE`)
+- Configuration file: `.shellcheckrc` (else `shellcheckrc`, in that order; custom path can be defined with `BASH_SHELLCHECK_CONFIG_FILE`)
 - Rules index: <https://github.com/koalaman/shellcheck#gallery-of-bad-code>
 - How to disable rules inline: <https://github.com/koalaman/shellcheck/wiki/Ignore>
 - Error line format (regex): `In .* line .*:.*\n`

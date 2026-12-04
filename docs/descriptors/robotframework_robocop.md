@@ -22,9 +22,19 @@ RoboCop is a linter and code formatter for the Robot Framework. It helps maintai
 - **Output options** supports multiple output formats (text, JSON, SARIF), useful for different reporting tools.
 - **Performance** optimized for speed and can handle large Robot Framework projects.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix robocop errors with your coding agent**
+
+Ask your agent to _"fix the robocop errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [robocop fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/robotframework_robocop.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+robocop runs [without Docker](https://megalinter.io/beta/install-native/): add `ROBOTFRAMEWORK_ROBOCOP` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## robocop documentation
 
-- Version in MegaLinter: **9.1.2**
+- Version in MegaLinter: **9.4.0**
 - Visit [Official Web Site](https://github.com/MarketSquare/robotframework-robocop#readme){target=_blank}
 - See [How to configure robocop rules](https://robocop.dev/stable/configuration/){target=_blank}
 - See [How to disable robocop rules in files](https://robocop.dev/stable/configuration/disablers/){target=_blank}
@@ -34,10 +44,10 @@ RoboCop is a linter and code formatter for the Robot Framework. It helps maintai
 
 ## Configuration in MegaLinter
 
-- Enable robocop by adding `ROBOTFRAMEWORK_ROBOCOP` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable robocop by adding `ROBOTFRAMEWORK_ROBOCOP` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable robocop by adding `ROBOTFRAMEWORK_ROBOCOP` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable robocop by adding `ROBOTFRAMEWORK_ROBOCOP` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `ROBOTFRAMEWORK_ROBOCOP` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `ROBOTFRAMEWORK_ROBOCOP` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                            | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -73,8 +83,8 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
 
 ## Behind the scenes
 
@@ -133,11 +143,11 @@ robocop check myfile.robot
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=robotframework-robocop
-ARG PIP_ROBOT_FRAMEWORK_ROBOCOP_VERSION=9.1.2
+ARG PIP_ROBOT_FRAMEWORK_ROBOCOP_VERSION=9.4.0
 ```
 
 - PIP packages (Python):
-  - [robotframework-robocop==9.1.2](https://pypi.org/project/robotframework-robocop/9.1.2)
+  - [robotframework-robocop==9.4.0](https://pypi.org/project/robotframework-robocop/9.4.0)
 
 ### Installation without Docker (native mode)
 
@@ -163,7 +173,7 @@ NATIVE_LINTERS: [ROBOTFRAMEWORK_ROBOCOP]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/ROBOTFRAMEWORK_ROBOCOP"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "robotframework-robocop==9.1.2"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "robotframework-robocop==9.4.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -172,7 +182,7 @@ NATIVE_LINTERS: [ROBOTFRAMEWORK_ROBOCOP]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/ROBOTFRAMEWORK_ROBOCOP"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "robotframework-robocop==9.1.2"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "robotframework-robocop==9.4.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

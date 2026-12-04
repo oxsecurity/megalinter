@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/yaml_prettier/>
 - Official documentation: <https://prettier.io/>
 - Auto-fix support: **yes** — add `YAML_PRETTIER` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter YAML_PRETTIER --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `.prettierrc.json` (custom path can be defined with `YAML_PRETTIER_CONFIG_FILE`)
+- Configuration file: `.prettierrc.json` (else `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml`, in that order; custom path can be defined with `YAML_PRETTIER_CONFIG_FILE`)
 - Rules index: <https://prettier.io/docs/en/options.html>
 - Rules configuration: <https://prettier.io/docs/en/configuration.html>
 - How to disable rules inline: <https://prettier.io/docs/en/ignore.html#yaml>

@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/action_actionlint/>
 - Official documentation: <https://rhysd.github.io/actionlint/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `actionlint.yml` (custom path can be defined with `ACTION_ACTIONLINT_CONFIG_FILE`)
+- Configuration file: `actionlint.yml` (else `actionlint.yaml`, in that order; custom path can be defined with `ACTION_ACTIONLINT_CONFIG_FILE`)
 - Rules configuration: <https://github.com/rhysd/actionlint/blob/main/docs/config.md>
 - Error line format (regex): `([0-9]+) \|`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
