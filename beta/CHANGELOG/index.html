@@ -16629,6 +16629,10 @@
 <li><strong>ENABLE_LINTERS</strong> and <strong>DISABLE_LINTERS</strong> now log a <strong>warning</strong> (and show it in the tips of the reports) for names that match no linter, such as a misspelled linter key</li>
 <li>The <strong>guidance for known linter errors</strong> (such as <code>[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]</code>) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter</li>
 <li>Native mode: <strong>nbqa-mypy</strong> (<code>PYTHON_NBQA_MYPY</code>) now requires <strong>Python 3.11</strong> or later, like nbqa 1.10.0. Its native lock could not be generated anymore</li>
+<li><strong>zizmor</strong> is upgraded to <strong>1.33.1</strong>: workflows that call a reusable workflow of the same repository with the <strong><code>uses: $/...</code></strong> syntax no longer stop the whole zizmor audit with <code>fatal: no audit was performed</code>. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/9651">#9651</a><ul>
+<li>The new zizmor audit <strong><code>self-repository</code></strong> reports each <code>uses: ./...</code> and recommends <code>uses: $/...</code> instead. <strong>actionlint</strong> does not support <code>$/</code> yet (<a href="https://github.com/rhysd/actionlint/issues/711">rhysd/actionlint#711</a>): if you run both linters, keep <code>./</code> and disable the audit in your <code>zizmor.yml</code> with <code>rules: { self-repository: { disable: true } }</code></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -16809,6 +16813,10 @@
 <li>SARIF for the linters whose output is text: new descriptor properties <strong><code>sarif_text_regex</code></strong> (named groups <code>path</code>, <code>line</code>, <code>column</code>, <code>end_column</code>, <code>rule</code>, <code>severity</code>, <code>message</code>, <code>cell</code>), <code>sarif_text_levels</code>, <code>sarif_text_default_level</code>, <code>sarif_text_rule_id</code> and <code>sarif_whole_output</code>, read by the default <code>Linter.convert_output_to_sarif()</code> (17 linters need no Python code). <code>sarif_whole_output</code> adds one result without location holding the output when a failed run gives no result. New <code>sarif_builder</code> helpers (<code>regex_output_to_sarif</code>, <code>add_whole_output_result</code>, <code>unified_diff_to_results</code>, <code>to_one_based</code>, <code>file_uri_to_path</code>, <code>sarif_from_results</code>) and <code>utils.find_json_values()</code>. Linters with a JSON or structured output have a converter in their class (mypy, pyright, v8r, kubeconform, php-cs-fixer, gherkin-lint, tekton-lint, rst-lint, proselint, lychee, tofu validate, arm-ttk, stylua, npm-package-json-lint, helm, snakemake, scalafix, cljstyle). The regular expressions of the descriptors are tested as shipped in <code>sarif_text_converters_test.py</code>. The SARIF built by MegaLinter is validated against the <strong>SARIF 2.1.0 JSON schema</strong> (vendored in <code>.automation/test/sarif/</code>), by the unit tests of the converters and by <code>test_report_sarif</code> of each linter whose SARIF MegaLinter builds</li>
 <li>SARIF for the formatters: new descriptor properties <strong><code>sarif_unified_diff</code></strong> (one result per file of the unified diff printed by the linter, at its first hunk) and <strong><code>sarif_text_default_message</code></strong>, read by the default <code>Linter.convert_output_to_sarif()</code> and <code>sarif_builder.regex_output_to_sarif()</code>. <code>unified_diff_to_results()</code> reads the <code>&lt;file&gt;:before</code> sides of isort and the <code>&lt;file&gt;.orig</code> copy of shfmt. The regular expressions of the formatters are tested as shipped in <code>FormatterConvertersTest</code></li>
 <li>SARIF is <strong>mandatory</strong> for every active linter: <code>build.py</code> fails (<code>validate_sarif_support()</code>, built on <code>linter_factory.list_linters_without_sarif()</code>) and <code>sarif_coverage_test.py</code> fails when one declares no <code>can_output_sarif</code>. Only a <code>disabled</code> linter is exempt. <code>test_report_sarif</code> checks that the SARIF of a formatter holds a result, as its notes are not counted as errors</li>
+<li><strong>zizmor</strong> is installed from its PyPI wheels (<code>musllinux</code>) instead of being compiled with <code>cargo</code> on Alpine: zizmor 1.29+ needs Rust 1.97, newer than the one of Alpine 3.24, and the wheels also drop the Rust build stage from the images<ul>
+<li>The renovate-managed version is now <code>PIP_ZIZMOR_VERSION</code> (datasource <code>pypi</code>), shared by the Docker image and native mode, whose minimum Python becomes 3.11 like zizmor 1.33.1</li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -16961,6 +16969,7 @@
 <li>The Auto-Update Linters container now gets a read-only token: only the pull request job writes</li>
 <li>ty no longer reports <code>jsonschema</code> as an unresolved import in <code>megalinter/native/spec.py</code> and <code>sarif_schema.py</code>: like <code>build.py</code>, they use this build/test dependency that the MegaLinter image does not ship</li>
 <li><strong>Generate native locks</strong> (Auto-Update Linters) now lists its failures at the end of the log, with the error and how to fix it, and shows them as annotations and in the job summary</li>
+<li>MegaLinter's own workflows pass zizmor 1.33.1: <code>self-repository</code> disabled in <code>zizmor.yml</code> (actionlint rejects <code>$/</code>), justified inline ignores for the <code>issue_comment</code> trigger of <code>slash-command-dispatch.yml</code> (<code>dangerous-triggers</code>) and the vendor CLIs installed by <code>test-agent-plugins.yml</code> (<code>adhoc-packages</code>)</li>
 </ul>
 </li>
 </ul>
