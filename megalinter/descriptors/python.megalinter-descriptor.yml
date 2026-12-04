@@ -825,7 +825,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=nbqa
-          ARG PIP_NBQA_VERSION=1.9.1
+          ARG PIP_NBQA_VERSION=1.10.0
         - |-
           # renovate: datasource=pypi depName=mypy
           ARG PIP_MYPY_VERSION=2.4.1

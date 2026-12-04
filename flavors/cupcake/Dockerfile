@@ -260,7 +260,7 @@ ARG PIP_ISORT_VERSION=9.0.2
 # renovate: datasource=pypi depName=mypy
 ARG PIP_MYPY_VERSION=2.4.1
 # renovate: datasource=pypi depName=nbqa
-ARG PIP_NBQA_VERSION=1.9.1
+ARG PIP_NBQA_VERSION=1.10.0
 # renovate: datasource=npm depName=pyright
 ARG NPM_PYRIGHT_VERSION=1.1.414
 # renovate: datasource=pypi depName=ruff
