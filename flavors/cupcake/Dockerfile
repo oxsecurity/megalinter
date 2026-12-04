@@ -246,7 +246,7 @@ ARG PHP_VIMEO_PSALM_VERSION=7.0.5
 # renovate: datasource=packagist depName=overtrue/phplint
 ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.3
 # renovate: datasource=packagist depName=friendsofphp/php-cs-fixer
-ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.30
+ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.32
 # renovate: datasource=pypi depName=pylint
 ARG PIP_PYLINT_VERSION=4.1.3
 # renovate: datasource=pypi depName=typing-extensions
