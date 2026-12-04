@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/cloudformation_cfn_lint/>
 - Official documentation: <https://github.com/aws-cloudformation/cfn-lint>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.cfnlintrc.yml` (custom path can be defined with `CLOUDFORMATION_CFN_LINT_CONFIG_FILE`)
+- Configuration file: `.cfnlintrc.yml` (else `.cfnlintrc`, `.cfnlintrc.yaml`, in that order; custom path can be defined with `CLOUDFORMATION_CFN_LINT_CONFIG_FILE`)
 - Rules index: <https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/rules.md>
 - Rules configuration: <https://github.com/aws-cloudformation/cfn-lint#configuration>
 - How to disable rules inline: <https://github.com/aws-cloudformation/cfn-lint#metadata>

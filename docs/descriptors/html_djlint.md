@@ -27,9 +27,19 @@ description: How to use djlint (configure, ignore files, ignore errors, help & v
 
 For example, define `HTML_DJLINT_ARGUMENTS: ["--profile", "django"]` to select django format
 
+<div class="ml-agent-fix" markdown>
+
+**Fix djlint errors with your coding agent**
+
+Ask your agent to _"fix the djlint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [djlint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/html_djlint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+djlint runs [without Docker](https://megalinter.io/beta/install-native/): add `HTML_DJLINT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## djlint documentation
 
-- Version in MegaLinter: **1.49.10**
+- Version in MegaLinter: **1.54.0**
 - Visit [Official Web Site](https://djlint.com/){target=_blank}
 - See [How to configure djlint rules](https://djlint.com/docs/configuration/){target=_blank}
 - See [How to disable djlint rules in files](https://djlint.com/docs/ignoring-code/){target=_blank}
@@ -39,8 +49,8 @@ For example, define `HTML_DJLINT_ARGUMENTS: ["--profile", "django"]` to select d
 
 ## Configuration in MegaLinter
 
-- Enable djlint by adding `HTML_DJLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable djlint by adding `HTML_DJLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable djlint by adding `HTML_DJLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable djlint by adding `HTML_DJLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                                                                             | Default value       |
 |------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
@@ -75,15 +85,15 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                             | Description                                              | Embedded linters |                                                                                                                                                                                                   Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------------|:---------------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)               | Default MegaLinter Flavor                                |       135        |                             ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)               | Default MegaLinter Flavor                                |       133        |                             ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
 |        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/beta/flavors/c_cpp/)                 | Optimized for pure C/C++ projects                        |        60        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-c_cpp/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-c_cpp) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)             | MegaLinter for the most commonly used languages          |       100        |             ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)             | MegaLinter for the most commonly used languages          |        99        |             ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
 |    <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" alt="" height="32px" class="megalinter-icon"></a>    | [documentation](https://megalinter.io/beta/flavors/documentation/) | MegaLinter for documentation projects                    |        53        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-documentation/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-documentation) |
 |       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)               | Optimized for C, C++, C# or VB based projects            |        67        |               ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnet/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnet) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)         | Optimized for C, C++, C# or VB based projects with JS/TS |        82        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)         | Optimized for C, C++, C# or VB based projects with JS/TS |        81        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
 |         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a>          | [go](https://megalinter.io/beta/flavors/go/)                       | Optimized for GO based projects                          |        55        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-go/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-go) |
 |        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)                   | Optimized for JAVA based projects                        |        58        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-java/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-java) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/)       | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        69        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-javascript/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-javascript) |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/)       | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        68        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-javascript/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-javascript) |
 |         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)                     | Optimized for PHP based projects                         |        58        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
 |       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)               | Optimized for PYTHON based projects                      |        71        |               ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
 |        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a>         | [ruby](https://megalinter.io/beta/flavors/ruby/)                   | Optimized for RUBY based projects                        |        54        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-ruby/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-ruby) |
@@ -133,11 +143,12 @@ Modes:
 Files:
   -e, --extension EXT             Extension of the files to look for in
                                   folders. [default: html]
-  --exclude PATHS                 Paths to skip, comma-separated, in place of
-                                  the default list.
-  --extend-exclude PATHS          Paths to skip on top of the default list,
-                                  comma-separated.
-  --use-gitignore                 Also skip the paths that .gitignore lists.
+  --exclude PATHS                 Regexes of the paths to skip, comma-
+                                  separated, in place of the default list.
+  --extend-exclude PATHS          Regexes of the paths to skip on top of the
+                                  exclude list, comma-separated.
+  --use-gitignore                 Also skip the paths that the .gitignore in
+                                  the project root lists.
   --require-pragma                Only format or lint files whose first line
                                   is a djlint:on comment.
   --stdin-filename PATH           Path that stands for stdin in messages,
@@ -150,8 +161,9 @@ Configuration:
                                   nunjucks, handlebars, liquid, golang,
                                   angular, tera, askama, mako or all. It
                                   decides which linter rules run and how
-                                  template syntax is formatted. [default:
-                                  html]
+                                  template syntax is formatted. Without one,
+                                  formatting follows all and the linter runs
+                                  the rules of html.
   --configuration FILE            Global config file: a pyproject.toml,
                                   djlint.toml or .djlintrc. The project's own
                                   config file wins where both set an option.
@@ -161,8 +173,10 @@ Configuration:
 Linter:
   -i, --ignore CODES              Linter codes to skip, comma-separated, for
                                   example H014,H017.
-  --include CODES                 Linter codes to turn on that are off by
-                                  default, comma-separated, for example H017.
+  --include CODES                 Linter codes to turn on, comma-separated,
+                                  for example H017. Works for rules that are
+                                  off by default and for rules the profile
+                                  leaves out.
   --per-file-ignores <PATTERN CODES>...
                                   Skip linter codes in the files whose path
                                   matches a regex. Can be repeated.
@@ -268,7 +282,6 @@ CSS and JavaScript:
 
 Other:
   --version                       Show the version and exit.
-  SRC ...
   -h, --help                      Show this message and exit.
 ```
 
@@ -277,11 +290,11 @@ Other:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=djlint
-ARG PIP_DJLINT_VERSION=1.49.10
+ARG PIP_DJLINT_VERSION=1.54.0
 ```
 
 - PIP packages (Python):
-  - [djlint==1.49.10](https://pypi.org/project/djlint/1.49.10)
+  - [djlint==1.54.0](https://pypi.org/project/djlint/1.54.0)
 
 ### Installation without Docker (native mode)
 
@@ -307,7 +320,7 @@ NATIVE_LINTERS: [HTML_DJLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/HTML_DJLINT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "djlint==1.49.10"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "djlint==1.54.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -316,7 +329,7 @@ NATIVE_LINTERS: [HTML_DJLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/HTML_DJLINT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "djlint==1.49.10"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "djlint==1.54.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

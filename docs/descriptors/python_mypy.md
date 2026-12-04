@@ -28,20 +28,31 @@ description: How to use mypy (configure, ignore files, ignore errors, help & ver
 
 **Note**: If you don't use Python static typing, disable this linter by adding `PYTHON_MYPY` to `DISABLE_LINTERS` in your `.mega-linter.yml` config file.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix mypy errors with your coding agent**
+
+Ask your agent to _"fix the mypy errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [mypy fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_mypy.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+mypy also runs [without Docker](https://megalinter.io/beta/install-native/), but it is one of the slower linters: it is usually left to CI, where every pull request is checked.
+
+</div>
+
 ## mypy documentation
 
 - Version in MegaLinter: **2.4.1**
 - Visit [Official Web Site](https://mypy.readthedocs.io/en/stable/){target=_blank}
 - See [How to configure mypy rules](https://mypy.readthedocs.io/en/stable/config_file.html){target=_blank}
-  - If custom `.mypy.ini` config file isn't found, [.mypy.ini](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.mypy.ini){target=_blank} will be used
+- MegaLinter uses `.mypy.ini` when found in the workspace or in its rules directories, otherwise the first of `mypy.ini` found there
+  - If no custom config file is found, [.mypy.ini](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.mypy.ini){target=_blank} will be used
 - See [How to disable mypy rules in files](https://mypy.readthedocs.io/en/stable/inline_config.html#inline-config){target=_blank}
 
 [![mypy - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=python&repo=mypy&show_owner=true)](https://github.com/python/mypy){target=_blank}
 
 ## Configuration in MegaLinter
 
-- Enable mypy by adding `PYTHON_MYPY` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable mypy by adding `PYTHON_MYPY` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable mypy by adding `PYTHON_MYPY` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable mypy by adding `PYTHON_MYPY` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -56,7 +67,7 @@ description: How to use mypy (configure, ignore files, ignore errors, help & ver
 | PYTHON_MYPY_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
 | PYTHON_MYPY_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
 | PYTHON_MYPY_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling PYTHON_MYPY and its pre/post commands                                                                                                                                                                      | None                                            |
-| PYTHON_MYPY_CONFIG_FILE                  | mypy configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                         | `.mypy.ini`                                     |
+| PYTHON_MYPY_CONFIG_FILE                  | mypy configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                         | `.mypy.ini`, then `mypy.ini`                    |
 | PYTHON_MYPY_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | PYTHON_MYPY_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
 | PYTHON_MYPY_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
@@ -82,8 +93,8 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
 |       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        71        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
 
 ## Behind the scenes

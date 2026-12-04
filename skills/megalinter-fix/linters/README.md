@@ -70,7 +70,6 @@ One guide per linter: load a guide only when the related linter reports errors.
 | TSX_ESLINT                        | TSX            | [tsx_eslint.md](tsx_eslint.md)                                               |
 | TSX_BIOME                         | TSX            | [tsx_biome.md](tsx_biome.md)                                                 |
 | TYPESCRIPT_ES                     | TYPESCRIPT     | [typescript_es.md](typescript_es.md)                                         |
-| TYPESCRIPT_STANDARD               | TYPESCRIPT     | [typescript_standard.md](typescript_standard.md)                             |
 | TYPESCRIPT_PRETTIER               | TYPESCRIPT     | [typescript_prettier.md](typescript_prettier.md)                             |
 | TYPESCRIPT_BIOME                  | TYPESCRIPT     | [typescript_biome.md](typescript_biome.md)                                   |
 | VBDOTNET_DOTNET_FORMAT            | VBDOTNET       | [vbdotnet_dotnet_format.md](vbdotnet_dotnet_format.md)                       |
@@ -122,7 +121,6 @@ One guide per linter: load a guide only when the related linter reports errors.
 | COPYPASTE_JSCPD                   | COPYPASTE      | [copypaste_jscpd.md](copypaste_jscpd.md)                                     |
 | REPOSITORY_CHECKOV                | REPOSITORY     | [repository_checkov.md](repository_checkov.md)                               |
 | REPOSITORY_DEVSKIM                | REPOSITORY     | [repository_devskim.md](repository_devskim.md)                               |
-| REPOSITORY_DUSTILOCK              | REPOSITORY     | [repository_dustilock.md](repository_dustilock.md)                           |
 | REPOSITORY_GIT_DIFF               | REPOSITORY     | [repository_git_diff.md](repository_git_diff.md)                             |
 | REPOSITORY_BETTERLEAKS            | REPOSITORY     | [repository_betterleaks.md](repository_betterleaks.md)                       |
 | REPOSITORY_GRYPE                  | REPOSITORY     | [repository_grype.md](repository_grype.md)                                   |

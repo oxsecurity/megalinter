@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/repository_syft/>
 - Official documentation: <https://github.com/anchore/syft>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.syft.yaml` (custom path can be defined with `REPOSITORY_SYFT_CONFIG_FILE`)
+- Configuration file: `.syft.yaml` (else `.syft.yml`, in that order; custom path can be defined with `REPOSITORY_SYFT_CONFIG_FILE`)
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `REPOSITORY_SYFT` to fully disable this linter
   - `REPOSITORY_SYFT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

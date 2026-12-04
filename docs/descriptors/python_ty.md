@@ -17,6 +17,16 @@ description: How to use ty (configure, ignore files, ignore errors, help & versi
 - **Advanced Type System**: Features first-class intersection types, advanced type narrowing, and sophisticated reachability analysis
 - **Gradual Adoption**: Checks unannotated code bodies by default with flexible configuration options and suppression comments
 
+<div class="ml-agent-fix" markdown>
+
+**Fix ty errors with your coding agent**
+
+Ask your agent to _"fix the ty errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [ty fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_ty.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+ty runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHON_TY` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## ty documentation
 
 - Version in MegaLinter: **0.0.103**
@@ -30,10 +40,10 @@ description: How to use ty (configure, ignore files, ignore errors, help & versi
 
 ## Configuration in MegaLinter
 
-- Enable ty by adding `PYTHON_TY` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable ty by adding `PYTHON_TY` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable ty by adding `PYTHON_TY` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable ty by adding `PYTHON_TY` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `PYTHON_TY` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `PYTHON_TY` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                               | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -69,8 +79,8 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
 |       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        71        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
 
 ## Behind the scenes

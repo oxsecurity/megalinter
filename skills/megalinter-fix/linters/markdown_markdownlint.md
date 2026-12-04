@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/markdown_markdownlint/>
 - Official documentation: <https://github.com/DavidAnson/markdownlint>
 - Auto-fix support: **yes** — add `MARKDOWN_MARKDOWNLINT` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter MARKDOWN_MARKDOWNLINT --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `.markdownlint.json` (custom path can be defined with `MARKDOWN_MARKDOWNLINT_CONFIG_FILE`)
+- Configuration file: `.markdownlint.json` (else `.markdownlint.jsonc`, `.markdownlint.yaml`, `.markdownlint.yml`, in that order; custom path can be defined with `MARKDOWN_MARKDOWNLINT_CONFIG_FILE`)
 - Rules index: <https://github.com/DavidAnson/markdownlint#rules--aliases>
 - Rules configuration: <https://github.com/igorshubovych/markdownlint-cli#configuration>
 - How to disable rules inline: <https://github.com/DavidAnson/markdownlint#configuration>

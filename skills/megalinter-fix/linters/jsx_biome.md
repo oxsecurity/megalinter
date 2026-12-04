@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/jsx_biome/>
 - Official documentation: <https://biomejs.dev>
 - Auto-fix support: **yes** — add `JSX_BIOME` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter JSX_BIOME --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `biome.json` (custom path can be defined with `JSX_BIOME_CONFIG_FILE`)
+- Configuration file: `biome.json` (else `biome.jsonc`, `.biome.json`, `.biome.jsonc`, in that order; custom path can be defined with `JSX_BIOME_CONFIG_FILE`)
 - Rules index: <https://biomejs.dev/linter/rules/>
 - Rules configuration: <https://biomejs.dev/reference/configuration/>
 - How to disable rules inline: <https://biomejs.dev/analyzer/suppressions/>

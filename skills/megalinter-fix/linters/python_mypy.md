@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/python_mypy/>
 - Official documentation: <https://mypy.readthedocs.io/en/stable/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.mypy.ini` (custom path can be defined with `PYTHON_MYPY_CONFIG_FILE`)
+- Configuration file: `.mypy.ini` (else `mypy.ini`, in that order; custom path can be defined with `PYTHON_MYPY_CONFIG_FILE`)
 - Rules configuration: <https://mypy.readthedocs.io/en/stable/config_file.html>
 - How to disable rules inline: <https://mypy.readthedocs.io/en/stable/inline_config.html#inline-config>
 - Error line format (regex): `Found ([0-9]+) error`

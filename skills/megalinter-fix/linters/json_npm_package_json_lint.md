@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/json_npm_package_json_lint/>
 - Official documentation: <https://npmpackagejsonlint.org/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.npmpackagejsonlintrc.json` (custom path can be defined with `JSON_NPM_PACKAGE_JSON_LINT_CONFIG_FILE`)
+- Configuration file: `.npmpackagejsonlintrc.json` (else `.npmpackagejsonlintrc`, `.npmpackagejsonlintrc.yaml`, `.npmpackagejsonlintrc.yml`, `.npmpackagejsonlintrc.js`, `.npmpackagejsonlintrc.cjs`, `npmpackagejsonlint.config.js`, `npmpackagejsonlint.config.cjs`, in that order; custom path can be defined with `JSON_NPM_PACKAGE_JSON_LINT_CONFIG_FILE`)
 - Ignore file: `.npmpackagejsonlintignore`
 - Rules index: <https://npmpackagejsonlint.org/docs/rules>
 - Rules configuration: <https://npmpackagejsonlint.org/docs/configuration>
