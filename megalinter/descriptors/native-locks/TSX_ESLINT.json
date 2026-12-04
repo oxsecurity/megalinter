@@ -11,7 +11,7 @@
         "eslint-config-prettier": "10.1.8",
         "eslint-plugin-jest": "29.17.0",
         "eslint-plugin-prettier": "5.5.7",
-        "prettier": "3.9.10",
+        "prettier": "3.10.1",
         "prettyjson": "1.2.5",
         "typescript": "6.0.3"
       },
@@ -33,7 +33,7 @@
             "eslint-config-prettier": "10.1.8",
             "eslint-plugin-jest": "29.17.0",
             "eslint-plugin-prettier": "5.5.7",
-            "prettier": "3.9.10",
+            "prettier": "3.10.1",
             "prettyjson": "1.2.5",
             "typescript": "6.0.3"
           },
@@ -303,10 +303,10 @@
           "funding": {
             "url": "https://github.com/sponsors/isaacs"
           },
-          "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==",
+          "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
-          "version": "11.0.9"
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+          "version": "11.0.10"
         },
         "node_modules/@eslint/config-helpers": {
           "dependencies": {
@@ -1359,10 +1359,10 @@
           "funding": {
             "url": "https://github.com/sponsors/isaacs"
           },
-          "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==",
+          "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
-          "version": "11.0.9"
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+          "version": "11.0.10"
         },
         "node_modules/@typescript-eslint/visitor-keys": {
           "dependencies": {
@@ -1482,10 +1482,10 @@
           "engines": {
             "node": "20 || >=22"
           },
-          "integrity": "sha512-aa11Dv491GKnYqxaul3aRJ0szew7yMJMfZPnqD44NjGrZXoj62l41OEDDpdpC4eE2P88vBFfLuSyRhpG91NUvg==",
+          "integrity": "sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.0.tgz",
-          "version": "5.1.0"
+          "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.2.tgz",
+          "version": "5.1.2"
         },
         "node_modules/cacheable": {
           "dependencies": {
@@ -1573,10 +1573,10 @@
           "engines": {
             "node": ">= 8"
           },
-          "integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
+          "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
-          "version": "7.0.6"
+          "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
+          "version": "7.1.2"
         },
         "node_modules/debug": {
           "dependencies": {
@@ -2138,10 +2138,10 @@
           "version": "6.1.23"
         },
         "node_modules/flatted": {
-          "integrity": "sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==",
+          "integrity": "sha512-1Szo+c/GCm/cKBovrfT0Wpqw7fiqZg/xzlZtLtvWlYyvT4zUGZTS8Qo3sXPQ0nWqMg3N4nEFL2Ukzrjnsopwbg==",
           "license": "ISC",
-          "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.4.4.tgz",
-          "version": "3.4.4"
+          "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.6.0.tgz",
+          "version": "3.6.0"
         },
         "node_modules/fs.realpath": {
           "integrity": "sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==",
@@ -2608,10 +2608,10 @@
           "funding": {
             "url": "https://github.com/prettier/prettier?sponsor=1"
           },
-          "integrity": "sha512-skGHTH1Yb9QvaTC4hWnRTzEYtCpApF0UMBPz+t/0ZPzP8ihefo/btKd+QA7pUE0fEwA1SbS/NmhyEcstdXOIdA==",
+          "integrity": "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.9.10.tgz",
-          "version": "3.9.10"
+          "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.10.1.tgz",
+          "version": "3.10.1"
         },
         "node_modules/prettier-linter-helpers": {
           "dependencies": {
@@ -2986,5 +2986,5 @@
   "generator": 2,
   "linter": "TSX_ESLINT",
   "method": "npm",
-  "spec_hash": "83442f65e6b1e1aabf7ba608a6821f5600cda6e39357a6a71d218fbf131ade9c"
+  "spec_hash": "5750710b81e793831f19107f0c4bd43f28f58a627095b95c92cfa2080f79ae8c"
 }
