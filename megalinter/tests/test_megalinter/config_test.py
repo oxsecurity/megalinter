@@ -399,7 +399,9 @@ class config_test(unittest.TestCase):
                 "AWS_SECRET_ACCESS_KEY": "AWS_SECRET_ACCESS_KEY_VALUE",
                 "OPENAI_API_KEY": "OPENAI_API_KEY_VALUE",
                 "DATABASE_URL": "postgres://user:pass@example.invalid:5432/db",
-                "CI_REPOSITORY_URL": "https://gitlab-ci-token:JOB_TOKEN_VALUE@gitlab.example.invalid/group/project.git",
+                "CI_REPOSITORY_URL": "https://gitlab-ci-token:"
+                + "JOB_TOKEN_VALUE"
+                + "@gitlab.example.invalid/group/project.git",
                 "CI_JOB_JWT": "CI_JOB_JWT_VALUE",
                 "CI_JOB_JWT_V2": "CI_JOB_JWT_V2_VALUE",
                 "WEBHOOK_REPORTER_URL": "https://hooks.example.invalid/WEBHOOK_SECRET_VALUE",
