@@ -52,6 +52,7 @@ from megalinter.constants import (
     DEFAULT_DOCKERFILE_RUST_ARGS,
     DEFAULT_RELEASE,
     DEFAULT_REPORT_FOLDER_NAME,
+    DESCRIPTOR_YAML_LOADER,
     ML_DOC_URL_BASE,
     ML_DOCKER_IMAGE,
     ML_DOCKER_IMAGE_WITH_HOST,
@@ -1005,6 +1006,91 @@ def generate_linter_dockerfiles():
     Path(f"{REPO_HOME}/docs/standalone-linters.md").write_text(
         linters_md + "\n", encoding="utf-8"
     )
+
+
+# Generate .automation/generated/linters_ci_map.json: the source files that impact
+# each standalone linter image, read by .automation/select_linters_matrix.py to
+# test in pull requests only the linter images that a change can affect
+def generate_linters_ci_map():
+    with open(
+        f"{REPO_HOME}/.automation/generated/linters_matrix.json", encoding="utf-8"
+    ) as file:
+        matrix_linters = set(json.load(file)["linux/amd64"])
+    descriptor_files_map = {}
+    shared_files_map = {}
+    class_files_map = {}
+    test_folders_map = {}
+    config_files_map = {}
+
+    def add(mapping, key, linter_key):
+        mapping.setdefault(key, [])
+        if linter_key not in mapping[key]:
+            mapping[key].append(linter_key)
+
+    for descriptor_file in megalinter.linter_factory.list_descriptor_files():
+        descriptor_path = (
+            Path(descriptor_file).resolve().relative_to(Path(REPO_HOME).resolve())
+        )
+        descriptor_path = descriptor_path.as_posix()
+        with open(descriptor_file, encoding="utf-8") as file:
+            raw_linters = yaml.load(file, Loader=DESCRIPTOR_YAML_LOADER).get(
+                "linters", []
+            )
+        linters = megalinter.linter_factory.build_descriptor_linters(
+            descriptor_file, {"request_id": "build"}
+        )
+        for raw_linter, linter in zip(raw_linters, linters, strict=True):
+            linter_key = linter.name.lower()
+            if linter_key not in matrix_linters:
+                continue
+            add(descriptor_files_map, descriptor_path, linter_key)
+            if "extends" in raw_linter:
+                shared_file = (
+                    "megalinter/descriptors/shared/"
+                    f"{raw_linter['extends']}.megalinter-linter.yml"
+                )
+                add(shared_files_map, shared_file, linter_key)
+            # Every class of megalinter/linters the linter inherits from
+            for linter_class in type(linter).__mro__:
+                if linter_class.__module__.startswith("megalinter.linters."):
+                    module_name = linter_class.__module__.split(".")[-1]
+                    add(
+                        class_files_map,
+                        f"megalinter/linters/{module_name}.py",
+                        linter_key,
+                    )
+            add(test_folders_map, linter.test_folder, linter_key)
+            for file_name in [linter.config_file_name, linter.ignore_file_name]:
+                if file_name is not None and file_name != "LINTER_DEFAULT":
+                    add(config_files_map, file_name, linter_key)
+
+    with open(f"{REPO_HOME}/.automation/ci-core-linters.yml", encoding="utf-8") as file:
+        core_subset = [item["key"] for item in yaml.safe_load(file)["linters"]]
+    unknown_core_linters = [key for key in core_subset if key not in matrix_linters]
+    assert not unknown_core_linters, (
+        ".automation/ci-core-linters.yml lists linters missing from "
+        f"linters_matrix.json: {unknown_core_linters}"
+    )
+
+    def sorted_map(mapping):
+        return {key: sorted(mapping[key]) for key in sorted(mapping)}
+
+    linters_ci_map_file = f"{REPO_HOME}/.automation/generated/linters_ci_map.json"
+    with open(linters_ci_map_file, "w", encoding="utf-8", newline="\n") as file:
+        json.dump(
+            {
+                "class_files": sorted_map(class_files_map),
+                "config_files": sorted_map(config_files_map),
+                "core_subset": sorted(core_subset),
+                "descriptor_files": sorted_map(descriptor_files_map),
+                "shared_files": sorted_map(shared_files_map),
+                "test_folders": sorted_map(test_folders_map),
+            },
+            file,
+            indent=2,
+        )
+        file.write("\n")
+    logging.info(f"Updated {linters_ci_map_file}")
 
 
 # Automatically generate a test class for each linter class
@@ -5306,6 +5392,7 @@ if __name__ == "__main__":
             update_dependents_info()
         generate_all_flavors()
         generate_linter_dockerfiles()
+        generate_linters_ci_map()
         generate_linter_test_classes()
         if UPDATE_DOC is True:
             logging.info("Running documentation generators…")

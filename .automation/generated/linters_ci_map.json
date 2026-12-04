@@ -1,0 +1,1209 @@
+{
+  "class_files": {
+    "megalinter/linters/ArmLinter.py": [
+      "arm_arm_ttk"
+    ],
+    "megalinter/linters/BashBashExecLinter.py": [
+      "bash_exec"
+    ],
+    "megalinter/linters/BetterleaksLinter.py": [
+      "repository_betterleaks"
+    ],
+    "megalinter/linters/BicepLinter.py": [
+      "bicep_bicep_linter"
+    ],
+    "megalinter/linters/BiomeLinter.py": [
+      "css_biome",
+      "graphql_biome",
+      "javascript_biome",
+      "json_biome",
+      "jsx_biome",
+      "tsx_biome",
+      "typescript_biome"
+    ],
+    "megalinter/linters/BlackLinter.py": [
+      "python_black"
+    ],
+    "megalinter/linters/CSpellLinter.py": [
+      "spell_cspell"
+    ],
+    "megalinter/linters/CheckovLinter.py": [
+      "repository_checkov"
+    ],
+    "megalinter/linters/ClippyLinter.py": [
+      "rust_clippy"
+    ],
+    "megalinter/linters/CljKondoLinter.py": [
+      "clojure_clj_kondo"
+    ],
+    "megalinter/linters/CljStyleLinter.py": [
+      "clojure_cljstyle"
+    ],
+    "megalinter/linters/CodespellLinter.py": [
+      "spell_codespell"
+    ],
+    "megalinter/linters/CppLintLinter.py": [
+      "c_cpplint",
+      "cpp_cpplint"
+    ],
+    "megalinter/linters/DartAnalyzerLinter.py": [
+      "dart_dartanalyzer"
+    ],
+    "megalinter/linters/DetektLinter.py": [
+      "kotlin_detekt"
+    ],
+    "megalinter/linters/DevskimLinter.py": [
+      "repository_devskim"
+    ],
+    "megalinter/linters/DotnetFormatLinter.py": [
+      "csharp_dotnet_format",
+      "vbdotnet_dotnet_format"
+    ],
+    "megalinter/linters/DustilockLinter.py": [
+      "repository_dustilock"
+    ],
+    "megalinter/linters/EslintLinter.py": [
+      "javascript_es",
+      "jsx_eslint",
+      "tsx_eslint",
+      "typescript_es"
+    ],
+    "megalinter/linters/Flake8Linter.py": [
+      "python_flake8"
+    ],
+    "megalinter/linters/GherkinLintLinter.py": [
+      "gherkin_gherkin_lint"
+    ],
+    "megalinter/linters/GrypeLinter.py": [
+      "repository_grype"
+    ],
+    "megalinter/linters/HelmLintLinter.py": [
+      "kubernetes_helm"
+    ],
+    "megalinter/linters/JavaPmdLinter.py": [
+      "java_pmd"
+    ],
+    "megalinter/linters/JavaScriptStandardLinter.py": [
+      "javascript_standard"
+    ],
+    "megalinter/linters/JsCpdLinter.py": [
+      "copypaste_jscpd"
+    ],
+    "megalinter/linters/KingfisherLinter.py": [
+      "repository_kingfisher"
+    ],
+    "megalinter/linters/KubeconformLinter.py": [
+      "kubernetes_kubeconform"
+    ],
+    "megalinter/linters/KubescapeLinter.py": [
+      "kubernetes_kubescape"
+    ],
+    "megalinter/linters/LsLintLinter.py": [
+      "repository_ls_lint"
+    ],
+    "megalinter/linters/LuacheckLinter.py": [
+      "lua_luacheck"
+    ],
+    "megalinter/linters/LycheeLinter.py": [
+      "spell_lychee"
+    ],
+    "megalinter/linters/MarkdownlintLinter.py": [
+      "markdown_markdownlint"
+    ],
+    "megalinter/linters/MypyLinter.py": [
+      "python_mypy"
+    ],
+    "megalinter/linters/NpmPackageJsonLintLinter.py": [
+      "json_npm_package_json_lint"
+    ],
+    "megalinter/linters/OsvScannerLinter.py": [
+      "repository_osv_scanner"
+    ],
+    "megalinter/linters/PhpCsFixerLinter.py": [
+      "php_phpcsfixer"
+    ],
+    "megalinter/linters/PhpstanLinter.py": [
+      "php_phpstan"
+    ],
+    "megalinter/linters/PowershellLinter.py": [
+      "powershell_powershell",
+      "powershell_powershell_formatter"
+    ],
+    "megalinter/linters/ProselintLinter.py": [
+      "spell_proselint"
+    ],
+    "megalinter/linters/ProtolintLinter.py": [
+      "protobuf_protolint"
+    ],
+    "megalinter/linters/PsalmLinter.py": [
+      "php_psalm"
+    ],
+    "megalinter/linters/PylintLinter.py": [
+      "python_pylint"
+    ],
+    "megalinter/linters/PyrightLinter.py": [
+      "python_pyright"
+    ],
+    "megalinter/linters/RLinter.py": [
+      "r_lintr"
+    ],
+    "megalinter/linters/RakuLinter.py": [
+      "raku_raku"
+    ],
+    "megalinter/linters/ReviveLinter.py": [
+      "go_revive"
+    ],
+    "megalinter/linters/RoslynatorLinter.py": [
+      "csharp_roslynator"
+    ],
+    "megalinter/linters/RstLintLinter.py": [
+      "rst_rst_lint"
+    ],
+    "megalinter/linters/RubocopLinter.py": [
+      "ruby_rubocop"
+    ],
+    "megalinter/linters/RuffFormatLinter.py": [
+      "python_ruff_format"
+    ],
+    "megalinter/linters/SalesforceCodeAnalyzerApexGuruLinter.py": [
+      "salesforce_code_analyzer_apexguru"
+    ],
+    "megalinter/linters/SalesforceCodeAnalyzerLinter.py": [
+      "salesforce_code_analyzer_apex",
+      "salesforce_code_analyzer_apexguru",
+      "salesforce_code_analyzer_aura",
+      "salesforce_code_analyzer_flow",
+      "salesforce_code_analyzer_lwc"
+    ],
+    "megalinter/linters/ScalafixLinter.py": [
+      "scala_scalafix"
+    ],
+    "megalinter/linters/SecretLintLinter.py": [
+      "repository_secretlint"
+    ],
+    "megalinter/linters/SemgrepLinter.py": [
+      "repository_semgrep"
+    ],
+    "megalinter/linters/ShellcheckLinter.py": [
+      "bash_shellcheck"
+    ],
+    "megalinter/linters/SnakemakeLinter.py": [
+      "snakemake_lint"
+    ],
+    "megalinter/linters/SqlFluffLinter.py": [
+      "sql_sqlfluff"
+    ],
+    "megalinter/linters/StyLuaLinter.py": [
+      "lua_stylua"
+    ],
+    "megalinter/linters/StyleLintLinter.py": [
+      "css_stylelint"
+    ],
+    "megalinter/linters/SwiftLintLinter.py": [
+      "swift_swiftlint"
+    ],
+    "megalinter/linters/SyftLinter.py": [
+      "repository_syft"
+    ],
+    "megalinter/linters/TektonLintLinter.py": [
+      "tekton_tekton_lint"
+    ],
+    "megalinter/linters/TfLintLinter.py": [
+      "terraform_tflint"
+    ],
+    "megalinter/linters/TofuValidateLinter.py": [
+      "terraform_tofu_validate"
+    ],
+    "megalinter/linters/TrivyLinter.py": [
+      "repository_trivy"
+    ],
+    "megalinter/linters/TrivySbomLinter.py": [
+      "repository_trivy_sbom"
+    ],
+    "megalinter/linters/TruffleHogLinter.py": [
+      "repository_trufflehog"
+    ],
+    "megalinter/linters/TypeScriptStandardLinter.py": [
+      "typescript_standard"
+    ],
+    "megalinter/linters/TyposLinter.py": [
+      "spell_typos"
+    ],
+    "megalinter/linters/V8rLinter.py": [
+      "json_v8r",
+      "yaml_v8r"
+    ],
+    "megalinter/linters/ValeLinter.py": [
+      "spell_vale"
+    ],
+    "megalinter/linters/XmlLintLinter.py": [
+      "xml_xmllint"
+    ],
+    "megalinter/linters/YamllintLinter.py": [
+      "yaml_yamllint"
+    ],
+    "megalinter/linters/ZizmorLinter.py": [
+      "action_zizmor"
+    ]
+  },
+  "config_files": {
+    ".ansible-lint": [
+      "ansible_ansible_lint"
+    ],
+    ".arm-ttk.psd1": [
+      "arm_arm_ttk"
+    ],
+    ".bandit.yml": [
+      "python_bandit"
+    ],
+    ".betterleaks.toml": [
+      "repository_betterleaks"
+    ],
+    ".betterleaksignore": [
+      "repository_betterleaks"
+    ],
+    ".cfnlintrc.yml": [
+      "cloudformation_cfn_lint"
+    ],
+    ".checkov.yml": [
+      "repository_checkov"
+    ],
+    ".chktexrc": [
+      "latex_chktex"
+    ],
+    ".clang-format": [
+      "c_clang_format",
+      "cpp_clang_format"
+    ],
+    ".clippy.toml": [
+      "rust_clippy"
+    ],
+    ".clj-kondo/config.edn": [
+      "clojure_clj_kondo"
+    ],
+    ".cljstyle": [
+      "clojure_cljstyle"
+    ],
+    ".codespellrc": [
+      "spell_codespell"
+    ],
+    ".csharpierignore": [
+      "csharp_csharpier"
+    ],
+    ".csharpierrc": [
+      "csharp_csharpier"
+    ],
+    ".cspell.json": [
+      "spell_cspell"
+    ],
+    ".devskim.json": [
+      "repository_devskim"
+    ],
+    ".editorconfig-checker.json": [
+      "editorconfig_editorconfig_checker"
+    ],
+    ".flake8": [
+      "python_flake8"
+    ],
+    ".gherkin-lintrc": [
+      "gherkin_gherkin_lint"
+    ],
+    ".golangci.yml": [
+      "go_golangci_lint"
+    ],
+    ".groovylintrc.json": [
+      "groovy_npm_groovy_lint"
+    ],
+    ".grype.yaml": [
+      "repository_grype"
+    ],
+    ".hadolint.yaml": [
+      "dockerfile_hadolint"
+    ],
+    ".htmlhintrc": [
+      "html_htmlhint"
+    ],
+    ".isort.cfg": [
+      "python_isort"
+    ],
+    ".jscpd.json": [
+      "copypaste_jscpd"
+    ],
+    ".jsonlintrc": [
+      "json_jsonlint"
+    ],
+    ".lintr": [
+      "r_lintr"
+    ],
+    ".ls-lint.yml": [
+      "repository_ls_lint"
+    ],
+    ".luacheckrc": [
+      "lua_luacheck"
+    ],
+    ".lycheeignore": [
+      "spell_lychee"
+    ],
+    ".markdownlint.json": [
+      "markdown_markdownlint"
+    ],
+    ".mypy.ini": [
+      "python_mypy"
+    ],
+    ".npmpackagejsonlintignore": [
+      "json_npm_package_json_lint"
+    ],
+    ".npmpackagejsonlintrc.json": [
+      "json_npm_package_json_lint"
+    ],
+    ".php-cs-fixer.dist.php": [
+      "php_phpcsfixer"
+    ],
+    ".phplint.yml": [
+      "php_phplint"
+    ],
+    ".powershell-formatter.psd1": [
+      "powershell_powershell_formatter"
+    ],
+    ".powershell-psscriptanalyzer.psd1": [
+      "powershell_powershell"
+    ],
+    ".prettierrc.json": [
+      "javascript_prettier",
+      "json_prettier",
+      "typescript_prettier",
+      "yaml_prettier"
+    ],
+    ".proselintrc.json": [
+      "spell_proselint"
+    ],
+    ".protolintrc.yml": [
+      "protobuf_protolint"
+    ],
+    ".pylintrc": [
+      "python_pylint"
+    ],
+    ".rstcheck.cfg": [
+      "rst_rstcheck"
+    ],
+    ".ruby-lint.yml": [
+      "ruby_rubocop"
+    ],
+    ".ruff.toml": [
+      "python_ruff",
+      "python_ruff_format"
+    ],
+    ".rumdl.toml": [
+      "markdown_rumdl"
+    ],
+    ".scalafix.conf": [
+      "scala_scalafix"
+    ],
+    ".secretlintignore": [
+      "repository_secretlint"
+    ],
+    ".secretlintrc.json": [
+      "repository_secretlint"
+    ],
+    ".semgrepignore": [
+      "repository_semgrep"
+    ],
+    ".shellcheckrc": [
+      "bash_shellcheck"
+    ],
+    ".snakefmt.toml": [
+      "snakemake_snakefmt"
+    ],
+    ".spectral.yaml": [
+      "api_spectral"
+    ],
+    ".sqlfluff": [
+      "sql_sqlfluff"
+    ],
+    ".stylelintrc.json": [
+      "css_stylelint"
+    ],
+    ".swiftlint.yml": [
+      "swift_swiftlint"
+    ],
+    ".syft.yaml": [
+      "repository_syft"
+    ],
+    ".tektonlintrc.yaml": [
+      "tekton_tekton_lint"
+    ],
+    ".tflint.hcl": [
+      "terraform_tflint"
+    ],
+    ".trufflehog.yml": [
+      "repository_trufflehog"
+    ],
+    ".v8rrc.yml": [
+      "json_v8r",
+      "yaml_v8r"
+    ],
+    ".vale.ini": [
+      "spell_vale"
+    ],
+    ".yamllint.yml": [
+      "yaml_yamllint"
+    ],
+    "META6.json": [
+      "raku_raku"
+    ],
+    "actionlint.yml": [
+      "action_actionlint"
+    ],
+    "analysis_options.yaml": [
+      "dart_dartanalyzer"
+    ],
+    "biome.json": [
+      "css_biome",
+      "graphql_biome",
+      "javascript_biome",
+      "json_biome",
+      "jsx_biome",
+      "tsx_biome",
+      "typescript_biome"
+    ],
+    "code-analyzer-flow.yml": [
+      "salesforce_code_analyzer_flow"
+    ],
+    "code-analyzer.yml": [
+      "salesforce_code_analyzer_apex",
+      "salesforce_code_analyzer_apexguru",
+      "salesforce_code_analyzer_aura",
+      "salesforce_code_analyzer_lwc"
+    ],
+    "detekt-config.yml": [
+      "kotlin_detekt"
+    ],
+    "eslint.config.cjs": [
+      "jsx_eslint",
+      "tsx_eslint"
+    ],
+    "eslint.config.js": [
+      "javascript_es",
+      "typescript_es"
+    ],
+    "java-pmd-ruleset.xml": [
+      "java_pmd"
+    ],
+    "lychee.toml": [
+      "spell_lychee"
+    ],
+    "osv-scanner.toml": [
+      "repository_osv_scanner"
+    ],
+    "phpcs.xml": [
+      "php_phpcs"
+    ],
+    "phpstan.neon.dist": [
+      "php_phpstan"
+    ],
+    "psalm.xml": [
+      "php_psalm"
+    ],
+    "pyproject.toml": [
+      "python_black"
+    ],
+    "pyrightconfig.json": [
+      "python_pyright"
+    ],
+    "revive.toml": [
+      "go_revive"
+    ],
+    "robocop.toml": [
+      "robotframework_robocop"
+    ],
+    "stylua.toml": [
+      "lua_stylua"
+    ],
+    "sun_checks.xml": [
+      "java_checkstyle"
+    ],
+    "terragrunt.hcl": [
+      "terraform_terragrunt"
+    ],
+    "trivy-sbom.yaml": [
+      "repository_trivy_sbom"
+    ],
+    "trivy.yaml": [
+      "repository_trivy"
+    ],
+    "ty.toml": [
+      "python_ty"
+    ],
+    "typos.toml": [
+      "spell_typos"
+    ],
+    "zizmor.yml": [
+      "action_zizmor"
+    ]
+  },
+  "core_subset": [
+    "bash_shellcheck",
+    "copypaste_jscpd",
+    "csharp_dotnet_format",
+    "dockerfile_hadolint",
+    "javascript_es",
+    "json_jsonlint",
+    "markdown_markdownlint",
+    "php_phpstan",
+    "python_bandit",
+    "python_pylint",
+    "python_ruff",
+    "repository_betterleaks",
+    "repository_trivy",
+    "spell_cspell",
+    "yaml_v8r",
+    "yaml_yamllint"
+  ],
+  "descriptor_files": {
+    "megalinter/descriptors/action.megalinter-descriptor.yml": [
+      "action_actionlint",
+      "action_zizmor"
+    ],
+    "megalinter/descriptors/ansible.megalinter-descriptor.yml": [
+      "ansible_ansible_lint"
+    ],
+    "megalinter/descriptors/api.megalinter-descriptor.yml": [
+      "api_spectral"
+    ],
+    "megalinter/descriptors/arm.megalinter-descriptor.yml": [
+      "arm_arm_ttk"
+    ],
+    "megalinter/descriptors/bash.megalinter-descriptor.yml": [
+      "bash_exec",
+      "bash_shellcheck",
+      "bash_shfmt"
+    ],
+    "megalinter/descriptors/bicep.megalinter-descriptor.yml": [
+      "bicep_bicep_linter"
+    ],
+    "megalinter/descriptors/c.megalinter-descriptor.yml": [
+      "c_clang_format",
+      "c_cppcheck",
+      "c_cpplint"
+    ],
+    "megalinter/descriptors/clojure.megalinter-descriptor.yml": [
+      "clojure_clj_kondo",
+      "clojure_cljstyle"
+    ],
+    "megalinter/descriptors/cloudformation.megalinter-descriptor.yml": [
+      "cloudformation_cfn_lint"
+    ],
+    "megalinter/descriptors/copypaste.megalinter-descriptor.yml": [
+      "copypaste_jscpd"
+    ],
+    "megalinter/descriptors/cpp.megalinter-descriptor.yml": [
+      "cpp_clang_format",
+      "cpp_cppcheck",
+      "cpp_cpplint"
+    ],
+    "megalinter/descriptors/csharp.megalinter-descriptor.yml": [
+      "csharp_csharpier",
+      "csharp_dotnet_format",
+      "csharp_roslynator"
+    ],
+    "megalinter/descriptors/css.megalinter-descriptor.yml": [
+      "css_biome",
+      "css_stylelint"
+    ],
+    "megalinter/descriptors/dart.megalinter-descriptor.yml": [
+      "dart_dartanalyzer"
+    ],
+    "megalinter/descriptors/dockerfile.megalinter-descriptor.yml": [
+      "dockerfile_hadolint"
+    ],
+    "megalinter/descriptors/editorconfig.megalinter-descriptor.yml": [
+      "editorconfig_editorconfig_checker"
+    ],
+    "megalinter/descriptors/env.megalinter-descriptor.yml": [
+      "env_dotenv_linter"
+    ],
+    "megalinter/descriptors/gherkin.megalinter-descriptor.yml": [
+      "gherkin_gherkin_lint"
+    ],
+    "megalinter/descriptors/go.megalinter-descriptor.yml": [
+      "go_golangci_lint",
+      "go_revive"
+    ],
+    "megalinter/descriptors/graphql.megalinter-descriptor.yml": [
+      "graphql_biome"
+    ],
+    "megalinter/descriptors/groovy.megalinter-descriptor.yml": [
+      "groovy_npm_groovy_lint"
+    ],
+    "megalinter/descriptors/html.megalinter-descriptor.yml": [
+      "html_djlint",
+      "html_htmlhint"
+    ],
+    "megalinter/descriptors/java.megalinter-descriptor.yml": [
+      "java_checkstyle",
+      "java_pmd"
+    ],
+    "megalinter/descriptors/javascript.megalinter-descriptor.yml": [
+      "javascript_biome",
+      "javascript_es",
+      "javascript_prettier",
+      "javascript_standard"
+    ],
+    "megalinter/descriptors/json.megalinter-descriptor.yml": [
+      "json_biome",
+      "json_jsonlint",
+      "json_npm_package_json_lint",
+      "json_prettier",
+      "json_v8r"
+    ],
+    "megalinter/descriptors/jsx.megalinter-descriptor.yml": [
+      "jsx_biome",
+      "jsx_eslint"
+    ],
+    "megalinter/descriptors/kotlin.megalinter-descriptor.yml": [
+      "kotlin_detekt",
+      "kotlin_ktlint"
+    ],
+    "megalinter/descriptors/kubernetes.megalinter-descriptor.yml": [
+      "kubernetes_helm",
+      "kubernetes_kubeconform",
+      "kubernetes_kubescape"
+    ],
+    "megalinter/descriptors/latex.megalinter-descriptor.yml": [
+      "latex_chktex"
+    ],
+    "megalinter/descriptors/lua.megalinter-descriptor.yml": [
+      "lua_luacheck",
+      "lua_stylua"
+    ],
+    "megalinter/descriptors/markdown.megalinter-descriptor.yml": [
+      "markdown_markdown_table_formatter",
+      "markdown_markdownlint",
+      "markdown_rumdl"
+    ],
+    "megalinter/descriptors/perl.megalinter-descriptor.yml": [
+      "perl_perlcritic"
+    ],
+    "megalinter/descriptors/php.megalinter-descriptor.yml": [
+      "php_phpcs",
+      "php_phpcsfixer",
+      "php_phplint",
+      "php_phpstan",
+      "php_psalm"
+    ],
+    "megalinter/descriptors/powershell.megalinter-descriptor.yml": [
+      "powershell_powershell",
+      "powershell_powershell_formatter"
+    ],
+    "megalinter/descriptors/protobuf.megalinter-descriptor.yml": [
+      "protobuf_protolint"
+    ],
+    "megalinter/descriptors/python.megalinter-descriptor.yml": [
+      "python_bandit",
+      "python_black",
+      "python_flake8",
+      "python_isort",
+      "python_mypy",
+      "python_nbqa_mypy",
+      "python_pylint",
+      "python_pyright",
+      "python_ruff",
+      "python_ruff_format",
+      "python_ty"
+    ],
+    "megalinter/descriptors/r.megalinter-descriptor.yml": [
+      "r_lintr"
+    ],
+    "megalinter/descriptors/raku.megalinter-descriptor.yml": [
+      "raku_raku"
+    ],
+    "megalinter/descriptors/repository.megalinter-descriptor.yml": [
+      "repository_betterleaks",
+      "repository_checkov",
+      "repository_devskim",
+      "repository_dustilock",
+      "repository_git_diff",
+      "repository_grype",
+      "repository_kingfisher",
+      "repository_ls_lint",
+      "repository_osv_scanner",
+      "repository_secretlint",
+      "repository_semgrep",
+      "repository_syft",
+      "repository_trivy",
+      "repository_trivy_sbom",
+      "repository_trufflehog"
+    ],
+    "megalinter/descriptors/robotframework.megalinter-descriptor.yml": [
+      "robotframework_robocop"
+    ],
+    "megalinter/descriptors/rst.megalinter-descriptor.yml": [
+      "rst_rst_lint",
+      "rst_rstcheck",
+      "rst_rstfmt"
+    ],
+    "megalinter/descriptors/ruby.megalinter-descriptor.yml": [
+      "ruby_rubocop"
+    ],
+    "megalinter/descriptors/rust.megalinter-descriptor.yml": [
+      "rust_clippy"
+    ],
+    "megalinter/descriptors/salesforce.megalinter-descriptor.yml": [
+      "salesforce_code_analyzer_apex",
+      "salesforce_code_analyzer_apexguru",
+      "salesforce_code_analyzer_aura",
+      "salesforce_code_analyzer_flow",
+      "salesforce_code_analyzer_lwc"
+    ],
+    "megalinter/descriptors/scala.megalinter-descriptor.yml": [
+      "scala_scalafix"
+    ],
+    "megalinter/descriptors/snakemake.megalinter-descriptor.yml": [
+      "snakemake_lint",
+      "snakemake_snakefmt"
+    ],
+    "megalinter/descriptors/spell.megalinter-descriptor.yml": [
+      "spell_codespell",
+      "spell_cspell",
+      "spell_lychee",
+      "spell_proselint",
+      "spell_typos",
+      "spell_vale"
+    ],
+    "megalinter/descriptors/sql.megalinter-descriptor.yml": [
+      "sql_sqlfluff"
+    ],
+    "megalinter/descriptors/swift.megalinter-descriptor.yml": [
+      "swift_swiftlint"
+    ],
+    "megalinter/descriptors/tekton.megalinter-descriptor.yml": [
+      "tekton_tekton_lint"
+    ],
+    "megalinter/descriptors/terraform.megalinter-descriptor.yml": [
+      "terraform_terraform_fmt",
+      "terraform_terragrunt",
+      "terraform_tflint",
+      "terraform_tofu_fmt",
+      "terraform_tofu_validate"
+    ],
+    "megalinter/descriptors/tsx.megalinter-descriptor.yml": [
+      "tsx_biome",
+      "tsx_eslint"
+    ],
+    "megalinter/descriptors/typescript.megalinter-descriptor.yml": [
+      "typescript_biome",
+      "typescript_es",
+      "typescript_prettier",
+      "typescript_standard"
+    ],
+    "megalinter/descriptors/vbdotnet.megalinter-descriptor.yml": [
+      "vbdotnet_dotnet_format"
+    ],
+    "megalinter/descriptors/xml.megalinter-descriptor.yml": [
+      "xml_xmllint"
+    ],
+    "megalinter/descriptors/yaml.megalinter-descriptor.yml": [
+      "yaml_prettier",
+      "yaml_v8r",
+      "yaml_yamllint"
+    ]
+  },
+  "shared_files": {
+    "megalinter/descriptors/shared/biome.megalinter-linter.yml": [
+      "css_biome",
+      "graphql_biome",
+      "javascript_biome",
+      "json_biome",
+      "jsx_biome",
+      "tsx_biome",
+      "typescript_biome"
+    ],
+    "megalinter/descriptors/shared/clang-format.megalinter-linter.yml": [
+      "c_clang_format",
+      "cpp_clang_format"
+    ],
+    "megalinter/descriptors/shared/cppcheck.megalinter-linter.yml": [
+      "c_cppcheck",
+      "cpp_cppcheck"
+    ],
+    "megalinter/descriptors/shared/cpplint.megalinter-linter.yml": [
+      "c_cpplint",
+      "cpp_cpplint"
+    ],
+    "megalinter/descriptors/shared/dotnet-format.megalinter-linter.yml": [
+      "csharp_dotnet_format",
+      "vbdotnet_dotnet_format"
+    ],
+    "megalinter/descriptors/shared/eslint.megalinter-linter.yml": [
+      "javascript_es",
+      "jsx_eslint",
+      "tsx_eslint",
+      "typescript_es"
+    ],
+    "megalinter/descriptors/shared/prettier.megalinter-linter.yml": [
+      "javascript_prettier",
+      "json_prettier",
+      "typescript_prettier",
+      "yaml_prettier"
+    ],
+    "megalinter/descriptors/shared/v8r.megalinter-linter.yml": [
+      "json_v8r",
+      "yaml_v8r"
+    ]
+  },
+  "test_folders": {
+    "action": [
+      "action_actionlint"
+    ],
+    "action_zizmor": [
+      "action_zizmor"
+    ],
+    "ansible": [
+      "ansible_ansible_lint"
+    ],
+    "api": [
+      "api_spectral"
+    ],
+    "arm": [
+      "arm_arm_ttk"
+    ],
+    "betterleaks": [
+      "repository_betterleaks"
+    ],
+    "bicep": [
+      "bicep_bicep_linter"
+    ],
+    "c": [
+      "c_clang_format",
+      "c_cppcheck",
+      "c_cpplint"
+    ],
+    "clojure": [
+      "clojure_clj_kondo"
+    ],
+    "clojure-style": [
+      "clojure_cljstyle"
+    ],
+    "cloudformation": [
+      "cloudformation_cfn_lint"
+    ],
+    "copypaste": [
+      "copypaste_jscpd"
+    ],
+    "cpp": [
+      "cpp_clang_format",
+      "cpp_cppcheck",
+      "cpp_cpplint"
+    ],
+    "credentials": [
+      "repository_secretlint"
+    ],
+    "csharp": [
+      "csharp_dotnet_format"
+    ],
+    "csharp_csharpier": [
+      "csharp_csharpier"
+    ],
+    "csharp_roslynator": [
+      "csharp_roslynator"
+    ],
+    "css": [
+      "css_stylelint"
+    ],
+    "css_biome": [
+      "css_biome"
+    ],
+    "dart": [
+      "dart_dartanalyzer"
+    ],
+    "devskim": [
+      "repository_devskim"
+    ],
+    "docker": [
+      "dockerfile_hadolint"
+    ],
+    "dustilock": [
+      "repository_dustilock"
+    ],
+    "editorconfig-checker": [
+      "editorconfig_editorconfig_checker"
+    ],
+    "env": [
+      "env_dotenv_linter"
+    ],
+    "gherkin": [
+      "gherkin_gherkin_lint"
+    ],
+    "git_diff": [
+      "repository_git_diff"
+    ],
+    "golang": [
+      "go_golangci_lint"
+    ],
+    "golang_revive": [
+      "go_revive"
+    ],
+    "graphql_biome": [
+      "graphql_biome"
+    ],
+    "groovy": [
+      "groovy_npm_groovy_lint"
+    ],
+    "html": [
+      "html_djlint",
+      "html_htmlhint"
+    ],
+    "java": [
+      "java_checkstyle",
+      "java_pmd"
+    ],
+    "javascript": [
+      "javascript_es"
+    ],
+    "javascript_biome": [
+      "javascript_biome"
+    ],
+    "javascript_prettier": [
+      "javascript_prettier"
+    ],
+    "javascript_standard": [
+      "javascript_standard"
+    ],
+    "json_biome": [
+      "json_biome"
+    ],
+    "json_jsonlint": [
+      "json_jsonlint"
+    ],
+    "json_prettier": [
+      "json_prettier"
+    ],
+    "json_schema": [
+      "json_v8r"
+    ],
+    "jsx": [
+      "jsx_eslint"
+    ],
+    "jsx_biome": [
+      "jsx_biome"
+    ],
+    "kotlin": [
+      "kotlin_ktlint"
+    ],
+    "kotlin_detekt": [
+      "kotlin_detekt"
+    ],
+    "kubernetes": [
+      "kubernetes_kubeconform"
+    ],
+    "kubernetes_helm": [
+      "kubernetes_helm"
+    ],
+    "kubernetes_kubescape": [
+      "kubernetes_kubescape"
+    ],
+    "latex": [
+      "latex_chktex"
+    ],
+    "lua": [
+      "lua_luacheck",
+      "lua_stylua"
+    ],
+    "markdown_markdown_table_formatter": [
+      "markdown_markdown_table_formatter"
+    ],
+    "markdown_markdownlint": [
+      "markdown_markdownlint"
+    ],
+    "markdown_rumdl": [
+      "markdown_rumdl"
+    ],
+    "npm_package_json_lint": [
+      "json_npm_package_json_lint"
+    ],
+    "perl": [
+      "perl_perlcritic"
+    ],
+    "php": [
+      "php_phpcs",
+      "php_phpcsfixer",
+      "php_phplint",
+      "php_phpstan",
+      "php_psalm"
+    ],
+    "powershell": [
+      "powershell_powershell"
+    ],
+    "powershell_formatter": [
+      "powershell_powershell_formatter"
+    ],
+    "protobuf": [
+      "protobuf_protolint"
+    ],
+    "python": [
+      "python_black",
+      "python_flake8",
+      "python_isort",
+      "python_pylint",
+      "python_ruff_format"
+    ],
+    "python_bandit": [
+      "python_bandit"
+    ],
+    "python_mypy": [
+      "python_mypy",
+      "python_pyright"
+    ],
+    "python_nbqa_mypy": [
+      "python_nbqa_mypy"
+    ],
+    "python_ruff": [
+      "python_ruff"
+    ],
+    "python_ty": [
+      "python_ty"
+    ],
+    "r": [
+      "r_lintr"
+    ],
+    "raku": [
+      "raku_raku"
+    ],
+    "repository_checkov": [
+      "repository_checkov"
+    ],
+    "repository_file": [
+      "repository_ls_lint"
+    ],
+    "repository_grype": [
+      "repository_grype"
+    ],
+    "repository_kingfisher": [
+      "repository_kingfisher"
+    ],
+    "repository_osv_scanner": [
+      "repository_osv_scanner"
+    ],
+    "repository_semgrep": [
+      "repository_semgrep"
+    ],
+    "repository_syft": [
+      "repository_syft"
+    ],
+    "repository_trufflehog": [
+      "repository_trufflehog"
+    ],
+    "robotframework": [
+      "robotframework_robocop"
+    ],
+    "rst": [
+      "rst_rst_lint",
+      "rst_rstcheck"
+    ],
+    "rst_rstfmt": [
+      "rst_rstfmt"
+    ],
+    "ruby": [
+      "ruby_rubocop"
+    ],
+    "rust": [
+      "rust_clippy"
+    ],
+    "salesforce": [
+      "salesforce_code_analyzer_apex",
+      "salesforce_code_analyzer_apexguru",
+      "salesforce_code_analyzer_aura",
+      "salesforce_code_analyzer_lwc"
+    ],
+    "salesforce-lfs": [
+      "salesforce_code_analyzer_flow"
+    ],
+    "scala": [
+      "scala_scalafix"
+    ],
+    "shell": [
+      "bash_exec",
+      "bash_shellcheck"
+    ],
+    "shell_shfmt": [
+      "bash_shfmt"
+    ],
+    "snakemake": [
+      "snakemake_lint",
+      "snakemake_snakefmt"
+    ],
+    "spell": [
+      "spell_cspell",
+      "spell_proselint"
+    ],
+    "spell_codespell": [
+      "spell_codespell"
+    ],
+    "spell_lychee": [
+      "spell_lychee"
+    ],
+    "spell_typos": [
+      "spell_typos"
+    ],
+    "spell_vale": [
+      "spell_vale"
+    ],
+    "sql": [
+      "sql_sqlfluff"
+    ],
+    "swift": [
+      "swift_swiftlint"
+    ],
+    "tekton": [
+      "tekton_tekton_lint"
+    ],
+    "terraform_fmt": [
+      "terraform_terraform_fmt"
+    ],
+    "terraform_terragrunt": [
+      "terraform_terragrunt"
+    ],
+    "terraform_tflint": [
+      "terraform_tflint"
+    ],
+    "tofu_fmt": [
+      "terraform_tofu_fmt"
+    ],
+    "tofu_validate": [
+      "terraform_tofu_validate"
+    ],
+    "trivy": [
+      "repository_trivy",
+      "repository_trivy_sbom"
+    ],
+    "tsx": [
+      "tsx_eslint"
+    ],
+    "tsx_biome": [
+      "tsx_biome"
+    ],
+    "typescript": [
+      "typescript_es",
+      "typescript_standard"
+    ],
+    "typescript_biome": [
+      "typescript_biome"
+    ],
+    "typescript_prettier": [
+      "typescript_prettier"
+    ],
+    "vbdotnet": [
+      "vbdotnet_dotnet_format"
+    ],
+    "xml": [
+      "xml_xmllint"
+    ],
+    "yaml": [
+      "yaml_prettier",
+      "yaml_yamllint"
+    ],
+    "yaml_schema": [
+      "yaml_v8r"
+    ]
+  }
+}
