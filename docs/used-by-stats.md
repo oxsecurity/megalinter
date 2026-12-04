@@ -6,43 +6,43 @@
 
 MegaLinter is utilized by several major organizations and government agencies across diverse sectors.
 
-*   **Microsoft** uses it for engineering playbooks and Azure-related infrastructure projects.
+* **Microsoft** uses it for engineering playbooks and Azure-related infrastructure projects.
 
-*   **Elastic** integrates the package into their official Go client and command-line tools.
+* **Elastic** integrates the package into their official Go client and command-line tools.
 
-*   **Google Cloud Platform** and **AWS Labs** employ it for sample repositories and deployment frameworks.
+* **Google Cloud Platform** and **AWS Labs** employ it for sample repositories and deployment frameworks.
 
-*   **Red Hat**, **Boeing**, **Philips**, **ZEISS**, and **Dyson** maintain active repositories dependent on the package.
+* **Red Hat**, **Boeing**, **Philips**, **ZEISS**, and **Dyson** maintain active repositories dependent on the package.
 
-*   Government entities including the **CISA**, **NSA**, and **GSA** use it for security scanning and technical guidance.
+* Government entities including the **CISA**, **NSA**, and **GSA** use it for security scanning and technical guidance.
 
 The package is widely adopted across various technical environments and development workflows.
 
-*   **Terraform** and **Infrastructure as Code (IaC)** ecosystems frequently incorporate it for cloud resource management.
+* **Terraform** and **Infrastructure as Code (IaC)** ecosystems frequently incorporate it for cloud resource management.
 
-*   **GitHub Actions** and CI/CD automation tools use it to validate local actions and workflow configurations.
+* **GitHub Actions** and CI/CD automation tools use it to validate local actions and workflow configurations.
 
-*   **Kubernetes** and **GitOps** tools utilize it for cluster management and deployment manifests.
+* **Kubernetes** and **GitOps** tools utilize it for cluster management and deployment manifests.
 
-*   **Salesforce** developers integrate it with **SFDX** tools for metadata and code analysis.
+* **Salesforce** developers integrate it with **SFDX** tools for metadata and code analysis.
 
-*   **Zsh** and shell-based productivity kits leverage it for plugin and configuration linting.
+* **Zsh** and shell-based productivity kits leverage it for plugin and configuration linting.
 
-*   **Rust**, **Go**, and **Python** language ecosystems feature numerous high-star dependent libraries.
+* **Rust**, **Go**, and **Python** language ecosystems feature numerous high-star dependent libraries.
 
 Several highly-rated open-source projects depend on this package for code quality and linting.
 
-*   `nektos/act` (72,879 stars) runs GitHub Actions locally.
+* `nektos/act` (72,879 stars) runs GitHub Actions locally.
 
-*   `PRQL/prql` (10,955 stars) is a modern language for transforming data.
+* `PRQL/prql` (10,955 stars) is a modern language for transforming data.
 
-*   `ever-co/ever-gauzy` (8,924 stars) provides business management and productivity software.
+* `ever-co/ever-gauzy` (8,924 stars) provides business management and productivity software.
 
-*   `dorssel/usbipd-win` (6,363 stars) enables USB device sharing on Windows.
+* `dorssel/usbipd-win` (6,363 stars) enables USB device sharing on Windows.
 
-*   `IlanCosman/tide` (4,318 stars) is a customizable shell prompt for Zsh.
+* `IlanCosman/tide` (4,318 stars) is a customizable shell prompt for Zsh.
 
-*   `uxlfoundation/oneDNN` (4,102 stars) is a cross-platform performance library for deep learning.
+* `uxlfoundation/oneDNN` (4,102 stars) is a cross-platform performance library for deep learning.
 
 <!-- gh-dependents-info-summary-end -->
 
