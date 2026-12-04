@@ -38,7 +38,7 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         return new_request
 
 
-class PublicOnlyHTTPConnection(http.client.HTTPConnection):
+class PeerCheckMixin:
     def __init__(self, *args, check_peer=True, **kwargs):
         super().__init__(*args, **kwargs)
         self.check_peer = check_peer
@@ -49,15 +49,12 @@ class PublicOnlyHTTPConnection(http.client.HTTPConnection):
             check_connected_peer(self.sock)
 
 
-class PublicOnlyHTTPSConnection(http.client.HTTPSConnection):
-    def __init__(self, *args, check_peer=True, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.check_peer = check_peer
+class PublicOnlyHTTPConnection(PeerCheckMixin, http.client.HTTPConnection):
+    pass
 
-    def connect(self):
-        super().connect()
-        if self.check_peer:
-            check_connected_peer(self.sock)
+
+class PublicOnlyHTTPSConnection(PeerCheckMixin, http.client.HTTPSConnection):
+    pass
 
 
 class PublicOnlyHTTPHandler(urllib.request.HTTPHandler):
