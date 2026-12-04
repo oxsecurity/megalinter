@@ -272,7 +272,7 @@ linters:
       method: binary
       # Docker takes Vale from the jdkato/vale image (tag v3.26.0): the release asset names carry the version without the v prefix, so it is repeated here
       # renovate: datasource=github-releases depName=vale-cli/vale extractVersion=^v(?<version>.*)$
-      version: "3.26.0"
+      version: "3.28.1"
       assets:
         linux/amd64:
           url: https://github.com/vale-cli/vale/releases/download/v{{VERSION}}/vale_{{VERSION}}_Linux_64-bit.tar.gz
