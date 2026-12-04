@@ -66,7 +66,7 @@ CVE-2026-42504
 #   case is one linter crashing inside a short-lived CI container, triggered by whoever
 #   committed the hostile file into their own repository. No data exposure, no
 #   long-lived service to take down.
-# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive and dustilock in-repo
+# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive in-repo
 # (GO_IMAGE_VERSION, renovate-managed); every other Go binary is copied from an upstream
 # vendor image or release archive that is already pinned at its latest version, so their
 # stdlib is upstream's to rebuild. Remove once those images ship a fixed toolchain.
@@ -85,8 +85,8 @@ CVE-2026-56862
 #   response message. Reaching it requires the binary to perform its own DNS message
 #   parsing against a hostile resolver; these linters resolve no names at lint time,
 #   and the worst case would be one CLI crashing in its short-lived CI container.
-# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive and dustilock in-repo
-# and both now build on golang 1.26.7, so they are genuinely fixed; the remaining
+# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive in-repo
+# and it now builds on golang 1.26.7, so it is genuinely fixed; the remaining
 # binaries are copied from upstream vendor images (rhysd/actionlint, mvdan/shfmt,
 # mstruebing/editorconfig-checker) or prebuilt release archives already pinned at their
 # latest version, so their toolchain is upstream's to rebuild.
@@ -105,8 +105,8 @@ CVE-2026-46600
 # actionlint 1.7.12, shfmt 3.14.1, editorconfig-checker 4.0.2 are the latest upstream
 # releases, and the other Go binaries (golangci-lint, kubeconform, protolint, ls-lint,
 # betterleaks, vale, terraform/tofu, terragrunt, tflint, grype, syft, trivy) are copied
-# from upstream images or release archives too. revive and dustilock are compiled
-# in-repo and now build on golang 1.27.2, so they are genuinely fixed.
+# from upstream images or release archives too. revive is compiled
+# in-repo and now builds on golang 1.27.2, so it is genuinely fixed.
 # Remove once those binaries are built with go >= 1.27.2 / 1.26.9.
 CVE-2026-78667
 CVE-2026-78669
@@ -118,7 +118,7 @@ CVE-2026-97031
 #   limit leaves the connection open instead of closing it. Only a process accepting
 #   HTTP/1 requests from a hostile client is affected; every linter runs as a one-shot
 #   CLI over workspace files and binds no listener (trivy and vale run as clients only).
-# revive and dustilock (compiled in-repo, GO_IMAGE_VERSION) and betterleaks (v1.10.1) are
+# revive (compiled in-repo, GO_IMAGE_VERSION) and betterleaks (v1.10.1) are
 # genuinely fixed by PR #9554. The other Go binaries have no release built with a fixed
 # toolchain yet: golangci-lint 2.15.0, vale 3.27.0, actionlint 1.7.12, editorconfig-checker
 # 4.0.2, kubeconform 0.8.0, ls-lint 2.3.2, protolint 0.58.0, shfmt 3.14.1, terraform,
@@ -874,7 +874,7 @@ CVE-2026-63209
 # still accept them in Certificate.Verify. Exploitation needs an attacker who has recovered
 # one of those keys AND sits on the CI network path.
 # Upgraded past the fix: terraform/terragrunt (alpine/terragrunt 1.17.0), tflint 0.65.0,
-# tofu 1.13.2, trivy/trivy-sbom 0.76.1, revive/dustilock (golang 1.27.3 builder).
+# tofu 1.13.2, trivy/trivy-sbom 0.76.1, revive (golang 1.27.3 builder).
 # No network TLS at lint time (not reachable): golangci-lint, vale (no `vale sync`),
 # actionlint, editorconfig-checker, ls-lint, protolint, shfmt (+ snakefmt's copy),
 # betterleaks (TLS only with --validate, not passed by default).

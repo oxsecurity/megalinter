@@ -59,9 +59,6 @@
       "csharp_dotnet_format",
       "vbdotnet_dotnet_format"
     ],
-    "megalinter/linters/DustilockLinter.py": [
-      "repository_dustilock"
-    ],
     "megalinter/linters/EslintLinter.py": [
       "javascript_es",
       "jsx_eslint",
@@ -222,9 +219,6 @@
     ],
     "megalinter/linters/TruffleHogLinter.py": [
       "repository_trufflehog"
-    ],
-    "megalinter/linters/TypeScriptStandardLinter.py": [
-      "typescript_standard"
     ],
     "megalinter/linters/TyposLinter.py": [
       "spell_typos"
@@ -721,7 +715,6 @@
       "repository_betterleaks",
       "repository_checkov",
       "repository_devskim",
-      "repository_dustilock",
       "repository_git_diff",
       "repository_grype",
       "repository_kingfisher",
@@ -793,8 +786,7 @@
     "megalinter/descriptors/typescript.megalinter-descriptor.yml": [
       "typescript_biome",
       "typescript_es",
-      "typescript_prettier",
-      "typescript_standard"
+      "typescript_prettier"
     ],
     "megalinter/descriptors/vbdotnet.megalinter-descriptor.yml": [
       "vbdotnet_dotnet_format"
@@ -921,9 +913,6 @@
     ],
     "docker": [
       "dockerfile_hadolint"
-    ],
-    "dustilock": [
-      "repository_dustilock"
     ],
     "editorconfig-checker": [
       "editorconfig_editorconfig_checker"
@@ -1183,8 +1172,7 @@
       "tsx_biome"
     ],
     "typescript": [
-      "typescript_es",
-      "typescript_standard"
+      "typescript_es"
     ],
     "typescript_biome": [
       "typescript_biome"
