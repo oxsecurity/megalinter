@@ -130,7 +130,7 @@ ARG PIP_CPPLINT_VERSION=2.0.2
 # renovate: datasource=npm depName=jscpd
 ARG NPM_JSCPD_VERSION=5.4.3
 # renovate: datasource=npm depName=stylelint
-ARG NPM_STYLELINT_VERSION=18.0.0
+ARG NPM_STYLELINT_VERSION=18.1.0
 # renovate: datasource=npm depName=stylelint-config-standard
 ARG NPM_STYLELINT_CONFIG_STANDARD_VERSION=41.0.0
 # renovate: datasource=npm depName=stylelint-scss
