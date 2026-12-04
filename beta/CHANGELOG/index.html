@@ -16815,6 +16815,38 @@
 <li>
 <p>CI</p>
 <ul>
+<li>
+<p><strong>Trivy database cache</strong> saved once a day on main by the new <strong>Trivy database cache</strong> workflow, and only restored by the other workflows: each pull request saved its own 1 GB copy every day, which filled the 10 GB Actions cache and evicted the Docker layer cache of the DEV image build</p>
+<ul>
+<li>The daily <strong>Cache cleanup</strong> keeps only the newest Trivy database cache</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Measure (2026-12-04)</th>
+<th>Before</th>
+<th>After</th>
+<th>Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actions cache used by Trivy databases</td>
+<td>9.4 GB (9 copies)</td>
+<td>1 GB (1 copy on main)</td>
+<td>-8.4 GB</td>
+</tr>
+<tr>
+<td>DEV image build steps restored from cache</td>
+<td>7 / 142 (blobs evicted)</td>
+<td>measured after merge</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ul>
+<ul>
 <li>Renovate no longer looks up the fake packages of the plugin audit test fixtures, which added a "Package lookup failures" warning to every run</li>
 <li><strong>Check plugins catalog</strong>: pull requests changing <code>.automation/plugins.yml</code> fail when an added or changed plugin descriptor is unreachable or breaks the plugin URL rules, and report its missing required and recommended properties as annotations. <strong>Auto-Update Linters</strong> audits the whole catalog (read-only job, no secrets) before generating the documentation</li>
 <li><strong>Test native long command lines</strong>: runs every native linter on Windows with a file list above the command line limit, and reports which ones receive all the files, lint a reported part of them, or are broken</li>
