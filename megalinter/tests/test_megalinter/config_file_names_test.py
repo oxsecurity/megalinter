@@ -67,6 +67,13 @@ class ConfigFileNamesTest(unittest.TestCase):
                 },
             )
 
+    def assert_config_file(self, descriptor_id, linter_name, workspace, expected):
+        built_linter = self.build_linter(descriptor_id, linter_name, workspace)
+        self.assertEqual(
+            os.path.normcase(os.path.abspath(built_linter.config_file)),
+            os.path.normcase(str(expected)),
+        )
+
     def test_linters_declare_config_file_names(self):
         self.assertGreater(len(list_linters_with_config_file_names()), 1)
 
@@ -92,12 +99,8 @@ class ConfigFileNamesTest(unittest.TestCase):
                     workspace = Path(workspace_dir)
                     config_file = workspace / name
                     config_file.write_text("", encoding="utf-8")
-                    built_linter = self.build_linter(
-                        descriptor_id, linter["linter_name"], workspace
-                    )
-                    self.assertEqual(
-                        os.path.normcase(os.path.abspath(built_linter.config_file)),
-                        os.path.normcase(str(config_file)),
+                    self.assert_config_file(
+                        descriptor_id, linter["linter_name"], workspace, config_file
                     )
 
     def test_config_file_name_wins_over_other_names(self):
@@ -110,10 +113,9 @@ class ConfigFileNamesTest(unittest.TestCase):
                 workspace = Path(workspace_dir)
                 for name in linter["config_file_names"]:
                     (workspace / name).write_text("", encoding="utf-8")
-                built_linter = self.build_linter(
-                    descriptor_id, linter["linter_name"], workspace
-                )
-                self.assertEqual(
-                    os.path.normcase(os.path.abspath(built_linter.config_file)),
-                    os.path.normcase(str(workspace / default_name)),
+                self.assert_config_file(
+                    descriptor_id,
+                    linter["linter_name"],
+                    workspace,
+                    workspace / default_name,
                 )
