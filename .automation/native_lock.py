@@ -744,7 +744,14 @@ def main(argv=None):
                 Exception
             ) as e:  # noqa: BLE001 - report every failing lock and continue
                 logging.error(f"{spec.key}: FAILED: {e}")
-                failures.append(spec.key)
+                failures.append(
+                    (
+                        spec.key,
+                        str(e),
+                        f"update the native_install of {spec.key} in its descriptor, "
+                        f"then run: python .automation/native_lock.py {spec.key}",
+                    )
+                )
         if options.runtimes:
             for name, definition in load_runtime_catalog().items():
                 try:
@@ -755,10 +762,58 @@ def main(argv=None):
                     Exception
                 ) as e:  # noqa: BLE001 - report every failing lock and continue
                     logging.error(f"runtime {name}: FAILED: {e}")
-                    failures.append("runtime " + name)
+                    failures.append(
+                        (
+                            f"runtime {name}",
+                            str(e),
+                            f"update the {name} runtime in native-runtimes.yml, "
+                            "then run: python .automation/native_lock.py --runtimes",
+                        )
+                    )
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+    report_failures(failures)
     return 1 if failures else 0
+
+
+# The failures are printed again at the end, as the last lines of the log: among the
+# "unchanged" lines of 140 linters they were hard to find
+def report_failures(failures):
+    if not failures:
+        return
+    lines = [
+        "",
+        "=" * 80,
+        f"{len(failures)} native lock(s) could not be generated: "
+        + ", ".join(name for name, _, _ in failures),
+        "Their previous locks are kept. The other locks were generated.",
+        "=" * 80,
+    ]
+    for name, error, action in failures:
+        lines += ["", f"--- {name} ---", error.strip(), f"How to fix: {action}"]
+    logging.error("\n".join(lines))
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    # Annotations show on the run page, without opening the log
+    for name, error, action in failures:
+        title = annotation_escape(f"Native lock failed: {name}", is_property=True)
+        message = annotation_escape(f"{error.strip()}\n\nHow to fix: {action}")
+        sys.stdout.write(f"::error title={title}::{message}\n")
+    sys.stdout.flush()
+    summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_file:
+        with open(summary_file, "a", encoding="utf-8") as f:
+            f.write(f"## {len(failures)} native lock(s) failed\n\n")
+            for name, error, action in failures:
+                f.write(f"### {name}\n\n```text\n{error.strip()}\n```\n\n")
+                f.write(f"How to fix: {action}\n\n")
+
+
+def annotation_escape(text, is_property=False):
+    text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    if is_property:
+        text = text.replace(":", "%3A").replace(",", "%2C")
+    return text
 
 
 if __name__ == "__main__":
