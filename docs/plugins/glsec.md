@@ -24,8 +24,8 @@ It runs offline and needs no GitLab API token.
 ## glsec documentation
 
 - Visit [Official Web Site](https://github.com/glsec/glsec#readme){target=_blank}
-- See [How to configure glsec rules](https://github.com/glsec/glsec#exit-codes){target=_blank}
-- See [How to disable glsec rules in files](https://github.com/glsec/glsec#suppressions){target=_blank}
+- See [How to configure glsec rules](https://github.com/glsec/glsec/blob/main/docs/usage.md#exit-codes){target=_blank}
+- See [How to disable glsec rules in files](https://github.com/glsec/glsec/blob/main/docs/usage.md#suppressions){target=_blank}
 - See [Index of problems detected by glsec](https://github.com/glsec/glsec/blob/main/docs/rules.md){target=_blank}
 
 [![glsec - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=glsec&repo=glsec&show_owner=true)](https://github.com/glsec/glsec){target=_blank}
@@ -89,7 +89,7 @@ glsec .gitlab-ci.yml deploy.gitlab-ci.yml
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN GLSEC_VERSION=1.29.0 && \
+RUN GLSEC_VERSION=1.30.0 && \
     case "$(uname -m)" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo "glsec: unsupported architecture $(uname -m)" >&2 && exit 1 ;; esac && \
     GLSEC_ASSET="glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz" && \
     GLSEC_URL="https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}" && \
@@ -112,7 +112,7 @@ Not available: see the MegaLinter checks of the plugin.
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-04, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
