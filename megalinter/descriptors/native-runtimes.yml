@@ -136,7 +136,7 @@ runtimes:
     provision:
       # .NET 10 LTS SDK (.NET 9 reached end of support on 2026-11-10)
       # renovate: datasource=dotnet-version depName=dotnet-sdk
-      version: "10.0.404"
+      version: "11.0.100"
       assets:
         linux/amd64:
           url: "https://builds.dotnet.microsoft.com/dotnet/Sdk/{{VERSION}}/dotnet-sdk-{{VERSION}}-linux-x64.tar.gz"
