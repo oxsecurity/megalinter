@@ -110,12 +110,38 @@ class RemoteRulesPathTest(unittest.TestCase):
         linter.workspace = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, linter.workspace, True)
         linter.linter_rules_path = "https://rules.example.test/"
+        linter.name = "PYTHON_PYLINT"
+        linter.descriptor_id = "PYTHON"
         return linter
+
+    def test_remote_rules_from_the_environment_are_fetched_when_untrusted(self):
+        linter = self.build_linter()
+        with mock.patch.dict(
+            os.environ,
+            {
+                "MEGALINTER_NATIVE": "true",
+                "LINTER_RULES_PATH": "https://rules.example.test",
+            },
+        ):
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            with mock.patch.object(remote_fetch, "fetch_to_file") as fetch:
+                label, _to_delete, error = linter.fetch_remote_rules_file(
+                    ".pylintrc", "config"
+                )
+        fetch.assert_called_once()
+        self.assertEqual(label, "https://rules.example.test/.pylintrc")
+        self.assertIsNone(error)
 
     def test_remote_rules_are_not_fetched_when_untrusted(self):
         linter = self.build_linter()
         with mock.patch.dict(os.environ, {"MEGALINTER_NATIVE": "true"}):
-            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            for name in [
+                "NATIVE_TRUST_REPO_COMMANDS",
+                "LINTER_RULES_PATH",
+                "PYTHON_RULES_PATH",
+                "PYTHON_PYLINT_RULES_PATH",
+            ]:
+                os.environ.pop(name, None)
             with mock.patch.object(remote_fetch, "fetch_to_file") as fetch:
                 label, to_delete, error = linter.fetch_remote_rules_file(
                     ".pylintrc", "config"

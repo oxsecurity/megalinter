@@ -667,7 +667,7 @@ class Linter:
         remote_file = self.linter_rules_path + file_name
         local_file = self.workspace + os.path.sep + file_name
         fallback = f" fallback to repository config or MegaLinter default {file_kind}"
-        if config.native_repo_untrusted():
+        if config.native_repo_untrusted() and not self.rules_path_from_environment():
             return (
                 None,
                 None,
@@ -685,6 +685,19 @@ class Linter:
         except Exception as e:
             return None, None, f"Unable to fetch {remote_file}\n{str(e)}\n{fallback}"
         return remote_file, None if existing_before else local_file, None
+
+    # In untrusted native mode, only a remote rules path declared by the analyzed
+    # repository is ignored: the environment of the user is trusted
+    def rules_path_from_environment(self):
+        rules_path = self.linter_rules_path.rstrip("/")
+        return any(
+            os.environ.get(variable, "").rstrip("/") == rules_path
+            for variable in (
+                self.name + "_RULES_PATH",
+                self.descriptor_id + "_RULES_PATH",
+                "LINTER_RULES_PATH",
+            )
+        )
 
     def load_config_vars(self, params):
         _sentinel = object()

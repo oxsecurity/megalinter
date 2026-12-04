@@ -113,8 +113,8 @@ If this configuration is hosted on an internal server, set `REMOTE_CONFIG_ALLOW_
 
 In [native mode](install-native.md), the analyzed repository is not trusted unless you pass `--trust-repo-commands`:
 
-- Its remote `LINTER_RULES_PATH`, `EXTENDS` and `PLUGINS` are ignored
-- The servers it declares in its configuration (variables ending with `_URL`, `_URI`, `_HOST`, `_SITE` or `_ENDPOINT`, such as `OPENAI_BASE_URL`, `API_REPORTER_URL` or `JIRA_URL`) are ignored, so that it can not send the credentials of your environment to a server of its choice. Set them in the environment instead
+- Its remote `LINTER_RULES_PATH`, `EXTENDS` and `PLUGINS` are ignored (a `LINTER_RULES_PATH` set in the environment is used)
+- The servers it declares in its configuration (variables ending with `_URL`, `URI`, `_HOST`, `_SITE`, `_ENDPOINT` or `_API_BASE`, such as `OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL` or `SYSTEM_COLLECTIONURI`) are ignored, so that it can not send the credentials of your environment to a server of its choice. Set them in the environment instead
 
 !!! warning
 

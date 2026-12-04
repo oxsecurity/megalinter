@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import http.client
 import json
 import logging
 import os
@@ -16,7 +17,9 @@ SKIP_DELETE_CONFIG = False
 _ENV_CACHE = None  # Cached copy of os.environ to avoid repeated copies
 PRIVATE_HOSTS_VARIABLE = "REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS"
 # Variables naming a server MegaLinter sends data or credentials to
-ENDPOINT_VARIABLE_REGEX = re.compile(r"(_URL|_URI|_HOST|_SITE|_ENDPOINT)$")
+# (SYSTEM_COLLECTIONURI of Azure Pipelines has no underscore before URI,
+# OPENAI_API_BASE is the legacy name of OPENAI_BASE_URL)
+ENDPOINT_VARIABLE_REGEX = re.compile(r"(_URL|URI|_HOST|_SITE|_ENDPOINT|_API_BASE)$")
 DEFAULT_SECURED_ENV_VARIABLES = (
     "(^|_)(PAT)($|_)",
     "SYSTEM_ACCESSTOKEN",
@@ -84,7 +87,7 @@ def http_get_with_retry(
             if last_response.status_code == 200:
                 return last_response
             last_error = f"HTTP {last_response.status_code}"
-        except (requests.RequestException, OSError) as e:
+        except (requests.RequestException, OSError, http.client.HTTPException) as e:
             last_response = None
             last_error = str(e)
         if attempt < retries - 1:
@@ -220,7 +223,7 @@ def native_repo_untrusted():
 # .mega-linter.yml belongs to the analyzed repository, which must not be able to
 # allow it for itself
 def private_hosts_allowed():
-    return os.environ.get(PRIVATE_HOSTS_VARIABLE, "false") == "true"
+    return os.environ.get(PRIVATE_HOSTS_VARIABLE, "false").lower() == "true"
 
 
 def warn_private_hosts_in_config_file(runtime_config):

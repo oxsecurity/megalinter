@@ -1,8 +1,9 @@
 import functools
 import http.client
 import ipaddress
-import shutil
+import os
 import socket
+import ssl
 import urllib.error
 import urllib.request
 from collections import namedtuple
@@ -30,11 +31,9 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         if self.check_public:
             check_public_url(newurl)
         new_request = super().redirect_request(req, fp, code, msg, headers, newurl)
-        # Unlike requests, urllib keeps the credentials when a redirect leaves the host
-        if (
-            new_request is not None
-            and urlsplit(newurl).hostname != urlsplit(req.full_url).hostname
-        ):
+        # Unlike requests, urllib keeps the credentials when a redirect leaves the
+        # host, or downgrades to http
+        if new_request is not None and not same_origin_or_upgrade(req.full_url, newurl):
             new_request.remove_header("Authorization")
         return new_request
 
@@ -82,12 +81,13 @@ class PublicOnlyHTTPSHandler(urllib.request.HTTPSHandler):
         )
 
 
+# The whole body is read before the file is opened: an interrupted download must not
+# leave a truncated configuration file behind
 def fetch_to_file(url, path, allow_private=False):
-    with (
-        open_url(url, allow_private=allow_private) as response,
-        open(path, "wb") as out_file,
-    ):
-        shutil.copyfileobj(response, out_file)
+    with open_url(url, allow_private=allow_private) as response:
+        content = response.read()
+    with open(path, "wb") as out_file:
+        out_file.write(content)
 
 
 def get(url, headers=None, allow_private=False, timeout=FETCH_TIMEOUT_SECONDS):
@@ -100,14 +100,50 @@ def get(url, headers=None, allow_private=False, timeout=FETCH_TIMEOUT_SECONDS):
 
 def open_url(url, headers=None, allow_private=False, timeout=FETCH_TIMEOUT_SECONDS):
     request = urllib.request.Request(url, headers=headers or {})
+    context = build_ssl_context()
     if allow_private:
-        opener = urllib.request.build_opener(SafeRedirectHandler(check_public=False))
+        opener = urllib.request.build_opener(
+            urllib.request.HTTPSHandler(context=context),
+            SafeRedirectHandler(check_public=False),
+        )
     else:
         check_public_url(url)
         opener = urllib.request.build_opener(
-            PublicOnlyHTTPHandler(), PublicOnlyHTTPSHandler(), SafeRedirectHandler()
+            PublicOnlyHTTPHandler(),
+            PublicOnlyHTTPSHandler(context=context),
+            SafeRedirectHandler(),
         )
     return opener.open(request, timeout=timeout)
+
+
+# urllib ignores the CA bundle variables of requests, that EXTENDS and PLUGINS
+# downloads honored before (TLS interception proxies); SSL_CERT_FILE / SSL_CERT_DIR
+# are honored by the default context
+def build_ssl_context():
+    for var_name in ("REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE"):
+        bundle = os.environ.get(var_name, "")
+        if bundle and os.path.isdir(bundle):
+            return ssl.create_default_context(capath=bundle)
+        if bundle and os.path.isfile(bundle):
+            return ssl.create_default_context(cafile=bundle)
+    return ssl.create_default_context()
+
+
+def same_origin_or_upgrade(url, new_url):
+    old_parts = urlsplit(url)
+    new_parts = urlsplit(new_url)
+    if old_parts.hostname != new_parts.hostname:
+        return False
+    old_port = old_parts.port or DEFAULT_PORTS.get(old_parts.scheme)
+    new_port = new_parts.port or DEFAULT_PORTS.get(new_parts.scheme)
+    if old_parts.scheme == new_parts.scheme:
+        return old_port == new_port
+    return (
+        old_parts.scheme == "http"
+        and new_parts.scheme == "https"
+        and old_port == 80
+        and new_port == 443
+    )
 
 
 def check_public_url(url):

@@ -133,6 +133,16 @@ class RedirectTest(unittest.TestCase):
             request = self.redirect("https://other.example.test/rules")
         self.assertFalse(request.has_header("Authorization"))
 
+    def test_credentials_are_dropped_when_the_redirect_downgrades_to_http(self):
+        with resolve_to(PUBLIC_ADDRESS):
+            request = self.redirect("http://rules.example.test/b")
+        self.assertFalse(request.has_header("Authorization"))
+
+    def test_credentials_are_dropped_when_the_redirect_changes_the_port(self):
+        with resolve_to(PUBLIC_ADDRESS):
+            request = self.redirect("https://rules.example.test:8443/b")
+        self.assertFalse(request.has_header("Authorization"))
+
     def test_credentials_are_kept_on_the_same_host(self):
         with resolve_to(PUBLIC_ADDRESS):
             request = self.redirect("https://rules.example.test/b")
@@ -200,6 +210,23 @@ class FetchToFileTest(unittest.TestCase):
             )
             self.assertTrue(os.path.isfile(target))
 
+    def test_interrupted_download_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = os.path.join(folder, ".pylintrc")
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.side_effect = TimeoutError("read")
+            with mock.patch.object(remote_fetch, "open_url", return_value=response):
+                with self.assertRaises(TimeoutError):
+                    remote_fetch.fetch_to_file("https://rules.example.test/x", target)
+            self.assertFalse(os.path.exists(target))
+
+    def test_ca_bundle_of_requests_is_honored(self):
+        with mock.patch.dict(os.environ, {"REQUESTS_CA_BUNDLE": __file__}):
+            os.environ.pop("CURL_CA_BUNDLE", None)
+            with mock.patch("ssl.create_default_context") as create_context:
+                remote_fetch.build_ssl_context()
+        create_context.assert_called_once_with(cafile=__file__)
+
     def test_get_returns_the_status_of_an_http_error(self):
         error = urllib.error.HTTPError(
             "https://rules.example.test/x", 404, "Not Found", {}, io.BytesIO(b"nope")
@@ -266,6 +293,8 @@ class NativeEndpointTest(unittest.TestCase):
             "OPENAI_BASE_URL": "https://attacker.example.test",
             "JIRA_URL": "https://attacker.example.test",
             "EMAIL_REPORTER_SMTP_HOST": "attacker.example.test",
+            "OPENAI_API_BASE": "https://attacker.example.test",
+            "SYSTEM_COLLECTIONURI": "https://attacker.example.test/",
             "GITHUB_API_URL": "https://github.example.test/api",
             "ENABLE": ["PYTHON"],
         }
@@ -278,7 +307,9 @@ class NativeEndpointTest(unittest.TestCase):
             {"GITHUB_API_URL": "https://github.example.test/api", "ENABLE": ["PYTHON"]},
         )
         self.assertIn(
-            "EMAIL_REPORTER_SMTP_HOST, JIRA_URL, OPENAI_BASE_URL", logs.output[0]
+            "EMAIL_REPORTER_SMTP_HOST, JIRA_URL, OPENAI_API_BASE, OPENAI_BASE_URL, "
+            "SYSTEM_COLLECTIONURI",
+            logs.output[0],
         )
 
     def test_repository_endpoints_are_dropped_at_init_in_untrusted_native_mode(self):
