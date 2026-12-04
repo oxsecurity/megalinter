@@ -287,6 +287,14 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - **Trivy database cache** saved once a day on main by the new **Trivy database cache** workflow, and only restored by the other workflows: each pull request saved its own 1 GB copy every day, which filled the 10 GB Actions cache and evicted the Docker layer cache of the DEV image build
+    - The daily **Cache cleanup** keeps only the newest Trivy database cache
+
+    | Measure (2026-12-04)                      | Before                  | After                 | Delta   |
+    |-------------------------------------------|-------------------------|-----------------------|---------|
+    | Actions cache used by Trivy databases     | 9.4 GB (9 copies)       | 1 GB (1 copy on main) | -8.4 GB |
+    | DEV image build steps restored from cache | 7 / 142 (blobs evicted) | measured after merge  |         |
+
   - Renovate no longer looks up the fake packages of the plugin audit test fixtures, which added a "Package lookup failures" warning to every run
   - **Check plugins catalog**: pull requests changing `.automation/plugins.yml` fail when an added or changed plugin descriptor is unreachable or breaks the plugin URL rules, and report its missing required and recommended properties as annotations. **Auto-Update Linters** audits the whole catalog (read-only job, no secrets) before generating the documentation
   - **Test native long command lines**: runs every native linter on Windows with a file list above the command line limit, and reports which ones receive all the files, lint a reported part of them, or are broken
