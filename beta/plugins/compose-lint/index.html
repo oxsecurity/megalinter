@@ -13358,7 +13358,7 @@
 <h3 id="installation-in-docker">Installation in Docker</h3>
 <p>MegaLinter runs these commands when it loads the plugin (only <code>RUN</code> instructions):</p>
 <div class="highlight"><pre><span></span><code><span class="k">RUN</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>/venvs/compose-lint<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>/venvs/compose-lint/bin/pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span><span class="s2">"compose-lint==1.9.0"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>/venvs/compose-lint/bin/pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span><span class="s2">"compose-lint==1.11.0"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>ln<span class="w"> </span>-sf<span class="w"> </span>/venvs/compose-lint/bin/compose-lint<span class="w"> </span>/usr/local/bin/compose-lint
 </code></pre></div>
 <h3 id="installation-without-docker-native-mode">Installation without Docker (native mode)</h3>
@@ -13376,7 +13376,7 @@
 <div class="highlight"><pre><span></span><code>compose-lint could not read part of the stack (for example an unresolved 'include:' or cross-file 'extends:'), so it reported an error instead of grading a partial view. Correct the reference named in the message above, or accept the gap in your .mega-linter.yml: COMPOSE_COMPOSE_LINT_ARGUMENTS: ["--allow-partial-coverage"]
 </code></pre></div>
 <h2 id="megalinter-checks">MegaLinter checks</h2>
-<p>These results last changed on 2026-11-29, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.</p>
+<p>These results last changed on 2026-12-04, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.</p>
 <table>
 <thead>
 <tr>

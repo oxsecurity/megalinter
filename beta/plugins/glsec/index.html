@@ -13174,8 +13174,8 @@
 <h2 id="glsec-documentation">glsec documentation</h2>
 <ul>
 <li>Visit <a href="https://github.com/glsec/glsec#readme" target="_blank">Official Web Site</a></li>
-<li>See <a href="https://github.com/glsec/glsec#exit-codes" target="_blank">How to configure glsec rules</a></li>
-<li>See <a href="https://github.com/glsec/glsec#suppressions" target="_blank">How to disable glsec rules in files</a></li>
+<li>See <a href="https://github.com/glsec/glsec/blob/main/docs/usage.md#exit-codes" target="_blank">How to configure glsec rules</a></li>
+<li>See <a href="https://github.com/glsec/glsec/blob/main/docs/usage.md#suppressions" target="_blank">How to disable glsec rules in files</a></li>
 <li>See <a href="https://github.com/glsec/glsec/blob/main/docs/rules.md" target="_blank">Index of problems detected by glsec</a></li>
 </ul>
 <p><a href="https://github.com/glsec/glsec" target="_blank"><img alt="glsec - GitHub" src="https://github-stats-extended.vercel.app/api/pin/?username=glsec&amp;repo=glsec&amp;show_owner=true" /></a></p>
@@ -13288,7 +13288,7 @@
 </code></pre></div>
 <h3 id="installation-in-docker">Installation in Docker</h3>
 <p>MegaLinter runs these commands when it loads the plugin (only <code>RUN</code> instructions):</p>
-<div class="highlight"><pre><span></span><code><span class="k">RUN</span><span class="w"> </span><span class="nv">GLSEC_VERSION</span><span class="o">=</span><span class="m">1</span>.29.0<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code><span class="k">RUN</span><span class="w"> </span><span class="nv">GLSEC_VERSION</span><span class="o">=</span><span class="m">1</span>.30.0<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>uname<span class="w"> </span>-m<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>x86_64<span class="p">|</span>amd64<span class="o">)</span><span class="w"> </span><span class="nv">GLSEC_ARCH</span><span class="o">=</span>amd64<span class="w"> </span><span class="p">;;</span><span class="w"> </span>aarch64<span class="p">|</span>arm64<span class="o">)</span><span class="w"> </span><span class="nv">GLSEC_ARCH</span><span class="o">=</span>arm64<span class="w"> </span><span class="p">;;</span><span class="w"> </span>*<span class="o">)</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"glsec: unsupported architecture </span><span class="k">$(</span>uname<span class="w"> </span>-m<span class="k">)</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="p">&amp;</span><span class="m">2</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="p">;;</span><span class="w"> </span><span class="k">esac</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="nv">GLSEC_ASSET</span><span class="o">=</span><span class="s2">"glsec_</span><span class="si">${</span><span class="nv">GLSEC_VERSION</span><span class="si">}</span><span class="s2">_linux_</span><span class="si">${</span><span class="nv">GLSEC_ARCH</span><span class="si">}</span><span class="s2">.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="nv">GLSEC_URL</span><span class="o">=</span><span class="s2">"https://github.com/glsec/glsec/releases/download/v</span><span class="si">${</span><span class="nv">GLSEC_VERSION</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
@@ -13308,7 +13308,7 @@
 </blockquote>
 <p>Not available: see the MegaLinter checks of the plugin.</p>
 <h2 id="megalinter-checks">MegaLinter checks</h2>
-<p>These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.</p>
+<p>These results last changed on 2026-12-04, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.</p>
 <table>
 <thead>
 <tr>
