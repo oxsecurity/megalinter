@@ -212,6 +212,9 @@ linters:
     linter_rules_configuration_url: https://github.com/rvben/rumdl/blob/main/docs/global-settings.md
     linter_rules_inline_disable_url: https://github.com/rvben/rumdl/blob/main/docs/inline-configuration.md
     config_file_name: .rumdl.toml
+    config_file_names:
+      - .rumdl.toml
+      - rumdl.toml
     test_folder: markdown_rumdl
     test_variables:
       MARKDOWN_DEFAULT_STYLE: rumdl

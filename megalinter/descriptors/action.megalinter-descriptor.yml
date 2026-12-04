@@ -30,6 +30,9 @@ linters:
     files_sub_directory: .github/workflows
     test_folder: action
     config_file_name: actionlint.yml
+    config_file_names:
+      - actionlint.yaml
+      - actionlint.yml
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -194,6 +197,9 @@ linters:
     files_sub_directory: .github/workflows
     test_folder: action_zizmor
     config_file_name: zizmor.yml
+    config_file_names:
+      - zizmor.yml
+      - zizmor.yaml
     cli_config_arg_name: --config
     cli_lint_fix_arg_name: --fix
     cli_lint_mode: list_of_files

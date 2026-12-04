@@ -45,6 +45,11 @@ linters:
       - project
     cli_config_arg_name: --config
     config_file_name: .jsonlintrc
+    config_file_names:
+      - .jsonlintrc
+      - .jsonlintrc.json
+      - .jsonlintrc.yaml
+      - .jsonlintrc.yml
     cli_lint_extra_args:
       - --quiet
     cli_lint_mode_project_exclude_arg_name: ""
@@ -185,6 +190,15 @@ linters:
     cli_executable: npmPkgJsonLint
     cli_config_arg_name: --configFile
     config_file_name: .npmpackagejsonlintrc.json
+    config_file_names:
+      - .npmpackagejsonlintrc
+      - .npmpackagejsonlintrc.json
+      - .npmpackagejsonlintrc.yaml
+      - .npmpackagejsonlintrc.yml
+      - .npmpackagejsonlintrc.js
+      - .npmpackagejsonlintrc.cjs
+      - npmpackagejsonlint.config.js
+      - npmpackagejsonlint.config.cjs
     ignore_file_name: .npmpackagejsonlintignore
     cli_lint_extra_args:
       - --quiet

@@ -49,6 +49,13 @@ linters:
     cli_lint_mode_project_exclude_separator: ","
     cli_lint_mode_project_exclude_config_key: "ignorepattern"
     config_file_name: .groovylintrc.json
+    config_file_names:
+      - .groovylintrc.json
+      - .groovylintrc.js
+      - .groovylintrc.cjs
+      - .groovylintrc.yml
+      - .groovylintrc.yaml
+      - .groovylintrc
     cli_lint_extra_args:
       - --javaexecutable
       - /usr/lib/jvm/java-21-openjdk/bin/java

@@ -135,6 +135,9 @@ linters:
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "In .* line .*:.*\\n"
     config_file_name: .shellcheckrc
+    config_file_names:
+      - .shellcheckrc
+      - shellcheckrc
     cli_config_arg_name: "--rcfile="
     examples:
       - "shellcheck --color=auto --external-sources myfile.sh"

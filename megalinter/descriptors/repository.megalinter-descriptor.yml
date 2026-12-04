@@ -59,6 +59,9 @@ linters:
     cli_lint_mode_project_config_paths_regex: "(?m)^[\"']?(?:directory|file)[\"']?[ \\t]*:"
     cli_config_arg_name: "--config-file"
     config_file_name: .checkov.yml
+    config_file_names:
+      - .checkov.yaml
+      - .checkov.yml
     cli_sarif_args:
       - --output
       - sarif
@@ -589,6 +592,9 @@ linters:
       - dir:.
     cli_config_arg_name: "--config"
     config_file_name: .grype.yaml
+    config_file_names:
+      - .grype.yaml
+      - .grype.yml
     cli_sarif_args:
       - --output
       - sarif
@@ -940,6 +946,12 @@ linters:
     linter_rules_ignore_config_url: https://github.com/secretlint/secretlint/blob/master/docs/configuration.md#secretlintignore
     linter_megalinter_ref_url: https://github.com/secretlint/secretlint#mega-linter
     config_file_name: .secretlintrc.json
+    config_file_names:
+      - .secretlintrc.json
+      - .secretlintrc.yaml
+      - .secretlintrc.yml
+      - .secretlintrc.js
+      - .secretlintrc
     cli_config_arg_name: "--secretlintrc"
     ignore_file_name: .secretlintignore
     cli_lint_ignore_arg_name: --secretlintignore
@@ -1140,6 +1152,9 @@ linters:
       #- list_of_files
       - project
     config_file_name: .syft.yaml
+    config_file_names:
+      - .syft.yaml
+      - .syft.yml
     cli_config_arg_name: --config
     cli_lint_extra_args:
       - scan

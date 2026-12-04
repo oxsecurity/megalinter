@@ -58,6 +58,11 @@ linters:
     linter_rules_ignore_config_url: https://github.com/PHPCSStandards/PHP_CodeSniffer/wiki/Advanced-Usage#ignoring-files-and-folders
     linter_rules_url: https://gist.github.com/tmsnvd/057ef1cf4fd412e8c8e866e5ba5119bc
     config_file_name: phpcs.xml
+    config_file_names:
+      - .phpcs.xml
+      - phpcs.xml
+      - .phpcs.xml.dist
+      - phpcs.xml.dist
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -175,6 +180,13 @@ linters:
     linter_rules_configuration_url: https://phpstan.org/config-reference#neon-format
     linter_rules_inline_disable_url: https://phpstan.org/user-guide/ignoring-errors#ignoring-in-code-using-phpdocs
     config_file_name: phpstan.neon.dist
+    config_file_names:
+      - .phpstan.neon
+      - phpstan.neon
+      - .phpstan.neon.dist
+      - phpstan.neon.dist
+      - .phpstan.dist.neon
+      - phpstan.dist.neon
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -292,6 +304,10 @@ linters:
     linter_rules_configuration_url: https://psalm.dev/docs/running_psalm/configuration/
     linter_rules_inline_disable_url: https://psalm.dev/docs/running_psalm/dealing_with_code_issues/#docblock-suppression
     config_file_name: psalm.xml
+    config_file_names:
+      - psalm.xml
+      - psalm.xml.dist
+      - psalm.dist.xml
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -398,6 +414,15 @@ linters:
     linter_spdx_license: MIT
     linter_rules_configuration_url: https://github.com/overtrue/phplint/blob/main/docs/configuration.md#configuration
     config_file_name: .phplint.yml
+    config_file_names:
+      - .phplint.php
+      - .phplint.yaml
+      - .phplint.yml
+      - .phplint.json
+      - .phplint.dist.php
+      - .phplint.dist.yaml
+      - .phplint.dist.yml
+      - .phplint.dist.json
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -495,6 +520,9 @@ linters:
     linter_rules_inline_disable_url: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/usage.rst#ignoring-code
     linter_image_url: https://cs.symfony.com/_static/images/logo.png
     config_file_name: .php-cs-fixer.dist.php
+    config_file_names:
+      - .php-cs-fixer.php
+      - .php-cs-fixer.dist.php
     cli_lint_mode: project
     supported_cli_lint_modes:
       - file

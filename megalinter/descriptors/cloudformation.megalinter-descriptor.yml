@@ -56,6 +56,10 @@ linters:
     linter_banner_image_url: https://raw.githubusercontent.com/aws-cloudformation/cfn-lint/main/logo.png
     linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/cfn-lint.png
     config_file_name: .cfnlintrc.yml
+    config_file_names:
+      - .cfnlintrc
+      - .cfnlintrc.yaml
+      - .cfnlintrc.yml
     cli_config_arg_name: "--config-file"
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:

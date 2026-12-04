@@ -9,6 +9,13 @@ linter_rules_url: https://prettier.io/docs/en/options.html
 linter_rules_configuration_url: https://prettier.io/docs/en/configuration.html
 linter_banner_image_url: https://unpkg.com/prettier-logo@1.0.3/images/prettier-banner-light.svg
 config_file_name: .prettierrc.json
+config_file_names:
+  - .prettierrc
+  - .prettierrc.json
+  - .prettierrc.yml
+  - .prettierrc.yaml
+  - .prettierrc.json5
+  - .prettierrc.toml
 cli_lint_mode: list_of_files
 supported_cli_lint_modes:
   - file
