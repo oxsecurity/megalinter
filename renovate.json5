@@ -262,10 +262,14 @@
   // folder (good/, fix/...) is kept up to date, except repository_syft/good/good:
   // a snapshot of an old mega-linter-runner whose lock file only exists as SBOM input
   // for syft, and that npm refuses to regenerate (remote npm-6.14.18.tgz download blocked).
+  // plugin_audit holds fake plugin descriptors (ex: pypi package audit-lint) whose
+  // renovate comments name packages that do not exist: looking them up only adds a
+  // "Package lookup failures" warning to every run.
   ignorePaths: [
     '.automation/test/**/bad/**',
     '.automation/test/**/.wireit/**',
     '.automation/test/repository_syft/good/good/**',
+    '.automation/test/plugin_audit/**',
   ],
   dockerfile: {
     managerFilePatterns: [
