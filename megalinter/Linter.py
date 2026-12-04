@@ -33,14 +33,13 @@ import signal
 import subprocess
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 from time import perf_counter
 
 import yaml
 from megalinter import (
     config,
     pre_post_factory,
+    remote_fetch,
     sarif_builder,
     utils,
     utils_reporter,
@@ -664,6 +663,29 @@ class Linter:
             return mode in self.supported_cli_lint_modes
         return self.descriptor_cli_lint_mode == mode
 
+    def fetch_remote_rules_file(self, file_name, file_kind):
+        remote_file = self.linter_rules_path + file_name
+        local_file = self.workspace + os.path.sep + file_name
+        fallback = f" fallback to repository config or MegaLinter default {file_kind}"
+        if config.native_repo_untrusted():
+            return (
+                None,
+                None,
+                f"[native] Remote rules path {remote_file} ignored: trust the "
+                "repository with --trust-repo-commands (or "
+                f"NATIVE_TRUST_REPO_COMMANDS=true in the environment) to use it\n{fallback}",
+            )
+        existing_before = os.path.isfile(local_file)
+        try:
+            remote_fetch.fetch_to_file(
+                remote_file,
+                local_file,
+                config.private_hosts_allowed(),
+            )
+        except Exception as e:
+            return None, None, f"Unable to fetch {remote_file}\n{str(e)}\n{fallback}"
+        return remote_file, None if existing_before else local_file, None
+
     def load_config_vars(self, params):
         _sentinel = object()
         # Prefer linter settings to descriptor settings within each option name.
@@ -718,28 +740,13 @@ class Linter:
             if self.linter_rules_path.startswith("http"):
                 if not self.linter_rules_path.endswith("/"):
                     self.linter_rules_path += "/"
-                remote_config_file = self.linter_rules_path + self.config_file_name
-                local_config_file = self.workspace + os.path.sep + self.config_file_name
-                existing_before = os.path.isfile(local_config_file)
-                try:
-                    with (
-                        urllib.request.urlopen(remote_config_file) as response,
-                        open(local_config_file, "wb") as out_file,
-                    ):
-                        shutil.copyfileobj(response, out_file)
-                        self.config_file_label = remote_config_file
-                        if existing_before is False:
-                            self.remote_config_file_to_delete = local_config_file
-                except urllib.error.HTTPError as e:
-                    self.config_file_error = (
-                        f"Unable to fetch {remote_config_file}\n{str(e)}\n"
-                        f" fallback to repository config or MegaLinter default config"
-                    )
-                except Exception as e:
-                    self.config_file_error = (
-                        f"Unable to fetch {remote_config_file}\n{str(e)}\n"
-                        f" fallback to repository config or MegaLinter default config"
-                    )
+                (
+                    fetched_label,
+                    self.remote_config_file_to_delete,
+                    self.config_file_error,
+                ) = self.fetch_remote_rules_file(self.config_file_name, "config")
+                if fetched_label is not None:
+                    self.config_file_label = fetched_label
             local_directories = (
                 self.workspace,
                 self.linter_rules_path,
@@ -813,28 +820,13 @@ class Linter:
             if self.linter_rules_path.startswith("http"):
                 if not self.linter_rules_path.endswith("/"):
                     self.linter_rules_path += "/"
-                remote_ignore_file = self.linter_rules_path + self.ignore_file_name
-                local_ignore_file = self.workspace + os.path.sep + self.ignore_file_name
-                existing_before = os.path.isfile(local_ignore_file)
-                try:
-                    with (
-                        urllib.request.urlopen(remote_ignore_file) as response,
-                        open(local_ignore_file, "wb") as out_file,
-                    ):
-                        shutil.copyfileobj(response, out_file)
-                        self.ignore_file_label = remote_ignore_file
-                        if existing_before is False:
-                            self.remote_ignore_file_to_delete = local_ignore_file
-                except urllib.error.HTTPError as e:
-                    self.ignore_file_error = (
-                        f"Unable to fetch {remote_ignore_file}\n{str(e)}\n"
-                        f" fallback to repository config or MegaLinter default ignore file"
-                    )
-                except Exception as e:
-                    self.ignore_file_error = (
-                        f"Unable to fetch {remote_ignore_file}\n{str(e)}\n"
-                        f" fallback to repository config or MegaLinter default ignore file"
-                    )
+                (
+                    fetched_label,
+                    self.remote_ignore_file_to_delete,
+                    self.ignore_file_error,
+                ) = self.fetch_remote_rules_file(self.ignore_file_name, "ignore file")
+                if fetched_label is not None:
+                    self.ignore_file_label = fetched_label
             # in repo root (already here or fetched by code above)
             if os.path.isfile(self.workspace + os.path.sep + self.ignore_file_name):
                 self.ignore_file = self.workspace + os.path.sep + self.ignore_file_name

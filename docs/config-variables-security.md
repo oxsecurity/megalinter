@@ -95,6 +95,31 @@ Example (compromised dependency scenario):
 - So reading `GITHUB_TOKEN`, `NPM_TOKEN`, `OPENAI_API_KEY`, or `AWS_SECRET_ACCESS_KEY` from the process environment returns `HIDDEN_BY_MEGALINTER`, not the original secret value.
 - The same attack could still try to obtain secrets from other channels listed above (files, arguments, external services, etc.).
 
+## Remote configuration fetches
+
+MegaLinter downloads configuration from the URLs given in:
+
+- `LINTER_RULES_PATH` and `<LINTER>_RULES_PATH`: linter configuration and ignore files
+- `EXTENDS`: shared MegaLinter configuration
+- `PLUGINS`: plugin descriptors
+
+To keep a configuration file from reaching internal services (cloud metadata endpoints, internal admin APIs...), MegaLinter refuses to download from an address that is not public:
+
+- Loopback, private, link-local (`169.254.169.254` included), carrier-grade NAT, multicast and unspecified addresses are refused, in IPv4 and IPv6
+- The check applies to the host name, to every redirect, and to the address actually connected to
+- A refused linter rules download is reported as a warning, and MegaLinter falls back to the configuration of the repository, then to its default one. A refused `EXTENDS` or `PLUGINS` download stops the run, as any other failed download of them
+
+If this configuration is hosted on an internal server, set `REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true` in the **environment** of the job. The variable is ignored in `.mega-linter.yml`, which belongs to the analyzed repository and can not allow it for itself.
+
+In [native mode](install-native.md), the analyzed repository is not trusted unless you pass `--trust-repo-commands`:
+
+- Its remote `LINTER_RULES_PATH`, `EXTENDS` and `PLUGINS` are ignored
+- The servers it declares in its configuration (variables ending with `_URL`, `_URI`, `_HOST`, `_SITE` or `_ENDPOINT`, such as `OPENAI_BASE_URL`, `API_REPORTER_URL` or `JIRA_URL`) are ignored, so that it can not send the credentials of your environment to a server of its choice. Set them in the environment instead
+
+!!! warning
+
+    `.mega-linter.yml` is **trusted input** when MegaLinter runs in Docker: it can run commands (`PRE_COMMANDS`), load plugins and extend remote configurations. If you lint pull requests from untrusted authors, do not give the job secrets or access to an internal network.
+
 ## Unhide variables for linters
 
 You can configure exceptions for a specific linter by defining `(linter-key)_UNSECURED_ENV_VARIABLES`.
