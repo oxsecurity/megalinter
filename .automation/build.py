@@ -1572,10 +1572,11 @@ def build_linter_doc_body(linter, plugin=None):
     # Default rules
     if linter.config_file_name is not None and not is_plugin:
         config_file = f"TEMPLATES{os.path.sep}{linter.config_file_name}"
-        if linter.config_file_names:
-            local_names = ", ".join(f"`{name}`" for name in linter.config_file_names)
+        other_config_names = get_other_config_file_names(linter)
+        if other_config_names:
             linter_doc_md += [
-                f"  - MegaLinter looks for {local_names} in that order within each local rules directory."
+                f"- MegaLinter uses `{linter.config_file_name}` when found in the workspace "
+                f"or in its rules directories, otherwise the first of {other_config_names} found there"
             ]
         if os.path.isfile(f"{REPO_HOME}{os.path.sep}{config_file}"):
             missing_config = (
@@ -2075,10 +2076,14 @@ def build_linter_doc_body(linter, plugin=None):
     )
 
     if linter.config_file_name is not None:
+        other_config_names = get_other_config_file_names(linter)
+        config_file_default = f"`{linter.config_file_name}`" + (
+            f", then {other_config_names}" if other_config_names else ""
+        )
         linter_doc_md += [
             f"| {linter.name}_CONFIG_FILE | {linter.linter_name} configuration file name</br>"
             f"Use `LINTER_DEFAULT` to let the linter find it | "
-            f"`{linter.config_file_name}` |",
+            f"{config_file_default} |",
             f"| {linter.name}_RULES_PATH | Path where to find linter configuration file | "
             + (
                 # MegaLinter has no default configuration file for the linters of plugins
@@ -2095,7 +2100,13 @@ def build_linter_doc_body(linter, plugin=None):
                         "type": "string",
                         "title": f"{title_prefix}{linter.name}: Custom config file name",
                         "default": linter.config_file_name,
-                        "description": f"{linter.name}: User custom config file name if different from default",
+                        "description": f"{linter.name}: User custom config file name if different from default"
+                        + (
+                            f" (without it, {other_config_names} are also searched after "
+                            f"`{linter.config_file_name}`)"
+                            if other_config_names
+                            else ""
+                        ),
                     },
                 ],
                 [
@@ -2427,9 +2438,15 @@ def build_agent_skills_descriptor_info_md(linter):
     else:
         md += ["- Auto-fix support: no (errors must be fixed manually)"]
     if linter.config_file_name is not None:
+        other_config_names = get_other_config_file_names(linter)
         md += [
             f"- Configuration file: `{linter.config_file_name}` "
-            f"(custom path can be defined with `{key}_CONFIG_FILE`)"
+            + (
+                f"(else {other_config_names}, in that order; "
+                if other_config_names
+                else "("
+            )
+            + f"custom path can be defined with `{key}_CONFIG_FILE`)"
         ]
     if linter.ignore_file_name is not None:
         md += [f"- Ignore file: `{linter.ignore_file_name}`"]
@@ -3202,6 +3219,16 @@ def get_linter_base_info(linter):
         else f"**{linter.descriptor_id}**"
     )
     return lang_lower, linter_name_lower, descriptor_label
+
+
+# Other configuration file names searched after config_file_name, as markdown
+def get_other_config_file_names(linter):
+    other_names = [
+        f"`{name}`"
+        for name in (getattr(linter, "config_file_names", None) or [])
+        if name != linter.config_file_name
+    ]
+    return ", ".join(other_names)
 
 
 def get_install_md(item):

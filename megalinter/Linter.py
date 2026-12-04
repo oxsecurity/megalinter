@@ -23,6 +23,7 @@ The following list of items can/must be overridden on custom linter local class:
 import copy
 import errno
 import hashlib
+import itertools
 import json
 import logging
 import os
@@ -708,7 +709,8 @@ class Linter:
         # 3: linter_rules_path + config_file_name
         # 4: workspace root + linter_rules_path + config_file_name
         # 5: workspace root + .config + config_file_name (https://dot-config.github.io)
-        # 6: mega-linter default rules path + config_file_name
+        # 6: directories 2 to 5 + the other config_file_names of the descriptor
+        # 7: mega-linter default rules path + config_file_name
         if (
             self.config_file_name is not None
             and self.config_file_name != "LINTER_DEFAULT"
@@ -738,24 +740,36 @@ class Linter:
                         f"Unable to fetch {remote_config_file}\n{str(e)}\n"
                         f" fallback to repository config or MegaLinter default config"
                     )
-            # A successfully fetched configuration takes precedence over local aliases.
-            local_names = [self.config_file_name]
-            if (
-                self.config_file_names
-                and not config_name_overridden
-                and self.config_file_label is None
-            ):
-                local_names = self.config_file_names
             local_directories = (
                 self.workspace,
                 self.linter_rules_path,
                 self.workspace + os.path.sep + self.linter_rules_path,
                 self.workspace + os.path.sep + ".config",
             )
-            config_candidates = (
-                directory + os.path.sep + name
-                for directory in local_directories
-                for name in local_names
+            # config_file_name is searched in every directory first, so that
+            # adding config_file_names never changes the file of a repository
+            # where it was found before. A fetched remote config wins over them.
+            other_names = []
+            if (
+                self.config_file_names
+                and not config_name_overridden
+                and self.config_file_label is None
+            ):
+                other_names = [
+                    name
+                    for name in self.config_file_names
+                    if name != self.config_file_name
+                ]
+            config_candidates = itertools.chain(
+                (
+                    directory + os.path.sep + self.config_file_name
+                    for directory in local_directories
+                ),
+                (
+                    directory + os.path.sep + name
+                    for directory in local_directories
+                    for name in other_names
+                ),
             )
             self.config_file = next(
                 (path for path in config_candidates if os.path.isfile(path)), None
@@ -769,7 +783,7 @@ class Linter:
                 default_path = (
                     self.default_rules_location + os.path.sep + self.config_file_name
                 )
-                if is_native_mode() and os.path.isfile(native_path):
+                if is_native_mode(self.request_id) and os.path.isfile(native_path):
                     self.config_file = native_path
                 elif os.path.isfile(default_path):
                     self.config_file = default_path

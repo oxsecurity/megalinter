@@ -1313,7 +1313,7 @@
             "type": "string"
           },
           "config_file_names": {
-            "description": "Ordered local configuration filenames to try within each rules directory when config_file_name is set. Bundled and remote configuration still use that single name. Explicit filename overrides take precedence.",
+            "description": "Other local configuration filenames the linter discovers, in its own order. config_file_name is searched first in every rules directory, so existing configurations keep being used; these names are searched only when it is found nowhere. Bundled and remote configuration still use config_file_name. Explicit filename overrides take precedence.",
             "title": "Local linter configuration filenames",
             "type": "array",
             "minItems": 1,

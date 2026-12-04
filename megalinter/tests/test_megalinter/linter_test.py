@@ -121,13 +121,13 @@ class LinterTest(unittest.TestCase):
                 rules_file.write_text("{}", encoding="utf-8")
 
             self.assertEqual(
-                self.markdownlint_config_arg(root), root / ".markdownlint.jsonc"
-            )
-            (root / ".markdownlint.jsonc").unlink()
-            self.assertEqual(
                 self.markdownlint_config_arg(root), root / ".markdownlint.json"
             )
             (root / ".markdownlint.json").unlink()
+            self.assertEqual(
+                self.markdownlint_config_arg(root), root / ".markdownlint.jsonc"
+            )
+            (root / ".markdownlint.jsonc").unlink()
             self.assertEqual(
                 self.markdownlint_config_arg(root), root / ".markdownlint.yml"
             )
@@ -135,6 +135,22 @@ class LinterTest(unittest.TestCase):
             self.assertEqual(
                 self.markdownlint_config_arg(root), nested / ".markdownlint.jsonc"
             )
+
+    def test_markdownlint_json_in_rules_path_wins_over_other_root_names(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            nested = root / ".github" / "linters"
+            nested.mkdir(parents=True)
+            rules_file = nested / ".markdownlint.json"
+            for path in (
+                rules_file,
+                root / ".markdownlint.jsonc",
+                root / ".markdownlint.yaml",
+                root / ".markdownlint.yml",
+            ):
+                path.write_text("{}", encoding="utf-8")
+
+            self.assertEqual(self.markdownlint_config_arg(root), rules_file)
 
     def test_markdownlint_keeps_explicit_and_bundled_config_options(self):
         with tempfile.TemporaryDirectory() as workspace:
