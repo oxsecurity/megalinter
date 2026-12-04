@@ -37,189 +37,29 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Get PR title or commit message
-        id: get-title
+      # The rules are in .automation/select_linters_matrix.py, the maps from
+      # source files to linters in .automation/generated/linters_ci_map.json
+      - name: List the files changed by the pull request
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_USER: ${{ github.event.pull_request.user.login }}
-          HEAD_COMMIT_MSG: ${{ github.event.head_commit.message }}
-        run: |
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            echo "title=${PR_TITLE}" >> "${GITHUB_OUTPUT}"
-          else
-            echo "title=${HEAD_COMMIT_MSG}" >> "${GITHUB_OUTPUT}"
-          fi
-          echo "pr_user=${PR_USER}" >> "${GITHUB_OUTPUT}"
-      - name: Read linters_matrix.json and filter
-        id: set-matrix
-        run: |
-          extract_pkg() {
-            # Extract after 'upgrade', 'update dependency', 'update docker tag', etc.
-            pkg=$(echo "$1" | sed -E 's/^chore\(deps\): (upgrade|update dependency|update docker tag|update .* plugin|update .* docker tag) ([^ ]+).*/\2/i')
-            # If not found, try generic extraction for dependency lines
-            if [ -z "$pkg" ]; then
-              pkg=$(echo "$1" | sed -E 's/^chore\(deps\): update dependency ([^ ]+).*/\1/i')
-            fi
-            # Extract last segment after / or @ (e.g., friendsofphp/php-cs-fixer -> php-cs-fixer, @salesforce/plugin-packaging -> plugin-packaging)
-            pkg=$(echo "$pkg" | sed -E 's/^.*[\/@]//')
-            # Normalize: replace - and / with _, lowercase
-            pkg=$(echo "$pkg" | sed 's/@//g; s/[-\/]/_/g' | tr '[:upper:]' '[:lower:]')
-            echo "$pkg"
-          }
-          title="${STEPS_GET_TITLE_OUTPUTS_TITLE}"
-          latest_commit_message=$(git log -1 --pretty=%B)
-
-          echo "title=$title"
-          echo "latest_commit_message=$latest_commit_message"
-          matrix=$(jq -c '[.["linux/amd64"][]]'  .automation/generated/linters_matrix.json)
-          matrix_arm=$(jq -c '[.["linux/arm64"][]]'  .automation/generated/linters_matrix.json)
-
-          if echo "$latest_commit_message" | grep -q 'ARM'; then
-            include_arm=true
-          else
-            include_arm=false
-          fi
-
-          pkg=$(extract_pkg "$title")
-          echo "Extracted package: $pkg"
-
-          # Detect dependabot / renovate PRs: bot author OR chore(deps) title prefix.
-          is_bot_pr=false
-          case "$PR_USER" in
-            dependabot|"dependabot[bot]"|renovate|"renovate[bot]")
-              is_bot_pr=true
-              ;;
-          esac
-          if echo "$title" | grep -iq '^chore(deps)'; then
-            is_bot_pr=true
-          fi
-
-          if [ -n "$pkg" ] && echo "$title" | grep -iq '^chore(deps)'; then
-            matches=$(echo "$matrix" | jq -c --arg pkg "$pkg" '[.[] | select(tostring | match($pkg;"i"))]')
-            if [ "$(echo "$matches" | jq 'length')" -gt 0 ]; then
-              echo "Filtered linters: $matches"
-              selected_linters="$matches"
-              amd_jobs=$(jq -cn --argjson linters "${selected_linters}" '[ $linters[] | {linter: ., platform: "linux/amd64", runner: "ubuntu-latest"} ]')
-              arm_jobs='[]'
-              if [ "${include_arm}" = "true" ]; then
-                arm_jobs=$(jq -cn --argjson linters "${selected_linters}" --argjson arm "${matrix_arm}" '[ $linters[] as $l | select($arm | index($l)) | {linter: $l, platform: "linux/arm64", runner: "ubuntu-24.04-arm"} ]')
-              fi
-              jobs=$(jq -cn --argjson amd "${amd_jobs}" --argjson arm "${arm_jobs}" '$amd + $arm')
-              echo "jobs=$jobs" >> "${GITHUB_OUTPUT}"
-              exit 0
-            fi
-          fi
-
-          # Bot PR with no matching linter: skip linter jobs entirely.
-          # deploy-DEV.yml runs the full test suite on merge, so re-running
-          # every linter image on each dependabot/renovate PR is wasted CI.
-          if [ "$is_bot_pr" = "true" ]; then
-            echo "Bot PR with no matching linter, skipping per-linter jobs (deploy-DEV will run full tests)."
-            echo "jobs=[]" >> "${GITHUB_OUTPUT}"
-            exit 0
-          fi
-
-          # Human PR: build only the linter images impacted by the changed
-          # files, when the change is clearly scoped (descriptor edit, generated
-          # per-linter Dockerfile, test fixtures of a single linter). ANY file
-          # outside the recognized patterns keeps the full matrix: when in
-          # doubt, run everything rather than miss an issue.
-          if [ -n "${PR_NUMBER}" ]; then
-            changed_files=$(gh api --paginate "repos/${GH_REPO}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename' 2>/dev/null || echo "__api_error__")
-            if [ "$changed_files" = "__api_error__" ] || [ -z "$changed_files" ]; then
-              echo "Could not list PR changed files, keeping the full matrix."
-            else
-              selected='[]'
-              full_needed=false
-              while IFS= read -r file; do
-                [ -z "$file" ] && continue
-                case "$file" in
-                  docs/*|*.md|mega-linter-runner/*|.automation/generated/*|TEMPLATES/*|.vscode/*|.devcontainer/*|.config/*|LICENSE|.gitignore|.gitpod*)
-                    # No impact on linter images
-                    ;;
-                  .github/workflows/deploy-DEV-linters.yml)
-                    echo "This workflow itself changed: full matrix"
-                    full_needed=true
-                    ;;
-                  .github/*)
-                    # Other workflows/config do not change linter images
-                    ;;
-                  megalinter/descriptors/schemas/*)
-                    echo "Descriptor schema changed ($file): full matrix"
-                    full_needed=true
-                    ;;
-                  megalinter/descriptors/*.megalinter-descriptor.yml)
-                    desc=$(basename "$file" .megalinter-descriptor.yml)
-                    matches=$(echo "$matrix" | jq -c --arg p "${desc}_" '[.[] | select(startswith($p))]')
-                    if [ "$(echo "$matches" | jq 'length')" -gt 0 ]; then
-                      selected=$(jq -cn --argjson a "$selected" --argjson b "$matches" '$a + $b')
-                    else
-                      echo "Descriptor $desc matches no linter in the matrix: full matrix"
-                      full_needed=true
-                    fi
-                    ;;
-                  linters/*/*)
-                    lname=$(echo "$file" | cut -d/ -f2)
-                    if echo "$matrix" | jq -e --arg l "$lname" 'index($l)' >/dev/null; then
-                      selected=$(jq -cn --argjson a "$selected" --arg l "$lname" '$a + [$l]')
-                    else
-                      echo "Unknown linter folder $lname: full matrix"
-                      full_needed=true
-                    fi
-                    ;;
-                  .automation/test/*)
-                    folder=$(echo "$file" | cut -d/ -f3)
-                    if echo "$matrix" | jq -e --arg l "$folder" 'index($l)' >/dev/null; then
-                      selected=$(jq -cn --argjson a "$selected" --arg l "$folder" '$a + [$l]')
-                    else
-                      # Test folder shared by several linters (e.g. shell): doubt -> full
-                      echo "Test folder $folder has no 1:1 matrix entry: full matrix"
-                      full_needed=true
-                    fi
-                    ;;
-                  *)
-                    # Core code, Dockerfile, flavors, build system, deps, ...
-                    echo "Core file changed ($file): full matrix"
-                    full_needed=true
-                    ;;
-                esac
-              done <<< "$changed_files"
-              if [ "$full_needed" = "false" ]; then
-                selected=$(echo "$selected" | jq -c 'unique')
-                if [ "$(echo "$selected" | jq 'length')" -eq 0 ]; then
-                  echo "No linter image impacted by this PR, skipping per-linter jobs."
-                  echo "jobs=[]" >> "${GITHUB_OUTPUT}"
-                  exit 0
-                fi
-                echo "Path-filtered linters: $selected"
-                amd_jobs=$(jq -cn --argjson linters "${selected}" '[ $linters[] | {linter: ., platform: "linux/amd64", runner: "ubuntu-latest"} ]')
-                arm_jobs='[]'
-                if [ "${include_arm}" = "true" ]; then
-                  arm_jobs=$(jq -cn --argjson linters "${selected}" --argjson arm "${matrix_arm}" '[ $linters[] as $l | select($arm | index($l)) | {linter: $l, platform: "linux/arm64", runner: "ubuntu-24.04-arm"} ]')
-                fi
-                jobs=$(jq -cn --argjson amd "${amd_jobs}" --argjson arm "${arm_jobs}" '$amd + $arm')
-                echo "jobs=$jobs" >> "${GITHUB_OUTPUT}"
-                exit 0
-              fi
-            fi
-          fi
-
-          # Default: return all
-          echo "Change impacts shared code or file list unavailable, using all linters."
-          amd_jobs=$(jq -cn --argjson linters "${matrix}" '[ $linters[] | {linter: ., platform: "linux/amd64", runner: "ubuntu-latest"} ]')
-          arm_jobs='[]'
-          if [ "${include_arm}" = "true" ]; then
-            arm_jobs=$(jq -cn --argjson linters "${matrix_arm}" '[ $linters[] | {linter: ., platform: "linux/arm64", runner: "ubuntu-24.04-arm"} ]')
-          fi
-          jobs=$(jq -cn --argjson amd "${amd_jobs}" --argjson arm "${arm_jobs}" '$amd + $arm')
-          echo "jobs=$jobs" >> "${GITHUB_OUTPUT}"
-        env:
-          STEPS_GET_TITLE_OUTPUTS_TITLE: ${{ steps.get-title.outputs.title }}
-          PR_USER: ${{ steps.get-title.outputs.pr_user }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh api --paginate "repos/${GH_REPO}/pulls/${PR_NUMBER}/files?per_page=100" \
+            --jq '.[].filename' > "${RUNNER_TEMP}/changed-files.txt"; then
+            echo "Could not list the changed files: all linters will be tested"
+            rm -f "${RUNNER_TEMP}/changed-files.txt"
+          fi
+      - name: Select the linters to test
+        id: set-matrix
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          COMMIT_MESSAGE="$(git log -1 --pretty=%B)"
+          export COMMIT_MESSAGE
+          CHANGED_FILES_FILE="${RUNNER_TEMP}/changed-files.txt" python3 .automation/select_linters_matrix.py
 
   build:
     # Name the Job
@@ -244,6 +84,7 @@ jobs:
       )
       && !contains(github.event.head_commit.message, 'skip deploy')
       && !contains(github.event.head_commit.message, 'skip linters')
+      && needs.get-linters-matrix.outputs.jobs != '[]'
 
     ##################
     # Load all steps #
