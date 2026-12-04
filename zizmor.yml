@@ -1,4 +1,9 @@
 rules:
+  # self-repository (zizmor 1.30.0) asks for the `uses: $/...` syntax instead of
+  # `uses: ./...`, but actionlint does not support `$/` yet and would fail on it
+  # (https://github.com/rhysd/actionlint/issues/711)
+  self-repository:
+    disable: true
   artipacked:
     ignore:
       - build-command.yml

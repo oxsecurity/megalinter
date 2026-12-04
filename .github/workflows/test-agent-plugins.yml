@@ -49,13 +49,15 @@ jobs:
       # Checks the Agent Plugins 1.0 manifest against the published schema, and
       # keeps the per-vendor manifests consistent with it
       - run: python .automation/validate_agent_plugins.py
-      - run: npm install --global @anthropic-ai/claude-code
+      # The vendor CLIs are installed at their latest version on purpose, to validate
+      # the manifests as users' CLIs read them. The job only has contents: read
+      - run: npm install --global @anthropic-ai/claude-code # zizmor: ignore[adhoc-packages]
       # Validates .claude-plugin/marketplace.json and, transitively, the plugin
       # manifest it points to. Runs offline, no authentication required.
       # Not --strict: the plugin source is the repository root, so the CLI warns
       # about the contributors' CLAUDE.md found there, which is expected
       - run: claude plugin validate ./
-      - run: npm install --global @github/copilot
+      - run: npm install --global @github/copilot # zizmor: ignore[adhoc-packages]
       # Loads the repository as an external plugin in the Copilot CLI and checks
       # it is accepted with no manifest error. --plugin-dir mounts a local plugin,
       # so this runs offline, without a marketplace and without authentication.
