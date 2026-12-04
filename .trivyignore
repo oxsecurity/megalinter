@@ -959,3 +959,22 @@ CVE-2026-140236
 CVE-2026-140235
 CVE-2026-140234
 CVE-2026-140230
+
+# --- Salesforce Code Analyzer and Salesforce CLI npm dependencies, December 2026 ---
+# @salesforce/plugin-code-analyzer 5.17.0 (latest) locks these versions in its
+# npm-shrinkwrap.json, so they can not be upgraded from MegaLinter.
+# cross-spawn 7.0.6: command and argument injection on Windows only (batch files,
+# backslashes before a double quote). The image is Linux: the vulnerable code
+# path is never used.
+CVE-2026-137199
+CVE-2026-137198
+# ws 8.21.1: memory exhaustion of a WebSocket peer flooded with pings. Code
+# Analyzer is only a client of the user's own Salesforce org (ApexGuru engine),
+# never a server reachable by an attacker.
+CVE-2026-140009
+# tar 7.5.22 bundled in npm 11.21.3, a dependency of @salesforce/cli
+# (@oclif/plugin-plugins, @salesforce/plugin-trust require npm ^11.21.0, and
+# every npm 11 release bundles tar 7.5.22). A PAX size of Infinity drops an
+# entry: this npm only extracts registry tarballs with verified integrity while
+# the image is built. Remove when npm 11 bundles tar >= 7.5.24.
+CVE-2026-140242

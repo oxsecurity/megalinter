@@ -494,9 +494,20 @@ jobs:
           rm -f /tmp/megalinter-image.tar
           docker image ls
 
+      # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
+      # The cache of trivy-action is disabled below: it saved a 1 GB entry per
+      # pull request and per day, which evicted the Docker layer cache.
+      - name: Restore Trivy database cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: cache-trivy-${{ github.run_id }}
+          restore-keys: cache-trivy-
+
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
           version: "v0.76.2"
           image-ref: "${{ needs.build.outputs.image-tag }}"
@@ -507,23 +518,6 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
           timeout: 15m0s
-
-      # TEMPORARY DIAGNOSTIC (remove before merge): where do the flagged npm packages live in the image?
-      - name: TEMP locate flagged npm packages
-        if: always()
-        shell: bash
-        env:
-          DOCKER_IMAGE: ${{ needs.build.outputs.image-tag }}
-        run: |
-          docker run --rm --entrypoint sh "${DOCKER_IMAGE}" -c '
-            for p in cross-spawn:7.0.6 minimatch:11.0.2 tar:7.5.22 websocket-driver:0.7.5 ws:8.21.1; do
-              n=${p%%:*}; v=${p##*:}
-              find / -xdev -type f -path "*/node_modules/$n/package.json" 2>/dev/null | while read -r f; do
-                if grep -q "\"version\": \"$v\"" "$f"; then echo "FLAGGED $n@$v $f"; fi
-              done
-            done
-            echo DIAG-DONE
-          '
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
