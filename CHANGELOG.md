@@ -287,6 +287,17 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - **Build & Deploy - DEV** no longer deletes the preinstalled tools of the runner before each job: GitHub-hosted runners now have about 90 GB free, so the new `prepare-docker-disk` action does nothing when the root disk has at least 40 GB free (it bind-mounts Docker on `/mnt`, or deletes the tools as before, on a smaller runner)
+    - The Docker build context excludes `docs`, `site`, `.github`, `.claude` and `skills`: a documentation change no longer invalidates the image layers after `COPY . .`
+
+    | Disk preparation, per DEV job (2026-12-04) | Before | After | Delta  |
+    |--------------------------------------------|--------|-------|--------|
+    | Build Docker Image - DEV                   | 132 s  | 1 s   | -131 s |
+    | Run Test Cases - DEV                       | 95 s   | 0 s   | -95 s  |
+    | Run against all code base - DEV            | 118 s  | 0 s   | -118 s |
+    | mega-linter-runner tests - DEV             | 133 s  | 0 s   | -133 s |
+    | Trivy scan - DEV                           | 155 s  | 0 s   | -155 s |
+
   - Renovate no longer looks up the fake packages of the plugin audit test fixtures, which added a "Package lookup failures" warning to every run
   - **Check plugins catalog**: pull requests changing `.automation/plugins.yml` fail when an added or changed plugin descriptor is unreachable or breaks the plugin URL rules, and report its missing required and recommended properties as annotations. **Auto-Update Linters** audits the whole catalog (read-only job, no secrets) before generating the documentation
   - **Test native long command lines**: runs every native linter on Windows with a file list above the command line limit, and reports which ones receive all the files, lint a reported part of them, or are broken
