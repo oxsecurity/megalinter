@@ -140,7 +140,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -295,7 +295,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -416,7 +416,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -536,7 +536,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -657,7 +657,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \

@@ -1,0 +1,74 @@
+---
+##########################################################################
+# Refresh the Trivy vulnerability databases cached for the CI.           #
+#                                                                        #
+# Only this workflow saves the Trivy cache: the other workflows restore  #
+# the newest entry with actions/cache/restore and never save it. Saved   #
+# on main, it is readable by every branch and pull request. Before, each #
+# pull request saved its own 1 GB entry every day, which filled the      #
+# 10 GB cache of the repository and evicted the Docker layer cache.      #
+# cache-cleanup.yml keeps only the newest entry.                         #
+##########################################################################
+name: "Trivy database cache"
+
+on:
+  schedule:
+    # Daily at 02:30 UTC, before the cache cleanup of 03:00
+    - cron: "30 2 * * *"
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: trivy-db-cache
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh Trivy database cache
+    if: github.repository == 'oxsecurity/megalinter'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
+        with:
+          # renovate: datasource=github-releases depName=aquasecurity/trivy
+          version: "v0.76.2"
+          cache: false
+
+      # Same mirrors as REPOSITORY_TRIVY: trivy moves to the next one on a
+      # rate limit (429) or a server error
+      - name: Download the vulnerability databases
+        id: download
+        shell: bash
+        env:
+          TRIVY_CACHE_DIR: ${{ github.workspace }}/.cache/trivy
+          DB_REPOSITORIES: mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2
+          JAVA_DB_REPOSITORIES: mirror.gcr.io/aquasec/trivy-java-db:1,ghcr.io/aquasecurity/trivy-java-db:1,public.ecr.aws/aquasecurity/trivy-java-db:1
+        run: |
+          set -euo pipefail
+          download() {
+            for attempt in 1 2 3; do
+              if trivy image "$@"; then
+                return 0
+              fi
+              echo "Attempt ${attempt} failed, retrying in 60 s"
+              sleep 60
+            done
+            return 1
+          }
+          download --download-db-only --db-repository "${DB_REPOSITORIES}"
+          download --download-java-db-only --java-db-repository "${JAVA_DB_REPOSITORIES}"
+          du -sh "${TRIVY_CACHE_DIR}"/*
+          echo "date=$(date -u +%Y-%m-%d)" >> "${GITHUB_OUTPUT}"
+
+      # The path must be written exactly as in the restore steps: it is part
+      # of the cache version
+      - name: Save the Trivy cache
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: cache-trivy-${{ steps.download.outputs.date }}
