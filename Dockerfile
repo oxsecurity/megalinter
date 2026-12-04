@@ -328,7 +328,7 @@ ARG PIP_RUFF_VERSION=0.17.5
 # renovate: datasource=pypi depName=ty
 ARG PIP_TY_VERSION=0.0.103
 # renovate: datasource=github-tags depName=nxadm/rakudo-pkg extractVersion=^v(?<version>.+)$
-ARG RAKU_RAKU_VERSION=2026.09
+ARG RAKU_RAKU_VERSION=2026.11
 ARG RAKU_RAKU_ALPINE_VERSION=3.23
 
 # renovate: datasource=pypi depName=checkov
