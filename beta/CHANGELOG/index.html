@@ -16552,7 +16552,19 @@
 </li>
 </ul>
 <ul>
-<li>Removed linters</li>
+<li>
+<p>Removed linters</p>
+<ul>
+<li><strong>Removed 4 unmaintained linters</strong> and the <strong><code>COFFEE</code></strong> descriptor<ul>
+<li>Existing <code>.mega-linter.yml</code> files keep validating and ignore removed entries with a notice; see <a href="https://megalinter.io/latest/removed-linters/">Removed linters</a></li>
+<li><strong><code>COFFEE_COFFEELINT</code></strong> (and the <strong><code>COFFEE</code></strong> descriptor): CoffeeScript tooling is discontinued and <code>coffeelint</code> cannot honor <code>EXCLUDED_DIRECTORIES</code></li>
+<li><strong><code>GRAPHQL_GRAPHQL_SCHEMA_LINTER</code></strong>: unmaintained upstream; use <strong><code>GRAPHQL_BIOME</code></strong> instead</li>
+<li><strong><code>REPOSITORY_DUSTILOCK</code></strong>: unmaintained dependency-confusion scanner; use <strong><code>REPOSITORY_TRIVY</code></strong> or <strong><code>REPOSITORY_OSV_SCANNER</code></strong> instead</li>
+<li><strong><code>TYPESCRIPT_STANDARD</code></strong>: unmaintained <code>ts-standard</code> pins legacy ESLint/TypeScript tooling; use <strong><code>TYPESCRIPT_ES</code></strong> or <strong><code>TYPESCRIPT_BIOME</code></strong> instead</li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 <ul>
 <li>Media</li>
