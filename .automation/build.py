@@ -1028,10 +1028,9 @@ def generate_linters_ci_map():
             mapping[key].append(linter_key)
 
     for descriptor_file in megalinter.linter_factory.list_descriptor_files():
-        descriptor_path = (
-            Path(descriptor_file).resolve().relative_to(Path(REPO_HOME).resolve())
-        )
-        descriptor_path = descriptor_path.as_posix()
+        # Repository path, also when build.py runs in the MegaLinter image, where the
+        # descriptors are read from /megalinter-descriptors, outside the repository
+        descriptor_path = f"megalinter/descriptors/{os.path.basename(descriptor_file)}"
         with open(descriptor_file, encoding="utf-8") as file:
             raw_linters = yaml.load(file, Loader=DESCRIPTOR_YAML_LOADER).get(
                 "linters", []
