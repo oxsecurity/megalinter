@@ -236,7 +236,7 @@ ARG GO_GOLANGCI_LINT_VERSION=2.15.0
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.1
 # renovate: datasource=pypi depName=djlint
-ARG PIP_DJLINT_VERSION=1.49.10
+ARG PIP_DJLINT_VERSION=1.54.0
 # renovate: datasource=npm depName=htmlhint
 ARG NPM_HTMLHINT_VERSION=1.9.2
 # renovate: datasource=github-releases depName=checkstyle/checkstyle
