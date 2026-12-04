@@ -1,0 +1,17 @@
+name: self-repository-called
+on: workflow_call
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  called:
+    name: self-repository-called
+    runs-on: ubuntu-latest
+    steps:
+      - name: called
+        shell: bash
+        run: echo 'called'

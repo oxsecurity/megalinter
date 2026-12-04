@@ -1,6 +1,8 @@
 name: Slash Command Dispatch
 on:
-  issue_comment:
+  # Slash commands are PR comments. No PR code is checked out here, and the
+  # dispatch requires write permission on the repository (permission: write below)
+  issue_comment: # zizmor: ignore[dangerous-triggers]
     types: [created]
 permissions: {}
 jobs:

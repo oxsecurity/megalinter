@@ -228,26 +228,17 @@ linters:
     install:
       dockerfile:
         - |-
-          # renovate: datasource=crate depName=zizmor
-          ARG CARGO_ZIZMOR_VERSION=1.25.0
-        # zizmor ships only glibc-linked binaries (linux-gnu); no musl/static build.
-        # Compile from source on Alpine so the result is musl-native on all arches.
-        - |-
-          FROM alpine:3.24 AS cargo-bin-zizmor
-          ARG CARGO_ZIZMOR_VERSION
-          RUN set -eu; \
-              apk add --no-cache build-base musl-dev openssl-dev openssl-libs-static pkgconfig bash perl rust cargo && \
-              mkdir -p /out/bin && \
-              cargo install --force --locked --root /out "zizmor@${CARGO_ZIZMOR_VERSION}" && \
-              chmod +x /out/bin/zizmor
-        - COPY --link --from=cargo-bin-zizmor /out/bin/zizmor /usr/bin/zizmor
+          # renovate: datasource=pypi depName=zizmor
+          ARG PIP_ZIZMOR_VERSION=1.33.1
+      pip:
+        - zizmor==${PIP_ZIZMOR_VERSION}
     native_install:
       method: pip
       packages:
-        - "zizmor==${CARGO_ZIZMOR_VERSION}"
+        - "zizmor==${PIP_ZIZMOR_VERSION}"
       requires:
         - runtime: python
-          version: ">=3.10"
+          version: ">=3.11"
       platforms:
         - linux/amd64
         - linux/arm64

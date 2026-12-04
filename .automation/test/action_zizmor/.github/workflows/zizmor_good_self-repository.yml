@@ -1,0 +1,13 @@
+name: self-repository
+on: push
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  call:
+    name: self-repository
+    uses: $/.github/workflows/zizmor_good_self-repository-called.yml
