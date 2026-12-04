@@ -1312,6 +1312,17 @@
             "title": "Default file name for the linter configuration file",
             "type": "string"
           },
+          "config_file_names": {
+            "description": "Other local configuration filenames the linter discovers, in its own order. config_file_name is searched first in every rules directory, so existing configurations keep being used; these names are searched only when it is found nowhere. Bundled and remote configuration still use config_file_name. Explicit filename overrides take precedence.",
+            "title": "Local linter configuration filenames",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "deprecated": {
             "default": false,
             "description": "Shows if the linter is deprecated.",

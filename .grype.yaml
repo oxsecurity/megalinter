@@ -36,3 +36,49 @@ ignore:
   # Remove once a patched http-cache-semantics release ships.
   - vulnerability: GHSA-ch52-4w7c-c8xp
   - vulnerability: CVE-2026-93748
+  # tar 7.5.24 in mega-linter-runner/yarn.lock: 19 node-tar advisories (symlink and PAX
+  # header escapes, extraction hangs and memory exhaustion) that all need tar to EXTRACT or
+  # PARSE a crafted archive. Not exploitable here: tar is reached only through @npmcli/arborist
+  # and pacote (yeoman-environment installing generator packages from npm) and node-gyp
+  # (native addon builds). mega-linter-runner runs only the generators bundled in its own
+  # package, so it never downloads, extracts nor builds a package at runtime.
+  # The fixes ship only in tar 8, a rewrite without callbacks and Node.js streams, which pacote
+  # and node-gyp (tar ^7) do not support. Remove once they depend on tar >= 8.
+  - vulnerability: GHSA-25mm-r35j-6hgm
+  - vulnerability: CVE-2026-140252
+  - vulnerability: GHSA-3wwj-8j6r-q339
+  - vulnerability: CVE-2026-140250
+  - vulnerability: GHSA-4pf9-5fpx-xmr6
+  - vulnerability: CVE-2026-140249
+  - vulnerability: GHSA-6wwr-g865-f46r
+  - vulnerability: CVE-2026-140248
+  - vulnerability: GHSA-72fp-85cc-g945
+  - vulnerability: CVE-2026-140241
+  - vulnerability: GHSA-7c32-79xj-j3jp
+  - vulnerability: CVE-2026-140240
+  - vulnerability: GHSA-98v3-7xjr-fg83
+  - vulnerability: CVE-2026-140251
+  - vulnerability: GHSA-9hmx-4f52-v64x
+  - vulnerability: CVE-2026-140231
+  - vulnerability: GHSA-ffhw-4r4q-5cwv
+  - vulnerability: CVE-2026-140239
+  - vulnerability: GHSA-gvrf-jx37-rjv5
+  - vulnerability: CVE-2026-140247
+  - vulnerability: GHSA-hqgx-p3r3-2cfg
+  - vulnerability: CVE-2026-140246
+  - vulnerability: GHSA-jmj2-9c5q-vw73
+  - vulnerability: CVE-2026-140245
+  - vulnerability: GHSA-mhqm-9wj8-w7r4
+  - vulnerability: CVE-2026-140244
+  - vulnerability: GHSA-mpg7-vg3p-wc3m
+  - vulnerability: CVE-2026-140238
+  - vulnerability: GHSA-p96f-8xj2-g85p
+  - vulnerability: CVE-2026-140237
+  - vulnerability: GHSA-qv2w-fc3h-pm27
+  - vulnerability: CVE-2026-140236
+  - vulnerability: GHSA-rgjp-p5j7-w36x
+  - vulnerability: CVE-2026-140235
+  - vulnerability: GHSA-wpwg-r92p-fjjh
+  - vulnerability: CVE-2026-140234
+  - vulnerability: GHSA-xm6h-2993-3ch9
+  - vulnerability: CVE-2026-140230

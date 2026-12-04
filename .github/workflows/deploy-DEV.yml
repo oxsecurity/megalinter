@@ -543,6 +543,23 @@ jobs:
           severity: 'CRITICAL,HIGH'
           timeout: 15m0s
 
+      # TEMPORARY DIAGNOSTIC (remove before merge): where do the flagged npm packages live in the image?
+      - name: TEMP locate flagged npm packages
+        if: always()
+        shell: bash
+        env:
+          DOCKER_IMAGE: ${{ needs.build.outputs.image-tag }}
+        run: |
+          docker run --rm --entrypoint sh "${DOCKER_IMAGE}" -c '
+            for p in cross-spawn:7.0.6 minimatch:11.0.2 tar:7.5.22 websocket-driver:0.7.5 ws:8.21.1; do
+              n=${p%%:*}; v=${p##*:}
+              find / -xdev -type f -path "*/node_modules/$n/package.json" 2>/dev/null | while read -r f; do
+                if grep -q "\"version\": \"$v\"" "$f"; then echo "FLAGGED $n@$v $f"; fi
+              done
+            done
+            echo DIAG-DONE
+          '
+
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
       #   with:

@@ -58,7 +58,7 @@ Rule aliases work too, e.g. `<!-- markdownlint-disable line-length -->`.
 
 ## Ignore via configuration
 
-Tune or disable rules in `.markdownlint.json` (JSONC, YAML, INI and TOML variants are also auto-discovered):
+Tune or disable rules in the repository's existing markdownlint configuration file. MegaLinter uses `.markdownlint.json` first, then `.markdownlint.jsonc`, `.markdownlint.yaml` or `.markdownlint.yml` (workspace root, `.github/linters` or `.config`): edit the file already there instead of creating a `.markdownlint.json` that would take precedence over it. Create `.markdownlint.json` only when none exists:
 
 ```json
 {

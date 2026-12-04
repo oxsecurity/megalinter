@@ -932,3 +932,30 @@ CVE-2026-114613
 # Remove once @salesforce/plugin-info drops marked-terminal 4.x or moves to marked >= 4.0.10.
 CVE-2022-21680
 CVE-2022-21681
+# tar 7.5.24 in mega-linter-runner/yarn.lock: 19 node-tar advisories (symlink and PAX
+# header escapes, extraction hangs and memory exhaustion) that all need tar to EXTRACT or
+# PARSE a crafted archive. Not exploitable here: tar is reached only through @npmcli/arborist
+# and pacote (yeoman-environment installing generator packages from npm) and node-gyp
+# (native addon builds). mega-linter-runner runs only the generators bundled in its own
+# package, so it never downloads, extracts nor builds a package at runtime.
+# The fixes ship only in tar 8, a rewrite without callbacks and Node.js streams, which pacote
+# and node-gyp (tar ^7) do not support. Remove once they depend on tar >= 8.
+CVE-2026-140252
+CVE-2026-140250
+CVE-2026-140249
+CVE-2026-140248
+CVE-2026-140241
+CVE-2026-140240
+CVE-2026-140251
+CVE-2026-140231
+CVE-2026-140239
+CVE-2026-140247
+CVE-2026-140246
+CVE-2026-140245
+CVE-2026-140244
+CVE-2026-140238
+CVE-2026-140237
+CVE-2026-140236
+CVE-2026-140235
+CVE-2026-140234
+CVE-2026-140230

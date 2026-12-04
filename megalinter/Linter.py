@@ -23,6 +23,7 @@ The following list of items can/must be overridden on custom linter local class:
 import copy
 import errno
 import hashlib
+import itertools
 import json
 import logging
 import os
@@ -120,6 +121,7 @@ class Linter:
         self.file_names_regex = []
         # Default name of the configuration file to use with the linter. Ex: '.eslintrc.js'
         self.config_file_name = None
+        self.config_file_names = []
         self.final_config_file = None
         # Ignore file name and arg
         self.ignore_file_name = None
@@ -664,31 +666,21 @@ class Linter:
 
     def load_config_vars(self, params):
         _sentinel = object()
-        # Configuration file name: try first NAME + _FILE_NAME, then LANGUAGE + _FILE_NAME
-        # _CONFIG_FILE = _FILE_NAME (config renaming but keeping config ascending compatibility)
-        _val = config.get(self.request_id, self.name + "_CONFIG_FILE", _sentinel)
-        if _val is not _sentinel:
-            self.config_file_name = _val
-            self.update_active_if_file_found()
-        else:
-            _val = config.get(
-                self.request_id, self.descriptor_id + "_CONFIG_FILE", _sentinel
-            )
-            if _val is not _sentinel:
-                self.config_file_name = _val
+        # Prefer linter settings to descriptor settings within each option name.
+        # The legacy _FILE_NAME options remain available after _CONFIG_FILE.
+        config_name_overridden = False
+        for option in (
+            self.name + "_CONFIG_FILE",
+            self.descriptor_id + "_CONFIG_FILE",
+            self.name + "_FILE_NAME",
+            self.descriptor_id + "_FILE_NAME",
+        ):
+            value = config.get(self.request_id, option, _sentinel)
+            if value is not _sentinel:
+                self.config_file_name = value
                 self.update_active_if_file_found()
-            else:
-                _val = config.get(self.request_id, self.name + "_FILE_NAME", _sentinel)
-                if _val is not _sentinel:
-                    self.config_file_name = _val
-                    self.update_active_if_file_found()
-                else:
-                    _val = config.get(
-                        self.request_id, self.descriptor_id + "_FILE_NAME", _sentinel
-                    )
-                    if _val is not _sentinel:
-                        self.config_file_name = _val
-                        self.update_active_if_file_found()
+                config_name_overridden = True
+                break
         # Ignore file name: try first NAME + _FILE_NAME, then LANGUAGE + _FILE_NAME
         if self.cli_lint_ignore_arg_name is not None:
             _val = config.get(self.request_id, self.name + "_IGNORE_FILE", _sentinel)
@@ -717,7 +709,8 @@ class Linter:
         # 3: linter_rules_path + config_file_name
         # 4: workspace root + linter_rules_path + config_file_name
         # 5: workspace root + .config + config_file_name (https://dot-config.github.io)
-        # 6: mega-linter default rules path + config_file_name
+        # 6: directories 2 to 5 + the other config_file_names of the descriptor
+        # 7: mega-linter default rules path + config_file_name
         if (
             self.config_file_name is not None
             and self.config_file_name != "LINTER_DEFAULT"
@@ -747,63 +740,53 @@ class Linter:
                         f"Unable to fetch {remote_config_file}\n{str(e)}\n"
                         f" fallback to repository config or MegaLinter default config"
                     )
-            # in repo root (already here or fetched by code above)
-            if os.path.isfile(self.workspace + os.path.sep + self.config_file_name):
-                self.config_file = self.workspace + os.path.sep + self.config_file_name
-            # in user repo ./github/linters folder
-            elif os.path.isfile(
-                self.linter_rules_path + os.path.sep + self.config_file_name
+            local_directories = (
+                self.workspace,
+                self.linter_rules_path,
+                self.workspace + os.path.sep + self.linter_rules_path,
+                self.workspace + os.path.sep + ".config",
+            )
+            # config_file_name is searched in every directory first, so that
+            # adding config_file_names never changes the file of a repository
+            # where it was found before. A fetched remote config wins over them.
+            other_names = []
+            if (
+                self.config_file_names
+                and not config_name_overridden
+                and self.config_file_label is None
             ):
-                self.config_file = (
-                    self.linter_rules_path + os.path.sep + self.config_file_name
-                )
-            # in workspace root
-            elif os.path.isfile(
-                self.workspace
-                + os.path.sep
-                + self.linter_rules_path
-                + os.path.sep
-                + self.config_file_name
-            ):
-                self.config_file = (
-                    self.workspace
-                    + os.path.sep
-                    + self.linter_rules_path
-                    + os.path.sep
-                    + self.config_file_name
-                )
-            # in user repo ./config folder (https://dot-config.github.io)
-            elif os.path.isfile(
-                self.workspace
-                + os.path.sep
-                + ".config"
-                + os.path.sep
-                + self.config_file_name
-            ):
-                self.config_file = (
-                    self.workspace
-                    + os.path.sep
-                    + ".config"
-                    + os.path.sep
-                    + self.config_file_name
-                )
-            # in user repo directory provided in <Linter>RULES_PATH or LINTER_RULES_PATH
-            # Native mode: a default configuration can have a variant for native
-            # installs (ex: phpstan without the SARIF formatter installed by Composer)
-            elif is_native_mode() and os.path.isfile(
-                os.path.join(
+                other_names = [
+                    name
+                    for name in self.config_file_names
+                    if name != self.config_file_name
+                ]
+            config_candidates = itertools.chain(
+                (
+                    directory + os.path.sep + self.config_file_name
+                    for directory in local_directories
+                ),
+                (
+                    directory + os.path.sep + name
+                    for directory in local_directories
+                    for name in other_names
+                ),
+            )
+            self.config_file = next(
+                (path for path in config_candidates if os.path.isfile(path)), None
+            )
+            if self.config_file is None:
+                # The bundled configuration has a single name, with an
+                # optional variant for native installs.
+                native_path = os.path.join(
                     self.default_rules_location, "native", self.config_file_name
                 )
-            ):
-                self.config_file = os.path.join(
-                    self.default_rules_location, "native", self.config_file_name
-                )
-            elif os.path.isfile(
-                self.default_rules_location + os.path.sep + self.config_file_name
-            ):
-                self.config_file = (
+                default_path = (
                     self.default_rules_location + os.path.sep + self.config_file_name
                 )
+                if is_native_mode(self.request_id) and os.path.isfile(native_path):
+                    self.config_file = native_path
+                elif os.path.isfile(default_path):
+                    self.config_file = default_path
             # Make config file path absolute if not located in workspace
             if self.config_file is not None and not os.path.isfile(
                 self.workspace + os.path.sep + self.config_file
