@@ -67,7 +67,7 @@ installer = "uv"
 
 [tool.hatch.envs.docs]
 dependencies = [
-  "zensical==0.0.74",
+  "zensical==0.1.3",
   "markdown",
   # Zensical-compatible fork of mike; GitHub-only, not published on PyPI.
   # Kept in sync with .config/python/dev/requirements.txt.
