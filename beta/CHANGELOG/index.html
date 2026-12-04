@@ -16618,6 +16618,178 @@
 <li>To use another file, set <code>MARKDOWN_MARKDOWNLINT_CONFIG_FILE</code></li>
 </ul>
 </li>
+<li>
+<p><strong>Your configuration file is used whatever its standard name</strong>, for 54 more linters: when it is not named like the MegaLinter default, MegaLinter now finds it instead of using its bundled rules (or no configuration)</p>
+<ul>
+<li>The default name still comes first, so a repository where it is found keeps the same rules</li>
+<li>Files shared with other tools (<code>pyproject.toml</code>, <code>package.json</code>, <code>setup.cfg</code>, <code>tox.ini</code>, <code>Cargo.toml</code>) are still not used: the linter finds them by itself when MegaLinter has no bundled rules for it</li>
+<li>Each linter documentation page lists the names searched, in the <code>&lt;LINTER_KEY&gt;_CONFIG_FILE</code> row</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Linter</th>
+<th>Configuration files now found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACTION_ACTIONLINT</td>
+<td><code>actionlint.yaml</code></td>
+</tr>
+<tr>
+<td>ACTION_ZIZMOR</td>
+<td><code>zizmor.yaml</code></td>
+</tr>
+<tr>
+<td>ANSIBLE_ANSIBLE_LINT</td>
+<td><code>.ansible-lint.yml</code>, <code>.ansible-lint.yaml</code></td>
+</tr>
+<tr>
+<td>API_SPECTRAL</td>
+<td><code>.spectral.yml</code>, <code>.spectral.json</code>, <code>.spectral.js</code>, <code>.spectral.mjs</code>, and the same names without the leading dot</td>
+</tr>
+<tr>
+<td>BASH_SHELLCHECK</td>
+<td><code>shellcheckrc</code></td>
+</tr>
+<tr>
+<td>CLOUDFORMATION_CFN_LINT</td>
+<td><code>.cfnlintrc</code>, <code>.cfnlintrc.yaml</code></td>
+</tr>
+<tr>
+<td>CSHARP_CSHARPIER</td>
+<td><code>.csharpierrc.json</code>, <code>.csharpierrc.yaml</code>, <code>.csharpierrc.yml</code></td>
+</tr>
+<tr>
+<td>CSS_STYLELINT</td>
+<td><code>.stylelintrc</code>, <code>.stylelintrc.yaml</code>, <code>.stylelintrc.yml</code>, <code>.stylelintrc.js</code>, <code>.stylelintrc.cjs</code>, <code>.stylelintrc.mjs</code>, <code>stylelint.config.js</code>, <code>stylelint.config.cjs</code>, <code>stylelint.config.mjs</code></td>
+</tr>
+<tr>
+<td>DOCKERFILE_HADOLINT</td>
+<td><code>.hadolint.yml</code></td>
+</tr>
+<tr>
+<td>GO_GOLANGCI_LINT</td>
+<td><code>.golangci.yaml</code>, <code>.golangci.toml</code>, <code>.golangci.json</code></td>
+</tr>
+<tr>
+<td>GROOVY_NPM_GROOVY_LINT</td>
+<td><code>.groovylintrc.js</code>, <code>.groovylintrc.cjs</code>, <code>.groovylintrc.yml</code>, <code>.groovylintrc.yaml</code>, <code>.groovylintrc</code></td>
+</tr>
+<tr>
+<td>JSON_JSONLINT</td>
+<td><code>.jsonlintrc.json</code>, <code>.jsonlintrc.yaml</code>, <code>.jsonlintrc.yml</code></td>
+</tr>
+<tr>
+<td>JSON_NPM_PACKAGE_JSON_LINT</td>
+<td><code>.npmpackagejsonlintrc</code>, <code>.npmpackagejsonlintrc.yaml</code>, <code>.npmpackagejsonlintrc.yml</code>, <code>.npmpackagejsonlintrc.js</code>, <code>.npmpackagejsonlintrc.cjs</code>, <code>npmpackagejsonlint.config.js</code>, <code>npmpackagejsonlint.config.cjs</code></td>
+</tr>
+<tr>
+<td>LUA_STYLUA</td>
+<td><code>.stylua.toml</code></td>
+</tr>
+<tr>
+<td>MARKDOWN_RUMDL</td>
+<td><code>rumdl.toml</code></td>
+</tr>
+<tr>
+<td>PHP_PHPCS</td>
+<td><code>.phpcs.xml</code>, <code>.phpcs.xml.dist</code>, <code>phpcs.xml.dist</code></td>
+</tr>
+<tr>
+<td>PHP_PHPLINT</td>
+<td><code>.phplint.php</code>, <code>.phplint.yaml</code>, <code>.phplint.json</code>, and their <code>.phplint.dist.*</code> variants</td>
+</tr>
+<tr>
+<td>PHP_PHPSTAN</td>
+<td><code>.phpstan.neon</code>, <code>phpstan.neon</code>, <code>.phpstan.neon.dist</code>, <code>.phpstan.dist.neon</code>, <code>phpstan.dist.neon</code></td>
+</tr>
+<tr>
+<td>PHP_PHP_CS_FIXER</td>
+<td><code>.php-cs-fixer.php</code></td>
+</tr>
+<tr>
+<td>PHP_PSALM</td>
+<td><code>psalm.xml.dist</code>, <code>psalm.dist.xml</code></td>
+</tr>
+<tr>
+<td>PROTOBUF_PROTOLINT</td>
+<td><code>.protolint.yaml</code>, <code>.protolint.yml</code>, <code>protolint.yaml</code>, <code>protolint.yml</code></td>
+</tr>
+<tr>
+<td>PYTHON_MYPY</td>
+<td><code>mypy.ini</code></td>
+</tr>
+<tr>
+<td>PYTHON_PYLINT</td>
+<td><code>pylintrc</code>, <code>pylintrc.toml</code>, <code>.pylintrc.toml</code></td>
+</tr>
+<tr>
+<td>PYTHON_RUFF, PYTHON_RUFF_FORMAT</td>
+<td><code>ruff.toml</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_CHECKOV</td>
+<td><code>.checkov.yaml</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_GRYPE</td>
+<td><code>.grype.yml</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_SECRETLINT</td>
+<td><code>.secretlintrc.yaml</code>, <code>.secretlintrc.yml</code>, <code>.secretlintrc.js</code>, <code>.secretlintrc</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_SYFT</td>
+<td><code>.syft.yml</code></td>
+</tr>
+<tr>
+<td>RUBY_RUBOCOP</td>
+<td><code>.rubocop.yml</code></td>
+</tr>
+<tr>
+<td>SALESFORCE_CODE_ANALYZER_* (except FLOW)</td>
+<td><code>code-analyzer.yaml</code></td>
+</tr>
+<tr>
+<td>SPELL_CSPELL</td>
+<td><code>cspell.json</code>, <code>.cSpell.json</code>, <code>cSpell.json</code>, <code>.cspell.jsonc</code>, <code>cspell.jsonc</code></td>
+</tr>
+<tr>
+<td>SPELL_TYPOS</td>
+<td><code>_typos.toml</code>, <code>.typos.toml</code></td>
+</tr>
+<tr>
+<td>SPELL_VALE</td>
+<td><code>vale.ini</code>, <code>_vale.ini</code> (they also activate the linter)</td>
+</tr>
+<tr>
+<td>TERRAFORM_TFLINT</td>
+<td><code>.tflint.json</code></td>
+</tr>
+<tr>
+<td>YAML_YAMLLINT</td>
+<td><code>.yamllint</code>, <code>.yamllint.yaml</code></td>
+</tr>
+<tr>
+<td>BIOME (all languages)</td>
+<td><code>biome.jsonc</code>, <code>.biome.json</code>, <code>.biome.jsonc</code></td>
+</tr>
+<tr>
+<td>ESLINT (all languages)</td>
+<td><code>eslint.config.mjs</code>, and <code>eslint.config.cjs</code> (JavaScript, TypeScript) or <code>eslint.config.js</code> (JSX, TSX)</td>
+</tr>
+<tr>
+<td>PRETTIER (all languages)</td>
+<td><code>.prettierrc</code>, <code>.prettierrc.yml</code>, <code>.prettierrc.yaml</code>, <code>.prettierrc.json5</code>, <code>.prettierrc.toml</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+</ul>
+<ul>
 <li>Native mode: <strong>PYTHON_RUFF_FORMAT</strong> installs again from a run, instead of failing with <code>executable(s) not found after install: ruff-format</code></li>
 <li>Restore the <strong>GitHub repository cards</strong> on linter documentation pages and on the users page, after the <code>gh-card.dev</code> service shut down (#9433)</li>
 <li><strong>phplint</strong>: the default configuration uses <code>file-extensions</code>, removing the deprecation warning printed by phplint 9.8 on every run</li>
@@ -16754,6 +16926,12 @@
 <li>
 <p>Dev</p>
 <ul>
+<li>Descriptors: <strong><code>config_file_names</code></strong> declared for 54 more linters, with the names each tool discovers natively (checked in its documentation or source)<ul>
+<li>Shared files (<code>pyproject.toml</code>, <code>package.json</code>, <code>setup.cfg</code>, <code>tox.ini</code>, <code>Cargo.toml</code>, <code>robot.toml</code>) are never listed: MegaLinter only checks that a name exists, not that it holds a section for the tool</li>
+<li><code>config_file_names_test.py</code> checks every declared name: it is found alone, <code>config_file_name</code> wins when several exist, and the list holds <code>config_file_name</code>, no duplicate, no path and no shared file</li>
+<li><code>BiomeLinter</code> looks for the <code>config_file_names</code> of Biome instead of a hard-coded list, and <code>CSpellLinter</code> reads JSONC configuration files when it proposes the words to add</li>
+</ul>
+</li>
 <li><strong>Documentation sources</strong>: the pages of <code>docs/</code> are edited directly, <code>README.md</code> is not split into them anymore<ul>
 <li><code>docs/index.md</code> is a hand-written page: <code>build.py</code> refreshes only its <code>home-*</code> blocks (<code>generate_home_page()</code>: counts, figures, logos, and the "They use MegaLinter" carousel from <code>docs/used-by-stats.md</code>, in the order of <code>USED_BY_ORGANIZATIONS</code>)</li>
 <li>The docker pulls figure of the home page comes from <code>DOCKER_PULLS_BADGE</code> in <code>build.py</code>, updated by <code>docker_stats.py</code></li>
@@ -16860,38 +17038,19 @@
 <td>0 s</td>
 <td>-155 s</td>
 </tr>
-<tr>
-<td>- <strong>Build &amp; Deploy - DEV linters</strong> tests only the linter images a pull request can affect, from maps generated by <code>build.py</code> (<code>.automation/generated/linters_ci_map.json</code>: descriptor, shared definition, Python class and subclasses, test fixtures, default rules)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>- Changes to code shared by every linter (<code>megalinter/*.py</code>, <code>Dockerfile</code>, <code>pyproject.toml</code>...) test a <strong>core subset of 16 linters</strong> listed with their reason in <code>.automation/ci-core-linters.yml</code>; all linters still run after merge (<strong>Build &amp; Deploy - BETA linters</strong>)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>- Label <strong>full-linters</strong>, or <code>full linters</code> in the commit message, runs them all</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>- The selection rules moved from the workflow to <code>.automation/select_linters_matrix.py</code>, covered by <code>select_linters_matrix_test.py</code></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>- Dependency updates match whole segments of the linter key: <code>ruff</code> no longer selects <code>repository_trufflehog</code></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
 </tbody>
 </table>
+</li>
+</ul>
+<ul>
+<li>
+<p><strong>Build &amp; Deploy - DEV linters</strong> tests only the linter images a pull request can affect, from maps generated by <code>build.py</code> (<code>.automation/generated/linters_ci_map.json</code>: descriptor, shared definition, Python class and subclasses, test fixtures, default rules)</p>
+<ul>
+<li>Changes to code shared by every linter (<code>megalinter/*.py</code>, <code>Dockerfile</code>, <code>pyproject.toml</code>...) test a <strong>core subset of 16 linters</strong> listed with their reason in <code>.automation/ci-core-linters.yml</code>; all linters still run after merge (<strong>Build &amp; Deploy - BETA linters</strong>)</li>
+<li>Label <strong>full-linters</strong>, or <code>full linters</code> in the commit message, runs them all</li>
+<li>The selection rules moved from the workflow to <code>.automation/select_linters_matrix.py</code>, covered by <code>select_linters_matrix_test.py</code></li>
+<li>Dependency updates match whole segments of the linter key: <code>ruff</code> no longer selects <code>repository_trufflehog</code></li>
+</ul>
 <table>
 <thead>
 <tr>
