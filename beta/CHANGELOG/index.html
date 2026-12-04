@@ -16612,6 +16612,12 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>Markdownlint</strong> now uses your <code>.markdownlint.jsonc</code>, <code>.markdownlint.yaml</code> or <code>.markdownlint.yml</code> file, not only <code>.markdownlint.json</code>. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/2056">#2056</a><ul>
+<li><code>.markdownlint.json</code> still comes first: a repository where it is found (workspace root, <code>.github/linters</code> or <code>.config</code>) keeps the same rules</li>
+<li>Otherwise MegaLinter takes the first of <code>.markdownlint.jsonc</code>, <code>.markdownlint.yaml</code> and <code>.markdownlint.yml</code> found in these folders, then the bundled rules</li>
+<li>To use another file, set <code>MARKDOWN_MARKDOWNLINT_CONFIG_FILE</code></li>
+</ul>
+</li>
 <li>Native mode: <strong>PYTHON_RUFF_FORMAT</strong> installs again from a run, instead of failing with <code>executable(s) not found after install: ruff-format</code></li>
 <li>Restore the <strong>GitHub repository cards</strong> on linter documentation pages and on the users page, after the <code>gh-card.dev</code> service shut down (#9433)</li>
 <li><strong>phplint</strong>: the default configuration uses <code>file-extensions</code>, removing the deprecation warning printed by phplint 9.8 on every run</li>
@@ -16740,6 +16746,7 @@
 <li>The <strong>megalinter-runner</strong> sub-agent runs native checks and returns the skipped linters</li>
 <li><strong>megalinter-setup</strong> now <strong>asks where MegaLinter should run</strong>: in CI, natively on your machine, or both (recommended), and sets up what you chose. A native-only setup needs no CI workflow file</li>
 <li><strong>megalinter-check</strong>, <strong>megalinter-setup</strong> and <strong>megalinter-runner</strong> now <strong>diagnose a failing native setup with <code>--doctor</code></strong> and <code>--list-linters</code>, and always go through <code>mega-linter-runner</code> instead of installing the <code>megalinter</code> engine themselves</li>
+<li><strong>megalinter-fix</strong> now <strong>edits your existing markdownlint configuration</strong> (<code>.markdownlint.jsonc</code>, <code>.yaml</code> or <code>.yml</code>) instead of creating a <code>.markdownlint.json</code> that would replace it</li>
 </ul>
 </li>
 </ul>
@@ -16808,6 +16815,7 @@
 <li>
 <p>CI</p>
 <ul>
+<li>Renovate no longer looks up the fake packages of the plugin audit test fixtures, which added a "Package lookup failures" warning to every run</li>
 <li><strong>Check plugins catalog</strong>: pull requests changing <code>.automation/plugins.yml</code> fail when an added or changed plugin descriptor is unreachable or breaks the plugin URL rules, and report its missing required and recommended properties as annotations. <strong>Auto-Update Linters</strong> audits the whole catalog (read-only job, no secrets) before generating the documentation</li>
 <li><strong>Test native long command lines</strong>: runs every native linter on Windows with a file list above the command line limit, and reports which ones receive all the files, lint a reported part of them, or are broken</li>
 <li>The <strong>Benchmark native mode</strong> workflow has an <strong>Agent loop</strong> job on the 5 native platforms: it measures the commands of a coding agent that sets up native mode, lints and re-checks a fixed file, with the published beta and with this checkout, and adds the table to the summary (<code>benchmark_native.py agent-loop</code>)</li>
