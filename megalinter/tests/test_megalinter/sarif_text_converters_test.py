@@ -153,7 +153,7 @@ class DescriptorRegexTest(unittest.TestCase):
             [("DuplicatedKey", "error", ".env", 2, None)],
         )
 
-    def test_standard_and_ts_standard(self):
+    def test_standard(self):
         stdout = (
             "standard: Use JavaScript Standard Style (https://standardjs.com)\n"
             f"  {WORKSPACE_URI}/bad.js:1:5: 'x' is assigned a value but never used. (no-unused-vars)\n"
@@ -165,14 +165,14 @@ class DescriptorRegexTest(unittest.TestCase):
             ("no-var", "warning", "bad.js", 1, 1),
             ("null", "error", "broken.js", 2, 1),
         ]
-        for file_name, linter_name in (
-            ("javascript.megalinter-descriptor.yml", "standard"),
-            ("typescript.megalinter-descriptor.yml", "ts-standard"),
-        ):
-            self.assertEqual(
-                summary(convert_with_descriptor(file_name, linter_name, stdout)),
-                expected,
-            )
+        self.assertEqual(
+            summary(
+                convert_with_descriptor(
+                    "javascript.megalinter-descriptor.yml", "standard", stdout
+                )
+            ),
+            expected,
+        )
 
     def test_jsonlint(self):
         stdout = (

@@ -754,8 +754,7 @@ def test_linter_report_sarif(linter, test_self):
             # nor are the warnings of luacheck, rst-lint and rstcheck. The fixtures of
             # helm (one chart) and npm-package-json-lint (one package.json) give one
             # error, and git diff --check finds nothing in the committed fixtures
-            # (they have no_test_failure). ts-standard needs the tsconfig.json of the bad
-            # folder, which the eslint tests of the same folder must not use
+            # (they have no_test_failure).
             if linter.name not in [
                 "REPOSITORY_BETTERLEAKS",
                 "REPOSITORY_OSV_SCANNER",
@@ -773,7 +772,6 @@ def test_linter_report_sarif(linter, test_self):
                 "RST_RST_LINT",
                 "RST_RSTCHECK",
                 "REPOSITORY_GIT_DIFF",
-                "TYPESCRIPT_STANDARD",
             ]:  # does not report errors
                 test_self.assertTrue(
                     linter.total_number_errors > 1,
