@@ -63,15 +63,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android  # will release about 10 GB if you don't need Android
-          sudo rm -rf /usr/share/dotnet # will release about 20GB if you don't need .NET
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL # large cache
-          sudo rm -rf /opt/hostedtoolcache/go # Go toolcache
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Docker Metadata action
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
@@ -214,15 +207,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /opt/hostedtoolcache/go
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
@@ -323,15 +309,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /opt/hostedtoolcache/go
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
@@ -409,15 +388,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /opt/hostedtoolcache/go
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
@@ -485,15 +457,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /opt/hostedtoolcache/go
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
@@ -529,9 +494,20 @@ jobs:
           rm -f /tmp/megalinter-image.tar
           docker image ls
 
+      # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
+      # The cache of trivy-action is disabled below: it saved a 1 GB entry per
+      # pull request and per day, which evicted the Docker layer cache.
+      - name: Restore Trivy database cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: cache-trivy-${{ github.run_id }}
+          restore-keys: cache-trivy-
+
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
           version: "v0.76.2"
           image-ref: "${{ needs.build.outputs.image-tag }}"

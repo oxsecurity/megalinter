@@ -61,6 +61,11 @@ linters:
     cli_lint_mode_project_extra_args_after:
       - .
     config_file_name: .markdownlint.json
+    config_file_names:
+      - .markdownlint.jsonc
+      - .markdownlint.json
+      - .markdownlint.yaml
+      - .markdownlint.yml
     cli_lint_fix_arg_name: "--fix"
     cli_lint_errors_count: total_lines
     common_linter_errors:

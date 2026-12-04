@@ -52,6 +52,7 @@ from megalinter.constants import (
     DEFAULT_DOCKERFILE_RUST_ARGS,
     DEFAULT_RELEASE,
     DEFAULT_REPORT_FOLDER_NAME,
+    DESCRIPTOR_YAML_LOADER,
     ML_DOC_URL_BASE,
     ML_DOCKER_IMAGE,
     ML_DOCKER_IMAGE_WITH_HOST,
@@ -1007,6 +1008,91 @@ def generate_linter_dockerfiles():
     )
 
 
+# Generate .automation/generated/linters_ci_map.json: the source files that impact
+# each standalone linter image, read by .automation/select_linters_matrix.py to
+# test in pull requests only the linter images that a change can affect
+def generate_linters_ci_map():
+    with open(
+        f"{REPO_HOME}/.automation/generated/linters_matrix.json", encoding="utf-8"
+    ) as file:
+        matrix_linters = set(json.load(file)["linux/amd64"])
+    descriptor_files_map = {}
+    shared_files_map = {}
+    class_files_map = {}
+    test_folders_map = {}
+    config_files_map = {}
+
+    def add(mapping, key, linter_key):
+        mapping.setdefault(key, [])
+        if linter_key not in mapping[key]:
+            mapping[key].append(linter_key)
+
+    for descriptor_file in megalinter.linter_factory.list_descriptor_files():
+        descriptor_path = (
+            Path(descriptor_file).resolve().relative_to(Path(REPO_HOME).resolve())
+        )
+        descriptor_path = descriptor_path.as_posix()
+        with open(descriptor_file, encoding="utf-8") as file:
+            raw_linters = yaml.load(file, Loader=DESCRIPTOR_YAML_LOADER).get(
+                "linters", []
+            )
+        linters = megalinter.linter_factory.build_descriptor_linters(
+            descriptor_file, {"request_id": "build"}
+        )
+        for raw_linter, linter in zip(raw_linters, linters, strict=True):
+            linter_key = linter.name.lower()
+            if linter_key not in matrix_linters:
+                continue
+            add(descriptor_files_map, descriptor_path, linter_key)
+            if "extends" in raw_linter:
+                shared_file = (
+                    "megalinter/descriptors/shared/"
+                    f"{raw_linter['extends']}.megalinter-linter.yml"
+                )
+                add(shared_files_map, shared_file, linter_key)
+            # Every class of megalinter/linters the linter inherits from
+            for linter_class in type(linter).__mro__:
+                if linter_class.__module__.startswith("megalinter.linters."):
+                    module_name = linter_class.__module__.split(".")[-1]
+                    add(
+                        class_files_map,
+                        f"megalinter/linters/{module_name}.py",
+                        linter_key,
+                    )
+            add(test_folders_map, linter.test_folder, linter_key)
+            for file_name in [linter.config_file_name, linter.ignore_file_name]:
+                if file_name is not None and file_name != "LINTER_DEFAULT":
+                    add(config_files_map, file_name, linter_key)
+
+    with open(f"{REPO_HOME}/.automation/ci-core-linters.yml", encoding="utf-8") as file:
+        core_subset = [item["key"] for item in yaml.safe_load(file)["linters"]]
+    unknown_core_linters = [key for key in core_subset if key not in matrix_linters]
+    assert not unknown_core_linters, (
+        ".automation/ci-core-linters.yml lists linters missing from "
+        f"linters_matrix.json: {unknown_core_linters}"
+    )
+
+    def sorted_map(mapping):
+        return {key: sorted(mapping[key]) for key in sorted(mapping)}
+
+    linters_ci_map_file = f"{REPO_HOME}/.automation/generated/linters_ci_map.json"
+    with open(linters_ci_map_file, "w", encoding="utf-8", newline="\n") as file:
+        json.dump(
+            {
+                "class_files": sorted_map(class_files_map),
+                "config_files": sorted_map(config_files_map),
+                "core_subset": sorted(core_subset),
+                "descriptor_files": sorted_map(descriptor_files_map),
+                "shared_files": sorted_map(shared_files_map),
+                "test_folders": sorted_map(test_folders_map),
+            },
+            file,
+            indent=2,
+        )
+        file.write("\n")
+    logging.info(f"Updated {linters_ci_map_file}")
+
+
 # Automatically generate a test class for each linter class
 # This could be done dynamically at runtime, but having a physical class is easier for developers in IDEs
 def generate_linter_test_classes():
@@ -1572,9 +1658,20 @@ def build_linter_doc_body(linter, plugin=None):
     # Default rules
     if linter.config_file_name is not None and not is_plugin:
         config_file = f"TEMPLATES{os.path.sep}{linter.config_file_name}"
-        if os.path.isfile(f"{REPO_HOME}{os.path.sep}{config_file}"):
+        other_config_names = get_other_config_file_names(linter)
+        if other_config_names:
             linter_doc_md += [
-                f"  - If custom `{linter.config_file_name}` config file isn't found, "
+                f"- MegaLinter uses `{linter.config_file_name}` when found in the workspace "
+                f"or in its rules directories, otherwise the first of {other_config_names} found there"
+            ]
+        if os.path.isfile(f"{REPO_HOME}{os.path.sep}{config_file}"):
+            missing_config = (
+                "no custom config file is found"
+                if linter.config_file_names
+                else f"custom `{linter.config_file_name}` config file isn't found"
+            )
+            linter_doc_md += [
+                f"  - If {missing_config}, "
                 f"[{linter.config_file_name}]({TEMPLATES_URL_ROOT}/{linter.config_file_name}){{target=_blank}}"
                 " will be used"
             ]
@@ -2065,10 +2162,14 @@ def build_linter_doc_body(linter, plugin=None):
     )
 
     if linter.config_file_name is not None:
+        other_config_names = get_other_config_file_names(linter)
+        config_file_default = f"`{linter.config_file_name}`" + (
+            f", then {other_config_names}" if other_config_names else ""
+        )
         linter_doc_md += [
             f"| {linter.name}_CONFIG_FILE | {linter.linter_name} configuration file name</br>"
             f"Use `LINTER_DEFAULT` to let the linter find it | "
-            f"`{linter.config_file_name}` |",
+            f"{config_file_default} |",
             f"| {linter.name}_RULES_PATH | Path where to find linter configuration file | "
             + (
                 # MegaLinter has no default configuration file for the linters of plugins
@@ -2085,7 +2186,13 @@ def build_linter_doc_body(linter, plugin=None):
                         "type": "string",
                         "title": f"{title_prefix}{linter.name}: Custom config file name",
                         "default": linter.config_file_name,
-                        "description": f"{linter.name}: User custom config file name if different from default",
+                        "description": f"{linter.name}: User custom config file name if different from default"
+                        + (
+                            f" (without it, {other_config_names} are also searched after "
+                            f"`{linter.config_file_name}`)"
+                            if other_config_names
+                            else ""
+                        ),
                     },
                 ],
                 [
@@ -2417,9 +2524,15 @@ def build_agent_skills_descriptor_info_md(linter):
     else:
         md += ["- Auto-fix support: no (errors must be fixed manually)"]
     if linter.config_file_name is not None:
+        other_config_names = get_other_config_file_names(linter)
         md += [
             f"- Configuration file: `{linter.config_file_name}` "
-            f"(custom path can be defined with `{key}_CONFIG_FILE`)"
+            + (
+                f"(else {other_config_names}, in that order; "
+                if other_config_names
+                else "("
+            )
+            + f"custom path can be defined with `{key}_CONFIG_FILE`)"
         ]
     if linter.ignore_file_name is not None:
         md += [f"- Ignore file: `{linter.ignore_file_name}`"]
@@ -3192,6 +3305,16 @@ def get_linter_base_info(linter):
         else f"**{linter.descriptor_id}**"
     )
     return lang_lower, linter_name_lower, descriptor_label
+
+
+# Other configuration file names searched after config_file_name, as markdown
+def get_other_config_file_names(linter):
+    other_names = [
+        f"`{name}`"
+        for name in (getattr(linter, "config_file_names", None) or [])
+        if name != linter.config_file_name
+    ]
+    return ", ".join(other_names)
 
 
 def get_install_md(item):
@@ -5306,6 +5429,7 @@ if __name__ == "__main__":
             update_dependents_info()
         generate_all_flavors()
         generate_linter_dockerfiles()
+        generate_linters_ci_map()
         generate_linter_test_classes()
         if UPDATE_DOC is True:
             logging.info("Running documentation generators…")

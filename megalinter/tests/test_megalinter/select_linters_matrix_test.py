@@ -1,0 +1,163 @@
+import importlib.util
+import json
+import os
+import unittest
+
+from megalinter import utilstest
+
+
+def load_selection_module():
+    script = os.path.join(
+        utilstest.get_root_dir(), ".automation", "select_linters_matrix.py"
+    )
+    spec = importlib.util.spec_from_file_location("select_linters_matrix", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class SelectLintersMatrixTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.selection = load_selection_module()
+        with open(cls.selection.MATRIX_FILE, encoding="utf-8") as file:
+            matrix_json = json.load(file)
+        cls.matrix = matrix_json["linux/amd64"]
+        cls.matrix_arm = matrix_json["linux/arm64"]
+        with open(cls.selection.CI_MAP_FILE, encoding="utf-8") as file:
+            cls.ci_map = json.load(file)
+        cls.core_subset = sorted(cls.ci_map["core_subset"])
+
+    def select(self, changed_files, **kwargs):
+        selected, _reasons = self.selection.select_linters(
+            changed_files, self.matrix, self.ci_map, **kwargs
+        )
+        return sorted(selected)
+
+    def test_no_impact_files(self):
+        for changed_files in (
+            ["docs/index.md", "mkdocs.yml", "README.md", "CHANGELOG.md"],
+            [".github/workflows/deploy-DEV.yml", ".claude/skills/build/SKILL.md"],
+            ["skills/megalinter-fix/linters/python_ruff.md", ".cspell.json"],
+            [".automation/build.py", ".automation/generated/linters_matrix.json"],
+            ["mega-linter-runner/lib/runner.js", "server/server.py"],
+            ["megalinter/tests/test_megalinter/config_test.py"],
+            [
+                "flavors/python/Dockerfile",
+                "megalinter/descriptors/native-locks/PYTHON_RUFF.json",
+            ],
+            [".trivyignore", ".grype.yaml", "osv-scanner.toml", "renovate.json5"],
+        ):
+            with self.subTest(changed_files=changed_files):
+                self.assertEqual(self.select(changed_files), [])
+
+    def test_core_files_select_the_core_subset(self):
+        for changed_file in (
+            "megalinter/Linter.py",
+            "megalinter/utils.py",
+            "megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json",
+            "Dockerfile",
+            "pyproject.toml",
+            "uv.lock",
+            "entrypoint.sh",
+            "sh/megalinter_exec.sh",
+            ".github/workflows/deploy-DEV-linters.yml",
+            ".automation/select_linters_matrix.py",
+            ".automation/ci-core-linters.yml",
+            "some-new-root-folder/file.txt",
+        ):
+            with self.subTest(changed_file=changed_file):
+                self.assertEqual(self.select([changed_file]), self.core_subset)
+
+    def test_descriptor_selects_its_linters(self):
+        selected = self.select(
+            ["megalinter/descriptors/python.megalinter-descriptor.yml"]
+        )
+        self.assertIn("python_ruff", selected)
+        self.assertIn("python_bandit", selected)
+        self.assertTrue(all(key.startswith("python_") for key in selected))
+
+    def test_shared_definition_selects_every_extending_linter(self):
+        self.assertEqual(
+            self.select(["megalinter/descriptors/shared/eslint.megalinter-linter.yml"]),
+            ["javascript_es", "jsx_eslint", "tsx_eslint", "typescript_es"],
+        )
+
+    def test_linter_class_selects_subclasses_too(self):
+        # SalesforceCodeAnalyzerApexGuruLinter extends SalesforceCodeAnalyzerLinter
+        self.assertIn(
+            "salesforce_code_analyzer_apexguru",
+            self.select(["megalinter/linters/SalesforceCodeAnalyzerLinter.py"]),
+        )
+        self.assertEqual(
+            self.select(["megalinter/linters/SalesforceCodeAnalyzerApexGuruLinter.py"]),
+            ["salesforce_code_analyzer_apexguru"],
+        )
+
+    def test_test_fixtures_select_the_linters_of_the_folder(self):
+        self.assertEqual(
+            self.select([".automation/test/shell/bash_bad_1.sh"]),
+            ["bash_exec", "bash_shellcheck"],
+        )
+        self.assertEqual(self.select([".automation/test/unknown_folder/file.txt"]), [])
+
+    def test_test_class_and_dockerfile_select_their_linter(self):
+        self.assertEqual(
+            self.select(
+                [
+                    "megalinter/tests/test_megalinter/linters/python_ruff_test.py",
+                    "linters/yaml_yamllint/Dockerfile",
+                ]
+            ),
+            ["python_ruff", "yaml_yamllint"],
+        )
+
+    def test_default_rules_select_their_linters(self):
+        self.assertEqual(self.select(["TEMPLATES/.bandit.yml"]), ["python_bandit"])
+        self.assertEqual(self.select(["TEMPLATES/unknown-rules.txt"]), [])
+
+    def test_full_matrix_requests(self):
+        self.assertEqual(
+            self.select(["docs/index.md"], labels=["full-linters"]), sorted(self.matrix)
+        )
+        self.assertEqual(
+            self.select(["docs/index.md"], commit_message="Fix\n\nFull linters"),
+            sorted(self.matrix),
+        )
+        self.assertEqual(self.select(None), sorted(self.matrix))
+
+    def test_dependency_updates(self):
+        self.assertEqual(
+            self.select(
+                ["uv.lock"],
+                title="chore(deps): update dependency ruff to v0.15.0",
+                user="renovate[bot]",
+            ),
+            ["python_ruff", "python_ruff_format"],
+        )
+        self.assertEqual(
+            self.select(
+                ["megalinter/descriptors/terraform.megalinter-descriptor.yml"],
+                title="chore(deps): update ghcr.io/terraform-linters/tflint docker tag to v0.60.0",
+            ),
+            ["terraform_tflint"],
+        )
+        self.assertEqual(
+            self.select(
+                ["pyproject.toml"],
+                title="chore(deps): update dependency requests to v3",
+                user="renovate[bot]",
+            ),
+            [],
+        )
+
+    def test_arm_jobs(self):
+        jobs = self.selection.build_jobs(["python_ruff"], self.matrix_arm, True)
+        self.assertEqual(
+            [job["platform"] for job in jobs],
+            ["linux/amd64"]
+            + (["linux/arm64"] if "python_ruff" in self.matrix_arm else []),
+        )
+        self.assertEqual(
+            len(self.selection.build_jobs(["python_ruff"], self.matrix_arm, False)), 1
+        )
