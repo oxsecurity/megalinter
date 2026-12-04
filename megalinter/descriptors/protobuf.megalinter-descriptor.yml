@@ -31,6 +31,12 @@ linters:
     linter_spdx_license: MIT
     can_output_sarif: true
     config_file_name: .protolintrc.yml
+    config_file_names:
+      - .protolintrc.yml
+      - .protolint.yaml
+      - .protolint.yml
+      - protolint.yaml
+      - protolint.yml
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file

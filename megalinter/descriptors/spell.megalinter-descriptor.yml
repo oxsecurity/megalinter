@@ -42,6 +42,13 @@ linters:
     linter_rules_inline_disable_url: https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#enable--disable-checking-sections-of-code
     linter_megalinter_ref_url: https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#mega-linter
     config_file_name: ".cspell.json"
+    config_file_names:
+      - .cspell.json
+      - cspell.json
+      - .cSpell.json
+      - cSpell.json
+      - .cspell.jsonc
+      - cspell.jsonc
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -218,7 +225,9 @@ linters:
       - ".md"
       - ".rst"
     active_only_if_file_found:
+      - vale.ini
       - .vale.ini
+      - _vale.ini
     descriptor_flavors:
       - all_flavors
       - documentation
@@ -253,6 +262,10 @@ linters:
       - .
     cli_config_arg_name: "--config"
     config_file_name: .vale.ini
+    config_file_names:
+      - vale.ini
+      - .vale.ini
+      - _vale.ini
     cli_lint_errors_count: regex_number
     cli_lint_errors_regex: "([0-9]+) errors?"
     cli_lint_warnings_count: regex_number
@@ -589,6 +602,10 @@ linters:
       - _typos.toml
       - .typos.toml
     config_file_name: typos.toml
+    config_file_names:
+      - typos.toml
+      - _typos.toml
+      - .typos.toml
     cli_config_arg_name: --config
     cli_help_arg_name: --help
     cli_version_arg_name: --version

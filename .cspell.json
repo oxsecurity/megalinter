@@ -217,6 +217,7 @@
         "noout",
         "nopt",
         "npm-packlist",
+        "npmpackagejsonlint",
         "npmpackagejsonlintignore",
         "npmpackagejsonlintrc",
         "numprocesses",

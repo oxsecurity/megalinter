@@ -73,6 +73,11 @@ linters:
       - .
     cli_lint_mode_project_config_paths_regex: "(?mi)^\\[(?:tool\\.pylint\\.)?(?:main|master)\\][ \\t]*\\n(?:(?!\\[).*\\n)*?[ \\t]*files[ \\t]*="
     config_file_name: .pylintrc
+    config_file_names:
+      - pylintrc
+      - pylintrc.toml
+      - .pylintrc
+      - .pylintrc.toml
     cli_config_arg_name: "--rcfile"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: ":([0-9]+):([0-9]+):"
@@ -662,6 +667,9 @@ linters:
     cli_config_arg_name: "--config-file"
     cli_version_arg_name: "--version"
     config_file_name: ".mypy.ini"
+    config_file_names:
+      - mypy.ini
+      - .mypy.ini
     common_linter_errors:
       - identifier: PYTHON_MYPY_ERROR_STUBS_INSTALL_FAILED
         regex: "(error installing types|installation of type stubs (failed|did not succeed)|mypy: error: --install-types)"
@@ -1013,6 +1021,9 @@ linters:
     cli_lint_errors_count: regex_number
     cli_lint_errors_regex: "Found ([0-9]+) error"
     config_file_name: ".ruff.toml"
+    config_file_names:
+      - .ruff.toml
+      - ruff.toml
     common_linter_errors:
       - identifier: PYTHON_RUFF_ERROR_CONFIG_PARSE
         regex: "(Failed to parse .*(ruff\\.toml|pyproject\\.toml)|TOML parse error|invalid type: |unknown field )"
@@ -1122,6 +1133,9 @@ linters:
     sarif_text_default_level: note
     sarif_whole_output: true
     config_file_name: ".ruff.toml"
+    config_file_names:
+      - .ruff.toml
+      - ruff.toml
     examples:
       - "ruff format --check myfile.py myfile2.py"
       - "ruff format --config .ruff.toml myfile.py myfile2.py"

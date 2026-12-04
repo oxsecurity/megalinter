@@ -45,6 +45,17 @@ linters:
       - project
     cli_lint_mode_project_exclude_arg_name: "--ignore-pattern"
     config_file_name: .stylelintrc.json
+    config_file_names:
+      - .stylelintrc
+      - .stylelintrc.json
+      - .stylelintrc.yaml
+      - .stylelintrc.yml
+      - .stylelintrc.js
+      - .stylelintrc.cjs
+      - .stylelintrc.mjs
+      - stylelint.config.js
+      - stylelint.config.cjs
+      - stylelint.config.mjs
     cli_config_arg_name: "--config"
     cli_lint_fix_arg_name: "--fix"
     # Native mode: unchanged files are not linted again

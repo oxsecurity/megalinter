@@ -67,6 +67,11 @@ linters:
     linter_rules_configuration_url: https://golangci-lint.run/usage/configuration/#config-file
     linter_rules_inline_disable_url: https://golangci-lint.run/usage/false-positives/#nolint
     config_file_name: .golangci.yml
+    config_file_names:
+      - .golangci.yml
+      - .golangci.yaml
+      - .golangci.toml
+      - .golangci.json
     cli_lint_mode: project
     supported_cli_lint_modes:
       - file

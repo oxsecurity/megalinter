@@ -131,7 +131,7 @@ Of course, please correct real typos before :)
         if cspell_config_file is not None and os.path.isfile(cspell_config_file):
             try:
                 with open(cspell_config_file, "r", encoding="utf-8") as json_file:
-                    data = json.load(json_file)
+                    data = json.loads(utils.strip_jsonc(json_file.read()))
             except ValueError:
                 logging.error(
                     f"[cspell] ERROR: Unable to parse {cspell_config_file} JSON data"

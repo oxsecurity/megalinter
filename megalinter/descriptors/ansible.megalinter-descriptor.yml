@@ -53,6 +53,10 @@ linters:
       - ".config/ansible-lint.yml"
       - ".config/ansible-lint.yaml"
     config_file_name: .ansible-lint
+    config_file_names:
+      - .ansible-lint
+      - .ansible-lint.yml
+      - .ansible-lint.yaml
     cli_lint_mode: project
     supported_cli_lint_modes:
       - file

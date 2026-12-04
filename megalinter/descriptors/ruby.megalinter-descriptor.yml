@@ -31,6 +31,9 @@ linters:
     linter_rules_inline_disable_url: https://docs.rubocop.org/rubocop/configuration.html#disabling-cops-within-source-code
     linter_megalinter_ref_url: https://docs.rubocop.org/rubocop/integration_with_other_tools.html#mega-linter-integration
     config_file_name: .ruby-lint.yml
+    config_file_names:
+      - .ruby-lint.yml
+      - .rubocop.yml
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file

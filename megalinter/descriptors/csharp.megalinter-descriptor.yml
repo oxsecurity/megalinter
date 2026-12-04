@@ -70,6 +70,11 @@ linters:
       - ".targets"
     ignore_file_name: .csharpierignore
     config_file_name: .csharpierrc
+    config_file_names:
+      - .csharpierrc
+      - .csharpierrc.json
+      - .csharpierrc.yaml
+      - .csharpierrc.yml
     cli_config_arg_name: "--config-path"
     cli_executable: csharpier
     cli_lint_mode: list_of_files

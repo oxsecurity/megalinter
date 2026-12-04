@@ -162,6 +162,9 @@ linters:
     linter_rules_inline_disable_url: https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#ignoring-parts-of-a-file
     linter_megalinter_ref_url: "no"
     config_file_name: stylua.toml
+    config_file_names:
+      - stylua.toml
+      - .stylua.toml
     cli_config_arg_name: "--config-path"
     cli_version_arg_name: "-V"
     supported_cli_lint_modes:
