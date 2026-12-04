@@ -17,8 +17,10 @@ from megalinter.flavor_factory import is_custom_flavor
 from megalinter.utils import blue
 from megalinter.utils_reporter import (
     build_ascii_table,
+    build_native_suggestion_lines,
     build_user_notifications,
     get_linter_status_icon,
+    linter_display_name,
     log_section_end,
 )
 
@@ -55,7 +57,7 @@ class ConsoleReporter(Reporter):
                 table_data += [
                     [
                         linter.descriptor_id,
-                        linter.linter_name,
+                        linter_display_name(linter),
                         "|".join(all_criteria),
                         files_col,
                         fixes_col,
@@ -100,7 +102,7 @@ class ConsoleReporter(Reporter):
                     found = str(len(linter.files))
                 table_line = [
                     status + " " + linter.descriptor_id,
-                    linter.linter_name,
+                    linter_display_name(linter),
                     linter.cli_lint_mode,
                     found,
                     nb_fixed_cell,
@@ -178,4 +180,10 @@ class ConsoleReporter(Reporter):
                     logging.warning(flavor_msg)
                 if not is_custom_flavor():
                     logging.warning(custom_flavor_message)
+            logging.info("")
+        if self.master.native_suggestion is not None:
+            native_lines = build_native_suggestion_lines(self.master.native_suggestion)
+            logging.warning(blue(native_lines[0]))
+            for line in native_lines[1:]:
+                logging.warning(line)
             logging.info("")

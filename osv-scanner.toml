@@ -82,3 +82,20 @@ version = "13.0.6"
 ecosystem = "npm"
 vulnerability.ignore = true
 reason = "Post-abort traversal of local trusted paths; no caller relies on AbortSignal. Fix only in glob 14, outside the parents' ^13 range."
+
+# tar 7.5.24 in mega-linter-runner/yarn.lock: 19 node-tar advisories (symlink and PAX
+# header escapes, extraction hangs and memory exhaustion) that all need tar to EXTRACT or
+# PARSE a crafted archive. Not exploitable here: tar is reached only through @npmcli/arborist
+# and pacote (yeoman-environment installing generator packages from npm) and node-gyp
+# (native addon builds). mega-linter-runner runs only the generators bundled in its own
+# package, so it never downloads, extracts nor builds a package at runtime.
+# The fixes ship only in tar 8, a rewrite without callbacks and Node.js streams, which pacote
+# and node-gyp (tar ^7) do not support. Remove once they depend on tar >= 8.
+# Scoped to the exact version: any other tar release, or a later advisory once
+# trivy/grype list it, still fails the other scanners.
+[[PackageOverrides]]
+name = "tar"
+version = "7.5.24"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "Crafted-archive extraction/parsing flaws; tar is only reached by yeoman package installs and node-gyp builds that mega-linter-runner never runs (bundled generators only). Fixes only in tar 8, unsupported by pacote and node-gyp."

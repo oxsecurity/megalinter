@@ -28,8 +28,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Nothing is published while the native install locks are stale
+  native_locks:
+    name: Check native locks
+    uses: ./.github/workflows/check-native-locks.yml
+    permissions:
+      contents: read
+
   get-linters-matrix:
     name: Get Linters Matrix
+    needs: native_locks
     runs-on: ubuntu-latest
     outputs:
       jobs: ${{ steps.set-matrix.outputs.jobs }}
@@ -87,7 +95,7 @@ jobs:
           persist-credentials: false
 
       - name: Login to GitHub Container Registry
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -145,14 +153,25 @@ jobs:
       #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v10", "target-image": "docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v10", "free-space-before": "false" }'
       #     ref: main
 
+      # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
+      # The cache of trivy-action is disabled below: it saved a 1 GB entry per
+      # pull request and per day, which evicted the Docker layer cache.
+      - name: Restore Trivy database cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: cache-trivy-${{ github.run_id }}
+          restore-keys: cache-trivy-
+
       ##############################################
       # Check Docker image security with Trivy #
       ##############################################
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
-          version: "v0.76.1"
+          version: "v0.76.2"
           image-ref: ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:${{ github.event.release.tag_name }}
           format: 'table'
           exit-code: '1'

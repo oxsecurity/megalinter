@@ -261,9 +261,8 @@ def update_docker_pulls_counter():
     total_count_human = number_human_format(total_count)
     logging.info(f"Total docker pulls: {total_count_human} ({total_count})")
 
-    # Update badge in README files and in the hardcoded docs/index.md badge
-    # literal inside build.py (which overrides the badges block when generating
-    # docs/index.md from README.md)
+    # Update the badge in the README files, and DOCKER_PULLS_BADGE in build.py,
+    # that gives the docker pulls number of the home page (docs/index.md)
     badge_pattern = re.compile(r"(?<=pulls-)[^-]+(?=-blue)")
     for readme in [
         f"{REPO_HOME}/README.md",

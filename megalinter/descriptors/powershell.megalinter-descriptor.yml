@@ -23,7 +23,7 @@ install:
     - ARG TARGETPLATFORM
     - |
       # renovate: datasource=github-tags depName=PowerShell/PowerShell
-      ARG POWERSHELL_VERSION=7.6.9
+      ARG POWERSHELL_VERSION=7.7.0
     - |
       RUN case ${TARGETPLATFORM} in \
         "linux/amd64")  POWERSHELL_ARCH=musl-x64 ;; \
@@ -32,12 +32,14 @@ install:
           && curl -L https://github.com/PowerShell/PowerShell/releases/download/v${POWERSHELL_VERSION}/powershell-${POWERSHELL_VERSION}-linux-${POWERSHELL_ARCH}.tar.gz -o /tmp/powershell.tar.gz \
           && mkdir -p /opt/microsoft/powershell/7 \
           && tar zxf /tmp/powershell.tar.gz -C /opt/microsoft/powershell/7 \
+          && rm -f /tmp/powershell.tar.gz \
           && chmod +x /opt/microsoft/powershell/7/pwsh \
           && ln -s /opt/microsoft/powershell/7/pwsh /usr/bin/pwsh
 linters:
   # Internal powershell linter
   - class: PowershellLinter
     linter_name: powershell
+    can_output_sarif: true
     linter_text: |
       **PSScriptAnalyzer** is the premier static code analysis tool for PowerShell modules and scripts that enforces best practices and detects potential issues. Developed by the PowerShell Team and community, it serves as the standard for PowerShell code quality analysis.
 
@@ -72,6 +74,22 @@ linters:
       - 'pwsh -NoProfile -NoLogo -Command "Invoke-ScriptAnalyzer -EnableExit -Path myfile.ps1"'
       - 'pwsh -NoProfile -NoLogo -Command "Invoke-ScriptAnalyzer -EnableExit -Settings .powershell-psscriptanalyzer.psd1 -Path myfile.ps1"'
     # If changing PWSH_VERSION='latest' to a specific version, use format PWSH_VERSION='tags/v7.0.2'
+    native_install:
+      linter_overrides:
+        cli_executable: pwsh
+      method: powershell_module
+      version: "${PSSA_VERSION}"
+      packages:
+        - PSScriptAnalyzer
+      requires:
+        - runtime: powershell
+          version: ">=7.4"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
         - |
@@ -101,6 +119,8 @@ linters:
       - **Encoding Support**: Configurable output encoding (UTF-8, ASCII, Unicode, etc.) for different environments
       - **Preserve Semantics**: Formats code while maintaining original functionality and behavior
       - **Team Collaboration**: Shared configuration ensures consistent formatting across development teams
+
+      **Note**: Invoke-Formatter has no check mode and never fails, so the SARIF report of this linter holds no result.
     variables:
       - name: POWERSHELL_POWERSHELL_FORMATTER_OUTPUT_ENCODING
         default_value: "utf8"
@@ -120,11 +140,30 @@ linters:
     config_file_name: .powershell-formatter.psd1
     test_folder: powershell_formatter
     cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround for PowershellLinter class behavior
+    # Invoke-Formatter has no check mode: it never fails, so its SARIF report holds no result
+    can_output_sarif: true
+    sarif_whole_output: true
     version_extract_regex: "(\\d+) *(\\d+) *(\\d+)"
     examples:
       - 'pwsh -NoProfile -NoLogo -Command "Invoke-Formatter -ScriptDefinition ''write-host Hello World''"'
       - 'pwsh -NoProfile -NoLogo -Command "Invoke-Formatter -Settings .powershell-psscriptanalyzer.psd1 -ScriptDefinition ''write-host Hello World''"'
     # If changing PWSH_VERSION='latest' to a specific version, use format PWSH_VERSION='tags/v7.0.2'
+    native_install:
+      linter_overrides:
+        cli_executable: pwsh
+      method: powershell_module
+      version: "${PSSA_VERSION}"
+      packages:
+        - PSScriptAnalyzer
+      requires:
+        - runtime: powershell
+          version: ">=7.4"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
         - |

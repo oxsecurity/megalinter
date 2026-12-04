@@ -1,0 +1,17 @@
+{
+  "andreoliwa/nitpick/nitpick.megalinter-descriptor.yml": "nitpick",
+  "batchlang/blinter/blinter.megalinter-descriptor.yml": "blinter",
+  "glsec/glsec/glsec.megalinter-descriptor.yml": "glsec",
+  "hermes-labs-ai/lintlang/lintlang.megalinter-descriptor.yml": "lintlang",
+  "kpj/jupyfmt/jupyfmt.megalinter-descriptor.yml": "jupyfmt",
+  "muslumyilmaz/onpush-census/onpush-census.megalinter-descriptor.yml": "onpush-census",
+  "one-acre-fund/mega-linter-plugin-logstash/logstash.megalinter-descriptor.yml": "mustache",
+  "shiranr/linkcheck/linkcheck.megalinter-descriptor.yml": "linkcheck",
+  "ssc-services/mega-linter-plugin-salt/salt.megalinter-descriptor.yml": "salt-lint",
+  "tmatens/compose-lint/compose-lint.megalinter-descriptor.yml": "compose-lint",
+  "wesley-dean/mega-linter-plugin-dclint/dclint.megalinter-descriptor.yml": "docker-compose-linter",
+  "wesley-dean/mega-linter-plugin-fmlint/fmlint.megalinter-descriptor.yml": "fmlint",
+  "wesley-dean/mega-linter-plugin-gawk/gawk.megalinter-descriptor.yml": "gawk",
+  "wesley-dean/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml": "j2lint",
+  "wesley-dean/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml": "repolinter"
+}

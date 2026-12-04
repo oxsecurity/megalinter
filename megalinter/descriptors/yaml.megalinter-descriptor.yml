@@ -50,6 +50,17 @@ linters:
       - "prettier --config .prettierrc.json --write myfile.yml" # format
   - class: YamllintLinter
     linter_name: yamllint
+    native_results_cache:
+      failed_files_in_output: true
+      config_files:
+        - .yamllint
+        - .yamllint.yaml
+        - .yamllint.yml
+    can_output_sarif: true
+    # Overrides the --format standard of cli_lint_extra_args (the last one wins)
+    cli_sarif_args:
+      - "--format"
+      - "parsable"
     linter_text: |
       **yamllint** is a linter for YAML files that checks for syntax validity, key repetition, lines length, trailing spaces, indentation, and other common YAML issues. It helps ensure YAML files are well-formed, follow consistent formatting conventions, and avoid common pitfalls.
 
@@ -75,6 +86,10 @@ linters:
     linter_rules_inline_disable_url: https://yamllint.readthedocs.io/en/stable/disable_with_comments.html
     linter_megalinter_ref_url: "no"
     config_file_name: ".yamllint.yml"
+    config_file_names:
+      - .yamllint
+      - .yamllint.yaml
+      - .yamllint.yml
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -112,6 +127,17 @@ linters:
       platform:
         - linux/amd64
         - linux/arm64
+    native_install:
+      method: pip
+      requires:
+        - runtime: python
+          version: ">=3.10"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     ide:
       emacs:
         - name: flycheck

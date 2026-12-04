@@ -9,7 +9,20 @@ file_extensions:
   - ".md"
 linters:
   # MarkdownLint
-  - linter_name: markdownlint
+  - class: MarkdownlintLinter
+    linter_name: markdownlint
+    native_results_cache:
+      failed_files_in_output: true
+      config_files:
+        - .markdownlint.json
+        - .markdownlint.jsonc
+        - .markdownlint.yaml
+        - .markdownlint.yml
+        - .markdownlintrc
+        - .markdownlintignore
+    can_output_sarif: true
+    cli_sarif_args:
+      - "--json"
     is_formatter: true
     activation_rules:
       - type: variable
@@ -48,6 +61,11 @@ linters:
     cli_lint_mode_project_extra_args_after:
       - .
     config_file_name: .markdownlint.json
+    config_file_names:
+      - .markdownlint.jsonc
+      - .markdownlint.json
+      - .markdownlint.yaml
+      - .markdownlint.yml
     cli_lint_fix_arg_name: "--fix"
     cli_lint_errors_count: total_lines
     common_linter_errors:
@@ -68,13 +86,24 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=markdownlint-cli
-          ARG NPM_MARKDOWNLINT_CLI_VERSION=0.49.1
+          ARG NPM_MARKDOWNLINT_CLI_VERSION=0.50.0
       npm:
         - markdownlint-cli@${NPM_MARKDOWNLINT_CLI_VERSION}
     supported_platforms:
       platform:
         - linux/amd64
         - linux/arm64
+    native_install:
+      method: npm
+      requires:
+        - runtime: node
+          version: ">=22.0.0"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     ide:
       sublime:
         - name: SublimeLinter-contrib-markdownlint
@@ -116,6 +145,11 @@ linters:
     cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround for MegaLinter
     cli_lint_fix_remove_args:
       - "--check"
+    can_output_sarif: true
+    sarif_text_regex: "^- (?P<path>.+)$"
+    sarif_text_default_level: note
+    sarif_text_default_message: The markdown tables of the file are not formatted as markdown-table-formatter expects
+    sarif_whole_output: true
     examples:
       - "markdown-table-formatter --check myfile.md" # Check only
       - "markdown-table-formatter myfile.md" # Apply formatting
@@ -132,6 +166,17 @@ linters:
       platform:
         - linux/amd64
         - linux/arm64
+    native_install:
+      method: npm
+      requires:
+        - runtime: node
+          version: ">=22.17.0"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     ide:
       vscode:
         - name: Markdown Table Prettify Extension
@@ -167,6 +212,9 @@ linters:
     linter_rules_configuration_url: https://github.com/rvben/rumdl/blob/main/docs/global-settings.md
     linter_rules_inline_disable_url: https://github.com/rvben/rumdl/blob/main/docs/inline-configuration.md
     config_file_name: .rumdl.toml
+    config_file_names:
+      - .rumdl.toml
+      - rumdl.toml
     test_folder: markdown_rumdl
     test_variables:
       MARKDOWN_DEFAULT_STYLE: rumdl
@@ -195,13 +243,24 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=rumdl
-          ARG PIP_RUMDL_VERSION=0.3.0
+          ARG PIP_RUMDL_VERSION=0.3.5
       pip:
         - rumdl==${PIP_RUMDL_VERSION}
     supported_platforms:
       platform:
         - linux/amd64
         - linux/arm64
+    native_install:
+      method: pip
+      requires:
+        - runtime: python
+          version: ">=3.9"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     ide:
       vscode:
         - name: rumdl - Markdown Linter

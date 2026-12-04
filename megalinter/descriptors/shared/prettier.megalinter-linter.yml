@@ -9,6 +9,13 @@ linter_rules_url: https://prettier.io/docs/en/options.html
 linter_rules_configuration_url: https://prettier.io/docs/en/configuration.html
 linter_banner_image_url: https://unpkg.com/prettier-logo@1.0.3/images/prettier-banner-light.svg
 config_file_name: .prettierrc.json
+config_file_names:
+  - .prettierrc
+  - .prettierrc.json
+  - .prettierrc.yml
+  - .prettierrc.yaml
+  - .prettierrc.json5
+  - .prettierrc.toml
 cli_lint_mode: list_of_files
 supported_cli_lint_modes:
   - file
@@ -17,6 +24,13 @@ supported_cli_lint_modes:
 cli_config_arg_name: --config
 cli_lint_extra_args:
   - --check
+# Native mode: files already formatted are not checked again until they change
+cli_lint_cache_args:
+  - --cache
+  - --cache-location
+  - "{{LINTER_CACHE_DIR}}/cache"
+  - --cache-strategy
+  - content
 cli_lint_mode_project_exclude_ignore_file_arg_name: --ignore-path
 cli_lint_mode_project_exclude_ignore_file_pass_existing:
   - .gitignore
@@ -24,19 +38,64 @@ cli_lint_mode_project_exclude_ignore_file_pass_existing:
 cli_lint_mode_project_extra_args_after:
   - .
 cli_lint_fix_arg_name: --write
+native_results_cache:
+  failed_files_in_output: true
+  config_files:
+    - .prettierrc
+    - .prettierrc.json
+    - .prettierrc.yaml
+    - .prettierrc.yml
+    - .prettierrc.json5
+    - .prettierrc.js
+    - .prettierrc.cjs
+    - .prettierrc.mjs
+    - .prettierrc.ts
+    - .prettierrc.cts
+    - .prettierrc.mts
+    - .prettierrc.toml
+    - prettier.config.js
+    - prettier.config.cjs
+    - prettier.config.mjs
+    - prettier.config.ts
+    - prettier.config.cts
+    - prettier.config.mts
+    - package.json
+    - package.yaml
+    - .editorconfig
+    - .prettierignore
+    - .gitignore
 cli_lint_fix_remove_args:
   - --check
+can_output_sarif: true
+sarif_text_regex: '^\[(?P<severity>warn|error)\] (?P<path>(?![>\s]|Code style issues|Ignored unknown option)(?:(?!: )[^\n])+)(?:: (?P<message>\w*Error: [^\n]*))?$'
+sarif_text_levels:
+  warn: note
+  error: error
+sarif_text_default_level: note
+sarif_text_default_message: The file is not formatted as prettier expects
+sarif_whole_output: true
 install:
   dockerfile:
     - |-
       # renovate: datasource=npm depName=prettier
-      ARG NPM_PRETTIER_VERSION=3.9.10
+      ARG NPM_PRETTIER_VERSION=3.10.1
   npm:
     - prettier@${NPM_PRETTIER_VERSION}
 supported_platforms:
   platform:
     - linux/amd64
     - linux/arm64
+native_install:
+  method: npm
+  requires:
+    - runtime: node
+      version: ">=14.0.0"
+  platforms:
+    - linux/amd64
+    - linux/arm64
+    - darwin/amd64
+    - darwin/arm64
+    - windows/amd64
 ide:
   emacs:
     - name: prettier-emacs

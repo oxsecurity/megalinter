@@ -20,8 +20,24 @@ cli_lint_mode_project_exclude_arg_value: ./{{DIR_PATH}}/
 cli_lint_fix_arg_name: --megalinter-fix-flag
 cli_lint_fix_remove_args:
   - --verify-no-changes
+can_output_sarif: true
+sarif_text_regex: '^(?P<path>[^\n]+?)\((?P<line>\d+),(?P<column>\d+)\): (?:warning|error) (?P<rule>\w+): (?P<message>.*?)(?: \[[^\]\n]+\])?$'
+sarif_text_default_level: note
+sarif_whole_output: true
 cli_help_extra_args:
   - format
+native_install:
+  # dotnet format is part of the .NET SDK itself: nothing to download
+  method: runtime_provided
+  requires:
+    - runtime: dotnet
+      version: ">=8"
+  platforms:
+    - linux/amd64
+    - linux/arm64
+    - darwin/amd64
+    - darwin/arm64
+    - windows/amd64
 supported_platforms:
   platform:
     - linux/amd64

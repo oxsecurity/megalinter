@@ -15,10 +15,10 @@ install:
       ARG NPM_SALESFORCE_CLI_VERSION=2.157.7
     - |-
       # renovate: datasource=npm depName=@salesforce/plugin-packaging
-      ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.14
+      ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
     - |-
       # renovate: datasource=npm depName=sfdx-hardis
-      ARG SFDX_HARDIS_VERSION=8.21.0
+      ARG SFDX_HARDIS_VERSION=8.26.0
     - ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
     - ENV PATH="$JAVA_HOME/bin:${PATH}"
     - ENV XDG_DATA_HOME=/usr/local/share
@@ -26,7 +26,8 @@ install:
       RUN sf plugins install @salesforce/plugin-packaging@${NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION} \
           && echo y|sf plugins install sfdx-hardis@${SFDX_HARDIS_VERSION} \
           && (npm cache clean --force || true) \
-          && rm -rf /root/.npm/_cacache
+          && find /usr/local/share/sf/node_modules -type f \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" \) -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete \
+          && rm -rf /root/.npm /root/.cache/sf /tmp/v8-compile-cache-*
     - ENV SF_AUTOUPDATE_DISABLE=true SF_CLI_DISABLE_AUTOUPDATE=true
   # Salesforce DX
   npm:
@@ -78,6 +79,9 @@ linters:
     linter_rules_inline_disable_url: https://docs.pmd-code.org/latest/pmd_userdocs_suppressing_warnings.html
     linter_spdx_license: BSD-3-Clause
     config_file_name: code-analyzer.yml
+    config_file_names:
+      - code-analyzer.yaml
+      - code-analyzer.yml
     cli_executable: sf
     cli_config_arg_name: "--config-file"
     cli_lint_extra_args:
@@ -116,15 +120,35 @@ linters:
           Generate a starter config with: sf code-analyzer config -f code-analyzer.yml
     examples:
       - "sf code-analyzer run --rule-selector pmd:Recommended --workspace . --output-file results.csv"
+    native_install:
+      method: npm
+      packages:
+        - "@salesforce/cli@${NPM_SALESFORCE_CLI_VERSION}"
+        - "@salesforce/plugin-code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION}"
+      requires:
+        - runtime: node
+          version: ">=22"
+        - runtime: java
+          version: ">=11"
+      env:
+        SF_AUTOUPDATE_DISABLE: "true"
+        SF_CLI_DISABLE_AUTOUPDATE: "true"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
-              && rm -rf /root/.npm/_cacache
+              && find /usr/local/share/sf/node_modules -type f \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" \) -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete \
+              && rm -rf /root/.npm /root/.cache/sf /tmp/v8-compile-cache-*
     supported_platforms:
       platform:
         - linux/amd64
@@ -191,6 +215,9 @@ linters:
     # (5 minutes default timeout): by far the slowest Code Analyzer engine
     linter_speed: 1
     config_file_name: code-analyzer.yml
+    config_file_names:
+      - code-analyzer.yaml
+      - code-analyzer.yml
     cli_executable: sf
     cli_config_arg_name: "--config-file"
     cli_lint_extra_args:
@@ -251,15 +278,35 @@ linters:
           Raise the `api_timeout_ms` setting of the apexguru engine in your code-analyzer.yml, or reduce the analyzed scope with FILTER_REGEX_EXCLUDE.
     examples:
       - "sf code-analyzer run --rule-selector apexguru --workspace . --include-suggestions --output-file results.csv"
+    native_install:
+      method: npm
+      packages:
+        - "@salesforce/cli@${NPM_SALESFORCE_CLI_VERSION}"
+        - "@salesforce/plugin-code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION}"
+      requires:
+        - runtime: node
+          version: ">=22"
+        - runtime: java
+          version: ">=11"
+      env:
+        SF_AUTOUPDATE_DISABLE: "true"
+        SF_CLI_DISABLE_AUTOUPDATE: "true"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
-              && rm -rf /root/.npm/_cacache
+              && find /usr/local/share/sf/node_modules -type f \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" \) -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete \
+              && rm -rf /root/.npm /root/.cache/sf /tmp/v8-compile-cache-*
     supported_platforms:
       platform:
         - linux/amd64
@@ -307,6 +354,9 @@ linters:
     linter_rules_inline_disable_url: https://eslint.org/docs/latest/use/configure/rules#disabling-rules
     linter_spdx_license: BSD-3-Clause
     config_file_name: code-analyzer.yml
+    config_file_names:
+      - code-analyzer.yaml
+      - code-analyzer.yml
     cli_executable: sf
     cli_config_arg_name: "--config-file"
     cli_lint_extra_args:
@@ -352,15 +402,35 @@ linters:
           Verify that your Aura components live under the workspace (default `force-app`) and that `SALESFORCE_CODE_ANALYZER_AURA_DIRECTORY` points to the correct root.
     examples:
       - "sf code-analyzer run --rule-selector eslint --workspace . --file-glob '**/aura/**/*.js' --output-file results.csv"
+    native_install:
+      method: npm
+      packages:
+        - "@salesforce/cli@${NPM_SALESFORCE_CLI_VERSION}"
+        - "@salesforce/plugin-code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION}"
+      requires:
+        - runtime: node
+          version: ">=22"
+        - runtime: java
+          version: ">=11"
+      env:
+        SF_AUTOUPDATE_DISABLE: "true"
+        SF_CLI_DISABLE_AUTOUPDATE: "true"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
-              && rm -rf /root/.npm/_cacache
+              && find /usr/local/share/sf/node_modules -type f \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" \) -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete \
+              && rm -rf /root/.npm /root/.cache/sf /tmp/v8-compile-cache-*
     supported_platforms:
       platform:
         - linux/amd64
@@ -407,6 +477,9 @@ linters:
     linter_rules_inline_disable_url: https://eslint.org/docs/latest/use/configure/rules#disabling-rules
     linter_spdx_license: BSD-3-Clause
     config_file_name: code-analyzer.yml
+    config_file_names:
+      - code-analyzer.yaml
+      - code-analyzer.yml
     cli_executable: sf
     cli_config_arg_name: "--config-file"
     cli_lint_extra_args:
@@ -452,15 +525,35 @@ linters:
           Verify that your Lightning Web Components live under the workspace (default `force-app`) and that `SALESFORCE_CODE_ANALYZER_LWC_DIRECTORY` points to the correct root.
     examples:
       - "sf code-analyzer run --rule-selector eslint:LWC --workspace . --target '**/lwc/**/*.js' --output-file report.csv"
+    native_install:
+      method: npm
+      packages:
+        - "@salesforce/cli@${NPM_SALESFORCE_CLI_VERSION}"
+        - "@salesforce/plugin-code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION}"
+      requires:
+        - runtime: node
+          version: ">=22"
+        - runtime: java
+          version: ">=11"
+      env:
+        SF_AUTOUPDATE_DISABLE: "true"
+        SF_CLI_DISABLE_AUTOUPDATE: "true"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
-              && rm -rf /root/.npm/_cacache
+              && find /usr/local/share/sf/node_modules -type f \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" \) -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete \
+              && rm -rf /root/.npm /root/.cache/sf /tmp/v8-compile-cache-*
     supported_platforms:
       platform:
         - linux/amd64
@@ -551,15 +644,37 @@ linters:
           Verify Python 3.10+ is installed, or set the `python_command` setting for the flow engine in your `code-analyzer.yml`.
     examples:
       - "sf code-analyzer run --rule-selector flow --workspace . --output-file results.csv"
+    native_install:
+      method: npm
+      packages:
+        - "@salesforce/cli@${NPM_SALESFORCE_CLI_VERSION}"
+        - "@salesforce/plugin-code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION}"
+      requires:
+        - runtime: node
+          version: ">=22"
+        - runtime: java
+          version: ">=11"
+        - runtime: python
+          version: ">=3.10"
+      env:
+        SF_AUTOUPDATE_DISABLE: "true"
+        SF_CLI_DISABLE_AUTOUPDATE: "true"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
-              && rm -rf /root/.npm/_cacache
+              && find /usr/local/share/sf/node_modules -type f \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" \) -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete \
+              && rm -rf /root/.npm /root/.cache/sf /tmp/v8-compile-cache-*
     test_folder: salesforce-lfs
     supported_platforms:
       platform:

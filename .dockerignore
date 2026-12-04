@@ -16,3 +16,17 @@ pids
 *.log
 .venv
 
+
+# Native mode locks are only used outside Docker (they would weigh in the image for nothing)
+megalinter/descriptors/native-locks
+
+# Documentation, CI and agent files are not used in the images: excluding them keeps
+# the build context small and lets a documentation change reuse the cached layers
+# that follow COPY . .
+docs
+site
+.github
+.claude
+skills
+.automation/home-animation
+.automation/home-banner

@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2885,
+    "variable_count": 2937,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -55,7 +55,7 @@
       "ENV": 4,
       "ENV_DOTENV_LINTER": 15,
       "FILEIO_REPORTER": 2,
-      "GENERAL": 58,
+      "GENERAL": 68,
       "GHERKIN": 4,
       "GHERKIN_GHERKIN_LINT": 17,
       "GITHUB_COMMENT_REPORTER": 5,
@@ -98,7 +98,7 @@
       "KUBERNETES_KUBESCAPE": 16,
       "LATEX": 4,
       "LATEX_CHKTEX": 16,
-      "LLM": 10,
+      "LLM": 18,
       "LUA": 4,
       "LUA_LUACHECK": 17,
       "LUA_SELENE": 15,
@@ -136,6 +136,7 @@
       "PYTHON_PYRIGHT": 17,
       "PYTHON_RUFF": 17,
       "PYTHON_RUFF_FORMAT": 17,
+      "PYTHON_TY": 17,
       "R": 4,
       "RAKU": 4,
       "RAKU_RAKU": 16,
@@ -189,6 +190,7 @@
       "SPELL_CSPELL": 18,
       "SPELL_LYCHEE": 17,
       "SPELL_PROSELINT": 17,
+      "SPELL_TYPOS": 17,
       "SPELL_VALE": 17,
       "SQL": 20,
       "SQL_SQLFLUFF": 17,
@@ -991,6 +993,27 @@
       "category": "ANSIBLE",
       "section": "PREPOSTCOMMANDS"
     },
+    "ANTHROPIC_API_VERSION": {
+      "name": "ANTHROPIC_API_VERSION",
+      "type": "string",
+      "title": "ANTHROPIC: API version",
+      "description": "Value of the anthropic-version header sent to the Anthropic API. With 2026-10-21 or later, LLM_TEMPERATURE is not sent (removed from the API)",
+      "default": "2023-06-01",
+      "category": "LLM",
+      "section": "MISC"
+    },
+    "ANTHROPIC_BASE_URL": {
+      "name": "ANTHROPIC_BASE_URL",
+      "type": "string",
+      "title": "ANTHROPIC: Base URL",
+      "description": "Base URL of the Anthropic API, without the version segment (a trailing /v1 is accepted). /v1/messages is appended to it",
+      "default": "https://api.anthropic.com",
+      "examples": [
+        "https://api.anthropic.com"
+      ],
+      "category": "LLM",
+      "section": "MISC"
+    },
     "API_FILTER_REGEX_EXCLUDE": {
       "name": "API_FILTER_REGEX_EXCLUDE",
       "type": [
@@ -1520,6 +1543,7 @@
         "PYTHON_PYRIGHT",
         "PYTHON_RUFF",
         "PYTHON_RUFF_FORMAT",
+        "PYTHON_TY",
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
@@ -1563,6 +1587,7 @@
         "SPELL_LYCHEE",
         "SPELL_MISSPELL",
         "SPELL_PROSELINT",
+        "SPELL_TYPOS",
         "SPELL_VALE",
         "SQL_SQLFLUFF",
         "SQL_SQL_LINT",
@@ -6847,6 +6872,18 @@
       "category": "DART",
       "section": "PREPOSTCOMMANDS"
     },
+    "DEEPSEEK_BASE_URL": {
+      "name": "DEEPSEEK_BASE_URL",
+      "type": "string",
+      "title": "DEEPSEEK: Base URL",
+      "description": "Base URL of the DeepSeek API. /chat/completions is appended to it",
+      "default": "https://api.deepseek.com/v1",
+      "examples": [
+        "https://api.deepseek.com/v1"
+      ],
+      "category": "LLM",
+      "section": "MISC"
+    },
     "DEFAULT_BRANCH": {
       "name": "DEFAULT_BRANCH",
       "type": "string",
@@ -7064,6 +7101,7 @@
         "PYTHON_PYRIGHT",
         "PYTHON_RUFF",
         "PYTHON_RUFF_FORMAT",
+        "PYTHON_TY",
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
@@ -7107,6 +7145,7 @@
         "SPELL_LYCHEE",
         "SPELL_MISSPELL",
         "SPELL_PROSELINT",
+        "SPELL_TYPOS",
         "SPELL_VALE",
         "SQL_SQLFLUFF",
         "SQL_SQL_LINT",
@@ -7242,6 +7281,7 @@
         "PYTHON_PYRIGHT",
         "PYTHON_RUFF",
         "PYTHON_RUFF_FORMAT",
+        "PYTHON_TY",
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
@@ -7285,6 +7325,7 @@
         "SPELL_LYCHEE",
         "SPELL_MISSPELL",
         "SPELL_PROSELINT",
+        "SPELL_TYPOS",
         "SPELL_VALE",
         "SQL_SQLFLUFF",
         "SQL_SQL_LINT",
@@ -8229,6 +8270,7 @@
         "PYTHON_PYRIGHT",
         "PYTHON_RUFF",
         "PYTHON_RUFF_FORMAT",
+        "PYTHON_TY",
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
@@ -8272,6 +8314,7 @@
         "SPELL_LYCHEE",
         "SPELL_MISSPELL",
         "SPELL_PROSELINT",
+        "SPELL_TYPOS",
         "SPELL_VALE",
         "SQL_SQLFLUFF",
         "SQL_SQL_LINT",
@@ -8407,6 +8450,7 @@
         "PYTHON_PYRIGHT",
         "PYTHON_RUFF",
         "PYTHON_RUFF_FORMAT",
+        "PYTHON_TY",
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
@@ -8450,6 +8494,7 @@
         "SPELL_LYCHEE",
         "SPELL_MISSPELL",
         "SPELL_PROSELINT",
+        "SPELL_TYPOS",
         "SPELL_VALE",
         "SQL_SQLFLUFF",
         "SQL_SQL_LINT",
@@ -9212,6 +9257,18 @@
       "default": true,
       "category": "GITLAB_COMMENT_REPORTER",
       "section": "GENERAL"
+    },
+    "GOOGLE_BASE_URL": {
+      "name": "GOOGLE_BASE_URL",
+      "type": "string",
+      "title": "GOOGLE: Base URL",
+      "description": "Base URL of the Google Gemini API. /v1beta is appended when the URL has no version segment, then /models/{model}:generateContent",
+      "default": "https://generativelanguage.googleapis.com",
+      "examples": [
+        "https://generativelanguage.googleapis.com"
+      ],
+      "category": "LLM",
+      "section": "MISC"
     },
     "GO_FILTER_REGEX_EXCLUDE": {
       "name": "GO_FILTER_REGEX_EXCLUDE",
@@ -10142,6 +10199,18 @@
       ],
       "category": "GRAPHQL",
       "section": "PREPOSTCOMMANDS"
+    },
+    "GROK_BASE_URL": {
+      "name": "GROK_BASE_URL",
+      "type": "string",
+      "title": "GROK: Base URL",
+      "description": "Base URL of the Grok (xAI) API, including the version segment. /chat/completions is appended to it",
+      "default": "https://api.x.ai/v1",
+      "examples": [
+        "https://api.x.ai/v1"
+      ],
+      "category": "LLM",
+      "section": "MISC"
     },
     "GROOVY_FILTER_REGEX_EXCLUDE": {
       "name": "GROOVY_FILTER_REGEX_EXCLUDE",
@@ -15643,6 +15712,7 @@
         "PYTHON_PYRIGHT",
         "PYTHON_RUFF",
         "PYTHON_RUFF_FORMAT",
+        "PYTHON_TY",
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
@@ -15686,6 +15756,7 @@
         "SPELL_LYCHEE",
         "SPELL_MISSPELL",
         "SPELL_PROSELINT",
+        "SPELL_TYPOS",
         "SPELL_VALE",
         "SQL_SQLFLUFF",
         "SQL_SQL_LINT",
@@ -15834,6 +15905,7 @@
         "PYTHON_PYRIGHT",
         "PYTHON_RUFF",
         "PYTHON_RUFF_FORMAT",
+        "PYTHON_TY",
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
@@ -15877,6 +15949,7 @@
         "SPELL_LYCHEE",
         "SPELL_MISSPELL",
         "SPELL_PROSELINT",
+        "SPELL_TYPOS",
         "SPELL_VALE",
         "SQL_SQLFLUFF",
         "SQL_SQL_LINT",
@@ -18037,6 +18110,14 @@
       "category": "GENERAL",
       "section": "GENERAL"
     },
+    "MEGALINTER_HOME": {
+      "name": "MEGALINTER_HOME",
+      "type": "string",
+      "title": "Native mode home folder",
+      "description": "Native mode (MegaLinter without Docker): folder where linters, language runtimes and downloads are installed. Defaults to ~/.megalinter",
+      "category": "GENERAL",
+      "section": "MISC"
+    },
     "MEGALINTER_VERSION": {
       "name": "MEGALINTER_VERSION",
       "type": "string",
@@ -18051,6 +18132,18 @@
       "category": "GENERAL",
       "section": "GENERAL"
     },
+    "MISTRAL_BASE_URL": {
+      "name": "MISTRAL_BASE_URL",
+      "type": "string",
+      "title": "MISTRAL: Base URL",
+      "description": "Base URL of the Mistral AI API, including the version segment. /chat/completions is appended to it",
+      "default": "https://api.mistral.ai/v1",
+      "examples": [
+        "https://api.mistral.ai/v1"
+      ],
+      "category": "LLM",
+      "section": "MISC"
+    },
     "MULTI_STATUS": {
       "name": "MULTI_STATUS",
       "type": "boolean",
@@ -18060,12 +18153,136 @@
       "category": "GENERAL",
       "section": "OUTPUT"
     },
+    "NATIVE_ENV_ALLOWLIST": {
+      "name": "NATIVE_ENV_ALLOWLIST",
+      "type": "array",
+      "title": "Native mode environment allowlist",
+      "description": "Native mode: additional host environment variables given to the linters. By default linters only receive an allowlist of system variables, so that secrets of the host do not leak to them",
+      "category": "GENERAL",
+      "section": "MISC",
+      "items_type": "string"
+    },
+    "NATIVE_IGNORE_HOST_RUNTIMES": {
+      "name": "NATIVE_IGNORE_HOST_RUNTIMES",
+      "type": "boolean",
+      "title": "Native mode ignore host runtimes",
+      "description": "Native mode: ignore the language runtimes (node, java, dotnet...) already installed on the host, and use the ones installed by MegaLinter in MEGALINTER_HOME",
+      "default": false,
+      "category": "GENERAL",
+      "section": "MISC"
+    },
+    "NATIVE_INSTALL_RUNTIMES": {
+      "name": "NATIVE_INSTALL_RUNTIMES",
+      "type": "string",
+      "title": "Native mode runtimes installation",
+      "description": "Native mode: what to do when a language runtime required by a linter is missing. ask: propose to install it in MEGALINTER_HOME (interactive terminals only), auto: install it without asking, never: only print how to install it",
+      "default": "ask",
+      "enum": [
+        "ask",
+        "auto",
+        "never"
+      ],
+      "category": "GENERAL",
+      "section": "MISC"
+    },
+    "NATIVE_LINTERS": {
+      "name": "NATIVE_LINTERS",
+      "type": "array",
+      "title": "Native mode linters",
+      "description": "Native mode (MegaLinter without Docker): linters allowed to run on this machine, one by linter key (example: [PYTHON_BLACK, JAVASCRIPT_ES]). Nothing runs natively without being listed. The value 'all' means every linter matching your configuration, it is discouraged: it installs many linters (slow) and you must fully trust the security of all of them",
+      "examples": [
+        [
+          "PYTHON_BLACK",
+          "JAVASCRIPT_ES"
+        ],
+        [
+          "all"
+        ]
+      ],
+      "category": "GENERAL",
+      "section": "MISC",
+      "items_type": "string"
+    },
+    "NATIVE_LINTER_CACHE": {
+      "name": "NATIVE_LINTER_CACHE",
+      "type": "boolean",
+      "title": "Native mode linter caches",
+      "description": "Native mode: let the linters that have their own cache of results (eslint, prettier, stylelint, cspell) keep it between runs, in MEGALINTER_HOME, so they analyze again only the files that changed. Set to false to disable it for all linters, or <LINTER_KEY>_NATIVE_CACHE: false for one linter",
+      "default": true,
+      "category": "GENERAL",
+      "section": "MISC"
+    },
+    "NATIVE_MISSING_LINTERS": {
+      "name": "NATIVE_MISSING_LINTERS",
+      "type": "string",
+      "title": "Native mode missing linters",
+      "description": "Native mode: what to do with a linter listed in NATIVE_LINTERS that is not installed. install: install it, skip: skip it, fail: stop with an error",
+      "default": "install",
+      "enum": [
+        "install",
+        "skip",
+        "fail"
+      ],
+      "category": "GENERAL",
+      "section": "MISC"
+    },
+    "NATIVE_OFFLINE": {
+      "name": "NATIVE_OFFLINE",
+      "type": "boolean",
+      "title": "Native mode offline",
+      "description": "Native mode: never download anything, install only from the local download cache",
+      "default": false,
+      "category": "GENERAL",
+      "section": "MISC"
+    },
+    "NATIVE_RESULTS_CACHE": {
+      "name": "NATIVE_RESULTS_CACHE",
+      "type": "boolean",
+      "title": "Native mode results cache",
+      "description": "Native mode: the files that a linter found without any problem are not linted again by the next runs while they, the linter and its configuration stay the same (for the linters whose result on a file depends only on its content). Set to false to disable it for all linters, or <LINTER_KEY>_NATIVE_RESULTS_CACHE: false for one linter",
+      "default": true,
+      "category": "GENERAL",
+      "section": "MISC"
+    },
+    "NATIVE_SUGGESTIONS": {
+      "name": "NATIVE_SUGGESTIONS",
+      "type": "boolean",
+      "title": "Native mode suggestions",
+      "description": "When MegaLinter runs in Docker and NATIVE_LINTERS is not defined, suggests trying native mode (MegaLinter without Docker) to lint faster on your machine. Set to false to hide the suggestion",
+      "default": true,
+      "category": "GENERAL",
+      "section": "OUTPUT"
+    },
     "OLLAMA_BASE_URL": {
       "name": "OLLAMA_BASE_URL",
       "type": "string",
       "title": "OLLAMA: Base URL",
-      "description": "Base URL to connect to Ollama server",
+      "description": "Base URL to connect to Ollama server, with or without the /api segment. /api/generate is appended to it",
       "default": "http://localhost:11434",
+      "category": "LLM",
+      "section": "MISC"
+    },
+    "OPENAI_BASE_URL": {
+      "name": "OPENAI_BASE_URL",
+      "type": "string",
+      "title": "OPENAI: Base URL",
+      "description": "Base URL of the OpenAI (or OpenAI-compatible) API, including the version segment. /chat/completions is appended to it",
+      "default": "https://api.openai.com/v1",
+      "examples": [
+        "https://api.openai.com/v1"
+      ],
+      "category": "LLM",
+      "section": "MISC"
+    },
+    "ORCAROUTER_BASE_URL": {
+      "name": "ORCAROUTER_BASE_URL",
+      "type": "string",
+      "title": "ORCAROUTER: Base URL",
+      "description": "Base URL of the OrcaRouter API, including the version segment. /chat/completions is appended to it",
+      "default": "https://api.orcarouter.ai/v1",
+      "examples": [
+        "https://api.orcarouter.ai/v1"
+      ],
       "category": "LLM",
       "section": "MISC"
     },
@@ -22787,6 +23004,213 @@
       "description": "List of env variables explicitly not filtered before calling PYTHON_RUFF and its pre/post commands",
       "default": [],
       "category": "PYTHON_RUFF",
+      "section": "SECURITY",
+      "items_type": "string"
+    },
+    "PYTHON_TY_ARGUMENTS": {
+      "name": "PYTHON_TY_ARGUMENTS",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "PYTHON_TY: Custom arguments",
+      "description": "PYTHON_TY: User custom arguments to add in linter CLI call",
+      "category": "PYTHON_TY",
+      "section": "LINTER_COMMAND",
+      "items_type": "string"
+    },
+    "PYTHON_TY_CLI_EXECUTABLE": {
+      "name": "PYTHON_TY_CLI_EXECUTABLE",
+      "type": "array",
+      "title": "PYTHON_TY: CLI Executable",
+      "description": "PYTHON_TY: Override CLI executable used to build the linter command line (rarely needed)",
+      "default": [
+        [
+          "ty"
+        ]
+      ],
+      "category": "PYTHON_TY",
+      "section": "LINTER_COMMAND",
+      "items_type": "string"
+    },
+    "PYTHON_TY_CLI_LINT_MODE": {
+      "name": "PYTHON_TY_CLI_LINT_MODE",
+      "type": "string",
+      "title": "PYTHON_TY: CLI lint mode",
+      "description": "PYTHON_TY: Override default CLI lint mode used to call the linter (rarely needed)",
+      "default": "list_of_files",
+      "enum": [
+        "file",
+        "list_of_files",
+        "project"
+      ],
+      "category": "PYTHON_TY",
+      "section": "LINTER_COMMAND"
+    },
+    "PYTHON_TY_COMMAND_REMOVE_ARGUMENTS": {
+      "name": "PYTHON_TY_COMMAND_REMOVE_ARGUMENTS",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "PYTHON_TY: Custom remove arguments",
+      "description": "PYTHON_TY: User custom arguments to remove before calling linter",
+      "category": "PYTHON_TY",
+      "section": "LINTER_COMMAND",
+      "items_type": "string"
+    },
+    "PYTHON_TY_CONFIG_FILE": {
+      "name": "PYTHON_TY_CONFIG_FILE",
+      "type": "string",
+      "title": "PYTHON_TY: Custom config file name",
+      "description": "PYTHON_TY: User custom config file name if different from default",
+      "default": "ty.toml",
+      "category": "PYTHON_TY",
+      "section": "LINTER_COMMAND"
+    },
+    "PYTHON_TY_DISABLE_ERRORS": {
+      "name": "PYTHON_TY_DISABLE_ERRORS",
+      "type": "boolean",
+      "title": "PYTHON_TY: Disable errors",
+      "description": "PYTHON_TY: If true, PYTHON_TY doesn't make MegaLinter fail even if errors are found",
+      "default": false,
+      "category": "PYTHON_TY",
+      "section": "ERRORS"
+    },
+    "PYTHON_TY_DISABLE_ERRORS_IF_LESS_THAN": {
+      "name": "PYTHON_TY_DISABLE_ERRORS_IF_LESS_THAN",
+      "type": "number",
+      "title": "PYTHON_TY: Maximum number of errors allowed",
+      "description": "PYTHON_TY: If the number of errors found is less than this value, PYTHON_TY doesn't make MegaLinter fail",
+      "default": 0,
+      "category": "PYTHON_TY",
+      "section": "ERRORS"
+    },
+    "PYTHON_TY_FILE_EXTENSIONS": {
+      "name": "PYTHON_TY_FILE_EXTENSIONS",
+      "type": "array",
+      "title": "PYTHON_TY: Matching files extensions",
+      "description": "PYTHON_TY: Override descriptor/linter matching files extensions that will be used to select files to lint",
+      "default": [
+        ".py",
+        ".pyi"
+      ],
+      "examples": [
+        ".py",
+        ".myext"
+      ],
+      "category": "PYTHON_TY",
+      "section": "SCOPE",
+      "items_type": "string"
+    },
+    "PYTHON_TY_FILE_NAMES_REGEX": {
+      "name": "PYTHON_TY_FILE_NAMES_REGEX",
+      "type": "array",
+      "title": "PYTHON_TY: Matching file name regexes",
+      "description": "PYTHON_TY: Override descriptor/linter matching file name regexes that will be used to select files to lint",
+      "default": [],
+      "examples": [
+        "Dockerfile(-.+)?",
+        "Jenkinsfile"
+      ],
+      "category": "PYTHON_TY",
+      "section": "SCOPE",
+      "items_type": "string"
+    },
+    "PYTHON_TY_FILTER_REGEX_EXCLUDE": {
+      "name": "PYTHON_TY_FILTER_REGEX_EXCLUDE",
+      "type": [
+        "string",
+        "array"
+      ],
+      "title": "PYTHON_TY: Excluding Regex",
+      "description": "PYTHON_TY: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with PYTHON_TY_CLI_LINT_MODE = project",
+      "category": "PYTHON_TY",
+      "section": "SCOPE",
+      "items_type": "string"
+    },
+    "PYTHON_TY_FILTER_REGEX_INCLUDE": {
+      "name": "PYTHON_TY_FILTER_REGEX_INCLUDE",
+      "type": [
+        "string",
+        "array"
+      ],
+      "title": "PYTHON_TY: Including Regex",
+      "description": "PYTHON_TY: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with PYTHON_TY_CLI_LINT_MODE = project",
+      "category": "PYTHON_TY",
+      "section": "SCOPE",
+      "items_type": "string"
+    },
+    "PYTHON_TY_FORWARD_EXCLUDED_DIRECTORIES": {
+      "name": "PYTHON_TY_FORWARD_EXCLUDED_DIRECTORIES",
+      "type": "boolean",
+      "title": "PYTHON_TY: Forward excluded directories in project lint mode",
+      "description": "PYTHON_TY: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
+      "default": true,
+      "category": "PYTHON_TY",
+      "section": "GENERAL"
+    },
+    "PYTHON_TY_POST_COMMANDS": {
+      "name": "PYTHON_TY_POST_COMMANDS",
+      "type": "array",
+      "title": "PYTHON_TY: Post-run commands",
+      "description": "PYTHON_TY: Define bash commands to run after running PYTHON_TY",
+      "examples": [
+        [
+          {
+            "command": "npm run test",
+            "continue_if_failed": false,
+            "cwd": "workspace"
+          }
+        ]
+      ],
+      "category": "PYTHON_TY",
+      "section": "PREPOSTCOMMANDS"
+    },
+    "PYTHON_TY_PRE_COMMANDS": {
+      "name": "PYTHON_TY_PRE_COMMANDS",
+      "type": "array",
+      "title": "PYTHON_TY: Pre-run commands",
+      "description": "PYTHON_TY: Define bash commands to run before running PYTHON_TY",
+      "examples": [
+        [
+          {
+            "command": "tflint --init",
+            "continue_if_failed": false,
+            "cwd": "workspace"
+          }
+        ]
+      ],
+      "category": "PYTHON_TY",
+      "section": "PREPOSTCOMMANDS"
+    },
+    "PYTHON_TY_RULES_PATH": {
+      "name": "PYTHON_TY_RULES_PATH",
+      "type": "string",
+      "title": "PYTHON_TY: Custom config file path",
+      "description": "PYTHON_TY: Path where to find linter configuration file",
+      "category": "PYTHON_TY",
+      "section": "LINTER_COMMAND"
+    },
+    "PYTHON_TY_TIMEOUT_SECONDS": {
+      "name": "PYTHON_TY_TIMEOUT_SECONDS",
+      "type": "integer",
+      "title": "PYTHON_TY: Timeout in seconds",
+      "description": "PYTHON_TY: Maximum duration in seconds of the PYTHON_TY run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
+      "examples": [
+        3600,
+        0
+      ],
+      "category": "PYTHON_TY",
+      "section": "GENERAL"
+    },
+    "PYTHON_TY_UNSECURED_ENV_VARIABLES": {
+      "name": "PYTHON_TY_UNSECURED_ENV_VARIABLES",
+      "type": "array",
+      "title": "PYTHON_TY: Unsecured env variables",
+      "description": "List of env variables explicitly not filtered before calling PYTHON_TY and its pre/post commands",
+      "default": [],
+      "category": "PYTHON_TY",
       "section": "SECURITY",
       "items_type": "string"
     },
@@ -29681,6 +30105,7 @@
         "PYTHON_PYRIGHT",
         "PYTHON_RUFF",
         "PYTHON_RUFF_FORMAT",
+        "PYTHON_TY",
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
@@ -29724,6 +30149,7 @@
         "SPELL_LYCHEE",
         "SPELL_MISSPELL",
         "SPELL_PROSELINT",
+        "SPELL_TYPOS",
         "SPELL_VALE",
         "SQL_SQLFLUFF",
         "SQL_SQL_LINT",
@@ -31498,7 +31924,7 @@
       "name": "SPELL_PROSELINT_POST_COMMANDS",
       "type": "array",
       "title": "SPELL_PROSELINT: Post-run commands",
-      "description": "SPELL_PROSELINT: Define bash commands to run after running SPELL_PROSELINT",
+      "description": "(deprecated) SPELL_PROSELINT: Define bash commands to run after running SPELL_PROSELINT",
       "examples": [
         [
           {
@@ -31515,7 +31941,7 @@
       "name": "SPELL_PROSELINT_PRE_COMMANDS",
       "type": "array",
       "title": "SPELL_PROSELINT: Pre-run commands",
-      "description": "SPELL_PROSELINT: Define bash commands to run before running SPELL_PROSELINT",
+      "description": "(deprecated) SPELL_PROSELINT: Define bash commands to run before running SPELL_PROSELINT",
       "examples": [
         [
           {
@@ -31555,6 +31981,210 @@
       "description": "List of env variables explicitly not filtered before calling SPELL_PROSELINT and its pre/post commands",
       "default": [],
       "category": "SPELL_PROSELINT",
+      "section": "SECURITY",
+      "items_type": "string"
+    },
+    "SPELL_TYPOS_ARGUMENTS": {
+      "name": "SPELL_TYPOS_ARGUMENTS",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "SPELL_TYPOS: Custom arguments",
+      "description": "SPELL_TYPOS: User custom arguments to add in linter CLI call",
+      "category": "SPELL_TYPOS",
+      "section": "LINTER_COMMAND",
+      "items_type": "string"
+    },
+    "SPELL_TYPOS_CLI_EXECUTABLE": {
+      "name": "SPELL_TYPOS_CLI_EXECUTABLE",
+      "type": "array",
+      "title": "SPELL_TYPOS: CLI Executable",
+      "description": "SPELL_TYPOS: Override CLI executable used to build the linter command line (rarely needed)",
+      "default": [
+        [
+          "typos"
+        ]
+      ],
+      "category": "SPELL_TYPOS",
+      "section": "LINTER_COMMAND",
+      "items_type": "string"
+    },
+    "SPELL_TYPOS_CLI_LINT_MODE": {
+      "name": "SPELL_TYPOS_CLI_LINT_MODE",
+      "type": "string",
+      "title": "SPELL_TYPOS: CLI lint mode",
+      "description": "SPELL_TYPOS: Override default CLI lint mode used to call the linter (rarely needed)",
+      "default": "list_of_files",
+      "enum": [
+        "file",
+        "list_of_files",
+        "project"
+      ],
+      "category": "SPELL_TYPOS",
+      "section": "LINTER_COMMAND"
+    },
+    "SPELL_TYPOS_COMMAND_REMOVE_ARGUMENTS": {
+      "name": "SPELL_TYPOS_COMMAND_REMOVE_ARGUMENTS",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "SPELL_TYPOS: Custom remove arguments",
+      "description": "SPELL_TYPOS: User custom arguments to remove before calling linter",
+      "category": "SPELL_TYPOS",
+      "section": "LINTER_COMMAND",
+      "items_type": "string"
+    },
+    "SPELL_TYPOS_CONFIG_FILE": {
+      "name": "SPELL_TYPOS_CONFIG_FILE",
+      "type": "string",
+      "title": "SPELL_TYPOS: Custom config file name",
+      "description": "SPELL_TYPOS: User custom config file name if different from default",
+      "default": "typos.toml",
+      "category": "SPELL_TYPOS",
+      "section": "LINTER_COMMAND"
+    },
+    "SPELL_TYPOS_DISABLE_ERRORS": {
+      "name": "SPELL_TYPOS_DISABLE_ERRORS",
+      "type": "boolean",
+      "title": "SPELL_TYPOS: Disable errors",
+      "description": "SPELL_TYPOS: If true, SPELL_TYPOS doesn't make MegaLinter fail even if errors are found",
+      "default": false,
+      "category": "SPELL_TYPOS",
+      "section": "ERRORS"
+    },
+    "SPELL_TYPOS_DISABLE_ERRORS_IF_LESS_THAN": {
+      "name": "SPELL_TYPOS_DISABLE_ERRORS_IF_LESS_THAN",
+      "type": "number",
+      "title": "SPELL_TYPOS: Maximum number of errors allowed",
+      "description": "SPELL_TYPOS: If the number of errors found is less than this value, SPELL_TYPOS doesn't make MegaLinter fail",
+      "default": 0,
+      "category": "SPELL_TYPOS",
+      "section": "ERRORS"
+    },
+    "SPELL_TYPOS_FILE_EXTENSIONS": {
+      "name": "SPELL_TYPOS_FILE_EXTENSIONS",
+      "type": "array",
+      "title": "SPELL_TYPOS: Matching files extensions",
+      "description": "SPELL_TYPOS: Override descriptor/linter matching files extensions that will be used to select files to lint",
+      "default": [],
+      "examples": [
+        ".py",
+        ".myext"
+      ],
+      "category": "SPELL_TYPOS",
+      "section": "SCOPE",
+      "items_type": "string"
+    },
+    "SPELL_TYPOS_FILE_NAMES_REGEX": {
+      "name": "SPELL_TYPOS_FILE_NAMES_REGEX",
+      "type": "array",
+      "title": "SPELL_TYPOS: Matching file name regexes",
+      "description": "SPELL_TYPOS: Override descriptor/linter matching file name regexes that will be used to select files to lint",
+      "default": [],
+      "examples": [
+        "Dockerfile(-.+)?",
+        "Jenkinsfile"
+      ],
+      "category": "SPELL_TYPOS",
+      "section": "SCOPE",
+      "items_type": "string"
+    },
+    "SPELL_TYPOS_FILTER_REGEX_EXCLUDE": {
+      "name": "SPELL_TYPOS_FILTER_REGEX_EXCLUDE",
+      "type": [
+        "string",
+        "array"
+      ],
+      "title": "SPELL_TYPOS: Excluding Regex",
+      "description": "SPELL_TYPOS: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with SPELL_TYPOS_CLI_LINT_MODE = project",
+      "category": "SPELL_TYPOS",
+      "section": "SCOPE",
+      "items_type": "string"
+    },
+    "SPELL_TYPOS_FILTER_REGEX_INCLUDE": {
+      "name": "SPELL_TYPOS_FILTER_REGEX_INCLUDE",
+      "type": [
+        "string",
+        "array"
+      ],
+      "title": "SPELL_TYPOS: Including Regex",
+      "description": "SPELL_TYPOS: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with SPELL_TYPOS_CLI_LINT_MODE = project",
+      "category": "SPELL_TYPOS",
+      "section": "SCOPE",
+      "items_type": "string"
+    },
+    "SPELL_TYPOS_FORWARD_EXCLUDED_DIRECTORIES": {
+      "name": "SPELL_TYPOS_FORWARD_EXCLUDED_DIRECTORIES",
+      "type": "boolean",
+      "title": "SPELL_TYPOS: Forward excluded directories in project lint mode",
+      "description": "SPELL_TYPOS: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
+      "default": true,
+      "category": "SPELL_TYPOS",
+      "section": "GENERAL"
+    },
+    "SPELL_TYPOS_POST_COMMANDS": {
+      "name": "SPELL_TYPOS_POST_COMMANDS",
+      "type": "array",
+      "title": "SPELL_TYPOS: Post-run commands",
+      "description": "SPELL_TYPOS: Define bash commands to run after running SPELL_TYPOS",
+      "examples": [
+        [
+          {
+            "command": "npm run test",
+            "continue_if_failed": false,
+            "cwd": "workspace"
+          }
+        ]
+      ],
+      "category": "SPELL_TYPOS",
+      "section": "PREPOSTCOMMANDS"
+    },
+    "SPELL_TYPOS_PRE_COMMANDS": {
+      "name": "SPELL_TYPOS_PRE_COMMANDS",
+      "type": "array",
+      "title": "SPELL_TYPOS: Pre-run commands",
+      "description": "SPELL_TYPOS: Define bash commands to run before running SPELL_TYPOS",
+      "examples": [
+        [
+          {
+            "command": "tflint --init",
+            "continue_if_failed": false,
+            "cwd": "workspace"
+          }
+        ]
+      ],
+      "category": "SPELL_TYPOS",
+      "section": "PREPOSTCOMMANDS"
+    },
+    "SPELL_TYPOS_RULES_PATH": {
+      "name": "SPELL_TYPOS_RULES_PATH",
+      "type": "string",
+      "title": "SPELL_TYPOS: Custom config file path",
+      "description": "SPELL_TYPOS: Path where to find linter configuration file",
+      "category": "SPELL_TYPOS",
+      "section": "LINTER_COMMAND"
+    },
+    "SPELL_TYPOS_TIMEOUT_SECONDS": {
+      "name": "SPELL_TYPOS_TIMEOUT_SECONDS",
+      "type": "integer",
+      "title": "SPELL_TYPOS: Timeout in seconds",
+      "description": "SPELL_TYPOS: Maximum duration in seconds of the SPELL_TYPOS run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
+      "examples": [
+        3600,
+        0
+      ],
+      "category": "SPELL_TYPOS",
+      "section": "GENERAL"
+    },
+    "SPELL_TYPOS_UNSECURED_ENV_VARIABLES": {
+      "name": "SPELL_TYPOS_UNSECURED_ENV_VARIABLES",
+      "type": "array",
+      "title": "SPELL_TYPOS: Unsecured env variables",
+      "description": "List of env variables explicitly not filtered before calling SPELL_TYPOS and its pre/post commands",
+      "default": [],
+      "category": "SPELL_TYPOS",
       "section": "SECURITY",
       "items_type": "string"
     },

@@ -1,4 +1,9 @@
+import yaml
 from megalinter import config
+
+# MegaLinter's own YAML files (descriptors, native runtimes) are parsed on each run: the C
+# parser of PyYAML (libyaml, shipped in its wheels) is about 10 times faster, same results
+DESCRIPTOR_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 ML_REPO_OWNER = "oxsecurity"
 ML_REPO_NAME = "megalinter"
@@ -9,6 +14,12 @@ ML_VERSION = config.get(None, "BUILD_VERSION", "latest").replace("v", "")
 ML_DOC_URL = ML_DOC_URL_BASE + (ML_VERSION if len(ML_VERSION) > 1 else "latest")
 ML_REPO_ISSUES_URL = f"https://github.com/{ML_REPO_OWNER}/{ML_REPO_NAME}/issues"
 ML_DOC_URL_DESCRIPTORS_ROOT = f"{ML_DOC_URL}/descriptors"
+
+# Shown everywhere a plugin is listed, loaded or documented
+PLUGIN_TRUST_DISCLAIMER = (
+    "Plugins are maintained by their community authors, not by the MegaLinter team. "
+    "Using a plugin means trusting its author."
+)
 
 
 ML_DOCKER_OWNER = "oxsecurity"
@@ -34,7 +45,7 @@ DEFAULT_RELEASE = "v10"
 BETTERLEAKS_RULESET_FILE_NAME = "betterleaks-default.toml"
 BETTERLEAKS_RULESET_REPO = "betterleaks/betterleaks"
 # renovate: datasource=github-tags depName=betterleaks/betterleaks
-BETTERLEAKS_RULESET_VERSION = "v1.9.0"
+BETTERLEAKS_RULESET_VERSION = "v1.10.1"
 
 DEFAULT_DOCKERFILE_ARGS: list[str] = [
     "ARG TARGETPLATFORM",
@@ -94,15 +105,15 @@ DEFAULT_DOCKERFILE_GEM_APK_PACKAGES = [
 ]
 
 DEFAULT_DOCKERFILE_PIP_ARGS = [
-    "# renovate: datasource=pypi depName=pip\nARG PIP_PIP_VERSION=26.2.2",
+    "# renovate: datasource=pypi depName=pip\nARG PIP_PIP_VERSION=26.3",
 ]
 
 DEFAULT_DOCKERFILE_PIPENV_ARGS = [
-    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.15.2",
+    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.15.6",
 ]
 
 DEFAULT_DOCKERFILE_RUST_ARGS = [
-    "# renovate: datasource=github-tags depName=rust-lang/rust\nARG RUST_RUST_VERSION=1.99.1",
+    "# renovate: datasource=github-tags depName=rust-lang/rust\nARG RUST_RUST_VERSION=1.100.0",
 ]
 
 DEFAULT_DOCKERFILE_FLAVOR_ARGS = [
