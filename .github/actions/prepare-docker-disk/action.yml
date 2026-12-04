@@ -1,14 +1,16 @@
 ---
 name: Prepare Docker disk
 description: >
-  Give Docker enough disk space for the MegaLinter images. When the runner has a
-  separate /mnt disk with enough free space, the Docker and containerd data
-  folders are bind-mounted there (a few seconds). Otherwise the big preinstalled
-  tools are removed from the root disk, as before (about 2 minutes). Run it
+  Give Docker enough disk space for the MegaLinter images. Nothing is done when
+  the root disk already has enough free space (GitHub-hosted runners now have
+  about 90 GB free). Otherwise, when the runner has a separate /mnt disk with
+  enough free space, the Docker and containerd data folders are bind-mounted
+  there (a few seconds); else the big preinstalled tools are removed from the
+  root disk, as before (about 2 minutes). Run it
   before docker/setup-buildx-action, so that the BuildKit state is on the same disk.
 inputs:
   min-free-gb:
-    description: Free space required on /mnt to use it, in GB
+    description: Free space required on the root disk (or on /mnt to use it), in GB
     required: false
     default: "40"
 runs:
@@ -22,11 +24,14 @@ runs:
         set -euo pipefail
         start=$(date +%s)
         df -h / /mnt 2>/dev/null || df -h /
+        root_free_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
         mnt_free_gb=0
         if mountpoint -q /mnt; then
           mnt_free_gb=$(df --output=avail -BG /mnt | tail -1 | tr -dc '0-9')
         fi
-        if [ "${mnt_free_gb}" -ge "${MIN_FREE_GB}" ]; then
+        if [ "${root_free_gb}" -ge "${MIN_FREE_GB}" ]; then
+          echo "The root disk has ${root_free_gb} GB free: nothing to do"
+        elif [ "${mnt_free_gb}" -ge "${MIN_FREE_GB}" ]; then
           echo "Docker data moved to /mnt (${mnt_free_gb} GB free)"
           # Bind mounts move the data whatever the image store: Docker's own
           # (/var/lib/docker) or containerd's (/var/lib/containerd)
