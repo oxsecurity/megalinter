@@ -1,0 +1,52 @@
+---
+name: Prepare Docker disk
+description: >
+  Give Docker enough disk space for the MegaLinter images. When the runner has a
+  separate /mnt disk with enough free space, the Docker and containerd data
+  folders are bind-mounted there (a few seconds). Otherwise the big preinstalled
+  tools are removed from the root disk, as before (about 2 minutes). Run it
+  before docker/setup-buildx-action, so that the BuildKit state is on the same disk.
+inputs:
+  min-free-gb:
+    description: Free space required on /mnt to use it, in GB
+    required: false
+    default: "40"
+runs:
+  using: composite
+  steps:
+    - name: Prepare Docker disk
+      shell: bash
+      env:
+        MIN_FREE_GB: ${{ inputs.min-free-gb }}
+      run: |
+        set -euo pipefail
+        start=$(date +%s)
+        df -h / /mnt 2>/dev/null || df -h /
+        mnt_free_gb=0
+        if mountpoint -q /mnt; then
+          mnt_free_gb=$(df --output=avail -BG /mnt | tail -1 | tr -dc '0-9')
+        fi
+        if [ "${mnt_free_gb}" -ge "${MIN_FREE_GB}" ]; then
+          echo "Docker data moved to /mnt (${mnt_free_gb} GB free)"
+          # Bind mounts move the data whatever the image store: Docker's own
+          # (/var/lib/docker) or containerd's (/var/lib/containerd)
+          sudo systemctl stop docker.socket docker.service
+          sudo systemctl stop containerd.service || true
+          for folder in /var/lib/docker /var/lib/containerd; do
+            sudo mkdir -p "/mnt${folder}" "${folder}"
+            sudo mount --bind "/mnt${folder}" "${folder}"
+          done
+          sudo systemctl start containerd.service || true
+          sudo systemctl start docker.service
+          docker info --format 'Docker root dir: {{.DockerRootDir}}'
+        else
+          echo "/mnt has ${mnt_free_gb} GB free: removing preinstalled tools from the root disk"
+          sudo rm -rf /usr/local/lib/android  # about 10 GB
+          sudo rm -rf /usr/share/dotnet  # about 20 GB
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "${AGENT_TOOLSDIRECTORY}"
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /opt/hostedtoolcache/go
+        fi
+        df -h / /mnt 2>/dev/null || df -h /
+        echo "Docker disk prepared in $(( $(date +%s) - start )) s"
