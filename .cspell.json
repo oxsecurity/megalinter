@@ -8,6 +8,7 @@
         "**/.cspell.json",
         "**/.gitignore",
         "**/.trivyignore",
+        "**/.grype.yaml",
         "**/.claude/**",
         "**/.git/**",
         "**/all_users.md",
