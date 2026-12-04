@@ -217,7 +217,7 @@ runtimes:
     provision:
       # PowerShell 7.6 LTS
       # renovate: datasource=github-releases depName=PowerShell/PowerShell extractVersion=^v(?<version>.+)$
-      version: "7.6.10"
+      version: "7.7.0"
       assets:
         linux/amd64:
           url: "https://github.com/PowerShell/PowerShell/releases/download/v{{VERSION}}/powershell-{{VERSION}}-linux-x64.tar.gz"
