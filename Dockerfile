@@ -169,7 +169,7 @@ ARG GO_ALPINE_VERSION=1.26.11-r0
 ARG POWERSHELL_VERSION=7.7.0
 
 # renovate: datasource=npm depName=@salesforce/cli
-ARG NPM_SALESFORCE_CLI_VERSION=2.157.7
+ARG NPM_SALESFORCE_CLI_VERSION=2.160.6
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
