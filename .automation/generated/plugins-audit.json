@@ -99,7 +99,7 @@
       "status": "incomplete"
     },
     "compose-lint": {
-      "changed_at": "2026-11-29",
+      "changed_at": "2026-12-04",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -142,7 +142,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.9.0\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
+                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.11.0\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
               ]
             },
             "linter_name": "compose-lint",
@@ -161,10 +161,10 @@
         ]
       },
       "descriptor_id": "COMPOSE",
-      "descriptor_sha256": "0aedd42e34696efbde52e38530f80170d27e07168a51e6179a636e68ec5faa1f",
+      "descriptor_sha256": "4c6f8c898dcf197d7ab493078f534ca3d283a353de1254b256c0883129987806",
       "descriptor_url": "https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
       "errors": [],
-      "last_success_at": "2026-11-29",
+      "last_success_at": "2026-12-04",
       "linters": {
         "COMPOSE_COMPOSE_LINT": {
           "linter_name": "compose-lint",
@@ -476,7 +476,7 @@
       "status": "incomplete"
     },
     "glsec": {
-      "changed_at": "2026-11-28",
+      "changed_at": "2026-12-04",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -509,13 +509,13 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN GLSEC_VERSION=1.29.0 && \\\n    case \"$(uname -m)\" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo \"glsec: unsupported architecture $(uname -m)\" >&2 && exit 1 ;; esac && \\\n    GLSEC_ASSET=\"glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz\" && \\\n    GLSEC_URL=\"https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}\" && \\\n    GLSEC_TMP=\"$(mktemp -d)\" && \\\n    wget -qO \"${GLSEC_TMP}/${GLSEC_ASSET}\" \"${GLSEC_URL}/${GLSEC_ASSET}\" && \\\n    wget -qO \"${GLSEC_TMP}/checksums.txt\" \"${GLSEC_URL}/checksums.txt\" && \\\n    awk -v f=\"${GLSEC_ASSET}\" '$2 == f' \"${GLSEC_TMP}/checksums.txt\" > \"${GLSEC_TMP}/sum\" && \\\n    test -s \"${GLSEC_TMP}/sum\" && \\\n    (cd \"${GLSEC_TMP}\" && sha256sum -c sum) && \\\n    tar -xzf \"${GLSEC_TMP}/${GLSEC_ASSET}\" -C \"${GLSEC_TMP}\" glsec && \\\n    install -m 0755 \"${GLSEC_TMP}/glsec\" /usr/local/bin/glsec && \\\n    rm -rf \"${GLSEC_TMP}\""
+                "RUN GLSEC_VERSION=1.30.0 && \\\n    case \"$(uname -m)\" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo \"glsec: unsupported architecture $(uname -m)\" >&2 && exit 1 ;; esac && \\\n    GLSEC_ASSET=\"glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz\" && \\\n    GLSEC_URL=\"https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}\" && \\\n    GLSEC_TMP=\"$(mktemp -d)\" && \\\n    wget -qO \"${GLSEC_TMP}/${GLSEC_ASSET}\" \"${GLSEC_URL}/${GLSEC_ASSET}\" && \\\n    wget -qO \"${GLSEC_TMP}/checksums.txt\" \"${GLSEC_URL}/checksums.txt\" && \\\n    awk -v f=\"${GLSEC_ASSET}\" '$2 == f' \"${GLSEC_TMP}/checksums.txt\" > \"${GLSEC_TMP}/sum\" && \\\n    test -s \"${GLSEC_TMP}/sum\" && \\\n    (cd \"${GLSEC_TMP}\" && sha256sum -c sum) && \\\n    tar -xzf \"${GLSEC_TMP}/${GLSEC_ASSET}\" -C \"${GLSEC_TMP}\" glsec && \\\n    install -m 0755 \"${GLSEC_TMP}/glsec\" /usr/local/bin/glsec && \\\n    rm -rf \"${GLSEC_TMP}\""
               ]
             },
             "linter_name": "glsec",
             "linter_repo": "https://github.com/glsec/glsec",
-            "linter_rules_configuration_url": "https://github.com/glsec/glsec#exit-codes",
-            "linter_rules_inline_disable_url": "https://github.com/glsec/glsec#suppressions",
+            "linter_rules_configuration_url": "https://github.com/glsec/glsec/blob/main/docs/usage.md#exit-codes",
+            "linter_rules_inline_disable_url": "https://github.com/glsec/glsec/blob/main/docs/usage.md#suppressions",
             "linter_rules_url": "https://github.com/glsec/glsec/blob/main/docs/rules.md",
             "linter_spdx_license": "Apache-2.0",
             "linter_text": "**glsec** is a static security linter for GitLab CI/CD configuration. It finds script injection through user-controlled CI variables, unpinned images, includes and CI/CD Catalog components, leaked secrets, and other pipeline misconfigurations. Findings map to the OWASP Top 10 CI/CD Security Risks and CWE.\n\nIt runs offline and needs no GitLab API token.\n",
@@ -534,10 +534,10 @@
         ]
       },
       "descriptor_id": "GITLAB",
-      "descriptor_sha256": "522d93ff825ae1bd985b92ccb878b0547667357138747d94980d9adc7efb6ef4",
+      "descriptor_sha256": "279e22393bfdef69e3ea1788f30b16ac28d16fff62f355b51e4a61809cd3ebf0",
       "descriptor_url": "https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "errors": [],
-      "last_success_at": "2026-11-28",
+      "last_success_at": "2026-12-04",
       "linters": {
         "GITLAB_GLSEC": {
           "linter_name": "glsec",
@@ -830,7 +830,7 @@
       "status": "incomplete"
     },
     "lintlang": {
-      "changed_at": "2026-11-28",
+      "changed_at": "2026-12-04",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -857,7 +857,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN pip install --no-cache-dir lintlang==0.8.3"
+                "RUN pip install --no-cache-dir lintlang==0.9.0"
               ]
             },
             "linter_name": "lintlang",
@@ -871,10 +871,10 @@
         ]
       },
       "descriptor_id": "AI",
-      "descriptor_sha256": "0c347362b1122be5788559537953cbfda73965b4ef2f72a91aff104b536d1629",
+      "descriptor_sha256": "541f0f8a1f8134c272577192381f5cc05878f99977ae80cc0ec0fdc8d13cd182",
       "descriptor_url": "https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml",
       "errors": [],
-      "last_success_at": "2026-11-28",
+      "last_success_at": "2026-12-04",
       "linters": {
         "AI_LINTLANG": {
           "linter_name": "lintlang",

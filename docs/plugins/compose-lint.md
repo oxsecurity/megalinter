@@ -98,7 +98,7 @@ MegaLinter runs these commands when it loads the plugin (only `RUN` instructions
 
 ```dockerfile
 RUN python3 -m venv /venvs/compose-lint && \
-    /venvs/compose-lint/bin/pip install --no-cache-dir "compose-lint==1.9.0" && \
+    /venvs/compose-lint/bin/pip install --no-cache-dir "compose-lint==1.11.0" && \
     ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint
 ```
 
@@ -129,7 +129,7 @@ compose-lint could not read part of the stack (for example an unresolved 'includ
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-29, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-04, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
