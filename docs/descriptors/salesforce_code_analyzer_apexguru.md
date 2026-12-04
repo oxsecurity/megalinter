@@ -35,20 +35,31 @@ If your root folder is not **force-app**, please set variable `SALESFORCE_CODE_A
 
 See more details in [Help](#help-content)
 
+<div class="ml-agent-fix" markdown>
+
+**Fix code-analyzer-apexguru errors with your coding agent**
+
+Ask your agent to _"fix the code-analyzer-apexguru errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [code-analyzer-apexguru fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/salesforce_code_analyzer_apexguru.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+code-analyzer-apexguru also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+
+</div>
+
 ## code-analyzer-apexguru documentation
 
-- Version in MegaLinter: **5.16.0**
+- Version in MegaLinter: **5.17.0**
 - Visit [Official Web Site](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-apexguru.html){target=_blank}
 - See [How to configure code-analyzer-apexguru rules](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/config.html){target=_blank}
-  - If custom `code-analyzer.yml` config file isn't found, [code-analyzer.yml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/code-analyzer.yml){target=_blank} will be used
+- MegaLinter uses `code-analyzer.yml` when found in the workspace or in its rules directories, otherwise the first of `code-analyzer.yaml` found there
+  - If no custom config file is found, [code-analyzer.yml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/code-analyzer.yml){target=_blank} will be used
 - See [Index of problems detected by code-analyzer-apexguru](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-apexguru.html){target=_blank}
 
 [![code-analyzer - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=forcedotcom&repo=code-analyzer&show_owner=true)](https://github.com/forcedotcom/code-analyzer){target=_blank}
 
 ## Configuration in MegaLinter
 
-- Enable code-analyzer-apexguru by adding `SALESFORCE_CODE_ANALYZER_APEXGURU` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable code-analyzer-apexguru by adding `SALESFORCE_CODE_ANALYZER_APEXGURU` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable code-analyzer-apexguru by adding `SALESFORCE_CODE_ANALYZER_APEXGURU` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable code-analyzer-apexguru by adding `SALESFORCE_CODE_ANALYZER_APEXGURU` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                                       | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |----------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -62,7 +73,7 @@ See more details in [Help](#help-content)
 | SALESFORCE_CODE_ANALYZER_APEXGURU_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
 | SALESFORCE_CODE_ANALYZER_APEXGURU_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
 | SALESFORCE_CODE_ANALYZER_APEXGURU_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling SALESFORCE_CODE_ANALYZER_APEXGURU and its pre/post commands                                                                                                                                                | None                                            |
-| SALESFORCE_CODE_ANALYZER_APEXGURU_CONFIG_FILE                  | code-analyzer-apexguru configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                       | `code-analyzer.yml`                             |
+| SALESFORCE_CODE_ANALYZER_APEXGURU_CONFIG_FILE                  | code-analyzer-apexguru configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                       | `code-analyzer.yml`, then `code-analyzer.yaml`  |
 | SALESFORCE_CODE_ANALYZER_APEXGURU_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | SALESFORCE_CODE_ANALYZER_APEXGURU_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
 | SALESFORCE_CODE_ANALYZER_APEXGURU_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
@@ -85,7 +96,7 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                       | Description                             | Embedded linters |                                                                                                                                                                                             Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:----------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor               |       135        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor               |       133        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
 |     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/) | Optimized for Salesforce based projects |        59        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-salesforce/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-salesforce) |
 
 ## Behind the scenes
@@ -114,7 +125,7 @@ sf code-analyzer run --rule-selector apexguru --workspace . --include-suggestion
 ### Help content
 
 ```shell
- ›   Warning: @salesforce/cli update available from 2.157.7 to 2.159.7.
+ ›   Warning: @salesforce/cli update available from 2.157.7 to 2.160.6.
 Analyze your code with a selection of rules to ensure good coding practices.
 
 USAGE
@@ -167,7 +178,7 @@ ARG NPM_SALESFORCE_CLI_VERSION=2.157.7
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
-ARG SFDX_HARDIS_VERSION=8.22.0
+ARG SFDX_HARDIS_VERSION=8.26.0
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
 ENV XDG_DATA_HOME=/usr/local/share
@@ -179,7 +190,7 @@ RUN sf plugins install @salesforce/plugin-packaging@${NPM_SALESFORCE_PLUGIN_PACK
 ENV SF_AUTOUPDATE_DISABLE=true SF_CLI_DISABLE_AUTOUPDATE=true
 # Linter install
 # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
 RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
     && (npm cache clean --force || true) \
     && find /usr/local/share/sf/node_modules -type f \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" \) -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete \
@@ -211,7 +222,7 @@ NATIVE_LINTERS: [SALESFORCE_CODE_ANALYZER_APEXGURU]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SALESFORCE_CODE_ANALYZER_APEXGURU"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@salesforce/cli@2.157.7" "@salesforce/plugin-code-analyzer@5.16.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@salesforce/cli@2.157.7" "@salesforce/plugin-code-analyzer@5.17.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     export SF_AUTOUPDATE_DISABLE="true"

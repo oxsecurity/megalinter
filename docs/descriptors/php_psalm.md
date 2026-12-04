@@ -27,12 +27,23 @@ description: How to use psalm (configure, ignore files, ignore errors, help & ve
 - **Framework Integration**: Specialized support for popular PHP frameworks with framework-specific analysis rules
 - **Performance Optimized**: Fast analysis with caching and incremental checking for large codebases
 
+<div class="ml-agent-fix" markdown>
+
+**Fix psalm errors with your coding agent**
+
+Ask your agent to _"fix the psalm errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [psalm fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/php_psalm.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+psalm runs [without Docker](https://megalinter.io/beta/install-native/): add `PHP_PSALM` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## psalm documentation
 
-- Version in MegaLinter: **Psalm.7.0.5@**
+- Version in MegaLinter: **Psalm.7.12.0@**
 - Visit [Official Web Site](https://psalm.dev){target=_blank}
 - See [How to configure psalm rules](https://psalm.dev/docs/running_psalm/configuration/){target=_blank}
-  - If custom `psalm.xml` config file isn't found, [psalm.xml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/psalm.xml){target=_blank} will be used
+- MegaLinter uses `psalm.xml` when found in the workspace or in its rules directories, otherwise the first of `psalm.xml.dist`, `psalm.dist.xml` found there
+  - If no custom config file is found, [psalm.xml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/psalm.xml){target=_blank} will be used
 - See [How to disable psalm rules in files](https://psalm.dev/docs/running_psalm/dealing_with_code_issues/#docblock-suppression){target=_blank}
 - See [Index of problems detected by psalm](https://psalm.dev/docs/running_psalm/issues/){target=_blank}
 
@@ -40,28 +51,28 @@ description: How to use psalm (configure, ignore files, ignore errors, help & ve
 
 ## Configuration in MegaLinter
 
-- Enable psalm by adding `PHP_PSALM` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable psalm by adding `PHP_PSALM` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable psalm by adding `PHP_PSALM` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable psalm by adding `PHP_PSALM` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-| Variable                               | Description                                                                                                                                                                                                                                                             | Default value                                   |
-|----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| PHP_PSALM_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                 |
-| PHP_PSALM_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                 |
-| PHP_PSALM_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with PHP_PSALM_CLI_LINT_MODE = project                                                                                                                                                          | Exclude no file                                 |
-| PHP_PSALM_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with PHP_PSALM_CLI_LINT_MODE = project                                                                                                                                                    | Exclude no file                                 |
-| PHP_PSALM_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `list_of_files`: Call the linter with the list of files as argument<br/>- `project`: Call the linter from the root of the project                                                     | `list_of_files`                                 |
-| PHP_PSALM_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                          |
-| PHP_PSALM_FILE_EXTENSIONS              | Allowed file extensions. `"*"` matches any extension, `""` matches empty extension. Empty list excludes all files<br/>Ex: `[".py", ""]`                                                                                                                                 | `[".php"]`                                      |
-| PHP_PSALM_FILE_NAMES_REGEX             | File name regex filters. Regular expression list for filtering files by their base names using regex full match. Empty list includes all files<br/>Ex: `["Dockerfile(-.+)?", "Jenkinsfile"]`                                                                            | Include every file                              |
-| PHP_PSALM_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
-| PHP_PSALM_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
-| PHP_PSALM_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling PHP_PSALM and its pre/post commands                                                                                                                                                                        | None                                            |
-| PHP_PSALM_CONFIG_FILE                  | psalm configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                        | `psalm.xml`                                     |
-| PHP_PSALM_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
-| PHP_PSALM_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| PHP_PSALM_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
-| PHP_PSALM_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
-| PHP_PSALM_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['psalm']`                                     |
+| Variable                               | Description                                                                                                                                                                                                                                                             | Default value                                        |
+|----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| PHP_PSALM_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                      |
+| PHP_PSALM_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                      |
+| PHP_PSALM_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with PHP_PSALM_CLI_LINT_MODE = project                                                                                                                                                          | Exclude no file                                      |
+| PHP_PSALM_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with PHP_PSALM_CLI_LINT_MODE = project                                                                                                                                                    | Exclude no file                                      |
+| PHP_PSALM_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `list_of_files`: Call the linter with the list of files as argument<br/>- `project`: Call the linter from the root of the project                                                     | `list_of_files`                                      |
+| PHP_PSALM_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                               |
+| PHP_PSALM_FILE_EXTENSIONS              | Allowed file extensions. `"*"` matches any extension, `""` matches empty extension. Empty list excludes all files<br/>Ex: `[".py", ""]`                                                                                                                                 | `[".php"]`                                           |
+| PHP_PSALM_FILE_NAMES_REGEX             | File name regex filters. Regular expression list for filtering files by their base names using regex full match. Empty list includes all files<br/>Ex: `["Dockerfile(-.+)?", "Jenkinsfile"]`                                                                            | Include every file                                   |
+| PHP_PSALM_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                                 |
+| PHP_PSALM_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                                 |
+| PHP_PSALM_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling PHP_PSALM and its pre/post commands                                                                                                                                                                        | None                                                 |
+| PHP_PSALM_CONFIG_FILE                  | psalm configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                        | `psalm.xml`, then `psalm.xml.dist`, `psalm.dist.xml` |
+| PHP_PSALM_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules      |
+| PHP_PSALM_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                              |
+| PHP_PSALM_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                  |
+| PHP_PSALM_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                |
+| PHP_PSALM_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['psalm']`                                          |
 
 ## IDE Integration
 
@@ -78,8 +89,8 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
 |         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        58        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
 
 ## Behind the scenes
@@ -138,11 +149,13 @@ Basic configuration:
     --force-jit
         Enable JIT acceleration. Exits immediately if JIT cannot be enabled.
 
-    --threads=INT
+    --threads=INT|auto
         If greater than one, Psalm will run the scan and analysis on multiple threads, speeding things up.
+        `auto` (the default) uses the threads setting of the config, or else one thread per CPU core.
 
-    --scan-threads=INT
+    --scan-threads=INT|auto
         If greater than one, Psalm will run the scan on multiple threads, speeding things up (if specified, takes priority over the --threads flag).
+        `auto` (the default) uses the scanThreads setting of the config, or else one thread per CPU core.
 
     --no-diff
         Turns off Psalm’s diff mode, checks all files regardless of whether they’ve changed.
@@ -165,6 +178,9 @@ Surfacing issues:
         Look for unused code. Options are 'auto' or 'always'. If no value is specified, default is 'auto'.
         Unused code detection is already on by default (see the findUnusedCode config option)
 
+    --find-unused-variables
+        Look for unused variables
+
     --find-unused-psalm-suppress
         Finds all @psalm-suppress annotations that aren’t used, including those on
         classes, interfaces, traits and enums. @psalm-suppress of Tainted* issues is
@@ -177,7 +193,7 @@ Surfacing issues:
     --no-suggestions
         Hide suggestions
 
-    --taint-analysis
+    --taint-analysis, --track-tainted-input, --security-analysis
         Run Psalm in taint analysis mode – see https://psalm.dev/docs/security_analysis for more info
 
     --dump-taint-graph=OUTPUT_PATH
@@ -209,8 +225,9 @@ Plugins:
 Output:
     -m, --monochrome
         Enable monochrome output.
-        Auto-enabled when NO_COLOR is set to a non-empty value or when
-        an AI coding agent is driving the shell.
+        Auto-enabled when NO_COLOR is set to a non-empty value, when
+        TERM=dumb, or when an AI coding agent is driving the shell.
+        FORCE_COLOR set to a non-empty value forces colors on instead.
 
     --output-format=console
         Changes the output format.
@@ -218,6 +235,9 @@ Output:
             by-issue-level, checkstyle, codeclimate, compact, console, count, emacs,
             github, json, json-summary, junit, phpstorm, pylint, sarif, sonarqube,
             table, text, xml
+
+    --pretty-print
+        Pretty-print JSON output
 
     --no-progress
         Disable the progress indicator.
@@ -230,6 +250,11 @@ Output:
 
     --stats
         Shows a breakdown of Psalm’s ability to infer types in the codebase
+
+    --min-type-coverage=PERCENTAGE
+        Exit with status 2 when Psalm infers types for less than PERCENTAGE of the codebase (0 to 100,
+        at most two decimals). Cannot be combined with file paths, --set-baseline or --update-baseline.
+        Overrides the minTypeCoverage config option
 
 Reports:
     --report=PATH
@@ -288,6 +313,9 @@ Miscellaneous:
     --debug-by-line
         Debug information on a line-by-line level
 
+    --debug-performance
+        Show performance information
+
     --debug-emitted-issues
         Print a php backtrace to stderr when emitting issues.
 
@@ -305,6 +333,9 @@ Miscellaneous:
 
     --alter
         Run Psalter
+
+    --refactor
+        Run Psalm Refactor
 
     --review
         Run the psalm-review tool
@@ -324,7 +355,7 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=vimeo/psalm
-ARG PHP_VIMEO_PSALM_VERSION=7.0.5
+ARG PHP_VIMEO_PSALM_VERSION=7.12.0
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require vimeo/psalm:${PHP_VIMEO_PSALM_VERSION}
 
 ```
@@ -354,7 +385,7 @@ NATIVE_LINTERS: [PHP_PSALM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PSALM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.0.5/psalm.phar &&
+    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.12.0/psalm.phar &&
       chmod +x "$INSTALL_DIR/psalm.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # psalm: run php "$INSTALL_DIR/psalm.phar"
@@ -365,7 +396,7 @@ NATIVE_LINTERS: [PHP_PSALM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PSALM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.0.5/psalm.phar &&
+    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.12.0/psalm.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # psalm: run php "$INSTALL_DIR/psalm.phar"
     ```

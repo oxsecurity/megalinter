@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/repository_grype/>
 - Official documentation: <https://github.com/anchore/grype>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.grype.yaml` (custom path can be defined with `REPOSITORY_GRYPE_CONFIG_FILE`)
+- Configuration file: `.grype.yaml` (else `.grype.yml`, in that order; custom path can be defined with `REPOSITORY_GRYPE_CONFIG_FILE`)
 - Rules index: <https://github.com/anchore/grype#vulnerability-summary>
 - Rules configuration: <https://github.com/anchore/grype#configuration>
 - Error line format (regex): `(Low|Medium|High|Critical)`

@@ -36,12 +36,23 @@ description: How to use tflint (configure, ignore files, ignore errors, help & v
 Note: It's recommended to create your own `.tflint.hcl` custom config file tailored to your project's specific needs.
 The default configuration enables all supported languages and rules, which may not be optimal for every project.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix tflint errors with your coding agent**
+
+Ask your agent to _"fix the tflint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [tflint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tflint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+tflint also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+
+</div>
+
 ## tflint documentation
 
 - Version in MegaLinter: **0.65.0**
 - Visit [Official Web Site](https://github.com/terraform-linters/tflint#readme){target=_blank}
 - See [How to configure tflint rules](https://github.com/terraform-linters/tflint/blob/master/docs/user-guide/config.md){target=_blank}
-  - If custom `.tflint.hcl` config file isn't found, [.tflint.hcl](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.tflint.hcl){target=_blank} will be used
+- MegaLinter uses `.tflint.hcl` when found in the workspace or in its rules directories, otherwise the first of `.tflint.json` found there
+  - If no custom config file is found, [.tflint.hcl](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.tflint.hcl){target=_blank} will be used
 - See [How to disable tflint rules in files](https://github.com/terraform-linters/tflint/blob/master/docs/user-guide/annotations.md){target=_blank}
 - See [Index of problems detected by tflint](https://github.com/terraform-linters/tflint-ruleset-terraform/blob/main/docs/rules/README.md){target=_blank}
 
@@ -49,8 +60,8 @@ The default configuration enables all supported languages and rules, which may n
 
 ## Configuration in MegaLinter
 
-- Enable tflint by adding `TERRAFORM_TFLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable tflint by adding `TERRAFORM_TFLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable tflint by adding `TERRAFORM_TFLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable tflint by adding `TERRAFORM_TFLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                      | Description                                                                                                                                                                                                                                                                        | Default value                                   |
 |-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -67,7 +78,7 @@ The default configuration enables all supported languages and rules, which may n
 | TERRAFORM_TFLINT_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                                     | None                                            |
 | TERRAFORM_TFLINT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                                      | None                                            |
 | TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling TERRAFORM_TFLINT and its pre/post commands                                                                                                                                                                            | None                                            |
-| TERRAFORM_TFLINT_CONFIG_FILE                  | tflint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                                  | `.tflint.hcl`                                   |
+| TERRAFORM_TFLINT_CONFIG_FILE                  | tflint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                                  | `.tflint.hcl`, then `.tflint.json`              |
 | TERRAFORM_TFLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                                       | Workspace folder, then MegaLinter default rules |
 | TERRAFORM_TFLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                                         | `false`                                         |
 | TERRAFORM_TFLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                                   | `0`                                             |
@@ -80,9 +91,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |                                                                                                                                                                                           Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       135        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |       100        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)   | Optimized for security                          |        24        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       133        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        99        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)   | Optimized for security                          |        23        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
 |      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        58        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
 
 ## Behind the scenes

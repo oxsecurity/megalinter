@@ -25,12 +25,23 @@ description: How to use rubocop (configure, ignore files, ignore errors, help & 
 - **Performance Analysis**: Built-in performance cops to identify inefficient code patterns and suggest optimizations
 - **Gradual Adoption**: Supports incremental adoption with file exclusions and rule-by-rule enabling for legacy codebases
 
+<div class="ml-agent-fix" markdown>
+
+**Fix rubocop errors with your coding agent**
+
+Ask your agent to _"fix the rubocop errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [rubocop fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/ruby_rubocop.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+rubocop runs [without Docker](https://megalinter.io/beta/install-native/): add `RUBY_RUBOCOP` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## rubocop documentation
 
 - Version in MegaLinter: **1.92.2**
 - Visit [Official Web Site](https://rubocop.org/){target=_blank}
 - See [How to configure rubocop rules](https://docs.rubocop.org/rubocop/configuration.html){target=_blank}
-  - If custom `.ruby-lint.yml` config file isn't found, [.ruby-lint.yml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.ruby-lint.yml){target=_blank} will be used
+- MegaLinter uses `.ruby-lint.yml` when found in the workspace or in its rules directories, otherwise the first of `.rubocop.yml` found there
+  - If no custom config file is found, [.ruby-lint.yml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.ruby-lint.yml){target=_blank} will be used
 - See [How to disable rubocop rules in files](https://docs.rubocop.org/rubocop/configuration.html#disabling-cops-within-source-code){target=_blank}
 - See [Index of problems detected by rubocop](https://docs.rubocop.org/rubocop/cops.html){target=_blank}
 
@@ -38,10 +49,10 @@ description: How to use rubocop (configure, ignore files, ignore errors, help & 
 
 ## Configuration in MegaLinter
 
-- Enable rubocop by adding `RUBY_RUBOCOP` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable rubocop by adding `RUBY_RUBOCOP` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable rubocop by adding `RUBY_RUBOCOP` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable rubocop by adding `RUBY_RUBOCOP` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `RUBY_RUBOCOP` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `RUBY_RUBOCOP` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                  | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |-------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -56,7 +67,7 @@ description: How to use rubocop (configure, ignore files, ignore errors, help & 
 | RUBY_RUBOCOP_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
 | RUBY_RUBOCOP_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
 | RUBY_RUBOCOP_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling RUBY_RUBOCOP and its pre/post commands                                                                                                                                                                     | None                                            |
-| RUBY_RUBOCOP_CONFIG_FILE                  | rubocop configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                      | `.ruby-lint.yml`                                |
+| RUBY_RUBOCOP_CONFIG_FILE                  | rubocop configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                      | `.ruby-lint.yml`, then `.rubocop.yml`           |
 | RUBY_RUBOCOP_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | RUBY_RUBOCOP_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
 | RUBY_RUBOCOP_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
@@ -82,8 +93,8 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
 |        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a>         | [ruby](https://megalinter.io/beta/flavors/ruby/)       | Optimized for RUBY based projects               |        54        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-ruby/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-ruby) |
 
 ## Behind the scenes
@@ -346,7 +357,7 @@ Profiling Options:
 # renovate: datasource=rubygems depName=rubocop
 ARG GEM_RUBOCOP_VERSION=1.92.2
 # renovate: datasource=rubygems depName=rubocop-github
-ARG GEM_RUBOCOP_GITHUB_VERSION=0.29.0
+ARG GEM_RUBOCOP_GITHUB_VERSION=0.30.0
 # renovate: datasource=rubygems depName=rubocop-performance
 ARG GEM_RUBOCOP_PERFORMANCE_VERSION=1.27.0
 # renovate: datasource=rubygems depName=rubocop-rails
@@ -359,7 +370,7 @@ ARG GEM_RUBOCOP_RSPEC_VERSION=3.10.2
 
 - GEM packages (Ruby) :
   - [rubocop:1.92.2](https://rubygems.org/gems/rubocop/versions/1.92.2)
-  - [rubocop-github:0.29.0](https://rubygems.org/gems/rubocop-github/versions/0.29.0)
+  - [rubocop-github:0.30.0](https://rubygems.org/gems/rubocop-github/versions/0.30.0)
   - [rubocop-performance:1.27.0](https://rubygems.org/gems/rubocop-performance/versions/1.27.0)
   - [rubocop-rails:2.38.0](https://rubygems.org/gems/rubocop-rails/versions/2.38.0)
   - [rubocop-rake:0.7.1](https://rubygems.org/gems/rubocop-rake/versions/0.7.1)
@@ -388,7 +399,7 @@ NATIVE_LINTERS: [RUBY_RUBOCOP]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/RUBY_RUBOCOP"
-    gem install --no-document --install-dir "$INSTALL_DIR" "rubocop:1.92.2" "rubocop-github:0.29.0" "rubocop-performance:1.27.0" "rubocop-rails:2.38.0" "rubocop-rake:0.7.1" "rubocop-rspec:3.10.2"
+    gem install --no-document --install-dir "$INSTALL_DIR" "rubocop:1.92.2" "rubocop-github:0.30.0" "rubocop-performance:1.27.0" "rubocop-rails:2.38.0" "rubocop-rake:0.7.1" "rubocop-rspec:3.10.2"
     export GEM_HOME="$INSTALL_DIR"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```

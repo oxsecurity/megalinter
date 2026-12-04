@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/python_pylint/>
 - Official documentation: <https://pylint.readthedocs.io>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.pylintrc` (custom path can be defined with `PYTHON_PYLINT_CONFIG_FILE`)
+- Configuration file: `.pylintrc` (else `pylintrc`, `pylintrc.toml`, `.pylintrc.toml`, in that order; custom path can be defined with `PYTHON_PYLINT_CONFIG_FILE`)
 - Rules index: <https://pylint.readthedocs.io/en/stable/user_guide/messages/index.html>
 - Rules configuration: <https://pylint.readthedocs.io/en/stable/user_guide/configuration/index.html>
 - How to disable rules inline: <https://pylint.readthedocs.io/en/stable/user_guide/messages/message_control.html>

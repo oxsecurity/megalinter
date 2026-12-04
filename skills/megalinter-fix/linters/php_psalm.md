@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/php_psalm/>
 - Official documentation: <https://psalm.dev>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `psalm.xml` (custom path can be defined with `PHP_PSALM_CONFIG_FILE`)
+- Configuration file: `psalm.xml` (else `psalm.xml.dist`, `psalm.dist.xml`, in that order; custom path can be defined with `PHP_PSALM_CONFIG_FILE`)
 - Rules index: <https://psalm.dev/docs/running_psalm/issues/>
 - Rules configuration: <https://psalm.dev/docs/running_psalm/configuration/>
 - How to disable rules inline: <https://psalm.dev/docs/running_psalm/dealing_with_code_issues/#docblock-suppression>

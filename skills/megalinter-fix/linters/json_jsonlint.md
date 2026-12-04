@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/json_jsonlint/>
 - Official documentation: <https://github.com/prantlf/jsonlint>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.jsonlintrc` (custom path can be defined with `JSON_JSONLINT_CONFIG_FILE`)
+- Configuration file: `.jsonlintrc` (else `.jsonlintrc.json`, `.jsonlintrc.yaml`, `.jsonlintrc.yml`, in that order; custom path can be defined with `JSON_JSONLINT_CONFIG_FILE`)
 - Rules index: <https://github.com/prantlf/jsonlint#configuration>
 - Rules configuration: <https://github.com/prantlf/jsonlint#configuration>
 - MegaLinter tuning variables (in `.mega-linter.yml`):

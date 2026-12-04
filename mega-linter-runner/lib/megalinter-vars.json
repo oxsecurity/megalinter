@@ -282,7 +282,7 @@
       "name": "ACTION_ACTIONLINT_CONFIG_FILE",
       "type": "string",
       "title": "ACTION_ACTIONLINT: Custom config file name",
-      "description": "ACTION_ACTIONLINT: User custom config file name if different from default",
+      "description": "ACTION_ACTIONLINT: User custom config file name if different from default (without it, `actionlint.yaml` are also searched after `actionlint.yml`)",
       "default": "actionlint.yml",
       "category": "ACTION_ACTIONLINT",
       "section": "LINTER_COMMAND"
@@ -546,7 +546,7 @@
       "name": "ACTION_ZIZMOR_CONFIG_FILE",
       "type": "string",
       "title": "ACTION_ZIZMOR: Custom config file name",
-      "description": "ACTION_ZIZMOR: User custom config file name if different from default",
+      "description": "ACTION_ZIZMOR: User custom config file name if different from default (without it, `zizmor.yaml` are also searched after `zizmor.yml`)",
       "default": "zizmor.yml",
       "category": "ACTION_ZIZMOR",
       "section": "LINTER_COMMAND"
@@ -767,7 +767,7 @@
       "name": "ANSIBLE_ANSIBLE_LINT_CONFIG_FILE",
       "type": "string",
       "title": "ANSIBLE_ANSIBLE_LINT: Custom config file name",
-      "description": "ANSIBLE_ANSIBLE_LINT: User custom config file name if different from default",
+      "description": "ANSIBLE_ANSIBLE_LINT: User custom config file name if different from default (without it, `.ansible-lint.yml`, `.ansible-lint.yaml` are also searched after `.ansible-lint`)",
       "default": ".ansible-lint",
       "category": "ANSIBLE_ANSIBLE_LINT",
       "section": "LINTER_COMMAND"
@@ -1286,7 +1286,7 @@
       "name": "API_SPECTRAL_CONFIG_FILE",
       "type": "string",
       "title": "API_SPECTRAL: Custom config file name",
-      "description": "API_SPECTRAL: User custom config file name if different from default",
+      "description": "API_SPECTRAL: User custom config file name if different from default (without it, `.spectral.yml`, `.spectral.json`, `.spectral.js`, `.spectral.mjs`, `spectral.yaml`, `spectral.yml`, `spectral.json`, `spectral.js`, `spectral.mjs` are also searched after `.spectral.yaml`)",
       "default": ".spectral.yaml",
       "category": "API_SPECTRAL",
       "section": "LINTER_COMMAND"
@@ -2183,7 +2183,7 @@
       "name": "BASH_SHELLCHECK_CONFIG_FILE",
       "type": "string",
       "title": "BASH_SHELLCHECK: Custom config file name",
-      "description": "BASH_SHELLCHECK: User custom config file name if different from default",
+      "description": "BASH_SHELLCHECK: User custom config file name if different from default (without it, `shellcheckrc` are also searched after `.shellcheckrc`)",
       "default": ".shellcheckrc",
       "category": "BASH_SHELLCHECK",
       "section": "LINTER_COMMAND"
@@ -3304,7 +3304,7 @@
       "name": "CLOUDFORMATION_CFN_LINT_CONFIG_FILE",
       "type": "string",
       "title": "CLOUDFORMATION_CFN_LINT: Custom config file name",
-      "description": "CLOUDFORMATION_CFN_LINT: User custom config file name if different from default",
+      "description": "CLOUDFORMATION_CFN_LINT: User custom config file name if different from default (without it, `.cfnlintrc`, `.cfnlintrc.yaml` are also searched after `.cfnlintrc.yml`)",
       "default": ".cfnlintrc.yml",
       "category": "CLOUDFORMATION_CFN_LINT",
       "section": "LINTER_COMMAND"
@@ -4767,7 +4767,7 @@
       "name": "CSHARP_CSHARPIER_CONFIG_FILE",
       "type": "string",
       "title": "CSHARP_CSHARPIER: Custom config file name",
-      "description": "CSHARP_CSHARPIER: User custom config file name if different from default",
+      "description": "CSHARP_CSHARPIER: User custom config file name if different from default (without it, `.csharpierrc.json`, `.csharpierrc.yaml`, `.csharpierrc.yml` are also searched after `.csharpierrc`)",
       "default": ".csharpierrc",
       "category": "CSHARP_CSHARPIER",
       "section": "LINTER_COMMAND"
@@ -5400,7 +5400,7 @@
       "name": "CSS_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "CSS_BIOME: Custom config file name",
-      "description": "CSS_BIOME: User custom config file name if different from default",
+      "description": "CSS_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "CSS_BIOME",
       "section": "LINTER_COMMAND"
@@ -5831,7 +5831,7 @@
       "name": "CSS_STYLELINT_CONFIG_FILE",
       "type": "string",
       "title": "CSS_STYLELINT: Custom config file name",
-      "description": "CSS_STYLELINT: User custom config file name if different from default",
+      "description": "CSS_STYLELINT: User custom config file name if different from default (without it, `.stylelintrc`, `.stylelintrc.yaml`, `.stylelintrc.yml`, `.stylelintrc.js`, `.stylelintrc.cjs`, `.stylelintrc.mjs`, `stylelint.config.js`, `stylelint.config.cjs`, `stylelint.config.mjs` are also searched after `.stylelintrc.json`)",
       "default": ".stylelintrc.json",
       "category": "CSS_STYLELINT",
       "section": "LINTER_COMMAND"
@@ -7565,7 +7565,7 @@
       "name": "DOCKERFILE_HADOLINT_CONFIG_FILE",
       "type": "string",
       "title": "DOCKERFILE_HADOLINT: Custom config file name",
-      "description": "DOCKERFILE_HADOLINT: User custom config file name if different from default",
+      "description": "DOCKERFILE_HADOLINT: User custom config file name if different from default (without it, `.hadolint.yml` are also searched after `.hadolint.yaml`)",
       "default": ".hadolint.yaml",
       "category": "DOCKERFILE_HADOLINT",
       "section": "LINTER_COMMAND"
@@ -9350,7 +9350,7 @@
       "name": "GO_GOLANGCI_LINT_CONFIG_FILE",
       "type": "string",
       "title": "GO_GOLANGCI_LINT: Custom config file name",
-      "description": "GO_GOLANGCI_LINT: User custom config file name if different from default",
+      "description": "GO_GOLANGCI_LINT: User custom config file name if different from default (without it, `.golangci.yaml`, `.golangci.toml`, `.golangci.json` are also searched after `.golangci.yml`)",
       "default": ".golangci.yml",
       "category": "GO_GOLANGCI_LINT",
       "section": "LINTER_COMMAND"
@@ -9786,7 +9786,7 @@
       "name": "GRAPHQL_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "GRAPHQL_BIOME: Custom config file name",
-      "description": "GRAPHQL_BIOME: User custom config file name if different from default",
+      "description": "GRAPHQL_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "GRAPHQL_BIOME",
       "section": "LINTER_COMMAND"
@@ -10292,7 +10292,7 @@
       "name": "GROOVY_NPM_GROOVY_LINT_CONFIG_FILE",
       "type": "string",
       "title": "GROOVY_NPM_GROOVY_LINT: Custom config file name",
-      "description": "GROOVY_NPM_GROOVY_LINT: User custom config file name if different from default",
+      "description": "GROOVY_NPM_GROOVY_LINT: User custom config file name if different from default (without it, `.groovylintrc.js`, `.groovylintrc.cjs`, `.groovylintrc.yml`, `.groovylintrc.yaml`, `.groovylintrc` are also searched after `.groovylintrc.json`)",
       "default": ".groovylintrc.json",
       "category": "GROOVY_NPM_GROOVY_LINT",
       "section": "LINTER_COMMAND"
@@ -11010,7 +11010,7 @@
       "name": "JAVASCRIPT_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "JAVASCRIPT_BIOME: Custom config file name",
-      "description": "JAVASCRIPT_BIOME: User custom config file name if different from default",
+      "description": "JAVASCRIPT_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "JAVASCRIPT_BIOME",
       "section": "LINTER_COMMAND"
@@ -11233,7 +11233,7 @@
       "name": "JAVASCRIPT_ES_CONFIG_FILE",
       "type": "string",
       "title": "JAVASCRIPT_ES: Custom config file name",
-      "description": "JAVASCRIPT_ES: User custom config file name if different from default",
+      "description": "JAVASCRIPT_ES: User custom config file name if different from default (without it, `eslint.config.mjs`, `eslint.config.cjs` are also searched after `eslint.config.js`)",
       "default": "eslint.config.js",
       "category": "JAVASCRIPT_ES",
       "section": "LINTER_COMMAND"
@@ -11481,7 +11481,7 @@
       "name": "JAVASCRIPT_PRETTIER_CONFIG_FILE",
       "type": "string",
       "title": "JAVASCRIPT_PRETTIER: Custom config file name",
-      "description": "JAVASCRIPT_PRETTIER: User custom config file name if different from default",
+      "description": "JAVASCRIPT_PRETTIER: User custom config file name if different from default (without it, `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` are also searched after `.prettierrc.json`)",
       "default": ".prettierrc.json",
       "category": "JAVASCRIPT_PRETTIER",
       "section": "LINTER_COMMAND"
@@ -12371,7 +12371,7 @@
       "name": "JSON_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "JSON_BIOME: Custom config file name",
-      "description": "JSON_BIOME: User custom config file name if different from default",
+      "description": "JSON_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "JSON_BIOME",
       "section": "LINTER_COMMAND"
@@ -12788,7 +12788,7 @@
       "name": "JSON_JSONLINT_CONFIG_FILE",
       "type": "string",
       "title": "JSON_JSONLINT: Custom config file name",
-      "description": "JSON_JSONLINT: User custom config file name if different from default",
+      "description": "JSON_JSONLINT: User custom config file name if different from default (without it, `.jsonlintrc.json`, `.jsonlintrc.yaml`, `.jsonlintrc.yml` are also searched after `.jsonlintrc`)",
       "default": ".jsonlintrc",
       "category": "JSON_JSONLINT",
       "section": "LINTER_COMMAND"
@@ -12992,7 +12992,7 @@
       "name": "JSON_NPM_PACKAGE_JSON_LINT_CONFIG_FILE",
       "type": "string",
       "title": "JSON_NPM_PACKAGE_JSON_LINT: Custom config file name",
-      "description": "JSON_NPM_PACKAGE_JSON_LINT: User custom config file name if different from default",
+      "description": "JSON_NPM_PACKAGE_JSON_LINT: User custom config file name if different from default (without it, `.npmpackagejsonlintrc`, `.npmpackagejsonlintrc.yaml`, `.npmpackagejsonlintrc.yml`, `.npmpackagejsonlintrc.js`, `.npmpackagejsonlintrc.cjs`, `npmpackagejsonlint.config.js`, `npmpackagejsonlint.config.cjs` are also searched after `.npmpackagejsonlintrc.json`)",
       "default": ".npmpackagejsonlintrc.json",
       "category": "JSON_NPM_PACKAGE_JSON_LINT",
       "section": "LINTER_COMMAND"
@@ -13217,7 +13217,7 @@
       "name": "JSON_PRETTIER_CONFIG_FILE",
       "type": "string",
       "title": "JSON_PRETTIER: Custom config file name",
-      "description": "JSON_PRETTIER: User custom config file name if different from default",
+      "description": "JSON_PRETTIER: User custom config file name if different from default (without it, `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` are also searched after `.prettierrc.json`)",
       "default": ".prettierrc.json",
       "category": "JSON_PRETTIER",
       "section": "LINTER_COMMAND"
@@ -13668,7 +13668,7 @@
       "name": "JSX_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "JSX_BIOME: Custom config file name",
-      "description": "JSX_BIOME: User custom config file name if different from default",
+      "description": "JSX_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "JSX_BIOME",
       "section": "LINTER_COMMAND"
@@ -13874,7 +13874,7 @@
       "name": "JSX_ESLINT_CONFIG_FILE",
       "type": "string",
       "title": "JSX_ESLINT: Custom config file name",
-      "description": "JSX_ESLINT: User custom config file name if different from default",
+      "description": "JSX_ESLINT: User custom config file name if different from default (without it, `eslint.config.js`, `eslint.config.mjs` are also searched after `eslint.config.cjs`)",
       "default": "eslint.config.cjs",
       "category": "JSX_ESLINT",
       "section": "LINTER_COMMAND"
@@ -16608,7 +16608,7 @@
       "name": "LUA_STYLUA_CONFIG_FILE",
       "type": "string",
       "title": "LUA_STYLUA: Custom config file name",
-      "description": "LUA_STYLUA: User custom config file name if different from default",
+      "description": "LUA_STYLUA: User custom config file name if different from default (without it, `.stylua.toml` are also searched after `stylua.toml`)",
       "default": "stylua.toml",
       "category": "LUA_STYLUA",
       "section": "LINTER_COMMAND"
@@ -17094,7 +17094,7 @@
       "name": "MARKDOWN_MARKDOWNLINT_CONFIG_FILE",
       "type": "string",
       "title": "MARKDOWN_MARKDOWNLINT: Custom config file name",
-      "description": "MARKDOWN_MARKDOWNLINT: User custom config file name if different from default",
+      "description": "MARKDOWN_MARKDOWNLINT: User custom config file name if different from default (without it, `.markdownlint.jsonc`, `.markdownlint.yaml`, `.markdownlint.yml` are also searched after `.markdownlint.json`)",
       "default": ".markdownlint.json",
       "category": "MARKDOWN_MARKDOWNLINT",
       "section": "LINTER_COMMAND"
@@ -17927,7 +17927,7 @@
       "name": "MARKDOWN_RUMDL_CONFIG_FILE",
       "type": "string",
       "title": "MARKDOWN_RUMDL: Custom config file name",
-      "description": "MARKDOWN_RUMDL: User custom config file name if different from default",
+      "description": "MARKDOWN_RUMDL: User custom config file name if different from default (without it, `rumdl.toml` are also searched after `.rumdl.toml`)",
       "default": ".rumdl.toml",
       "category": "MARKDOWN_RUMDL",
       "section": "LINTER_COMMAND"
@@ -18774,7 +18774,7 @@
       "name": "PHP_PHPCSFIXER_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PHPCSFIXER: Custom config file name",
-      "description": "PHP_PHPCSFIXER: User custom config file name if different from default",
+      "description": "PHP_PHPCSFIXER: User custom config file name if different from default (without it, `.php-cs-fixer.php` are also searched after `.php-cs-fixer.dist.php`)",
       "default": ".php-cs-fixer.dist.php",
       "category": "PHP_PHPCSFIXER",
       "section": "LINTER_COMMAND"
@@ -18980,7 +18980,7 @@
       "name": "PHP_PHPCS_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PHPCS: Custom config file name",
-      "description": "PHP_PHPCS: User custom config file name if different from default",
+      "description": "PHP_PHPCS: User custom config file name if different from default (without it, `.phpcs.xml`, `.phpcs.xml.dist`, `phpcs.xml.dist` are also searched after `phpcs.xml`)",
       "default": "phpcs.xml",
       "category": "PHP_PHPCS",
       "section": "LINTER_COMMAND"
@@ -19186,7 +19186,7 @@
       "name": "PHP_PHPLINT_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PHPLINT: Custom config file name",
-      "description": "PHP_PHPLINT: User custom config file name if different from default",
+      "description": "PHP_PHPLINT: User custom config file name if different from default (without it, `.phplint.php`, `.phplint.yaml`, `.phplint.json`, `.phplint.dist.php`, `.phplint.dist.yaml`, `.phplint.dist.yml`, `.phplint.dist.json` are also searched after `.phplint.yml`)",
       "default": ".phplint.yml",
       "category": "PHP_PHPLINT",
       "section": "LINTER_COMMAND"
@@ -19392,7 +19392,7 @@
       "name": "PHP_PHPSTAN_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PHPSTAN: Custom config file name",
-      "description": "PHP_PHPSTAN: User custom config file name if different from default",
+      "description": "PHP_PHPSTAN: User custom config file name if different from default (without it, `.phpstan.neon`, `phpstan.neon`, `.phpstan.neon.dist`, `.phpstan.dist.neon`, `phpstan.dist.neon` are also searched after `phpstan.neon.dist`)",
       "default": "phpstan.neon.dist",
       "category": "PHP_PHPSTAN",
       "section": "LINTER_COMMAND"
@@ -19632,7 +19632,7 @@
       "name": "PHP_PSALM_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PSALM: Custom config file name",
-      "description": "PHP_PSALM: User custom config file name if different from default",
+      "description": "PHP_PSALM: User custom config file name if different from default (without it, `psalm.xml.dist`, `psalm.dist.xml` are also searched after `psalm.xml`)",
       "default": "psalm.xml",
       "category": "PHP_PSALM",
       "section": "LINTER_COMMAND"
@@ -20465,7 +20465,7 @@
       "name": "PROTOBUF_PROTOLINT_CONFIG_FILE",
       "type": "string",
       "title": "PROTOBUF_PROTOLINT: Custom config file name",
-      "description": "PROTOBUF_PROTOLINT: User custom config file name if different from default",
+      "description": "PROTOBUF_PROTOLINT: User custom config file name if different from default (without it, `.protolint.yaml`, `.protolint.yml`, `protolint.yaml`, `protolint.yml` are also searched after `.protolintrc.yml`)",
       "default": ".protolintrc.yml",
       "category": "PROTOBUF_PROTOLINT",
       "section": "LINTER_COMMAND"
@@ -21786,7 +21786,7 @@
       "name": "PYTHON_MYPY_CONFIG_FILE",
       "type": "string",
       "title": "PYTHON_MYPY: Custom config file name",
-      "description": "PYTHON_MYPY: User custom config file name if different from default",
+      "description": "PYTHON_MYPY: User custom config file name if different from default (without it, `mypy.ini` are also searched after `.mypy.ini`)",
       "default": ".mypy.ini",
       "category": "PYTHON_MYPY",
       "section": "LINTER_COMMAND"
@@ -22233,7 +22233,7 @@
       "name": "PYTHON_PYLINT_CONFIG_FILE",
       "type": "string",
       "title": "PYTHON_PYLINT: Custom config file name",
-      "description": "PYTHON_PYLINT: User custom config file name if different from default",
+      "description": "PYTHON_PYLINT: User custom config file name if different from default (without it, `pylintrc`, `pylintrc.toml`, `.pylintrc.toml` are also searched after `.pylintrc`)",
       "default": ".pylintrc",
       "category": "PYTHON_PYLINT",
       "section": "LINTER_COMMAND"
@@ -22647,7 +22647,7 @@
       "name": "PYTHON_RUFF_CONFIG_FILE",
       "type": "string",
       "title": "PYTHON_RUFF: Custom config file name",
-      "description": "PYTHON_RUFF: User custom config file name if different from default",
+      "description": "PYTHON_RUFF: User custom config file name if different from default (without it, `ruff.toml` are also searched after `.ruff.toml`)",
       "default": ".ruff.toml",
       "category": "PYTHON_RUFF",
       "section": "LINTER_COMMAND"
@@ -22782,7 +22782,7 @@
       "name": "PYTHON_RUFF_FORMAT_CONFIG_FILE",
       "type": "string",
       "title": "PYTHON_RUFF_FORMAT: Custom config file name",
-      "description": "PYTHON_RUFF_FORMAT: User custom config file name if different from default",
+      "description": "PYTHON_RUFF_FORMAT: User custom config file name if different from default (without it, `ruff.toml` are also searched after `.ruff.toml`)",
       "default": ".ruff.toml",
       "category": "PYTHON_RUFF_FORMAT",
       "section": "LINTER_COMMAND"
@@ -23768,7 +23768,7 @@
       "name": "REPOSITORY_CHECKOV_CONFIG_FILE",
       "type": "string",
       "title": "REPOSITORY_CHECKOV: Custom config file name",
-      "description": "REPOSITORY_CHECKOV: User custom config file name if different from default",
+      "description": "REPOSITORY_CHECKOV: User custom config file name if different from default (without it, `.checkov.yaml` are also searched after `.checkov.yml`)",
       "default": ".checkov.yml",
       "category": "REPOSITORY_CHECKOV",
       "section": "LINTER_COMMAND"
@@ -24725,7 +24725,7 @@
       "name": "REPOSITORY_GRYPE_CONFIG_FILE",
       "type": "string",
       "title": "REPOSITORY_GRYPE: Custom config file name",
-      "description": "REPOSITORY_GRYPE: User custom config file name if different from default",
+      "description": "REPOSITORY_GRYPE: User custom config file name if different from default (without it, `.grype.yml` are also searched after `.grype.yaml`)",
       "default": ".grype.yaml",
       "category": "REPOSITORY_GRYPE",
       "section": "LINTER_COMMAND"
@@ -25599,7 +25599,7 @@
       "name": "REPOSITORY_SECRETLINT_CONFIG_FILE",
       "type": "string",
       "title": "REPOSITORY_SECRETLINT: Custom config file name",
-      "description": "REPOSITORY_SECRETLINT: User custom config file name if different from default",
+      "description": "REPOSITORY_SECRETLINT: User custom config file name if different from default (without it, `.secretlintrc.yaml`, `.secretlintrc.yml`, `.secretlintrc.js`, `.secretlintrc` are also searched after `.secretlintrc.json`)",
       "default": ".secretlintrc.json",
       "category": "REPOSITORY_SECRETLINT",
       "section": "LINTER_COMMAND"
@@ -25945,7 +25945,7 @@
       "name": "REPOSITORY_SYFT_CONFIG_FILE",
       "type": "string",
       "title": "REPOSITORY_SYFT: Custom config file name",
-      "description": "REPOSITORY_SYFT: User custom config file name if different from default",
+      "description": "REPOSITORY_SYFT: User custom config file name if different from default (without it, `.syft.yml` are also searched after `.syft.yaml`)",
       "default": ".syft.yaml",
       "category": "REPOSITORY_SYFT",
       "section": "LINTER_COMMAND"
@@ -27612,7 +27612,7 @@
       "name": "RUBY_RUBOCOP_CONFIG_FILE",
       "type": "string",
       "title": "RUBY_RUBOCOP: Custom config file name",
-      "description": "RUBY_RUBOCOP: User custom config file name if different from default",
+      "description": "RUBY_RUBOCOP: User custom config file name if different from default (without it, `.rubocop.yml` are also searched after `.ruby-lint.yml`)",
       "default": ".ruby-lint.yml",
       "category": "RUBY_RUBOCOP",
       "section": "LINTER_COMMAND"
@@ -28334,7 +28334,7 @@
       "name": "SALESFORCE_CODE_ANALYZER_APEXGURU_CONFIG_FILE",
       "type": "string",
       "title": "SALESFORCE_CODE_ANALYZER_APEXGURU: Custom config file name",
-      "description": "SALESFORCE_CODE_ANALYZER_APEXGURU: User custom config file name if different from default",
+      "description": "SALESFORCE_CODE_ANALYZER_APEXGURU: User custom config file name if different from default (without it, `code-analyzer.yaml` are also searched after `code-analyzer.yml`)",
       "default": "code-analyzer.yml",
       "category": "SALESFORCE_CODE_ANALYZER_APEXGURU",
       "section": "LINTER_COMMAND"
@@ -28517,7 +28517,7 @@
       "name": "SALESFORCE_CODE_ANALYZER_APEX_CONFIG_FILE",
       "type": "string",
       "title": "SALESFORCE_CODE_ANALYZER_APEX: Custom config file name",
-      "description": "SALESFORCE_CODE_ANALYZER_APEX: User custom config file name if different from default",
+      "description": "SALESFORCE_CODE_ANALYZER_APEX: User custom config file name if different from default (without it, `code-analyzer.yaml` are also searched after `code-analyzer.yml`)",
       "default": "code-analyzer.yml",
       "category": "SALESFORCE_CODE_ANALYZER_APEX",
       "section": "LINTER_COMMAND"
@@ -28700,7 +28700,7 @@
       "name": "SALESFORCE_CODE_ANALYZER_AURA_CONFIG_FILE",
       "type": "string",
       "title": "SALESFORCE_CODE_ANALYZER_AURA: Custom config file name",
-      "description": "SALESFORCE_CODE_ANALYZER_AURA: User custom config file name if different from default",
+      "description": "SALESFORCE_CODE_ANALYZER_AURA: User custom config file name if different from default (without it, `code-analyzer.yaml` are also searched after `code-analyzer.yml`)",
       "default": "code-analyzer.yml",
       "category": "SALESFORCE_CODE_ANALYZER_AURA",
       "section": "LINTER_COMMAND"
@@ -29066,7 +29066,7 @@
       "name": "SALESFORCE_CODE_ANALYZER_LWC_CONFIG_FILE",
       "type": "string",
       "title": "SALESFORCE_CODE_ANALYZER_LWC: Custom config file name",
-      "description": "SALESFORCE_CODE_ANALYZER_LWC: User custom config file name if different from default",
+      "description": "SALESFORCE_CODE_ANALYZER_LWC: User custom config file name if different from default (without it, `code-analyzer.yaml` are also searched after `code-analyzer.yml`)",
       "default": "code-analyzer.yml",
       "category": "SALESFORCE_CODE_ANALYZER_LWC",
       "section": "LINTER_COMMAND"
@@ -31234,7 +31234,7 @@
       "name": "SPELL_CSPELL_CONFIG_FILE",
       "type": "string",
       "title": "SPELL_CSPELL: Custom config file name",
-      "description": "SPELL_CSPELL: User custom config file name if different from default",
+      "description": "SPELL_CSPELL: User custom config file name if different from default (without it, `cspell.json`, `.cSpell.json`, `cSpell.json`, `.cspell.jsonc`, `cspell.jsonc` are also searched after `.cspell.json`)",
       "default": ".cspell.json",
       "category": "SPELL_CSPELL",
       "section": "LINTER_COMMAND"
@@ -31783,7 +31783,7 @@
         "array",
         "string"
       ],
-      "title": "SPELL_PROSELINT: Custom arguments",
+      "title": "(deprecated) SPELL_PROSELINT: Custom arguments",
       "description": "SPELL_PROSELINT: User custom arguments to add in linter CLI call",
       "category": "SPELL_PROSELINT",
       "section": "LINTER_COMMAND",
@@ -31792,7 +31792,7 @@
     "SPELL_PROSELINT_CLI_EXECUTABLE": {
       "name": "SPELL_PROSELINT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "SPELL_PROSELINT: CLI Executable",
+      "title": "(deprecated) SPELL_PROSELINT: CLI Executable",
       "description": "SPELL_PROSELINT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -31806,7 +31806,7 @@
     "SPELL_PROSELINT_CLI_LINT_MODE": {
       "name": "SPELL_PROSELINT_CLI_LINT_MODE",
       "type": "string",
-      "title": "SPELL_PROSELINT: CLI lint mode",
+      "title": "(deprecated) SPELL_PROSELINT: CLI lint mode",
       "description": "SPELL_PROSELINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -31823,7 +31823,7 @@
         "array",
         "string"
       ],
-      "title": "SPELL_PROSELINT: Custom remove arguments",
+      "title": "(deprecated) SPELL_PROSELINT: Custom remove arguments",
       "description": "SPELL_PROSELINT: User custom arguments to remove before calling linter",
       "category": "SPELL_PROSELINT",
       "section": "LINTER_COMMAND",
@@ -31832,7 +31832,7 @@
     "SPELL_PROSELINT_CONFIG_FILE": {
       "name": "SPELL_PROSELINT_CONFIG_FILE",
       "type": "string",
-      "title": "SPELL_PROSELINT: Custom config file name",
+      "title": "(deprecated) SPELL_PROSELINT: Custom config file name",
       "description": "SPELL_PROSELINT: User custom config file name if different from default",
       "default": ".proselintrc.json",
       "category": "SPELL_PROSELINT",
@@ -31841,7 +31841,7 @@
     "SPELL_PROSELINT_DISABLE_ERRORS": {
       "name": "SPELL_PROSELINT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "SPELL_PROSELINT: Disable errors",
+      "title": "(deprecated) SPELL_PROSELINT: Disable errors",
       "description": "SPELL_PROSELINT: If true, SPELL_PROSELINT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "SPELL_PROSELINT",
@@ -31850,7 +31850,7 @@
     "SPELL_PROSELINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SPELL_PROSELINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SPELL_PROSELINT: Maximum number of errors allowed",
+      "title": "(deprecated) SPELL_PROSELINT: Maximum number of errors allowed",
       "description": "SPELL_PROSELINT: If the number of errors found is less than this value, SPELL_PROSELINT doesn't make MegaLinter fail",
       "default": 0,
       "category": "SPELL_PROSELINT",
@@ -31859,7 +31859,7 @@
     "SPELL_PROSELINT_FILE_EXTENSIONS": {
       "name": "SPELL_PROSELINT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "SPELL_PROSELINT: Matching files extensions",
+      "title": "(deprecated) SPELL_PROSELINT: Matching files extensions",
       "description": "SPELL_PROSELINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".md",
@@ -31876,7 +31876,7 @@
     "SPELL_PROSELINT_FILE_NAMES_REGEX": {
       "name": "SPELL_PROSELINT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "SPELL_PROSELINT: Matching file name regexes",
+      "title": "(deprecated) SPELL_PROSELINT: Matching file name regexes",
       "description": "SPELL_PROSELINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -31893,7 +31893,7 @@
         "string",
         "array"
       ],
-      "title": "SPELL_PROSELINT: Excluding Regex",
+      "title": "(deprecated) SPELL_PROSELINT: Excluding Regex",
       "description": "SPELL_PROSELINT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with SPELL_PROSELINT_CLI_LINT_MODE = project",
       "category": "SPELL_PROSELINT",
       "section": "SCOPE",
@@ -31905,7 +31905,7 @@
         "string",
         "array"
       ],
-      "title": "SPELL_PROSELINT: Including Regex",
+      "title": "(deprecated) SPELL_PROSELINT: Including Regex",
       "description": "SPELL_PROSELINT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with SPELL_PROSELINT_CLI_LINT_MODE = project",
       "category": "SPELL_PROSELINT",
       "section": "SCOPE",
@@ -31914,7 +31914,7 @@
     "SPELL_PROSELINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "SPELL_PROSELINT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "SPELL_PROSELINT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) SPELL_PROSELINT: Forward excluded directories in project lint mode",
       "description": "SPELL_PROSELINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "SPELL_PROSELINT",
@@ -31957,7 +31957,7 @@
     "SPELL_PROSELINT_RULES_PATH": {
       "name": "SPELL_PROSELINT_RULES_PATH",
       "type": "string",
-      "title": "SPELL_PROSELINT: Custom config file path",
+      "title": "(deprecated) SPELL_PROSELINT: Custom config file path",
       "description": "SPELL_PROSELINT: Path where to find linter configuration file",
       "category": "SPELL_PROSELINT",
       "section": "LINTER_COMMAND"
@@ -31965,7 +31965,7 @@
     "SPELL_PROSELINT_TIMEOUT_SECONDS": {
       "name": "SPELL_PROSELINT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "SPELL_PROSELINT: Timeout in seconds",
+      "title": "(deprecated) SPELL_PROSELINT: Timeout in seconds",
       "description": "SPELL_PROSELINT: Maximum duration in seconds of the SPELL_PROSELINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -31977,7 +31977,7 @@
     "SPELL_PROSELINT_UNSECURED_ENV_VARIABLES": {
       "name": "SPELL_PROSELINT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "SPELL_PROSELINT: Unsecured env variables",
+      "title": "(deprecated) SPELL_PROSELINT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling SPELL_PROSELINT and its pre/post commands",
       "default": [],
       "category": "SPELL_PROSELINT",
@@ -32040,7 +32040,7 @@
       "name": "SPELL_TYPOS_CONFIG_FILE",
       "type": "string",
       "title": "SPELL_TYPOS: Custom config file name",
-      "description": "SPELL_TYPOS: User custom config file name if different from default",
+      "description": "SPELL_TYPOS: User custom config file name if different from default (without it, `_typos.toml`, `.typos.toml` are also searched after `typos.toml`)",
       "default": "typos.toml",
       "category": "SPELL_TYPOS",
       "section": "LINTER_COMMAND"
@@ -32244,7 +32244,7 @@
       "name": "SPELL_VALE_CONFIG_FILE",
       "type": "string",
       "title": "SPELL_VALE: Custom config file name",
-      "description": "SPELL_VALE: User custom config file name if different from default",
+      "description": "SPELL_VALE: User custom config file name if different from default (without it, `vale.ini`, `_vale.ini` are also searched after `.vale.ini`)",
       "default": ".vale.ini",
       "category": "SPELL_VALE",
       "section": "LINTER_COMMAND"
@@ -34468,7 +34468,7 @@
       "name": "TERRAFORM_TFLINT_CONFIG_FILE",
       "type": "string",
       "title": "TERRAFORM_TFLINT: Custom config file name",
-      "description": "TERRAFORM_TFLINT: User custom config file name if different from default",
+      "description": "TERRAFORM_TFLINT: User custom config file name if different from default (without it, `.tflint.json` are also searched after `.tflint.hcl`)",
       "default": ".tflint.hcl",
       "category": "TERRAFORM_TFLINT",
       "section": "LINTER_COMMAND"
@@ -35057,7 +35057,7 @@
       "name": "TSX_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "TSX_BIOME: Custom config file name",
-      "description": "TSX_BIOME: User custom config file name if different from default",
+      "description": "TSX_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "TSX_BIOME",
       "section": "LINTER_COMMAND"
@@ -35263,7 +35263,7 @@
       "name": "TSX_ESLINT_CONFIG_FILE",
       "type": "string",
       "title": "TSX_ESLINT: Custom config file name",
-      "description": "TSX_ESLINT: User custom config file name if different from default",
+      "description": "TSX_ESLINT: User custom config file name if different from default (without it, `eslint.config.js`, `eslint.config.mjs` are also searched after `eslint.config.cjs`)",
       "default": "eslint.config.cjs",
       "category": "TSX_ESLINT",
       "section": "LINTER_COMMAND"
@@ -35527,7 +35527,7 @@
       "name": "TYPESCRIPT_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "TYPESCRIPT_BIOME: Custom config file name",
-      "description": "TYPESCRIPT_BIOME: User custom config file name if different from default",
+      "description": "TYPESCRIPT_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "TYPESCRIPT_BIOME",
       "section": "LINTER_COMMAND"
@@ -35750,7 +35750,7 @@
       "name": "TYPESCRIPT_ES_CONFIG_FILE",
       "type": "string",
       "title": "TYPESCRIPT_ES: Custom config file name",
-      "description": "TYPESCRIPT_ES: User custom config file name if different from default",
+      "description": "TYPESCRIPT_ES: User custom config file name if different from default (without it, `eslint.config.mjs`, `eslint.config.cjs` are also searched after `eslint.config.js`)",
       "default": "eslint.config.js",
       "category": "TYPESCRIPT_ES",
       "section": "LINTER_COMMAND"
@@ -35997,7 +35997,7 @@
       "name": "TYPESCRIPT_PRETTIER_CONFIG_FILE",
       "type": "string",
       "title": "TYPESCRIPT_PRETTIER: Custom config file name",
-      "description": "TYPESCRIPT_PRETTIER: User custom config file name if different from default",
+      "description": "TYPESCRIPT_PRETTIER: User custom config file name if different from default (without it, `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` are also searched after `.prettierrc.json`)",
       "default": ".prettierrc.json",
       "category": "TYPESCRIPT_PRETTIER",
       "section": "LINTER_COMMAND"
@@ -36981,7 +36981,7 @@
       "name": "YAML_PRETTIER_CONFIG_FILE",
       "type": "string",
       "title": "YAML_PRETTIER: Custom config file name",
-      "description": "YAML_PRETTIER: User custom config file name if different from default",
+      "description": "YAML_PRETTIER: User custom config file name if different from default (without it, `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` are also searched after `.prettierrc.json`)",
       "default": ".prettierrc.json",
       "category": "YAML_PRETTIER",
       "section": "LINTER_COMMAND"
@@ -37412,7 +37412,7 @@
       "name": "YAML_YAMLLINT_CONFIG_FILE",
       "type": "string",
       "title": "YAML_YAMLLINT: Custom config file name",
-      "description": "YAML_YAMLLINT: User custom config file name if different from default",
+      "description": "YAML_YAMLLINT: User custom config file name if different from default (without it, `.yamllint`, `.yamllint.yaml` are also searched after `.yamllint.yml`)",
       "default": ".yamllint.yml",
       "category": "YAML_YAMLLINT",
       "section": "LINTER_COMMAND"
