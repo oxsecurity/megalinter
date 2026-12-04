@@ -63,15 +63,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android  # will release about 10 GB if you don't need Android
-          sudo rm -rf /usr/share/dotnet # will release about 20GB if you don't need .NET
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL # large cache
-          sudo rm -rf /opt/hostedtoolcache/go # Go toolcache
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Docker Metadata action
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
@@ -214,15 +207,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /opt/hostedtoolcache/go
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
@@ -323,15 +309,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /opt/hostedtoolcache/go
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
@@ -409,15 +388,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /opt/hostedtoolcache/go
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
@@ -485,15 +457,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          sudo rm -rf /opt/hostedtoolcache/go
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
       - name: Login to GitHub Container Registry
         if: github.event_name == 'push'
