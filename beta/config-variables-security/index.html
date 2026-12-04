@@ -1258,6 +1258,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#remote-configuration-fetches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remote configuration fetches
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unhide-variables-for-linters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12733,6 +12744,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#remote-configuration-fetches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remote configuration fetches
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unhide-variables-for-linters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12840,6 +12862,28 @@
 <li>So reading <code>GITHUB_TOKEN</code>, <code>NPM_TOKEN</code>, <code>OPENAI_API_KEY</code>, or <code>AWS_SECRET_ACCESS_KEY</code> from the process environment returns <code>HIDDEN_BY_MEGALINTER</code>, not the original secret value.</li>
 <li>The same attack could still try to obtain secrets from other channels listed above (files, arguments, external services, etc.).</li>
 </ul>
+<h2 id="remote-configuration-fetches">Remote configuration fetches</h2>
+<p>MegaLinter downloads configuration from the URLs given in:</p>
+<ul>
+<li><code>LINTER_RULES_PATH</code> and <code>&lt;LINTER&gt;_RULES_PATH</code>: linter configuration and ignore files</li>
+<li><code>EXTENDS</code>: shared MegaLinter configuration</li>
+<li><code>PLUGINS</code>: plugin descriptors</li>
+</ul>
+<p>To keep a configuration file from reaching internal services (cloud metadata endpoints, internal admin APIs...), MegaLinter refuses to download from an address that is not public:</p>
+<ul>
+<li>Loopback, private, link-local (<code>169.254.169.254</code> included), carrier-grade NAT, multicast and unspecified addresses are refused, in IPv4 and IPv6</li>
+<li>The check applies to the host name, to every redirect, and to the address actually connected to</li>
+<li>A refused linter rules download is reported as a warning, and MegaLinter falls back to the configuration of the repository, then to its default one. A refused <code>EXTENDS</code> or <code>PLUGINS</code> download stops the run, as any other failed download of them</li>
+</ul>
+<p>If this configuration is hosted on an internal server, set <code>REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true</code> in the <strong>environment</strong> of the job. The variable is ignored in <code>.mega-linter.yml</code>, which belongs to the analyzed repository and can not allow it for itself.</p>
+<p>In <a href="../install-native/">native mode</a>, the analyzed repository is not trusted unless you pass <code>--trust-repo-commands</code>:</p>
+<ul>
+<li>Its remote <code>LINTER_RULES_PATH</code>, <code>EXTENDS</code> and <code>PLUGINS</code> are ignored (a <code>LINTER_RULES_PATH</code> set in the environment is used)</li>
+<li>The servers it declares in its configuration (variables ending with <code>_URL</code>, <code>URI</code>, <code>_HOST</code>, <code>_SITE</code>, <code>_ENDPOINT</code> or <code>_API_BASE</code>, such as <code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code> or <code>SYSTEM_COLLECTIONURI</code>) are ignored, so that it can not send the credentials of your environment to a server of its choice. Set them in the environment instead</li>
+</ul>
+<p>!!! warning</p>
+<pre><code>`.mega-linter.yml` is **trusted input** when MegaLinter runs in Docker: it can run commands (`PRE_COMMANDS`), load plugins and extend remote configurations. If you lint pull requests from untrusted authors, do not give the job secrets or access to an internal network.
+</code></pre>
 <h2 id="unhide-variables-for-linters">Unhide variables for linters</h2>
 <p>You can configure exceptions for a specific linter by defining <code>(linter-key)_UNSECURED_ENV_VARIABLES</code>.</p>
 <p>Variable names in this list won't be hidden from the linter commands.</p>
