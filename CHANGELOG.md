@@ -412,6 +412,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Generate native locks** (Auto-Update Linters) now lists its failures at the end of the log, with the error and how to fix it, and shows them as annotations and in the job summary
   - **Native locks can be generated**: new check on the Renovate, Dependabot and fork pull requests that change descriptors. It generates their missing or stale locks (not committed) and fails when one can not be generated, instead of finding out after the merge, once the alpha, beta and release deploys are blocked
   - The **.NET runtime** lock verifies the SDK archive with the `.sha512` file published next to it: a .NET SDK bump by Renovate no longer needs a manual update of the release checksums URL
+  - The **scalafix** install in the Docker images retries up to 4 times, 90 seconds apart: Maven Central rate-limits the shared CI runners (`HTTP 429`) when coursier lists the Scala versions, which randomly failed the DEV and BETA image builds
   - MegaLinter's own workflows pass zizmor 1.33.1: `self-repository` disabled in `zizmor.yml` (actionlint rejects `$/`), justified inline ignores for the `issue_comment` trigger of `slash-command-dispatch.yml` (`dangerous-triggers`) and the vendor CLIs installed by `test-agent-plugins.yml` (`adhoc-packages`)
 
 - Linter versions upgrades (N)
