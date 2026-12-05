@@ -42,11 +42,6 @@ KEYS_DIR = os.path.join(REPO_HOME, ".automation", "native-keys")
 DOWNLOAD_WORKERS = 6
 # Bump the version of a method when its lock content changes: existing locks are regenerated
 GENERATOR_VERSIONS = {"npm": 2, "gem": 2}
-# name[extras]==version: only exact pins have a Requires-Python to read
-PINNED_PIP_PACKAGE_REGEX = re.compile(
-    r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*==\s*([^\s;,]+)\s*$"
-)
-REQUIRES_PYTHON_FLOOR_REGEX = re.compile(r"(?:>=|~=)\s*(\d+(?:\.\d+)*)")
 # A frozen bundle only installs on a platform listed in Gemfile.lock: list every native one, Windows included
 GEM_PLATFORMS = [
     "x86_64-linux",
@@ -407,38 +402,6 @@ def lock_npm(key, resolved, folder, verify_signatures):
     return {"common": {"package_json": package_json, "package_lock": package_lock}}
 
 
-def python_version_floor(resolved):
-    for requirement in resolved.get("requires", []):
-        if requirement["runtime"] == "python" and requirement.get(
-            "version", ""
-        ).startswith(">="):
-            return requirement["version"][2:]
-    return None
-
-
-def version_tuple(version):
-    return tuple(int(part) for part in version.split("."))
-
-
-# Tools drop old Python versions at their own pace: the floor declared in the descriptor is
-# raised to the Requires-Python of the pinned packages, so that such a bump still locks (and
-# installs in a virtual environment the tool supports) without a manual descriptor update
-def pip_python_floor(resolved):
-    floor = python_version_floor(resolved)
-    for package in resolved["packages"]:
-        match = PINNED_PIP_PACKAGE_REGEX.match(package)
-        if match is None:
-            continue
-        name, version = match.groups()
-        info = read_json_url(f"https://pypi.org/pypi/{name}/{version}/json")["info"]
-        for candidate in REQUIRES_PYTHON_FLOOR_REGEX.findall(
-            info.get("requires_python") or ""
-        ):
-            if floor is None or version_tuple(candidate) > version_tuple(floor):
-                floor = candidate
-    return floor
-
-
 def lock_pip(key, resolved, folder):
     work = tempfile.mkdtemp(dir=folder)
     requirements_in = os.path.join(work, "requirements.in")
@@ -457,8 +420,8 @@ def lock_pip(key, resolved, folder):
         "-o",
         os.path.join(work, "requirements.txt"),
     ]
-    declared_floor = python_version_floor(resolved)
-    floor = pip_python_floor(resolved)
+    declared_floor = native_lock.python_version_floor(resolved)
+    floor = native_lock.pip_python_floor(resolved, read_json_url)
     if resolved.get("allow_source_build") is None:
         command += ["--only-binary", ":all:"]
     if floor:

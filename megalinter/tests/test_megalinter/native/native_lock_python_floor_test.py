@@ -1,29 +1,8 @@
-import importlib.util
-import os
 import tempfile
 import unittest
 from unittest import mock
 
-from megalinter.native import methods
-
-REPO_HOME = os.path.dirname(
-    os.path.dirname(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    )
-)
-
-
-def load_native_lock_module():
-    spec = importlib.util.spec_from_file_location(
-        "native_lock_generator",
-        os.path.join(REPO_HOME, ".automation", "native_lock.py"),
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-native_lock_generator = load_native_lock_module()
+from megalinter.native import lock, methods
 
 
 def pypi_answer(requires_python_by_url):
@@ -35,12 +14,8 @@ def pypi_answer(requires_python_by_url):
 
 class PipPythonFloorTest(unittest.TestCase):
     def floor(self, resolved, requires_python_by_url):
-        with mock.patch.object(
-            native_lock_generator,
-            "read_json_url",
-            side_effect=pypi_answer(requires_python_by_url),
-        ) as read_json_url:
-            return native_lock_generator.pip_python_floor(resolved), read_json_url
+        read_json_url = mock.Mock(side_effect=pypi_answer(requires_python_by_url))
+        return lock.pip_python_floor(resolved, read_json_url), read_json_url
 
     def test_floor_raised_to_requires_python_of_pinned_package(self):
         floor, _ = self.floor(
