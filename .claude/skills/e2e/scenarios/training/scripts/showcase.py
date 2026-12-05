@@ -27,6 +27,12 @@ def esc(value) -> str:
     return html.escape(str(value), quote=True)
 
 
+def levels_label(levels) -> str:
+    if isinstance(levels, list):
+        levels = ", ".join(str(level) for level in levels)
+    return f"Level {levels}" if "," not in str(levels) else f"Levels {levels}"
+
+
 def data_uri(path: str) -> str:
     mime = mimetypes.guess_type(path)[0] or "image/png"
     with open(path, "rb") as image_file:
@@ -67,7 +73,7 @@ def render_run(run: dict, base_dir: str) -> str:
     )
     labs = "".join(render_lab(lab, base_dir) for lab in run.get("labs", []))
     return (
-        f'<article><h2>{esc(run.get("date", ""))} · levels {esc(run.get("levels", ""))} · {esc(run.get("agent", ""))}</h2>'
+        f'<article><h2>{esc(run.get("date", ""))} · {esc(levels_label(run.get("levels", "")))} · {esc(run.get("agent", ""))}</h2>'
         f'<p class="meta">course {esc(run.get("course_commit", ""))} · megalinter {esc(run.get("megalinter_commit", ""))}'
         f' · wall clock {esc(run.get("wall_clock", ""))}</p><p>{summary}</p>{labs}</article>'
     )
