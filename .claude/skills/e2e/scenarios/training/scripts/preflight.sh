@@ -6,7 +6,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 missing=0
 ok() { printf 'OK       %s\n' "$1"; }
 warn() { printf 'WARN     %s\n' "$1"; }
-miss() { printf 'MISSING  %s\n' "$1"; missing=$((missing + 1)); }
+miss() {
+  printf 'MISSING  %s\n' "$1"
+  missing=$((missing + 1))
+}
 have() { command -v "$1" >/dev/null 2>&1; }
 
 for tool in git node npx python gh; do
@@ -31,7 +34,10 @@ if [ -d "$COURSE/.git" ]; then ok "course clone $COURSE"; else miss "course clon
 
 agents=0
 for agent in claude codex gemini copilot; do
-  if have "$agent"; then ok "agent $agent"; agents=$((agents + 1)); else warn "agent $agent not installed: its walk is NOT COVERED"; fi
+  if have "$agent"; then
+    ok "agent $agent"
+    agents=$((agents + 1))
+  else warn "agent $agent not installed: its walk is NOT COVERED"; fi
 done
 [ "$agents" -gt 0 ] || miss "no coding agent installed"
 

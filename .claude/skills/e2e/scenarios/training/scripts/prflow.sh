@@ -4,7 +4,8 @@
 set -uo pipefail
 repo="${1:?usage: prflow.sh <owner/repo> <pr-number> [--no-merge]}"
 pr="${2:?pr number}"
-merge=1; [ "${3:-}" = "--no-merge" ] && merge=0
+merge=1
+[ "${3:-}" = "--no-merge" ] && merge=0
 
 echo "Waiting for the checks of $repo#$pr"
 sleep 20

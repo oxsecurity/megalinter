@@ -14,7 +14,10 @@ mkdir -p "$REPORT_DIR/agent-logs"
 base="$REPORT_DIR/agent-logs/$(date +%H%M%S)-$agent-$(basename "$prompt_file" .txt)"
 log="$base.log"
 cwd="${E2E_AGENT_CWD:-$RUN/megalinter-training}"
-cd "$cwd" || { echo "no folder $cwd: run reset-fork.sh"; exit 1; }
+cd "$cwd" || {
+  echo "no folder $cwd: run reset-fork.sh"
+  exit 1
+}
 
 # What a learner approves when the agent asks: the commands the labs name (git, gh, npx, the runner) and
 # what native mode runs (uv, uvx, node). Any other denial is logged and is a finding about the lab
@@ -48,19 +51,27 @@ resume=()
 [ -n "${E2E_RESUME:-}" ] && resume=(--resume "$E2E_RESUME")
 
 case "$agent" in
-  # Learner fidelity: only the MegaLinter plugin (E2E_PLUGIN_DIR, a clone of oxsecurity/megalinter main, as
-  # /plugin install gives it), never the maintainer's user plugins and settings (--setting-sources)
-  claude)  cmd=(claude -p "$prompt" "${resume[@]}" --permission-mode acceptEdits --setting-sources "project,local"
-                --plugin-dir "$E2E_PLUGIN_DIR" --output-format stream-json --verbose --allowedTools "${learner_tools[@]}") ;;
-  # Headless modes refuse edits and commands unless told otherwise (codex exec: read-only sandbox,
-  # gemini -p and copilot -p: no tool approval): the clone is a throwaway one
-  codex)   cmd=(codex exec --sandbox danger-full-access "$prompt") ;;
-  gemini)  cmd=(gemini --yolo -p "$prompt") ;;
-  copilot) cmd=(copilot -p "$prompt" --allow-all-tools) ;;
-  *) echo "agent $agent has no headless mode: walk it at F1/F2 and report NOT COVERED"; exit 3 ;;
+# Learner fidelity: only the MegaLinter plugin (E2E_PLUGIN_DIR, a clone of oxsecurity/megalinter main, as
+# /plugin install gives it), never the maintainer's user plugins and settings (--setting-sources)
+claude) cmd=(claude -p "$prompt" "${resume[@]}" --permission-mode acceptEdits --setting-sources "project,local"
+  --plugin-dir "$E2E_PLUGIN_DIR" --output-format stream-json --verbose --allowedTools "${learner_tools[@]}") ;;
+# Headless modes refuse edits and commands unless told otherwise (codex exec: read-only sandbox,
+# gemini -p and copilot -p: no tool approval): the clone is a throwaway one
+codex) cmd=(codex exec --sandbox danger-full-access "$prompt") ;;
+gemini) cmd=(gemini --yolo -p "$prompt") ;;
+copilot) cmd=(copilot -p "$prompt" --allow-all-tools) ;;
+*)
+  echo "agent $agent has no headless mode: walk it at F1/F2 and report NOT COVERED"
+  exit 3
+  ;;
 esac
 
-{ echo "# agent=$agent cwd=$cwd started=$(date -Iseconds)"; echo "# prompt:"; echo "$prompt"; echo "# output:"; } >"$log"
+{
+  echo "# agent=$agent cwd=$cwd started=$(date -Iseconds)"
+  echo "# prompt:"
+  echo "$prompt"
+  echo "# output:"
+} >"$log"
 # MEGALINTER_HOME is native mode's home folder: a maintainer's value must never leak into the learner's agent
 if [ "$agent" = "claude" ]; then
   timeout "$E2E_AGENT_TIMEOUT" env -u MEGALINTER_HOME PATH="$learner_path" "${cmd[@]}" </dev/null >"$base.jsonl" 2>>"$log"

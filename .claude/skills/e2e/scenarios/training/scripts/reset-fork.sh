@@ -13,7 +13,10 @@ if [ "${1:-}" != "--yes" ]; then
 fi
 if gh repo view "$fork" >/dev/null 2>&1; then
   is_fork="$(gh repo view "$fork" --json isFork --jq .isFork | tr -d '\r')"
-  [ "$is_fork" = "true" ] || { echo "Refusing: $fork exists and is not a fork"; exit 1; }
+  [ "$is_fork" = "true" ] || {
+    echo "Refusing: $fork exists and is not a fork"
+    exit 1
+  }
 fi
 # GitHub allows one fork per account, and gh reuses (and renames) an existing one: only a fork this
 # script created, marked by its description, is ever deleted, never the account's real working fork
@@ -33,7 +36,10 @@ if [ -n "$existing" ]; then
 fi
 # The fork page copies the main branch only by default; gh copies every branch unless told
 gh repo fork oxsecurity/megalinter-training --clone=false --fork-name "$E2E_FORK_NAME" --default-branch-only
-for _ in 1 2 3 4 5 6; do gh repo view "$fork" >/dev/null 2>&1 && break; sleep 5; done
+for _ in 1 2 3 4 5 6; do
+  gh repo view "$fork" >/dev/null 2>&1 && break
+  sleep 5
+done
 gh repo edit "$fork" --description "$marker"
 rm -rf "$RUN"
 mkdir -p "$RUN" "$REPORT_DIR"
