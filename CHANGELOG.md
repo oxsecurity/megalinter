@@ -158,6 +158,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **`JSON_REPORTER: true` no longer crashes** with the full MegaLinter image when it suggests a flavor: the run ended without writing `mega-linter-report.json`
   - **More secrets hidden** from `LOG_LEVEL: DEBUG` logs and from linter processes, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables)
     - **`CI_REPOSITORY_URL`**, where GitLab embeds the job token
     - GitLab JWT variables such as `CI_JOB_JWT` and `CI_JOB_JWT_V2`
