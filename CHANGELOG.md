@@ -228,6 +228,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **ENABLE_LINTERS** and **DISABLE_LINTERS** now log a **warning** (and show it in the tips of the reports) for names that match no linter, such as a misspelled linter key
   - The **guidance for known linter errors** (such as `[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]`) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter
   - Native mode: **nbqa-mypy** (`PYTHON_NBQA_MYPY`) now requires **Python 3.11** or later, like nbqa 1.10.0. Its native lock could not be generated anymore
+  - Native mode: **cfn-lint** (`CLOUDFORMATION_CFN_LINT`) now requires **Python 3.11** and **checkov** (`REPOSITORY_CHECKOV`) **Python 3.10** or later, like their latest versions
+    - A Python linter is now installed with the **minimum Python version of the tool itself** when it is higher than the declared one: a tool dropping an old Python version no longer makes its native install unavailable
+  - Native mode: the **Salesforce Code Analyzer** linters (`SALESFORCE_CODE_ANALYZER_*`) can be installed again, with **@salesforce/cli 2.161.16**: the dependencies of 2.160.6 were rejected by `npm ci`
   - **zizmor** is upgraded to **1.33.1**: workflows that call a reusable workflow of the same repository with the **`uses: $/...`** syntax no longer stop the whole zizmor audit with `fatal: no audit was performed`. Fixes [#9651](https://github.com/oxsecurity/megalinter/issues/9651)
     - The new zizmor audit **`self-repository`** reports each `uses: ./...` and recommends `uses: $/...` instead. **actionlint** does not support `$/` yet ([rhysd/actionlint#711](https://github.com/rhysd/actionlint/issues/711)): if you run both linters, keep `./` and disable the audit in your `zizmor.yml` with `rules: { self-repository: { disable: true } }`
 
@@ -355,6 +358,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - SARIF is **mandatory** for every active linter: `build.py` fails (`validate_sarif_support()`, built on `linter_factory.list_linters_without_sarif()`) and `sarif_coverage_test.py` fails when one declares no `can_output_sarif`. Only a `disabled` linter is exempt. `test_report_sarif` checks that the SARIF of a formatter holds a result, as its notes are not counted as errors
   - **zizmor** is installed from its PyPI wheels (`musllinux`) instead of being compiled with `cargo` on Alpine: zizmor 1.29+ needs Rust 1.97, newer than the one of Alpine 3.24, and the wheels also drop the Rust build stage from the images
     - The renovate-managed version is now `PIP_ZIZMOR_VERSION` (datasource `pypi`), shared by the Docker image and native mode, whose minimum Python becomes 3.11 like zizmor 1.33.1
+  - `native_lock.py` raises the Python floor of a pip lock to the `Requires-Python` of its pinned packages (PyPI JSON API) and records it as `python_requires` in the lock, which the native installer uses instead of the descriptor floor. A warning asks to update the descriptor `requires`
 
 - CI
 
@@ -406,6 +410,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - The Auto-Update Linters container now gets a read-only token: only the pull request job writes
   - ty no longer reports `jsonschema` as an unresolved import in `megalinter/native/spec.py` and `sarif_schema.py`: like `build.py`, they use this build/test dependency that the MegaLinter image does not ship
   - **Generate native locks** (Auto-Update Linters) now lists its failures at the end of the log, with the error and how to fix it, and shows them as annotations and in the job summary
+  - **Native locks can be generated**: new check on the Renovate, Dependabot and fork pull requests that change descriptors. It generates their missing or stale locks (not committed) and fails when one can not be generated, instead of finding out after the merge, once the alpha, beta and release deploys are blocked
+  - The **.NET runtime** lock verifies the SDK archive with the `.sha512` file published next to it: a .NET SDK bump by Renovate no longer needs a manual update of the release checksums URL
   - MegaLinter's own workflows pass zizmor 1.33.1: `self-repository` disabled in `zizmor.yml` (actionlint rejects `$/`), justified inline ignores for the `issue_comment` trigger of `slash-command-dispatch.yml` (`dangerous-triggers`) and the vendor CLIs installed by `test-agent-plugins.yml` (`adhoc-packages`)
 
 - Linter versions upgrades (N)

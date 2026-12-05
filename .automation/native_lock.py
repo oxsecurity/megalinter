@@ -42,6 +42,11 @@ KEYS_DIR = os.path.join(REPO_HOME, ".automation", "native-keys")
 DOWNLOAD_WORKERS = 6
 # Bump the version of a method when its lock content changes: existing locks are regenerated
 GENERATOR_VERSIONS = {"npm": 2, "gem": 2}
+# name[extras]==version: only exact pins have a Requires-Python to read
+PINNED_PIP_PACKAGE_REGEX = re.compile(
+    r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*==\s*([^\s;,]+)\s*$"
+)
+REQUIRES_PYTHON_FLOOR_REGEX = re.compile(r"(?:>=|~=)\s*(\d+(?:\.\d+)*)")
 # A frozen bundle only installs on a platform listed in Gemfile.lock: list every native one, Windows included
 GEM_PLATFORMS = [
     "x86_64-linux",
@@ -411,6 +416,29 @@ def python_version_floor(resolved):
     return None
 
 
+def version_tuple(version):
+    return tuple(int(part) for part in version.split("."))
+
+
+# Tools drop old Python versions at their own pace: the floor declared in the descriptor is
+# raised to the Requires-Python of the pinned packages, so that such a bump still locks (and
+# installs in a virtual environment the tool supports) without a manual descriptor update
+def pip_python_floor(resolved):
+    floor = python_version_floor(resolved)
+    for package in resolved["packages"]:
+        match = PINNED_PIP_PACKAGE_REGEX.match(package)
+        if match is None:
+            continue
+        name, version = match.groups()
+        info = read_json_url(f"https://pypi.org/pypi/{name}/{version}/json")["info"]
+        for candidate in REQUIRES_PYTHON_FLOOR_REGEX.findall(
+            info.get("requires_python") or ""
+        ):
+            if floor is None or version_tuple(candidate) > version_tuple(floor):
+                floor = candidate
+    return floor
+
+
 def lock_pip(key, resolved, folder):
     work = tempfile.mkdtemp(dir=folder)
     requirements_in = os.path.join(work, "requirements.in")
@@ -429,14 +457,22 @@ def lock_pip(key, resolved, folder):
         "-o",
         os.path.join(work, "requirements.txt"),
     ]
-    floor = python_version_floor(resolved)
+    declared_floor = python_version_floor(resolved)
+    floor = pip_python_floor(resolved)
     if resolved.get("allow_source_build") is None:
         command += ["--only-binary", ":all:"]
     if floor:
         command += ["--python-version", floor]
     run(command)
     with open(os.path.join(work, "requirements.txt"), "r", encoding="utf-8") as f:
-        return {"common": {"requirements": f.read()}}
+        common = {"requirements": f.read()}
+    if floor != declared_floor:
+        logging.warning(
+            f"{key}: Python floor raised from {declared_floor} to {floor} "
+            "(Requires-Python of the pinned packages): update its native_install requires"
+        )
+        common["python_requires"] = f">={floor}"
+    return {"common": common}
 
 
 def lock_gem(key, resolved, folder):
