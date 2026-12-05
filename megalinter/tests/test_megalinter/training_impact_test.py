@@ -5,9 +5,16 @@ import unittest
 MODULE_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "..", ".automation", "training_impact.py"
 )
-spec = importlib.util.spec_from_file_location("training_impact", MODULE_PATH)
-training_impact = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(training_impact)
+
+
+def load_training_impact():
+    spec = importlib.util.spec_from_file_location("training_impact", MODULE_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+training_impact = load_training_impact()
 
 MANIFEST = {
     "labs": [
