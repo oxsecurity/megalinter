@@ -155,7 +155,10 @@ are mirrored and restamped, not walked.
 
 ## Not fixed, and why
 
-- **MegaLinter-side** (not ours to fix here, described precisely):
+- **MegaLinter-side** (not ours to fix here, described precisely), filed as
+  [#9759](https://github.com/oxsecurity/megalinter/issues/9759) (native JAVASCRIPT_ES),
+  [#9760](https://github.com/oxsecurity/megalinter/issues/9760) (generated workflow) and
+  [#9761](https://github.com/oxsecurity/megalinter/issues/9761) (setup skill, doctor, line endings, watcher):
   - **Runner choice**, `skills/megalinter-setup/SKILL.md` line 165: "use `mega-linter-runner` from PATH
     when its `--help` lists `--native-setup`". A maintainer's `npm link`ed runner (or any old global
     one patched later) wins over `@beta`. Proposal: while native mode is beta, always
