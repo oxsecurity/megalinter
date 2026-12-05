@@ -11,7 +11,9 @@ sleep 20
 if ! gh pr checks "$pr" -R "$repo" --watch --interval 20 >/tmp/prflow-$$.log 2>&1; then
   cat /tmp/prflow-$$.log
   echo "[FAIL] checks of $repo#$pr are not green"
-  for run in $(gh run list -R "$repo" --json databaseId,headBranch,conclusion --jq ".[] | select(.conclusion==\"failure\") | .databaseId" | tr -d '\r' | head -3); do
+  # Only the runs of this Pull Request: the fork also holds the failed runs of earlier labs
+  head="$(gh pr view "$pr" -R "$repo" --json headRefName --jq .headRefName | tr -d '\r')"
+  for run in $(gh run list -R "$repo" --branch "$head" --json databaseId,conclusion --jq ".[] | select(.conclusion==\"failure\") | .databaseId" | tr -d '\r' | head -3); do
     gh run view "$run" -R "$repo" --log-failed 2>&1 | tail -40
   done
   exit 1

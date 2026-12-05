@@ -12,9 +12,11 @@ cd "$RUN/megalinter-training" || { echo "no learner clone: run reset-fork.sh"; e
 
 case "$agent" in
   claude)  cmd=(claude -p "$prompt" --permission-mode acceptEdits --allowedTools "Bash(git:*)" "Bash(gh:*)" "Bash(npx mega-linter-runner:*)" "Bash(node scripts/training.mjs:*)") ;;
-  codex)   cmd=(codex exec "$prompt") ;;
-  gemini)  cmd=(gemini -p "$prompt") ;;
-  copilot) cmd=(copilot -p "$prompt") ;;
+  # Headless modes refuse edits and commands unless told otherwise (codex exec: read-only sandbox,
+  # gemini -p and copilot -p: no tool approval): the clone is a throwaway one
+  codex)   cmd=(codex exec --sandbox danger-full-access "$prompt") ;;
+  gemini)  cmd=(gemini --yolo -p "$prompt") ;;
+  copilot) cmd=(copilot -p "$prompt" --allow-all-tools) ;;
   *) echo "agent $agent has no headless mode: walk it at F1/F2 and report NOT COVERED"; exit 3 ;;
 esac
 

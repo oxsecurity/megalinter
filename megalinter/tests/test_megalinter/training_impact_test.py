@@ -109,6 +109,8 @@ class TrainingImpactTest(unittest.TestCase):
 
     def test_unrelated_change_has_no_impact(self):
         diff = (
+            "diff --git a/megalinter/utils.py b/megalinter/utils.py\n"
+            "--- a/megalinter/utils.py\n"
             "+++ b/megalinter/utils.py\n"
             "@@ -1,1 +1,1 @@\n"
             "-    x = 1\n"
@@ -119,6 +121,76 @@ class TrainingImpactTest(unittest.TestCase):
         )
         self.assertEqual([], report["labs"])
         self.assertEqual({}, report["impacts"])
+
+    def test_deleted_and_renamed_files_touch_their_old_names(self):
+        diff = (
+            "diff --git a/docs/install-native.md b/docs/install-native.md\n"
+            "deleted file mode 100644\n"
+            "--- a/docs/install-native.md\n"
+            "+++ /dev/null\n"
+            "@@ -1,1 +0,0 @@\n"
+            "-# Native mode\n"
+            "diff --git a/docs/install-gitlab.md b/docs/gitlab.md\n"
+            "similarity index 100%\n"
+            "rename from docs/install-gitlab.md\n"
+            "rename to docs/gitlab.md\n"
+        )
+        touched = training_impact.extract_touched(diff)
+        self.assertIn("install-native", touched["docs"])
+        self.assertIn("install-gitlab", touched["docs"])
+        self.assertIn("gitLabCI", touched["ci"])
+
+    def test_removed_line_starting_with_dashes_is_content(self):
+        diff = (
+            "diff --git a/docs/x.md b/docs/x.md\n"
+            "--- a/docs/x.md\n"
+            "+++ b/docs/x.md\n"
+            "@@ -1,1 +0,0 @@\n"
+            "--- set NATIVE_LINTERS here\n"
+        )
+        touched = training_impact.extract_touched(diff)
+        self.assertIn("NATIVE_LINTERS", touched["variables"])
+
+    def test_reporter_case_differs_from_the_manifest(self):
+        manifest = {"reverseIndex": {"reporters": {"GitHubComment": ["lab-1-5"]}}}
+        touched = training_impact.empty_touched()
+        training_impact.add_file_names(
+            touched, "megalinter/reporters/GithubCommentReporter.py"
+        )
+        impacts = training_impact.find_impacts(touched, manifest)
+        self.assertEqual(["lab-1-5"], impacts["reporters"]["GithubComment"])
+
+    def test_descriptor_change_is_a_silent_risk_for_its_seeded_linters(self):
+        touched = training_impact.empty_touched()
+        training_impact.add_file_names(
+            touched, "megalinter/descriptors/python.megalinter-descriptor.yml"
+        )
+        report = training_impact.build_report(touched, MANIFEST)
+        self.assertEqual("seed-bandit-1", report["silent_risks"][0]["id"])
+        self.assertEqual(["lab-2-10"], report["impacts"]["linters"]["PYTHON_BANDIT"])
+
+    def test_linter_dockerfile_and_shared_definition_touch_their_linters(self):
+        touched = training_impact.empty_touched()
+        training_impact.add_file_names(touched, "linters/python_bandit/Dockerfile")
+        training_impact.add_file_names(
+            touched, "megalinter/descriptors/shared/eslint.megalinter-linter.yml"
+        )
+        self.assertIn("PYTHON_BANDIT", touched["linters"])
+        self.assertIn("*_ES", touched["linters"])
+
+    def test_hooks_file_change_touches_every_hook(self):
+        touched = training_impact.empty_touched()
+        training_impact.add_file_names(touched, ".pre-commit-hooks.yaml")
+        impacts = training_impact.find_impacts(touched, MANIFEST)
+        self.assertEqual(["lab-2-8"], impacts["hooks"]["megalinter-native-incremental"])
+
+    def test_ci_template_touches_its_ci(self):
+        touched = training_impact.empty_touched()
+        training_impact.add_file_names(
+            touched,
+            "mega-linter-runner/generators/mega-linter/templates/.gitlab-ci.yml",
+        )
+        self.assertEqual({"gitLabCI"}, touched["ci"])
 
     def test_lab_ids_sort_numerically(self):
         report = training_impact.affected_labs(

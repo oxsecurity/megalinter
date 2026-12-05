@@ -70,7 +70,9 @@ fork** first, which the answer should almost always be yes to.
    ```
    The seeded issues are checked by `seeds-check.yml` in CI (no local Docker): read its last run.
 3. **Reset the fork**: `bash scripts/reset-fork.sh`. It deletes and re-forks the throwaway fork, so a
-   learner's very first state is tested.
+   learner's very first state is tested. It only deletes a fork it created itself (marked by its
+   description): GitHub allows one fork per account, so an account holding a real working fork of the
+   course needs that fork deleted by hand, or another account.
 4. **Walk each lab with the three passes** (runbook section 3), one lab at a time, in order:
    **read** the published page as a learner, **do** every step at the highest fidelity that can do it,
    **look** at every image with `review-lab.mjs` and the Read tool. Then the lab's own check
