@@ -209,3 +209,6 @@ pyrightconfig.json
 # Generated when publishing the megalinter package to PyPI (native mode)
 megalinter/_templates/
 megalinter/_core-requirements.lock
+
+# Training end-to-end runs (captures and logs never committed)
+e2e-report/
