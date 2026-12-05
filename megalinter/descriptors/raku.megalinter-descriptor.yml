@@ -64,7 +64,7 @@ linters:
         - ARG TARGETPLATFORM
         - |
           # renovate: datasource=github-tags depName=nxadm/rakudo-pkg extractVersion=^v(?<version>.+)$
-          ARG RAKU_RAKU_VERSION=2026.09
+          ARG RAKU_RAKU_VERSION=2026.11
           ARG RAKU_RAKU_ALPINE_VERSION=3.23
         - |
           RUN case ${TARGETPLATFORM} in \
