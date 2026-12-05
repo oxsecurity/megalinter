@@ -37,7 +37,7 @@ rubocop runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## rubocop documentation
 
-- Version in MegaLinter: **1.92.2**
+- Version in MegaLinter: **1.92.3**
 - Visit [Official Web Site](https://rubocop.org/){target=_blank}
 - See [How to configure rubocop rules](https://docs.rubocop.org/rubocop/configuration.html){target=_blank}
 - MegaLinter uses `.ruby-lint.yml` when found in the workspace or in its rules directories, otherwise the first of `.rubocop.yml` found there
@@ -355,7 +355,7 @@ Profiling Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=rubygems depName=rubocop
-ARG GEM_RUBOCOP_VERSION=1.92.2
+ARG GEM_RUBOCOP_VERSION=1.92.3
 # renovate: datasource=rubygems depName=rubocop-github
 ARG GEM_RUBOCOP_GITHUB_VERSION=0.30.0
 # renovate: datasource=rubygems depName=rubocop-performance
@@ -369,7 +369,7 @@ ARG GEM_RUBOCOP_RSPEC_VERSION=3.10.2
 ```
 
 - GEM packages (Ruby) :
-  - [rubocop:1.92.2](https://rubygems.org/gems/rubocop/versions/1.92.2)
+  - [rubocop:1.92.3](https://rubygems.org/gems/rubocop/versions/1.92.3)
   - [rubocop-github:0.30.0](https://rubygems.org/gems/rubocop-github/versions/0.30.0)
   - [rubocop-performance:1.27.0](https://rubygems.org/gems/rubocop-performance/versions/1.27.0)
   - [rubocop-rails:2.38.0](https://rubygems.org/gems/rubocop-rails/versions/2.38.0)
@@ -399,7 +399,7 @@ NATIVE_LINTERS: [RUBY_RUBOCOP]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/RUBY_RUBOCOP"
-    gem install --no-document --install-dir "$INSTALL_DIR" "rubocop:1.92.2" "rubocop-github:0.30.0" "rubocop-performance:1.27.0" "rubocop-rails:2.38.0" "rubocop-rake:0.7.1" "rubocop-rspec:3.10.2"
+    gem install --no-document --install-dir "$INSTALL_DIR" "rubocop:1.92.3" "rubocop-github:0.30.0" "rubocop-performance:1.27.0" "rubocop-rails:2.38.0" "rubocop-rake:0.7.1" "rubocop-rspec:3.10.2"
     export GEM_HOME="$INSTALL_DIR"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```

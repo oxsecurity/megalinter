@@ -511,6 +511,24 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [code-analyzer-aura](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html) from 5.16.0 to **5.17.0** on 2026-12-04
   - [code-analyzer-flow](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-flow.html) from 5.16.0 to **5.17.0** on 2026-12-04
   - [code-analyzer-lwc](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [zizmor](https://zizmor.sh/) from 1.25.0 to **1.33.1** on 2026-12-05
+  - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.60.1 to **1.61.0** on 2026-12-05
+  - [biome](https://biomejs.dev) from 2.6.7 to **2.6.8** on 2026-12-05
+  - [stylelint](https://stylelint.io) from 18.0.0 to **18.1.0** on 2026-12-05
+  - [eslint](https://eslint.org) from 10.14.0 to **10.15.0** on 2026-12-05
+  - [phpstan](https://phpstan.org/) from 2.3.5 to **2.3.7** on 2026-12-05
+  - [psalm](https://psalm.dev) from Psalm.7.12.0@ to **Psalm.7.13.1@** on 2026-12-05
+  - [pylint](https://pylint.readthedocs.io) from 4.1.3 to **4.1.4** on 2026-12-05
+  - [ruff-format](https://github.com/astral-sh/ruff) from 0.17.5 to **0.17.6** on 2026-12-05
+  - [ruff](https://github.com/astral-sh/ruff) from 0.17.5 to **0.17.6** on 2026-12-05
+  - [raku](https://raku.org/) from 2026.09 to **2026.11** on 2026-12-05
+  - [checkov](https://www.checkov.io/) from 3.4.3 to **3.4.6** on 2026-12-05
+  - [secretlint](https://github.com/secretlint/secretlint) from 13.1.0 to **14.0.1** on 2026-12-05
+  - [trufflehog](https://github.com/trufflesecurity/trufflehog) from 3.99.9 to **3.100.0** on 2026-12-05
+  - [rubocop](https://rubocop.org/) from 1.92.2 to **1.92.3** on 2026-12-05
+  - [snakemake](https://snakemake.github.io/) from 9.27.1 to **9.27.2** on 2026-12-05
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.5.0 to **10.5.2** on 2026-12-05
+  - [vale](https://vale.sh/) from 3.26.0 to **3.28.1** on 2026-12-05
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

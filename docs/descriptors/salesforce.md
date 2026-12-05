@@ -36,7 +36,7 @@ description: code-analyzer-apex, code-analyzer-apexguru, code-analyzer-aura, cod
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=@salesforce/cli
-ARG NPM_SALESFORCE_CLI_VERSION=2.157.7
+ARG NPM_SALESFORCE_CLI_VERSION=2.160.6
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
@@ -44,6 +44,12 @@ ARG SFDX_HARDIS_VERSION=8.26.0
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
 ENV XDG_DATA_HOME=/usr/local/share
+RUN SF_MODULES=/node-deps/node_modules/@salesforce/cli/node_modules \
+    && mkdir -p /tmp/sf-bundled-fix && cd /tmp/sf-bundled-fix \
+    && npm pack --silent --ignore-scripts websocket-driver@0.8.3 minimatch@11.0.7 \
+    && if [ -d "$SF_MODULES/websocket-driver" ]; then rm -rf "$SF_MODULES/websocket-driver" && mkdir "$SF_MODULES/websocket-driver" && tar -xzf websocket-driver-0.8.3.tgz -C "$SF_MODULES/websocket-driver" --strip-components=1; fi \
+    && if [ -d "$SF_MODULES/@oclif/core/node_modules/minimatch" ]; then rm -rf "$SF_MODULES/@oclif/core/node_modules/minimatch" && mkdir "$SF_MODULES/@oclif/core/node_modules/minimatch" && tar -xzf minimatch-11.0.7.tgz -C "$SF_MODULES/@oclif/core/node_modules/minimatch" --strip-components=1; fi \
+    && cd / && rm -rf /tmp/sf-bundled-fix /root/.npm
 RUN sf plugins install @salesforce/plugin-packaging@${NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION} \
     && echo y|sf plugins install sfdx-hardis@${SFDX_HARDIS_VERSION} \
     && (npm cache clean --force || true) \
@@ -56,4 +62,4 @@ ENV SF_AUTOUPDATE_DISABLE=true SF_CLI_DISABLE_AUTOUPDATE=true
   - [coreutils](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=coreutils)
   - [openjdk21](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=openjdk21)
 - NPM packages (node.js):
-  - [@salesforce/cli@2.157.7](https://www.npmjs.com/package/@salesforce/cli/v/2.157.7)
+  - [@salesforce/cli@2.160.6](https://www.npmjs.com/package/@salesforce/cli/v/2.160.6)

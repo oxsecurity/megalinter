@@ -38,7 +38,7 @@ biome runs [without Docker](https://megalinter.io/beta/install-native/): add `JA
 
 ## biome documentation
 
-- Version in MegaLinter: **2.6.7**
+- Version in MegaLinter: **2.6.8**
 - Visit [Official Web Site](https://biomejs.dev){target=_blank}
 - See [How to configure biome rules](https://biomejs.dev/reference/configuration/){target=_blank}
 - MegaLinter uses `biome.json` when found in the workspace or in its rules directories, otherwise the first of `biome.jsonc`, `.biome.json`, `.biome.jsonc` found there
@@ -170,11 +170,11 @@ Available commands:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=@biomejs/biome
-ARG NPM_BIOMEJS_BIOME_VERSION=2.6.7
+ARG NPM_BIOMEJS_BIOME_VERSION=2.6.8
 ```
 
 - NPM packages (node.js):
-  - [@biomejs/biome@2.6.7](https://www.npmjs.com/package/@biomejs/biome/v/2.6.7)
+  - [@biomejs/biome@2.6.8](https://www.npmjs.com/package/@biomejs/biome/v/2.6.8)
 
 ### Installation without Docker (native mode)
 
@@ -199,7 +199,7 @@ NATIVE_LINTERS: [JAVASCRIPT_BIOME]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JAVASCRIPT_BIOME"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@biomejs/biome@2.6.7"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@biomejs/biome@2.6.8"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

@@ -34,7 +34,7 @@ vale also runs [without Docker](https://megalinter.io/beta/install-native/), but
 
 ## vale documentation
 
-- Version in MegaLinter: **3.26.0**
+- Version in MegaLinter: **3.28.1**
 - Visit [Official Web Site](https://vale.sh/){target=_blank}
 - See [How to configure vale rules](https://vale.sh/explorer/){target=_blank}
 - MegaLinter uses `.vale.ini` when found in the workspace or in its rules directories, otherwise the first of `vale.ini`, `_vale.ini` found there
@@ -179,7 +179,7 @@ Commands:
 
  ls-config   Print the current configuration to stdout.
  ls-dirs     Print the default configuration directories to stdout.
- ls-metrics  Print the given file's internal metrics to stdout.
+ ls-metrics  Print the metrics of the given files to stdout.
  ls-vars     Print the supported environment variables to stdout.
  sync        Download and install external configuration sources.
  test        Run the test cases kept beside a configuration's rules.
@@ -193,7 +193,7 @@ Run vale <command> --help for a command's own help.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=jdkato/vale
-ARG SPELL_VALE_VERSION=v3.26.0
+ARG SPELL_VALE_VERSION=v3.28.1
 FROM jdkato/vale:${SPELL_VALE_VERSION} AS vale
 COPY --link --from=vale /bin/vale /bin/vale
 ```

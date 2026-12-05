@@ -87,7 +87,7 @@ eslint runs [without Docker](https://megalinter.io/beta/install-native/): add `J
 
 ## eslint documentation
 
-- Version in MegaLinter: **10.14.0**
+- Version in MegaLinter: **10.15.0**
 - Visit [Official Web Site](https://github.com/Rel1cx/eslint-react#readme){target=_blank}
 - See [How to configure eslint rules](https://eslint-react.xyz/docs/getting-started/installation){target=_blank}
 - MegaLinter uses `eslint.config.cjs` when found in the workspace or in its rules directories, otherwise the first of `eslint.config.js`, `eslint.config.mjs` found there
@@ -262,16 +262,16 @@ Miscellaneous:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=eslint
-ARG NPM_ESLINT_VERSION=10.14.0
+ARG NPM_ESLINT_VERSION=10.15.0
 # renovate: datasource=npm depName=@eslint-react/eslint-plugin
-ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.2
+ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.5
 # renovate: datasource=npm depName=@microsoft/eslint-formatter-sarif
 ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
 ```
 
 - NPM packages (node.js):
-  - [eslint@10.14.0](https://www.npmjs.com/package/eslint/v/10.14.0)
-  - [@eslint-react/eslint-plugin@5.30.2](https://www.npmjs.com/package/@eslint-react/eslint-plugin/v/5.30.2)
+  - [eslint@10.15.0](https://www.npmjs.com/package/eslint/v/10.15.0)
+  - [@eslint-react/eslint-plugin@5.30.5](https://www.npmjs.com/package/@eslint-react/eslint-plugin/v/5.30.5)
   - [@microsoft/eslint-formatter-sarif@3.1.0](https://www.npmjs.com/package/@microsoft/eslint-formatter-sarif/v/3.1.0)
 
 ### Installation without Docker (native mode)
@@ -297,7 +297,7 @@ NATIVE_LINTERS: [JSX_ESLINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JSX_ESLINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.14.0" "@eslint-react/eslint-plugin@5.30.2" "@microsoft/eslint-formatter-sarif@3.1.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.15.0" "@eslint-react/eslint-plugin@5.30.5" "@microsoft/eslint-formatter-sarif@3.1.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

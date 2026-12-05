@@ -32,7 +32,7 @@ phpstan runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## phpstan documentation
 
-- Version in MegaLinter: **2.3.5**
+- Version in MegaLinter: **2.3.7**
 - Visit [Official Web Site](https://phpstan.org/){target=_blank}
 - See [How to configure phpstan rules](https://phpstan.org/config-reference#neon-format){target=_blank}
 - MegaLinter uses `phpstan.neon.dist` when found in the workspace or in its rules directories, otherwise the first of `.phpstan.neon`, `phpstan.neon`, `.phpstan.neon.dist`, `.phpstan.dist.neon`, `phpstan.dist.neon` found there
@@ -162,7 +162,7 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=phpstan/phpstan
-ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.3.5
+ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.3.7
 # renovate: datasource=packagist depName=phpstan/extension-installer
 ARG PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION=1.4.3
 # renovate: datasource=packagist depName=bartlett/sarif-php-converters
@@ -195,7 +195,7 @@ NATIVE_LINTERS: [PHP_PHPSTAN]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPSTAN"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.3.5/phpstan.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar &&
       chmod +x "$INSTALL_DIR/phpstan.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # phpstan: run php "$INSTALL_DIR/phpstan.phar"
@@ -206,7 +206,7 @@ NATIVE_LINTERS: [PHP_PHPSTAN]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPSTAN"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.3.5/phpstan.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # phpstan: run php "$INSTALL_DIR/phpstan.phar"
     ```

@@ -146,7 +146,7 @@ eslint runs [without Docker](https://megalinter.io/beta/install-native/): add `J
 
 ## eslint documentation
 
-- Version in MegaLinter: **10.14.0**
+- Version in MegaLinter: **10.15.0**
 - Visit [Official Web Site](https://eslint.org){target=_blank}
 - See [How to configure eslint rules](https://eslint.org/docs/latest/use/configure){target=_blank}
 - MegaLinter uses `eslint.config.js` when found in the workspace or in its rules directories, otherwise the first of `eslint.config.mjs`, `eslint.config.cjs` found there
@@ -321,7 +321,7 @@ Miscellaneous:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=eslint
-ARG NPM_ESLINT_VERSION=10.14.0
+ARG NPM_ESLINT_VERSION=10.15.0
 # renovate: datasource=npm depName=@eslint/js
 ARG NPM_ESLINT_JS_VERSION=10.0.1
 # renovate: datasource=npm depName=eslint-config-prettier
@@ -329,7 +329,7 @@ ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.1.8
 # renovate: datasource=npm depName=eslint-plugin-import-x
 ARG NPM_ESLINT_PLUGIN_IMPORT_X_VERSION=4.18.1
 # renovate: datasource=npm depName=eslint-plugin-jest
-ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.0
+ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.1
 # renovate: datasource=npm depName=eslint-plugin-n
 ARG NPM_ESLINT_PLUGIN_N_VERSION=18.5.0
 # renovate: datasource=npm depName=eslint-plugin-prettier
@@ -343,11 +343,11 @@ ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
 ```
 
 - NPM packages (node.js):
-  - [eslint@10.14.0](https://www.npmjs.com/package/eslint/v/10.14.0)
+  - [eslint@10.15.0](https://www.npmjs.com/package/eslint/v/10.15.0)
   - [@eslint/js@10.0.1](https://www.npmjs.com/package/@eslint/js/v/10.0.1)
   - [eslint-config-prettier@10.1.8](https://www.npmjs.com/package/eslint-config-prettier/v/10.1.8)
   - [eslint-plugin-import-x@4.18.1](https://www.npmjs.com/package/eslint-plugin-import-x/v/4.18.1)
-  - [eslint-plugin-jest@29.17.0](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.0)
+  - [eslint-plugin-jest@29.17.1](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.1)
   - [eslint-plugin-n@18.5.0](https://www.npmjs.com/package/eslint-plugin-n/v/18.5.0)
   - [eslint-plugin-prettier@5.5.7](https://www.npmjs.com/package/eslint-plugin-prettier/v/5.5.7)
   - [eslint-plugin-promise@7.3.0](https://www.npmjs.com/package/eslint-plugin-promise/v/7.3.0)
@@ -377,7 +377,7 @@ NATIVE_LINTERS: [JAVASCRIPT_ES]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JAVASCRIPT_ES"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.14.0" "@eslint/js@10.0.1" "eslint-config-prettier@10.1.8" "eslint-plugin-import-x@4.18.1" "eslint-plugin-jest@29.17.0" "eslint-plugin-n@18.5.0" "eslint-plugin-prettier@5.5.7" "eslint-plugin-promise@7.3.0" "eslint-plugin-vue@10.12.1" "@microsoft/eslint-formatter-sarif@3.1.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.15.0" "@eslint/js@10.0.1" "eslint-config-prettier@10.1.8" "eslint-plugin-import-x@4.18.1" "eslint-plugin-jest@29.17.1" "eslint-plugin-n@18.5.0" "eslint-plugin-prettier@5.5.7" "eslint-plugin-promise@7.3.0" "eslint-plugin-vue@10.12.1" "@microsoft/eslint-formatter-sarif@3.1.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

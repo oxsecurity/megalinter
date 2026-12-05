@@ -38,7 +38,7 @@ stylelint runs [without Docker](https://megalinter.io/beta/install-native/): add
 
 ## stylelint documentation
 
-- Version in MegaLinter: **18.0.0**
+- Version in MegaLinter: **18.1.0**
 - Visit [Official Web Site](https://stylelint.io){target=_blank}
 - See [How to configure stylelint rules](https://stylelint.io/user-guide/configure){target=_blank}
 - MegaLinter uses `.stylelintrc.json` when found in the workspace or in its rules directories, otherwise the first of `.stylelintrc`, `.stylelintrc.yaml`, `.stylelintrc.yml`, `.stylelintrc.js`, `.stylelintrc.cjs`, `.stylelintrc.mjs`, `stylelint.config.js`, `stylelint.config.cjs`, `stylelint.config.mjs` found there
@@ -348,16 +348,16 @@ stylelint --fix --config .stylelintrc.json myfile.css myfile2.css myfile3.css
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=stylelint
-ARG NPM_STYLELINT_VERSION=18.0.0
+ARG NPM_STYLELINT_VERSION=18.1.0
 # renovate: datasource=npm depName=stylelint-config-standard
-ARG NPM_STYLELINT_CONFIG_STANDARD_VERSION=41.0.0
+ARG NPM_STYLELINT_CONFIG_STANDARD_VERSION=41.1.0
 # renovate: datasource=npm depName=stylelint-scss
 ARG NPM_STYLELINT_SCSS_VERSION=7.5.0
 ```
 
 - NPM packages (node.js):
-  - [stylelint@18.0.0](https://www.npmjs.com/package/stylelint/v/18.0.0)
-  - [stylelint-config-standard@41.0.0](https://www.npmjs.com/package/stylelint-config-standard/v/41.0.0)
+  - [stylelint@18.1.0](https://www.npmjs.com/package/stylelint/v/18.1.0)
+  - [stylelint-config-standard@41.1.0](https://www.npmjs.com/package/stylelint-config-standard/v/41.1.0)
   - [stylelint-scss@7.5.0](https://www.npmjs.com/package/stylelint-scss/v/7.5.0)
 
 ### Installation without Docker (native mode)
@@ -383,7 +383,7 @@ NATIVE_LINTERS: [CSS_STYLELINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CSS_STYLELINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "stylelint@18.0.0" "stylelint-config-standard@41.0.0" "stylelint-scss@7.5.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "stylelint@18.1.0" "stylelint-config-standard@41.1.0" "stylelint-scss@7.5.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

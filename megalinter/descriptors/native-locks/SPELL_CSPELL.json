@@ -3,7 +3,7 @@
   "common": {
     "package_json": {
       "dependencies": {
-        "cspell": "10.5.0"
+        "cspell": "10.5.2"
       },
       "name": "megalinter-native-spell_cspell",
       "private": true,
@@ -15,7 +15,7 @@
       "packages": {
         "": {
           "dependencies": {
-            "cspell": "10.5.0"
+            "cspell": "10.5.2"
           },
           "name": "megalinter-native-spell_cspell",
           "version": "0.0.0"
@@ -85,40 +85,40 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-TwLwA0/jtmQujA7PFvbrhyl4mFO3rVS4+G589Q0iK09kk9+VfyzT3tvfSe2JCI5cm8dkrsDMQCHkym0UF4M5cA==",
+          "integrity": "sha512-1EVGMy+/Ayjpu2r4i4x3K44kWoVbrdramIR+cX75fo5bDMgb1MXf7vIEfFKETY1h4eczd40SxM46twxrCxTwRw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-bundled-dicts/-/cspell-bundled-dicts-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-bundled-dicts/-/cspell-bundled-dicts-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/cspell-json-reporter": {
           "dependencies": {
-            "@cspell/cspell-types": "10.5.0"
+            "@cspell/cspell-types": "10.5.2"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-ygUDCyhVwjGvZgvidC64u4ceg6WyIaNnWjIFMqzvRqBOUNX8QGIBGvqul98O+eQRcDK+Oe0YZM3WwwUisR1suQ==",
+          "integrity": "sha512-ecpINoJ0qa1qP/PywhvcKQ2mA0fwhljSPvUn7+lw87dp4Ixa1qi7+re4SDGSqRr29FlJcKZRPfcRdK9iJPzbFA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-json-reporter/-/cspell-json-reporter-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-json-reporter/-/cspell-json-reporter-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/cspell-performance-monitor": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-sN1GqgSCduvUOsZ+0lsQzd/mtHCmrfnNmsd1mSxGvaXLvreqIpW69Bg3mvKPojy9AeS/XriUapTasuGMspbPSQ==",
+          "integrity": "sha512-wQVHhjMd5BCum9oeBmncdu2h3i9FcWLbrKAInQafgAb0ASOLRJiaGMeH3HkjOIWgHXmoJYlrfw/MjWj3iLJp9g==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-performance-monitor/-/cspell-performance-monitor-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-performance-monitor/-/cspell-performance-monitor-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/cspell-pipe": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-1v8NnnIMqe9+Akn2ukTx5UBImDU7c7/FdIr7hCKuFXak9VoJHU8wrrwb4VUa3JHGqC3m6pBgY8nO+KZBDJmiVQ==",
+          "integrity": "sha512-iwPHCMtFsIskUFijqTmaypLCRkazjjJViolJRreZycWMz+ts6JaY3iE8jtWbLZ8nTMp5nyIca6H4AdYoxuftjA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-pipe/-/cspell-pipe-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-pipe/-/cspell-pipe-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/cspell-resolver": {
           "dependencies": {
@@ -127,40 +127,40 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-sbYDHcIWH49ml8ENMZt5GQtX6O3nru4Ea7a6c/XT74y4teOD/Y2XGs4VBSFl2VR645x3YDcDSeWSWE2/ogDh6A==",
+          "integrity": "sha512-Ia/4+nNqQFECHZo+sSrnO+Ogzom+0FrCUErWEfV660HT8DWX90sR97v6sQsDy9Rc2nI+7lt7Q9vWEk7uhHuV3g==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-resolver/-/cspell-resolver-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-resolver/-/cspell-resolver-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/cspell-service-bus": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-tWXsW411Nc1BogTEaSQ3TrqBgSrHhUzpaFmiwxjlxVgBu2y7yswCbAWWcCnR3RAL940m/LLMpirMGxH9NzO1Ww==",
+          "integrity": "sha512-SRJU7/dk0wGDaEp4v5VRG7WAxk8nueTIVqzC2uR2YjFSqYvOyGrvE0u2TDyD8j1H4dfam4WLcmCD7yCjl2hSuQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-service-bus/-/cspell-service-bus-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-service-bus/-/cspell-service-bus-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/cspell-types": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-sUc8YFCI6P5NsraTyfFIZzLoRbnL9y5LRugx7jVi84N1t5yZgPpd4/egYAhFTNxIARs0DaVFB/mvgG7tCo5L7A==",
+          "integrity": "sha512-vSxzSbGny4eCCWImCEzU2OhxUrNMOkl05KCDVBwkDKEb9JHIzGOeUddoRtgPA6O7e74VOIbzFwedGkJfoiLLxQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-types/-/cspell-types-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-types/-/cspell-types-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/cspell-worker": {
           "dependencies": {
-            "cspell-lib": "10.5.0"
+            "cspell-lib": "10.5.2"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-2fDUPk3xYYcHgmE9Lz/4W0g5gyDzLoxAuMj58w60W18JgAFuAD/LKy1yeIojXx8o/4HwF5uiQPmpyB3IBo+YBQ==",
+          "integrity": "sha512-xO8MyZ4We5eGe5pfDJBrMUd7fU0j4HRUbtemnBE1Sc5ax2Ze/ucz5RZtOYRsRiY2gmZjDIWfc065HuMQx2r45g==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-worker/-/cspell-worker-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-worker/-/cspell-worker-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/dict-ada": {
           "integrity": "sha512-E+0YW9RhZod/9Qy2gxfNZiHJjCYFlCdI69br1eviQQWB8yOTJX0JHXLs79kOYhSW0kINPVUdvddEBe6Lu6CjGQ==",
@@ -418,10 +418,10 @@
           "version": "5.0.9"
         },
         "node_modules/@cspell/dict-npm": {
-          "integrity": "sha512-N5MP/cnKNFprTwImMxCv3kGtk6LsKzY5U9pc9f/4vDf61+67rY1kwn02/j3BWG1ganWoqelvGIQ40xFdh0Vu6Q==",
+          "integrity": "sha512-TLh621VXkMAz8Ol24Eo/D+TaPD1R03kQhoAOBhbqaqFDmKRTf0akkSw9Jok07tc1ANUsiIXCdXJoREDwwfbbSQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/dict-npm/-/dict-npm-5.2.58.tgz",
-          "version": "5.2.58"
+          "resolved": "https://registry.npmjs.org/@cspell/dict-npm/-/dict-npm-5.2.59.tgz",
+          "version": "5.2.59"
         },
         "node_modules/@cspell/dict-php": {
           "integrity": "sha512-41oKzl7rLVrrVZA/Gs0ESnP6KliEX7c+IwaaNmOL3PAoHasFDVEmIFeENIzuDdM12UcHT+MlLkAm3Qw/lS/ERA==",
@@ -530,52 +530,52 @@
         },
         "node_modules/@cspell/dynamic-import": {
           "dependencies": {
-            "@cspell/url": "10.5.0",
+            "@cspell/url": "10.5.2",
             "import-meta-resolve": "^4.2.0"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-lvFO6D9PoXB9O0VSoq8ghZYWWwNnsCMYLXRtTPiAKjTb4sZSFBtye0O5tcT1To4D0u0vA57GAb3LL2S2zVGmxQ==",
+          "integrity": "sha512-sXOxhv+NoLW9k9YPvsNULjugSkIt2/EPnBnuKLDFrdyG5F0MNcgIM3Y6j/u3OGbRNOD+2OIF+Exh/Lh4E4YVEA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/dynamic-import/-/dynamic-import-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/dynamic-import/-/dynamic-import-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/filetypes": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-jYDDjavWK+XZoHen5ehs71/NfQVt70iMmf7h4Jg5Q1CEB94JqRC8qX6xZ1Jdcwf8eqpdGvY4qkkKmwelRBAa8w==",
+          "integrity": "sha512-AVkl2lf0jobYxXWqxRDAmR73hmAeyEIV8DfdW7xeheC5vZ9SrbzgWhtk3AMtPLCuDGkCEoNvi4ahcDsu3IwQ4A==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/filetypes/-/filetypes-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/filetypes/-/filetypes-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/rpc": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-R9wGZlwhDw4B/xLctk4ydysZ7hE8kxElqTWWsXJazbgXWkexE3lES1Yq68564a9obpHc952hBSij86yirbs4XA==",
+          "integrity": "sha512-4EBIBqUlaRE8NuwA8MmUR2HsqjlX3anRFiy7Sr+gNwso/njPnqKr6EeTxFapGZOR+ShrwN3dL8En7ROJtyD/kg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/rpc/-/rpc-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/rpc/-/rpc-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/strong-weak-map": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-roeun/7UZaElgRpE00eXBjo9cmtJKUNM+E/nj3XkWl+DocacvwNwyvEYW0OQltfdaq+AVl8OorpdSEV7DsoIMg==",
+          "integrity": "sha512-8+uJw+DZnN84/Cd1urbb5ETp+2LDX71Xa+gjyrgZne74VRy02oXIC1etk+GwQMpjOe+iE6TQC/hfw/DIlsQ9sg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/strong-weak-map/-/strong-weak-map-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/strong-weak-map/-/strong-weak-map-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@cspell/url": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-6Wraz31tMkg398kamAkfd4Zidn6+ANlrQs5BdnAtkM/xeJZtbqnwqKBcEk5pqUAGwPIvZ27G9VIT7Nlk45BJFw==",
+          "integrity": "sha512-Uu02E4n52vivBApl8kLh16+9F6VMNIZheU3G44yg7yZoXyh1R7qtwvyTWtvBfuV091ENSh85EirI4ws4kmJudg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/url/-/url-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/@cspell/url/-/url-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/@streetsidesoftware/unindent": {
           "engines": {
@@ -671,24 +671,24 @@
             "cspell-esm": "bin.mjs"
           },
           "dependencies": {
-            "@cspell/cspell-json-reporter": "10.5.0",
-            "@cspell/cspell-performance-monitor": "10.5.0",
-            "@cspell/cspell-pipe": "10.5.0",
-            "@cspell/cspell-types": "10.5.0",
-            "@cspell/cspell-worker": "10.5.0",
-            "@cspell/dynamic-import": "10.5.0",
-            "@cspell/url": "10.5.0",
+            "@cspell/cspell-json-reporter": "10.5.2",
+            "@cspell/cspell-performance-monitor": "10.5.2",
+            "@cspell/cspell-pipe": "10.5.2",
+            "@cspell/cspell-types": "10.5.2",
+            "@cspell/cspell-worker": "10.5.2",
+            "@cspell/dynamic-import": "10.5.2",
+            "@cspell/url": "10.5.2",
             "@streetsidesoftware/unindent": "^1.0.1",
             "ansi-regex": "^6.6.0",
             "chalk": "^6.0.1",
             "chalk-template": "^1.1.3",
             "commander": "^15.1.0",
-            "cspell-config-lib": "10.5.0",
-            "cspell-dictionary": "10.5.0",
-            "cspell-gitignore": "10.5.0",
-            "cspell-glob": "10.5.0",
-            "cspell-io": "10.5.0",
-            "cspell-lib": "10.5.0",
+            "cspell-config-lib": "10.5.2",
+            "cspell-dictionary": "10.5.2",
+            "cspell-gitignore": "10.5.2",
+            "cspell-glob": "10.5.2",
+            "cspell-io": "10.5.2",
+            "cspell-lib": "10.5.2",
             "flatted": "^3.4.4",
             "semver": "^7.8.6",
             "tinyglobby": "^0.2.17"
@@ -699,14 +699,14 @@
           "funding": {
             "url": "https://github.com/streetsidesoftware/cspell?sponsor=1"
           },
-          "integrity": "sha512-lL7DodX43rh2aDGSPcVrvBVNxzV0pJNwk5wGtM1fbNfPyK0AndcYinfH+THHw/GaabR4XV09jTNlYwLEu8AHwA==",
+          "integrity": "sha512-PUfaJuF58PNok13Xo3aoCrIOCCEcLzV4W0pUK630taMmnbl8OzRths6ya9ooZ6gmJF8Y0zaAZt5IV+Dx27GHlA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell/-/cspell-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell/-/cspell-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/cspell-config-lib": {
           "dependencies": {
-            "@cspell/cspell-types": "10.5.0",
+            "@cspell/cspell-types": "10.5.2",
             "comment-json": "^5.0.0",
             "smol-toml": "^1.9.1",
             "yaml": "^2.9.1"
@@ -714,104 +714,104 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-4ORYLQGxbQSGIaKUEJspU3BuAp4+jq/+ciKpXNaEiGyMtK/88YsPX9Rvda0a7oR60+7cv5k4Ammj14/OOSY7AQ==",
+          "integrity": "sha512-FJyqkD3eMGjxGSEiXW5V2ayCI/1su/9OHEKBNPq7YvkIb1HXVe27w1up/CXjE8fNSPet9YRz1xTeS6NcRY6mCA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-config-lib/-/cspell-config-lib-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell-config-lib/-/cspell-config-lib-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/cspell-dictionary": {
           "dependencies": {
-            "@cspell/cspell-performance-monitor": "10.5.0",
-            "@cspell/cspell-pipe": "10.5.0",
-            "@cspell/cspell-types": "10.5.0",
-            "cspell-trie-lib": "10.5.0",
+            "@cspell/cspell-performance-monitor": "10.5.2",
+            "@cspell/cspell-pipe": "10.5.2",
+            "@cspell/cspell-types": "10.5.2",
+            "cspell-trie-lib": "10.5.2",
             "fast-equals": "^6.2.2"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-WEY2pr5BOs6gxmjFRoeoQmcnNPz5Flhrov2HhAPGTju1kZc81RsExj/zlQiZRieMxRorCO9ow0Cs8BvGr4E5OA==",
+          "integrity": "sha512-mmnvKDVZdbusX6P+wGY+HMiZGvpLbz/kJfWTXsWtWWhEHqoB22cqGXigWaS0lHtYJyoNXJ+SkqO/wvRXfL8C7Q==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-dictionary/-/cspell-dictionary-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell-dictionary/-/cspell-dictionary-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/cspell-gitignore": {
           "bin": {
             "cspell-gitignore": "bin.mjs"
           },
           "dependencies": {
-            "@cspell/url": "10.5.0",
-            "cspell-glob": "10.5.0",
-            "cspell-io": "10.5.0"
+            "@cspell/url": "10.5.2",
+            "cspell-glob": "10.5.2",
+            "cspell-io": "10.5.2"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-EgoPk1/+uwbixOfOlFwbGleSKWMkR7Eziqerq/M1T18bhaZtM2pDlgkmhj6fxJvIH+cEp83aUsbPHAs9YmI7aQ==",
+          "integrity": "sha512-O+2jqfFwIxJ4MY26eE6JpR7Hz4bRegOdlTeclCm/4Q/8Oi+ajnsnruCDXI/Kt4oM/3gCPEY4ZB6HhcFKUaWPHQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-gitignore/-/cspell-gitignore-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell-gitignore/-/cspell-gitignore-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/cspell-glob": {
           "dependencies": {
-            "@cspell/url": "10.5.0",
+            "@cspell/url": "10.5.2",
             "picomatch": "^4.0.7"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-rbW0k/PS2eXxUjkFPgovQ56CbFhiyXqFM/VDPsPtWorfrKfIBpDar981J7/KJ41281QV5liILMpi4Hur+cH/kg==",
+          "integrity": "sha512-dxzd26V9ppHk1NYImqMwF8hZ5bxyLCaLX+35uxua2QUWXTsg0YAMdmLD2A0XKr9manfryBaeVp0RltKsqCGCHw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-glob/-/cspell-glob-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell-glob/-/cspell-glob-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/cspell-grammar": {
           "bin": {
             "cspell-grammar": "bin.mjs"
           },
           "dependencies": {
-            "@cspell/cspell-pipe": "10.5.0",
-            "@cspell/cspell-types": "10.5.0"
+            "@cspell/cspell-pipe": "10.5.2",
+            "@cspell/cspell-types": "10.5.2"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-eASOV+fP8TlcW4Iq+lwgOskQYXL3vBF3459vzFBgYUevsmo1Wi/lkBE4jg8VJXKKqyZdMsF84wVq0jfHWvjY1Q==",
+          "integrity": "sha512-wvNktzzcF/yz3WzyaD1cM7QRkSUO01fqWp/XsAakwVtY46v3VA/Ifob6Nbq0RYPyxXMTMK6v7btm2Fx5nfXtHQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-grammar/-/cspell-grammar-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell-grammar/-/cspell-grammar-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/cspell-io": {
           "dependencies": {
-            "@cspell/cspell-service-bus": "10.5.0",
-            "@cspell/url": "10.5.0"
+            "@cspell/cspell-service-bus": "10.5.2",
+            "@cspell/url": "10.5.2"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-vTvakS4y6pMT8Lf79tb2nj6dLI6jkFGu3kKdV+Lvagi34Q+0kN5+6vSdMPFxXnzFpLFpcSEa5pdlA/6c5RabAQ==",
+          "integrity": "sha512-VhNKpbHHGxkDF7O4NWZni/e6HfNzSDsd+VKtJKs5qEmX5NBFcfLwc2/I5N7AxQPTU+vBlSx0LPNoCGWQxAgrnA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-io/-/cspell-io-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell-io/-/cspell-io-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/cspell-lib": {
           "dependencies": {
-            "@cspell/cspell-bundled-dicts": "10.5.0",
-            "@cspell/cspell-performance-monitor": "10.5.0",
-            "@cspell/cspell-pipe": "10.5.0",
-            "@cspell/cspell-resolver": "10.5.0",
-            "@cspell/cspell-types": "10.5.0",
-            "@cspell/dynamic-import": "10.5.0",
-            "@cspell/filetypes": "10.5.0",
-            "@cspell/rpc": "10.5.0",
-            "@cspell/strong-weak-map": "10.5.0",
-            "@cspell/url": "10.5.0",
-            "cspell-config-lib": "10.5.0",
-            "cspell-dictionary": "10.5.0",
-            "cspell-glob": "10.5.0",
-            "cspell-grammar": "10.5.0",
-            "cspell-io": "10.5.0",
-            "cspell-trie-lib": "10.5.0",
+            "@cspell/cspell-bundled-dicts": "10.5.2",
+            "@cspell/cspell-performance-monitor": "10.5.2",
+            "@cspell/cspell-pipe": "10.5.2",
+            "@cspell/cspell-resolver": "10.5.2",
+            "@cspell/cspell-types": "10.5.2",
+            "@cspell/dynamic-import": "10.5.2",
+            "@cspell/filetypes": "10.5.2",
+            "@cspell/rpc": "10.5.2",
+            "@cspell/strong-weak-map": "10.5.2",
+            "@cspell/url": "10.5.2",
+            "cspell-config-lib": "10.5.2",
+            "cspell-dictionary": "10.5.2",
+            "cspell-glob": "10.5.2",
+            "cspell-grammar": "10.5.2",
+            "cspell-io": "10.5.2",
+            "cspell-trie-lib": "10.5.2",
             "env-paths": "^4.0.0",
             "gensequence": "^8.0.8",
             "import-fresh": "^4.0.1",
@@ -823,22 +823,22 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-Kq2ZSpXVNbYZy4KwomtpGGQm9aUXyGKRu3hGk10kylGbMtKWcLb+220dEhAo6mzDqaikB3SwnFDVezGmhPlQ8w==",
+          "integrity": "sha512-D9WeCDj+ZmHz2Hu+H/Gc6C7PYhsVchJvIXTA8X/sOrG+kvXnsYF6eGcOJV1HGhVGxJpJ3CzFcTWqXUixYdh1ow==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-lib/-/cspell-lib-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell-lib/-/cspell-lib-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/cspell-trie-lib": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-/kVstJBqA5pt4ROXCOHNFkQ786K7gC/gLmaZfJHAY0PaLpX2E6RVXElr+GZi/cjBnaVjT+yCSqvUvfoFhbCPeA==",
+          "integrity": "sha512-cyvmveYXmKxkBVGVO/HzITnuKBqgR1fpFZXqYIRUoz5F8VbVFO0jKOVsFma+cFytWv2e2bQgcRyn3WX8kHNeRw==",
           "license": "MIT",
           "peerDependencies": {
-            "@cspell/cspell-types": "10.5.0"
+            "@cspell/cspell-types": "10.5.2"
           },
-          "resolved": "https://registry.npmjs.org/cspell-trie-lib/-/cspell-trie-lib-10.5.0.tgz",
-          "version": "10.5.0"
+          "resolved": "https://registry.npmjs.org/cspell-trie-lib/-/cspell-trie-lib-10.5.2.tgz",
+          "version": "10.5.2"
         },
         "node_modules/env-paths": {
           "dependencies": {
@@ -872,10 +872,10 @@
           "engines": {
             "node": ">=6.0.0"
           },
-          "integrity": "sha512-qHLxdeRmasP83VXLGXCyUh7D2bo2WFI/IEB+T0WSf3mwuTD2A5F+HQQmeF+UXCfuLPmqUNYcFJjwAN9JabA6+Q==",
+          "integrity": "sha512-dn8YBkGiKgFpSyBywebzp7gOG/gTOTTxuFVTyaTM8QtDwUimT/vB5CIOhXYO7abvEXQ5yUAInd79VT7XFNcpcw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/fast-equals/-/fast-equals-6.4.1.tgz",
-          "version": "6.4.1"
+          "resolved": "https://registry.npmjs.org/fast-equals/-/fast-equals-6.4.3.tgz",
+          "version": "6.4.3"
         },
         "node_modules/fdir": {
           "engines": {
@@ -895,10 +895,10 @@
           "version": "6.5.0"
         },
         "node_modules/flatted": {
-          "integrity": "sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==",
+          "integrity": "sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==",
           "license": "ISC",
-          "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.4.4.tgz",
-          "version": "3.4.4"
+          "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.6.1.tgz",
+          "version": "3.6.1"
         },
         "node_modules/gensequence": {
           "engines": {
@@ -1076,5 +1076,5 @@
   "generator": 2,
   "linter": "SPELL_CSPELL",
   "method": "npm",
-  "spec_hash": "8851ed6e24811ca0c5013cb087cdb49e1320f1f2cbcaaddbcd13e9b107a79db0"
+  "spec_hash": "1ef1fd66c5c85a2364aa952b74b1dd08bbf4739fa8bf4bb6b0036a7789eae1d7"
 }
