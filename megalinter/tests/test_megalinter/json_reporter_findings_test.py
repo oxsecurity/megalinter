@@ -11,7 +11,7 @@ import unittest
 import uuid
 from types import SimpleNamespace
 
-from megalinter import config
+from megalinter import config, flavor_factory
 from megalinter.reporters.JsonReporter import JsonReporter
 
 
@@ -37,7 +37,9 @@ def fake_linter(name, **extra):
 
 
 class json_reporter_findings_test(unittest.TestCase):
-    def produce(self, linters, tips=None, skipped=None, detail="simple"):
+    def produce(
+        self, linters, tips=None, skipped=None, detail="simple", flavor_suggestions=None
+    ):
         request_id = str(uuid.uuid1())
         config.set_config(
             request_id, {"JSON_REPORTER": "true", "JSON_REPORTER_OUTPUT_DETAIL": detail}
@@ -51,6 +53,7 @@ class json_reporter_findings_test(unittest.TestCase):
                 status="error",
                 tips=tips or [],
                 skipped_linters_details=skipped or [],
+                flavor_suggestions=flavor_suggestions,
             )
             reporter = JsonReporter({"master": master, "report_folder": folder})
             self.assertTrue(reporter.is_active)
@@ -129,3 +132,17 @@ class json_reporter_findings_test(unittest.TestCase):
         self.assertEqual(report["status"], "error")
         self.assertNotIn("tips", linter)
         self.assertNotIn("sarif_findings", linter)
+
+    def test_flavor_suggestions(self):
+        # The suggestions hold the active linters: the report is written after their
+        # fields are removed, so the names must already be computed (crash in v11 beta)
+        linters = [
+            fake_linter("PYTHON_FLAKE8", ignore_for_flavor_suggestions=False),
+            fake_linter("REPOSITORY_TRIVY", ignore_for_flavor_suggestions=True),
+        ]
+        suggestions = flavor_factory.get_megalinter_flavor_suggestions(linters)
+        report = self.produce(linters, flavor_suggestions=suggestions)
+        self.assertEqual(
+            report["flavor_suggestions"][0]["new_flavor_linter_names"],
+            ["PYTHON_FLAKE8"],
+        )
