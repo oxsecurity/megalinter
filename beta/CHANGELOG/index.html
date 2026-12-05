@@ -16439,6 +16439,13 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>More secrets hidden</strong> from <code>LOG_LEVEL: DEBUG</code> logs and from linter processes, see <a href="https://megalinter.io/latest/config-variables-security/#default-secured-variables">Default secured variables</a><ul>
+<li><strong><code>CI_REPOSITORY_URL</code></strong>, where GitLab embeds the job token</li>
+<li>GitLab JWT variables such as <code>CI_JOB_JWT</code> and <code>CI_JOB_JWT_V2</code></li>
+<li><strong><code>WEBHOOK_REPORTER_URL</code></strong>, which usually contains the webhook secret</li>
+<li>A linter that needs one of them can still receive it with <code>&lt;LINTER_KEY&gt;_UNSECURED_ENV_VARIABLES</code></li>
+</ul>
+</li>
 <li><strong>Markdownlint</strong> now uses your <code>.markdownlint.jsonc</code>, <code>.markdownlint.yaml</code> or <code>.markdownlint.yml</code> file, not only <code>.markdownlint.json</code>. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/2056">#2056</a><ul>
 <li><code>.markdownlint.json</code> still comes first: a repository where it is found (workspace root, <code>.github/linters</code> or <code>.config</code>) keeps the same rules</li>
 <li>Otherwise MegaLinter takes the first of <code>.markdownlint.jsonc</code>, <code>.markdownlint.yaml</code> and <code>.markdownlint.yml</code> found in these folders, then the bundled rules</li>

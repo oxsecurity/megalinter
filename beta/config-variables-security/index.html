@@ -12823,7 +12823,7 @@
 <li>SYSTEM_ACCESSTOKEN</li>
 <li>(^|<em>)(USERNAME)($|</em>)</li>
 <li>(^|<em>)(PASSWORD|PASSWD|PASS|PWD)($|</em>)</li>
-<li>(^|<em>)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER)($|</em>)</li>
+<li>(^|<em>)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|</em>)</li>
 <li>(^|<em>)(SECRET|SECRETS)($|</em>)</li>
 <li>(^|<em>)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|</em>)</li>
 <li>(^|<em>)(AUTH|AUTHORIZATION)($|</em>)</li>
@@ -12833,7 +12833,8 @@
 <li>(GCP_SERVICE_ACCOUNT.*)</li>
 <li>(SFDX_CLIENT_ID_.*)</li>
 <li>(SFDX_CLIENT_KEY_.*)</li>
-<li>(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)<em>URL($|</em>)</li>
+<li>(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?<em>URL($|</em>)</li>
+<li>CI_REPOSITORY_URL</li>
 </ul>
 <p>This compact list is intentionally pattern-based: variables such as <code>GITHUB_TOKEN</code>, <code>CI_JOB_TOKEN</code>, <code>NPM_TOKEN</code>, <code>GIT_AUTHORIZATION_BEARER</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AZURE_CLIENT_SECRET</code>, <code>OPENAI_API_KEY</code>, <code>DOCKER_PASSWORD</code>, <code>SMTP_PASSWORD</code>, <code>AZURE_PAT</code>, and <code>PAT_GITHUB_COM</code> are hidden through these broader matchers.</p>
 <h2 id="security-boundaries-and-threat-model">Security boundaries and threat model</h2>
