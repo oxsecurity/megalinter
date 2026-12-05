@@ -12974,7 +12974,7 @@
 </div>
 <h2 id="zizmor-documentation">zizmor documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>1.25.0</strong></li>
+<li>Version in MegaLinter: <strong>1.33.1</strong></li>
 <li>Visit <a href="https://zizmor.sh/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://docs.zizmor.sh/configuration/" target="_blank">How to configure zizmor rules</a></li>
 <li>MegaLinter uses <code>zizmor.yml</code> when found in the workspace or in its rules directories, otherwise the first of <code>zizmor.yaml</code> found there</li>
@@ -13241,7 +13241,7 @@ Usage:<span class="w"> </span>zizmor<span class="w"> </span><span class="o">[</s
 
 Input<span class="w"> </span>Options:
 <span class="w">  </span>&lt;INPUT&gt;...<span class="w">               </span>The<span class="w"> </span>inputs<span class="w"> </span>to<span class="w"> </span>audit
-<span class="w">      </span>--collect<span class="w"> </span>&lt;KIND&gt;...<span class="w">  </span>Control<span class="w"> </span>which<span class="w"> </span>kinds<span class="w"> </span>of<span class="w"> </span>inputs<span class="w"> </span>are<span class="w"> </span>collected<span class="w"> </span><span class="k">for</span><span class="w"> </span>auditing<span class="w"> </span><span class="o">[</span>default:<span class="w"> </span>default<span class="o">]</span><span class="w"> </span><span class="o">[</span>possible<span class="w"> </span>values:<span class="w"> </span>all,<span class="w"> </span>default,<span class="w"> </span>workflows,<span class="w"> </span>actions,<span class="w"> </span>dependabot<span class="o">]</span>
+<span class="w">      </span>--collect<span class="w"> </span>&lt;KIND&gt;...<span class="w">  </span>Control<span class="w"> </span>which<span class="w"> </span>kinds<span class="w"> </span>of<span class="w"> </span>inputs<span class="w"> </span>are<span class="w"> </span>collected<span class="w"> </span><span class="k">for</span><span class="w"> </span>auditing<span class="w"> </span><span class="o">[</span>default:<span class="w"> </span>default<span class="o">]</span><span class="w"> </span><span class="o">[</span>possible<span class="w"> </span>values:<span class="w"> </span>all,<span class="w"> </span>default,<span class="w"> </span>workflows,<span class="w"> </span>actions,<span class="w"> </span>dependabot,<span class="w"> </span>pre-commit<span class="o">]</span>
 <span class="w">      </span>--strict-collection<span class="w">  </span>Fail<span class="w"> </span>instead<span class="w"> </span>of<span class="w"> </span>warning<span class="w"> </span>on<span class="w"> </span>syntax<span class="w"> </span>and<span class="w"> </span>schema<span class="w"> </span>errors<span class="w"> </span><span class="k">in</span><span class="w"> </span>collected<span class="w"> </span>inputs
 
 Audit<span class="w"> </span>Options:
@@ -13281,23 +13281,21 @@ Options:
 <h3 id="installation-on-mega-linter-docker-image">Installation on mega-linter Docker image</h3>
 <ul>
 <li>Dockerfile commands :
-<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=crate depName=zizmor</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">CARGO_ZIZMOR_VERSION</span><span class="o">=</span><span class="m">1</span>.25.0
-<span class="k">FROM</span><span class="w"> </span><span class="s">alpine:3.24</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">cargo-bin-zizmor</span>
-<span class="k">ARG</span><span class="w"> </span>CARGO_ZIZMOR_VERSION
-<span class="k">RUN</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-eu<span class="p">;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>apk<span class="w"> </span>add<span class="w"> </span>--no-cache<span class="w"> </span>build-base<span class="w"> </span>musl-dev<span class="w"> </span>openssl-dev<span class="w"> </span>openssl-libs-static<span class="w"> </span>pkgconfig<span class="w"> </span>bash<span class="w"> </span>perl<span class="w"> </span>rust<span class="w"> </span>cargo<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/out/bin<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>cargo<span class="w"> </span>install<span class="w"> </span>--force<span class="w"> </span>--locked<span class="w"> </span>--root<span class="w"> </span>/out<span class="w"> </span><span class="s2">"zizmor@</span><span class="si">${</span><span class="nv">CARGO_ZIZMOR_VERSION</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>chmod<span class="w"> </span>+x<span class="w"> </span>/out/bin/zizmor
-<span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>cargo-bin-zizmor<span class="w"> </span>/out/bin/zizmor<span class="w"> </span>/usr/bin/zizmor
+<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=pypi depName=zizmor</span>
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PIP_ZIZMOR_VERSION</span><span class="o">=</span><span class="m">1</span>.33.1
 </code></pre></div></li>
+</ul>
+<ul>
+<li>PIP packages (Python):<ul>
+<li><a href="https://pypi.org/project/zizmor/1.33.1">zizmor==1.33.1</a></li>
+</ul>
+</li>
 </ul>
 <h3 id="installation-without-docker-native-mode">Installation without Docker (native mode)</h3>
 <p>This linter can run without Docker, see <a href="https://megalinter.io/latest/install-native/">native mode</a>.</p>
 <ul>
 <li>Install method: Python package (isolated virtual environment)</li>
-<li>Requires the python runtime &gt;=3.10</li>
+<li>Requires the python runtime &gt;=3.11</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="nt">NATIVE_LINTERS</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ACTION_ZIZMOR</span><span class="p p-Indicator">]</span>
 </code></pre></div>
@@ -13335,15 +13333,15 @@ Options:
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/ACTION_ZIZMOR"</span>
-uv<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--python<span class="w"> </span><span class="s2">"&gt;=3.10"</span>
-uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin/python"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"zizmor==1.25.0"</span>
+uv<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--python<span class="w"> </span><span class="s2">"&gt;=3.11"</span>
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin/python"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"zizmor==1.33.1"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/ACTION_ZIZMOR"</span>
-uv<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--python<span class="w"> </span><span class="s2">"&gt;=3.10"</span>
-uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/Scripts/python.exe"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"zizmor==1.25.0"</span>
+uv<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--python<span class="w"> </span><span class="s2">"&gt;=3.11"</span>
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/Scripts/python.exe"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"zizmor==1.33.1"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/Scripts:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>

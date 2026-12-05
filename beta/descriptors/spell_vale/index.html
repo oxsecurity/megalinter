@@ -12938,7 +12938,7 @@ MegaLinter analyze markdown and restructuredText files by default, you can chang
 </div>
 <h2 id="vale-documentation">vale documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>3.26.0</strong></li>
+<li>Version in MegaLinter: <strong>3.28.1</strong></li>
 <li>Visit <a href="https://vale.sh/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://vale.sh/explorer/" target="_blank">How to configure vale rules</a></li>
 <li>MegaLinter uses <code>.vale.ini</code> when found in the workspace or in its rules directories, otherwise the first of <code>vale.ini</code>, <code>_vale.ini</code> found there</li>
@@ -13273,18 +13273,18 @@ To<span class="w"> </span>get<span class="w"> </span>started,<span class="w"> </
 
 <span class="s1"> ls-config   Print the current configuration to stdout.</span>
 <span class="s1"> ls-dirs     Print the default configuration directories to stdout.</span>
-<span class="s1"> ls-metrics  Print the given file'</span>s<span class="w"> </span>internal<span class="w"> </span>metrics<span class="w"> </span>to<span class="w"> </span>stdout.
-<span class="w"> </span>ls-vars<span class="w">     </span>Print<span class="w"> </span>the<span class="w"> </span>supported<span class="w"> </span>environment<span class="w"> </span>variables<span class="w"> </span>to<span class="w"> </span>stdout.
-<span class="w"> </span>sync<span class="w">        </span>Download<span class="w"> </span>and<span class="w"> </span>install<span class="w"> </span>external<span class="w"> </span>configuration<span class="w"> </span>sources.
-<span class="w"> </span><span class="nb">test</span><span class="w">        </span>Run<span class="w"> </span>the<span class="w"> </span><span class="nb">test</span><span class="w"> </span>cases<span class="w"> </span>kept<span class="w"> </span>beside<span class="w"> </span>a<span class="w"> </span>configuration<span class="s1">'s rules.</span>
+<span class="s1"> ls-metrics  Print the metrics of the given files to stdout.</span>
+<span class="s1"> ls-vars     Print the supported environment variables to stdout.</span>
+<span class="s1"> sync        Download and install external configuration sources.</span>
+<span class="s1"> test        Run the test cases kept beside a configuration'</span>s<span class="w"> </span>rules.
 
-<span class="s1">Run vale &lt;command&gt; --help for a command'</span>s<span class="w"> </span>own<span class="w"> </span>help.
+Run<span class="w"> </span>vale<span class="w"> </span>&lt;command&gt;<span class="w"> </span>--help<span class="w"> </span><span class="k">for</span><span class="w"> </span>a<span class="w"> </span>command<span class="err">'</span>s<span class="w"> </span>own<span class="w"> </span>help.
 </code></pre></div>
 <h3 id="installation-on-mega-linter-docker-image">Installation on mega-linter Docker image</h3>
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=jdkato/vale</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">SPELL_VALE_VERSION</span><span class="o">=</span>v3.26.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">SPELL_VALE_VERSION</span><span class="o">=</span>v3.28.1
 <span class="k">FROM</span><span class="w"> </span><span class="s">jdkato/vale:${SPELL_VALE_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">vale</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>vale<span class="w"> </span>/bin/vale<span class="w"> </span>/bin/vale
 </code></pre></div></li>

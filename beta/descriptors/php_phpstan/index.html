@@ -12994,7 +12994,7 @@
 </div>
 <h2 id="phpstan-documentation">phpstan documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>2.3.5</strong></li>
+<li>Version in MegaLinter: <strong>2.3.7</strong></li>
 <li>Visit <a href="https://phpstan.org/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://phpstan.org/config-reference#neon-format" target="_blank">How to configure phpstan rules</a></li>
 <li>MegaLinter uses <code>phpstan.neon.dist</code> when found in the workspace or in its rules directories, otherwise the first of <code>.phpstan.neon</code>, <code>phpstan.neon</code>, <code>.phpstan.neon.dist</code>, <code>.phpstan.dist.neon</code>, <code>phpstan.dist.neon</code> found there<ul>
@@ -13211,7 +13211,7 @@ Options:
 <span class="k">ENV</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"/usr/local/composer/vendor/bin:</span><span class="si">${</span><span class="nv">PATH</span><span class="si">}</span><span class="s2">"</span>
 <span class="c"># Linter install</span>
 <span class="c"># renovate: datasource=packagist depName=phpstan/phpstan</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">PHP_PHPSTAN_PHPSTAN_VERSION</span><span class="o">=</span><span class="m">2</span>.3.5
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PHP_PHPSTAN_PHPSTAN_VERSION</span><span class="o">=</span><span class="m">2</span>.3.7
 <span class="c"># renovate: datasource=packagist depName=phpstan/extension-installer</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION</span><span class="o">=</span><span class="m">1</span>.4.3
 <span class="c"># renovate: datasource=packagist depName=bartlett/sarif-php-converters</span>
@@ -13262,7 +13262,7 @@ Options:
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/PHP_PHPSTAN"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/phpstan.phar"</span><span class="w"> </span>https://github.com/phpstan/phpstan/releases/download/2.3.5/phpstan.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/phpstan.phar"</span><span class="w"> </span>https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>chmod<span class="w"> </span>+x<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/phpstan.phar"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="c1"># phpstan: run php "$INSTALL_DIR/phpstan.phar"</span>
@@ -13271,7 +13271,7 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/PHP_PHPSTAN"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/phpstan.phar"</span><span class="w"> </span>https://github.com/phpstan/phpstan/releases/download/2.3.5/phpstan.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/phpstan.phar"</span><span class="w"> </span>https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="c1"># phpstan: run php "$INSTALL_DIR/phpstan.phar"</span>
 </code></pre></div>

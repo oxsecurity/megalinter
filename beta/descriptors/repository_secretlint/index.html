@@ -12916,7 +12916,7 @@
 </div>
 <h2 id="secretlint-documentation">secretlint documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>13.1.0</strong></li>
+<li>Version in MegaLinter: <strong>14.0.1</strong></li>
 <li>Visit <a href="https://github.com/secretlint/secretlint#readme" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://github.com/secretlint/secretlint#configuration" target="_blank">How to configure secretlint rules</a></li>
 <li>MegaLinter uses <code>.secretlintrc.json</code> when found in the workspace or in its rules directories, otherwise the first of <code>.secretlintrc.yaml</code>, <code>.secretlintrc.yml</code>, <code>.secretlintrc.js</code>, <code>.secretlintrc</code> found there<ul>
@@ -13193,8 +13193,8 @@ Options
 <span class="w">  </span>--init<span class="w">             </span>setup<span class="w"> </span>config<span class="w"> </span>file.<span class="w"> </span>Create<span class="w"> </span>.secretlintrc.json<span class="w"> </span>file<span class="w"> </span>from<span class="w"> </span>your<span class="w"> </span>package.json
 <span class="w">  </span>--format<span class="w">           </span><span class="o">[</span>String<span class="o">]</span><span class="w"> </span>formatter<span class="w"> </span>name.<span class="w"> </span>Default:<span class="w"> </span><span class="s2">"stylish"</span>.<span class="w"> </span>Available<span class="w"> </span>Formatter:<span class="w"> </span>checkstyle,<span class="w"> </span>compact,<span class="w"> </span>github,<span class="w"> </span>jslint-xml,<span class="w"> </span>junit,<span class="w"> </span>pretty-error,<span class="w"> </span>stylish,<span class="w"> </span>tap,<span class="w"> </span>unix,<span class="w"> </span>json,<span class="w"> </span>mask-result,<span class="w"> </span>table
 <span class="w">  </span>--output<span class="w">           </span><span class="o">[</span>path:String<span class="o">]</span><span class="w"> </span>output<span class="w"> </span>file<span class="w"> </span>path<span class="w"> </span>that<span class="w"> </span>is<span class="w"> </span>written<span class="w"> </span>of<span class="w"> </span>reported<span class="w"> </span>result.
-<span class="w">  </span>--secretlintrc<span class="w">     </span><span class="o">[</span>path:String<span class="o">]</span><span class="w"> </span>path<span class="w"> </span>to<span class="w"> </span>.secretlintrc<span class="w"> </span>config<span class="w"> </span>file.<span class="w"> </span>Default:<span class="w"> </span>.secretlintrc.*
-<span class="w">  </span>--secretlintignore<span class="w"> </span><span class="o">[</span>path:String<span class="o">]</span><span class="w"> </span>path<span class="w"> </span>to<span class="w"> </span>.secretlintignore<span class="w"> </span>file.<span class="w"> </span>Default:<span class="w"> </span>.secretlintignore
+<span class="w">  </span>--secretlintrc<span class="w">     </span><span class="o">[</span>path:String<span class="o">]</span><span class="w"> </span>path<span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span>config<span class="w"> </span>file.<span class="w"> </span>Default:<span class="w"> </span>.secretlintrc.*<span class="w"> </span>from<span class="w"> </span>the<span class="w"> </span>current<span class="w"> </span>directory<span class="w"> </span>up<span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span>root,<span class="w"> </span>or<span class="w"> </span>the<span class="w"> </span>recommended<span class="w"> </span>rules
+<span class="w">  </span>--secretlintignore<span class="w"> </span><span class="o">[</span>path:String<span class="o">]</span><span class="w"> </span>path<span class="w"> </span>to<span class="w"> </span>an<span class="w"> </span>extra<span class="w"> </span>ignore<span class="w"> </span>file,<span class="w"> </span>relative<span class="w"> </span>to<span class="w"> </span>cwd.<span class="w"> </span>.secretlintignore<span class="w"> </span><span class="k">in</span><span class="w"> </span>each<span class="w"> </span>directory<span class="w"> </span>is<span class="w"> </span>always<span class="w"> </span><span class="nb">read</span>
 <span class="w">  </span>--stdinFileName<span class="w">    </span><span class="o">[</span>String<span class="o">]</span><span class="w"> </span>filename<span class="w"> </span>to<span class="w"> </span>process<span class="w"> </span>STDIN<span class="w"> </span>content.<span class="w"> </span>Some<span class="w"> </span>rules<span class="w"> </span>depend<span class="w"> </span>on<span class="w"> </span>filename<span class="w"> </span>to<span class="w"> </span>check<span class="w"> </span>content.
 <span class="w">  </span>--no-color<span class="w">         </span>disable<span class="w"> </span>ANSI-color<span class="w"> </span>of<span class="w"> </span>output.
 <span class="w">  </span>--no-terminalLink<span class="w">  </span>disable<span class="w"> </span>terminalLink<span class="w"> </span>of<span class="w"> </span>output.
@@ -13204,7 +13204,7 @@ Options
 <span class="w">                     </span>respected<span class="w"> </span>by<span class="w"> </span>default<span class="w"> </span><span class="o">(</span>since<span class="w"> </span>v13<span class="o">)</span>.
 
 Options<span class="w"> </span><span class="k">for</span><span class="w"> </span>Developer
-<span class="w">  </span>--profile<span class="w">          </span>Enable<span class="w"> </span>performance<span class="w"> </span>profile.
+<span class="w">  </span>--profile<span class="w">          </span>Print<span class="w"> </span>the<span class="w"> </span>performance<span class="w"> </span>profile<span class="w"> </span>instead<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>lint<span class="w"> </span>results.<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>prints<span class="w"> </span>it<span class="w"> </span>as<span class="w"> </span>JSON.
 <span class="w">  </span>--secretlintrcJSON<span class="w"> </span><span class="o">[</span>String<span class="o">]</span><span class="w"> </span>a<span class="w"> </span>JSON<span class="w"> </span>string<span class="w"> </span>of<span class="w"> </span>.secretlintrc.<span class="w"> </span>use<span class="w"> </span>JSON<span class="w"> </span>string<span class="w"> </span>instead<span class="w"> </span>of<span class="w"> </span>rc<span class="w"> </span>file.
 
 Experimental<span class="w"> </span>Options
@@ -13255,18 +13255,18 @@ Exit<span class="w"> </span>Status
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=npm depName=secretlint</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_VERSION</span><span class="o">=</span><span class="m">13</span>.1.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_VERSION</span><span class="o">=</span><span class="m">14</span>.0.1
 <span class="c"># renovate: datasource=npm depName=@secretlint/secretlint-rule-preset-recommend</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION</span><span class="o">=</span><span class="m">13</span>.1.0
 <span class="c"># renovate: datasource=npm depName=@secretlint/secretlint-formatter-sarif</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION</span><span class="o">=</span><span class="m">13</span>.1.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION</span><span class="o">=</span><span class="m">14</span>.0.1
 </code></pre></div></li>
 </ul>
 <ul>
 <li>NPM packages (node.js):<ul>
-<li><a href="https://www.npmjs.com/package/secretlint/v/13.1.0">secretlint@13.1.0</a></li>
+<li><a href="https://www.npmjs.com/package/secretlint/v/14.0.1">secretlint@14.0.1</a></li>
 <li><a href="https://www.npmjs.com/package/@secretlint/secretlint-rule-preset-recommend/v/13.1.0">@secretlint/secretlint-rule-preset-recommend@13.1.0</a></li>
-<li><a href="https://www.npmjs.com/package/@secretlint/secretlint-formatter-sarif/v/13.1.0">@secretlint/secretlint-formatter-sarif@13.1.0</a></li>
+<li><a href="https://www.npmjs.com/package/@secretlint/secretlint-formatter-sarif/v/14.0.1">@secretlint/secretlint-formatter-sarif@14.0.1</a></li>
 </ul>
 </li>
 </ul>
@@ -13312,7 +13312,7 @@ Exit<span class="w"> </span>Status
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_SECRETLINT"</span>
-npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"secretlint@13.1.0"</span><span class="w"> </span><span class="s2">"@secretlint/secretlint-rule-preset-recommend@13.1.0"</span><span class="w"> </span><span class="s2">"@secretlint/secretlint-formatter-sarif@13.1.0"</span>
+npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"secretlint@14.0.1"</span><span class="w"> </span><span class="s2">"@secretlint/secretlint-rule-preset-recommend@13.1.0"</span><span class="w"> </span><span class="s2">"@secretlint/secretlint-formatter-sarif@14.0.1"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules/.bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">NODE_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules"</span>
 </code></pre></div>
