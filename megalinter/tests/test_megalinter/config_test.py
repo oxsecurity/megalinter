@@ -399,10 +399,28 @@ class config_test(unittest.TestCase):
                 "AWS_SECRET_ACCESS_KEY": "AWS_SECRET_ACCESS_KEY_VALUE",
                 "OPENAI_API_KEY": "OPENAI_API_KEY_VALUE",
                 "DATABASE_URL": "postgres://user:pass@example.invalid:5432/db",
+                "CI_REPOSITORY_URL": "https://gitlab-ci-token:"
+                + "JOB_TOKEN_VALUE"
+                + "@gitlab.example.invalid/group/project.git",
+                "CI_JOB_JWT": "CI_JOB_JWT_VALUE",
+                "CI_JOB_JWT_V2": "CI_JOB_JWT_V2_VALUE",
+                "WEBHOOK_REPORTER_URL": "https://hooks.example.invalid/WEBHOOK_SECRET_VALUE",
+                "CI_PROJECT_URL": "https://gitlab.example.invalid/group/project",
                 "LOG_LEVEL": "DEBUG",
             },
         )
+        hidden_gitlab_and_webhook_variables = [
+            "CI_REPOSITORY_URL",
+            "CI_JOB_JWT",
+            "CI_JOB_JWT_V2",
+            "WEBHOOK_REPORTER_URL",
+        ]
         cli_env = config.build_env(request_id)
+        for name in hidden_gitlab_and_webhook_variables:
+            self.assertEqual(cli_env[name], "HIDDEN_BY_MEGALINTER", name)
+        self.assertEqual(
+            cli_env["CI_PROJECT_URL"], "https://gitlab.example.invalid/group/project"
+        )
         self.assertTrue(cli_env["VISIBLE_VAR"] == "VALUE", "VISIBLE_VAR is visible")
         self.assertTrue(
             cli_env["GITHUB_TOKEN"] == "HIDDEN_BY_MEGALINTER",
@@ -486,6 +504,18 @@ class config_test(unittest.TestCase):
         self.assertTrue(
             "DATABASE_URL=HIDDEN_BY_MEGALINTER" in output,
             "DATABASE_URL is not visible",
+        )
+        for name in hidden_gitlab_and_webhook_variables:
+            self.assertIn(f"{name}=HIDDEN_BY_MEGALINTER", output)
+        for secret_value in [
+            "JOB_TOKEN_VALUE",
+            "CI_JOB_JWT_VALUE",
+            "CI_JOB_JWT_V2_VALUE",
+            "WEBHOOK_SECRET_VALUE",
+        ]:
+            self.assertNotIn(secret_value, output)
+        self.assertIn(
+            "CI_PROJECT_URL=https://gitlab.example.invalid/group/project", output
         )
 
     def test_config_secure_env_vars_custom(self):

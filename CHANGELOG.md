@@ -158,6 +158,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **More secrets hidden** from `LOG_LEVEL: DEBUG` logs and from linter processes, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables)
+    - **`CI_REPOSITORY_URL`**, where GitLab embeds the job token
+    - GitLab JWT variables such as `CI_JOB_JWT` and `CI_JOB_JWT_V2`
+    - **`WEBHOOK_REPORTER_URL`**, which usually contains the webhook secret
+    - A linter that needs one of them can still receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
   - **Markdownlint** now uses your `.markdownlint.jsonc`, `.markdownlint.yaml` or `.markdownlint.yml` file, not only `.markdownlint.json`. Fixes [#2056](https://github.com/oxsecurity/megalinter/issues/2056)
     - `.markdownlint.json` still comes first: a repository where it is found (workspace root, `.github/linters` or `.config`) keeps the same rules
     - Otherwise MegaLinter takes the first of `.markdownlint.jsonc`, `.markdownlint.yaml` and `.markdownlint.yml` found in these folders, then the bundled rules

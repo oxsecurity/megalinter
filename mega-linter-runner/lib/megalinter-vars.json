@@ -30461,7 +30461,7 @@
         "SYSTEM_ACCESSTOKEN",
         "(^|_)(USERNAME)($|_)",
         "(^|_)(PASSWORD|PASSWD|PASS|PWD)($|_)",
-        "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER)($|_)",
+        "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)",
         "(^|_)(SECRET|SECRETS)($|_)",
         "(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|_)",
         "(^|_)(AUTH|AUTHORIZATION)($|_)",
@@ -30471,7 +30471,8 @@
         "(GCP_SERVICE_ACCOUNT.*)",
         "(SFDX_CLIENT_ID_.*)",
         "(SFDX_CLIENT_KEY_.*)",
-        "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)_URL($|_)"
+        "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)",
+        "CI_REPOSITORY_URL"
       ],
       "category": "GENERAL",
       "section": "SECURITY",
