@@ -17,6 +17,8 @@ Deterministic offline linter for AI agent instructions, tool definitions and pro
 
 > ⚠️ **Required items are missing in this plugin** (native mode): see [MegaLinter checks](#megalinter-checks).
 
+This catalog entry uses the Docker descriptor. For a local scan without Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).
+
 ## lintlang documentation
 
 - Visit [Official Web Site](https://lintlang.ai/){target=_blank}
@@ -93,7 +95,7 @@ Not available: see the MegaLinter checks of the plugin.
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-04, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-05, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
