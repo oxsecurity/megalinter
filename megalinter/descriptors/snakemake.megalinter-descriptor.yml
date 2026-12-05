@@ -54,7 +54,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=snakemake
-          ARG PIP_SNAKEMAKE_VERSION=9.27.1
+          ARG PIP_SNAKEMAKE_VERSION=9.27.2
       pip:
         - snakemake==${PIP_SNAKEMAKE_VERSION}
     native_install:
