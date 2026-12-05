@@ -16994,6 +16994,7 @@
 <li><strong>Generate native locks</strong> (Auto-Update Linters) now lists its failures at the end of the log, with the error and how to fix it, and shows them as annotations and in the job summary</li>
 <li><strong>Native locks can be generated</strong>: new check on the Renovate, Dependabot and fork pull requests that change descriptors. It generates their missing or stale locks (not committed) and fails when one can not be generated, instead of finding out after the merge, once the alpha, beta and release deploys are blocked</li>
 <li>The <strong>.NET runtime</strong> lock verifies the SDK archive with the <code>.sha512</code> file published next to it: a .NET SDK bump by Renovate no longer needs a manual update of the release checksums URL</li>
+<li>The <strong>scalafix</strong> install in the Docker images retries up to 4 times, 90 seconds apart: Maven Central rate-limits the shared CI runners (<code>HTTP 429</code>) when coursier lists the Scala versions, which randomly failed the DEV and BETA image builds</li>
 <li>MegaLinter's own workflows pass zizmor 1.33.1: <code>self-repository</code> disabled in <code>zizmor.yml</code> (actionlint rejects <code>$/</code>), justified inline ignores for the <code>issue_comment</code> trigger of <code>slash-command-dispatch.yml</code> (<code>dangerous-triggers</code>) and the vendor CLIs installed by <code>test-agent-plugins.yml</code> (<code>adhoc-packages</code>)</li>
 </ul>
 </li>
