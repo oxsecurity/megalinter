@@ -122,6 +122,20 @@ class TrainingImpactTest(unittest.TestCase):
         self.assertEqual([], report["labs"])
         self.assertEqual({}, report["impacts"])
 
+    def test_test_files_name_linters_as_data(self):
+        diff = (
+            "diff --git a/megalinter/tests/test_megalinter/x_test.py"
+            " b/megalinter/tests/test_megalinter/x_test.py\n"
+            "--- a/megalinter/tests/test_megalinter/x_test.py\n"
+            "+++ b/megalinter/tests/test_megalinter/x_test.py\n"
+            "@@ -1,1 +1,1 @@\n"
+            '+    linter = fake_linter("PYTHON_BANDIT", APPLY_FIXES="all")\n'
+        )
+        report = training_impact.build_report(
+            training_impact.extract_touched(diff), MANIFEST
+        )
+        self.assertEqual([], report["labs"])
+
     def test_deleted_and_renamed_files_touch_their_old_names(self):
         diff = (
             "diff --git a/docs/install-native.md b/docs/install-native.md\n"

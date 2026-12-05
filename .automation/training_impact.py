@@ -48,6 +48,10 @@ SHARED_LINTER_PATH_REGEX = re.compile(
     r"^megalinter/descriptors/shared/([a-z0-9-]+)\.megalinter-linter\.yml$"
 )
 LINTER_DOCKERFILE_PATH_REGEX = re.compile(r"^linters/([a-z0-9_]+)/")
+# Tests and fixtures name linters and variables as data: changing them changes nothing a learner sees
+TEST_PATH_REGEX = re.compile(
+    r"^(megalinter/tests/|mega-linter-runner/test/|\.automation/test/)"
+)
 # Shared linter definitions whose linter key name differs from the file name
 SHARED_LINTER_NAMES = {"eslint": "ES"}
 CI_TEMPLATES = {
@@ -96,6 +100,8 @@ def extract_touched(diff_text: str) -> dict[str, set[str]]:
                 in_header = False
             continue
         if not (line.startswith("+") or line.startswith("-")):
+            continue
+        if TEST_PATH_REGEX.match(current_file):
             continue
         content = line[1:]
         touched["variables"].update(UPPER_TOKEN_REGEX.findall(content))
