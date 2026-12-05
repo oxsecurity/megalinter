@@ -1053,7 +1053,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=ruff
-          ARG PIP_RUFF_VERSION=0.17.5
+          ARG PIP_RUFF_VERSION=0.17.6
       pip:
         - ruff==${PIP_RUFF_VERSION}
     native_install:
@@ -1143,7 +1143,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=ruff
-          ARG PIP_RUFF_VERSION=0.17.5
+          ARG PIP_RUFF_VERSION=0.17.6
       pip:
         - ruff==${PIP_RUFF_VERSION}
     native_install:
