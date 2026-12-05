@@ -120,7 +120,7 @@ RUN python -c 'import sys; assert sys.version_info >= (3, 14, 7), "Python 3.14.7
 ARG TARGETPLATFORM
 ARG TARGETARCH
 # renovate: datasource=npm depName=@salesforce/cli
-ARG NPM_SALESFORCE_CLI_VERSION=2.157.7
+ARG NPM_SALESFORCE_CLI_VERSION=2.160.6
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
@@ -448,7 +448,13 @@ ENV PATH="$JAVA_HOME/bin:${PATH}"
 # Next line commented because already managed by another linter
 # ENV PATH="$JAVA_HOME/bin:${PATH}"
 ENV XDG_DATA_HOME=/usr/local/share
-RUN sf plugins install @salesforce/plugin-packaging@${NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION} \
+RUN SF_MODULES=/node-deps/node_modules/@salesforce/cli/node_modules \
+    && mkdir -p /tmp/sf-bundled-fix && cd /tmp/sf-bundled-fix \
+    && npm pack --silent --ignore-scripts websocket-driver@0.8.3 minimatch@11.0.7 \
+    && if [ -d "$SF_MODULES/websocket-driver" ]; then rm -rf "$SF_MODULES/websocket-driver" && mkdir "$SF_MODULES/websocket-driver" && tar -xzf websocket-driver-0.8.3.tgz -C "$SF_MODULES/websocket-driver" --strip-components=1; fi \
+    && if [ -d "$SF_MODULES/@oclif/core/node_modules/minimatch" ]; then rm -rf "$SF_MODULES/@oclif/core/node_modules/minimatch" && mkdir "$SF_MODULES/@oclif/core/node_modules/minimatch" && tar -xzf minimatch-11.0.7.tgz -C "$SF_MODULES/@oclif/core/node_modules/minimatch" --strip-components=1; fi \
+    && cd / && rm -rf /tmp/sf-bundled-fix /root/.npm \
+    && sf plugins install @salesforce/plugin-packaging@${NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION} \
     && echo y|sf plugins install sfdx-hardis@${SFDX_HARDIS_VERSION} \
     && (npm cache clean --force || true) \
     && find /usr/local/share/sf/node_modules -type f \( -name "*.map" -o -name "*.d.ts" -o -name "*.d.mts" -o -name "*.d.cts" \) -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete \
