@@ -152,7 +152,7 @@ def add_file_names(touched: dict[str, set[str]], path: str) -> None:
 
 
 def expand_patterns(values: set[str], known: list[str]) -> set[str]:
-    expanded = set()
+    expanded: set[str] = set()
     for value in values:
         if "*" in value:
             expanded.update(key for key in known if fnmatch.fnmatchcase(key, value))

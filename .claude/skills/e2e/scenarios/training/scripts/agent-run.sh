@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # Sends one prompt, verbatim, to a headless coding agent in the learner's clone
 #   agent-run.sh <prompt-file> [agent]     (agent defaults to $E2E_AGENT)
 # E2E_AGENT_CWD overrides the folder the agent starts in (Lab 1.2 starts in the projects folder, $RUN)
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=env.sh
 source "$here/env.sh"
 prompt_file="${1:?usage: agent-run.sh <prompt-file> [agent]}"
 agent="${2:-$E2E_AGENT}"
@@ -37,7 +39,8 @@ for dir in "${path_dirs[@]}"; do
 done
 
 # Claude Code's Bash tool rebuilds PATH from the login shell: the same filter runs before each command
-export CLAUDE_ENV_FILE="$(cygpath -w "$here/learner-env.sh" 2>/dev/null || echo "$here/learner-env.sh")"
+CLAUDE_ENV_FILE="$(cygpath -w "$here/learner-env.sh" 2>/dev/null || echo "$here/learner-env.sh")"
+export CLAUDE_ENV_FILE
 
 # E2E_RESUME=<session id> answers a question the agent asked, in its session (the lab tells the learner
 # what to answer): a learner keeps the conversation open, a fresh session would lose the question
@@ -47,7 +50,7 @@ resume=()
 case "$agent" in
   # Learner fidelity: only the MegaLinter plugin (E2E_PLUGIN_DIR, a clone of oxsecurity/megalinter main, as
   # /plugin install gives it), never the maintainer's user plugins and settings (--setting-sources)
-  claude)  cmd=(claude -p "$prompt" "${resume[@]}" --permission-mode acceptEdits --setting-sources project,local
+  claude)  cmd=(claude -p "$prompt" "${resume[@]}" --permission-mode acceptEdits --setting-sources "project,local"
                 --plugin-dir "$E2E_PLUGIN_DIR" --output-format stream-json --verbose --allowedTools "${learner_tools[@]}") ;;
   # Headless modes refuse edits and commands unless told otherwise (codex exec: read-only sandbox,
   # gemini -p and copilot -p: no tool approval): the clone is a throwaway one

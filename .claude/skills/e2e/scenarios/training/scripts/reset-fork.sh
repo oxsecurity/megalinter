@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # Puts the throwaway fork and the learner's clone back to what a brand new fork gives a learner
 set -euo pipefail
+# shellcheck source=env.sh
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 login="$(gh api user --jq .login | tr -d '\r')"
 fork="$login/$E2E_FORK_NAME"

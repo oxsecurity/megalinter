@@ -73,8 +73,11 @@ def render_run(run: dict, base_dir: str) -> str:
     )
     labs = "".join(render_lab(lab, base_dir) for lab in run.get("labs", []))
     return (
-        f'<article><h2>{esc(run.get("date", ""))} · {esc(levels_label(run.get("levels", "")))} · {esc(run.get("agent", ""))}</h2>'
-        f'<p class="meta">course {esc(run.get("course_commit", ""))} · megalinter {esc(run.get("megalinter_commit", ""))}'
+        f'<article><h2>{esc(run.get("date", ""))}'
+        f' · {esc(levels_label(run.get("levels", "")))}'
+        f' · {esc(run.get("agent", ""))}</h2>'
+        f'<p class="meta">course {esc(run.get("course_commit", ""))}'
+        f' · megalinter {esc(run.get("megalinter_commit", ""))}'
         f' · wall clock {esc(run.get("wall_clock", ""))}</p><p>{summary}</p>{labs}</article>'
     )
 
@@ -83,17 +86,23 @@ PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Training e2e runs</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#5a6070,#9aa1ad);--rule:light-dark(#dde0e6,#2a2f38)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaee);
+--mute:light-dark(#5a6070,#9aa1ad);--rule:light-dark(#dde0e6,#2a2f38)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;padding:24px max(5vw,16px);max-width:1100px;margin-inline:auto}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.1}h2{margin-top:40px;border-top:3px solid var(--ink);padding-top:12px}h3{font-size:18px;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;
+padding:24px max(5vw,16px);max-width:1100px;margin-inline:auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1}
+h2{margin-top:40px;border-top:3px solid var(--ink);padding-top:12px}h3{font-size:18px;margin:0}
 .meta{color:var(--mute);font-size:14px;margin:2px 0 6px}
 .lab{border-bottom:1px solid var(--rule);padding:14px 0}
-.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--rule);vertical-align:middle;white-space:nowrap}
-.st.ok{border-color:#0b6b3a;color:#0b6b3a}.st.fixed{border-color:#0b4f8a;color:#0b4f8a}.st.open{border-color:#c1121f;color:#c1121f}.st.skip{color:var(--mute)}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid var(--rule);
+vertical-align:middle;white-space:nowrap}
+.st.ok{border-color:#0b6b3a;color:#0b6b3a}.st.fixed{border-color:#0b4f8a;color:#0b4f8a}
+.st.open{border-color:#c1121f;color:#c1121f}.st.skip{color:var(--mute)}
 .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:8px}
-figure{margin:0}img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}figcaption{font-size:13px;color:var(--mute)}
+figure{margin:0}img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}
+figcaption{font-size:13px;color:var(--mute)}
 </style></head><body><h1>MegaLinter training, end to end runs</h1>{{BODY}}</body></html>
 """
 
