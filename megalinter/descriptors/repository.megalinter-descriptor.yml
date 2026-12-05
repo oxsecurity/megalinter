@@ -79,7 +79,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=checkov
-          ARG PIP_CHECKOV_VERSION=3.4.3
+          ARG PIP_CHECKOV_VERSION=3.4.6
       pip:
         - checkov==${PIP_CHECKOV_VERSION}
     native_install:
