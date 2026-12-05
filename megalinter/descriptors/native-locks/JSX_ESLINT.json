@@ -3,9 +3,9 @@
   "common": {
     "package_json": {
       "dependencies": {
-        "@eslint-react/eslint-plugin": "5.30.2",
+        "@eslint-react/eslint-plugin": "5.30.5",
         "@microsoft/eslint-formatter-sarif": "3.1.0",
-        "eslint": "10.14.0"
+        "eslint": "10.15.0"
       },
       "name": "megalinter-native-jsx_eslint",
       "private": true,
@@ -17,9 +17,9 @@
       "packages": {
         "": {
           "dependencies": {
-            "@eslint-react/eslint-plugin": "5.30.2",
+            "@eslint-react/eslint-plugin": "5.30.5",
             "@microsoft/eslint-formatter-sarif": "3.1.0",
-            "eslint": "10.14.0"
+            "eslint": "10.15.0"
           },
           "name": "megalinter-native-jsx_eslint",
           "version": "0.0.0"
@@ -75,14 +75,14 @@
         },
         "node_modules/@eslint-react/ast": {
           "dependencies": {
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2",
-            "@typescript-eslint/visitor-keys": "^8.72.2"
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0",
+            "@typescript-eslint/visitor-keys": "^8.73.0"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-FY6gkXhWNOHks920Z+wIPMA2ja3sa3bznk32CzcSuJFRhL+YhbZrAd1WG+VHqKXsfK5o5rt2b8x2XzPoaWUgQw==",
+          "integrity": "sha512-V2c2rlB4DBv0JQ4sIvkrSNtwQH/s53q/inqoo61xMY+Sb0yYegcGrCLr8SJsAyStw9xd0S0XZfPHlSVPslycdg==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -93,24 +93,24 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@eslint-react/ast/-/ast-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/@eslint-react/ast/-/ast-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/@eslint-react/core": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@eslint-react/jsx": "5.30.2",
-            "@eslint-react/shared": "5.30.2",
-            "@eslint-react/var": "5.30.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2",
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@eslint-react/jsx": "5.30.5",
+            "@eslint-react/shared": "5.30.5",
+            "@eslint-react/var": "5.30.5",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0",
             "ts-pattern": "^5.9.2"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-TKDUcbW5cJafb1/ulUZSO9XD01IK8wVJLb2hOsyyC3OzzAUUSx2nVwiyiC4a4dGBi/U8DHeIUNABE3R+6KsWDQ==",
+          "integrity": "sha512-8IqE1LRfIr0oXVQmtdEwVnVMGnLDDYuzmSF3MCBXyCfesLdfhUm5HHlVrTI7z2GYZerDYMhzc81X27GZ/1o9CQ==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -121,18 +121,18 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@eslint-react/core/-/core-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/@eslint-react/core/-/core-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/@eslint-react/eslint": {
           "dependencies": {
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2"
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-F99aikWhxm1lew+xlxknEZ7jPNpwbI2lNRiLG9RY3SLnYO5dvJUL0DPHGMN+BEFF/QXTjOBNSPdG5sKl05Lzig==",
+          "integrity": "sha512-P7gygG+hYwY9G7DxRnTmVw69Q7H7n4iZ8SyQ6CogBXu5xNAXxs3HbC05lPzo/1BZWi7GWN0g06gi4jMmnpTUxQ==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -143,28 +143,28 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@eslint-react/eslint/-/eslint-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/@eslint-react/eslint/-/eslint-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/@eslint-react/eslint-plugin": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@eslint-react/shared": "5.30.2",
-            "@typescript-eslint/scope-manager": "^8.72.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2",
-            "eslint-plugin-react-dom": "5.30.2",
-            "eslint-plugin-react-jsx": "5.30.2",
-            "eslint-plugin-react-naming-convention": "5.30.2",
-            "eslint-plugin-react-rsc": "5.30.2",
-            "eslint-plugin-react-web-api": "5.30.2",
-            "eslint-plugin-react-x": "5.30.2"
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@eslint-react/shared": "5.30.5",
+            "@typescript-eslint/scope-manager": "^8.73.0",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0",
+            "eslint-plugin-react-dom": "5.30.5",
+            "eslint-plugin-react-jsx": "5.30.5",
+            "eslint-plugin-react-naming-convention": "5.30.5",
+            "eslint-plugin-react-rsc": "5.30.5",
+            "eslint-plugin-react-web-api": "5.30.5",
+            "eslint-plugin-react-x": "5.30.5"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-4iDMVmAMmgwlHDB/MDalTacK1hwdSFkFIw2NdrS7mIp1ugBVTFGzfASST0VrYTzyqdtm2qPCS5Xg/2ppVl++Mg==",
+          "integrity": "sha512-GuhmL4Cv3nwL8aMmckukjexsfh2ThI5k8x/NKM+zqiFXw5IzOoUGnJV5mtOwF3ivA7X/vNIWdF5nGk9J4qnw6g==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -175,20 +175,20 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@eslint-react/eslint-plugin/-/eslint-plugin-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/@eslint-react/eslint-plugin/-/eslint-plugin-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/@eslint-react/jsx": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2"
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-BVHm40YuRk1WW7B12yWylMhXy4vgDReH7ispj+H8cprJKs5ltRRFp2KjHXhNI5W0r/LRJv9h5WscsUO1bWS4Yw==",
+          "integrity": "sha512-TSrkFM1nakmSHx0xwi1JXGP9dPcY8rem7+84ZQ27YqBM/v+wALWOeBFA923/+1Pfr1sZEjjWxOYvUZFn5WZP+A==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -199,20 +199,20 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@eslint-react/jsx/-/jsx-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/@eslint-react/jsx/-/jsx-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/@eslint-react/shared": {
           "dependencies": {
-            "@eslint-react/eslint": "5.30.2",
-            "@typescript-eslint/utils": "^8.72.2",
+            "@eslint-react/eslint": "5.30.5",
+            "@typescript-eslint/utils": "^8.73.0",
             "ts-pattern": "^5.9.2",
             "zod": "^4.6.7"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-BIVFaUfLRJP9roXzfn5SWJb+LoQcaDMnogB2TLo7hv2iljVpXpSmbSnvxT72kDjmDyM2Sp3trnceA3ktcjisPA==",
+          "integrity": "sha512-/rhrskL7Qpnfle2qHU0Lewq8nsmqPHuCwiMpOnMIsHuoMm9cxXNi/b3W1rHbYItxmSXQLyKmnVF2/kPUOAmM+Q==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -223,22 +223,22 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@eslint-react/shared/-/shared-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/@eslint-react/shared/-/shared-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/@eslint-react/var": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@typescript-eslint/scope-manager": "^8.72.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2",
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@typescript-eslint/scope-manager": "^8.73.0",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0",
             "ts-pattern": "^5.9.2"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-xuh17JbQmzwhBvq0CHB8ZV66t8k0Rgs3HIZMyYhq9LJ0XBt2vy4+2378t+QQxYymeJMa1r3zy2s5ZXyMezEyFQ==",
+          "integrity": "sha512-iki9wFY2QTU5Jd1kXx9+5s2H/MCZ17qkRgd/yyrQqr6N+njoAdXmjhKx/xF7S/50zi1erxl8vEYD5qhBl8om5A==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -249,8 +249,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@eslint-react/var/-/var-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/@eslint-react/var/-/var-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/@eslint/config-array": {
           "dependencies": {
@@ -989,10 +989,10 @@
           "engines": {
             "node": "20 || >=22"
           },
-          "integrity": "sha512-aa11Dv491GKnYqxaul3aRJ0szew7yMJMfZPnqD44NjGrZXoj62l41OEDDpdpC4eE2P88vBFfLuSyRhpG91NUvg==",
+          "integrity": "sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.0.tgz",
-          "version": "5.1.0"
+          "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.2.tgz",
+          "version": "5.1.2"
         },
         "node_modules/cacheable": {
           "dependencies": {
@@ -1071,10 +1071,10 @@
           "engines": {
             "node": ">= 8"
           },
-          "integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
+          "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
-          "version": "7.0.6"
+          "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
+          "version": "7.1.2"
         },
         "node_modules/debug": {
           "dependencies": {
@@ -1130,7 +1130,7 @@
           "dependencies": {
             "@eslint-community/eslint-utils": "^4.8.0",
             "@eslint-community/regexpp": "^4.12.2",
-            "@eslint/config-array": "^0.23.5",
+            "@eslint/config-array": "^0.23.6",
             "@eslint/config-helpers": "^0.7.0",
             "@eslint/core": "^1.2.1",
             "@eslint/plugin-kit": "^0.7.3",
@@ -1155,7 +1155,7 @@
             "imurmurhash": "^0.1.4",
             "is-glob": "^4.0.0",
             "json-stable-stringify-without-jsonify": "^1.0.1",
-            "minimatch": "^10.2.6",
+            "minimatch": "^11.0.5",
             "natural-compare": "^1.4.0",
             "optionator": "^0.9.3"
           },
@@ -1165,7 +1165,7 @@
           "funding": {
             "url": "https://eslint.org/donate"
           },
-          "integrity": "sha512-T0pNsxkb9IKmtQjhpK3d7nWOpFv+YHuMbTJnSVMoQblF0onvXfErrtp4V1jHtsQPan7dKaGVD0q1WCXnzMF31A==",
+          "integrity": "sha512-+5Wg4p+ze3sG1WErYgUO/3H1IQIfFBymVUA0Fo/XTeBOLS6UQIUekpSJ8sdRkn7O7wjh84b55w/roqavH2aScg==",
           "license": "MIT",
           "peerDependencies": {
             "jiti": "*"
@@ -1175,28 +1175,28 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint/-/eslint-10.14.0.tgz",
-          "version": "10.14.0",
+          "resolved": "https://registry.npmjs.org/eslint/-/eslint-10.15.0.tgz",
+          "version": "10.15.0",
           "workspaces": [
             "packages/*"
           ]
         },
         "node_modules/eslint-plugin-react-dom": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@eslint-react/jsx": "5.30.2",
-            "@eslint-react/shared": "5.30.2",
-            "@eslint-react/var": "5.30.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2",
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@eslint-react/jsx": "5.30.5",
+            "@eslint-react/shared": "5.30.5",
+            "@eslint-react/var": "5.30.5",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0",
             "compare-versions": "^6.1.1",
             "ts-pattern": "^5.9.2"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-YX0m9EiY63duSEZ50g+0N/rE02ucdcbC8YvsM+q15xBOhzus3MUSc9uxWNhiWL4EsLS+PWgHnotZXiO5Ky2gyA==",
+          "integrity": "sha512-Dg2v3ub4YAbCdx30FhDWBAzDkdQsbgno7herYZsbHI/lMNZyPYR24BB6Wn8RTkN7fm4pREzAHX7zmtJOxV9Jfw==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -1207,23 +1207,23 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-react-dom/-/eslint-plugin-react-dom-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-react-dom/-/eslint-plugin-react-dom-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/eslint-plugin-react-jsx": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/core": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@eslint-react/jsx": "5.30.2",
-            "@eslint-react/shared": "5.30.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2"
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/core": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@eslint-react/jsx": "5.30.5",
+            "@eslint-react/shared": "5.30.5",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-galfERDnmR9kT98LPcAintvRpFea9d6Q8Z/pp9+iw6lJ75TSf8N3mTcAmNOk5C62EYgLJjUFzVpmDaNKQRluzg==",
+          "integrity": "sha512-KMbgB//b559jStL1c6Kye3mVKCOxuHyOyrQtlHXbEEUnxXel/4tH4Ml2CwTWAwiUG7Mjsj/bef6iB1yNghiItw==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -1234,24 +1234,24 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-react-jsx/-/eslint-plugin-react-jsx-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-react-jsx/-/eslint-plugin-react-jsx-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/eslint-plugin-react-naming-convention": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/core": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@eslint-react/shared": "5.30.2",
-            "@eslint-react/var": "5.30.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2",
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/core": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@eslint-react/shared": "5.30.5",
+            "@eslint-react/var": "5.30.5",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0",
             "ts-pattern": "^5.9.2"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-syppdrla/0mvn2t9QiE1At/mtWpdSKviYXcEcs9dsAJk4VrYqRPZuvAIGWLMy5m7ZrKdx1J3GKAbZtwvt28HeA==",
+          "integrity": "sha512-Obqk8SALsfSeW9UGUcoBbbLkQyAVeufL+AvhN0akcVUIqw+TG/Ijhto0otkZdYe3Sv/UMZHEpdtaLlKgvN4hSg==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -1262,23 +1262,23 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-react-naming-convention/-/eslint-plugin-react-naming-convention-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-react-naming-convention/-/eslint-plugin-react-naming-convention-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/eslint-plugin-react-rsc": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/core": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@eslint-react/shared": "5.30.2",
-            "@eslint-react/var": "5.30.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2"
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/core": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@eslint-react/shared": "5.30.5",
+            "@eslint-react/var": "5.30.5",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-NP7faU8KQ59Sh371X4Ct3L+NOuxNZxmgFObh9yGLzBgNP64dMg1Jwh58p/E7TS+rr9I1cQsUBADNlEZD4jZlIQ==",
+          "integrity": "sha512-h9kH0TOiuvoi4fah09j6M6b06LbMUG0fmKqpL+cLBC1lLHHs+VpB8ydqY8co48gyEouMjO2d+lGVvdGuOEZ45g==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -1289,24 +1289,24 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-react-rsc/-/eslint-plugin-react-rsc-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-react-rsc/-/eslint-plugin-react-rsc-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/eslint-plugin-react-web-api": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/core": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@eslint-react/shared": "5.30.2",
-            "@eslint-react/var": "5.30.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2",
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/core": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@eslint-react/shared": "5.30.5",
+            "@eslint-react/var": "5.30.5",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0",
             "ts-pattern": "^5.9.2"
           },
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-D2/5o0ahnQpJKD+q5t53Dix4VlY9M1YpwTLbd16wyDbWJZgwYsYMGQRNnFjZs4q0jWRnfVmvhSYGxyqdfkuEPw==",
+          "integrity": "sha512-lDwjCuNBc6kA2FebD+CWfl94ZJLRXH2D+mn46MPM7SceZ6TN0bwruwyJCNvbMGydqZHVFo60f1dwkmq/FWS6pw==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -1317,20 +1317,20 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-react-web-api/-/eslint-plugin-react-web-api-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-react-web-api/-/eslint-plugin-react-web-api-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/eslint-plugin-react-x": {
           "dependencies": {
-            "@eslint-react/ast": "5.30.2",
-            "@eslint-react/core": "5.30.2",
-            "@eslint-react/eslint": "5.30.2",
-            "@eslint-react/jsx": "5.30.2",
-            "@eslint-react/shared": "5.30.2",
-            "@eslint-react/var": "5.30.2",
-            "@typescript-eslint/scope-manager": "^8.72.2",
-            "@typescript-eslint/types": "^8.72.2",
-            "@typescript-eslint/utils": "^8.72.2",
+            "@eslint-react/ast": "5.30.5",
+            "@eslint-react/core": "5.30.5",
+            "@eslint-react/eslint": "5.30.5",
+            "@eslint-react/jsx": "5.30.5",
+            "@eslint-react/shared": "5.30.5",
+            "@eslint-react/var": "5.30.5",
+            "@typescript-eslint/scope-manager": "^8.73.0",
+            "@typescript-eslint/types": "^8.73.0",
+            "@typescript-eslint/utils": "^8.73.0",
             "compare-versions": "^6.1.1",
             "string-ts": "^2.4.0",
             "ts-api-utils": "^2.5.0",
@@ -1339,7 +1339,7 @@
           "engines": {
             "node": ">=20.19.0"
           },
-          "integrity": "sha512-3B1NXU4iy2nSjplhsNfU9L2gueVhJHFj/4gT/ZfZWmCSuhC0XMudFG+88P3+BVyXa49TM3U6R2692lXzIC0GXw==",
+          "integrity": "sha512-GsaK1ANj8F3+hZ01alqfwFPC6U/C1t1UAdH8lU8smtkn6oeHPSahTlNO91EkhS4Eq8vwc3IZqhOgasS6Khh29w==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "*",
@@ -1350,8 +1350,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-react-x/-/eslint-plugin-react-x-5.30.2.tgz",
-          "version": "5.30.2"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-react-x/-/eslint-plugin-react-x-5.30.5.tgz",
+          "version": "5.30.5"
         },
         "node_modules/eslint-scope": {
           "dependencies": {
@@ -1394,21 +1394,6 @@
           "license": "Apache-2.0",
           "resolved": "https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-5.0.1.tgz",
           "version": "5.0.1"
-        },
-        "node_modules/eslint/node_modules/minimatch": {
-          "dependencies": {
-            "brace-expansion": "^5.0.8"
-          },
-          "engines": {
-            "node": "18 || 20 || >=22"
-          },
-          "funding": {
-            "url": "https://github.com/sponsors/isaacs"
-          },
-          "integrity": "sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==",
-          "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz",
-          "version": "10.2.6"
         },
         "node_modules/espree": {
           "dependencies": {
@@ -1562,10 +1547,10 @@
           "version": "6.1.23"
         },
         "node_modules/flatted": {
-          "integrity": "sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==",
+          "integrity": "sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==",
           "license": "ISC",
-          "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.4.4.tgz",
-          "version": "3.4.4"
+          "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.6.1.tgz",
+          "version": "3.6.1"
         },
         "node_modules/fs.realpath": {
           "integrity": "sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==",
@@ -1881,10 +1866,10 @@
           "funding": {
             "url": "https://github.com/sponsors/isaacs"
           },
-          "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==",
+          "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
-          "version": "11.0.9"
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+          "version": "11.0.10"
         },
         "node_modules/ms": {
           "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
@@ -2347,5 +2332,5 @@
   "generator": 2,
   "linter": "JSX_ESLINT",
   "method": "npm",
-  "spec_hash": "37e84edf3422249446cdbfca482dea043e96405088a0980ec7591fe77edc55b9"
+  "spec_hash": "0fad2855cb8b977aa0560bc3f1fa3d697301748f3f0369c6592a8f69a9d66d9a"
 }

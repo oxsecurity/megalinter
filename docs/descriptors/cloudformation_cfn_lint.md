@@ -56,7 +56,7 @@ cfn-lint runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## cfn-lint documentation
 
-- Version in MegaLinter: **1.60.1**
+- Version in MegaLinter: **1.61.0**
 - Visit [Official Web Site](https://github.com/aws-cloudformation/cfn-lint#readme){target=_blank}
 - See [How to configure cfn-lint rules](https://github.com/aws-cloudformation/cfn-lint#configuration){target=_blank}
 - MegaLinter uses `.cfnlintrc.yml` when found in the workspace or in its rules directories, otherwise the first of `.cfnlintrc`, `.cfnlintrc.yaml` found there
@@ -219,11 +219,11 @@ Advanced / Debugging:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=cfn-lint
-ARG PIP_CFN_LINT_VERSION=1.60.1
+ARG PIP_CFN_LINT_VERSION=1.61.0
 ```
 
 - PIP packages (Python):
-  - [cfn-lint[sarif]==1.60.1](https://pypi.org/project/cfn-lint[sarif]/1.60.1)
+  - [cfn-lint[sarif]==1.61.0](https://pypi.org/project/cfn-lint[sarif]/1.61.0)
 
 ### Installation without Docker (native mode)
 
@@ -249,7 +249,7 @@ NATIVE_LINTERS: [CLOUDFORMATION_CFN_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOUDFORMATION_CFN_LINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "cfn-lint[sarif]==1.60.1"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "cfn-lint[sarif]==1.61.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -258,7 +258,7 @@ NATIVE_LINTERS: [CLOUDFORMATION_CFN_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOUDFORMATION_CFN_LINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "cfn-lint[sarif]==1.60.1"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "cfn-lint[sarif]==1.61.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

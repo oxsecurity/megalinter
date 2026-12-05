@@ -5,10 +5,10 @@
       "dependencies": {
         "@eslint/js": "10.0.1",
         "@microsoft/eslint-formatter-sarif": "3.1.0",
-        "eslint": "10.14.0",
+        "eslint": "10.15.0",
         "eslint-config-prettier": "10.1.8",
         "eslint-plugin-import-x": "4.18.1",
-        "eslint-plugin-jest": "29.17.0",
+        "eslint-plugin-jest": "29.17.1",
         "eslint-plugin-n": "18.5.0",
         "eslint-plugin-prettier": "5.5.7",
         "eslint-plugin-promise": "7.3.0",
@@ -26,10 +26,10 @@
           "dependencies": {
             "@eslint/js": "10.0.1",
             "@microsoft/eslint-formatter-sarif": "3.1.0",
-            "eslint": "10.14.0",
+            "eslint": "10.15.0",
             "eslint-config-prettier": "10.1.8",
             "eslint-plugin-import-x": "4.18.1",
-            "eslint-plugin-jest": "29.17.0",
+            "eslint-plugin-jest": "29.17.1",
             "eslint-plugin-n": "18.5.0",
             "eslint-plugin-prettier": "5.5.7",
             "eslint-plugin-promise": "7.3.0",
@@ -122,22 +122,6 @@
           "license": "Apache-2.0",
           "resolved": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.7.tgz",
           "version": "0.23.7"
-        },
-        "node_modules/@eslint/config-array/node_modules/minimatch": {
-          "dependencies": {
-            "@isaacs/nonrecursive-glob-match": "^1.1.0",
-            "brace-expansion": "^5.0.12"
-          },
-          "engines": {
-            "node": "20 || >=22"
-          },
-          "funding": {
-            "url": "https://github.com/sponsors/isaacs"
-          },
-          "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
-          "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
-          "version": "11.0.10"
         },
         "node_modules/@eslint/config-helpers": {
           "dependencies": {
@@ -863,22 +847,6 @@
           "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
           "version": "8.74.0"
         },
-        "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch": {
-          "dependencies": {
-            "@isaacs/nonrecursive-glob-match": "^1.1.0",
-            "brace-expansion": "^5.0.12"
-          },
-          "engines": {
-            "node": "20 || >=22"
-          },
-          "funding": {
-            "url": "https://github.com/sponsors/isaacs"
-          },
-          "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
-          "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
-          "version": "11.0.10"
-        },
         "node_modules/@typescript-eslint/utils": {
           "dependencies": {
             "@eslint-community/eslint-utils": "^4.9.1",
@@ -1496,7 +1464,7 @@
           "dependencies": {
             "@eslint-community/eslint-utils": "^4.8.0",
             "@eslint-community/regexpp": "^4.12.2",
-            "@eslint/config-array": "^0.23.5",
+            "@eslint/config-array": "^0.23.6",
             "@eslint/config-helpers": "^0.7.0",
             "@eslint/core": "^1.2.1",
             "@eslint/plugin-kit": "^0.7.3",
@@ -1521,7 +1489,7 @@
             "imurmurhash": "^0.1.4",
             "is-glob": "^4.0.0",
             "json-stable-stringify-without-jsonify": "^1.0.1",
-            "minimatch": "^10.2.6",
+            "minimatch": "^11.0.5",
             "natural-compare": "^1.4.0",
             "optionator": "^0.9.3"
           },
@@ -1531,7 +1499,7 @@
           "funding": {
             "url": "https://eslint.org/donate"
           },
-          "integrity": "sha512-T0pNsxkb9IKmtQjhpK3d7nWOpFv+YHuMbTJnSVMoQblF0onvXfErrtp4V1jHtsQPan7dKaGVD0q1WCXnzMF31A==",
+          "integrity": "sha512-+5Wg4p+ze3sG1WErYgUO/3H1IQIfFBymVUA0Fo/XTeBOLS6UQIUekpSJ8sdRkn7O7wjh84b55w/roqavH2aScg==",
           "license": "MIT",
           "peerDependencies": {
             "jiti": "*"
@@ -1541,8 +1509,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint/-/eslint-10.14.0.tgz",
-          "version": "10.14.0",
+          "resolved": "https://registry.npmjs.org/eslint/-/eslint-10.15.0.tgz",
+          "version": "10.15.0",
           "workspaces": [
             "packages/*"
           ]
@@ -1667,7 +1635,7 @@
           "engines": {
             "node": "^20.12.0 || ^22.0.0 || >=24.0.0"
           },
-          "integrity": "sha512-6jtpU6MhYKbagkES02TupWAUUooJpZtKg94Ax0b8HhUorv3InSTBU8RRtlSBe0LocOcShXOpyec3PHzPDkJCSg==",
+          "integrity": "sha512-Ec5MnIgjAGAHwXQ0sMeEqXGzEe1jtBe6r52Iw7AquulmI92ldRWQNITBFvnCwPxz6s+89zTViQr49gSH/aGiXA==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript-eslint/eslint-plugin": "^8.0.0",
@@ -1686,8 +1654,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-jest/-/eslint-plugin-jest-29.17.0.tgz",
-          "version": "29.17.0"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-jest/-/eslint-plugin-jest-29.17.1.tgz",
+          "version": "29.17.1"
         },
         "node_modules/eslint-plugin-n": {
           "dependencies": {
@@ -1980,10 +1948,10 @@
           "version": "6.1.23"
         },
         "node_modules/flatted": {
-          "integrity": "sha512-1Szo+c/GCm/cKBovrfT0Wpqw7fiqZg/xzlZtLtvWlYyvT4zUGZTS8Qo3sXPQ0nWqMg3N4nEFL2Ukzrjnsopwbg==",
+          "integrity": "sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==",
           "license": "ISC",
-          "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.6.0.tgz",
-          "version": "3.6.0"
+          "resolved": "https://registry.npmjs.org/flatted/-/flatted-3.6.1.tgz",
+          "version": "3.6.1"
         },
         "node_modules/fs.realpath": {
           "integrity": "sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==",
@@ -2311,18 +2279,19 @@
         },
         "node_modules/minimatch": {
           "dependencies": {
-            "brace-expansion": "^5.0.8"
+            "@isaacs/nonrecursive-glob-match": "^1.1.0",
+            "brace-expansion": "^5.0.12"
           },
           "engines": {
-            "node": "18 || 20 || >=22"
+            "node": "20 || >=22"
           },
           "funding": {
             "url": "https://github.com/sponsors/isaacs"
           },
-          "integrity": "sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==",
+          "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz",
-          "version": "10.2.6"
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+          "version": "11.0.10"
         },
         "node_modules/ms": {
           "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
@@ -2736,10 +2705,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/webpack"
           },
-          "integrity": "sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==",
+          "integrity": "sha512-d3v8XoKcB6f2Ez2phHYI8ywkzkSoApnmrgnEkd9JWSZAaWpUI9xWYJFpe1Qorw+iUCnPGAXSZzCQXxmsMib8IA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/tapable/-/tapable-2.3.4.tgz",
-          "version": "2.3.4"
+          "resolved": "https://registry.npmjs.org/tapable/-/tapable-2.3.5.tgz",
+          "version": "2.3.5"
         },
         "node_modules/text-table": {
           "integrity": "sha512-N+8UisAXDGk8PFXP4HAzVR9nbfmVJ3zYLAWiTIoqC5v5isinhr+r5uaO8+7r3BMfuNIufIsA7RdpVgacC2cSpw==",
@@ -2953,5 +2922,5 @@
   "generator": 2,
   "linter": "JAVASCRIPT_ES",
   "method": "npm",
-  "spec_hash": "93d6c8b185f6f35f0deaeea3c002314700481c07a5d30b7323e26b5b5e0a4848"
+  "spec_hash": "57cc4f8046d28efce716aac2a31ce5d29998fa8317f3601acf80c301762cd5e8"
 }

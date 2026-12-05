@@ -120,7 +120,6 @@ sf code-analyzer run --rule-selector pmd:Recommended --workspace . --output-file
 ### Help content
 
 ```shell
- ›   Warning: @salesforce/cli update available from 2.157.7 to 2.160.6.
 Analyze your code with a selection of rules to ensure good coding practices.
 
 USAGE
@@ -161,12 +160,11 @@ FLAGS
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
 
- ›   Warning: @salesforce/cli update available from 2.157.7 to 2.160.6.
 
 Streaming logs in real time to:
-    /tmp/sfca-2026_12_04_20_46_41_073.log
+    /tmp/sfca-2026_12_05_05_59_25_097.log
 
-Selecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 0%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 11%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 12%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 13%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 14%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 15%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 16%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 17%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 18%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 19%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 20%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 21%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 22%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 33%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 41%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 44%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 48%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 55%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 56%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 57%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 68%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 79%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 80%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 80%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 87%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 88%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 89%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 90%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 97%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 98%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 99%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 100%; Elapsed time: 1sSelecting rules... done.
+Selecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 0%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 11%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 22%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 33%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 34%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 35%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 36%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 37%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 38%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 39%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 40%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 41%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 42%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 43%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 44%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 55%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 63%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 66%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 70%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 77%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 78%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 79%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 80%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 80%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 80%; Elapsed time: 2sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 87%; Elapsed time: 2sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 88%; Elapsed time: 2sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 89%; Elapsed time: 2sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 90%; Elapsed time: 2sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 97%; Elapsed time: 2sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 98%; Elapsed time: 2sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 99%; Elapsed time: 2sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, cpd, sfge, pmd; Completion: 100%; Elapsed time: 2sSelecting rules... done.
 
   #     Name                                                              Engine      Severity       Tag
  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -495,7 +493,7 @@ Found 311 rule(s) from 6 engine(s):
     68 pmd rule(s) found.
 
 Additional log information written to:
-    /tmp/sfca-2026_12_04_20_46_41_073.log
+    /tmp/sfca-2026_12_05_05_59_25_097.log
 ```
 
 ### Installation on mega-linter Docker image
@@ -504,7 +502,7 @@ Additional log information written to:
 ```dockerfile
 # Parent descriptor install
 # renovate: datasource=npm depName=@salesforce/cli
-ARG NPM_SALESFORCE_CLI_VERSION=2.157.7
+ARG NPM_SALESFORCE_CLI_VERSION=2.160.6
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
@@ -512,6 +510,12 @@ ARG SFDX_HARDIS_VERSION=8.26.0
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
 ENV XDG_DATA_HOME=/usr/local/share
+RUN SF_MODULES=/node-deps/node_modules/@salesforce/cli/node_modules \
+    && mkdir -p /tmp/sf-bundled-fix && cd /tmp/sf-bundled-fix \
+    && npm pack --silent --ignore-scripts websocket-driver@0.8.3 minimatch@11.0.7 \
+    && if [ -d "$SF_MODULES/websocket-driver" ]; then rm -rf "$SF_MODULES/websocket-driver" && mkdir "$SF_MODULES/websocket-driver" && tar -xzf websocket-driver-0.8.3.tgz -C "$SF_MODULES/websocket-driver" --strip-components=1; fi \
+    && if [ -d "$SF_MODULES/@oclif/core/node_modules/minimatch" ]; then rm -rf "$SF_MODULES/@oclif/core/node_modules/minimatch" && mkdir "$SF_MODULES/@oclif/core/node_modules/minimatch" && tar -xzf minimatch-11.0.7.tgz -C "$SF_MODULES/@oclif/core/node_modules/minimatch" --strip-components=1; fi \
+    && cd / && rm -rf /tmp/sf-bundled-fix /root/.npm
 RUN sf plugins install @salesforce/plugin-packaging@${NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION} \
     && echo y|sf plugins install sfdx-hardis@${SFDX_HARDIS_VERSION} \
     && (npm cache clean --force || true) \
@@ -552,7 +556,7 @@ NATIVE_LINTERS: [SALESFORCE_CODE_ANALYZER_APEX]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SALESFORCE_CODE_ANALYZER_APEX"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@salesforce/cli@2.157.7" "@salesforce/plugin-code-analyzer@5.17.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@salesforce/cli@2.160.6" "@salesforce/plugin-code-analyzer@5.17.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     export SF_AUTOUPDATE_DISABLE="true"

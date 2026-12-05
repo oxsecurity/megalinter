@@ -39,7 +39,7 @@ trufflehog also runs [without Docker](https://megalinter.io/beta/install-native/
 
 ## trufflehog documentation
 
-- Version in MegaLinter: **3.99.9**
+- Version in MegaLinter: **3.100.0**
 - Visit [Official Web Site](https://github.com/trufflesecurity/trufflehog#readme){target=_blank}
 - See [How to configure trufflehog rules](https://github.com/trufflesecurity/trufflehog#regex-detector-alpha){target=_blank}
 
@@ -280,7 +280,7 @@ analyze
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=trufflesecurity/trufflehog
-ARG REPOSITORY_TRUFFLEHOG_VERSION=3.99.9
+ARG REPOSITORY_TRUFFLEHOG_VERSION=3.100.0
 FROM trufflesecurity/trufflehog:${REPOSITORY_TRUFFLEHOG_VERSION} AS trufflehog
 COPY --link --from=trufflehog /usr/bin/trufflehog /usr/bin/
 ```
@@ -309,9 +309,9 @@ NATIVE_LINTERS: [REPOSITORY_TRUFFLEHOG]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRUFFLEHOG"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.99.9_linux_amd64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.99.9/trufflehog_3.99.9_linux_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trufflehog_3.99.9_linux_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trufflehog_3.99.9_linux_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.100.0_linux_amd64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_linux_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trufflehog_3.100.0_linux_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trufflehog_3.100.0_linux_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -320,9 +320,9 @@ NATIVE_LINTERS: [REPOSITORY_TRUFFLEHOG]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRUFFLEHOG"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.99.9_linux_arm64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.99.9/trufflehog_3.99.9_linux_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trufflehog_3.99.9_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trufflehog_3.99.9_linux_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.100.0_linux_arm64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_linux_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trufflehog_3.100.0_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trufflehog_3.100.0_linux_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -331,9 +331,9 @@ NATIVE_LINTERS: [REPOSITORY_TRUFFLEHOG]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRUFFLEHOG"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.99.9_darwin_amd64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.99.9/trufflehog_3.99.9_darwin_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trufflehog_3.99.9_darwin_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trufflehog_3.99.9_darwin_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.100.0_darwin_amd64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_darwin_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trufflehog_3.100.0_darwin_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trufflehog_3.100.0_darwin_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -342,9 +342,9 @@ NATIVE_LINTERS: [REPOSITORY_TRUFFLEHOG]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRUFFLEHOG"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.99.9_darwin_arm64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.99.9/trufflehog_3.99.9_darwin_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trufflehog_3.99.9_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trufflehog_3.99.9_darwin_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.100.0_darwin_arm64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_darwin_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trufflehog_3.100.0_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trufflehog_3.100.0_darwin_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -353,9 +353,9 @@ NATIVE_LINTERS: [REPOSITORY_TRUFFLEHOG]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRUFFLEHOG"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.99.9_windows_amd64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.99.9/trufflehog_3.99.9_windows_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trufflehog_3.99.9_windows_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trufflehog_3.99.9_windows_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trufflehog_3.100.0_windows_amd64.tar.gz" https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_windows_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trufflehog_3.100.0_windows_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trufflehog_3.100.0_windows_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

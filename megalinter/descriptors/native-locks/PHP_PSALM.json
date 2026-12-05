@@ -10,76 +10,76 @@
         {
           "archive": "none",
           "name": "psalm.phar",
-          "sha256": "6d632443537a38d7089983d16b14d7e798434a578e501dd8342f35656136d17b",
-          "size": 73675418,
-          "url": "https://github.com/vimeo/psalm/releases/download/7.12.0/psalm.phar",
+          "sha256": "3457ee8869495e40fb81e55593986443f1b64823210d1c423071e27ac6dbbda1",
+          "size": 73868010,
+          "url": "https://github.com/vimeo/psalm/releases/download/7.13.1/psalm.phar",
           "verification": [
             "gpg:psalm.asc"
           ]
         }
       ],
-      "version": "7.12.0"
+      "version": "7.13.1"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "psalm.phar",
-          "sha256": "6d632443537a38d7089983d16b14d7e798434a578e501dd8342f35656136d17b",
-          "size": 73675418,
-          "url": "https://github.com/vimeo/psalm/releases/download/7.12.0/psalm.phar",
+          "sha256": "3457ee8869495e40fb81e55593986443f1b64823210d1c423071e27ac6dbbda1",
+          "size": 73868010,
+          "url": "https://github.com/vimeo/psalm/releases/download/7.13.1/psalm.phar",
           "verification": [
             "gpg:psalm.asc"
           ]
         }
       ],
-      "version": "7.12.0"
+      "version": "7.13.1"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "psalm.phar",
-          "sha256": "6d632443537a38d7089983d16b14d7e798434a578e501dd8342f35656136d17b",
-          "size": 73675418,
-          "url": "https://github.com/vimeo/psalm/releases/download/7.12.0/psalm.phar",
+          "sha256": "3457ee8869495e40fb81e55593986443f1b64823210d1c423071e27ac6dbbda1",
+          "size": 73868010,
+          "url": "https://github.com/vimeo/psalm/releases/download/7.13.1/psalm.phar",
           "verification": [
             "gpg:psalm.asc"
           ]
         }
       ],
-      "version": "7.12.0"
+      "version": "7.13.1"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "psalm.phar",
-          "sha256": "6d632443537a38d7089983d16b14d7e798434a578e501dd8342f35656136d17b",
-          "size": 73675418,
-          "url": "https://github.com/vimeo/psalm/releases/download/7.12.0/psalm.phar",
+          "sha256": "3457ee8869495e40fb81e55593986443f1b64823210d1c423071e27ac6dbbda1",
+          "size": 73868010,
+          "url": "https://github.com/vimeo/psalm/releases/download/7.13.1/psalm.phar",
           "verification": [
             "gpg:psalm.asc"
           ]
         }
       ],
-      "version": "7.12.0"
+      "version": "7.13.1"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "psalm.phar",
-          "sha256": "6d632443537a38d7089983d16b14d7e798434a578e501dd8342f35656136d17b",
-          "size": 73675418,
-          "url": "https://github.com/vimeo/psalm/releases/download/7.12.0/psalm.phar",
+          "sha256": "3457ee8869495e40fb81e55593986443f1b64823210d1c423071e27ac6dbbda1",
+          "size": 73868010,
+          "url": "https://github.com/vimeo/psalm/releases/download/7.13.1/psalm.phar",
           "verification": [
             "gpg:psalm.asc"
           ]
         }
       ],
-      "version": "7.12.0"
+      "version": "7.13.1"
     }
   },
-  "spec_hash": "fc8aaef8a9ed8f1d2fcf6e3a147f409a0559082fa0eeb0f816091fc18f57eb45"
+  "spec_hash": "c0d6eeb70ee507aa9c233ebaa8e12dbbfcc28a7e7dd8fee4ce54e1f8bc39fa12"
 }

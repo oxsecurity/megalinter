@@ -35,7 +35,7 @@ zizmor runs [without Docker](https://megalinter.io/beta/install-native/): add `A
 
 ## zizmor documentation
 
-- Version in MegaLinter: **1.25.0**
+- Version in MegaLinter: **1.33.1**
 - Visit [Official Web Site](https://zizmor.sh/){target=_blank}
 - See [How to configure zizmor rules](https://docs.zizmor.sh/configuration/){target=_blank}
 - MegaLinter uses `zizmor.yml` when found in the workspace or in its rules directories, otherwise the first of `zizmor.yaml` found there
@@ -135,7 +135,7 @@ Usage: zizmor [OPTIONS] <INPUT>...
 
 Input Options:
   <INPUT>...               The inputs to audit
-      --collect <KIND>...  Control which kinds of inputs are collected for auditing [default: default] [possible values: all, default, workflows, actions, dependabot]
+      --collect <KIND>...  Control which kinds of inputs are collected for auditing [default: default] [possible values: all, default, workflows, actions, dependabot, pre-commit]
       --strict-collection  Fail instead of warning on syntax and schema errors in collected inputs
 
 Audit Options:
@@ -177,25 +177,19 @@ Options:
 
 - Dockerfile commands :
 ```dockerfile
-# renovate: datasource=crate depName=zizmor
-ARG CARGO_ZIZMOR_VERSION=1.25.0
-FROM alpine:3.24 AS cargo-bin-zizmor
-ARG CARGO_ZIZMOR_VERSION
-RUN set -eu; \
-    apk add --no-cache build-base musl-dev openssl-dev openssl-libs-static pkgconfig bash perl rust cargo && \
-    mkdir -p /out/bin && \
-    cargo install --force --locked --root /out "zizmor@${CARGO_ZIZMOR_VERSION}" && \
-    chmod +x /out/bin/zizmor
-COPY --link --from=cargo-bin-zizmor /out/bin/zizmor /usr/bin/zizmor
+# renovate: datasource=pypi depName=zizmor
+ARG PIP_ZIZMOR_VERSION=1.33.1
 ```
 
+- PIP packages (Python):
+  - [zizmor==1.33.1](https://pypi.org/project/zizmor/1.33.1)
 
 ### Installation without Docker (native mode)
 
 This linter can run without Docker, see [native mode](https://megalinter.io/latest/install-native/).
 
 - Install method: Python package (isolated virtual environment)
-- Requires the python runtime >=3.10
+- Requires the python runtime >=3.11
 
 ```yaml
 NATIVE_LINTERS: [ACTION_ZIZMOR]
@@ -213,8 +207,8 @@ NATIVE_LINTERS: [ACTION_ZIZMOR]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/ACTION_ZIZMOR"
-    uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "zizmor==1.25.0"
+    uv venv "$INSTALL_DIR" --python ">=3.11"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "zizmor==1.33.1"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -222,8 +216,8 @@ NATIVE_LINTERS: [ACTION_ZIZMOR]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/ACTION_ZIZMOR"
-    uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "zizmor==1.25.0"
+    uv venv "$INSTALL_DIR" --python ">=3.11"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "zizmor==1.33.1"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

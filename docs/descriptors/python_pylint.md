@@ -51,7 +51,7 @@ pylint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 ## pylint documentation
 
-- Version in MegaLinter: **4.1.3**
+- Version in MegaLinter: **4.1.4**
 - Visit [Official Web Site](https://pylint.readthedocs.io){target=_blank}
 - See [How to configure pylint rules](https://pylint.readthedocs.io/en/stable/user_guide/configuration/index.html){target=_blank}
 - MegaLinter uses `.pylintrc` when found in the workspace or in its rules directories, otherwise the first of `pylintrc`, `pylintrc.toml`, `.pylintrc.toml` found there
@@ -846,13 +846,13 @@ Variables:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=pylint
-ARG PIP_PYLINT_VERSION=4.1.3
+ARG PIP_PYLINT_VERSION=4.1.4
 # renovate: datasource=pypi depName=typing-extensions
 ARG PIP_TYPING_EXTENSIONS_VERSION=4.16.0
 ```
 
 - PIP packages (Python):
-  - [pylint==4.1.3](https://pypi.org/project/pylint/4.1.3)
+  - [pylint==4.1.4](https://pypi.org/project/pylint/4.1.4)
   - [typing-extensions==4.16.0](https://pypi.org/project/typing-extensions/4.16.0)
 
 ### Installation without Docker (native mode)
@@ -879,7 +879,7 @@ NATIVE_LINTERS: [PYTHON_PYLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_PYLINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "pylint==4.1.3" "typing-extensions==4.16.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "pylint==4.1.4" "typing-extensions==4.16.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -888,7 +888,7 @@ NATIVE_LINTERS: [PYTHON_PYLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_PYLINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "pylint==4.1.3" "typing-extensions==4.16.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "pylint==4.1.4" "typing-extensions==4.16.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

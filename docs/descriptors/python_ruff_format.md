@@ -29,7 +29,7 @@ ruff-format runs [without Docker](https://megalinter.io/beta/install-native/): a
 
 ## ruff-format documentation
 
-- Version in MegaLinter: **0.17.5**
+- Version in MegaLinter: **0.17.6**
 - Visit [Official Web Site](https://github.com/astral-sh/ruff#readme){target=_blank}
 - See [How to configure ruff-format rules](https://docs.astral.sh/ruff/configuration/){target=_blank}
 - MegaLinter uses `.ruff.toml` when found in the workspace or in its rules directories, otherwise the first of `ruff.toml` found there
@@ -175,11 +175,11 @@ For help with a specific command, see: `ruff help <command>`.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=ruff
-ARG PIP_RUFF_VERSION=0.17.5
+ARG PIP_RUFF_VERSION=0.17.6
 ```
 
 - PIP packages (Python):
-  - [ruff==0.17.5](https://pypi.org/project/ruff/0.17.5)
+  - [ruff==0.17.6](https://pypi.org/project/ruff/0.17.6)
 
 ### Installation without Docker (native mode)
 
@@ -205,7 +205,7 @@ NATIVE_LINTERS: [PYTHON_RUFF_FORMAT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_RUFF_FORMAT"
     uv venv "$INSTALL_DIR" --python ">=3.7"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ruff==0.17.5"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ruff==0.17.6"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -214,7 +214,7 @@ NATIVE_LINTERS: [PYTHON_RUFF_FORMAT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_RUFF_FORMAT"
     uv venv "$INSTALL_DIR" --python ">=3.7"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ruff==0.17.5"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ruff==0.17.6"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
