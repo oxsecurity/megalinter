@@ -241,7 +241,7 @@ ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.3
 # renovate: datasource=packagist depName=friendsofphp/php-cs-fixer
 ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.32
 # renovate: datasource=pypi depName=pylint
-ARG PIP_PYLINT_VERSION=4.1.3
+ARG PIP_PYLINT_VERSION=4.1.4
 # renovate: datasource=pypi depName=typing-extensions
 ARG PIP_TYPING_EXTENSIONS_VERSION=4.16.0
 # renovate: datasource=pypi depName=black
