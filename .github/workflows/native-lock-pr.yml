@@ -1,0 +1,54 @@
+---
+# Generates the native install locks of the linters and runtimes a pull request changes, and fails
+# when one of them can not be generated (a tool dropping the Python version the lock targets, a
+# package whose dependency tree npm ci rejects, a checksum file that moved...).
+#
+# Pull requests whose locks are not regenerated on their branch are checked here: Renovate and
+# Dependabot branches (their locks are refreshed after the merge, by "Auto-Update Linters") and
+# forks (the "Native locks" push workflow only runs in this repository). Without this check, such a
+# version is merged and the alpha, beta and release deploys stay blocked until the locks are fixed.
+# Nothing is committed: the stale locks are still refreshed after the merge.
+name: "Native locks can be generated"
+on:
+  pull_request:
+    paths:
+      - "megalinter/descriptors/**.megalinter-descriptor.yml"
+      - "megalinter/descriptors/shared/**"
+      - "megalinter/descriptors/native-runtimes.yml"
+      - ".automation/native_lock.py"
+      - ".automation/native-keys/**"
+      - ".github/workflows/native-lock-pr.yml"
+
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  native_locks:
+    name: Native locks can be generated
+    runs-on: ubuntu-latest
+    if: >-
+      startsWith(github.head_ref, 'renovate/')
+      || startsWith(github.head_ref, 'dependabot/')
+      || github.event.pull_request.head.repo.full_name != github.repository
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Same toolchain as the "Native locks" and "Auto-Update Linters" workflows
+      - name: Setup the native lock toolchain
+        uses: ./.github/actions/native-lock-setup
+
+      # Only the missing or stale locks are generated, with the same verifications as on main
+      - name: Generate the changed locks
+        run: python .automation/native_lock.py --runtimes --verify-signatures
+
+      - name: Locks generated (not committed)
+        if: ${{ !cancelled() }}
+        run: git status --short megalinter/descriptors/native-locks

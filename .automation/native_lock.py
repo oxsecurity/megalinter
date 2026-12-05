@@ -402,15 +402,6 @@ def lock_npm(key, resolved, folder, verify_signatures):
     return {"common": {"package_json": package_json, "package_lock": package_lock}}
 
 
-def python_version_floor(resolved):
-    for requirement in resolved.get("requires", []):
-        if requirement["runtime"] == "python" and requirement.get(
-            "version", ""
-        ).startswith(">="):
-            return requirement["version"][2:]
-    return None
-
-
 def lock_pip(key, resolved, folder):
     work = tempfile.mkdtemp(dir=folder)
     requirements_in = os.path.join(work, "requirements.in")
@@ -429,14 +420,22 @@ def lock_pip(key, resolved, folder):
         "-o",
         os.path.join(work, "requirements.txt"),
     ]
-    floor = python_version_floor(resolved)
+    declared_floor = native_lock.python_version_floor(resolved)
+    floor = native_lock.pip_python_floor(resolved, read_json_url)
     if resolved.get("allow_source_build") is None:
         command += ["--only-binary", ":all:"]
     if floor:
         command += ["--python-version", floor]
     run(command)
     with open(os.path.join(work, "requirements.txt"), "r", encoding="utf-8") as f:
-        return {"common": {"requirements": f.read()}}
+        common = {"requirements": f.read()}
+    if floor != declared_floor:
+        logging.warning(
+            f"{key}: Python floor raised from {declared_floor} to {floor} "
+            "(Requires-Python of the pinned packages): update its native_install requires"
+        )
+        common["python_requires"] = f">={floor}"
+    return {"common": common}
 
 
 def lock_gem(key, resolved, folder):

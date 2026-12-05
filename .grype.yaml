@@ -82,3 +82,11 @@ ignore:
   - vulnerability: CVE-2026-140234
   - vulnerability: GHSA-xm6h-2993-3ch9
   - vulnerability: CVE-2026-140230
+  # tar 7.5.24 bundled in @salesforce/cli (native locks of SALESFORCE_CODE_ANALYZER_*):
+  # memory exhaustion when tar lists or extracts a crafted compressed archive. Not exploitable
+  # here: the Salesforce Code Analyzer linters only analyze the local sources, and the sf CLI
+  # extracts archives only when installing plugins from npm, at image build or native install.
+  # The fix ships only in tar 8, that @salesforce/cli (tar ^7) does not support.
+  # Remove once @salesforce/cli depends on tar >= 8.
+  - vulnerability: GHSA-9239-v992-p74f
+  - vulnerability: CVE-2026-140229

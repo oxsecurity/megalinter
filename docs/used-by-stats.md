@@ -10,19 +10,19 @@ The package is widely adopted across diverse technical environments, particularl
 
 Several highly-rated repositories depend on this package, most notably:
 
-*   **nektos/act** (72,876 stars), a tool to run GitHub Actions locally.
+* **nektos/act** (72,876 stars), a tool to run GitHub Actions locally.
 
-*   **PRQL/prql** (10,954 stars), a pipelined relational query language.
+* **PRQL/prql** (10,954 stars), a pipelined relational query language.
 
-*   **ever-co/ever-gauzy** (8,925 stars), an open-source business management platform.
+* **ever-co/ever-gauzy** (8,925 stars), an open-source business management platform.
 
-*   **dorssel/usbipd-win** (6,365 stars), Windows software for sharing USB devices.
+* **dorssel/usbipd-win** (6,365 stars), Windows software for sharing USB devices.
 
-*   **elastic/go-elasticsearch** (6,070 stars), the official Go client for Elasticsearch.
+* **elastic/go-elasticsearch** (6,070 stars), the official Go client for Elasticsearch.
 
-*   **IlanCosman/tide** (4,318 stars), a customizable shell prompt for Zsh.
+* **IlanCosman/tide** (4,318 stars), a customizable shell prompt for Zsh.
 
-*   **uxlfoundation/oneDNN** (4,103 stars), a performance library for deep learning applications.
+* **uxlfoundation/oneDNN** (4,103 stars), a performance library for deep learning applications.
 
 <!-- gh-dependents-info-summary-end -->
 
