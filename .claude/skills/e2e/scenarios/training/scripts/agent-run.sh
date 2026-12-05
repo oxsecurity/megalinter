@@ -1,17 +1,54 @@
 #!/usr/bin/env bash
 # Sends one prompt, verbatim, to a headless coding agent in the learner's clone
 #   agent-run.sh <prompt-file> [agent]     (agent defaults to $E2E_AGENT)
+# E2E_AGENT_CWD overrides the folder the agent starts in (Lab 1.2 starts in the projects folder, $RUN)
 set -uo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$here/env.sh"
 prompt_file="${1:?usage: agent-run.sh <prompt-file> [agent]}"
 agent="${2:-$E2E_AGENT}"
 prompt="$(cat "$prompt_file")"
 mkdir -p "$REPORT_DIR/agent-logs"
-log="$REPORT_DIR/agent-logs/$(date +%H%M%S)-$agent-$(basename "$prompt_file" .txt).log"
-cd "$RUN/megalinter-training" || { echo "no learner clone: run reset-fork.sh"; exit 1; }
+base="$REPORT_DIR/agent-logs/$(date +%H%M%S)-$agent-$(basename "$prompt_file" .txt)"
+log="$base.log"
+cwd="${E2E_AGENT_CWD:-$RUN/megalinter-training}"
+cd "$cwd" || { echo "no folder $cwd: run reset-fork.sh"; exit 1; }
+
+# What a learner approves when the agent asks: the commands the labs name (git, gh, npx, the runner) and
+# what native mode runs (uv, uvx, node). Any other denial is logged and is a finding about the lab
+learner_tools=("Bash(git:*)" "Bash(gh:*)" "Bash(npx:*)" "Bash(node:*)" "Bash(uv:*)" "Bash(uvx:*)"
+  "Bash(mega-linter-runner:*)" "Bash(cd:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(mkdir:*)" "Skill" "Read" "Glob" "Grep")
+# Claude Code on Windows also has a PowerShell tool, and often prefers it to Bash: same commands, its own rules
+for tool in git gh npx node uv uvx mega-linter-runner cd ls cat mkdir Set-Location Get-ChildItem Get-Content; do
+  learner_tools+=("PowerShell($tool:*)")
+done
+
+# A learner has no global mega-linter-runner, and the setup skill prefers the one on PATH: a maintainer's
+# (often `npm link`ed to a MegaLinter checkout) would replace the published @beta runner the labs teach.
+# Drop every PATH folder that holds one
+learner_path=""
+IFS=':' read -r -a path_dirs <<<"$PATH"
+for dir in "${path_dirs[@]}"; do
+  if [ -e "$dir/mega-linter-runner" ] || [ -e "$dir/mega-linter-runner.cmd" ]; then
+    echo "# hidden from the agent's PATH (global mega-linter-runner): $dir" >>"$log.pathnote"
+    continue
+  fi
+  learner_path="${learner_path:+$learner_path:}$dir"
+done
+
+# Claude Code's Bash tool rebuilds PATH from the login shell: the same filter runs before each command
+export CLAUDE_ENV_FILE="$(cygpath -w "$here/learner-env.sh" 2>/dev/null || echo "$here/learner-env.sh")"
+
+# E2E_RESUME=<session id> answers a question the agent asked, in its session (the lab tells the learner
+# what to answer): a learner keeps the conversation open, a fresh session would lose the question
+resume=()
+[ -n "${E2E_RESUME:-}" ] && resume=(--resume "$E2E_RESUME")
 
 case "$agent" in
-  claude)  cmd=(claude -p "$prompt" --permission-mode acceptEdits --allowedTools "Bash(git:*)" "Bash(gh:*)" "Bash(npx mega-linter-runner:*)" "Bash(node scripts/training.mjs:*)") ;;
+  # Learner fidelity: only the MegaLinter plugin (E2E_PLUGIN_DIR, a clone of oxsecurity/megalinter main, as
+  # /plugin install gives it), never the maintainer's user plugins and settings (--setting-sources)
+  claude)  cmd=(claude -p "$prompt" "${resume[@]}" --permission-mode acceptEdits --setting-sources project,local
+                --plugin-dir "$E2E_PLUGIN_DIR" --output-format stream-json --verbose --allowedTools "${learner_tools[@]}") ;;
   # Headless modes refuse edits and commands unless told otherwise (codex exec: read-only sandbox,
   # gemini -p and copilot -p: no tool approval): the clone is a throwaway one
   codex)   cmd=(codex exec --sandbox danger-full-access "$prompt") ;;
@@ -20,9 +57,16 @@ case "$agent" in
   *) echo "agent $agent has no headless mode: walk it at F1/F2 and report NOT COVERED"; exit 3 ;;
 esac
 
-{ echo "# agent=$agent started=$(date -Iseconds)"; echo "# prompt:"; echo "$prompt"; echo "# output:"; } >"$log"
-timeout "$E2E_AGENT_TIMEOUT" "${cmd[@]}" </dev/null >>"$log" 2>&1
-status=$?
+{ echo "# agent=$agent cwd=$cwd started=$(date -Iseconds)"; echo "# prompt:"; echo "$prompt"; echo "# output:"; } >"$log"
+# MEGALINTER_HOME is native mode's home folder: a maintainer's value must never leak into the learner's agent
+if [ "$agent" = "claude" ]; then
+  timeout "$E2E_AGENT_TIMEOUT" env -u MEGALINTER_HOME PATH="$learner_path" "${cmd[@]}" </dev/null >"$base.jsonl" 2>>"$log"
+  status=$?
+  node "$here/transcript.mjs" "$base.jsonl" >>"$log"
+else
+  timeout "$E2E_AGENT_TIMEOUT" env -u MEGALINTER_HOME PATH="$learner_path" "${cmd[@]}" </dev/null >>"$log" 2>&1
+  status=$?
+fi
 echo "# exit=$status finished=$(date -Iseconds)" >>"$log"
 echo "$log"
 exit "$status"

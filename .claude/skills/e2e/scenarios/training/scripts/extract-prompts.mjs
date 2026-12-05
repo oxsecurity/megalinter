@@ -51,7 +51,9 @@ for (let i = 0; i < lines.length; i++) {
     continue;
   }
   if (/^##\s/.test(line) && !/^###/.test(line)) {
-    step = null;
+    // "Check your work" holds prompts too (the course check, the badge claim): it is walked as a last step
+    step = /^##\s+Check your work/i.test(line) ? { number: 99, title: "Check your work", prompts: [], expected: [] } : null;
+    if (step) steps.push(step);
     continue;
   }
   if (!step) continue;

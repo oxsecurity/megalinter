@@ -20,15 +20,16 @@ nobody predicted.
 | `scripts/reset-fork.sh`       | Puts the throwaway fork and its clone back to what a brand new fork gives a learner                                                  |
 | `scripts/extract-prompts.mjs` | Lists, per lab, every "Ask your agent" prompt in order, and the "You should now see" text that follows it                            |
 | `scripts/agent-run.sh`        | Sends one prompt, verbatim, to a headless agent (`claude`, `codex`, `gemini`, `copilot`) in the learner's clone, and logs the result |
+| `scripts/learner-env.sh`      | Run by Claude Code before each Bash command: hides a maintainer's global `mega-linter-runner` from the agent                         |
+| `scripts/transcript.mjs`      | Turns a Claude Code `stream-json` session into a readable log: tool calls, permission denials, questions, final answer               |
 | `scripts/prflow.sh`           | Waits for a GitHub Pull Request's checks, merges it when green, and shows the failing jobs when red                                  |
 | `scripts/glflow.sh`           | The same for a GitLab.com merge request and its pipeline                                                                             |
 | `scripts/review-lab.mjs`      | Per lab, every image with its pills, the text around it, and the file to open                                                        |
 | `scripts/showcase.py`         | Builds the HTML page of a batch of runs from `run.json`, to publish as an artifact                                                   |
 | `reports/`                    | One Markdown report per run                                                                                                          |
 
-The scripts in `scripts/` were written before the course repository existed. Their first real run is
-the first thing this scenario tests: expect to fix them, and write what you fixed in the "Traps"
-section below.
+The scripts were first run for real on 2026-12-05 (Level 1, Claude Code), and fixed by that run. Fix
+them again when a run finds something, and write what you fixed in the "Traps" section below.
 
 ## Before starting
 
@@ -69,8 +70,10 @@ fork** first, which the answer should almost always be yes to.
    node scripts/build/site.mjs   # the Zensical site, served from site/ for the walk
    ```
    The seeded issues are checked by `seeds-check.yml` in CI (no local Docker): read its last run.
-3. **Reset the fork**: `bash scripts/reset-fork.sh`. It deletes and re-forks the throwaway fork, so a
-   learner's very first state is tested. It only deletes a fork it created itself (marked by its
+3. **Reset the fork**: `bash scripts/reset-fork.sh --yes`. It deletes and re-forks the throwaway fork, so a
+   learner's very first state is tested, and clones the MegaLinter plugin as a learner installs it. Lab 1.2
+   has the agent clone the fork from the projects folder (`E2E_AGENT_CWD="$RUN"`): add `--clone` only when
+   the walk starts after Lab 1.2. It only deletes a fork it created itself (marked by its
    description): GitHub allows one fork per account, so an account holding a real working fork of the
    course needs that fork deleted by hand, or another account.
 4. **Walk each lab with the three passes** (runbook section 3), one lab at a time, in order:
@@ -106,7 +109,32 @@ fork** first, which the answer should almost always be yes to.
 
 ## Traps
 
-None recorded yet: this scenario has not been run. Add each one as it is found, with the date.
+Add each one as it is found, with the date.
+
+- **2026-12-05, the maintainer's machine leaks into the agent.** A global `mega-linter-runner` (often
+  `npm link`ed to a MegaLinter checkout) is picked by the setup skill instead of `@beta`, and
+  `MEGALINTER_HOME` points native mode at the maintainer's checkout. `agent-run.sh` hides both. The
+  maintainer's global `CLAUDE.md` still reaches the agent: its "no Co-Authored-By" rule changed the
+  learner's commits. Say so in the report
+- **2026-12-05, Claude Code on Windows prefers its PowerShell tool.** The allowlist names each command for
+  `PowerShell(...)` as well as `Bash(...)`, or every PowerShell call is a denial no learner would see
+- **2026-12-05, answer an agent's question in its own session.** A learner keeps the conversation open:
+  send the lab's answer with `E2E_RESUME=<session id>` (printed by `transcript.mjs`), never in a new session
+- **2026-12-05, `gh repo fork` copies every branch.** The fork page copies `main` only: use
+  `--default-branch-only`, or `init` finds branches no learner has
+- **2026-12-05, a new fork lists no workflow until Actions is on**, and its scheduled workflows stay
+  `disabled_fork` after: one `active` workflow is the signal
+- **2026-12-05, `GET /branches/main` follows a rename.** After `main` is renamed to `course`, the API
+  answers for `course`: ask `git ls-remote --heads origin main`
+- **2026-12-05, the learner's local `main` is stale after a merge click.** Never `git pull` the learner
+  clone yourself between steps: if the lab does not tell the learner to update it, that is the finding
+- **2026-12-05, TLS-inspecting networks.** uv fails with `invalid peer certificate: UnknownIssuer`:
+  `UV_NATIVE_TLS=true` (`NODE_EXTRA_CA_CERTS` for npm). Report it as environment-specific
+- **2026-12-05, `npx -y github:oxsecurity/megalinter-training` runs the published `main`.** A fix of the
+  course command is re-walked from the fix worktree (`node <worktree>/scripts/training.mjs ...`), at F2
+- **2026-12-05, the browser.** Chrome runs on a hidden Windows desktop (`CreateDesktop`, then
+  `CreateProcess` with `lpDesktop`) with `--remote-debugging-port`, driven by `playwright-core`
+  `connectOverCDP`: nothing appears on the user's screen
 
 ## Known gaps to state in every report, unless you close them
 

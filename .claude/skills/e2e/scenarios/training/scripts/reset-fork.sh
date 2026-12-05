@@ -29,11 +29,18 @@ if [ -n "$existing" ]; then
   gh repo delete "$login/$name" --yes
   sleep 5
 fi
-gh repo fork oxsecurity/megalinter-training --clone=false --fork-name "$E2E_FORK_NAME"
+# The fork page copies the main branch only by default; gh copies every branch unless told
+gh repo fork oxsecurity/megalinter-training --clone=false --fork-name "$E2E_FORK_NAME" --default-branch-only
 for _ in 1 2 3 4 5 6; do gh repo view "$fork" >/dev/null 2>&1 && break; sleep 5; done
 gh repo edit "$fork" --description "$marker"
 rm -rf "$RUN"
 mkdir -p "$RUN" "$REPORT_DIR"
-git clone "https://github.com/$fork.git" "$RUN/megalinter-training"
-git -C "$RUN/megalinter-training" remote add upstream https://github.com/oxsecurity/megalinter-training.git
-echo "Fork $fork cloned in $RUN/megalinter-training. Actions are off until the banner is clicked (lab 1.2)."
+# Lab 1.2 asks the agent to clone the fork itself, from the projects folder ($RUN): clone here only when
+# the walk starts after Lab 1.2 (--clone)
+if [ "${2:-}" = "--clone" ]; then
+  git clone "https://github.com/$fork.git" "$RUN/megalinter-training"
+  echo "Fork $fork cloned in $RUN/megalinter-training."
+fi
+# The plugin as a learner installs it (agent-run.sh loads it with --plugin-dir)
+git clone -q --depth 1 https://github.com/oxsecurity/megalinter.git "$E2E_PLUGIN_DIR"
+echo "Fork $fork ready. Actions are off until the banner is clicked (lab 1.2)."
