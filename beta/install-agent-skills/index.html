@@ -12622,7 +12622,7 @@
 <ul>
 <li><strong>megalinter-setup</strong>: install or upgrade MegaLinter on the repository (non-interactive <code>npx mega-linter-runner --install</code>)</li>
 <li><strong>megalinter-check</strong>: watch MegaLinter CI jobs (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or run locally with Docker</li>
-<li><strong>megalinter-fix</strong>: apply fixes guided by per-linter fix guides, with user confirmation before disabling anything or pushing</li>
+<li><strong>megalinter-fix</strong>: apply fixes guided by per-linter fix guides, with user confirmation before any exception or push, or, during the setup only, accept today's remaining errors as debt with per-linter thresholds (<a href="../coding-agents/#accept-todays-errors-pay-them-back-later">details</a>)</li>
 <li><strong>megalinter</strong>: orchestrate the whole check → fix → re-check loop</li>
 </ul>
 <p>The skills only call <code>mega-linter-runner</code>, never the <code>megalinter</code> engine directly, so the machine needs Node.js and Docker (or uv for <a href="https://megalinter.io/latest/install-native/">native mode</a>), but no Python install.</p>

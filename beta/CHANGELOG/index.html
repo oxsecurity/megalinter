@@ -16753,6 +16753,18 @@
 <li>
 <p>Agent Skills</p>
 <ul>
+<li><strong>megalinter-fix</strong> can now <strong>make MegaLinter pass without fixing everything today</strong>, during the setup of MegaLinter: ask it to accept the remaining errors, and pay them back later (<a href="https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later">details</a>)<ul>
+<li>It asks, per linter still in error: fix now, accept as debt, or report without blocking</li>
+<li>Accepted debt is <strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code></strong> set to the current error count plus one: the linter keeps reporting, today's errors pass, one more fails</li>
+<li><strong>Security linters are never accepted as debt</strong> (secrets, vulnerable dependencies, insecure infrastructure and code): it says why, and fixes them or justifies each false positive</li>
+<li><code>DISABLE_ERRORS_LINTERS</code> is only proposed for a linter whose count changes by itself, such as <code>SPELL_LYCHEE</code></li>
+<li>Each key it adds gets a comment in <code>.mega-linter.yml</code> and a one-line explanation</li>
+<li><strong>Only during the setup</strong>: once MegaLinter is on the default branch, the skills never offer to accept errors or to disable a linter, so nobody silences a linter by habit. False positives still get the narrowest exception, with its reason</li>
+</ul>
+</li>
+<li><strong>megalinter-setup</strong> now offers to <strong>fix the security findings and accept the rest as debt</strong> when the first MegaLinter run is red</li>
+<li><strong>megalinter-check</strong> now <strong>tells you when a threshold can go down</strong> after errors were fixed, and proposes the new value: thresholds never go up</li>
+<li><strong>megalinter-check</strong> and the <strong>megalinter-runner</strong> sub-agent now count the errors of a native run with <code>total_number_errors</code> instead of <code>number_errors</code>, which is the number of files in error</li>
 <li><strong>megalinter-setup</strong> now <strong>offers pre-commit hooks</strong> after setting up native mode: on commit only (recommended), on commit and push, or none</li>
 <li><strong>megalinter-check</strong> now <strong>lints natively, without asking, when <code>.mega-linter.yml</code> lists <code>NATIVE_LINTERS</code></strong>, and without a container engine when you decline Docker<ul>
 <li>It re-checks fixes with <strong>a single native run</strong> restricted to the failing linters and the fixed files, instead of several Docker containers</li>

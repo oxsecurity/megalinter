@@ -523,6 +523,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#accept-todays-errors-pay-them-back-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Accept today's errors, pay them back later
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#safety-rules" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12771,6 +12782,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#accept-todays-errors-pay-them-back-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Accept today's errors, pay them back later
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#safety-rules" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12870,6 +12892,7 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
 <li><em>"Setup MegaLinter on this repo"</em></li>
 <li><em>"Run MegaLinter and fix the errors"</em></li>
 <li><em>"Why is the MegaLinter CI job failing? Fix it"</em></li>
+<li><em>"Make MegaLinter pass without fixing everything today: accept the remaining errors"</em></li>
 </ul>
 <h2 id="what-the-skills-do">What the skills do</h2>
 <table>
@@ -12894,7 +12917,7 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
 </tr>
 <tr>
 <td style="text-align: left;"><strong>megalinter-fix</strong></td>
-<td style="text-align: left;">Fixes errors guided by a per-linter fix guide (one for each linter, loaded only when its linter has errors), asks you before disabling rules or pushing</td>
+<td style="text-align: left;">Fixes errors guided by a per-linter fix guide (one for each linter, loaded only when its linter has errors), asks you before making an exception for a false positive or pushing, and during the setup can accept today's errors as debt with per-linter thresholds</td>
 </tr>
 </tbody>
 </table>
@@ -12932,10 +12955,20 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
     class CFG,CI,IMG,ERR,RES artifact
     class RC recheck</code></pre>
 <p>The fix guides combine information generated from the <a href="https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors">linter descriptors</a> (auto-fix support, rules documentation URLs, MegaLinter tuning variables) with curated fix, inline-disable and ignore instructions grounded in each linter's official documentation.</p>
+<h2 id="accept-todays-errors-pay-them-back-later">Accept today's errors, pay them back later</h2>
+<p>The first MegaLinter run on an existing codebase is rarely green, and you do not have to fix everything before merging the setup. <strong>This is only offered while MegaLinter is being set up</strong>: once the setup pull request is merged, the baseline is frozen, new errors are fixed and not bypassed, and the skills never offer to disable a linter or to add or raise a threshold. Ask <em>"Make MegaLinter pass without fixing everything today: accept the remaining errors"</em>, or answer the question <code>megalinter-setup</code> asks when the first run is red:</p>
+<ul>
+<li><strong>megalinter-fix</strong> asks, per linter still in error: fix now, accept the errors as debt, or report without blocking</li>
+<li>Accepted debt is a threshold, <code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code>, set to the current error count plus one: the linter keeps reporting every finding, today's errors do not fail the run, one more does. Each key is written with a comment and explained to you in one line</li>
+<li><code>DISABLE_ERRORS_LINTERS</code> (reports, never blocks) is only proposed for a linter whose count changes without any change of your code, such as <code>SPELL_LYCHEE</code>, which checks external websites</li>
+<li><strong>Security linters are never accepted as debt</strong>: secrets (betterleaks, secretlint, trufflehog, kingfisher), vulnerable dependencies (trivy, grype, osv-scanner), insecure infrastructure (checkov, kubescape) and insecure code (bandit, semgrep, devskim, zizmor) are fixed, or justified one finding at a time</li>
+<li><strong>megalinter-check</strong> tells you when errors were fixed and a threshold can go down, and proposes the new value, at any time. Thresholds only go down: new code never raises them</li>
+</ul>
 <h2 id="safety-rules">Safety rules</h2>
 <ul>
 <li>Safe fixes are applied automatically; ambiguous ones are asked to you</li>
-<li>Disabling a linter or a rule always requires your confirmation</li>
+<li>Disabling a linter, making it non-blocking and accepting errors as debt are only offered while MegaLinter is being set up, always with your confirmation, and accepting errors is never proposed for security linters</li>
+<li>After the setup, a false positive gets the narrowest exception (an inline comment, or a rule in the linter's configuration) with its reason, always with your confirmation</li>
 <li>Commits are never pushed to the default branch</li>
 </ul>
 <p>See also the <a href="https://megalinter.io/latest/install-agent-skills/">installation page for coding agents</a>, or install everything at once as an <a href="https://megalinter.io/latest/agent-plugins/">agent plugin</a>.</p>
