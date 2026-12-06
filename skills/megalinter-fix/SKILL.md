@@ -1,6 +1,6 @@
 ---
 name: megalinter-fix
-description: Fix the errors reported by MegaLinter. Use after megalinter-check found errors, or when the user pastes MegaLinter/CI lint errors and wants them fixed. Applies safe fixes automatically (auto-fix linters first, then guided manual fixes using per-linter fix guides), asks the user when fixing is ambiguous, and can disable rules or linters with user confirmation. Also makes MegaLinter pass without fixing everything today, when the user says "accept the current errors" or "make it green without fixing everything": proposes per-linter error thresholds (accepted debt that can not grow, never for security linters), then pays that debt back. Never pushes to the default branch.
+description: Fix the errors reported by MegaLinter. Use after megalinter-check found errors, or when the user pastes MegaLinter/CI lint errors and wants them fixed. Applies safe fixes automatically (auto-fix linters first, then guided manual fixes using per-linter fix guides), asks the user when fixing is ambiguous, and handles false positives with the narrowest exception, with user confirmation. While MegaLinter is being set up (setup phase only, never afterwards) it can also make MegaLinter pass without fixing everything today: per-linter error thresholds (accepted debt that can not grow, never for security linters), which it then helps pay back. Never pushes to the default branch.
 argument-hint: "[linter keys or pasted MegaLinter error list]"
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, Agent, Skill, AskUserQuestion, WebSearch, WebFetch
 user-invocable: true
@@ -10,6 +10,17 @@ license: MegaLinter by OX Security, Copyright 2026 - https://megalinter.io/
 # MegaLinter fix
 
 Fix the MegaLinter errors you were given (output contract of `megalinter-check`: linter keys, error counts, files, sample error lines).
+
+## Bypassing errors is a setup decision
+
+Disabling a linter, making a linter non-blocking (`DISABLE_ERRORS_LINTERS`, `<KEY>_DISABLE_ERRORS`, `DISABLE_ERRORS`) and adding or raising a threshold (`<KEY>_DISABLE_ERRORS_IF_LESS_THAN`) are offered **only in a setup phase**. After it, errors are fixed, not bypassed: it would be too easy to silence a linter the day it reports something.
+
+You are in a **setup phase** when either holds:
+
+- `megalinter-setup` installed or upgraded MegaLinter in this conversation (it hands over to you)
+- MegaLinter is not on the default branch yet: `.mega-linter.yml` is missing from it, because it only exists on the current branch or its setup pull request. Check with `git ls-tree --name-only "$(git symbolic-ref --short refs/remotes/origin/HEAD)" -- .mega-linter.yml` (it prints nothing when the file is absent from the default branch)
+
+Once the setup pull request is merged, the baseline is frozen. Outside a setup phase, **never offer, and never write**, those keys or a linter disable, even when the user asks: say that the baseline is decided at setup, that new errors are fixed, and that a real false positive gets the narrowest exception (section 5). Do not suggest ways around it. Two things stay possible at any time: false-positive exceptions (section 5) and lowering a threshold (section 4, "Pay it back").
 
 ## 1. Prepare
 
@@ -29,11 +40,11 @@ In this order:
 1. **Auto-fixable linters** (guide says auto-fix supported): if a container engine is available, run `npx mega-linter-runner --linter <KEY> --fix [failing files...]` (add `--container-engine podman` when using podman; use `npx mega-linter-runner@beta` when `.mega-linter.yml` pins `MEGALINTER_VERSION: beta` — see the version rule in `megalinter-check`). Otherwise apply the underlying tool's documented fix behavior manually. If no engine is installed/running, ask the user first, then follow `container-engine.md` in the `megalinter-check` skill directory.
 2. **Manual fixes**: fix remaining errors file by file following the guide's instructions. Consult the rule documentation URLs when unsure what a rule means.
 3. **Errors not covered by the guide** (unknown rule, missing/outdated guide): browse the web — fetch the rule's official documentation (start from the URLs in the guide's generated block) or search for the exact error message — before deciding on a fix. Never guess a fix or a suppression syntax.
-4. **Ambiguous cases** (fix would change behavior, several valid approaches, false positive suspected): ask the user, presenting the options — fix this way, inline-disable with justification, or ignore.
+4. **Ambiguous cases** (fix would change behavior, several valid approaches, false positive suspected): ask the user, presenting the options — fix this way, or an exception for the false positive with its justification (section 5). In a setup phase only, "accept as debt" is another option (section 4).
 
-## 4. Accept the remaining errors as debt (always with user confirmation)
+## 4. Accept the remaining errors as debt (setup phase only, always with user confirmation)
 
-A user does not have to fix everything to get a green MegaLinter: real errors that are not urgent can be accepted as **technical debt that can not grow**, and paid back later. Propose it when the user asks for it ("accept the current errors", "make it green without fixing everything today", "baseline"), at the end of a first setup whose run is still red (`megalinter-setup` sends you here), or when errors remain after the 3 fix iterations. Never apply it silently.
+During the setup of MegaLinter, a user does not have to fix everything to get a green run: real errors that are not urgent can be accepted as **technical debt that can not grow**, and paid back later. **Only in a setup phase** (see above), propose it when the user asks for it ("accept the current errors", "make it green without fixing everything today", "baseline"), at the end of a first setup whose run is still red (`megalinter-setup` sends you here), or when errors remain after the 3 fix iterations. Never apply it silently.
 
 **Ask first** (a structured question when your platform has one), with the linters still in error, their counts and the proposed values. Ask even when the user already asked to accept the errors: they confirm the proposal per linter.
 
@@ -84,20 +95,21 @@ DISABLE_ERRORS_LINTERS:
 
 Then say, in two lines: the debt stays visible in every report (☑️), and a threshold counts only the files a run lints, so a pull request linting its changed files only can add an error that the next full run of the default branch reports.
 
-**Pay it back.** Thresholds only go down: never raise one, nor add one, to let new code pass — new findings are fixed or justified. When the user asks to pay the debt back, fix the errors of the linters that carry a threshold (section 3), then set each threshold to the new count plus one, or remove it when the count is 0. `megalinter-check` reports the thresholds that can be lowered.
+**Pay it back** (at any time, not only in a setup phase). Thresholds only go down: never raise one, nor add one, to let new code pass — new findings are fixed or justified. When the user asks to pay the debt back, fix the errors of the linters that carry a threshold (section 3), then set each threshold to the new count plus one, or remove it when the count is 0, and take a linter out of `DISABLE_ERRORS_LINTERS` once it has no errors left. `megalinter-check` reports the thresholds that can be lowered.
 
-## 5. Disabling (always with user confirmation)
+## 5. Exceptions for false positives (always with user confirmation)
 
-When fixing is not relevant (false positives, rule conflicts with project style, linter not applicable):
+When fixing is not relevant (a false positive, a rule that conflicts with the project style):
 
-- Narrowest first: inline-disable comment on the line → rule exclusion in the linter's config file → `<KEY>_FILTER_REGEX_EXCLUDE` → `<KEY>_DISABLE_ERRORS: true` (non-blocking) → `DISABLE_LINTERS` (last resort). Real errors that are only postponed are not false positives: accept them as debt (section 4) instead.
+- Narrowest first: inline-disable comment on the line → rule exclusion in the linter's config file → `<KEY>_FILTER_REGEX_EXCLUDE` for generated or vendored files that are not the project's own. Every exception carries its reason. Real errors that are only postponed are not false positives: in a setup phase accept them as debt (section 4), afterwards fix them.
+- **Setup phase only**: when the linter does not apply to the project at all, `<KEY>_DISABLE_ERRORS: true` (non-blocking) then `DISABLE_LINTERS` (last resort). Never outside a setup phase.
 - The guide gives the exact syntax for each level. **Never** disable anything without explicit user confirmation.
 - If a project-mode linter reports unexpected results tied to its exclusions or config resolution, check its console log for `[Excluded directories]` lines: MegaLinter automatically forwards excluded directories through extra CLI arguments or generated ignore/config files. Disabling that forwarding for the linter (`<LINTER_KEY>_FORWARD_EXCLUDED_DIRECTORIES: false`) restores the tool's native behavior — useful when the repository's own ignore/config files are already complete.
 
 ## 6. Verify and finish
 
 1. Re-check with the `megalinter-check` skill (targeted re-check mode: only the fixed linters/files). Iterate at most 3 times in total.
-2. Show the user a summary: fixed / disabled (with justification) / accepted as debt (with each threshold) / remaining.
+2. Show the user a summary: fixed / excepted as false positives (with justification) / accepted as debt (with each threshold, setup phase only) / remaining.
 3. Commit on the working branch with a clear message. **Ask before pushing**; never push to the default branch.
 4. If the push triggers a CI run and the repository auto-applies fixes (`APPLY_FIXES_MODE: commit`), MegaLinter may push a `[MegaLinter] Apply linters fixes` commit on top of yours: watch the run with `megalinter-check`, which handles that commit (see its "MegaLinter auto-fix commits" section) — always pull before making further edits.
 

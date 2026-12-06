@@ -251,7 +251,7 @@ In watch mode, add the optional `"auto_fix_commit"` field when MegaLinter pushed
 
 ## Accepted debt: thresholds that can go down (even when the run is green)
 
-A repository can accept errors as debt with `<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN: N` (set up by `megalinter-fix`, section 4): the linter's errors fail the run only when there are N or more. Debt is meant to be paid back, so after every **full** run, compare each threshold with the linter's current error count:
+A repository can accept errors as debt with `<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN: N` (set at setup time by `megalinter-fix`, section 4; this skill only ever proposes lowering a threshold, never adding or raising one, nor disabling a linter): the linter's errors fail the run only when there are N or more. Debt is meant to be paid back, so after every **full** run, compare each threshold with the linter's current error count:
 
 - The thresholds are the `*_DISABLE_ERRORS_IF_LESS_THAN` keys of `.mega-linter.yml`, and the `Max errors` column of the summary table (which also shows the ones coming from `EXTENDS`). The JSON report does not hold them
 - **Count + 1 < N**: errors were fixed, the threshold can go down. Propose lowering it to the count plus one, or removing the key when the count is 0 (`1` is the same as no threshold)
