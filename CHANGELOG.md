@@ -158,6 +158,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **`JSON_REPORTER: true` no longer crashes** with the full MegaLinter image when it suggests a flavor: the run ended without writing `mega-linter-report.json`
   - **More secrets hidden** from `LOG_LEVEL: DEBUG` logs and from linter processes, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables)
     - **`CI_REPOSITORY_URL`**, where GitLab embeds the job token
     - GitLab JWT variables such as `CI_JOB_JWT` and `CI_JOB_JWT_V2`
@@ -292,6 +293,16 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Agent Skills
 
+  - **megalinter-fix** can now **make MegaLinter pass without fixing everything today**, during the setup of MegaLinter: ask it to accept the remaining errors, and pay them back later ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
+    - It asks, per linter still in error: fix now, accept as debt, or report without blocking
+    - Accepted debt is **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`** set to the current error count plus one: the linter keeps reporting, today's errors pass, one more fails
+    - **Security linters are never accepted as debt** (secrets, vulnerable dependencies, insecure infrastructure and code): it says why, and fixes them or justifies each false positive
+    - `DISABLE_ERRORS_LINTERS` is only proposed for a linter whose count changes by itself, such as `SPELL_LYCHEE`
+    - Each key it adds gets a comment in `.mega-linter.yml` and a one-line explanation
+    - **Only during the setup**: once MegaLinter is on the default branch, the skills never offer to accept errors or to disable a linter, so nobody silences a linter by habit. False positives still get the narrowest exception, with its reason
+  - **megalinter-setup** now offers to **fix the security findings and accept the rest as debt** when the first MegaLinter run is red
+  - **megalinter-check** now **tells you when a threshold can go down** after errors were fixed, and proposes the new value: thresholds never go up
+  - **megalinter-check** and the **megalinter-runner** sub-agent now count the errors of a native run with `total_number_errors` instead of `number_errors`, which is the number of files in error
   - **megalinter-setup** now **offers pre-commit hooks** after setting up native mode: on commit only (recommended), on commit and push, or none
   - **megalinter-check** now **lints natively, without asking, when `.mega-linter.yml` lists `NATIVE_LINTERS`**, and without a container engine when you decline Docker
     - It re-checks fixes with **a single native run** restricted to the failing linters and the fixed files, instead of several Docker containers

@@ -1,6 +1,6 @@
 ---
 name: megalinter-check
-description: "Collect MegaLinter lint errors for the current repository. Use when the user wants to know if the code passes linting, why the MegaLinter CI job fails, or before/after fixing lint errors. Two modes - watch a CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) and parse its logs, or run MegaLinter locally: natively without Docker when the repository lists NATIVE_LINTERS (seconds per run), otherwise with Docker (full run or fast parallel standalone linter runs)."
+description: "Collect MegaLinter lint errors for the current repository. Use when the user wants to know if the code passes linting, why the MegaLinter CI job fails, or before/after fixing lint errors. Two modes - watch a CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) and parse its logs, or run MegaLinter locally: natively without Docker when the repository lists NATIVE_LINTERS (seconds per run), otherwise with Docker (full run or fast parallel standalone linter runs). Also says when an accepted-debt threshold (DISABLE_ERRORS_IF_LESS_THAN) can be lowered."
 argument-hint: "[mode: watch|local] [PR/job URL or linter keys]"
 allowed-tools: Bash, Read, Grep, Glob, Write, Agent, AskUserQuestion
 user-invocable: true
@@ -107,7 +107,7 @@ Native mode runs the linters directly on the user's machine, without Docker: no 
 
   A missing linter is installed on the way. When the installs have not been done yet, `--install-linters` does only that.
 - Read `megalinter-reports/mega-linter-report.json`, not the console:
-  - `linters[]`: `name`, `status`, `blocking`, `number_errors`, `elapsed_time_s`, and `findings` (`file`, `line`, `column`, `rule`, `level`, `message`). `findings` is present when SARIF output was on; without it (a core older than the field, or a linter that did not produce SARIF) read `megalinter-reports/linters_logs/ERROR-*.log`.
+  - `linters[]`: `name`, `status`, `blocking`, `total_number_errors` (the error count; `number_errors` counts the files in error), `elapsed_time_s`, and `findings` (`file`, `line`, `column`, `rule`, `level`, `message`). `findings` is present when SARIF output was on; without it (a core older than the field, or a linter that did not produce SARIF) read `megalinter-reports/linters_logs/ERROR-*.log`.
   - `skipped_linters[]`: `key` and `reason` of the linters that did not run (not in `NATIVE_LINTERS`, not installed, disabled, excluded CLI lint mode).
   - `tips[]`: `category` and `message` of the advice met during the run (performance, activation, deprecation, timeout, host tool version).
 - Requirements: `uv` and Node.js, plus Git Bash on Windows. A missing `uv` is reported with the command that installs it.
@@ -236,7 +236,7 @@ Whatever the mode, summarize the result in this shape (this is what `megalinter-
 - `samples`: at most 10 lines per linter. In native mode, build them from the report `findings` as `file:line:column rule message`.
 - `skipped_linters`: native mode only. These linters did not run, and CI still runs them: tell the user the result is not a full equivalent of the CI job.
 
-Distinguish **blocking** linters (❌, fail the job) from non-blocking ones (⚠️, `DISABLE_ERRORS: true`). A `failure` status means the job/run itself broke (container engine, network, configuration): include a `"failure_reason"` field with a short cause excerpt instead of linter errors. In watch mode, a `"job_url"` field may be added for reference. Add the optional `"tips"` field when console tips were found (see below).
+Distinguish **blocking** linters (❌, fail the job) from non-blocking ones (⚠️, `DISABLE_ERRORS: true`, and ☑️, errors accepted as debt below their threshold). `errors` is the error count (`Errors` column, `total_number_errors` of the JSON report). A `failure` status means the job/run itself broke (container engine, network, configuration): include a `"failure_reason"` field with a short cause excerpt instead of linter errors. In watch mode, a `"job_url"` field may be added for reference. Add the optional `"tips"` field when console tips were found (see below).
 
 In watch mode, add the optional `"auto_fix_commit"` field when MegaLinter pushed its own fixes onto the branch, so the caller knows the working copy is behind and whether the checks were re-triggered:
 
@@ -248,6 +248,26 @@ In watch mode, add the optional `"auto_fix_commit"` field when MegaLinter pushed
   "amended": true
 }
 ```
+
+## Accepted debt: thresholds that can go down (even when the run is green)
+
+A repository can accept errors as debt with `<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN: N` (set at setup time by `megalinter-fix`, section 4; this skill only ever proposes lowering a threshold, never adding or raising one, nor disabling a linter): the linter's errors fail the run only when there are N or more. Debt is meant to be paid back, so after every **full** run, compare each threshold with the linter's current error count:
+
+- The thresholds are the `*_DISABLE_ERRORS_IF_LESS_THAN` keys of `.mega-linter.yml`, and the `Max errors` column of the summary table (which also shows the ones coming from `EXTENDS`). The JSON report does not hold them
+- **Count + 1 < N**: errors were fixed, the threshold can go down. Propose lowering it to the count plus one, or removing the key when the count is 0 (`1` is the same as no threshold)
+- **Count ≥ N**: the linter is ❌, the debt grew. The new errors are fixed or justified: never propose raising the threshold
+- Only compare after a run that lints every file: a run limited to changed files, to some linters (targeted re-check), or to `NATIVE_LINTERS` (for the other linters) counts less than the real debt
+
+Add the thresholds to the output (every linter with one, even at 0 errors):
+
+```json
+"thresholds": [
+  {"key": "PYTHON_RUFF", "max_errors": 5, "errors": 2, "can_lower_to": 3},
+  {"key": "TYPESCRIPT_ES", "max_errors": 3, "errors": 0, "can_lower_to": null}
+]
+```
+
+`can_lower_to` is the proposed new value, `null` when the key can be removed (0 errors), and absent when the threshold is already at its lowest. Tell the user, in one line per linter ("ruff has 2 errors left, its threshold can go from 5 to 3"), and **ask before editing `.mega-linter.yml`**. When they accept, explain the new value in one line ("a 3rd ruff error now fails the run").
 
 ## Console tips (even when the run is green)
 
@@ -284,7 +304,7 @@ If sub-agents are available and the agent definitions are installed (see `megali
 
 When MegaLinter is installed as an agent plugin the definitions are namespaced (`megalinter:megalinter-watcher`, `megalinter:megalinter-runner`, `megalinter:megalinter-fixer`); installed as skills they keep their bare names. Use whichever form your platform lists.
 
-- Watch mode → spawn `megalinter-watcher` with the branch/PR reference; it polls, fetches and parses, and returns the output contract.
+- Watch mode → spawn `megalinter-watcher` with the branch/PR reference; it polls, fetches and parses, and returns the output contract (with the `thresholds`).
 - Local mode → spawn `megalinter-runner` with the command to run; it executes and digests the reports.
 - Targeted re-check → native: spawn a single `megalinter-runner` for the one native call. Docker: spawn one per standalone linter run, in parallel (max 4).
 

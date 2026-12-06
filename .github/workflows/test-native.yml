@@ -174,14 +174,14 @@ jobs:
         with:
           python-version-file: .python-version
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - name: Install MegaLinter
         run: python -m pip install -e . jsonschema pytest pytest-timeout pytest-rerunfailures
 
       # Runtimes that have no verifiable portable download are provided by the runner
       - name: Setup Ruby
         if: contains(matrix.host_runtimes, 'ruby')
-        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
         with:
           ruby-version: "3.4"
       - name: Setup R
@@ -280,7 +280,7 @@ jobs:
         with:
           python-version-file: .python-version
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - name: Install MegaLinter
         run: python -m pip install -e . jsonschema pytest pytest-timeout pytest-rerunfailures
       - name: Install linters and their runtimes
