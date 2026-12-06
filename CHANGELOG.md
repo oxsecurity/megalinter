@@ -270,6 +270,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Each **linter page** explains how to fix its errors with your coding agent, and whether it is fast enough to run in the agent loop without Docker
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
+  - New **[free training](https://megalinter.io/latest/training/)**: hands-on labs to set MegaLinter up with your coding agent, in native mode and in CI
+    - **28 labs** in 3 levels, in English, French and Spanish, with a **badge** per level
+    - Works with **Claude Code, Codex, GitHub Copilot, Gemini CLI and Cursor**
 
 - mega-linter-runner
 
@@ -370,6 +373,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **zizmor** is installed from its PyPI wheels (`musllinux`) instead of being compiled with `cargo` on Alpine: zizmor 1.29+ needs Rust 1.97, newer than the one of Alpine 3.24, and the wheels also drop the Rust build stage from the images
     - The renovate-managed version is now `PIP_ZIZMOR_VERSION` (datasource `pypi`), shared by the Docker image and native mode, whose minimum Python becomes 3.11 like zizmor 1.33.1
   - `native_lock.py` raises the Python floor of a pip lock to the `Requires-Python` of its pinned packages (PyPI JSON API) and records it as `python_requires` in the lock, which the native installer uses instead of the descriptor floor. A warning asks to update the descriptor `requires`
+  - Training: new maintainer skills **`training-impact`**, **`training-update`**, **`training-publish`** and **`training-feedback`**, and the **`e2e`** skill with its `training` scenario, which walks the course with real headless coding agents on a throwaway fork
+    - `.automation/training_impact.py` names the labs a change touches from the `training-manifest.json` of the sibling `megalinter-training` clone, with `training_impact_test.py`
+    - `/analyze`, `/design` and `/implement` now state the training impact of every change, and `/prepare-release` checks it (new `.claude/rules/training.md`)
 
 - CI
 
