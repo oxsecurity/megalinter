@@ -29,7 +29,7 @@ if have gh; then
   fi
 fi
 
-if [ -d "$COURSE/.git" ]; then ok "course clone $COURSE"; else miss "course clone: git clone https://github.com/oxsecurity/megalinter-training.git $COURSE"; fi
+if [ -e "$COURSE/.git" ]; then ok "course clone $COURSE"; else miss "course clone: git clone https://github.com/oxsecurity/megalinter-training.git $COURSE"; fi
 [ -f "$COURSE/training-manifest.json" ] || warn "no training-manifest.json in $COURSE (course not built yet?)"
 
 agents=0

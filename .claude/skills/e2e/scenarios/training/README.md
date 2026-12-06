@@ -132,6 +132,15 @@ Add each one as it is found, with the date.
   `CreateProcess` with `lpDesktop`) with `--remote-debugging-port`, driven by `playwright-core`
   `connectOverCDP`: nothing appears on the user's screen
 
+- **2026-12-06, a course worktree has a `.git` file, not a folder.** Preflight now tests `-e`, so a fix
+  worktree (`COURSE=../megalinter-training-<fix>`) passes
+- **2026-12-06, `teammate` never reopens a pull request.** It looks for any pull request of the branch,
+  closed ones included, and then does nothing: closing a teammate's pull request to restart a lab makes
+  `teammate` a no-op. Keep it open and reset its branch instead, or delete the branch and the pull request
+  can not be found either (the course CLI needs a fix to ignore closed ones)
+- **2026-12-06, a Level 2 walk continues the Level 1 clone.** Set `RUN` to the Level 1 run folder: the
+  learner clone, its stale local `main` and the plugin clone are the learner's real Level 2 start state
+
 ## Known gaps to state in every report, unless you close them
 
 - **An agent is not a beginner.** It reads past ambiguities a first-timer stops at, because it knows the
