@@ -73,6 +73,7 @@ Then just talk to your agent:
 - _"Setup MegaLinter on this repo"_
 - _"Run MegaLinter and fix the errors"_
 - _"Why is the MegaLinter CI job failing? Fix it"_
+- _"Make MegaLinter pass without fixing everything today: accept the remaining errors"_
 
 ## What the skills do
 
@@ -81,7 +82,7 @@ Then just talk to your agent:
 | **megalinter**       | Entry point: detects the repository state and orchestrates the other skills in a check → fix → re-check loop (3 iterations max)                                                                                                                 |
 | **megalinter-setup** | Installs or upgrades MegaLinter using `npx mega-linter-runner --install` (non-interactive), then refines `.mega-linter.yml`                                                                                                                     |
 | **megalinter-check** | Collects errors: watches a MegaLinter CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or runs MegaLinter locally: natively without Docker when `NATIVE_LINTERS` is set (seconds per run), otherwise with docker/podman |
-| **megalinter-fix**   | Fixes errors guided by a per-linter fix guide (one for each linter, loaded only when its linter has errors), asks you before disabling rules or pushing                                                                                         |
+| **megalinter-fix**   | Fixes errors guided by a per-linter fix guide (one for each linter, loaded only when its linter has errors), asks you before disabling rules or pushing, and can accept today's errors as debt with per-linter thresholds                       |
 
 ## Sub-agents orchestration
 
@@ -123,10 +124,21 @@ flowchart TD
 
 The fix guides combine information generated from the [linter descriptors](https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors) (auto-fix support, rules documentation URLs, MegaLinter tuning variables) with curated fix, inline-disable and ignore instructions grounded in each linter's official documentation.
 
+## Accept today's errors, pay them back later
+
+The first MegaLinter run on an existing codebase is rarely green, and you do not have to fix everything before merging the setup. Ask _"Make MegaLinter pass without fixing everything today: accept the remaining errors"_, or answer the question `megalinter-setup` asks when the first run is red:
+
+- **megalinter-fix** asks, per linter still in error: fix now, accept the errors as debt, or report without blocking
+- Accepted debt is a threshold, `<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`, set to the current error count plus one: the linter keeps reporting every finding, today's errors do not fail the run, one more does. Each key is written with a comment and explained to you in one line
+- `DISABLE_ERRORS_LINTERS` (reports, never blocks) is only proposed for a linter whose count changes without any change of your code, such as `SPELL_LYCHEE`, which checks external websites
+- **Security linters are never accepted as debt**: secrets (betterleaks, secretlint, trufflehog, kingfisher), vulnerable dependencies (trivy, grype, osv-scanner), insecure infrastructure (checkov, kubescape) and insecure code (bandit, semgrep, devskim, zizmor) are fixed, or justified one finding at a time
+- **megalinter-check** tells you when errors were fixed and a threshold can go down, and proposes the new value. Thresholds only go down: new code never raises them
+
 ## Safety rules
 
 - Safe fixes are applied automatically; ambiguous ones are asked to you
 - Disabling a linter or a rule always requires your confirmation
+- Accepting errors as debt always requires your confirmation, and is never proposed for security linters
 - Commits are never pushed to the default branch
 
 See also the [installation page for coding agents](https://megalinter.io/latest/install-agent-skills/), or install everything at once as an [agent plugin](https://megalinter.io/latest/agent-plugins/).

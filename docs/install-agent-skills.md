@@ -26,7 +26,7 @@ Then just ask your agent to _"setup megalinter"_ or _"run megalinter and fix the
 
 - **megalinter-setup**: install or upgrade MegaLinter on the repository (non-interactive `npx mega-linter-runner --install`)
 - **megalinter-check**: watch MegaLinter CI jobs (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or run locally with Docker
-- **megalinter-fix**: apply fixes guided by per-linter fix guides, with user confirmation before disabling anything or pushing
+- **megalinter-fix**: apply fixes guided by per-linter fix guides, with user confirmation before disabling anything or pushing, or accept today's remaining errors as debt with per-linter thresholds ([details](coding-agents.md#accept-todays-errors-pay-them-back-later))
 - **megalinter**: orchestrate the whole check → fix → re-check loop
 
 The skills only call `mega-linter-runner`, never the `megalinter` engine directly, so the machine needs Node.js and Docker (or uv for [native mode](https://megalinter.io/latest/install-native/)), but no Python install.
