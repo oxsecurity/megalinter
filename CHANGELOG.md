@@ -158,6 +158,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **zizmor** findings now reach the SARIF report and GitHub code scanning when `APPLY_FIXES` is active: the message `zizmor --fix` prints in the middle of its SARIF output no longer makes MegaLinter drop it
   - **zizmor and TFLint no longer fail with a 401** from GitHub when the CI passes `GITHUB_TOKEN` to MegaLinter without unsecuring it: a hidden token (`HIDDEN_BY_MEGALINTER`) is no longer sent to the tools
     - zizmor runs its offline audits instead of failing on every workflow
     - TFLint downloads its plugins anonymously instead of not running at all
