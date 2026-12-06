@@ -230,7 +230,7 @@ ARG PIP_CFN_LINT_VERSION=1.61.0
 This linter can run without Docker, see [native mode](https://megalinter.io/latest/install-native/).
 
 - Install method: Python package (isolated virtual environment)
-- Requires the python runtime >=3.10
+- Requires the python runtime >=3.11
 
 ```yaml
 NATIVE_LINTERS: [CLOUDFORMATION_CFN_LINT]
@@ -248,7 +248,7 @@ NATIVE_LINTERS: [CLOUDFORMATION_CFN_LINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOUDFORMATION_CFN_LINT"
-    uv venv "$INSTALL_DIR" --python ">=3.10"
+    uv venv "$INSTALL_DIR" --python ">=3.11"
     uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "cfn-lint[sarif]==1.61.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
@@ -257,7 +257,7 @@ NATIVE_LINTERS: [CLOUDFORMATION_CFN_LINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOUDFORMATION_CFN_LINT"
-    uv venv "$INSTALL_DIR" --python ">=3.10"
+    uv venv "$INSTALL_DIR" --python ">=3.11"
     uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "cfn-lint[sarif]==1.61.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
