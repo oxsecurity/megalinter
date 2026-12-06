@@ -30,6 +30,9 @@ param(
     [string]$Desktop = 'megalinter-e2e',
     # Model of the learner agent: an alias (sonnet, opus) or a model id. Default: $env:E2E_AGENT_MODEL, else sonnet
     [string]$Model = $(if ($env:E2E_AGENT_MODEL) { $env:E2E_AGENT_MODEL } else { 'sonnet' }),
+    # Branch of oxsecurity/megalinter the MegaLinter plugin comes from: empty = main, as a learner installs it.
+    # The branch under test when its skills changed. Default: $env:E2E_PLUGIN_REF
+    [string]$PluginRef = $env:E2E_PLUGIN_REF,
     [switch]$KeepState,
     [switch]$NoPluginUpdate
 )
@@ -181,8 +184,17 @@ function Sync-LearnerPlugin {
     }
     $installed = Join-Path $ClaudeConfig 'plugins\installed_plugins.json'
     $present = (Test-Path $installed) -and ((Get-Content -Raw $installed) -match 'megalinter@megalinter')
+    # The marketplace follows -PluginRef: a marketplace of another ref is removed and added again
+    $known = Join-Path $ClaudeConfig 'plugins\known_marketplaces.json'
+    $currentRef = if (Test-Path $known) { (Get-Content -Raw $known | ConvertFrom-Json).megalinter.source.ref } else { $null }
+    if ($present -and ("$currentRef" -ne "$PluginRef")) {
+        & $claude.Source plugin uninstall megalinter@megalinter | Out-Null
+        & $claude.Source plugin marketplace remove megalinter | Out-Null
+        $present = $false
+    }
     if (-not $present) {
-        & $claude.Source plugin marketplace add oxsecurity/megalinter
+        $source = if ($PluginRef) { "oxsecurity/megalinter#$PluginRef" } else { 'oxsecurity/megalinter' }
+        & $claude.Source plugin marketplace add $source
         & $claude.Source plugin install megalinter@megalinter
     }
     elseif (-not $InstallOnly) {
@@ -236,6 +248,9 @@ switch ($Action) {
         Write-Output "learner model:      $(if ($learnerModel) { $learnerModel } else { 'default' }) (start sets $Model)"
         $plugins = Join-Path $ClaudeConfig 'plugins\installed_plugins.json'
         Write-Output "MegaLinter plugin:  $((Test-Path $plugins) -and ((Get-Content -Raw $plugins) -match 'megalinter@megalinter'))"
+        $known = Join-Path $ClaudeConfig 'plugins\known_marketplaces.json'
+        $ref = if (Test-Path $known) { (Get-Content -Raw $known | ConvertFrom-Json).megalinter.source.ref } else { $null }
+        Write-Output "plugin branch:      $(if ($ref) { $ref } else { 'main' })"
         Write-Output "running instances:  $(@(Get-E2eProcess).Count)"
         Write-Output "port $Port free:     $(Test-PortFree)"
     }

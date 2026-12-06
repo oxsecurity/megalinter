@@ -105,7 +105,9 @@ from the maintainer's VS Code) and its own Claude Code configuration (`CLAUDE_CO
 `%LOCALAPPDATA%\megalinter-e2e-claude`) holding the MegaLinter plugin only: no maintainer plugin,
 `CLAUDE.md`, memory or settings reaches the agent. Its model is **Sonnet** unless told otherwise: `vscode.ps1 start
 -Model opus`, or `E2E_AGENT_MODEL` for both the VS Code and the headless agent (`agent-run.sh` passes
-`--model`). Say in the report which model walked. `vscode.ps1 start` also removes the maintainer's
+`--model`). Say in the report which model walked. The plugin comes from `oxsecurity/megalinter` `main`, as a learner
+installs it; when the branch under test changes a skill, walk with its skills: `vscode.ps1 start -PluginRef
+<branch>` (or `E2E_PLUGIN_REF`), and say so in the report. `vscode.ps1 start` also removes the maintainer's
 session from its environment (the calling agent's `CLAUDE*` variables, the user's VS Code terminal
 `VSCODE_*` variables, API keys, `MEGALINTER_HOME`, a global `mega-linter-runner`), and updates the
 MegaLinter plugin, as a learner installs it on the day (`-NoPluginUpdate` skips it).
