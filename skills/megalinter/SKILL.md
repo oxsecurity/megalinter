@@ -17,7 +17,7 @@ You orchestrate MegaLinter on this repository. MegaLinter is a mega-linter aggre
    - No `.mega-linter.yml` and no MegaLinter CI workflow file → run the `megalinter-setup` skill first.
    - Configuration present → go to step 2.
 2. **Collect errors** with the `megalinter-check` skill:
-   - If a MegaLinter CI job is currently running or just failed for the current branch/PR → use its watch mode.
+   - If a MegaLinter CI job is currently running for the current branch/PR, or its **last run failed** (check with `gh run list --branch <branch> --limit 1` or the platform equivalent, however old the run is) → use its watch mode first: CI runs every active linter, a native run only the `NATIVE_LINTERS`, so the errors of the linters CI alone runs (scanners, IaC, spelling, copy-paste...) are only in the CI results. A native run comes after, for the re-check (step 4).
    - Otherwise → use its local mode:
      - `.mega-linter.yml` lists `NATIVE_LINTERS` → **native** run (beta, linters installed on the machine, no
        container, seconds per run). Run it directly, without asking: it only covers the listed linters, and the
