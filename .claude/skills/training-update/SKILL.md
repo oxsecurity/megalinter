@@ -260,6 +260,12 @@ What the pictures show:
   the workflow, a report). Never a rendered transcript or a drawn terminal. The e2e walk drives that
   VS Code (see `e2e`, scenario `training`): a learner profile with only the Claude Code and YAML
   extensions, a Claude configuration with only the MegaLinter plugin, on a hidden desktop
+- **Every prompt that changes the MegaLinter configuration: the updated file**, `.mega-linter.yml` (or
+  the shared configuration, a linter's own configuration file, the workflow) open in VS Code, scrolled to
+  what changed, with a numbered pill on each key the step added or changed, and the text explaining each
+  pilled key: its name, its value, what it does. Show the diff view when the change is a few lines
+  inside a long file. Learners finish the course able to read and write the configuration themselves,
+  so no configuration change goes by without its picture
 - **Every MegaLinter run in CI: its comment on the GitHub pull request**, the table of linters with the
   ones that matter pilled, and the check in the merge box when the lab is about blocking a merge
 - **GitHub clicks**: the page, cropped to what the step needs, pills on the controls
