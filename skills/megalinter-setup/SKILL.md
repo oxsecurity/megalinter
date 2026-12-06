@@ -150,7 +150,12 @@ Once the runner has generated/upgraded the files, you may adjust `.mega-linter.y
 - Ensure `MEGALINTER_FLAVOR` and `MEGALINTER_VERSION` are set (the installer writes them; add them if upgrading an older config) — they drive which Docker image `mega-linter-runner` and these skills use.
 - Add `DISABLE` / `DISABLE_LINTERS` entries the user asks for.
 - When the user chose native mode in step 1b (alone or with CI), follow "Native mode" below. Docker runs of a repository without `NATIVE_LINTERS` print a suggestion to try native mode, which points users to this skill; `NATIVE_SUGGESTIONS: false` hides it if they do not want native mode.
-- Add `FILTER_REGEX_EXCLUDE` for generated or vendored folders (e.g. `(dist/|build/|vendor/|node_modules/)`). Excluded directories (and folders identified from these regexes) are also automatically forwarded to project-mode linters through their native exclusion arguments or generated ignore/config files; if the repository already maintains its own up-to-date ignore/config files for a linter, that forwarding can be turned off with `FORWARD_EXCLUDED_DIRECTORIES: false` (global) or `<LINTER_KEY>_FORWARD_EXCLUDED_DIRECTORIES: false` (per linter).
+- Exclude generated or vendored folders. A folder name, at any depth: `ADDITIONAL_EXCLUDED_DIRECTORIES: [dist, vendor]` (added to the default list, that `EXCLUDED_DIRECTORIES` would replace). A given path: `FILTER_REGEX_EXCLUDE` written as a plain alternation of folder paths, e.g. `(web/dist/|web/vendor/)`:
+  - MegaLinter matches it against workspace-relative paths written with `/` on every OS, Windows native mode included: never add `\` or `[\/]` alternatives
+  - Keep it literal, without character classes or nested groups: MegaLinter reads the folders from it to forward them (below). From a regex it can not read, nothing is forwarded, and the scanners keep reading those folders
+  - Do not repeat the folders in a linter's own ignore file (such as `ignore` in `.jscpd.json`): the forwarding does it
+
+  Excluded directories (and folders identified from these regexes) are also automatically forwarded to project-mode linters through their native exclusion arguments or generated ignore/config files; if the repository already maintains its own up-to-date ignore/config files for a linter, that forwarding can be turned off with `FORWARD_EXCLUDED_DIRECTORIES: false` (global) or `<LINTER_KEY>_FORWARD_EXCLUDED_DIRECTORIES: false` (per linter).
 
 Validate the file against its JSON schema: <https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json>
 
