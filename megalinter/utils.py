@@ -548,8 +548,9 @@ def _first_simple_group(alternative: str):
             return None
         if char == "(":
             end = index + 1
-            while end < len(alternative) and alternative[end] not in "()[\\":
-                end += 1
+            while end < len(alternative) and alternative[end] not in "()[":
+                # An escaped character ("\.", "\/") belongs to the group
+                end += 2 if alternative[end] == "\\" else 1
             if end >= len(alternative) or alternative[end] != ")":
                 return None
             if (

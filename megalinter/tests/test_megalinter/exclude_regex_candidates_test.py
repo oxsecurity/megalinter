@@ -22,6 +22,19 @@ class ExcludeRegexCandidatesTest(unittest.TestCase):
         self.assert_candidates(r"(web/dist/|web/vendor/)", ["web/dist", "web/vendor"])
         self.assert_candidates(r"(?:a|b)/", ["a", "b"])
 
+    def test_escaped_characters_inside_a_group(self):
+        # MegaLinter's own FILTER_REGEX_EXCLUDE escapes the dots of its folders
+        self.assert_candidates(
+            r"(\.automation/test|megalinter/descriptors/native-locks|\.venv|TEMPLATES)",
+            [
+                ".automation/test",
+                "megalinter/descriptors/native-locks",
+                ".venv",
+                "TEMPLATES",
+            ],
+        )
+        self.assert_candidates(r"(web\/dist|web\/vendor)/", ["web/dist", "web/vendor"])
+
     def test_group_inside_a_path_is_expanded(self):
         self.assert_candidates(r"web/(dist|vendor)/", ["web/dist", "web/vendor"])
         self.assert_candidates(r"(^|/)web/(dist|vendor)/", ["web/dist", "web/vendor"])
