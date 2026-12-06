@@ -978,3 +978,21 @@ CVE-2026-140009
 # entry: this npm only extracts registry tarballs with verified integrity while
 # the image is built. Remove when npm 11 bundles tar >= 7.5.24.
 CVE-2026-140242
+# tar 7.5.22 / 7.5.24 (CVE-2026-140229, GHSA-9239-v992-p74f): memory exhaustion
+# when extracting a crafted archive. Fixed only in tar 8 (major), and every
+# parent still requires tar ^7: node-gyp 13.1.0 and pacote 22.0.2 (pulled by
+# fly-import in mega-linter-runner), npm 11 in @salesforce/cli. They only
+# extract npm registry tarballs with verified integrity, in a one-shot process:
+# a denial of service of the run itself, not reachable by an attacker. Remove
+# when node-gyp, pacote and npm accept tar 8.
+CVE-2026-140229
+# cross-spawn 7.0.6 (CVE-2026-137197, GHSA-w3gc-668g-rf8f) in node-deps and the
+# Salesforce CLI: command injection on Windows only (batch file detection
+# bypass). The image is Linux: the vulnerable code path is never used.
+CVE-2026-137197
+# websocket-driver 0.8.2 (CVE-2026-144302, CVE-2026-144303) in the Salesforce
+# CLI: crash or memory exhaustion of a WebSocket SERVER. The CLI is only a
+# client of the user's own Salesforce org, never a server reachable by an
+# attacker. Remove when @salesforce/cli ships websocket-driver >= 0.8.3.
+CVE-2026-144302
+CVE-2026-144303
