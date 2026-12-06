@@ -1,6 +1,6 @@
 ---
 name: megalinter
-description: Entry point for everything MegaLinter. Use when the user wants to lint their repository, set up MegaLinter, check or fix lint errors, make CI lint jobs pass, or says "run megalinter", "fix lint errors", "make the linters happy", "clean up code quality". Detects the repository state and orchestrates the megalinter-setup, megalinter-check and megalinter-fix skills in a loop until the repository is clean.
+description: Entry point for everything MegaLinter. Use when the user wants to lint their repository, set up MegaLinter, check or fix lint errors, make CI lint jobs pass, or says "run megalinter", "fix lint errors", "make the linters happy", "clean up code quality". Detects the repository state and orchestrates the megalinter-setup, megalinter-check and megalinter-fix skills in a loop until the repository is clean, or green with today's remaining errors accepted as debt when the user asks for it.
 argument-hint: "[request, e.g. 'run megalinter and fix the errors' or 'make the CI lint job pass']"
 allowed-tools: Bash, Read, Grep, Glob, Skill, Agent, AskUserQuestion
 user-invocable: true
@@ -28,15 +28,16 @@ You orchestrate MegaLinter on this repository. MegaLinter is a mega-linter aggre
        can download images of several GB), so when a CI run is also achievable (the repository has a MegaLinter CI
        workflow — e.g. by pushing the branch or opening a PR), **using CI is usually recommended**: ask the user which
        one they want (structured question when your platform has one, CI first/recommended) instead of defaulting to local.
-3. **If errors were found**, run the `megalinter-fix` skill with the collected error list.
+3. **If errors were found**, run the `megalinter-fix` skill with the collected error list. While MegaLinter is being set up (setup phase of `megalinter-fix`: you ran `megalinter-setup` in this conversation, or MegaLinter is not on the default branch yet), a user who wants a green MegaLinter without fixing everything ("accept the current errors") goes to its section 4 (accept the remaining errors as debt): it asks before writing any threshold. Once MegaLinter is on the default branch, never offer to accept errors or to disable a linter: fix them.
 4. **Re-check**: after fixes, run `megalinter-check` again — in local mode, prefer its *targeted re-check* (native: one run restricted to the previously-failing linters and the fixed files; Docker: parallel standalone linter runs). A green native re-check covers only the `NATIVE_LINTERS`: before finishing, say that the linters it skipped are checked by CI.
-5. Repeat steps 3-4 **at most 3 times**. If errors remain after 3 iterations, stop and report the remaining errors with your recommendation (fix manually, disable rules, or disable linters).
-6. **Performance**: if `megalinter-check` reported `slow_linters` (even on a green run), relay its performance suggestions to the user at the end of the loop — speed wins are proposed, never applied without agreement.
+5. Repeat steps 3-4 **at most 3 times**. If errors remain after 3 iterations, stop and report the remaining errors with your recommendation: fix manually, or justify a false positive. In a setup phase only, accepting them as debt with thresholds is another option.
+6. **Debt**: if `megalinter-check` reported `thresholds` that can go down, relay them and propose lowering them (never raising them).
+7. **Performance**: if `megalinter-check` reported `slow_linters` (even on a green run), relay its performance suggestions to the user at the end of the loop — speed wins are proposed, never applied without agreement.
 
 ## Rules
 
 - Never commit or push on the default branch (`main`/`master`): create a branch like `megalinter/fix-<topic>` first.
-- Ask the user before disabling any linter or rule, and before pushing commits.
+- Disabling a linter, making it non-blocking, and accepting errors as debt (thresholds) are offered **only during the setup of MegaLinter**, never afterwards. Ask the user before each of them, before a rule exception for a false positive, and before pushing commits.
 - **Never force-push, with one exception**: when MegaLinter itself pushed a `[MegaLinter] Apply linters fixes` commit onto the watched branch, `megalinter-check` amends it with a 🤖 prefix and re-pushes it with `--force-with-lease` to re-trigger the CI checks (see its "MegaLinter auto-fix commits" section for the conditions). Never use plain `--force`, and never force-push in any other situation.
 - Keep the user informed with a short status after each phase (errors found, fixes applied, remaining).
 

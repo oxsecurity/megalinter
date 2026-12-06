@@ -60,3 +60,9 @@ CVE-2026-140236
 CVE-2026-140235
 CVE-2026-140234
 CVE-2026-140230
+# tar 7.5.24 (CVE-2026-140229, GHSA-9239-v992-p74f): memory exhaustion when
+# extracting a crafted archive. Fixed only in tar 8 (major), while node-gyp
+# 13.1.0 and pacote 22.0.2 (pulled by fly-import) still require tar ^7. They
+# only extract npm registry tarballs with verified integrity. Remove when they
+# accept tar 8.
+CVE-2026-140229

@@ -1211,6 +1211,7 @@
         "norionomura",
         "normalsize",
         "nosemgrep",
+        "nosec",
         "noserver",
         "nosetests",
         "nostic",
