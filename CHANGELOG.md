@@ -158,6 +158,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **zizmor no longer fails on every workflow** with `401 Unauthorized` when the CI passes `GITHUB_TOKEN` to MegaLinter: without `ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES: [GITHUB_TOKEN]`, it now runs its offline audits instead of sending the hidden token to GitHub
   - **`JSON_REPORTER: true` no longer crashes** with the full MegaLinter image when it suggests a flavor: the run ended without writing `mega-linter-report.json`
   - **More secrets hidden** from `LOG_LEVEL: DEBUG` logs and from linter processes, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables)
     - **`CI_REPOSITORY_URL`**, where GitLab embeds the job token
