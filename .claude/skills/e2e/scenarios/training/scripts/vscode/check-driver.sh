@@ -2,11 +2,11 @@
 # Checks the VS Code driver on a learner clone, in the walk's own steps, without changing the clone:
 # start, reset, ask (end of turn), a question and its answer, open with a revealed line, locate, shots.
 # Run it after an update of VS Code or of the Claude Code extension, then look at every screenshot.
-#   selftest.sh <learner clone> [out dir]
+#   check-driver.sh <learner clone> [out dir]
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-clone="${1:?usage: selftest.sh <learner clone> [out dir]}"
-out="${2:-${TMPDIR:-/tmp}/megalinter-e2e-vscode-selftest}"
+clone="${1:?usage: check-driver.sh <learner clone> [out dir]}"
+out="${2:-${TMPDIR:-/tmp}/megalinter-e2e-vscode-check}"
 mkdir -p "$out"
 drive() { node "$here/drive.mjs" "$@"; }
 failures=0

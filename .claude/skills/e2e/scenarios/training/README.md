@@ -12,23 +12,23 @@ nobody predicted.
 
 ## What this scenario contains
 
-| File                          | Use                                                                                                                                  |
-|:------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------|
-| `reference/runbook.md`        | The full procedure: fidelity levels, the three passes per lab, notes per level, the traps. **Read it first**                         |
-| `scripts/preflight.sh`        | Every prerequisite in one screen, and what to ask the user for                                                                       |
-| `scripts/env.sh`              | The paths and names, derived from this skill's own location, all overridable                                                         |
-| `scripts/reset-fork.sh`       | Puts the throwaway fork and its clone back to what a brand new fork gives a learner                                                  |
-| `scripts/extract-prompts.mjs` | Lists, per lab, every "Ask your agent" prompt in order, and the "You should now see" text that follows it                            |
-| `scripts/agent-run.sh`        | Sends one prompt, verbatim, to a headless agent (`claude`, `codex`, `gemini`, `copilot`) in the learner's clone, and logs the result |
-| `scripts/learner-env.sh`      | Run by Claude Code before each Bash command: hides a maintainer's global `mega-linter-runner` from the agent                         |
-| `scripts/transcript.mjs`      | Turns a Claude Code `stream-json` session into a readable log: tool calls, permission denials, questions, final answer               |
-| `scripts/prflow.sh`           | Waits for a GitHub Pull Request's checks, merges it when green, and shows the failing jobs when red                                  |
-| `scripts/review-lab.mjs`      | Per lab, every image with its pills, the text around it, and the file to open                                                        |
-| `scripts/showcase.py`         | Builds the HTML page of a batch of runs from `run.json`, to publish as an artifact                                                   |
-| `scripts/vscode/vscode.ps1`   | Starts VS Code with Claude Code on a hidden Windows desktop, in a learner profile, and stops it. `signin` for the one-time sign-in   |
-| `scripts/vscode/drive.mjs`    | Drives that VS Code: sends a prompt, accepts permission prompts, answers questions, opens files and diffs, takes the screenshots     |
-| `scripts/vscode/selftest.sh`  | Checks the driver on a learner clone, changing nothing: ask, a question and its answer, open, locate, shots. After an update         |
-| `reports/`                    | One Markdown report per run                                                                                                          |
+| File                             | Use                                                                                                                                  |
+|:---------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------|
+| `reference/runbook.md`           | The full procedure: fidelity levels, the three passes per lab, notes per level, the traps. **Read it first**                         |
+| `scripts/preflight.sh`           | Every prerequisite in one screen, and what to ask the user for                                                                       |
+| `scripts/env.sh`                 | The paths and names, derived from this skill's own location, all overridable                                                         |
+| `scripts/reset-fork.sh`          | Puts the throwaway fork and its clone back to what a brand new fork gives a learner                                                  |
+| `scripts/extract-prompts.mjs`    | Lists, per lab, every "Ask your agent" prompt in order, and the "You should now see" text that follows it                            |
+| `scripts/agent-run.sh`           | Sends one prompt, verbatim, to a headless agent (`claude`, `codex`, `gemini`, `copilot`) in the learner's clone, and logs the result |
+| `scripts/learner-env.sh`         | Run by Claude Code before each Bash command: hides a maintainer's global `mega-linter-runner` from the agent                         |
+| `scripts/transcript.mjs`         | Turns a Claude Code `stream-json` session into a readable log: tool calls, permission denials, questions, final answer               |
+| `scripts/prflow.sh`              | Waits for a GitHub Pull Request's checks, merges it when green, and shows the failing jobs when red                                  |
+| `scripts/review-lab.mjs`         | Per lab, every image with its pills, the text around it, and the file to open                                                        |
+| `scripts/showcase.py`            | Builds the HTML page of a batch of runs from `run.json`, to publish as an artifact                                                   |
+| `scripts/vscode/vscode.ps1`      | Starts VS Code with Claude Code on a hidden Windows desktop, in a learner profile, and stops it. `signin` for the one-time sign-in   |
+| `scripts/vscode/drive.mjs`       | Drives that VS Code: sends a prompt, accepts permission prompts, answers questions, opens files and diffs, takes the screenshots     |
+| `scripts/vscode/check-driver.sh` | Checks the driver on a learner clone, changing nothing: ask, a question and its answer, open, locate, shots. After an update         |
+| `reports/`                       | One Markdown report per run                                                                                                          |
 
 The scripts were first run for real on 2026-12-05 (Level 1, Claude Code), and fixed by that run. Fix
 them again when a run finds something, and write what you fixed in the "Traps" section below.
@@ -131,7 +131,7 @@ a plan waits for approval, 12 when a VS Code dialog waits (`drive.mjs dialog "<b
 (`wait` resumes). `node drive.mjs help` lists every command; `stop` interrupts the agent, `mode` sets the
 permission mode (the learner default is `auto`, `reset` puts it back), `state` shows the panel.
 
-After an update of VS Code or of the extension, run `bash "$vs/selftest.sh" "$RUN/megalinter-training"`
+After an update of VS Code or of the extension, run `bash "$vs/check-driver.sh" "$RUN/megalinter-training"`
 and look at the screenshots it lists: it changes nothing in the clone, and leaves one fresh session open.
 
 How the driver knows, from the panel's DOM (every selector is in `SELECTORS`, at the top of `drive.mjs`,
