@@ -457,50 +457,137 @@ def is_root_anchored_regex(regex) -> bool:
 
 
 # Extract literal directory candidates from an exclusion regex, without any
-# filesystem walk: strip anchors, expand a simple leading alternation group,
-# then keep the literal prefix of each alternative. "." is kept as a literal
-# realization since callers verify the candidate's existence on disk anyway.
+# filesystem walk. A directory is a candidate only when the regex excludes every
+# file below it: forwarding a broader folder would hide files the regex keeps
+# ("web/(dist|vendor)/" must not forward "web", "build/.*\.js" not "build").
+# Alternatives and simple groups are expanded, path separator classes such as
+# "[\\/]" read as "/" (MegaLinter matches paths written with "/" on every OS).
+# "." is kept as a literal realization since callers verify the candidate's
+# existence on disk anyway.
 def extract_dir_candidates_from_regex(regex: str) -> list[str]:
-    regex = str(regex).strip()
-    if regex.startswith("^"):
-        regex = regex[1:]
-    alternatives = []
-    if regex.startswith("(") and ")" in regex:
-        group, remainder = regex[1:].split(")", 1)
-        if group.startswith("?:"):
-            group = group[2:]
-        # Expand the alternatives: the literal-prefix trimming below drops the
-        # non-literal ones (escapes like \. are handled there)
-        if "(" not in group and "[" not in group:
-            alternatives = [alt + remainder for alt in group.split("|") if alt]
-    if len(alternatives) == 0:
-        if "(" not in regex and "[" not in regex and "|" in regex:
-            alternatives = [alt for alt in regex.split("|") if alt]
-        else:
-            alternatives = [regex]
+    regex = _SEPARATOR_CLASS_REGEX.sub(
+        lambda match: "/" if "/" in match.group(1) else match.group(0),
+        str(regex).strip(),
+    )
     candidates = []
-    for alternative in alternatives:
-        literal = ""
-        pos = 0
-        while pos < len(alternative):
-            char = alternative[pos]
-            next_char = alternative[pos + 1] if pos + 1 < len(alternative) else ""
-            if char == "\\" and next_char in _REGEX_METACHARACTERS | {"/"}:
-                char = next_char
-                pos += 1
-                next_char = alternative[pos + 1] if pos + 1 < len(alternative) else ""
-            elif char == "\\":
-                break  # \d, \w, ... are not literals
-            elif char in _REGEX_METACHARACTERS and char != ".":
-                break
-            if next_char in _REGEX_QUANTIFIERS:
-                break  # the quantifier applies to this char: drop it and stop
-            literal += char
-            pos += 1
+    for alternative in _expand_regex_alternatives(regex):
+        alternative = alternative.lstrip("^")
+        literal, rest = _regex_literal_prefix(alternative)
         literal = literal.strip("/")
-        if literal != "" and literal not in candidates:
-            candidates.append(literal)
+        if rest in _MATCH_ANYTHING_REMAINDERS and literal != "":
+            if literal not in candidates:
+                candidates.append(literal)
     return candidates
+
+
+# Character classes made of "/", "\/" and "\\" only: "[/]", "[\/]", "[\\/]", "[/\\]"
+_SEPARATOR_CLASS_REGEX = re.compile(r"\[((?:\\\\|\\/|/)+)\]")
+# What may follow the literal of an alternative so that everything below it matches
+_MATCH_ANYTHING_REMAINDERS = frozenset(
+    ["", "$", "/", "/$", ".*", ".+", "/.*", "/.+", ".*$", "/.*$"]
+)
+# Limit of the alternatives expanded from one regex (nested groups multiply them)
+_MAX_REGEX_ALTERNATIVES = 64
+
+
+# Split a regex on its top-level "|", then expand the first group without nested
+# group or class and without quantifier: "a/(b|c)/" -> "a/b/", "a/c/"
+def _expand_regex_alternatives(regex: str) -> list[str]:
+    pending = _split_top_level_alternatives(regex)
+    expanded: list[str] = []
+    while pending and len(expanded) + len(pending) <= _MAX_REGEX_ALTERNATIVES:
+        alternative = pending.pop(0)
+        group = _first_simple_group(alternative)
+        if group is None:
+            expanded.append(alternative)
+            continue
+        group_start, group_end, inner = group
+        prefix = alternative[:group_start]
+        suffix = alternative[group_end + 1 :]  # noqa: E203
+        pending = [prefix + choice + suffix for choice in inner.split("|")] + pending
+    return expanded + pending
+
+
+def _split_top_level_alternatives(regex: str) -> list[str]:
+    alternatives, current, depth, in_class, index = [], "", 0, False, 0
+    while index < len(regex):
+        char = regex[index]
+        if char == "\\" and index + 1 < len(regex):
+            current += regex[index : index + 2]  # noqa: E203
+            index += 2
+            continue
+        if in_class:
+            in_class = char != "]"
+        elif char == "[":
+            in_class = True
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+        elif char == "|" and depth == 0:
+            alternatives.append(current)
+            current = ""
+            index += 1
+            continue
+        current += char
+        index += 1
+    alternatives.append(current)
+    return [alternative for alternative in alternatives if alternative != ""]
+
+
+# Position and content of the first "( ... )" holding no group nor class and not
+# followed by a quantifier, or None
+def _first_simple_group(alternative: str):
+    index = 0
+    while index < len(alternative):
+        char = alternative[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char == "[":
+            return None
+        if char == "(":
+            end = index + 1
+            while end < len(alternative) and alternative[end] not in "()[\\":
+                end += 1
+            if end >= len(alternative) or alternative[end] != ")":
+                return None
+            if (
+                end + 1 < len(alternative)
+                and alternative[end + 1] in _REGEX_QUANTIFIERS
+            ):
+                return None
+            inner = alternative[index + 1 : end]  # noqa: E203
+            if inner.startswith("?:"):
+                inner = inner[2:]
+            elif inner.startswith("?"):
+                return None
+            return index, end, inner
+        index += 1
+    return None
+
+
+# Literal start of an alternative, and the rest of the alternative after it
+def _regex_literal_prefix(alternative: str) -> tuple[str, str]:
+    literal = ""
+    pos = 0
+    while pos < len(alternative):
+        char = alternative[pos]
+        width = 1
+        if char == "\\":
+            next_char = alternative[pos + 1] if pos + 1 < len(alternative) else ""
+            if next_char not in _REGEX_METACHARACTERS | {"/"}:
+                break  # \d, \w, ... are not literals
+            char = next_char
+            width = 2
+        elif char in _REGEX_METACHARACTERS and char != ".":
+            break
+        after = alternative[pos + width] if pos + width < len(alternative) else ""
+        if after in _REGEX_QUANTIFIERS:
+            break  # the quantifier applies to this char: it is not a literal
+        literal += char
+        pos += width
+    return literal, alternative[pos:]
 
 
 # Flatten None, a single regex string, or a (possibly nested) list of regex strings
