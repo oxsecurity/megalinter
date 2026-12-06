@@ -34885,6 +34885,16 @@
       "x-order": 950950,
       "x-section": "GENERAL"
     },
+    "SARIF_REPORTER_MERGE_RUNS": {
+      "default": true,
+      "description": "Merge the findings of every linter into one SARIF run named MegaLinter, with rule ids prefixed by the linter key. GitHub code scanning accepts at most 25 runs in one upload: set to false to keep one run per linter",
+      "title": "Merge the runs of the SARIF report",
+      "type": "boolean",
+      "x-category": "SARIF_REPORTER",
+      "x-doc-key": "reporters/SarifReporter",
+      "x-order": 950960,
+      "x-section": "GENERAL"
+    },
     "SCALA_FILTER_REGEX_EXCLUDE": {
       "description": "SCALA: Custom regex excluding filter: files matching this regex will NOT be linted",
       "items": {
