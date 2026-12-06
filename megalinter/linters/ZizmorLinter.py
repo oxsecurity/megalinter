@@ -8,9 +8,13 @@ import os
 
 import megalinter
 from megalinter import config
+from megalinter.Linter import GITHUB_TOKEN_VARIABLES
 
 
 class ZizmorLinter(megalinter.Linter):
+    # zizmor also reads its token from ZIZMOR_GITHUB_TOKEN
+    hidden_token_variables = GITHUB_TOKEN_VARIABLES + ("ZIZMOR_GITHUB_TOKEN",)
+
     def pre_test(self, test_name):
         config.set_value(
             self.request_id, "ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES", "GITHUB_TOKEN"

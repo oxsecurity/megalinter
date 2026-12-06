@@ -481,6 +481,10 @@ def delete(request_id=None, key=None):
     clear_registered_caches(request_id)
 
 
+# Value given to linters instead of a secured variable
+HIDDEN_VALUE = "HIDDEN_BY_MEGALINTER"
+
+
 def build_env(request_id, secured=True, allow_list=[]):
     secured_env_variables = []
     secured_env_variables_regex = []
@@ -502,7 +506,7 @@ def build_env(request_id, secured=True, allow_list=[]):
             key in secured_plain_vars
             or match_variable_regexes(key, secured_env_variables_regex)
         ):
-            env_dict[key] = "HIDDEN_BY_MEGALINTER"
+            env_dict[key] = HIDDEN_VALUE
         elif not isinstance(value, str):
             env_dict[key] = str(value)
         else:
