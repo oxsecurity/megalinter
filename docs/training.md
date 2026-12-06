@@ -16,11 +16,11 @@ You play a new engineer at OX Security. A fictional hackathon prototype called P
 
 <!-- training-showcase:start -->
 
-| Level                 | Labs | Time         | You learn to                                                                                                               | Badge                        |
-|:----------------------|-----:|:-------------|:---------------------------------------------------------------------------------------------------------------------------|:-----------------------------|
-| **1. Setup basics**   |    5 | about 1 h    | Install the MegaLinter plugin in your agent, let it set MegaLinter up in CI and natively, and reach a green baseline       | MegaLinter Setup Basics      |
-| **2. Tune the setup** |   10 | about 4 h    | Choose native linters, exclude what is not yours, configure instead of disabling, handle secrets, auto-fix, reports, hooks | MegaLinter Setup Expert      |
-| **3. Platform setup** |   13 | about 8 h 30 | Share one configuration, add GitLab, write a plugin, build a custom flavor, observability, roll out on a legacy codebase   | MegaLinter Platform Engineer |
+| Level                 | Labs | Time         | You learn to                                                                                                                     | Badge                        |
+|:----------------------|-----:|:-------------|:---------------------------------------------------------------------------------------------------------------------------------|:-----------------------------|
+| **1. Setup basics**   |    5 | about 1 h    | Install the MegaLinter plugin in your agent, let it set MegaLinter up in CI and natively, and reach a green baseline             | MegaLinter Setup Basics      |
+| **2. Tune the setup** |   10 | about 4 h    | Choose native linters, exclude what is not yours, configure instead of disabling, handle secrets, auto-fix, reports, hooks       | MegaLinter Setup Expert      |
+| **3. Platform setup** |   13 | about 8 h 30 | Share one configuration across repositories, write a plugin, build a custom flavor, observability, roll out on a legacy codebase | MegaLinter Platform Engineer |
 
 <!-- training-showcase:end -->
 
