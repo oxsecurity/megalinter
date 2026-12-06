@@ -139,8 +139,17 @@ fenced `bash` block outside such a block anywhere after Lab 1.1, and adding one 
 grep -rniE "open a terminal|in a terminal|run this command" labs/en/
 ```
 
-**Prompts are agent-neutral.** They are natural language ("Use the megalinter-setup skill to ..."),
-which works in Claude Code, Codex, Copilot, Gemini CLI and Cursor. Put an agent-specific instruction in
+**Prompts are as short as possible: the skills guide.** A prompt is the request a learner would really
+type ("Set MegaLinter up on my repo", "Fix the MegaLinter errors"), never a specification: no skill
+name, flag, option list, version or branch name the skill asks about or decides itself. The lab's Do
+steps then say how to **answer each question the skill asks** ("The skill asks where MegaLinter runs:
+answer **CI and native**"). Check every answer named in a lab against the questions the skill really
+asks in `skills/megalinter*/SKILL.md`: when a skill changes its questions, the labs that answer them
+change too. A prompt keeps a detail only when it is the lab's decision (the URL of a shared
+configuration, the linter to look at).
+
+**Prompts are agent-neutral.** They are natural language, which works in Claude Code, Codex, Copilot,
+Gemini CLI and Cursor. Put an agent-specific instruction in
 a `=== "Claude Code"` tab only where it truly differs (plugin install, skill invocation syntax,
 sub-agents), and say that sub-agents exist only on Claude Code and Cursor.
 
@@ -232,10 +241,40 @@ invents no customer, acquisition or claim, and goes through OX marketing review 
 
 ## Screenshots
 
-The first release has no screenshots: each click a lab asks for is described in text, with the label
-of the button in bold, and agent sessions are shown as text blocks, so they stay agent-neutral and
-translatable. When images come, look at every one after a capture, by opening it, and recheck the
-third-party ones at every release: they rot fastest.
+**Every action of a lab has a screenshot**, placed in the step where it happens, with **numbered pills**
+on what to look at or click, and the text citing them: "click **Fork** **(1)**". The tooling is in the
+course repository:
+
+- `scripts/build/capture-web.mjs` (`labs/_assets/web-captures.json`): GitHub pages, taken signed in, by a
+  Chrome on a hidden Windows desktop (`CDP_URL`)
+- `scripts/build/annotate.mjs` (`labs/_assets/annotations.json`): the pills, positioned in percent of the
+  image, written to `labs/_assets/annotated/`, which is what the labs reference. `--check` needs no browser
+- `scripts/verify/check-pills.mjs`, in `npm run check`: each step of each locale cites exactly the pills
+  its pictures carry. The `screenshots:` front matter lists them, identical in every locale; the images
+  are shared, only the alt text and the sentence are translated
+
+What the pictures show:
+
+- **Agent actions: VS Code with the Claude Code extension**, the real session of the walk in the
+  extension's panel, and the file the step is about open in the editor beside it (`.mega-linter.yml`,
+  the workflow, a report). Never a rendered transcript or a drawn terminal. The e2e walk drives that
+  VS Code (see `e2e`, scenario `training`): a learner profile with only the Claude Code and YAML
+  extensions, a Claude configuration with only the MegaLinter plugin, on a hidden desktop
+- **Every MegaLinter run in CI: its comment on the GitHub pull request**, the table of linters with the
+  ones that matter pilled, and the check in the merge box when the lab is about blocking a merge
+- **GitHub clicks**: the page, cropped to what the step needs, pills on the controls
+
+Look at every picture after a capture, at full size, and at the built page in light and dark: a pill
+that sits on the wrong element passes every check. Never show an e-mail, a token, a local path or an
+AI attribution line, and recheck the third-party pictures at every release: they rot fastest.
+
+## Technical debt in the labs
+
+Level 1 reaches a green baseline **without fixing everything**: the setup accepts today's debt with
+`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` (the current count passes, one more error fails, so the debt
+can not grow) or `DISABLE_ERRORS_LINTERS` (the linter still reports, it does not block). Never
+`DISABLE_LINTERS` for that: it hides the debt instead of accepting it. Level 2 pays it back: each lab
+says which threshold it lowers or which linter it takes out of `DISABLE_ERRORS_LINTERS`.
 
 ## The lab links in the product documentation
 
