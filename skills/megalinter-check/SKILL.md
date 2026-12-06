@@ -38,7 +38,7 @@ A repository using `APPLY_FIXES` with `APPLY_FIXES_MODE: commit` lets the MegaLi
 - Your local branch is behind, so any later work must start by pulling.
 - **The checks are not re-run.** CI providers deliberately ignore pushes made with the CI token to prevent workflow loops, so the branch keeps the now-stale results of the run that produced the fixes — commonly leaving the PR stuck on pending or failed checks that the fixes have already resolved.
 
-Re-pushing that same commit under the user's own credentials produces a genuine push event and re-triggers the checks. Amending its message with a 🤖 prefix does exactly that, while making the re-push visible in the history. **This is the only situation in which these skills may force-push**, and only ever with `--force-with-lease`.
+A push under the user's own credentials is a genuine push event and re-triggers the checks. Pushing an **empty commit** on top of the auto-fix commit does that without rewriting the history: **these skills never force-push**, and coding agents running in an automatic permission mode refuse force-pushes anyway.
 
 Detection is pure git, so it works identically on GitHub, GitLab, Azure and Bitbucket:
 
@@ -50,23 +50,22 @@ TIP_SUBJECT="$(git log -1 --format='%s' "origin/$BRANCH")"          # tip commit
 LOCAL_AHEAD="$(git rev-list --count "origin/$BRANCH..HEAD")"        # local commits not pushed yet
 ```
 
-Amend **only when all of these hold** — otherwise do nothing and simply report what you saw:
+Push the empty commit **only when all of these hold**, otherwise do nothing and simply report what you saw:
 
-- `TIP_SUBJECT` is the auto-fix subject. If other commits landed **after** it, do nothing: those pushes already re-triggered the checks.
-- `TIP_SUBJECT` does not already start with 🤖 — it was amended by a previous pass, and re-amending would loop.
-- `LOCAL_AHEAD` is `0`. If you have local commits, just push them normally: that re-triggers the checks by itself and no amend is needed.
-- The working tree is clean (`git status --porcelain` is empty), otherwise the fast-forward below fails — commit or stash first.
-- The branch is **not** the default branch. On `main`/`master`, ask the user before amending and force-pushing.
+- `TIP_SUBJECT` is the auto-fix subject. If other commits landed **after** it, do nothing: those pushes already re-triggered the checks. Once your empty commit is pushed, it is the tip, so a later pass does not push another one.
+- `LOCAL_AHEAD` is `0`. If you have local commits, pull with `git pull --rebase origin "$BRANCH"` and push them normally: that re-triggers the checks by itself and no empty commit is needed.
+- The working tree is clean (`git status --porcelain` is empty), otherwise the fast-forward below fails: commit or stash first.
+- The branch is **not** the default branch. On `main`/`master`, ask the user before pushing.
 
 ```bash
-git merge --ff-only "origin/$BRANCH"                     # fast-forward onto the auto-fix commit
-git commit --amend -m "🤖 $(git log -1 --format='%B')"   # keeps the original author, changes the SHA
-git push --force-with-lease origin "$BRANCH"             # never --force
+git merge --ff-only "origin/$BRANCH"                                  # fast-forward onto the auto-fix commit
+git commit --allow-empty -m "Re-run the checks after the MegaLinter fixes"
+git push origin "$BRANCH"                                             # a plain push, never forced
 ```
 
-Name the remote and branch explicitly on the push: a bare `git push --force-with-lease` fails on branches that have no upstream tracking configured. The lease is checked against the `origin/<branch>` ref you refreshed in the detection step, so the push is refused if anything landed meanwhile.
+Name the remote and branch explicitly on the push: a bare `git push` fails on branches that have no upstream tracking configured. If the push is rejected, the remote moved after your fetch: re-run the detection from the start.
 
-Then tell the user the commit was amended and the checks re-triggered, and resume watching the new run. If `--force-with-lease` is rejected, the remote moved after your fetch: re-run the detection from the start instead of retrying with `--force`.
+Then tell the user the fixes were pulled and the checks re-triggered, and resume watching the new run.
 
 ## Local mode
 
@@ -245,7 +244,7 @@ In watch mode, add the optional `"auto_fix_commit"` field when MegaLinter pushed
   "sha": "94873de",
   "subject": "[MegaLinter] Apply linters fixes",
   "is_branch_tip": true,
-  "amended": true
+  "checks_retriggered": true
 }
 ```
 

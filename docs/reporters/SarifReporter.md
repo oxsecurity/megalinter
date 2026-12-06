@@ -25,11 +25,15 @@ If you want GitHub to handle the SARIF file to display it in its UI, add the fol
 
 ```yaml
 - name: Upload MegaLinter scan results to GitHub Security tab
-if: success() || failure()
-uses: github/codeql-action/upload-sarif@v2
-with:
-    sarif_file: 'megalinter-reports/megalinter-report.sarif'
+  if: success() || failure()
+  uses: github/codeql-action/upload-sarif@v4
+  with:
+    sarif_file: megalinter-reports/megalinter-report.sarif
 ```
+
+The job needs the `security-events: write` permission.
+
+The report holds one SARIF run, named **MegaLinter**, with the findings of every linter: each rule id starts with the linter key (`PYTHON_BANDIT/B311`). GitHub code scanning accepts at most 25 runs in one upload, fewer than the linters of most MegaLinter runs. Set `SARIF_REPORTER_MERGE_RUNS: false` to get one run per linter, for tools that need it: the report of each linter is also in `megalinter-reports/sarif/`.
 
 ## Configuration
 
@@ -39,3 +43,4 @@ with:
 | SARIF_REPORTER_NORMALIZE_LINTERS_OUTPUT | Remove DEFAULT_WORKSPACE prefix in SARIF-files, for example 'DEFAULT_WORKSPACE/src/main' would be 'src/main' etc. | `true`                    |
 | SARIF_REPORTER_FILE_NAME                | File name for SARIF report output file                                                                            | `megalinter-report.sarif` |
 | SARIF_REPORTER_LINTERS                  | List of linter keys that will output SARIF (if not set, all SARIF compliant linters will output SARIF)            | `[]`                      |
+| SARIF_REPORTER_MERGE_RUNS               | Merge the findings of every linter into one SARIF run named MegaLinter (GitHub accepts at most 25 runs)           | `true`                    |

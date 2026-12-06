@@ -38,7 +38,7 @@ You orchestrate MegaLinter on this repository. MegaLinter is a mega-linter aggre
 
 - Never commit or push on the default branch (`main`/`master`): create a branch like `megalinter/fix-<topic>` first.
 - Disabling a linter, making it non-blocking, and accepting errors as debt (thresholds) are offered **only during the setup of MegaLinter**, never afterwards. Ask the user before each of them, before a rule exception for a false positive, and before pushing commits.
-- **Never force-push, with one exception**: when MegaLinter itself pushed a `[MegaLinter] Apply linters fixes` commit onto the watched branch, `megalinter-check` amends it with a 🤖 prefix and re-pushes it with `--force-with-lease` to re-trigger the CI checks (see its "MegaLinter auto-fix commits" section for the conditions). Never use plain `--force`, and never force-push in any other situation.
+- **Never force-push.** When MegaLinter itself pushed a `[MegaLinter] Apply linters fixes` commit onto the watched branch, `megalinter-check` pulls it and pushes an empty commit to re-trigger the CI checks (see its "MegaLinter auto-fix commits" section for the conditions).
 - Keep the user informed with a short status after each phase (errors found, fixes applied, remaining).
 
 ## Optimization: sub-agents (Claude Code and compatible agents)

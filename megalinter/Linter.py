@@ -71,6 +71,9 @@ DEFAULT_LINTER_TIMEOUT_SECONDS = 300
 # of the command line
 MAX_PROJECT_EXCLUDE_ARG_BYTES = 64 * 1024
 
+# Variables holding the GitHub token that tools send to the GitHub API
+GITHUB_TOKEN_VARIABLES = ("GH_TOKEN", "GITHUB_TOKEN")
+
 
 class Linter:
     TEMPLATES_DIR = "/action/lib/.automation/"
@@ -80,6 +83,8 @@ class Linter:
     windows_launch_failed = False
     windows_files_not_linted = ()
     windows_truncation_message = None
+    # Token variables removed from the linter environment when MegaLinter hides them
+    hidden_token_variables: tuple[str, ...] = GITHUB_TOKEN_VARIABLES
 
     # Constructor: Initialize Linter instance with name and config variables
     def __init__(self, params=None, linter_config=None):
@@ -1612,11 +1617,21 @@ class Linter:
             utils_sarif.merge_sarif_logs(self.merged_sarif, file_sarif)
 
     def native_environment(self, env):
-        if self.native_toolchain is None:
-            return env
-        return native_toolchain.build_subprocess_env(
-            env, self.native_toolchain, self.request_id, self.unsecured_env_variables
-        )
+        if self.native_toolchain is not None:
+            env = native_toolchain.build_subprocess_env(
+                env,
+                self.native_toolchain,
+                self.request_id,
+                self.unsecured_env_variables,
+            )
+        # A token hidden by MegaLinter reaches the tool as "HIDDEN_BY_MEGALINTER": sent to
+        # GitHub, it gets a 401 (zizmor online audits, tflint --init plugin downloads).
+        # Without a token, the tool calls GitHub anonymously or skips its online checks
+        return {
+            key: value
+            for key, value in env.items()
+            if not (key in self.hidden_token_variables and value == config.HIDDEN_VALUE)
+        }
 
     def native_search_path(self, env=None):
         if self.native_toolchain is None:
