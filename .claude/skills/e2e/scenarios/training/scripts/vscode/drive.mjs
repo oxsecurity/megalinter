@@ -728,6 +728,9 @@ export class Driver {
           const patterns = [
             /[A-Za-z]:[\\/]Users[\\/][^\\/\s"'`]+(?:[\\/]megalinter-e2e)?/gi,
             /\/[a-z]\/Users\/[^/\s"'`]+(?:\/megalinter-e2e)?/gi,
+            // The learner clone outside the home folder (see preflight.sh): C:\megalinter-e2e
+            /[A-Za-z]:[\\/]megalinter-e2e(?=[\\/])/gi,
+            /\/[a-z]\/megalinter-e2e(?=\/)/gi,
           ];
           const walker = document.createTreeWalker(document.body || document, NodeFilter.SHOW_TEXT);
           for (let node = walker.nextNode(); node; node = walker.nextNode()) {
