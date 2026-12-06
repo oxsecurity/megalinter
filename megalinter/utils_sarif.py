@@ -104,6 +104,82 @@ def merge_sarif_logs(target: dict, source: dict):
             )
 
 
+# GitHub code scanning accepts at most 25 runs in one upload: the combined report holds
+# one run, "MegaLinter", whose rule ids are prefixed with the linter key
+def merge_linter_runs(runs_by_linter: list, driver: dict) -> dict:
+    rules: list = []
+    results: list = []
+    invocations: list = []
+    uri_base_ids: dict = {}
+    linters: list = []
+    for linter_key, run in runs_by_linter:
+        linter_driver = run.get("tool", {}).get("driver", {})
+        linters.append(
+            {
+                key: value
+                for key, value in {
+                    "key": linter_key,
+                    "name": linter_driver.get("name"),
+                    "version": linter_driver.get("version")
+                    or linter_driver.get("semanticVersion"),
+                    "informationUri": linter_driver.get("informationUri"),
+                }.items()
+                if value
+            }
+        )
+        rule_offset = len(rules)
+        linter_rules = linter_driver.get("rules", [])
+        for rule in linter_rules:
+            rules.append({**rule, "id": f"{linter_key}/{rule.get('id', '')}"})
+        artifacts = run.get("artifacts", [])
+        for result in run.get("results", []):
+            result = dict(result)
+            rule_index = result.pop("ruleIndex", None)
+            rule_ref = result.pop("rule", None) or {}
+            rule_id = result.get("ruleId") or rule_ref.get("id")
+            if (
+                rule_id is None
+                and isinstance(rule_index, int)
+                and rule_index < len(linter_rules)
+            ):
+                rule_id = linter_rules[rule_index].get("id")
+            result["ruleId"] = f"{linter_key}/{rule_id}" if rule_id else linter_key
+            if (
+                isinstance(rule_index, int)
+                and rule_index < len(linter_rules)
+                and "toolComponent" not in rule_ref
+            ):
+                result["ruleIndex"] = rule_offset + rule_index
+            for location in result.get("locations", []) + result.get(
+                "relatedLocations", []
+            ):
+                _resolve_artifact_index(location, artifacts)
+            results.append(result)
+        invocations += run.get("invocations", [])
+        uri_base_ids.update(run.get("originalUriBaseIds", {}))
+    merged: dict = {
+        "tool": {"driver": {**driver, "rules": rules}},
+        "results": results,
+        "properties": {"megalinterLinters": linters},
+    }
+    if len(invocations) > 0:
+        merged["invocations"] = invocations
+    if len(uri_base_ids) > 0:
+        merged["originalUriBaseIds"] = uri_base_ids
+    return merged
+
+
+# Results of the merged run can not point at the artifacts of their own run: write the uri
+def _resolve_artifact_index(location: dict, artifacts: list):
+    artifact_location = location.get("physicalLocation", {}).get("artifactLocation")
+    if artifact_location is None or "index" not in artifact_location:
+        return
+    index = artifact_location.pop("index")
+    if "uri" not in artifact_location and isinstance(index, int):
+        if index < len(artifacts):
+            artifact_location.update(artifacts[index].get("location", {}))
+
+
 def clear_default_workspace_prefix(file_path, default_workspace):
     # The workspace is matched literally. On Windows (native mode) it can appear
     # with forward slashes (URIs) or with JSON-escaped backslashes

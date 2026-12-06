@@ -158,6 +158,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **SQL_SQLFLUFF no longer fails with `No such option '--format'`** when `APPLY_FIXES` and `SARIF_REPORTER` are both on: `sqlfluff fix` can not write SARIF, so its findings are read from its text output
   - **`JSON_REPORTER: true` no longer crashes** with the full MegaLinter image when it suggests a flavor: the run ended without writing `mega-linter-report.json`
   - **More secrets hidden** from `LOG_LEVEL: DEBUG` logs and from linter processes, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables)
     - **`CI_REPOSITORY_URL`**, where GitLab embeds the job token
@@ -237,6 +238,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Reporters
 
+  - The **SARIF report** uploads to the GitHub Security tab again: GitHub accepts at most **25 runs** in one upload, and the report had one per linter (44 on a full image)
+    - The report now holds one run named **MegaLinter**, whose rule ids start with the linter key (`PYTHON_BANDIT/B311`)
+    - `SARIF_REPORTER_MERGE_RUNS: false` keeps one run per linter, see [SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/)
   - Plugin linters show **(plugin)** after their name in the console and pull request summaries, and link to **their page in the [plugins catalog](https://megalinter.io/latest/plugins/)** (plugins out of the catalog link to the tool of their author)
   - The **JSON report** (`JSON_REPORTER: true`) gives coding agents and tools what they need without parsing logs. Existing fields are unchanged
     - Each linter has a **`blocking`** flag, and its **`findings`** (file, line, column, rule, level, message) when the **SARIF** report is enabled (`SARIF_REPORTER: true`)

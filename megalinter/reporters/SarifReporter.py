@@ -8,7 +8,7 @@ import logging
 import os
 from json.decoder import JSONDecodeError
 
-from megalinter import Reporter, config, utils
+from megalinter import Reporter, config, utils, utils_sarif
 from megalinter.constants import (
     DEFAULT_SARIF_REPORT_FILE_NAME,
     DEFAULT_SARIF_SCHEMA_URI,
@@ -57,6 +57,7 @@ class SarifReporter(Reporter):
         if config.get(self.master.request_id, "LOG_FILE", "") == "none":
             keep_sarif_logs = False
         # Build unique SARIF file with all SARIF output files
+        runs_by_linter = []
         for linter in self.master.linters:
             if linter.sarif_output_file is not None and os.path.isfile(
                 linter.sarif_output_file
@@ -89,12 +90,30 @@ class SarifReporter(Reporter):
                         logging.error(str(e))
                 if load_ok is True:
                     # append to global megalinter sarif run
-                    sarif_obj["runs"] += linter_sarif_obj["runs"]
+                    runs_by_linter += [
+                        (linter.name, run) for run in linter_sarif_obj["runs"]
+                    ]
                     # Delete linter SARIF file if LOG_FILE=none
                     if keep_sarif_logs is False and os.path.isfile(
                         linter.sarif_output_file
                     ):
                         os.remove(linter.sarif_output_file)
+        if (
+            config.get(self.master.request_id, "SARIF_REPORTER_MERGE_RUNS", "true")
+            == "false"
+        ):
+            sarif_obj["runs"] = [run for _linter_key, run in runs_by_linter]
+        else:
+            sarif_obj["runs"] = [
+                utils_sarif.merge_linter_runs(
+                    runs_by_linter,
+                    {
+                        "name": "MegaLinter",
+                        "informationUri": ML_DOC_URL,
+                        "version": config.get(None, "BUILD_VERSION", "") or "0.0.0",
+                    },
+                )
+            ]
         result_json = json.dumps(sarif_obj, sort_keys=True, indent=4)
         # Remove workspace prefix from file names, unless normalization is disabled.
         # Use the same gate as the per-linter reports in utils_sarif.py so the
