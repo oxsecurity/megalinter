@@ -274,6 +274,12 @@ Look at every picture after a capture, at full size, and at the built page in li
 that sits on the wrong element passes every check. Never show an e-mail, a token, a local path or an
 AI attribution line, and recheck the third-party pictures at every release: they rot fastest.
 
+Never show **Socket Security**, in a lab, an alt text or a picture: it is an app of the maintainer's
+account, not part of the course, and its checks run on the maintainer's fork. GitHub pictures drop its
+rows with the `remove` and `setText` steps of `capture-web.mjs` (with the check count they inflate);
+an agent picture that quotes it is cropped or painted over. After a walk, OCR every picture
+(`Windows.Media.Ocr` on Windows) for `Socket`.
+
 ## Technical debt in the labs
 
 Level 1 reaches a green baseline **without fixing everything**: the setup accepts today's debt with

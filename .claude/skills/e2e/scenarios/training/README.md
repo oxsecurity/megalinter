@@ -203,6 +203,8 @@ Add each one as it is found, with the date.
   (editor lines), never from guessed pixels
 - **2026-12-06, an AskUserQuestion with several tabs** needs every answer in one `drive.mjs answer`
   call, in tab order. Read the questions from the session file first: `state` only shows the open tab
+- **2026-12-06, the maintainer's fork runs Socket Security checks**, which no learner has: they show
+  in merge boxes, check counts and agent reports. Drop them from every picture (see `training-update`)
 - **2026-12-06, answer an agent's question in its own session.** A learner keeps the conversation open:
   send the lab's answer with `E2E_RESUME=<session id>` (printed by `transcript.mjs`), never in a new session
 - **2026-12-05, `gh repo fork` copies every branch.** The fork page copies `main` only: use
