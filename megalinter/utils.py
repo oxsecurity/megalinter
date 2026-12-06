@@ -1080,6 +1080,20 @@ def find_json_in_stdout(stdout: str, sarif=True):
         sarif_json = extract_sarif_json(json_block, sarif)
         if sarif_json != "":
             return sarif_json
+    # Pretty-printed JSON interleaved with lines of stderr, which is merged into stdout
+    # (zizmor --fix writes "No fixes available to apply." inside its SARIF): only brackets
+    # start at column 0 of pretty-printed JSON, other lines starting there are dropped
+    json_lines = [
+        line
+        for line in stdout.splitlines()
+        if line[:1].isspace() or line[:1] in ("{", "}", "[", "]")
+    ]
+    if len(json_lines) < len(stdout.splitlines()):
+        found_json = truncate_json_from_string("\n".join(json_lines))
+        if found_json != "":
+            sarif_json = extract_sarif_json(found_json, sarif)
+            if sarif_json != "":
+                return sarif_json
     # SARIF json not found in stdout
     return ""
 

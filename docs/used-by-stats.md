@@ -10,25 +10,25 @@ The package is widely adopted across diverse technical environments, particularl
 
 Several highly-rated repositories depend on this package:
 
-*   **nektos/act**: A tool to run **GitHub Actions** locally (72,888 stars).
+* **nektos/act**: A tool to run **GitHub Actions** locally (72,888 stars).
 
-*   **PRQL/prql**: Pipelined Relational Query Language (10,955 stars).
+* **PRQL/prql**: Pipelined Relational Query Language (10,955 stars).
 
-*   **ever-co/gauzy**: Open-source ERP/CRM platform (8,928 stars).
+* **ever-co/gauzy**: Open-source ERP/CRM platform (8,928 stars).
 
-*   **dorssel/usbipd-win**: USB/IP software for Windows (6,365 stars).
+* **dorssel/usbipd-win**: USB/IP software for Windows (6,365 stars).
 
-*   **elastic/go-elasticsearch**: Official Go client for **Elasticsearch** (6,070 stars).
+* **elastic/go-elasticsearch**: Official Go client for **Elasticsearch** (6,070 stars).
 
-*   **IlanCosman/tide**: A shell prompt for **Zsh** (4,320 stars).
+* **IlanCosman/tide**: A shell prompt for **Zsh** (4,320 stars).
 
-*   **uxlfoundation/oneDNN**: Deep Neural Network Library (4,103 stars).
+* **uxlfoundation/oneDNN**: Deep Neural Network Library (4,103 stars).
 
-*   **stepancheg/rust-protobuf**: **Rust** implementation of Google protocol buffers (2,968 stars).
+* **stepancheg/rust-protobuf**: **Rust** implementation of Google protocol buffers (2,968 stars).
 
-*   **cisagov/ScubaGear**: Automation for M365 security configurations (2,841 stars).
+* **cisagov/ScubaGear**: Automation for M365 security configurations (2,841 stars).
 
-*   **PowerDNS-Admin/PowerDNS-Admin**: A web interface for **PowerDNS** (2,835 stars).
+* **PowerDNS-Admin/PowerDNS-Admin**: A web interface for **PowerDNS** (2,835 stars).
 
 <!-- gh-dependents-info-summary-end -->
 
