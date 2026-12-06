@@ -18,9 +18,9 @@ changed key, the MegaLinter pull request comment of every CI run, GitHub pages c
 |-------------|----------------------------------------------------------------------------------------|
 | 1.1 to 1.5  | PASS, pictures in course #11 (merged), claim pictures in #12                           |
 | 2.1 to 2.6  | PASS, pictures and text in #12                                                         |
-| 2.7         | BLOCKED: step 1 pictured; the upload fails until MegaLinter #9784 is in the beta image |
-| 2.8 to 2.10 | PASS, pictures and text in #12                                                         |
-| Level 2     | `check --level 2`: every lab passes but 2.7                                            |
+| 2.7         | PASS once #9784 reached the beta image: the Security tab and reporters pictured         |
+| 2.8 to 2.10 | PASS, pictures and text in #12, Level 2 claim (answer and form) pictured               |
+| Level 2     | `check --level 2`: all 15 labs pass                                                    |
 
 ## Findings
 
@@ -41,6 +41,8 @@ Numbers follow the order they were met in the walk.
 - **34**: GitHub code scanning rejects the combined SARIF report (44 runs, at most 25), and with
   `APPLY_FIXES` `sqlfluff fix` is sent `--format sarif` and crashes. Fix: #9784 (one merged **MegaLinter**
   run, `SARIF_REPORTER_MERGE_RUNS: false` keeps one run per linter; no SARIF arguments for `sqlfluff fix`)
+- **Lab 2.7**: with `APPLY_FIXES`, `zizmor --fix --format=sarif` prints `No fixes available to apply.` inside
+  its SARIF: MegaLinter found no SARIF, so zizmor findings never reached code scanning. Fix: #9786
 - **Lab 2.10**: native GO_GOLANGCI_LINT accepted the machine's Go 1.16; golangci-lint 2.15 needs Go 1.26.
   Fixed in #9785 (merged): an older host Go is replaced by a managed one
 - **2**: megalinter-setup section 1b said a request that only says "install MegaLinter" means CI only, so
@@ -93,7 +95,5 @@ Numbers follow the order they were met in the walk.
 
 ## Left to do
 
-- Lab 2.7 steps 2 and 3 once #9784 reaches the beta image: merge the learner's pull request #6, picture
-  the Security tab and the reporters answer, then claim Level 2
-- Merge course #12
-- Clean up: the fork, `C:\megalinter-e2e`, the worktrees of the MegaLinter fixes once merged
+- Merge MegaLinter #9786 (zizmor SARIF) and #9756 (skills, e2e scenario, this report)
+- Clean up: the fork, `C:\megalinter-e2e`
