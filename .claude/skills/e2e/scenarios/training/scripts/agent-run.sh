@@ -53,7 +53,7 @@ resume=()
 case "$agent" in
 # Learner fidelity: only the MegaLinter plugin (E2E_PLUGIN_DIR, a clone of oxsecurity/megalinter main, as
 # /plugin install gives it), never the maintainer's user plugins and settings (--setting-sources)
-claude) cmd=(claude -p "$prompt" "${resume[@]}" --permission-mode acceptEdits --setting-sources "project,local"
+claude) cmd=(claude -p "$prompt" "${resume[@]}" --model "$E2E_AGENT_MODEL" --permission-mode acceptEdits --setting-sources "project,local"
   --plugin-dir "$E2E_PLUGIN_DIR" --output-format stream-json --verbose --allowedTools "${learner_tools[@]}") ;;
 # Headless modes refuse edits and commands unless told otherwise (codex exec: read-only sandbox,
 # gemini -p and copilot -p: no tool approval): the clone is a throwaway one
@@ -67,7 +67,7 @@ copilot) cmd=(copilot -p "$prompt" --allow-all-tools) ;;
 esac
 
 {
-  echo "# agent=$agent cwd=$cwd started=$(date -Iseconds)"
+  echo "# agent=$agent model=${E2E_AGENT_MODEL} cwd=$cwd started=$(date -Iseconds)"
   echo "# prompt:"
   echo "$prompt"
   echo "# output:"

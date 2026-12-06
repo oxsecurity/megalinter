@@ -28,6 +28,8 @@ param(
     [string]$Extensions = (Join-Path $env:LOCALAPPDATA 'megalinter-e2e-vscode-ext'),
     [string]$ClaudeConfig = (Join-Path $env:LOCALAPPDATA 'megalinter-e2e-claude'),
     [string]$Desktop = 'megalinter-e2e',
+    # Model of the learner agent: an alias (sonnet, opus) or a model id. Default: $env:E2E_AGENT_MODEL, else sonnet
+    [string]$Model = $(if ($env:E2E_AGENT_MODEL) { $env:E2E_AGENT_MODEL } else { 'sonnet' }),
     [switch]$KeepState,
     [switch]$NoPluginUpdate
 )
@@ -126,6 +128,15 @@ function Initialize-Profile {
     }
 }
 
+function Set-LearnerModel {
+    # The model of every new Claude Code session of the learner configuration (settings.json "model")
+    $path = Join-Path $ClaudeConfig 'settings.json'
+    $json = if (Test-Path $path) { Get-Content -Raw $path | ConvertFrom-Json } else { New-Object PSObject }
+    $json | Add-Member -NotePropertyName 'model' -NotePropertyValue $Model -Force
+    [IO.File]::WriteAllText($path, ($json | ConvertTo-Json -Depth 20))
+    Write-Output "learner model: $Model"
+}
+
 function Initialize-LearnerEnvironment {
     # The maintainer's session must not leak into the learner's agent: the calling agent's own variables,
     # the user's VS Code terminal (its git askpass would answer from the user's window), API keys that
@@ -220,6 +231,9 @@ switch ($Action) {
             Write-Output ("extension {0,-20} {1}" -f $id, $(if ($ext) { $ext.Name } else { 'MISSING' }))
         }
         Write-Output "signed in:          $(Test-Path (Join-Path $ClaudeConfig '.credentials.json'))"
+        $learnerSettings = Join-Path $ClaudeConfig 'settings.json'
+        $learnerModel = if (Test-Path $learnerSettings) { (Get-Content -Raw $learnerSettings | ConvertFrom-Json).model } else { $null }
+        Write-Output "learner model:      $(if ($learnerModel) { $learnerModel } else { 'default' }) (start sets $Model)"
         $plugins = Join-Path $ClaudeConfig 'plugins\installed_plugins.json'
         Write-Output "MegaLinter plugin:  $((Test-Path $plugins) -and ((Get-Content -Raw $plugins) -match 'megalinter@megalinter'))"
         Write-Output "running instances:  $(@(Get-E2eProcess).Count)"
@@ -244,6 +258,7 @@ switch ($Action) {
         if (-not $NoPluginUpdate) {
             Sync-LearnerPlugin
         }
+        Set-LearnerModel
         Initialize-LearnerEnvironment
         Add-Type -TypeDefinition $HiddenDesktopSource
         $processId = [MegaLinterE2eDesktop]::Start($Desktop, $code, "`"$code`" $(Get-CodeArgument $target)")
