@@ -281,6 +281,9 @@ Level 1 reaches a green baseline **without fixing everything**: the setup accept
 can not grow) or `DISABLE_ERRORS_LINTERS` (the linter still reports, it does not block). Never
 `DISABLE_LINTERS` for that: it hides the debt instead of accepting it. Level 2 pays it back: each lab
 says which threshold it lowers or which linter it takes out of `DISABLE_ERRORS_LINTERS`.
+The skills offer that baseline **only while MegaLinter is being set up** (setup pull request not merged yet,
+`megalinter-fix` "setup phase"): a lab that accepts debt must do it before its setup pull request is merged,
+and a later lab never asks the agent to add or raise a threshold or to disable a linter, it fixes or justifies.
 
 ## The lab links in the product documentation
 
