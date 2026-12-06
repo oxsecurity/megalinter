@@ -16443,6 +16443,7 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>zizmor</strong> findings now reach the SARIF report and GitHub code scanning when <code>APPLY_FIXES</code> is active: the message <code>zizmor --fix</code> prints in the middle of its SARIF output no longer makes MegaLinter drop it</li>
 <li><strong>zizmor and TFLint no longer fail with a 401</strong> from GitHub when the CI passes <code>GITHUB_TOKEN</code> to MegaLinter without unsecuring it: a hidden token (<code>HIDDEN_BY_MEGALINTER</code>) is no longer sent to the tools<ul>
 <li>zizmor runs its offline audits instead of failing on every workflow</li>
 <li>TFLint downloads its plugins anonymously instead of not running at all</li>
