@@ -25,6 +25,9 @@ nobody predicted.
 | `scripts/prflow.sh`           | Waits for a GitHub Pull Request's checks, merges it when green, and shows the failing jobs when red                                  |
 | `scripts/review-lab.mjs`      | Per lab, every image with its pills, the text around it, and the file to open                                                        |
 | `scripts/showcase.py`         | Builds the HTML page of a batch of runs from `run.json`, to publish as an artifact                                                   |
+| `scripts/vscode/vscode.ps1`   | Starts VS Code with Claude Code on a hidden Windows desktop, in a learner profile, and stops it. `signin` for the one-time sign-in   |
+| `scripts/vscode/drive.mjs`    | Drives that VS Code: sends a prompt, accepts permission prompts, answers questions, opens files and diffs, takes the screenshots     |
+| `scripts/vscode/selftest.sh`  | Checks the driver on a learner clone, changing nothing: ask, a question and its answer, open, locate, shots. After an update         |
 | `reports/`                    | One Markdown report per run                                                                                                          |
 
 The scripts were first run for real on 2026-12-05 (Level 1, Claude Code), and fixed by that run. Fix
@@ -87,6 +90,80 @@ fork** first, which the answer should almost always be yes to.
 9. **Clean up**: delete the throwaway fork, the Level 3 repositories and ghcr packages, unless the user wants to
    look at them.
 
+## Agent screenshots: VS Code with Claude Code
+
+Every agent screenshot of the course shows **VS Code with the Claude Code extension**: the file the lab
+talks about (`.mega-linter.yml`, a workflow...) open on the left, the Claude Code panel on the right. Never
+a rendered transcript. `scripts/vscode/` takes them, on Windows: `vscode.ps1` starts VS Code on a hidden
+desktop, and `drive.mjs` does what the learner does in it, over the Chrome DevTools Protocol. The headless
+`agent-run.sh` stays for quick walks that need no screenshot, and for the other agents.
+
+The VS Code is a learner's, not the maintainer's: its own user data folder
+(`%LOCALAPPDATA%\megalinter-e2e-vscode`, light theme, VS Code's own AI features off, no welcome page,
+minimap, tips or updates), its own extensions folder (`...-vscode-ext`: Claude Code and YAML only, copied
+from the maintainer's VS Code) and its own Claude Code configuration (`CLAUDE_CONFIG_DIR` =
+`%LOCALAPPDATA%\megalinter-e2e-claude`) holding the MegaLinter plugin only: no maintainer plugin,
+`CLAUDE.md`, memory or settings reaches the agent. `vscode.ps1 start` also removes the maintainer's
+session from its environment (the calling agent's `CLAUDE*` variables, the user's VS Code terminal
+`VSCODE_*` variables, API keys, `MEGALINTER_HOME`, a global `mega-linter-runner`), and updates the
+MegaLinter plugin, as a learner installs it on the day (`-NoPluginUpdate` skips it).
+
+**One-time sign-in, by the user**: `powershell -File scripts/vscode/vscode.ps1 signin` opens that VS Code
+**visibly** with a Claude Code tab, and installs the MegaLinter plugin in the learner configuration. The
+user signs in, then closes the window. It is the only verb that shows a window; preflight checks that
+`.credentials.json` exists in the learner configuration (it is never read). Never sign it out.
+
+```bash
+vs=.claude/skills/e2e/scenarios/training/scripts/vscode
+powershell -File "$vs/vscode.ps1" start -Folder "$RUN/megalinter-training"   # restarts it if running
+node "$vs/drive.mjs" reset .mega-linter.yml          # every tab closed, the file left, one new session right
+node "$vs/drive.mjs" ask "Which MegaLinter skills do you have?"   # waits for the end of the turn
+node "$vs/drive.mjs" shot "$REPORT_DIR/1-1-skills.png"            # --clip panel|editor|window|x,y,w,h
+node "$vs/drive.mjs" ask --file prompt.txt           # a lab prompt, verbatim, new lines included
+node "$vs/drive.mjs" answer "GitHub Actions"         # one option label per question, or free text ("Other")
+node "$vs/drive.mjs" transcript                      # what really happened: tool calls, errors, answers
+powershell -File "$vs/vscode.ps1" stop
+```
+
+`ask`, `answer` and `wait` print one JSON object (`state`, `reply`, the `permissions` accepted, the
+`question` when there is one) and exit 0 when the turn ended, 10 when the agent asks a question, 11 when
+a plan waits for approval, 12 when a VS Code dialog waits (`drive.mjs dialog "<button>"`), 2 on timeout
+(`wait` resumes). `node drive.mjs help` lists every command; `stop` interrupts the agent, `mode` sets the
+permission mode (the learner default is `auto`, `reset` puts it back), `state` shows the panel.
+
+After an update of VS Code or of the extension, run `bash "$vs/selftest.sh" "$RUN/megalinter-training"`
+and look at the screenshots it lists: it changes nothing in the clone, and leaves one fresh session open.
+
+How the driver knows, from the panel's DOM (every selector is in `SELECTORS`, at the top of `drive.mjs`,
+with what it matches: `node drive.mjs dom` dumps the panel when an extension update breaks one):
+
+- **End of the turn**: the panel's Stop button (`button[aria-label="Stop"]`, in place of the send
+  button while the agent works) is gone for two polls in a row, after the agent started
+- **Permission prompt**: the card `div[class^="permissionRequestContainer_"]` without questions. It gets
+  its first button, "Yes" (`id` ending in `-yes`): allowed once, as a learner does (`--deny`: "No").
+  Each one is logged in `permissions`. The same prompt coming back three times stops with `stuck`
+- **Question** (AskUserQuestion): the same card holding `[class^="questionsContainer_"]`. The driver
+  returns its questions and options; `answer` clicks the options, or "Other" and types the free text,
+  then "Submit answers"
+- **Folder trust**: the first prompt in a folder Claude Code has never seen opens the dialog "Trust
+  this folder in Claude Code?". A learner trusts the clone of their own fork: the driver clicks "Trust
+  folder" and sends the prompt again, as it was refused meanwhile
+
+**A prompt that changes the configuration** is followed by a screenshot of the **updated file**, scrolled
+to what changed, with a pill on each added or changed key:
+
+```bash
+node "$vs/drive.mjs" diff .mega-linter.yml --line 26      # its changes against HEAD, line 26 near the top
+node "$vs/drive.mjs" open .mega-linter.yml --line 26      # or the file itself, line 26 near the top
+node "$vs/drive.mjs" locate .mega-linter.yml "PRINT_ALPACA:" "FLAVOR_SUGGESTIONS:" --clip editor
+node "$vs/drive.mjs" shot "$REPORT_DIR/1-3-config.png" --clip editor
+```
+
+`locate` prints, for each text, the line number and the box of each rendered line holding it, in percent
+of the screenshot taken with the same `--clip` (`x`, `y`, `w`, `h`: the shape of the course's
+`annotate.mjs` pills). A line that is not on screen is not found: reveal it with `--line` first. The diff
+view is inline at the editor's width beside the panel, which reads better than side by side.
+
 ## Rules for the run
 
 - **Do the lab, do not improve on it.** The moment you do something the lab did not tell the learner to
@@ -131,6 +208,32 @@ Add each one as it is found, with the date.
 - **2026-12-05, the browser.** Chrome runs on a hidden Windows desktop (`CreateDesktop`, then
   `CreateProcess` with `lpDesktop`) with `--remote-debugging-port`, driven by `playwright-core`
   `connectOverCDP`: nothing appears on the user's screen
+- **2026-12-06, VS Code on the hidden desktop** (`scripts/vscode/`, all handled there):
+  - **Native dialogs are out of reach.** A modal dialog of VS Code (Claude Code's folder trust) opened as
+    a Windows dialog on the hidden desktop and blocked the panel at "Starting Claude Code.":
+    `window.dialogStyle` is `custom` in the e2e profile, so dialogs are in the page
+  - **Stale tabs.** Every Claude Code tab keeps its webview loaded, hidden: the panel is the frame whose
+    whole iframe chain (two nested `vscode-webview://` frames) is visible. `vscode.ps1 start` forgets the
+    tabs of the last run, and the webview service worker cache, whose corruption showed "Could not
+    register service worker" instead of a new panel
+  - **The prompt box is a `contenteditable="plaintext-only"` div**: the prompt goes in with one
+    `insertText` (Enter in the middle of a typed prompt sends half of it)
+  - **"Click ignored. Move to a button, then click."** The panel ignores a click whose pointer did not
+    move onto the button first: every click in the panel comes from a short real mouse movement
+  - **The permission mode outlives the session**, and Auto joins the Shift+Tab cycle only seconds after
+    the panel opens: `reset` sets `auto` (the learner default) and retries
+  - **The command palette lists "recently used" commands first** ("Git: Open All Changes" before "Git:
+    Open Changes"): the driver picks the exact title
+  - **Monaco scrolls by whole notches**, whatever the wheel delta: `--line` scrolls and measures again
+  - **The screen reader status also announces messages** ("Claude: ..."): the end of the turn is read
+    from the Stop button, never from that text
+  - **One VS Code per user data folder.** Starting it again with the same folder opens the window in the
+    running instance, on the hidden desktop: `start` and `signin` stop the running one first
+  - **The calling agent's environment leaks into VS Code** (`CLAUDECODE`, `VSCODE_GIT_IPC_HANDLE` of
+    the user's own window, API keys): `vscode.ps1` removes it
+  - **A background command wakes the agent after its turn ended**: asked to wait 90 seconds, the agent
+    ran the wait in the background, ended its turn, and answered again when it finished. Before a
+    screenshot that must show the final answer, check `drive.mjs state` (or `wait`)
 
 - **2026-12-06, a course worktree has a `.git` file, not a folder.** Preflight now tests `-e`, so a fix
   worktree (`COURSE=../megalinter-training-<fix>`) passes
