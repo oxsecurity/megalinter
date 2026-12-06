@@ -314,6 +314,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - It asks, per linter still in error: fix now, accept as debt, or report without blocking
     - Accepted debt is **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`** set to the current error count plus one: the linter keeps reporting, today's errors pass, one more fails
     - **Security linters are never accepted as debt** (secrets, vulnerable dependencies, insecure infrastructure and code): it says why, and fixes them or justifies each false positive
+    - It never accepts debt by raising a limit of the linter's own configuration, such as the duplication **`threshold` of `.jscpd.json`**, which would let the debt grow unseen
     - `DISABLE_ERRORS_LINTERS` is only proposed for a linter whose count changes by itself, such as `SPELL_LYCHEE`
     - Each key it adds gets a comment in `.mega-linter.yml` and a one-line explanation
     - **Only during the setup**: once MegaLinter is on the default branch, the skills never offer to accept errors or to disable a linter, so nobody silences a linter by habit. False positives still get the narrowest exception, with its reason

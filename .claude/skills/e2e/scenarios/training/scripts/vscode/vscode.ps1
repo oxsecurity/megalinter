@@ -148,6 +148,9 @@ function Initialize-LearnerEnvironment {
         [Environment]::SetEnvironmentVariable($_.Name, $null)
     }
     $env:CLAUDE_CONFIG_DIR = $ClaudeConfig
+    # The agent's Bash tool rebuilds PATH from the login shell, which brings a global mega-linter-runner back:
+    # learner-env.sh, sourced before each command, drops it again
+    $env:CLAUDE_ENV_FILE = (Resolve-Path (Join-Path $PSScriptRoot '..\learner-env.sh')).Path
     $kept = $env:PATH -split ';' | Where-Object { $_ -and -not ((Test-Path (Join-Path $_ 'mega-linter-runner')) -or (Test-Path (Join-Path $_ 'mega-linter-runner.cmd'))) }
     $env:PATH = $kept -join ';'
 }

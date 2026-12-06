@@ -75,6 +75,8 @@ Tell the user why when they are in error: a secret is leaked as soon as it is pu
 - whose count changes without any change of the code: `SPELL_LYCHEE` (a website can go down any day)
 - whose count is not meaningful: it reports one error whatever the number of findings (the `Errors` column shows 1 while its log lists many), so a threshold would not stop the debt from growing
 
+Check the log before calling a count not meaningful: an `Errors` of 1 is often one real finding (jscpd counts its clones, `Found 1 clones`). And never accept debt by raising a limit of the linter's own configuration (the `threshold` percentage of `.jscpd.json`, a complexity maximum...): the debt could grow up to that limit unseen, while the MegaLinter threshold stops it at today's count.
+
 When the user explicitly asks for `DISABLE_ERRORS_LINTERS` instead (for example on a legacy codebase whose pull requests lint only their changed files), follow their choice after saying that it never blocks, whatever the number of errors. Never set both for the same linter: the threshold wins, and the linter blocks again above it.
 
 **Write** the keys in `.mega-linter.yml`, grouped, with a comment saying why (every accepted debt carries its reason), and append to an existing `DISABLE_ERRORS_LINTERS` list instead of adding a second one:
