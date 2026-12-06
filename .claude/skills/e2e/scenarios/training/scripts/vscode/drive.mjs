@@ -13,6 +13,8 @@
 //   stop                            interrupt the agent (the panel's Stop button)
 //   dialog ["<button>"]             show the workbench's modal dialog, or click one of its buttons
 //   state                           what the panel shows now: busy, question, permission prompt
+//   scrollto "<text>" [--offset N]  scroll the conversation to the first message or tool holding the text,
+//                                   N pixels below the top of the panel (default 60, under the sticky prompt)
 //   shot <out.png> [--clip window|panel|editor|x,y,w,h]
 //   transcript [--session <id>] [--json]   the session, from its file in the learner Claude configuration
 //   panel                           open a Claude Code tab (vscode.ps1 signin)
@@ -188,7 +190,30 @@ export class Driver {
       // Quick open takes `path:line`, and reveals the line in the middle of the editor
       await page.keyboard.type(line ? `${file}:${line}` : file);
       await page.locator(SELECTORS.quickInputRow).first().waitFor({ state: "visible", timeout: 10000 });
-      await sleep(400);
+      // The rows follow the typed text with a delay: Enter on the first row before they caught up opened
+      // .gitignore for ".github/workflows/mega-linter.yml". Wait for the row naming the file and its folder
+      // A row reads "<name> <folder>, <kind>" ("<name>, <kind>" at the root), and a recently opened file of
+      // the same name can come first: pick the row of this file, wherever it is
+      const base = path.posix.basename(file).toLowerCase();
+      const folder = path.posix.dirname(file.replace(/\\/g, "/")).toLowerCase();
+      const expected = folder === "." ? base : `${base} ${folder}`;
+      let index = -1;
+      let labels = [];
+      for (let i = 0; i < 40 && index < 0; i++) {
+        await sleep(250);
+        labels = await page
+          .locator(SELECTORS.quickInputRow)
+          .evaluateAll((rows) => rows.map((row) => row.getAttribute("aria-label") || ""))
+          .catch(() => []);
+        index = labels.findIndex((label) => label.toLowerCase().replace(/\\/g, "/").split(",")[0].trim() === expected);
+      }
+      if (index < 0) {
+        await page.keyboard.press("Escape");
+        throw new Error(`quick open did not find ${file} (${JSON.stringify(expected)}) in ${JSON.stringify(labels.slice(0, 4))}`);
+      }
+      for (let i = 0; i < index; i++) {
+        await page.keyboard.press("ArrowDown");
+      }
       await page.keyboard.press("Enter");
       await page.locator(SELECTORS.quickInput).first().waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
       await sleep(700);
@@ -459,10 +484,20 @@ export class Driver {
     const frame = await this.waitPanel();
     const box = frame.locator(SELECTORS.input);
     await box.click();
-    // insertText puts the whole prompt in at once: a new line typed as Enter would send half of it
-    await this.page.keyboard.insertText(prompt);
+    // Line by line: insertText of a whole prompt drops its new lines in this plaintext-only box ("it,\nand"
+    // arrived as "it,and"), and Enter would send half of it. Shift+Enter is the new line a learner types
+    const lines = prompt.split(/\r?\n/);
+    for (const [index, line] of lines.entries()) {
+      if (index > 0) {
+        await this.page.keyboard.press("Shift+Enter");
+      }
+      if (line) {
+        await this.page.keyboard.insertText(line);
+      }
+    }
     const typed = await box.evaluate((node) => node.innerText);
-    if (normalize(typed) !== normalize(prompt)) {
+    const keepLines = (text) => text.replace(/[  \t]+/g, " ").replace(/ *\n[ \n]*/g, "\n").trim();
+    if (keepLines(typed) !== keepLines(prompt)) {
       throw new Error(`the prompt box holds something else than the prompt: ${typed.slice(0, 200)}`);
     }
     await this.page.keyboard.press("Enter");
@@ -677,9 +712,77 @@ export class Driver {
     await this.page.mouse.move(this.viewport.width * 0.62, 8);
     await sleep(400);
     const clip = await this.clip(clipName);
+    await this.neutralizePaths();
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     await this.page.screenshot({ path: out, clip });
     return { shot: path.resolve(out), clip: clipName || "window", area: clip || { x: 0, y: 0, ...this.viewport } };
+  }
+
+  // A published picture never shows the machine: the learner's home folder (C:\Users\<name>, /c/Users/<name>,
+  // and the e2e folder under it) reads "~" in every frame, as render-transcript does for the course pictures.
+  // Only the rendered text changes, for the picture: VS Code redraws it at the next change
+  async neutralizePaths() {
+    for (const frame of this.page.frames()) {
+      await frame
+        .evaluate(() => {
+          const patterns = [
+            /[A-Za-z]:[\\/]Users[\\/][^\\/\s"'`]+(?:[\\/]megalinter-e2e)?/gi,
+            /\/[a-z]\/Users\/[^/\s"'`]+(?:\/megalinter-e2e)?/gi,
+          ];
+          const walker = document.createTreeWalker(document.body || document, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            let text = node.nodeValue;
+            for (const pattern of patterns) {
+              text = text.replace(pattern, "~");
+            }
+            // Windows-only cache folders, as the course's other pictures show them on Linux and macOS
+            text = text
+              .replace(/AppData([\\/])Local\1npm-cache/gi, ".npm")
+              .replace(/AppData([\\/])Local/gi, ".local")
+              .replace(/AppData([\\/])Roaming/gi, ".config");
+            if (text !== node.nodeValue) {
+              node.nodeValue = text;
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  // Older parts of a long conversation are scrolled away: brings the first element whose own text holds
+  // the text back near the top of its scrolling container, for the picture
+  async scrollTo(text, offset = 60) {
+    const frame = await this.waitPanel();
+    const found = await frame.evaluate(
+      ({ text, offset }) => {
+        const needle = text.toLowerCase();
+        const candidates = [...document.querySelectorAll("body *")].filter(
+          (node) => node.children.length < 8 && (node.innerText || "").toLowerCase().includes(needle),
+        );
+        // The innermost element holding the text
+        const target = candidates.find((node) => ![...node.children].some((child) => (child.innerText || "").toLowerCase().includes(needle)));
+        if (!target) {
+          return null;
+        }
+        let scroller = target.parentElement;
+        while (scroller && !(scroller.scrollHeight > scroller.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(scroller).overflowY))) {
+          scroller = scroller.parentElement;
+        }
+        if (!scroller) {
+          target.scrollIntoView({ block: "start" });
+          return { text: target.innerText.slice(0, 80), scrolled: "page" };
+        }
+        const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - offset;
+        scroller.scrollTop = Math.max(0, top);
+        return { text: target.innerText.slice(0, 80), scrollTop: scroller.scrollTop };
+      },
+      { text, offset },
+    );
+    if (!found) {
+      throw new Error(`no element of the panel holds "${text}"`);
+    }
+    await sleep(600);
+    return { scrolledTo: found };
   }
 
   async dom(out) {
@@ -864,6 +967,9 @@ async function main() {
         break;
       case "state":
         result = await driver.state();
+        break;
+      case "scrollto":
+        result = await driver.scrollTo(rest[0], Number(options.offset ?? 60));
         break;
       case "shot":
         result = await driver.shot(rest[0] || "shot.png", options.clip);

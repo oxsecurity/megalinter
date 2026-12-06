@@ -191,7 +191,19 @@ Add each one as it is found, with the date.
   learner's commits. Say so in the report
 - **2026-12-05, Claude Code on Windows prefers its PowerShell tool.** The allowlist names each command for
   `PowerShell(...)` as well as `Bash(...)`, or every PowerShell call is a denial no learner would see
-- **2026-12-05, answer an agent's question in its own session.** A learner keeps the conversation open:
+- **2026-12-06, the VS Code panel drops the newlines of a prompt** typed in one go ("languagesand"):
+  `drive.mjs` types it line by line with Shift+Enter between the lines
+- **2026-12-06, pictures leak the maintainer's machine**: home paths, `AppData`, and in the status bar the
+  git blame author name. `drive.mjs shot` replaces the paths with `~`, `.local`, `.config`; crop the
+  status bar out of every window picture
+- **2026-12-06, quick open picks the wrong file** when its first row is not the exact path: `drive.mjs
+  open` waits for the row whose label is the file and its folder. Root files have no folder suffix
+- **2026-12-06, a long answer scrolls past what the picture needs**: `drive.mjs scrollto "<text>"
+  --offset N` puts that message N pixels under the sticky prompt. Pill boxes come from `drive.mjs locate`
+  (editor lines), never from guessed pixels
+- **2026-12-06, an AskUserQuestion with several tabs** needs every answer in one `drive.mjs answer`
+  call, in tab order. Read the questions from the session file first: `state` only shows the open tab
+- **2026-12-06, answer an agent's question in its own session.** A learner keeps the conversation open:
   send the lab's answer with `E2E_RESUME=<session id>` (printed by `transcript.mjs`), never in a new session
 - **2026-12-05, `gh repo fork` copies every branch.** The fork page copies `main` only: use
   `--default-branch-only`, or `init` finds branches no learner has
