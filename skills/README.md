@@ -86,7 +86,7 @@ MegaLinter releases.
 - A rule exception for a false positive always requires user confirmation
 - Disabling a linter, making it non-blocking and accepting errors as debt (`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` set to the current count plus one) are offered **only while MegaLinter is being set up** (install or upgrade, or MegaLinter not on the default branch yet), always with user confirmation; accepting errors is never proposed for security linters. Afterwards errors are fixed, not bypassed; `megalinter-check` proposes lowering the thresholds as errors get fixed
 - Commits are never pushed to the default branch (`main`/`master`)
-- Force-push is never used, with a single exception: when the MegaLinter CI job pushed its own `[MegaLinter] Apply linters fixes` commit, `megalinter-check` amends it with a 🤖 prefix and re-pushes it with `--force-with-lease`, which re-triggers the CI checks that a token-authored push does not trigger (on the default branch, the user is asked first)
+- Force-push is never used. When the MegaLinter CI job pushed its own `[MegaLinter] Apply linters fixes` commit, `megalinter-check` pulls it and pushes an empty commit, which re-triggers the CI checks that a token-authored push does not trigger (on the default branch, the user is asked first)
 
 ## Maintenance
 
