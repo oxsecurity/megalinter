@@ -12712,11 +12712,13 @@
 <p>Activate the reporter (<code>SARIF_REPORTER: true</code>) to generate JSON report file.</p>
 <p>If you want GitHub to handle the SARIF file to display it in its UI, add the following step in your GitHub Action Workflow.</p>
 <div class="highlight"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Upload MegaLinter scan results to GitHub Security tab</span>
-<span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">success() || failure()</span>
-<span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github/codeql-action/upload-sarif@v2</span>
-<span class="nt">with</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">sarif_file</span><span class="p">:</span><span class="w"> </span><span class="s">'megalinter-reports/megalinter-report.sarif'</span>
+<span class="w">  </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">success() || failure()</span>
+<span class="w">  </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github/codeql-action/upload-sarif@v4</span>
+<span class="w">  </span><span class="nt">with</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">sarif_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">megalinter-reports/megalinter-report.sarif</span>
 </code></pre></div>
+<p>The job needs the <code>security-events: write</code> permission.</p>
+<p>The report holds one SARIF run, named <strong>MegaLinter</strong>, with the findings of every linter: each rule id starts with the linter key (<code>PYTHON_BANDIT/B311</code>). GitHub code scanning accepts at most 25 runs in one upload, fewer than the linters of most MegaLinter runs. Set <code>SARIF_REPORTER_MERGE_RUNS: false</code> to get one run per linter, for tools that need it: the report of each linter is also in <code>megalinter-reports/sarif/</code>.</p>
 <h2 id="configuration">Configuration</h2>
 <table>
 <thead>
@@ -12746,6 +12748,11 @@
 <td>SARIF_REPORTER_LINTERS</td>
 <td>List of linter keys that will output SARIF (if not set, all SARIF compliant linters will output SARIF)</td>
 <td><code>[]</code></td>
+</tr>
+<tr>
+<td>SARIF_REPORTER_MERGE_RUNS</td>
+<td>Merge the findings of every linter into one SARIF run named MegaLinter (GitHub accepts at most 25 runs)</td>
+<td><code>true</code></td>
 </tr>
 </tbody>
 </table>

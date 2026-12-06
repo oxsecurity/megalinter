@@ -16443,6 +16443,21 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>zizmor and TFLint no longer fail with a 401</strong> from GitHub when the CI passes <code>GITHUB_TOKEN</code> to MegaLinter without unsecuring it: a hidden token (<code>HIDDEN_BY_MEGALINTER</code>) is no longer sent to the tools<ul>
+<li>zizmor runs its offline audits instead of failing on every workflow</li>
+<li>TFLint downloads its plugins anonymously instead of not running at all</li>
+<li>To give them the real token, add <code>GITHUB_TOKEN</code> to <code>ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES</code> or <code>TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES</code></li>
+</ul>
+</li>
+<li><strong><code>FILTER_REGEX_EXCLUDE</code> no longer excludes too much from the scanners</strong> that read the whole repository (jscpd, trivy, checkov, grype...): MegaLinter forwards a folder to them only when the regex excludes every file below it<ul>
+<li><code>web/(dist|vendor)/</code> used to forward the whole <code>web</code> folder, so <code>web/src</code> was no longer scanned: it now forwards <code>web/dist</code> and <code>web/vendor</code></li>
+<li><code>build/.*\.js</code> no longer forwards <code>build</code></li>
+<li>Separator classes such as <code>[\\/]</code> are read as <code>/</code></li>
+</ul>
+</li>
+<li><strong>PYTHON_PYLINT no longer fails with <code>E0015 Unrecognized option found: suggestion-mode</code></strong> on repositories without their own pylint configuration: MegaLinter's default <code>.pylintrc</code> no longer sets the option pylint 4 removed (<a href="https://github.com/oxsecurity/megalinter/issues/8419">#8419</a>)</li>
+<li><strong>SQL_SQLFLUFF no longer fails with <code>No such option '--format'</code></strong> when <code>APPLY_FIXES</code> and <code>SARIF_REPORTER</code> are both on: <code>sqlfluff fix</code> can not write SARIF, so its findings are read from its text output</li>
+<li><strong>GO_GOLANGCI_LINT runs in native mode with an old Go on the machine</strong>: golangci-lint needs Go 1.26 or newer to load the packages. With an older Go, MegaLinter now installs its own Go, after asking (or directly with <code>NATIVE_INSTALL_RUNTIMES: auto</code>)</li>
 <li><strong><code>JSON_REPORTER: true</code> no longer crashes</strong> with the full MegaLinter image when it suggests a flavor: the run ended without writing <code>mega-linter-report.json</code></li>
 <li><strong>More secrets hidden</strong> from <code>LOG_LEVEL: DEBUG</code> logs and from linter processes, see <a href="https://megalinter.io/latest/config-variables-security/#default-secured-variables">Default secured variables</a><ul>
 <li><strong><code>CI_REPOSITORY_URL</code></strong>, where GitLab embeds the job token</li>
@@ -16662,6 +16677,11 @@
 <li>
 <p>Reporters</p>
 <ul>
+<li>The <strong>SARIF report</strong> uploads to the GitHub Security tab again: GitHub accepts at most <strong>25 runs</strong> in one upload, and the report had one per linter (44 on a full image)<ul>
+<li>The report now holds one run named <strong>MegaLinter</strong>, whose rule ids start with the linter key (<code>PYTHON_BANDIT/B311</code>)</li>
+<li><code>SARIF_REPORTER_MERGE_RUNS: false</code> keeps one run per linter, see <a href="https://megalinter.io/latest/reporters/SarifReporter/">SARIF reporter</a></li>
+</ul>
+</li>
 <li>Plugin linters show <strong>(plugin)</strong> after their name in the console and pull request summaries, and link to <strong>their page in the <a href="https://megalinter.io/latest/plugins/">plugins catalog</a></strong> (plugins out of the catalog link to the tool of their author)</li>
 <li>The <strong>JSON report</strong> (<code>JSON_REPORTER: true</code>) gives coding agents and tools what they need without parsing logs. Existing fields are unchanged<ul>
 <li>Each linter has a <strong><code>blocking</code></strong> flag, and its <strong><code>findings</code></strong> (file, line, column, rule, level, message) when the <strong>SARIF</strong> report is enabled (<code>SARIF_REPORTER: true</code>)</li>
@@ -16753,6 +16773,8 @@
 <li>
 <p>Agent Skills</p>
 <ul>
+<li><strong>megalinter-check</strong> no longer force-pushes: after MegaLinter pushed its own fix commit, it pulls it and <strong>pushes an empty commit</strong> to re-run the checks. Coding agents in an automatic permission mode refused the force-push, and the pull request stayed without checks</li>
+<li><strong>megalinter-setup</strong> now excludes generated and vendored folders with a <strong>plain regular expression</strong> such as <code>(web/dist/|web/vendor/)</code>, or <code>ADDITIONAL_EXCLUDED_DIRECTORIES</code>: MegaLinter forwards those folders to the scanners that read the whole repository, instead of a regex with backslash alternatives for Windows that MegaLinter can not read, and an extra exclusion in each scanner's own config</li>
 <li><strong>megalinter-fix</strong> can now <strong>make MegaLinter pass without fixing everything today</strong>, during the setup of MegaLinter: ask it to accept the remaining errors, and pay them back later (<a href="https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later">details</a>)<ul>
 <li>It asks, per linter still in error: fix now, accept as debt, or report without blocking</li>
 <li>Accepted debt is <strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code></strong> set to the current error count plus one: the linter keeps reporting, today's errors pass, one more fails</li>
@@ -17134,6 +17156,7 @@
 <li><a href="https://snakemake.github.io/">snakemake</a> from 9.27.1 to <strong>9.27.2</strong> on 2026-12-05</li>
 <li><a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell">cspell</a> from 10.5.0 to <strong>10.5.2</strong> on 2026-12-05</li>
 <li><a href="https://vale.sh/">vale</a> from 3.26.0 to <strong>3.28.1</strong> on 2026-12-05</li>
+<li><a href="https://black.readthedocs.io/en/stable/">black</a> from 26.10.1 to <strong>26.12.0</strong> on 2026-12-06</li>
 </ul>
 </li>
 </ul>
