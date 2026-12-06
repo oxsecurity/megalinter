@@ -50,6 +50,12 @@ else
   warn "no Chrome on 9222: captures and clicks with no API NOT COVERED (chrome --remote-debugging-port=9222, signed in to GitHub)"
 fi
 
+# Claude Code reads the CLAUDE.md files of every folder above the learner clone, ~/.claude/CLAUDE.md included
+# (as project instructions): under $HOME, the learner agent follows the maintainer's own instructions
+if [ -f "$HOME/.claude/CLAUDE.md" ] || [ -f "$HOME/CLAUDE.md" ]; then
+  warn "$HOME holds a CLAUDE.md: clone the learner fork outside $HOME (for example C:/megalinter-e2e/projects), or the learner agent follows it"
+fi
+
 # The course's agent screenshots: VS Code with the Claude Code extension, driven by scripts/vscode/ (Windows)
 case "$(uname -s)" in
 MINGW* | MSYS* | CYGWIN*)

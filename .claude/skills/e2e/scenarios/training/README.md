@@ -203,6 +203,10 @@ Add each one as it is found, with the date.
   (editor lines), never from guessed pixels
 - **2026-12-06, an AskUserQuestion with several tabs** needs every answer in one `drive.mjs answer`
   call, in tab order. Read the questions from the session file first: `state` only shows the open tab
+- **2026-12-06, the learner agent read the maintainer's `~/.claude/CLAUDE.md`**: Claude Code loads the
+  `CLAUDE.md` of every folder above the clone, so a clone under `$HOME` inherits the maintainer's own
+  instructions ("as your CLAUDE.md asks" in a reply). Clone the learner fork outside `$HOME`
+  (`C:/megalinter-e2e/projects`); `preflight.sh` warns
 - **2026-12-06, the maintainer's fork runs Socket Security checks**, which no learner has: they show
   in merge boxes, check counts and agent reports. Drop them from every picture (see `training-update`)
 - **2026-12-06, answer an agent's question in its own session.** A learner keeps the conversation open:
