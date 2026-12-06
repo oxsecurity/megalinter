@@ -14,13 +14,13 @@ changed key, the MegaLinter pull request comment of every CI run, GitHub pages c
 
 ## Result
 
-| Lab        | Status                                                                                     |
-|------------|--------------------------------------------------------------------------------------------|
-| 1.1 to 1.5 | PASS, pictures in course #11 (merged), claim pictures in #12                               |
-| 2.1 to 2.6 | PASS, pictures and text in #12                                                             |
-| 2.7        | BLOCKED: step 1 pictured; the upload fails until MegaLinter #9784 is in the beta image     |
-| 2.8 to 2.10| PASS, pictures and text in #12                                                             |
-| Level 2    | `check --level 2`: every lab passes but 2.7                                                |
+| Lab         | Status                                                                                 |
+|-------------|----------------------------------------------------------------------------------------|
+| 1.1 to 1.5  | PASS, pictures in course #11 (merged), claim pictures in #12                           |
+| 2.1 to 2.6  | PASS, pictures and text in #12                                                         |
+| 2.7         | BLOCKED: step 1 pictured; the upload fails until MegaLinter #9784 is in the beta image |
+| 2.8 to 2.10 | PASS, pictures and text in #12                                                         |
+| Level 2     | `check --level 2`: every lab passes but 2.7                                            |
 
 ## Findings
 
