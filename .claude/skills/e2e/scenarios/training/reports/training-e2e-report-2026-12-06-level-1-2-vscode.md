@@ -12,18 +12,18 @@ Goal: every course picture taken for real, with numbered pills cited `(n)` in En
 Spanish: the agent panel beside the open file, each MegaLinter configuration change with a pill per
 changed key, the MegaLinter pull request comment of every CI run, GitHub pages cropped with pills.
 
-Results page, with every picture: https://claude.ai/artifact/68BMNpMptjpxnAnRmdkFox (private until shared).
+Results page, with every picture: <https://claude.ai/artifact/68BMNpMptjpxnAnRmdkFox> (private until shared).
 Course pull request #12 merged on 2026-12-06.
 
 ## Result
 
-| Lab         | Status                                                                                 |
-|-------------|----------------------------------------------------------------------------------------|
-| 1.1 to 1.5  | PASS, pictures in course #11 (merged), claim pictures in #12                           |
-| 2.1 to 2.6  | PASS, pictures and text in #12                                                         |
-| 2.7         | PASS once #9784 reached the beta image: the Security tab and reporters pictured         |
-| 2.8 to 2.10 | PASS, pictures and text in #12, Level 2 claim (answer and form) pictured               |
-| Level 2     | `check --level 2`: all 15 labs pass                                                    |
+| Lab         | Status                                                                          |
+|-------------|---------------------------------------------------------------------------------|
+| 1.1 to 1.5  | PASS, pictures in course #11 (merged), claim pictures in #12                    |
+| 2.1 to 2.6  | PASS, pictures and text in #12                                                  |
+| 2.7         | PASS once #9784 reached the beta image: the Security tab and reporters pictured |
+| 2.8 to 2.10 | PASS, pictures and text in #12, Level 2 claim (answer and form) pictured        |
+| Level 2     | `check --level 2`: all 15 labs pass                                             |
 
 ## Findings
 
