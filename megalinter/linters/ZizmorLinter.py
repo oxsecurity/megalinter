@@ -27,9 +27,7 @@ class ZizmorLinter(megalinter.Linter):
         return {
             key: value
             for key, value in env.items()
-            if not (
-                key in ZIZMOR_TOKEN_VARIABLES and value == config.HIDDEN_VALUE
-            )
+            if not (key in ZIZMOR_TOKEN_VARIABLES and value == config.HIDDEN_VALUE)
         }
 
     def execute_lint_command(self, command):
