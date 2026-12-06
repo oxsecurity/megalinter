@@ -187,8 +187,9 @@ export class Driver {
       await page.keyboard.press("Escape");
       await page.keyboard.press("Control+P");
       await page.locator(SELECTORS.quickInputBox).first().waitFor({ state: "visible", timeout: 5000 });
-      // Quick open takes `path:line`, and reveals the line in the middle of the editor
-      await page.keyboard.type(line ? `${file}:${line}` : file);
+      // The line is revealed after the file opens: quick open lists no file row for a dot-file
+      // typed as `path:line` (".pre-commit-config.yaml:1" found only the Claude Code tab)
+      await page.keyboard.type(file);
       await page.locator(SELECTORS.quickInputRow).first().waitFor({ state: "visible", timeout: 10000 });
       // The rows follow the typed text with a delay: Enter on the first row before they caught up opened
       // .gitignore for ".github/workflows/mega-linter.yml". Wait for the row naming the file and its folder
@@ -219,6 +220,13 @@ export class Driver {
       await sleep(700);
     }
     if (line) {
+      // Go to Line puts the cursor on it, then the line is scrolled to the top of the editor
+      await page.keyboard.press("Control+G");
+      await page.locator(SELECTORS.quickInputBox).first().waitFor({ state: "visible", timeout: 5000 });
+      await page.keyboard.type(String(line));
+      await page.keyboard.press("Enter");
+      await page.locator(SELECTORS.quickInput).first().waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
+      await sleep(300);
       await this.revealTop(Number(line));
     }
     return { opened: files, line: line ? Number(line) : undefined };
