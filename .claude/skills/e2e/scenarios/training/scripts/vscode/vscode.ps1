@@ -202,8 +202,11 @@ function Sync-LearnerPlugin {
     }
     elseif (-not $InstallOnly) {
         # A learner installs the plugin on the day: the walk uses the latest one
+        # plugin update keeps the cached copy while the version number is unchanged, which is the case of every
+        # commit of a branch: install it again to get the skills of the branch head
         & $claude.Source plugin marketplace update megalinter | Out-Null
-        & $claude.Source plugin update megalinter@megalinter | Out-Null
+        & $claude.Source plugin uninstall megalinter@megalinter | Out-Null
+        & $claude.Source plugin install megalinter@megalinter | Out-Null
     }
 }
 
@@ -273,11 +276,12 @@ switch ($Action) {
             throw "Port $Port is used by another program: pass -Port"
         }
         Initialize-Profile
+        Set-LearnerModel
+        # Sets CLAUDE_CONFIG_DIR: the plugin commands below must act on the learner's configuration, never the maintainer's
+        Initialize-LearnerEnvironment
         if (-not $NoPluginUpdate) {
             Sync-LearnerPlugin
         }
-        Set-LearnerModel
-        Initialize-LearnerEnvironment
         Add-Type -TypeDefinition $HiddenDesktopSource
         $processId = [MegaLinterE2eDesktop]::Start($Desktop, $code, "`"$code`" $(Get-CodeArgument $target)")
         Wait-DebugPort
