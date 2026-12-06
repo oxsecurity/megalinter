@@ -84,7 +84,7 @@ class Linter:
     windows_files_not_linted = ()
     windows_truncation_message = None
     # Token variables removed from the linter environment when MegaLinter hides them
-    hidden_token_variables = GITHUB_TOKEN_VARIABLES
+    hidden_token_variables: tuple[str, ...] = GITHUB_TOKEN_VARIABLES
 
     # Constructor: Initialize Linter instance with name and config variables
     def __init__(self, params=None, linter_config=None):
