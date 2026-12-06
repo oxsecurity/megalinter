@@ -95,6 +95,9 @@ A lab ends only when the three passes and the check are done. Record the result 
   `gh repo edit <login>/<name> --description "megalinter-training e2e throwaway repository"`, so
   `reset-fork.sh` can delete it before the next walk. A name already taken makes the lab's
   `gh repo create` fail
+- Level 3 prompts are short on purpose: the Do step after a prompt lists the questions the MegaLinter
+  skills ask and the answer to give. Send each answer in the same session (`E2E_RESUME`). A question the
+  lab does not list, or a listed one the skill never asks, is a finding about the lab or the skill
 - Lab 3.2: the setup Pull Request of `megalinter-training-cli` is red on purpose (the seeded findings);
   run `scripts/prflow.sh <login>/megalinter-training-cli <pr> --no-merge` to see the MegaLinter check
   fail, then run the lab's check while the Pull Request is still open
