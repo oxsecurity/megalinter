@@ -8,7 +8,7 @@ login="$(gh api user --jq .login | tr -d '\r')"
 fork="$login/$E2E_FORK_NAME"
 
 if [ "${1:-}" != "--yes" ]; then
-  echo "This deletes $fork on GitHub (if it exists) and $RUN. Re-run with --yes to proceed."
+  echo "This deletes $fork on GitHub (if it exists), the Level 3 repositories marked as throwaways, and $RUN. Re-run with --yes to proceed."
   exit 2
 fi
 if gh repo view "$fork" >/dev/null 2>&1; then
@@ -34,6 +34,20 @@ if [ -n "$existing" ]; then
   gh repo delete "$login/$name" --yes
   sleep 5
 fi
+# The Level 3 repositories of an earlier walk (config, cli, flavor, legacy) live next to the fork, under
+# the same account: a name already taken makes the lab's gh repo create fail. Only a repository marked
+# as a throwaway by the walk (runbook, Level 3) is deleted, never one this account uses for real
+repo_marker="megalinter-training e2e throwaway repository"
+level3_repos="$(node -e 'const u=require(process.argv[1]);console.log(u.repos.filter((r)=>r.level===3).map((r)=>r.name).join(" "))' "$COURSE/training-universe.json")"
+for name in $level3_repos; do
+  gh repo view "$login/$name" >/dev/null 2>&1 || continue
+  description="$(gh repo view "$login/$name" --json description --jq .description | tr -d '\r')"
+  if [ "$description" = "$repo_marker" ]; then
+    gh repo delete "$login/$name" --yes
+  else
+    echo "Kept $login/$name: it is not marked as a throwaway. Delete it by hand before walking Level 3, or use another account."
+  fi
+done
 # The fork page copies the main branch only by default; gh copies every branch unless told
 gh repo fork oxsecurity/megalinter-training --clone=false --fork-name "$E2E_FORK_NAME" --default-branch-only
 for _ in 1 2 3 4 5 6; do

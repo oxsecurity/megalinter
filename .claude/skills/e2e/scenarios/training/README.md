@@ -23,7 +23,6 @@ nobody predicted.
 | `scripts/learner-env.sh`      | Run by Claude Code before each Bash command: hides a maintainer's global `mega-linter-runner` from the agent                         |
 | `scripts/transcript.mjs`      | Turns a Claude Code `stream-json` session into a readable log: tool calls, permission denials, questions, final answer               |
 | `scripts/prflow.sh`           | Waits for a GitHub Pull Request's checks, merges it when green, and shows the failing jobs when red                                  |
-| `scripts/glflow.sh`           | The same for a GitLab.com merge request and its pipeline                                                                             |
 | `scripts/review-lab.mjs`      | Per lab, every image with its pills, the text around it, and the file to open                                                        |
 | `scripts/showcase.py`         | Builds the HTML page of a batch of runs from `run.json`, to publish as an artifact                                                   |
 | `reports/`                    | One Markdown report per run                                                                                                          |
@@ -42,13 +41,10 @@ can not do it itself:
 
 - a **throwaway GitHub account** (or the user's own, with a clearly named throwaway fork), `gh` signed
   in with the `repo`, `workflow` and `delete_repo` scopes
-- a **throwaway GitLab.com account** for Level 3, with a personal access token in `GITLAB_E2E_TOKEN`
-  (`api` scope), and its identity verification done: new accounts may not run shared-runner pipelines
-  until then, which no script can do
 - the **coding agents** to walk with, installed and signed in. Claude Code walks every level; the
   others (`codex`, `gemini`, `copilot`) walk Level 1. Preflight reports which are present
-- a **Chrome signed in to GitHub and GitLab**, started with `--remote-debugging-port=9222`, for the
-  captures and the clicks with no API (the Actions banner of a new fork, the GitLab merge request page)
+- a **Chrome signed in to GitHub**, started with `--remote-debugging-port=9222`, for the captures and
+  the clicks with no API (the Actions banner of a new fork)
 - for Level 3: a free **Grafana Cloud** stack and a **Google AI Studio** key in the environment
   (`E2E_GRAFANA_*`, `E2E_GOOGLE_API_KEY`), or those two labs are reported as not covered
 
@@ -88,7 +84,7 @@ fork** first, which the answer should almost always be yes to.
 8. **Open one Pull Request per repository**, cross-linked, MegaLinter first, then the course, each with
    its own `CHANGELOG.md` entry (`## [Unreleased]` here, `## YYYY-MM-DD` in the course). Later fixes of
    the same run go on the same branch and Pull Request, never a new one.
-9. **Clean up**: delete the throwaway fork, GitLab projects and ghcr packages, unless the user wants to
+9. **Clean up**: delete the throwaway fork, the Level 3 repositories and ghcr packages, unless the user wants to
    look at them.
 
 ## Rules for the run
@@ -141,7 +137,7 @@ Add each one as it is found, with the date.
 - **An agent is not a beginner.** It reads past ambiguities a first-timer stops at, because it knows the
   product. Treat every sentence you had to re-read as a finding, and say that prose clarity was not
   really tested
-- **The browser is driven by script**, so the GitHub and GitLab pages are checked for what they show, not
+- **The browser is driven by script**, so the GitHub pages are checked for what they show, not
   for how obvious the next click is
 - **Agent output varies.** A single green walk does not prove a prompt works every time: Level 1 should
   be walked at least twice with Claude Code before a release
@@ -149,7 +145,7 @@ Add each one as it is found, with the date.
   reference and gets the walk
 - Lab 1.1 installs tools that are already installed: it is read and its screenshots are checked, never
   performed
-- Labs that depend on a free service quota (GitLab minutes, the Grafana and Google AI Studio free tiers)
+- Labs that depend on a free service quota (the Grafana and Google AI Studio free tiers)
   may be skipped when the account has none left: say so
 
 $ARGUMENTS

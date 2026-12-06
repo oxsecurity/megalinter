@@ -130,7 +130,7 @@ command (`npx`, `git`, `gh`, `uv`...) in a fence outside "Under the hood" (Lab 1
 
 ### Two rules about the reader, and they are hard rules
 
-**Every action is a prompt to the coding agent, or a click in GitHub or GitLab.** The only exception
+**Every action is a prompt to the coding agent, or a click in GitHub.** The only exception
 is Lab 1.1, which installs the agent and the tools. A command may only appear inside a collapsed
 "Under the hood" block, as an explanation of what the agent ran, never as an instruction. There is no
 fenced `bash` block outside such a block anywhere after Lab 1.1, and adding one is a regression.

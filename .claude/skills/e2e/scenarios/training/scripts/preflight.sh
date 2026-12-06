@@ -41,14 +41,13 @@ for agent in claude codex gemini copilot; do
 done
 [ "$agents" -gt 0 ] || miss "no coding agent installed"
 
-if [ -n "${GITLAB_E2E_TOKEN:-}" ]; then ok "GITLAB_E2E_TOKEN set"; else warn "GITLAB_E2E_TOKEN not set: Level 3 GitLab labs NOT COVERED"; fi
 if [ -n "${E2E_GRAFANA_URL:-}" ]; then ok "Grafana Cloud stack"; else warn "E2E_GRAFANA_URL not set: lab 3.7 NOT COVERED"; fi
 if [ -n "${E2E_GOOGLE_API_KEY:-}" ]; then ok "Google AI Studio key"; else warn "E2E_GOOGLE_API_KEY not set: lab 3.8 NOT COVERED"; fi
 
 if curl -fsS -m 3 http://127.0.0.1:9222/json/version >/dev/null 2>&1; then
   ok "Chrome with remote debugging on 9222"
 else
-  warn "no Chrome on 9222: captures and clicks with no API NOT COVERED (chrome --remote-debugging-port=9222, signed in to GitHub and GitLab)"
+  warn "no Chrome on 9222: captures and clicks with no API NOT COVERED (chrome --remote-debugging-port=9222, signed in to GitHub)"
 fi
 
 if [ "$missing" -gt 0 ]; then

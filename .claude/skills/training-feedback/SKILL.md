@@ -55,7 +55,7 @@ A learner's remark is a hypothesis. Verify it three ways:
    ```
 
    Look for the usual causes: Actions never enabled on the fork (the banner click), `init` not run, the
-   course branch still the default, a secret missing, a free-tier limit reached (GitLab minutes, the LLM
+   course branch still the default, a secret missing, a free-tier limit reached (the Grafana Cloud free tier, the LLM
    key quota), an agent that did something different from the prompt
 3. **Reproduce** the step on a throwaway fork when the cause is not visible. A fix based on a guess is
    worse than a reply that says "we are checking"

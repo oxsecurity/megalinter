@@ -1,6 +1,6 @@
 ---
 name: e2e
-description: End to end tests of MegaLinter that unit tests and linter container tests can not cover, one scenario per feature. Today there is one scenario - the MegaLinter training course walked as a learner (a fork of megalinter-training, each lab's prompts sent to a real headless coding agent, GitHub and GitLab driven for real, every screenshot looked at, defects fixed in the repository that owns them). Use when the user asks for an end to end / e2e test, to walk the labs, to test the training, to validate the course before a release, or when a MegaLinter change is too broad for training-impact to settle by reading.
+description: End to end tests of MegaLinter that unit tests and linter container tests can not cover, one scenario per feature. Today there is one scenario - the MegaLinter training course walked as a learner (a fork of megalinter-training, each lab's prompts sent to a real headless coding agent, GitHub driven for real, every screenshot looked at, defects fixed in the repository that owns them). Use when the user asks for an end to end / e2e test, to walk the labs, to test the training, to validate the course before a release, or when a MegaLinter change is too broad for training-impact to settle by reading.
 argument-hint: "<training> [scenario arguments]"
 allowed-tools: Bash Read Write Edit Grep Glob
 metadata:
@@ -10,7 +10,7 @@ metadata:
 # End to end tests
 
 Unit tests prove a function, linter tests prove a linter in its image. Neither proves that a person
-following written instructions, with a coding agent, on real GitHub and GitLab, ends where the
+following written instructions, with a coding agent, on real GitHub, ends where the
 instructions say. A scenario here does the whole thing for real and reports what broke.
 
 ## Pick the scenario
@@ -32,7 +32,7 @@ instructions say. A scenario here does the whole thing for real and reports what
 - **Show the results in a claude.ai artifact** when the run captured screens: one page for the batch of
   runs, with each step, its captures and every check, published with the claude-artifacts server and
   private to the user until they share it. Give the user the link and put it in the Pull Request
-- **Clean up** what the run created (throwaway forks, GitLab projects, ghcr packages) once the report is
+- **Clean up** what the run created (throwaway forks, Level 3 repositories, ghcr packages) once the report is
   written, unless the user wants to look at them
 - **Use throwaway accounts and repositories only.** No customer name or private repository in a report,
   a commit or a Pull Request. Secrets go in repository secrets, never in a file

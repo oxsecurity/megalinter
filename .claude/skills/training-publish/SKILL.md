@@ -19,8 +19,8 @@ committed by a GitHub Actions workflow of `oxsecurity/megalinter-training`.
   Platform Engineer**). A badge records that the learner's public repositories are in the state the level
   asks for, checked by an audit. It is **not a certification**, and the claim form says so.
 - **Claim**: the learner opens an issue from `.github/ISSUE_TEMPLATE/claim-level.yml` (label
-  `badge-claim`) with the level, their fork URL, an optional LinkedIn profile URL and, for Level 3, their
-  GitLab project URL. `claim.yml` audits, commits the badge files and closes the issue.
+  `badge-claim`) with the level, their fork URL and an optional LinkedIn profile URL. The Level 3 repositories are
+  found under the same account. `claim.yml` audits, commits the badge files and closes the issue.
 
 A level N claim audits levels 1 to N. Rules **assert outcomes, never procedures**, and every miss names
 the lab, what was looked for and where (see `training-update`, "The learner's fork").
@@ -29,11 +29,11 @@ the lab, what was looked for and where (see `training-update`, "The learner's fo
 
 `.github/workflows/claim.yml` processes input from strangers and commits to `main`. Keep its rules:
 
-1. **Never execute learner code.** The audit reads files through the GitHub and GitLab APIs, clones
+1. **Never execute learner code.** The audit reads files through the GitHub API, clones
    nothing and runs nothing
 2. **Issue fields are untrusted**: they go through environment variables only, never into a shell string
 3. Permissions `contents`, `issues`, `actions: write` on the job only, `read-all` at the top; no secret
-   beyond `GITHUB_TOKEN` (the GitLab audit reads the public API without a token)
+   beyond `GITHUB_TOKEN`
 4. A bounded clone, a timeout, a size cap, `concurrency: badge-claims` without cancelling
 5. A five-try pull-rebase-push loop, because badge commits race
 6. A push made with `GITHUB_TOKEN` triggers nothing: request the site build explicitly with
@@ -49,7 +49,7 @@ learner to pick the level.
 ## Records and art
 
 - `badges/<github-login>.json`: the badge data, with `issuer: OX Security`, each level with its date,
-  the audit issue and the checks passed, `linkedin` and `gitlab` when given. Written by `claim.yml`
+  the audit issue and the checks passed, `linkedin` when given. Written by `claim.yml`
   (`scripts/badges/award.mjs`), never by hand
 - The badge art is an SVG drawn by `scripts/badges/badge-svg.mjs` at each site build, so a template
   change redraws every badge

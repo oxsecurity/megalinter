@@ -26,7 +26,7 @@ You play a new engineer at OX Security. A fictional hackathon prototype called P
 
 ## What you need
 
-- A free GitHub account, and a free GitLab.com account for Level 3
+- A free GitHub account
 - One coding agent: [Claude Code, Codex, GitHub Copilot, Gemini CLI or Cursor](coding-agents.md). Claude Code is the reference of the screenshots, and every lab works with the others. Some agents have a free tier
 - Node.js, Git and `uv`, which Lab 1.1 installs and checks for you
 - Level 3 also uses the free tiers of Grafana Cloud and Google AI Studio
@@ -34,7 +34,7 @@ You play a new engineer at OX Security. A fictional hackathon prototype called P
 ## How it works
 
 1. **Fork** the [training repository](https://github.com/oxsecurity/megalinter-training). Your agent prepares the fork for you in Lab 1.2, so MegaLinter is set up on a clean copy of the practice code
-2. **Follow the labs.** Each step is a prompt for your coding agent, or a click in GitHub or GitLab. You never type commands: they appear only in collapsed "Under the hood" blocks, to show what your agent ran
+2. **Follow the labs.** Each step is a prompt for your coding agent, or a click in GitHub. You never type commands: they appear only in collapsed "Under the hood" blocks, to show what your agent ran
 3. **Check your work.** Each lab ends with a check, which your agent runs for you
 4. **Claim your badge** by opening an issue in the training repository. A GitHub Actions workflow audits your public repositories, then publishes your badge, with an optional link to your LinkedIn profile
 

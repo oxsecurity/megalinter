@@ -6,11 +6,11 @@ Read this before the first lab. The README says what to run; this says how, and 
 
 Every lab is walked at the highest fidelity that can do it, and the report records which one.
 
-| Level | Name     | What it means                                                                                                                                                                      |
-|:------|:---------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| F3    | Agent    | Each prompt sent verbatim to a real headless agent in the learner's clone; GitHub and GitLab acted on for real; CI waited for; the lab's check run                                 |
-| F2    | Scripted | The outcome produced by `gh` / `glab` / `git` / the runner directly, because the prompt needs a person (a browser sign-in, an identity check). The prompt is still read and judged |
-| F1    | Read     | The page read as a learner, links followed, screenshots opened. Nothing performed                                                                                                  |
+| Level | Name     | What it means                                                                                                                                                               |
+|:------|:---------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| F3    | Agent    | Each prompt sent verbatim to a real headless agent in the learner's clone; GitHub acted on for real; CI waited for; the lab's check run                                     |
+| F2    | Scripted | The outcome produced by `gh` / `git` / the runner directly, because the prompt needs a person (a browser sign-in, a click with no API). The prompt is still read and judged |
+| F1    | Read     | The page read as a learner, links followed, screenshots opened. Nothing performed                                                                                           |
 
 F3 is the goal. A lab at F2 or F1 is listed with the reason. Lab 1.1 (tool install) is always F1.
 
@@ -41,12 +41,12 @@ Do them in order, one lab at a time.
    order, with their "You should now see" text. For each:
    - send it with `bash $E2E_TRAINING/scripts/agent-run.sh "<prompt file>"`
    - then verify what the lab says should now be seen (a file, a branch, a Pull Request, a green check),
-     with `gh`, `glab`, `git` or the report JSON, never by trusting the agent's own summary
-   - for the steps that are clicks in GitHub or GitLab, do them with the signed-in Chrome over CDP
+     with `gh`, `git` or the report JSON, never by trusting the agent's own summary
+   - for the steps that are clicks in GitHub, do them with the signed-in Chrome over CDP
      (a Playwright script of your own, kept in `$REPORT_DIR`, not committed, until a click repeats
      often enough to deserve a script here), or with `gh api` when the click has an API equivalent, and
      record the fidelity as F2 for that step
-   - for CI: `scripts/prflow.sh <repo> <pr>` (GitHub) or `scripts/glflow.sh <project> <mr>` (GitLab)
+   - for CI: `scripts/prflow.sh <owner/repo> <pr>`, in the fork and in the Level 3 repositories alike
 3. **Look.** `node $E2E_TRAINING/scripts/review-lab.mjs --lab N.M` lists every image of the lab with its
    pills, the text that cites them and the file to open. **Open every image with the Read tool.** Check
    that the page in the picture is the page the step describes, that every pill number is cited, and that
@@ -87,10 +87,20 @@ A lab ends only when the three passes and the check are done. Record the result 
 
 **Level 3 (Platform setup).**
 
-- Needs GitLab.com (labs 3.2, 3.3), a Grafana Cloud stack (3.7), a Google AI Studio key (3.8) and ghcr
-  (3.6). Report each as not covered when its account or quota is missing
-- GitLab.com free has 400 compute minutes a month: Level 3 should use about six pipelines. Count them,
-  and record the number in the report so the lab text stays honest
+- Needs a Grafana Cloud stack (3.7), a Google AI Studio key (3.8) and ghcr (3.6). Report each as not
+  covered when its account or quota is missing. Everything else runs on the same GitHub account as the fork
+- Level 3 creates repositories next to the fork: `megalinter-training-config` (3.1),
+  `megalinter-training-cli` (3.2), `megalinter-custom-flavor-patchwork` (3.6) and
+  `megalinter-training-legacy` (3.9). Right after the agent creates one, mark it as a throwaway with
+  `gh repo edit <login>/<name> --description "megalinter-training e2e throwaway repository"`, so
+  `reset-fork.sh` can delete it before the next walk. A name already taken makes the lab's
+  `gh repo create` fail
+- Lab 3.2: the setup Pull Request of `megalinter-training-cli` is red on purpose (the seeded findings);
+  run `scripts/prflow.sh <login>/megalinter-training-cli <pr> --no-merge` to see the MegaLinter check
+  fail, then run the lab's check while the Pull Request is still open
+- Lab 3.3: verify the ruleset with `gh api repos/<login>/megalinter-training-cli/rules/branches/main`
+  (a `required_status_checks` rule naming `MegaLinter`), and that the merge box shows the check
+  **Required** while red. `rulesets/main.json` must be in `megalinter-training-config`
 - Lab 3.6 (custom flavor) builds an image: start it first, read on while it runs, expect 15 to 25
   minutes, and delete the ghcr package at the end
 - Labs 3.9 to 3.13 build on the same legacy repository: keep its state between labs, and verify each
@@ -143,7 +153,6 @@ Each fix is its own commit in its own branch and Pull Request. Never fix the env
 - A fork's workflows are disabled until the Actions banner is clicked; a run that "does nothing" is
   usually that
 - Pushes made with `GITHUB_TOKEN` trigger no workflow: the claim and stats workflows dispatch explicitly
-- A new GitLab.com account can not run shared-runner pipelines before identity verification
 - `gh repo delete` needs the `delete_repo` scope, and a freshly created fork can refuse the first read:
   retry once after a few seconds
 - The native mode first run installs linters and is slow; later runs are fast. Time the second run
