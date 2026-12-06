@@ -293,6 +293,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Agent Skills
 
+  - **megalinter-setup** now asks where MegaLinter runs (CI, your machine, or both) when you only ask to "install MegaLinter", instead of setting up CI alone
   - **megalinter-fix** can now **make MegaLinter pass without fixing everything today**, during the setup of MegaLinter: ask it to accept the remaining errors, and pay them back later ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
     - It asks, per linter still in error: fix now, accept as debt, or report without blocking
     - Accepted debt is **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`** set to the current error count plus one: the linter keeps reporting, today's errors pass, one more fails

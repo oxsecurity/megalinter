@@ -31,7 +31,7 @@ MegaLinter can run in CI (Docker, every active linter), natively on the user's m
 | **CI only**                          | step 2 (`--install`)                     | CI checks every active linter. Local runs use Docker                                                               |
 | **Native only** (no CI, or CI later) | "Native mode" alone, skip `--install`    | The user's machine runs the `NATIVE_LINTERS` subset. `--native-setup` creates `.mega-linter.yml` when it is absent |
 
-- Without an answer (non-interactive run, or a request that only says "install MegaLinter"), do **CI only**.
+- A request that only says "install MegaLinter" does not answer this question: ask it, before step 2. Only when nobody can answer (non-interactive run), do **CI only**.
 - Always run `--install` **before** `--native-setup`: the installer backs up and overwrites `.mega-linter.yml`. When adding CI to a native-only repository, re-apply `NATIVE_LINTERS` from the `.megalinter-setup.bak` file.
 - `NATIVE_LINTERS` is a subset of what CI runs: never copy the CI list into it.
 - Native mode is the fast local path, not a replacement for Docker: it works next to CI and Docker, so do not offer it only to users without a container engine.
