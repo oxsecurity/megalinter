@@ -12,6 +12,9 @@ Goal: every course picture taken for real, with numbered pills cited `(n)` in En
 Spanish: the agent panel beside the open file, each MegaLinter configuration change with a pill per
 changed key, the MegaLinter pull request comment of every CI run, GitHub pages cropped with pills.
 
+Results page, with every picture: https://claude.ai/artifact/68BMNpMptjpxnAnRmdkFox (private until shared).
+Course pull request #12 merged on 2026-12-06.
+
 ## Result
 
 | Lab         | Status                                                                                 |
@@ -96,4 +99,5 @@ Numbers follow the order they were met in the walk.
 ## Left to do
 
 - Merge MegaLinter #9786 (zizmor SARIF) and #9756 (skills, e2e scenario, this report)
+- Reword the Lab 2.7 zizmor troubleshooting once #9786 is released
 - Clean up: the fork, `C:\megalinter-e2e`
