@@ -15,6 +15,7 @@ E2E_AGENT_MODEL="${E2E_AGENT_MODEL:-sonnet}"
 E2E_LEVELS="${E2E_LEVELS:-1}"
 E2E_AGENT_TIMEOUT="${E2E_AGENT_TIMEOUT:-900}"
 # The MegaLinter plugin as a learner installs it (/plugin install megalinter@megalinter = oxsecurity/megalinter main):
-# a shallow clone loaded with --plugin-dir, so the walk never depends on the maintainer's installed plugins
-E2E_PLUGIN_DIR="${E2E_PLUGIN_DIR:-$RUN/plugin-megalinter}"
+# a shallow clone loaded with --plugin-dir, so the walk never depends on the maintainer's installed plugins.
+# Beside $RUN, not in it: the projects folder is the learner's, and VS Code shows it in Lab 1.2
+E2E_PLUGIN_DIR="${E2E_PLUGIN_DIR:-$(dirname "$RUN")/plugin-megalinter}"
 export E2E_TRAINING MEGALINTER_REPO COURSE E2E_RUN_ID RUN REPORT_DIR E2E_FORK_NAME E2E_AGENT E2E_AGENT_MODEL E2E_LEVELS E2E_AGENT_TIMEOUT E2E_PLUGIN_DIR

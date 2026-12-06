@@ -6,6 +6,10 @@
 //   diff <file> [--line N]          the file's changes against git HEAD, in VS Code's diff view
 //   locate <file> <text>...         screen boxes of the editor lines holding each text, in percent of the
 //                                   screenshot (--clip as for shot): the pills of annotate.mjs
+//   plocate <text>...               screen boxes of the panel elements holding each text ("text^N": N
+//                                   parents up, a whole message), in percent and pixels (--clip as for shot)
+//   command "<title>"               run a command of the palette by its exact title ("View: Move Editor
+//                                   Group Left": the file left of a panel opened first)
 //   mode <manual|acceptEdits|plan|auto>  the session's permission mode (the learner default is auto)
 //   ask "<prompt>" | --file <f>     send the prompt, accept permission prompts, wait for the end of the turn
 //   answer "<label>"...             answer the agent's question: one option label per question, or free text
@@ -762,6 +766,53 @@ export class Driver {
 
   // Older parts of a long conversation are scrolled away: brings the first element whose own text holds
   // the text back near the top of its scrolling container, for the picture
+  // Screen boxes of the panel elements holding each text (the innermost one; "text^N" climbs N parents,
+  // to box a whole message or table row), in percent of the screenshot taken with the same clip
+  async plocate(texts, clipName) {
+    const frame = await this.waitPanel();
+    const area = (await this.clip(clipName)) || { x: 0, y: 0, ...this.viewport };
+    const pct = (value, total) => Math.round((value / total) * 1000) / 10;
+    const matches = [];
+    for (const spec of texts) {
+      const [, text, up] = spec.match(/^(.*?)(?:\^(\d+))?$/s);
+      const handle = await frame.evaluateHandle(
+        ({ text, up }) => {
+          const needle = text.toLowerCase();
+          const visible = (node) => {
+            const box = node.getBoundingClientRect();
+            return box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;
+          };
+          const candidates = [...document.querySelectorAll("body *")].filter(
+            (node) => (node.innerText || "").toLowerCase().includes(needle) && visible(node),
+          );
+          let target = candidates.find((node) => ![...node.children].some((child) => (child.innerText || "").toLowerCase().includes(needle)));
+          for (let i = 0; target && i < up; i++) {
+            target = target.parentElement;
+          }
+          return target || null;
+        },
+        { text, up: Number(up || 0) },
+      );
+      const element = handle.asElement();
+      // boundingBox() is relative to the main page, through the nested webview frames
+      const box = element ? await element.boundingBox() : null;
+      matches.push(
+        box
+          ? {
+              text: spec,
+              content: ((await element.innerText()) || "").trim().slice(0, 100),
+              px: { x: Math.round(box.x - area.x), y: Math.round(box.y - area.y), w: Math.round(box.width), h: Math.round(box.height) },
+              x: pct(box.x - area.x, area.width),
+              y: pct(box.y - area.y, area.height),
+              w: pct(box.width, area.width),
+              h: pct(box.height, area.height),
+            }
+          : { text: spec, found: 0, hint: "not visible in the panel: scrollto first" },
+      );
+    }
+    return { clip: clipName || "window", matches };
+  }
+
   async scrollTo(text, offset = 60) {
     const frame = await this.waitPanel();
     const found = await frame.evaluate(
@@ -949,6 +1000,13 @@ async function main() {
         break;
       case "locate":
         result = await driver.locate(rest[0], rest.slice(1), options.clip);
+        break;
+      case "command":
+        await driver.command(rest.join(" "));
+        result = { command: rest.join(" ") };
+        break;
+      case "plocate":
+        result = await driver.plocate(rest, options.clip);
         break;
       case "mode":
         result = await driver.setMode(rest[0]);

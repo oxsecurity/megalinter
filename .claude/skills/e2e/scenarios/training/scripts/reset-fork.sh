@@ -64,5 +64,6 @@ if [ "${2:-}" = "--clone" ]; then
   echo "Fork $fork cloned in $RUN/megalinter-training."
 fi
 # The plugin as a learner installs it (agent-run.sh loads it with --plugin-dir)
+rm -rf "$E2E_PLUGIN_DIR"
 git clone -q --depth 1 https://github.com/oxsecurity/megalinter.git "$E2E_PLUGIN_DIR"
 echo "Fork $fork ready. Actions are off until the banner is clicked (lab 1.2)."

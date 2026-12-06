@@ -163,7 +163,12 @@ node "$vs/drive.mjs" shot "$REPORT_DIR/1-3-config.png" --clip editor
 
 `locate` prints, for each text, the line number and the box of each rendered line holding it, in percent
 of the screenshot taken with the same `--clip` (`x`, `y`, `w`, `h`: the shape of the course's
-`annotate.mjs` pills). A line that is not on screen is not found: reveal it with `--line` first. The diff
+`annotate.mjs` pills). A line that is not on screen is not found: reveal it with `--line` first. `plocate`
+does the same in the Claude Code panel: the box of the innermost element holding each text, in percent and
+in pixels, and `"text^N"` climbs N parents to box a whole message, a table or a tool call. Scroll first
+(`scrollto`): only what is on screen is found. When the panel was opened before the file (a session started
+with no file), the file opens on its right: `drive.mjs command "View: Move Editor Group Left"` puts it back
+on the left, as in every course picture. The diff
 view is inline at the editor's width beside the panel, which reads better than side by side.
 
 ## Rules for the run
