@@ -139,9 +139,12 @@ linters:
     native_install:
       method: binary
       version: "${GO_GOLANGCI_LINT_VERSION}"
-      # golangci-lint loads the packages with the go toolchain
+      # golangci-lint loads the packages with the go toolchain, which can not be older than the Go
+      # golangci-lint is built with (go directive of its go.mod): an older host Go is replaced by a
+      # MegaLinter-managed one
       requires:
         - runtime: go
+          version: ">=1.26"
       assets:
         linux/amd64:
           url: https://github.com/golangci/golangci-lint/releases/download/v{{VERSION}}/golangci-lint-{{VERSION}}-linux-amd64.tar.gz

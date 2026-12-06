@@ -101,7 +101,7 @@ Then say, in two lines: the debt stays visible in every report (☑️), and a t
 
 When fixing is not relevant (a false positive, a rule that conflicts with the project style):
 
-- Narrowest first: inline-disable comment on the line → rule exclusion in the linter's config file → `<KEY>_FILTER_REGEX_EXCLUDE` for generated or vendored files that are not the project's own. Every exception carries its reason. Real errors that are only postponed are not false positives: in a setup phase accept them as debt (section 4), afterwards fix them.
+- Narrowest first: inline-disable comment on the line → rule exclusion in the linter's config file → `<KEY>_FILTER_REGEX_EXCLUDE` for generated or vendored files that are not the project's own (a plain alternation of paths with `/`, e.g. `(web/dist/|web/vendor/)`, on every OS). Every exception carries its reason. Real errors that are only postponed are not false positives: in a setup phase accept them as debt (section 4), afterwards fix them.
 - **Setup phase only**: when the linter does not apply to the project at all, `<KEY>_DISABLE_ERRORS: true` (non-blocking) then `DISABLE_LINTERS` (last resort). Never outside a setup phase.
 - The guide gives the exact syntax for each level. **Never** disable anything without explicit user confirmation.
 - If a project-mode linter reports unexpected results tied to its exclusions or config resolution, check its console log for `[Excluded directories]` lines: MegaLinter automatically forwards excluded directories through extra CLI arguments or generated ignore/config files. Disabling that forwarding for the linter (`<LINTER_KEY>_FORWARD_EXCLUDED_DIRECTORIES: false`) restores the tool's native behavior — useful when the repository's own ignore/config files are already complete.
