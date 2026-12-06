@@ -537,7 +537,7 @@ ARG PIP_CHECKOV_VERSION=3.4.6
 This linter can run without Docker, see [native mode](https://megalinter.io/latest/install-native/).
 
 - Install method: Python package (isolated virtual environment)
-- Requires the python runtime >=3.9
+- Requires the python runtime >=3.10
 
 ```yaml
 NATIVE_LINTERS: [REPOSITORY_CHECKOV]
@@ -555,7 +555,7 @@ NATIVE_LINTERS: [REPOSITORY_CHECKOV]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_CHECKOV"
-    uv venv "$INSTALL_DIR" --python ">=3.9"
+    uv venv "$INSTALL_DIR" --python ">=3.10"
     uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "checkov==3.4.6"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
@@ -564,7 +564,7 @@ NATIVE_LINTERS: [REPOSITORY_CHECKOV]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_CHECKOV"
-    uv venv "$INSTALL_DIR" --python ">=3.9"
+    uv venv "$INSTALL_DIR" --python ">=3.10"
     uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "checkov==3.4.6"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
