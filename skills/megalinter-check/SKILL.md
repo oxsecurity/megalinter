@@ -36,6 +36,7 @@ Collect the current MegaLinter errors and produce a compact error list that the 
 A repository using `APPLY_FIXES` with `APPLY_FIXES_MODE: commit` lets the MegaLinter job **push its fixes back onto the watched branch**, as a commit whose subject is `[MegaLinter] Apply linters fixes` (the `commit_message` of the CI templates — adapt the pattern below if the repository customized it). This has two consequences:
 
 - Your local branch is behind, so any later work must start by pulling.
+- **A green run is not a green pull request.** Before reporting success, compare the head of the branch (`gh pr view --json headRefOid`) with the commit of the run: when an auto-fix commit landed on top, the required check is missing on the new head (on GitHub its run may wait in `action_required`, or not exist at all) and the pull request can not be merged. Apply the steps below, then report on the run of the new head.
 - **The checks are not re-run.** CI providers deliberately ignore pushes made with the CI token to prevent workflow loops, so the branch keeps the now-stale results of the run that produced the fixes — commonly leaving the PR stuck on pending or failed checks that the fixes have already resolved.
 
 A push under the user's own credentials is a genuine push event and re-triggers the checks. Pushing an **empty commit** on top of the auto-fix commit does that without rewriting the history: **these skills never force-push**, and coding agents running in an automatic permission mode refuse force-pushes anyway.
