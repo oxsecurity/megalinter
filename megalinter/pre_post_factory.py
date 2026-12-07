@@ -253,9 +253,15 @@ def complete_command(command_info: dict):
     # Pip dependencies case
     elif command_info.get("venv", None) is not None:
         venv = command_info.get("venv")
-        command_info["command"] = (
-            f"cd /venvs/{venv} && source bin/activate && {command} && deactivate"
-        )
+        if command_info.get("cwd", "root") == "workspace":
+            # Activating the venv needs no cd: relative paths keep pointing to the workspace
+            command_info["command"] = (
+                f"source /venvs/{venv}/bin/activate && {command} && deactivate"
+            )
+        else:
+            command_info["command"] = (
+                f"cd /venvs/{venv} && source bin/activate && {command} && deactivate"
+            )
     # Handle output vars if present
     if command_info.get("output_variables", None) is not None:
         for output_variable in command_info["output_variables"]:
