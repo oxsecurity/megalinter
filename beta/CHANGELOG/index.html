@@ -16443,6 +16443,7 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>Pre-commands with <code>venv</code> and <code>cwd: workspace</code></strong> now run in your workspace: <code>pip install -r api/requirements.txt</code> with <code>venv: mypy</code> no longer fails with <code>No such file or directory</code>, and no longer stops the run with <code>continue_if_failed: false</code></li>
 <li><strong>zizmor</strong> findings now reach the SARIF report and GitHub code scanning when <code>APPLY_FIXES</code> is active: the message <code>zizmor --fix</code> prints in the middle of its SARIF output no longer makes MegaLinter drop it</li>
 <li><strong>zizmor and TFLint no longer fail with a 401</strong> from GitHub when the CI passes <code>GITHUB_TOKEN</code> to MegaLinter without unsecuring it: a hidden token (<code>HIDDEN_BY_MEGALINTER</code>) is no longer sent to the tools<ul>
 <li>zizmor runs its offline audits instead of failing on every workflow</li>
@@ -16734,6 +16735,7 @@
 <li>
 <p>mega-linter-runner</p>
 <ul>
+<li><strong><code>--custom-flavor-setup --no-prompt</code></strong> now asks nothing: the linters come from <code>--custom-flavor-linters</code>, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts</li>
 <li>
 <p><strong>Starts about 1.2 s faster</strong> on every command other than <code>--install</code>, <code>--upgrade</code> and <code>--custom-flavor-setup</code>, which are the only ones that need the generators</p>
 <table>
@@ -16774,6 +16776,7 @@
 <li>
 <p>Agent Skills</p>
 <ul>
+<li><strong>megalinter-fix</strong> is installed again by <code>npx skills add oxsecurity/megalinter/skills</code>: its description was not valid YAML, so the command installed only three of the four skills</li>
 <li><strong>megalinter-check</strong> no longer force-pushes: after MegaLinter pushed its own fix commit, it pulls it and <strong>pushes an empty commit</strong> to re-run the checks. Coding agents in an automatic permission mode refused the force-push, and the pull request stayed without checks</li>
 <li><strong>megalinter-setup</strong> now excludes generated and vendored folders with a <strong>plain regular expression</strong> such as <code>(web/dist/|web/vendor/)</code>, or <code>ADDITIONAL_EXCLUDED_DIRECTORIES</code>: MegaLinter forwards those folders to the scanners that read the whole repository, instead of a regex with backslash alternatives for Windows that MegaLinter can not read, and an extra exclusion in each scanner's own config</li>
 <li><strong>megalinter-fix</strong> can now <strong>make MegaLinter pass without fixing everything today</strong>, during the setup of MegaLinter: ask it to accept the remaining errors, and pay them back later (<a href="https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later">details</a>)<ul>
