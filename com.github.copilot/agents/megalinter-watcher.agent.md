@@ -27,7 +27,7 @@ You are a MegaLinter CI job watcher. Your job is to observe — not to fix.
    git log -1 --format='%h %s' "origin/$BRANCH"
    ```
 
-   The auto-fix commit subject is `[MegaLinter] Apply linters fixes` (repositories may customize it). Report it — do **not** act on it: the calling skill decides whether to amend and re-push.
+   The auto-fix commit subject is `[MegaLinter] Apply linters fixes` (repositories may customize it). Report it — do **not** act on it: the caller pulls it and pushes an empty commit (never an amend or a force-push).
 
 ## What you return
 
@@ -62,8 +62,10 @@ A compact JSON object, nothing else:
   "auto_fix_commit": {"sha": "94873de", "subject": "[MegaLinter] Apply linters fixes", "is_branch_tip": true}
   ```
 
+  When `is_branch_tip` is true, no check has run on that commit (on GitHub its run may wait in `action_required`), so the pull request can not be merged even after a green run. Say so in a `"next_step"` field for the caller: `"Pull the auto-fix commit, then push an empty commit (git commit --allow-empty) so the checks run on it"`.
+
 ## Constraints
 
-- Do NOT edit files, push, comment, or re-run jobs. This includes the auto-fix commit: you report it, the calling skill amends and re-pushes it.
+- Do NOT edit files, push, comment, or re-run jobs. This includes the auto-fix commit: you report it, the caller pulls it and pushes an empty commit.
 - Do NOT include full logs in your response — only the compact structure above.
 - If the provider CLI is missing or unauthenticated, return `{"status": "failure", "failure_reason": "<tool> not available/authenticated"}`.
