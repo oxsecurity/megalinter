@@ -288,6 +288,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - mega-linter-runner
 
+  - **`--custom-flavor-setup --no-prompt`** now asks nothing: the linters come from `--custom-flavor-linters`, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts
   - **Starts about 1.2 s faster** on every command other than `--install`, `--upgrade` and `--custom-flavor-setup`, which are the only ones that need the generators
 
     | `mega-linter-runner --version` (Windows laptop, median of 9) | Before | After  | Delta |
