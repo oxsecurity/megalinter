@@ -57,11 +57,12 @@ Work on `main` or a sub-branch, as the user prefers.
 ## 3. Generate the scaffolding
 
 ```bash
-npx mega-linter-runner --custom-flavor-setup \
+npx mega-linter-runner --custom-flavor-setup --no-prompt \
   --custom-flavor-linters "PYTHON_BANDIT,PYTHON_RUFF,REPOSITORY_TRIVY"
 ```
 
-- Omit `--custom-flavor-linters` to pick the linters interactively (the generator prompts for the flavor label and a checkbox list of all linter keys).
+- `--no-prompt` makes the generator ask nothing: the label is the end of the repository name (`patchwork` for `megalinter-custom-flavor-patchwork`), and the linters are the ones given. Never pipe keystrokes into its prompts
+- Omit `--no-prompt` and `--custom-flavor-linters` to pick the linters interactively (the generator prompts for the flavor label and a checkbox list of all linter keys).
 - Invalid linter keys make the generator throw — take them from the [linters list](https://megalinter.io/latest/all_linters/) or from a `FLAVOR_SUGGESTIONS` output.
 - If the runner rejects the option ("Invalid option" error), the resolved version is outdated: re-run with `npx mega-linter-runner@latest --custom-flavor-setup ...`.
 
