@@ -307,6 +307,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Agent Skills
 
+  - **megalinter-fix** is installed again by `npx skills add oxsecurity/megalinter/skills`: its description was not valid YAML, so the command installed only three of the four skills
   - **megalinter-check** no longer force-pushes: after MegaLinter pushed its own fix commit, it pulls it and **pushes an empty commit** to re-run the checks. Coding agents in an automatic permission mode refused the force-push, and the pull request stayed without checks
   - **megalinter-setup** now excludes generated and vendored folders with a **plain regular expression** such as `(web/dist/|web/vendor/)`, or `ADDITIONAL_EXCLUDED_DIRECTORIES`: MegaLinter forwards those folders to the scanners that read the whole repository, instead of a regex with backslash alternatives for Windows that MegaLinter can not read, and an extra exclusion in each scanner's own config
   - **megalinter-fix** can now **make MegaLinter pass without fixing everything today**, during the setup of MegaLinter: ask it to accept the remaining errors, and pay them back later ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))

@@ -45,7 +45,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version-file: .python-version
-      - run: pip install --upgrade jsonschema
+      - run: pip install --upgrade jsonschema pyyaml
       # Checks the Agent Plugins 1.0 manifest against the published schema, and
       # keeps the per-vendor manifests consistent with it
       - run: python .automation/validate_agent_plugins.py
