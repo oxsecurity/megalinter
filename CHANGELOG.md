@@ -158,6 +158,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **Pre-commands with `venv` and `cwd: workspace`** now run in your workspace: `pip install -r api/requirements.txt` with `venv: mypy` no longer fails with `No such file or directory`, and no longer stops the run with `continue_if_failed: false`
+  - **zizmor** findings now reach the SARIF report and GitHub code scanning when `APPLY_FIXES` is active: the message `zizmor --fix` prints in the middle of its SARIF output no longer makes MegaLinter drop it
   - **zizmor and TFLint no longer fail with a 401** from GitHub when the CI passes `GITHUB_TOKEN` to MegaLinter without unsecuring it: a hidden token (`HIDDEN_BY_MEGALINTER`) is no longer sent to the tools
     - zizmor runs its offline audits instead of failing on every workflow
     - TFLint downloads its plugins anonymously instead of not running at all
@@ -290,6 +292,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - mega-linter-runner
 
+  - **`--custom-flavor-setup --no-prompt`** now asks nothing: the linters come from `--custom-flavor-linters`, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts
   - **Starts about 1.2 s faster** on every command other than `--install`, `--upgrade` and `--custom-flavor-setup`, which are the only ones that need the generators
 
     | `mega-linter-runner --version` (Windows laptop, median of 9) | Before | After  | Delta |
@@ -307,6 +310,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Agent Skills
 
+  - **megalinter-fix** is installed again by `npx skills add oxsecurity/megalinter/skills`: its description was not valid YAML, so the command installed only three of the four skills
   - **megalinter-check** no longer force-pushes: after MegaLinter pushed its own fix commit, it pulls it and **pushes an empty commit** to re-run the checks. Coding agents in an automatic permission mode refused the force-push, and the pull request stayed without checks
   - **megalinter-setup** now excludes generated and vendored folders with a **plain regular expression** such as `(web/dist/|web/vendor/)`, or `ADDITIONAL_EXCLUDED_DIRECTORIES`: MegaLinter forwards those folders to the scanners that read the whole repository, instead of a regex with backslash alternatives for Windows that MegaLinter can not read, and an extra exclusion in each scanner's own config
   - **megalinter-setup** now asks where MegaLinter runs (CI, your machine, or both) when you only ask to "install MegaLinter", instead of setting up CI alone

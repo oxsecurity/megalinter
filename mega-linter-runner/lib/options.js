@@ -343,7 +343,7 @@ export const optionsDefinition = optionator.default({
       option: "custom-flavor-linters",
       type: "String",
       description:
-        "Comma-separated list of MegaLinter linter keys to include in the custom flavor (e.g. YAML_PRETTIER,YAML_YAMLLINT).",
+        "Comma-separated list of MegaLinter linter keys to include in the custom flavor (e.g. YAML_PRETTIER,YAML_YAMLLINT). With --no-prompt, the generator asks nothing: the label is the end of the repository name.",
       example: ["YAML_PRETTIER,YAML_YAMLLINT", "PYTHON_RUFF,PYTHON_BLACK"],
     },
     {
