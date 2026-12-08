@@ -254,6 +254,35 @@ linters:
         - eslint-plugin-promise@${NPM_ESLINT_PLUGIN_PROMISE_VERSION}
         - eslint-plugin-vue@${NPM_ESLINT_PLUGIN_VUE_VERSION}
         - "@microsoft/eslint-formatter-sarif@${NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION}"
+    # In Docker, eslint finds the typescript-eslint packages installed for TYPESCRIPT_ES in the shared
+    # node_modules: a JavaScript config that loads @typescript-eslint/parser works there. A native
+    # install is per linter, so it adds them, at the versions of the TypeScript descriptor
+    native_install:
+      method: npm
+      packages:
+        - eslint@${NPM_ESLINT_VERSION}
+        - "@eslint/js@${NPM_ESLINT_JS_VERSION}"
+        - eslint-config-prettier@${NPM_ESLINT_CONFIG_PRETTIER_VERSION}
+        - eslint-plugin-import-x@${NPM_ESLINT_PLUGIN_IMPORT_X_VERSION}
+        - eslint-plugin-jest@${NPM_ESLINT_PLUGIN_JEST_VERSION}
+        - eslint-plugin-n@${NPM_ESLINT_PLUGIN_N_VERSION}
+        - eslint-plugin-prettier@${NPM_ESLINT_PLUGIN_PRETTIER_VERSION}
+        - eslint-plugin-promise@${NPM_ESLINT_PLUGIN_PROMISE_VERSION}
+        - eslint-plugin-vue@${NPM_ESLINT_PLUGIN_VUE_VERSION}
+        - "@microsoft/eslint-formatter-sarif@${NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION}"
+        # renovate: datasource=npm depName=typescript-eslint
+        - typescript-eslint@8.73.0
+        # renovate: datasource=npm depName=typescript
+        - typescript@6.0.3
+      requires:
+        - runtime: node
+          version: ">=20.19.0"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
   - class: JavaScriptStandardLinter
     linter_name: standard
     can_output_sarif: true

@@ -199,6 +199,7 @@
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+version: ["\']?(?<currentValue>[^"\'\\s]+)["\']?',
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+- [A-Za-z0-9_.-]+==(?<currentValue>[^"\'\\s]+)',
+        '# renovate: datasource=(?<datasource>npm) depName=(?<depName>[^\\s]+?)\\s+- ["\']?(?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+@(?<currentValue>[0-9][^"\'\\s]*)["\']?',
       ],
     },
     {
