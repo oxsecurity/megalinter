@@ -310,10 +310,81 @@ def fix_sarif(linter_sarif_obj, linter):
             else:
                 # make sure that there is a results entry so GitHub's SARIF validator doesn't cry
                 run["results"] = []
+            add_missing_result_locations(run, linter)
 
             # Update run in full list
             linter_sarif_obj["runs"][id_run] = run
     return linter_sarif_obj
+
+
+# GitHub code scanning rejects a whole SARIF upload as soon as one result has no
+# location. A result without one (ex: a failed run reported as a whole) is located at
+# line 1 of the linter configuration, else of the MegaLinter configuration, else of
+# the first analyzed file: the failure message stays visible. Without any of them,
+# the result is dropped
+def add_missing_result_locations(run: dict, linter):
+    results = run.get("results") or []
+    if all(_has_physical_location(result) for result in results):
+        return
+    uri = _fallback_result_uri(linter)
+    kept_results = []
+    for result in results:
+        if not _has_physical_location(result):
+            if uri is None:
+                continue
+            result["locations"] = [
+                {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": uri},
+                        "region": {"startLine": 1},
+                    }
+                }
+            ] + (result.get("locations") or [])
+        kept_results.append(result)
+    if len(kept_results) < len(results):
+        logging.warning(
+            f"[SARIF] {len(results) - len(kept_results)} result(s) of {linter.name} "
+            "removed from the SARIF report: they have no location, and no file of the "
+            "workspace can hold them"
+        )
+    run["results"] = kept_results
+
+
+def _has_physical_location(result: dict) -> bool:
+    return any(
+        (location.get("physicalLocation") or {}).get("artifactLocation")
+        for location in result.get("locations") or []
+    )
+
+
+def _fallback_result_uri(linter):
+    megalinter_config_file = config.get(linter.request_id, "MEGALINTER_CONFIG") or next(
+        (
+            candidate
+            for candidate in config.CONFIG_FILE_CANDIDATES
+            if os.path.isfile(os.path.join(linter.workspace, candidate))
+        ),
+        None,
+    )
+    for path in [linter.config_file, megalinter_config_file, *(linter.files or [])[:1]]:
+        uri = _workspace_file_uri(path, linter.workspace)
+        if uri is not None:
+            return uri
+    return None
+
+
+# Workspace-relative URI of a file of the workspace (path absolute or relative to the
+# workspace), with forward slashes, or None when it is not a file of the workspace
+def _workspace_file_uri(path, workspace):
+    if not path:
+        return None
+    workspace_prefix = os.path.join(os.path.abspath(workspace), "")
+    absolute_path = os.path.abspath(os.path.join(workspace_prefix, path))
+    if not os.path.isfile(absolute_path) or not os.path.normcase(
+        absolute_path
+    ).startswith(os.path.normcase(workspace_prefix)):
+        return None
+    return os.path.relpath(absolute_path, workspace_prefix).replace("\\", "/")
 
 
 # A result is suppressed (ex: # nosemgrep) when all its suppressions are accepted:

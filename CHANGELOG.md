@@ -247,6 +247,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Native mode: the **Salesforce Code Analyzer** linters (`SALESFORCE_CODE_ANALYZER_*`) can be installed again, with **@salesforce/cli 2.161.16**: the dependencies of 2.160.6 were rejected by `npm ci`
   - **zizmor** is upgraded to **1.33.1**: workflows that call a reusable workflow of the same repository with the **`uses: $/...`** syntax no longer stop the whole zizmor audit with `fatal: no audit was performed`. Fixes [#9651](https://github.com/oxsecurity/megalinter/issues/9651)
     - The new zizmor audit **`self-repository`** reports each `uses: ./...` and recommends `uses: $/...` instead. **actionlint** does not support `$/` yet ([rhysd/actionlint#711](https://github.com/rhysd/actionlint/issues/711)): if you run both linters, keep `./` and disable the audit in your `zizmor.yml` with `rules: { self-repository: { disable: true } }`
+  - **The SARIF report is no longer rejected by GitHub code scanning when a linter fails without findings** (ex: TFLint unable to download its plugins): the findings of all the other linters reach the **Security** tab again
+    - The failure message is now located at line 1 of the linter configuration file, else of your MegaLinter configuration file (`.mega-linter.yml` or `MEGALINTER_CONFIG`), else of the first file the linter analyzed
+    - When the workspace holds none of these files, the result is left out of the SARIF report, with a warning in the MegaLinter log
 
 - Reporters
 
