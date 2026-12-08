@@ -177,7 +177,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
    Read `megalinter-reports/prerun-report.json`. The suggestion whose `variable` is `NATIVE_LINTERS` has the recommended keys in `values` and one row per active linter in `details`: `recommended`, `reason`, `in_flavor` (`false` when the `MEGALINTER_FLAVOR` image, so CI, does not run it), `cli_lint_mode`, `linter_speed`, `measured_seconds` (from the previous run), `native_status`.
 
-2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
+2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. Write these lists in a message **before** asking (a table or one line per linter): the question alone does not show them, and the user can not ask why a linter stays in CI without seeing it there. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
 3. **Apply** with the confirmed keys. This writes `NATIVE_LINTERS` in `.mega-linter.yml`, installs the linters and runs a first lint:
 
    ```bash
