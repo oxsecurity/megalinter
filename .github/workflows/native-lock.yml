@@ -82,7 +82,7 @@ jobs:
       - name: Commit locks on the branch
         # Locks generated successfully are kept even when some linters failed (the run stays red)
         if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
-        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7
+        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
         with:
           branch: ${{ github.ref_name }}
           file_pattern: "megalinter/descriptors/native-locks/**"
