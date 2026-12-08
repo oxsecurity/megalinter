@@ -986,6 +986,15 @@ CVE-2026-140242
 # a denial of service of the run itself, not reachable by an attacker. Remove
 # when node-gyp, pacote and npm accept tar 8.
 CVE-2026-140229
+# tar 7.5.24 (CVE-2026-140118, GHSA-343g-5v7x-x325 and CVE-2026-140119,
+# GHSA-5qxq-cgm8-6j7r): out-of-memory denial of service when extracting a crafted
+# archive whose symlinks have a deep or uncapped linkpath. Fixed only in tar 8
+# (major), and every parent still requires tar ^7: node-gyp and pacote (pulled by
+# fly-import in mega-linter-runner), npm 11 in @salesforce/cli. They only extract
+# npm registry tarballs with verified integrity, at worst a denial of service of
+# the run itself. Remove when node-gyp, pacote and npm accept tar 8.
+CVE-2026-140118
+CVE-2026-140119
 # cross-spawn 7.0.6 (CVE-2026-137197, GHSA-w3gc-668g-rf8f) in node-deps and the
 # Salesforce CLI: command injection on Windows only (batch file detection
 # bypass). The image is Linux: the vulnerable code path is never used.
