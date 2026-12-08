@@ -193,8 +193,20 @@ class mega_linter_3_sarif_test(unittest.TestCase):
         )
 
     def test_sarif_fix_removes_empty_artifact_changes(self):
+        request_id = str(uuid.uuid1())
+        config.set_config(request_id, {})
+        self.addCleanup(config.delete, request_id)
+        workspace = tempfile.TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        with open(os.path.join(workspace.name, "test.sh"), "w", encoding="utf-8"):
+            pass
         linter = SimpleNamespace(
-            name="BASH_SHELLCHECK", get_linter_version=lambda: "0.11.0"
+            name="BASH_SHELLCHECK",
+            get_linter_version=lambda: "0.11.0",
+            request_id=request_id,
+            workspace=workspace.name,
+            config_file=None,
+            files=["test.sh"],
         )
         valid_fix = {
             "artifactChanges": [
