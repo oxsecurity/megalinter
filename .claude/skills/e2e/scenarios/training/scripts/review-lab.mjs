@@ -40,16 +40,33 @@ const PILL_REGEX = /\*\*\((\d+)\)\*\*/g;
 let step = "(before the steps)";
 const stepText = {};
 for (const line of lines) {
-  const stepMatch = line.match(/^###\s+(\d+\..*)$/);
+  const stepMatch = line.match(/^###\s+(\d+\..*)$/) || line.match(/^##\s+(.*)$/);
   if (stepMatch) step = stepMatch[1].trim();
   stepText[step] = (stepText[step] || "") + line + "\n";
+}
+
+// Pills are numbered through the whole lab: a step citing (n) may draw it on any of its pictures
+const imageKey = (target) => {
+  const resolved = path.resolve(path.dirname(file), target.split("#")[0]);
+  return [resolved, path.relative(path.join(course, "labs", "_assets"), resolved).replace(/\\/g, "/").replace(/^annotated\//, "")];
+};
+const drawnInStep = {};
+let scanStep = "(before the steps)";
+for (const line of lines) {
+  const stepMatch = line.match(/^###\s+(\d+\..*)$/) || line.match(/^##\s+(.*)$/);
+  if (stepMatch) scanStep = stepMatch[1].trim();
+  for (const match of line.matchAll(IMAGE_REGEX)) {
+    for (const pill of (annotations[imageKey(match[2])[1]] || {}).pills || []) {
+      (drawnInStep[scanStep] ||= new Set()).add(pill.n);
+    }
+  }
 }
 
 let failures = 0;
 console.log(`# ${path.relative(course, file).replace(/\\/g, "/")}\n`);
 let currentStep = "(before the steps)";
 lines.forEach((line, index) => {
-  const stepMatch = line.match(/^###\s+(\d+\..*)$/);
+  const stepMatch = line.match(/^###\s+(\d+\..*)$/) || line.match(/^##\s+(.*)$/);
   if (stepMatch) currentStep = stepMatch[1].trim();
   for (const match of line.matchAll(IMAGE_REGEX)) {
     const [, alt, target] = match;
@@ -61,7 +78,8 @@ lines.forEach((line, index) => {
     const cited = [...new Set([...(stepText[currentStep] || "").matchAll(PILL_REGEX)].map((one) => Number(one[1])))].sort((a, b) => a - b);
     const problems = [];
     if (!exists) problems.push("FILE MISSING");
-    for (const number of cited) if (drawn.length && !drawnNumbers.includes(number)) problems.push(`cites (${number}), not drawn`);
+    const stepDrawn = drawnInStep[currentStep] || new Set();
+    for (const number of cited) if (stepDrawn.size && !stepDrawn.has(number)) problems.push(`cites (${number}), drawn on no picture of the step`);
     for (const number of drawnNumbers) if (!cited.includes(number)) problems.push(`draws (${number}), never cited`);
     if (problems.length) failures++;
     console.log(`- line ${index + 1}, step "${currentStep}"`);
