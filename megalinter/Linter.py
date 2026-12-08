@@ -704,11 +704,22 @@ class Linter:
             )
         )
 
+    # Rules path as the user wrote it: relative to the repository when inside it
+    def describe_rules_path(self):
+        rules_path = os.path.abspath(self.linter_rules_path)
+        workspace = os.path.abspath(self.workspace)
+        if os.path.normcase(rules_path).startswith(
+            os.path.normcase(workspace + os.path.sep)
+        ):
+            return rules_path[len(workspace) + 1 :].replace(os.path.sep, "/")
+        return self.linter_rules_path
+
     def load_config_vars(self, params):
         _sentinel = object()
         # Prefer linter settings to descriptor settings within each option name.
         # The legacy _FILE_NAME options remain available after _CONFIG_FILE.
         config_name_overridden = False
+        config_name_option = None
         for option in (
             self.name + "_CONFIG_FILE",
             self.descriptor_id + "_CONFIG_FILE",
@@ -720,6 +731,7 @@ class Linter:
                 self.config_file_name = value
                 self.update_active_if_file_found()
                 config_name_overridden = True
+                config_name_option = option
                 break
         # Ignore file name: try first NAME + _FILE_NAME, then LANGUAGE + _FILE_NAME
         if self.cli_lint_ignore_arg_name is not None:
@@ -812,6 +824,20 @@ class Linter:
                     self.config_file = native_path
                 elif os.path.isfile(default_path):
                     self.config_file = default_path
+            # A configuration file named by the user but found nowhere would be
+            # silently ignored: the linter would run with its own defaults
+            if (
+                self.config_file is None
+                and config_name_overridden
+                and not self.linter_rules_path.startswith("http")
+            ):
+                self.config_file_error = (
+                    f"{config_name_option} is set to {self.config_file_name}, but this "
+                    "file was found neither at the root of the repository, nor in "
+                    f"{self.describe_rules_path()}, nor in .config: "
+                    f"{self.linter_name} runs with its own default configuration. "
+                    f"Commit the file or fix the value of {config_name_option}."
+                )
             # Make config file path absolute if not located in workspace
             if self.config_file is not None and not os.path.isfile(
                 self.workspace + os.path.sep + self.config_file

@@ -210,6 +210,113 @@ class LinterTest(unittest.TestCase):
                     self.markdownlint_config_arg(root, rules_path=remote), local
                 )
 
+    def build_ruff_linter(self, workspace, config_values=None, rules_location=None):
+        request_id = str(uuid.uuid4())
+        config.init_config(request_id, None, config_values or {})
+        self.addCleanup(config.delete, request_id)
+        return linter_factory.build_linter(
+            "PYTHON",
+            "ruff",
+            {
+                "request_id": request_id,
+                "default_linter_activation": True,
+                "workspace": str(workspace),
+                "linter_rules_path": str(workspace / ".github" / "linters"),
+                "default_rules_location": rules_location
+                or str(Path(utilstest.get_root_dir()) / "TEMPLATES"),
+            },
+        )
+
+    def test_missing_overridden_config_file_is_reported(self):
+        for option in (
+            "PYTHON_RUFF_CONFIG_FILE",
+            "PYTHON_CONFIG_FILE",
+            "PYTHON_RUFF_FILE_NAME",
+        ):
+            with self.subTest(option=option), tempfile.TemporaryDirectory() as ws:
+                linter = self.build_ruff_linter(Path(ws), {option: ".ruff-ci.toml"})
+                self.assertIsNone(linter.config_file)
+                self.assertIn(option, linter.config_file_error)
+                self.assertIn(".ruff-ci.toml", linter.config_file_error)
+                self.assertIn(".github/linters", linter.config_file_error)
+                self.assertIn(
+                    "ruff runs with its own default configuration",
+                    linter.config_file_error,
+                )
+
+    def test_existing_overridden_config_file_is_not_reported(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            for location in (root, root / ".github" / "linters", root / ".config"):
+                with self.subTest(location=location):
+                    location.mkdir(parents=True, exist_ok=True)
+                    rules_file = location / ".ruff-ci.toml"
+                    rules_file.write_text("", encoding="utf-8")
+                    linter = self.build_ruff_linter(
+                        root, {"PYTHON_RUFF_CONFIG_FILE": ".ruff-ci.toml"}
+                    )
+                    self.assertEqual(
+                        os.path.normcase(os.path.abspath(linter.config_file)),
+                        os.path.normcase(str(rules_file)),
+                    )
+                    self.assertIsNone(linter.config_file_error)
+                    rules_file.unlink()
+
+    def test_overridden_config_file_found_in_defaults_is_not_reported(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            linter = self.build_ruff_linter(
+                Path(workspace), {"PYTHON_RUFF_CONFIG_FILE": ".ruff.toml"}
+            )
+            self.assertIsNotNone(linter.config_file)
+            self.assertIsNone(linter.config_file_error)
+
+    def test_missing_default_config_file_is_not_reported(self):
+        with (
+            tempfile.TemporaryDirectory() as workspace,
+            tempfile.TemporaryDirectory() as empty_rules_location,
+        ):
+            linter = self.build_ruff_linter(
+                Path(workspace), rules_location=empty_rules_location
+            )
+            self.assertIsNone(linter.config_file)
+            self.assertIsNone(linter.config_file_error)
+
+    def test_linter_default_config_file_is_not_reported(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            linter = self.build_ruff_linter(
+                Path(workspace), {"PYTHON_RUFF_CONFIG_FILE": "LINTER_DEFAULT"}
+            )
+            self.assertIsNone(linter.config_file)
+            self.assertIsNone(linter.config_file_error)
+
+    def test_missing_overridden_config_file_with_remote_rules_path(self):
+        with (
+            tempfile.TemporaryDirectory() as workspace,
+            mock.patch(
+                "megalinter.remote_fetch.fetch_to_file",
+                side_effect=OSError("unavailable"),
+            ),
+        ):
+            request_id = str(uuid.uuid4())
+            config.init_config(
+                request_id, None, {"PYTHON_RUFF_CONFIG_FILE": ".ruff-ci.toml"}
+            )
+            self.addCleanup(config.delete, request_id)
+            linter = linter_factory.build_linter(
+                "PYTHON",
+                "ruff",
+                {
+                    "request_id": request_id,
+                    "default_linter_activation": True,
+                    "workspace": workspace,
+                    "linter_rules_path": "https://example.test/linters/",
+                    "default_rules_location": str(
+                        Path(utilstest.get_root_dir()) / "TEMPLATES"
+                    ),
+                },
+            )
+            self.assertIn("Unable to fetch", linter.config_file_error)
+
     def build_exclude_forwarding_linter(
         self, workspace, config_values=None, filter_regex_exclude=None
     ):
