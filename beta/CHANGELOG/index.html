@@ -16443,6 +16443,11 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong><code>skip fix</code> in a commit message now stops MegaLinter from applying its fixes on pull requests</strong>, as it already did on pushes: with the default <code>APPLY_FIXES_EVENT: pull_request</code>, the bot committed its fixes even when the last commit of the branch said <code>skip fix</code><ul>
+<li>New workflows generated with <code>npx mega-linter-runner --install</code> include the fix</li>
+<li>In an existing <code>.github/workflows/mega-linter.yml</code>, add the <code>Check skip fix in last commit message</code> step (<code>id: skipfix</code>) after <code>Checkout Code</code>, and replace <code>!contains(github.event.head_commit.message, 'skip fix')</code> with <code>steps.skipfix.outputs.skip != 'true'</code> in the four fix steps, see <a href="https://megalinter.io/latest/install-github/">GitHub Action installation</a></li>
+</ul>
+</li>
 <li><strong>Pre-commands with <code>venv</code> and <code>cwd: workspace</code></strong> now run in your workspace: <code>pip install -r api/requirements.txt</code> with <code>venv: mypy</code> no longer fails with <code>No such file or directory</code>, and no longer stops the run with <code>continue_if_failed: false</code></li>
 <li><strong>zizmor</strong> findings now reach the SARIF report and GitHub code scanning when <code>APPLY_FIXES</code> is active: the message <code>zizmor --fix</code> prints in the middle of its SARIF output no longer makes MegaLinter drop it</li>
 <li><strong>zizmor and TFLint no longer fail with a 401</strong> from GitHub when the CI passes <code>GITHUB_TOKEN</code> to MegaLinter without unsecuring it: a hidden token (<code>HIDDEN_BY_MEGALINTER</code>) is no longer sent to the tools<ul>
@@ -16461,6 +16466,11 @@
 <li><strong>SQL_SQLFLUFF no longer fails with <code>No such option '--format'</code></strong> when <code>APPLY_FIXES</code> and <code>SARIF_REPORTER</code> are both on: <code>sqlfluff fix</code> can not write SARIF, so its findings are read from its text output</li>
 <li><strong>JAVASCRIPT_ES no longer fails in native mode with <code>Cannot find module '@typescript-eslint/parser'</code></strong> when your eslint config also covers TypeScript: its native install now includes <code>typescript-eslint</code> and <code>typescript</code>, as the Docker image does</li>
 <li><strong>GO_GOLANGCI_LINT runs in native mode with an old Go on the machine</strong>: golangci-lint needs Go 1.26 or newer to load the packages. With an older Go, MegaLinter now installs its own Go, after asking (or directly with <code>NATIVE_INSTALL_RUNTIMES: auto</code>)</li>
+<li><strong>MegaLinter now warns when the file named in <code>&lt;LINTER_KEY&gt;_CONFIG_FILE</code> is not found</strong>, instead of silently running the linter with its own defaults<ul>
+<li>Example: <code>PYTHON_RUFF_CONFIG_FILE: .ruff-ci.toml</code> with no <code>.ruff-ci.toml</code> in the repository root, <code>.github/linters</code> or <code>.config</code></li>
+<li>The warning appears in the linter's section of the log: commit the file or fix the value</li>
+</ul>
+</li>
 <li><strong><code>JSON_REPORTER: true</code> no longer crashes</strong> with the full MegaLinter image when it suggests a flavor: the run ended without writing <code>mega-linter-report.json</code></li>
 <li><strong>More secrets hidden</strong> from <code>LOG_LEVEL: DEBUG</code> logs and from linter processes, see <a href="https://megalinter.io/latest/config-variables-security/#default-secured-variables">Default secured variables</a><ul>
 <li><strong><code>CI_REPOSITORY_URL</code></strong>, where GitLab embeds the job token</li>
@@ -16671,6 +16681,11 @@
 <li>Native mode: the <strong>Salesforce Code Analyzer</strong> linters (<code>SALESFORCE_CODE_ANALYZER_*</code>) can be installed again, with <strong>@salesforce/cli 2.161.16</strong>: the dependencies of 2.160.6 were rejected by <code>npm ci</code></li>
 <li><strong>zizmor</strong> is upgraded to <strong>1.33.1</strong>: workflows that call a reusable workflow of the same repository with the <strong><code>uses: $/...</code></strong> syntax no longer stop the whole zizmor audit with <code>fatal: no audit was performed</code>. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/9651">#9651</a><ul>
 <li>The new zizmor audit <strong><code>self-repository</code></strong> reports each <code>uses: ./...</code> and recommends <code>uses: $/...</code> instead. <strong>actionlint</strong> does not support <code>$/</code> yet (<a href="https://github.com/rhysd/actionlint/issues/711">rhysd/actionlint#711</a>): if you run both linters, keep <code>./</code> and disable the audit in your <code>zizmor.yml</code> with <code>rules: { self-repository: { disable: true } }</code></li>
+</ul>
+</li>
+<li><strong>The SARIF report is no longer rejected by GitHub code scanning when a linter fails without findings</strong> (ex: TFLint unable to download its plugins): the findings of all the other linters reach the <strong>Security</strong> tab again<ul>
+<li>The failure message is now located at line 1 of the linter configuration file, else of your MegaLinter configuration file (<code>.mega-linter.yml</code> or <code>MEGALINTER_CONFIG</code>), else of the first file the linter analyzed</li>
+<li>When the workspace holds none of these files, the result is left out of the SARIF report, with a warning in the MegaLinter log</li>
 </ul>
 </li>
 </ul>
