@@ -41,6 +41,8 @@ repo_marker="megalinter-training e2e throwaway repository"
 level3_repos="$(node -e 'const u=require(process.argv[1]);console.log(u.repos.filter((r)=>r.level===3).map((r)=>r.name).join(" "))' "$COURSE/training-universe.json")"
 for name in $level3_repos; do
   gh repo view "$login/$name" >/dev/null 2>&1 || continue
+  # A renamed repository still answers on its old name (redirect): the name is free, keep it
+  [ "$(gh repo view "$login/$name" --json name --jq .name | tr -d '\r')" = "$name" ] || continue
   description="$(gh repo view "$login/$name" --json description --jq .description | tr -d '\r')"
   if [ "$description" = "$repo_marker" ]; then
     gh repo delete "$login/$name" --yes

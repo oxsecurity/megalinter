@@ -271,6 +271,11 @@ Add each one as it is found, with the date.
 - **2026-12-06, a Level 2 walk continues the Level 1 clone.** Set `RUN` to the Level 1 run folder: the
   learner clone, its stale local `main` and the plugin clone are the learner's real Level 2 start state
 
+- **2026-12-08, Level 3 repositories kept without the `delete_repo` scope.** Rename them
+  (`gh repo rename -R <login>/<name> <name>-old-<date>`, the `repo` scope is enough): the lab's names are
+  free again and the prompts stay verbatim. A renamed repository still answers on its old name, so
+  `reset-fork.sh` compares the name it gets back before deleting
+
 ## Known gaps to state in every report, unless you close them
 
 - **An agent is not a beginner.** It reads past ambiguities a first-timer stops at, because it knows the
