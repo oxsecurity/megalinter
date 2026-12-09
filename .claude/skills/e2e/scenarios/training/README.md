@@ -274,7 +274,29 @@ Add each one as it is found, with the date.
 - **2026-12-08, Level 3 repositories kept without the `delete_repo` scope.** Rename them
   (`gh repo rename -R <login>/<name> <name>-old-<date>`, the `repo` scope is enough): the lab's names are
   free again and the prompts stay verbatim. A renamed repository still answers on its old name, so
-  `reset-fork.sh` compares the name it gets back before deleting
+  `reset-fork.sh` compares the name it gets back before deleting. **The agent is fooled too**: in Lab
+  3.1 Sonnet found `megalinter-training-config` "already existing" with last walk's base (plugin, tflint
+  token) and extended it. Prefer asking the user to delete the old repositories before the walk
+  (`gh auth refresh -s delete_repo` is interactive: the user runs it). When they are only renamed, tell
+  the agent in the lab's first message that the old name redirects, and log it as a deviation
+
+- **2026-12-08, the learner agent starts Docker by itself.** Sonnet started Docker Desktop and ran
+  `ghcr.io/oxsecurity/megalinter:beta` containers to test a plugin (Lab 3.4), a pre-command (Lab 3.5) and
+  to list the failing linters of a new repository (Lab 3.9). Docker never runs on the maintainer's
+  computer: before a walk, add `permissions.deny` rules for `docker` to the learner Claude config
+  (`%LOCALAPPDATA%\megalinter-e2e-claude\settings.json`) and keep Docker Desktop stopped. If a reply
+  mentions an image download or a container, `drive.mjs stop`, `docker stop` the containers, quit Docker
+  Desktop, `wsl --shutdown`, and tell the agent to read CI instead
+
+- **2026-12-09, resuming after a reboot.** `E2E_PLUGIN_REF` is gone: `vscode.ps1 start` without
+  `-PluginRef` switches the learner plugin back to `main`. A pending VS Code background update
+  (`CodeSetup-stable-*` waiting since the update was downloaded) makes every new VS Code instance quit at
+  once: `status` shows 0 running instances right after `start`, with no log. The user restarts their own
+  VS Code to apply the update. The new agent session has no memory of the lab: resend the goal, the
+  decisions already taken and where the work stopped, without asking for a plan again
+- **2026-12-09, the course audit reads the committed skills.** Lab 3.11 commits about 100 skill files whose
+  documentation shows suppression comments; a repository-wide audit must skip installed skill folders
+  (`INSTALLED_SKILLS` in `scripts/verify/rules.mjs`)
 
 ## Known gaps to state in every report, unless you close them
 
