@@ -12916,7 +12916,7 @@
 </div>
 <h2 id="secretlint-documentation">secretlint documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>14.0.1</strong></li>
+<li>Version in MegaLinter: <strong>14.1.0</strong></li>
 <li>Visit <a href="https://github.com/secretlint/secretlint#readme" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://github.com/secretlint/secretlint#configuration" target="_blank">How to configure secretlint rules</a></li>
 <li>MegaLinter uses <code>.secretlintrc.json</code> when found in the workspace or in its rules directories, otherwise the first of <code>.secretlintrc.yaml</code>, <code>.secretlintrc.yml</code>, <code>.secretlintrc.js</code>, <code>.secretlintrc</code> found there<ul>
@@ -13255,18 +13255,18 @@ Exit<span class="w"> </span>Status
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=npm depName=secretlint</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_VERSION</span><span class="o">=</span><span class="m">14</span>.0.1
+<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_VERSION</span><span class="o">=</span><span class="m">14</span>.1.0
 <span class="c"># renovate: datasource=npm depName=@secretlint/secretlint-rule-preset-recommend</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION</span><span class="o">=</span><span class="m">13</span>.1.0
 <span class="c"># renovate: datasource=npm depName=@secretlint/secretlint-formatter-sarif</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION</span><span class="o">=</span><span class="m">14</span>.0.1
+<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION</span><span class="o">=</span><span class="m">14</span>.1.0
 </code></pre></div></li>
 </ul>
 <ul>
 <li>NPM packages (node.js):<ul>
-<li><a href="https://www.npmjs.com/package/secretlint/v/14.0.1">secretlint@14.0.1</a></li>
+<li><a href="https://www.npmjs.com/package/secretlint/v/14.1.0">secretlint@14.1.0</a></li>
 <li><a href="https://www.npmjs.com/package/@secretlint/secretlint-rule-preset-recommend/v/13.1.0">@secretlint/secretlint-rule-preset-recommend@13.1.0</a></li>
-<li><a href="https://www.npmjs.com/package/@secretlint/secretlint-formatter-sarif/v/14.0.1">@secretlint/secretlint-formatter-sarif@14.0.1</a></li>
+<li><a href="https://www.npmjs.com/package/@secretlint/secretlint-formatter-sarif/v/14.1.0">@secretlint/secretlint-formatter-sarif@14.1.0</a></li>
 </ul>
 </li>
 </ul>
@@ -13312,7 +13312,7 @@ Exit<span class="w"> </span>Status
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_SECRETLINT"</span>
-npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"secretlint@14.0.1"</span><span class="w"> </span><span class="s2">"@secretlint/secretlint-rule-preset-recommend@13.1.0"</span><span class="w"> </span><span class="s2">"@secretlint/secretlint-formatter-sarif@14.0.1"</span>
+npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"secretlint@14.1.0"</span><span class="w"> </span><span class="s2">"@secretlint/secretlint-rule-preset-recommend@13.1.0"</span><span class="w"> </span><span class="s2">"@secretlint/secretlint-formatter-sarif@14.1.0"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules/.bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">NODE_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules"</span>
 </code></pre></div>
