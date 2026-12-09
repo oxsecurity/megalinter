@@ -14,7 +14,8 @@ Questions of the agent answered as the labs prepare them. Pictures retaken only 
 picture of the walked labs looked at on contact sheets, and every picture of `labs/_assets` OCR-scanned
 for "Socket" (`scripts/ocr-socket.ps1`): no hit.
 
-Results page: see the artifact link in #9756 (private until shared).
+Results page, with the retaken pictures: <https://claude.ai/artifact/FMRXJDVSzqaLbK3jrL4QXt> (private until
+shared).
 
 ## Result
 
