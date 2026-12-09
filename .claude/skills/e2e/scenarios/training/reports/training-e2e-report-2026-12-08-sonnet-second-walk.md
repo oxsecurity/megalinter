@@ -105,21 +105,21 @@ The claim links of Levels 2 and 3 were produced, not submitted.
 
 ## MegaLinter pull requests
 
-| PR    | What                                                                   | State          |
-|-------|------------------------------------------------------------------------|----------------|
-| #9756 | Training, skills, skill fixes and this report (`feat/training`)        | Open, to merge |
-| #9790 | Native `JAVASCRIPT_ES` installs typescript-eslint                      | Merged         |
-| #9791 | SARIF results always located                                           | Merged         |
-| #9792 | `skip fix` stops the fixes on pull requests                            | Merged         |
-| #9793 | Warn when `<LINTER_KEY>_CONFIG_FILE` is not found                      | Merged         |
+| PR    | What                                                            | State          |
+|-------|-----------------------------------------------------------------|----------------|
+| #9756 | Training, skills, skill fixes and this report (`feat/training`) | Open, to merge |
+| #9790 | Native `JAVASCRIPT_ES` installs typescript-eslint               | Merged         |
+| #9791 | SARIF results always located                                    | Merged         |
+| #9792 | `skip fix` stops the fixes on pull requests                     | Merged         |
+| #9793 | Warn when `<LINTER_KEY>_CONFIG_FILE` is not found               | Merged         |
 
 ## Course pull requests
 
-| PR  | What                                                                     | State  |
-|-----|--------------------------------------------------------------------------|--------|
-| #18 | Lab 1.4 check: `deploy.sh` made safe by `set -e`                         | Merged |
-| #19 | Level 1 and Level 2 fixes of the walk                                    | Merged |
-| #20 | Level 3 fixes, the Lab 2.4 audit, the help on refused merges             | Merged |
+| PR  | What                                                         | State  |
+|-----|--------------------------------------------------------------|--------|
+| #18 | Lab 1.4 check: `deploy.sh` made safe by `set -e`             | Merged |
+| #19 | Level 1 and Level 2 fixes of the walk                        | Merged |
+| #20 | Level 3 fixes, the Lab 2.4 audit, the help on refused merges | Merged |
 
 ## Not covered
 
