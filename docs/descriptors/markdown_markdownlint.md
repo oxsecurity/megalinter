@@ -33,7 +33,7 @@ markdownlint runs [without Docker](https://megalinter.io/beta/install-native/): 
 
 ## markdownlint documentation
 
-- Version in MegaLinter: **0.50.0**
+- Version in MegaLinter: **0.50.1**
 - Visit [Official Web Site](https://github.com/DavidAnson/markdownlint#readme){target=_blank}
 - See [How to configure markdownlint rules](https://github.com/igorshubovych/markdownlint-cli#configuration){target=_blank}
 - MegaLinter uses `.markdownlint.json` when found in the workspace or in its rules directories, otherwise the first of `.markdownlint.jsonc`, `.markdownlint.yaml`, `.markdownlint.yml` found there
@@ -169,11 +169,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=markdownlint-cli
-ARG NPM_MARKDOWNLINT_CLI_VERSION=0.50.0
+ARG NPM_MARKDOWNLINT_CLI_VERSION=0.50.1
 ```
 
 - NPM packages (node.js):
-  - [markdownlint-cli@0.50.0](https://www.npmjs.com/package/markdownlint-cli/v/0.50.0)
+  - [markdownlint-cli@0.50.1](https://www.npmjs.com/package/markdownlint-cli/v/0.50.1)
 
 ### Installation without Docker (native mode)
 
@@ -198,7 +198,7 @@ NATIVE_LINTERS: [MARKDOWN_MARKDOWNLINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/MARKDOWN_MARKDOWNLINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "markdownlint-cli@0.50.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "markdownlint-cli@0.50.1"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

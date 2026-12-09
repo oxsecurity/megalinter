@@ -579,6 +579,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [vale](https://vale.sh/) from 3.26.0 to **3.28.1** on 2026-12-05
   - [black](https://black.readthedocs.io/en/stable/) from 26.10.1 to **26.12.0** on 2026-12-06
   - [checkov](https://www.checkov.io/) from 3.4.6 to **3.4.10** on 2026-12-09
+  - [markdownlint](https://github.com/DavidAnson/markdownlint) from 0.50.0 to **0.50.1** on 2026-12-09
+  - [psalm](https://psalm.dev) from Psalm.7.13.1@ to **Psalm.7.13.2@** on 2026-12-09
+  - [secretlint](https://github.com/secretlint/secretlint) from 14.0.1 to **14.1.0** on 2026-12-09
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
