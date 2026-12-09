@@ -23,7 +23,7 @@ pytest-rerunfailures==16.7
 python-gitlab==8.6.0
 python-multipart==0.0.34
 pyyaml==6.0.4
-redis==8.1.0
+redis==8.2.0
 requests==2.34.2
 urllib3==2.8.0
 webpreview==1.7.2
