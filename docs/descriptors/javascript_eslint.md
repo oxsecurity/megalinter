@@ -377,7 +377,7 @@ NATIVE_LINTERS: [JAVASCRIPT_ES]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JAVASCRIPT_ES"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.15.0" "@eslint/js@10.0.1" "eslint-config-prettier@10.1.8" "eslint-plugin-import-x@4.18.1" "eslint-plugin-jest@29.17.1" "eslint-plugin-n@18.5.0" "eslint-plugin-prettier@5.5.7" "eslint-plugin-promise@7.3.0" "eslint-plugin-vue@10.12.1" "@microsoft/eslint-formatter-sarif@3.1.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.15.0" "@eslint/js@10.0.1" "eslint-config-prettier@10.1.8" "eslint-plugin-import-x@4.18.1" "eslint-plugin-jest@29.17.1" "eslint-plugin-n@18.5.0" "eslint-plugin-prettier@5.5.7" "eslint-plugin-promise@7.3.0" "eslint-plugin-vue@10.12.1" "@microsoft/eslint-formatter-sarif@3.1.0" "typescript-eslint@8.73.0" "typescript@6.0.3"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

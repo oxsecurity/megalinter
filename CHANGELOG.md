@@ -578,6 +578,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.5.0 to **10.5.2** on 2026-12-05
   - [vale](https://vale.sh/) from 3.26.0 to **3.28.1** on 2026-12-05
   - [black](https://black.readthedocs.io/en/stable/) from 26.10.1 to **26.12.0** on 2026-12-06
+  - [checkov](https://www.checkov.io/) from 3.4.6 to **3.4.10** on 2026-12-09
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

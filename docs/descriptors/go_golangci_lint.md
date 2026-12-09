@@ -205,7 +205,7 @@ RUN wget -O- -nv https://golangci-lint.run/install.sh | sh -s "v${GO_GOLANGCI_LI
 This linter can run without Docker, see [native mode](https://megalinter.io/latest/install-native/).
 
 - Install method: Verified release download
-- Requires the go runtime
+- Requires the go runtime >=1.26
 
 ```yaml
 NATIVE_LINTERS: [GO_GOLANGCI_LINT]
