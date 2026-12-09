@@ -273,7 +273,7 @@ ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.1
 # renovate: datasource=npm depName=eslint-plugin-prettier
 ARG NPM_ESLINT_PLUGIN_PRETTIER_VERSION=5.5.7
 # renovate: datasource=npm depName=@eslint-react/eslint-plugin
-ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.5
+ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.6
 # renovate: datasource=npm depName=prettier
 ARG NPM_PRETTIER_VERSION=3.10.1
 # renovate: datasource=npm depName=prettyjson
@@ -292,7 +292,7 @@ ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
   - [eslint-config-prettier@10.1.8](https://www.npmjs.com/package/eslint-config-prettier/v/10.1.8)
   - [eslint-plugin-jest@29.17.1](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.1)
   - [eslint-plugin-prettier@5.5.7](https://www.npmjs.com/package/eslint-plugin-prettier/v/5.5.7)
-  - [@eslint-react/eslint-plugin@5.30.5](https://www.npmjs.com/package/@eslint-react/eslint-plugin/v/5.30.5)
+  - [@eslint-react/eslint-plugin@5.30.6](https://www.npmjs.com/package/@eslint-react/eslint-plugin/v/5.30.6)
   - [prettier@3.10.1](https://www.npmjs.com/package/prettier/v/3.10.1)
   - [prettyjson@1.2.5](https://www.npmjs.com/package/prettyjson/v/1.2.5)
   - [@typescript-eslint/eslint-plugin@8.73.0](https://www.npmjs.com/package/@typescript-eslint/eslint-plugin/v/8.73.0)
@@ -322,7 +322,7 @@ NATIVE_LINTERS: [TSX_ESLINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TSX_ESLINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "typescript@6.0.3" "eslint@10.15.0" "eslint-config-prettier@10.1.8" "eslint-plugin-jest@29.17.1" "eslint-plugin-prettier@5.5.7" "@eslint-react/eslint-plugin@5.30.5" "prettier@3.10.1" "prettyjson@1.2.5" "@typescript-eslint/eslint-plugin@8.73.0" "@typescript-eslint/parser@8.73.0" "@microsoft/eslint-formatter-sarif@3.1.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "typescript@6.0.3" "eslint@10.15.0" "eslint-config-prettier@10.1.8" "eslint-plugin-jest@29.17.1" "eslint-plugin-prettier@5.5.7" "@eslint-react/eslint-plugin@5.30.6" "prettier@3.10.1" "prettyjson@1.2.5" "@typescript-eslint/eslint-plugin@8.73.0" "@typescript-eslint/parser@8.73.0" "@microsoft/eslint-formatter-sarif@3.1.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

@@ -40,7 +40,7 @@ checkov also runs [without Docker](https://megalinter.io/beta/install-native/), 
 
 ## checkov documentation
 
-- Version in MegaLinter: **3.4.6**
+- Version in MegaLinter: **3.4.10**
 - Visit [Official Web Site](https://www.checkov.io/){target=_blank}
 - See [How to configure checkov rules](https://github.com/bridgecrewio/checkov#configuration-using-a-config-file){target=_blank}
 - MegaLinter uses `.checkov.yml` when found in the workspace or in its rules directories, otherwise the first of `.checkov.yaml` found there
@@ -158,7 +158,7 @@ usage: checkov [-h] [-v] [--support] [-d DIRECTORY] [--add-check]
                [--secrets-scan-file-type SECRETS_SCAN_FILE_TYPE]
                [--enable-secret-scan-all-files]
                [--block-list-secret-scan BLOCK_LIST_SECRET_SCAN]
-               [--summary-position {top,bottom}]
+               [--summary-position {bottom,top}]
                [--skip-resources-without-violations] [--deep-analysis]
                [--no-fail-on-crash] [--mask MASK] [--scan-secrets-history]
                [--secrets-history-timeout SECRETS_HISTORY_TIMEOUT]
@@ -484,7 +484,7 @@ options:
   --block-list-secret-scan BLOCK_LIST_SECRET_SCAN
                         List of files to filter out from the secret scanner
                         [env var: CKV_SECRETS_SCAN_BLOCK_LIST]
-  --summary-position {top,bottom}
+  --summary-position {bottom,top}
                         Chose whether the summary will be appended on top
                         (before the checks results) or on bottom (after check
                         results), default is on top.
@@ -526,11 +526,11 @@ config file values which override defaults.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=checkov
-ARG PIP_CHECKOV_VERSION=3.4.6
+ARG PIP_CHECKOV_VERSION=3.4.10
 ```
 
 - PIP packages (Python):
-  - [checkov==3.4.6](https://pypi.org/project/checkov/3.4.6)
+  - [checkov==3.4.10](https://pypi.org/project/checkov/3.4.10)
 
 ### Installation without Docker (native mode)
 
@@ -556,7 +556,7 @@ NATIVE_LINTERS: [REPOSITORY_CHECKOV]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_CHECKOV"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "checkov==3.4.6"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "checkov==3.4.10"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -565,7 +565,7 @@ NATIVE_LINTERS: [REPOSITORY_CHECKOV]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_CHECKOV"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "checkov==3.4.6"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "checkov==3.4.10"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
