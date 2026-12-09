@@ -271,7 +271,7 @@ linters:
         - eslint-plugin-vue@${NPM_ESLINT_PLUGIN_VUE_VERSION}
         - "@microsoft/eslint-formatter-sarif@${NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION}"
         # renovate: datasource=npm depName=typescript-eslint
-        - typescript-eslint@8.73.0
+        - typescript-eslint@8.74.0
         # renovate: datasource=npm depName=typescript
         - typescript@6.0.3
       requires:
