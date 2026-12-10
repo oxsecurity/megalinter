@@ -32,7 +32,7 @@ kingfisher also runs [without Docker](https://megalinter.io/beta/install-native/
 
 ## kingfisher documentation
 
-- Version in MegaLinter: **2.19.1**
+- Version in MegaLinter: **2.20.0**
 - Visit [Official Web Site](https://github.com/mongodb/kingfisher#readme){target=_blank}
 - See [How to disable kingfisher rules in files](https://mongodb.github.io/kingfisher/usage/advanced/?h=inline#inline-ignore-directives){target=_blank}
 - See [Index of problems detected by kingfisher](https://mongodb.github.io/kingfisher/rules/builtin-rules){target=_blank}
@@ -114,17 +114,19 @@ Options:
   -V, --version  Print version
 
 Global Options:
-  -v, --verbose...                  Enable verbose output (up to 3 times for more detail)
-  -q, --quiet                       Suppress non-error messages and disable progress bars
-      --tls-mode <TLS_MODE>         TLS certificate validation mode for secret validation requests [default: strict] [possible values: strict, lax, off]
-      --allow-internal-ips          Allow validation requests to internal/private IP addresses
-      --fallbacks                   Enable configured fallback environments; revoke validates first and acts only on the verified environment. Primary only by default; scan/validate never revoke automatically, and revocation never fails over mutations
-      --self-update                 Update the Kingfisher binary to the latest release
-      --no-update-check             Disable automatic update checks
-      --user-agent-suffix <SUFFIX>  Append a custom suffix to the default Kingfisher user-agent string
-      --endpoint <PROVIDER=URL>     Override provider API endpoints for validation/revocation (PROVIDER=URL), repeatable
-      --endpoint-config <FILE>      YAML file containing provider endpoint overrides
-      --config <FILE>               Path to a `kingfisher.yaml` project config file
+  -v, --verbose...                      Enable verbose output (up to 3 times for more detail)
+  -q, --quiet                           Suppress non-error messages and disable progress bars
+      --tls-mode <TLS_MODE>             TLS certificate validation mode for secret validation requests [default: strict] [possible values: strict, lax, off]
+      --allow-internal-ips              Allow all validators to use internal/private IP addresses
+      --enable-rule-internal-ips        Allow internal IPs for custom YAML rules with `allow_internal_ips: true`
+      --enable-internal-ips-for <GLOB>  Allow internal IPs for validators whose full rule ID matches GLOB. Repeatable
+      --fallbacks                       Enable configured fallback environments; revoke validates first and acts only on the verified environment. Primary only by default; scan/validate never revoke automatically, and revocation never fails over mutations
+      --self-update                     Update the Kingfisher binary to the latest release
+      --no-update-check                 Disable automatic update checks
+      --user-agent-suffix <SUFFIX>      Append a custom suffix to the default Kingfisher user-agent string
+      --endpoint <PROVIDER=URL>         Override provider API endpoints for validation/revocation (PROVIDER=URL), repeatable
+      --endpoint-config <FILE>          YAML file containing provider endpoint overrides
+      --config <FILE>                   Path to a `kingfisher.yaml` project config file
 ```
 
 ### Installation on mega-linter Docker image
@@ -132,7 +134,7 @@ Global Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-tags depName=mongodb/kingfisher
-ARG REPOSITORY_KINGFISHER_VERSION=2.19.1
+ARG REPOSITORY_KINGFISHER_VERSION=2.20.0
 RUN curl --silent --location https://raw.githubusercontent.com/mongodb/kingfisher/main/scripts/install-kingfisher.sh | bash -s -- /usr/local/bin --tag "v${REPOSITORY_KINGFISHER_VERSION}"
 
 ```
@@ -161,7 +163,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-linux-x64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-linux-x64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-linux-x64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-linux-x64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -172,7 +174,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-linux-arm64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-linux-arm64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-linux-arm64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-linux-arm64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -183,7 +185,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-darwin-x64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-darwin-x64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-darwin-x64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-darwin-x64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -194,7 +196,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-darwin-arm64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-darwin-arm64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -205,7 +207,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-windows-x64.zip" https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-windows-x64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-windows-x64.zip" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-windows-x64.zip &&
       unzip -q "$INSTALL_DIR/kingfisher-windows-x64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-windows-x64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"

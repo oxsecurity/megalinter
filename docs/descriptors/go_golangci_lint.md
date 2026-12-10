@@ -188,7 +188,7 @@ Use "golangci-lint [command] --help" for more information about a command.
 ```dockerfile
 # Parent descriptor install
 # renovate: datasource=repology depName=alpine_3_24/go versioning=loose
-ARG GO_ALPINE_VERSION=1.26.11-r0
+ARG GO_ALPINE_VERSION=1.26.12-r0
 RUN apk add --no-cache \
     go=${GO_ALPINE_VERSION}
 # Linter install

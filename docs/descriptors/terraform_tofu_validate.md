@@ -232,9 +232,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.10_linux_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_linux_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.10_linux_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.10_linux_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -243,9 +243,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_arm64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.10_linux_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_linux_arm64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.10_linux_arm64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.10_linux_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -254,9 +254,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.10_darwin_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_darwin_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.10_darwin_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.10_darwin_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -265,9 +265,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_arm64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.10_darwin_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_darwin_arm64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.10_darwin_arm64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.10_darwin_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -276,9 +276,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_windows_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.10_windows_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_windows_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.10_windows_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.10_windows_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

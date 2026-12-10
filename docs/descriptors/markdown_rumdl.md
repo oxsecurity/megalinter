@@ -33,7 +33,7 @@ rumdl runs [without Docker](https://megalinter.io/beta/install-native/): add `MA
 
 ## rumdl documentation
 
-- Version in MegaLinter: **0.3.5**
+- Version in MegaLinter: **0.3.6**
 - Visit [Official Web Site](https://github.com/rvben/rumdl#readme){target=_blank}
 - See [How to configure rumdl rules](https://github.com/rvben/rumdl/blob/main/docs/global-settings.md){target=_blank}
 - MegaLinter uses `.rumdl.toml` when found in the workspace or in its rules directories, otherwise the first of `rumdl.toml` found there
@@ -170,11 +170,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=rumdl
-ARG PIP_RUMDL_VERSION=0.3.5
+ARG PIP_RUMDL_VERSION=0.3.6
 ```
 
 - PIP packages (Python):
-  - [rumdl==0.3.5](https://pypi.org/project/rumdl/0.3.5)
+  - [rumdl==0.3.6](https://pypi.org/project/rumdl/0.3.6)
 
 ### Installation without Docker (native mode)
 
@@ -200,7 +200,7 @@ NATIVE_LINTERS: [MARKDOWN_RUMDL]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/MARKDOWN_RUMDL"
     uv venv "$INSTALL_DIR" --python ">=3.9"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "rumdl==0.3.5"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "rumdl==0.3.6"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -209,7 +209,7 @@ NATIVE_LINTERS: [MARKDOWN_RUMDL]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/MARKDOWN_RUMDL"
     uv venv "$INSTALL_DIR" --python ">=3.9"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "rumdl==0.3.5"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "rumdl==0.3.6"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

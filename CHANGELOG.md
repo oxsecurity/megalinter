@@ -582,6 +582,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [markdownlint](https://github.com/DavidAnson/markdownlint) from 0.50.0 to **0.50.1** on 2026-12-09
   - [psalm](https://psalm.dev) from Psalm.7.13.1@ to **Psalm.7.13.2@** on 2026-12-09
   - [secretlint](https://github.com/secretlint/secretlint) from 14.0.1 to **14.1.0** on 2026-12-09
+  - [biome](https://biomejs.dev) from 2.6.8 to **2.6.9** on 2026-12-10
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.5 to **0.3.6** on 2026-12-10
+  - [ty](https://docs.astral.sh/ty/) from 0.0.103 to **0.0.111** on 2026-12-10
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.19.1 to **2.20.0** on 2026-12-10
+  - [semgrep](https://semgrep.dev/) from 1.186.0 to **1.187.0** on 2026-12-10
+  - [trufflehog](https://github.com/trufflesecurity/trufflehog) from 3.100.0 to **3.100.1** on 2026-12-10
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
