@@ -396,7 +396,7 @@ linters:
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.+)$
-      version: "1.13.9"
+      version: "1.13.10"
       assets:
         linux/amd64:
           url: https://github.com/opentofu/opentofu/releases/download/v{{VERSION}}/tofu_{{VERSION}}_linux_amd64.zip
@@ -570,7 +570,7 @@ linters:
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.+)$
-      version: "1.13.9"
+      version: "1.13.10"
       assets:
         linux/amd64:
           url: https://github.com/opentofu/opentofu/releases/download/v{{VERSION}}/tofu_{{VERSION}}_linux_amd64.zip
