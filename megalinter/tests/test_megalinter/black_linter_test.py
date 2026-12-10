@@ -285,19 +285,17 @@ class BlackLinterSarifTest(unittest.TestCase):
         with open(linter.sarif_output_file, encoding="utf-8") as file:
             return json.load(file)
 
-    def produce_json_findings(self, master, linter):
-        reporter = JsonReporter({"master": master, "report_folder": self.report_folder})
-        reporter.produce_report()
-        with open(
-            os.path.join(self.report_folder, "mega-linter-report.json"),
-            encoding="utf-8",
-        ) as file:
-            report = json.load(file)
-        return report["linters"][0].get("findings")
+    def read_report_sarif(self):
+        sarif_path = os.path.join(self.report_folder, "sarif", "PYTHON_BLACK.sarif")
+        with open(sarif_path, encoding="utf-8") as file:
+            return json.load(file)
 
-    def produce_text_log(self, linter):
-        reporter = TextReporter({"master": linter, "report_folder": self.report_folder})
-        reporter.produce_report()
+    def read_report_json_findings(self):
+        json_path = os.path.join(self.report_folder, "mega-linter-report.json")
+        with open(json_path, encoding="utf-8") as file:
+            return json.load(file)["linters"][0]["findings"]
+
+    def read_linter_text_log(self, linter):
         log_path = os.path.join(
             self.report_folder,
             "linters_logs",
@@ -305,6 +303,90 @@ class BlackLinterSarifTest(unittest.TestCase):
         )
         with open(log_path, encoding="utf-8") as file:
             return file.read()
+
+    def produce_json_findings(self, master, linter):
+        reporter = JsonReporter({"master": master, "report_folder": self.report_folder})
+        reporter.produce_report()
+        return self.read_report_json_findings()
+
+    def produce_text_log(self, linter):
+        reporter = TextReporter({"master": linter, "report_folder": self.report_folder})
+        reporter.produce_report()
+        return self.read_linter_text_log(linter)
+
+    def assert_sarif_and_json_reports(
+        self,
+        linter_name,
+        sarif_content,
+        findings,
+        expected_locations,
+        expected_levels=None,
+        driver_name=None,
+    ):
+        sarif_schema.assert_sarif_follows_schema(linter_name, sarif_content)
+        if driver_name is not None:
+            self.assertEqual(
+                sarif_content["runs"][0]["tool"]["driver"]["name"], driver_name
+            )
+        self.assertEqual(self.sarif_locations(sarif_content), expected_locations)
+        if expected_levels is not None:
+            expected_entries = [
+                (loc[0], loc[1], lvl)
+                for loc, lvl in zip(expected_locations, expected_levels)
+            ]
+            actual_entries = [
+                (f.get("file"), f.get("line"), f.get("level")) for f in findings
+            ]
+            self.assertEqual(actual_entries, expected_entries)
+        else:
+            self.assertEqual(
+                [(f.get("file"), f.get("line")) for f in findings],
+                expected_locations,
+            )
+
+    def assert_black_text_log(
+        self,
+        text_log,
+        expected_raw_substrings,
+        expected_always=(),
+        forbid_substrings=(),
+    ):
+        self.assertIn("The file is not formatted as black expects", text_log)
+        for item in expected_always:
+            self.assertIn(item, text_log)
+        for item in forbid_substrings:
+            self.assertNotIn(item, text_log)
+        if shutil.which("sarif-fmt") is None:
+            for item in expected_raw_substrings:
+                self.assertIn(item, text_log)
+        else:
+            self.assertIn("note: The file is not formatted as black expects", text_log)
+
+    def run_real_black_integration(self, workspace_files, text_reporter=True):
+        for rel_path, content in workspace_files.items():
+            self.write_workspace_file(rel_path, content)
+        request_id = str(uuid.uuid1())
+        utilstest.linter_test_setup({"request_id": request_id, "report_type": "SARIF"})
+        self.addCleanup(
+            lambda: (
+                config.delete(request_id) if request_id in config.RUN_CONFIGS else None
+            )
+        )
+        mega_linter, _output = utilstest.call_mega_linter(
+            {
+                "request_id": request_id,
+                "DEFAULT_WORKSPACE": self.workspace,
+                "REPORT_OUTPUT_FOLDER": self.report_folder,
+                "ENABLE_LINTERS": "PYTHON_BLACK",
+                "SARIF_REPORTER": "true",
+                "JSON_REPORTER": "true",
+                "TEXT_REPORTER": "true" if text_reporter else "false",
+                "GITHUB_COMMENT_REPORTER": "false",
+                "GITHUB_STATUS_REPORTER": "false",
+                "APPLY_FIXES": "none",
+            }
+        )
+        return mega_linter.linters[0]
 
     def test_two_file_sarif_and_json_findings_with_stub(self):
         self.write_workspace_file("first_bad.py", "x=1\n")
@@ -353,19 +435,13 @@ class BlackLinterSarifTest(unittest.TestCase):
         )
 
         sarif_content = self.read_sarif(linter)
-        sarif_schema.assert_sarif_follows_schema(linter.name, sarif_content)
-        self.assertEqual(
-            sarif_content["runs"][0]["tool"]["driver"]["name"],
-            "black (MegaLinter PYTHON_BLACK)",
-        )
-        self.assertEqual(
-            self.sarif_locations(sarif_content),
-            [("first_bad.py", 1), ("second_bad.py", 4)],
-        )
         findings = self.produce_json_findings(master, linter)
-        self.assertEqual(
-            [(f.get("file"), f.get("line")) for f in findings],
+        self.assert_sarif_and_json_reports(
+            linter.name,
+            sarif_content,
+            findings,
             [("first_bad.py", 1), ("second_bad.py", 4)],
+            driver_name="black (MegaLinter PYTHON_BLACK)",
         )
 
     def test_mixed_reformat_and_parse_error_preserves_return_code(self):
@@ -400,10 +476,13 @@ class BlackLinterSarifTest(unittest.TestCase):
         self.assertEqual(linter.total_number_errors, 1)
         self.assertIn("error: cannot parse: broken.py:1:11", linter.stdout)
         sarif_content = self.read_sarif(linter)
-        sarif_schema.assert_sarif_follows_schema(linter.name, sarif_content)
-        self.assertEqual(
-            self.sarif_locations(sarif_content),
+        findings = self.produce_json_findings(master, linter)
+        self.assert_sarif_and_json_reports(
+            linter.name,
+            sarif_content,
+            findings,
             [("first_bad.py", 1), ("broken.py", 1)],
+            expected_levels=("note", "error"),
         )
         parse_result = sarif_content["runs"][0]["results"][1]
         self.assertEqual(parse_result["level"], "error")
@@ -415,15 +494,13 @@ class BlackLinterSarifTest(unittest.TestCase):
             "cannot parse: broken.py:1:11 (ParseError: bad input)",
             parse_result["message"]["text"],
         )
-        findings = self.produce_json_findings(master, linter)
-        self.assertEqual(
-            [(f["file"], f["line"], f["level"]) for f in findings],
-            [("first_bad.py", 1, "note"), ("broken.py", 1, "error")],
-        )
         self.assertIn("cannot parse: broken.py:1:11", findings[1]["message"])
         text_log = self.produce_text_log(linter)
-        self.assertIn("first_bad.py", text_log)
-        self.assertIn("cannot parse: broken.py:1:11", text_log)
+        self.assert_black_text_log(
+            text_log,
+            ["first_bad.py"],
+            expected_always=["cannot parse: broken.py:1:11"],
+        )
 
     def test_mixed_reformat_and_internal_error_keeps_error_diagnostic(self):
         self.write_workspace_file("first_bad.py", "x=1\n")
@@ -587,33 +664,16 @@ class BlackLinterSarifTest(unittest.TestCase):
 
     @unittest.skipIf(shutil.which("black") is None, "black executable not available")
     def test_real_black_two_files_and_json_reporter(self):
-        self.write_workspace_file("first_bad.py", "x=1\n")
-        self.write_workspace_file(
-            "second_bad.py",
-            "a = 1\nb = 2\nc = 3\nd = 4\ne = 5\nf = 6\ng = 7\nh=8\n",
-        )
-        self.write_workspace_file("good.py", "ok = 1\n")
-        request_id = str(uuid.uuid1())
-        utilstest.linter_test_setup({"request_id": request_id, "report_type": "SARIF"})
-        self.addCleanup(
-            lambda: (
-                config.delete(request_id) if request_id in config.RUN_CONFIGS else None
-            )
-        )
-        mega_linter, _output = utilstest.call_mega_linter(
+        black_linter = self.run_real_black_integration(
             {
-                "request_id": request_id,
-                "DEFAULT_WORKSPACE": self.workspace,
-                "REPORT_OUTPUT_FOLDER": self.report_folder,
-                "ENABLE_LINTERS": "PYTHON_BLACK",
-                "SARIF_REPORTER": "true",
-                "JSON_REPORTER": "true",
-                "GITHUB_COMMENT_REPORTER": "false",
-                "GITHUB_STATUS_REPORTER": "false",
-                "APPLY_FIXES": "none",
-            }
+                "first_bad.py": "x=1\n",
+                "second_bad.py": (
+                    "a = 1\nb = 2\nc = 3\nd = 4\ne = 5\nf = 6\ng = 7\nh=8\n"
+                ),
+                "good.py": "ok = 1\n",
+            },
+            text_reporter=False,
         )
-        black_linter = mega_linter.linters[0]
         self.assertEqual(len(black_linter.lint_command_log), 2)
         self.assertNotIn("--diff", black_linter.lint_command_log[0])
         self.assertIn("--diff", black_linter.lint_command_log[1])
@@ -625,93 +685,90 @@ class BlackLinterSarifTest(unittest.TestCase):
             "2 files would be reformatted, 1 file would be left unchanged.",
             black_linter.stdout,
         )
-
-        sarif_path = os.path.join(self.report_folder, "sarif", "PYTHON_BLACK.sarif")
-        with open(sarif_path, encoding="utf-8") as file:
-            sarif_content = json.load(file)
-        sarif_schema.assert_sarif_follows_schema(black_linter.name, sarif_content)
-        self.assertEqual(
-            sarif_content["runs"][0]["tool"]["driver"]["name"],
-            "black (MegaLinter PYTHON_BLACK)",
-        )
-        self.assertEqual(
-            self.sarif_locations(sarif_content),
+        self.assert_sarif_and_json_reports(
+            black_linter.name,
+            self.read_report_sarif(),
+            self.read_report_json_findings(),
             [("first_bad.py", 1), ("second_bad.py", 3)],
-        )
-
-        json_path = os.path.join(self.report_folder, "mega-linter-report.json")
-        with open(json_path, encoding="utf-8") as file:
-            json_report = json.load(file)
-        findings = json_report["linters"][0]["findings"]
-        self.assertEqual(
-            [(f["file"], f["line"]) for f in findings],
-            [("first_bad.py", 1), ("second_bad.py", 3)],
+            driver_name="black (MegaLinter PYTHON_BLACK)",
         )
 
     @unittest.skipIf(shutil.which("black") is None, "black executable not available")
     def test_real_black_mixed_reformat_and_syntax_error(self):
-        self.write_workspace_file("first_bad.py", "x=1\n")
-        self.write_workspace_file("broken.py", "def broken(:\n")
-        request_id = str(uuid.uuid1())
-        utilstest.linter_test_setup({"request_id": request_id, "report_type": "SARIF"})
-        self.addCleanup(
-            lambda: (
-                config.delete(request_id) if request_id in config.RUN_CONFIGS else None
-            )
+        black_linter = self.run_real_black_integration(
+            {"first_bad.py": "x=1\n", "broken.py": "def broken(:\n"}
         )
-        mega_linter, _output = utilstest.call_mega_linter(
-            {
-                "request_id": request_id,
-                "DEFAULT_WORKSPACE": self.workspace,
-                "REPORT_OUTPUT_FOLDER": self.report_folder,
-                "ENABLE_LINTERS": "PYTHON_BLACK",
-                "SARIF_REPORTER": "true",
-                "JSON_REPORTER": "true",
-                "TEXT_REPORTER": "true",
-                "GITHUB_COMMENT_REPORTER": "false",
-                "GITHUB_STATUS_REPORTER": "false",
-                "APPLY_FIXES": "none",
-            }
-        )
-        black_linter = mega_linter.linters[0]
         self.assertEqual(black_linter.last_return_code, 123)
         self.assertEqual(black_linter.total_number_errors, 1)
         self.assertEqual(len(black_linter.lint_command_log), 2)
         self.assertIn("first_bad.py", black_linter.lint_command_log[1])
         self.assertNotIn("broken.py", black_linter.lint_command_log[1])
 
-        sarif_path = os.path.join(self.report_folder, "sarif", "PYTHON_BLACK.sarif")
-        with open(sarif_path, encoding="utf-8") as file:
-            sarif_content = json.load(file)
-        sarif_schema.assert_sarif_follows_schema(black_linter.name, sarif_content)
-        self.assertEqual(
-            self.sarif_locations(sarif_content),
+        sarif_content = self.read_report_sarif()
+        findings = self.read_report_json_findings()
+        self.assert_sarif_and_json_reports(
+            black_linter.name,
+            sarif_content,
+            findings,
             [("first_bad.py", 1), ("broken.py", 1)],
+            expected_levels=("note", "error"),
         )
         self.assertIn(
             "cannot parse: broken.py:1:11",
             sarif_content["runs"][0]["results"][1]["message"]["text"],
         )
-
-        json_path = os.path.join(self.report_folder, "mega-linter-report.json")
-        with open(json_path, encoding="utf-8") as file:
-            json_report = json.load(file)
-        findings = json_report["linters"][0]["findings"]
-        self.assertEqual(
-            [(f["file"], f["line"], f["level"]) for f in findings],
-            [("first_bad.py", 1, "note"), ("broken.py", 1, "error")],
-        )
         self.assertIn("cannot parse: broken.py:1:11", findings[1]["message"])
-
-        text_path = os.path.join(
-            self.report_folder,
-            "linters_logs",
-            f"{black_linter.name}-{black_linter.status.upper()}.log",
+        self.assert_black_text_log(
+            self.read_linter_text_log(black_linter),
+            ["first_bad.py"],
+            expected_always=["cannot parse: broken.py:1:11"],
         )
-        with open(text_path, encoding="utf-8") as file:
-            text_log = file.read()
-        self.assertIn("first_bad.py", text_log)
-        self.assertIn("cannot parse: broken.py:1:11", text_log)
+
+    def test_mixed_text_log_sarif_fmt_and_raw_fallback(self):
+        self.write_workspace_file("first_bad.py", "x=1\n")
+        self.write_workspace_file("broken.py", "def broken(:\n")
+        check_stdout = (
+            "error: cannot parse: broken.py:1:11\n"
+            "ParseError: bad input\n"
+            "would reformat first_bad.py\n"
+        )
+        diff_stdout = "--- first_bad.py\n+++ first_bad.py\n@@ -1 +1 @@\n-x=1\n+x = 1\n"
+        sarif_fmt_stdout = (
+            "note: The file is not formatted as black expects\n\n"
+            "error: cannot parse: broken.py:1:11 (ParseError: bad input)\n\n"
+        )
+        modes = [
+            (
+                {
+                    "return_value": SimpleNamespace(
+                        returncode=0, stdout=sarif_fmt_stdout
+                    )
+                },
+                ["note: The file is not formatted as black expects"],
+            ),
+            (
+                {"side_effect": FileNotFoundError("sarif-fmt missing")},
+                ["first_bad.py", "The file is not formatted as black expects"],
+            ),
+        ]
+        for run_patch, mode_expected in modes:
+            with self.subTest(expected=mode_expected):
+                _master, linter = self.build_real_black_linter(
+                    ["first_bad.py", "broken.py"], sarif_to_human=True
+                )
+                with (
+                    patch.object(
+                        linter,
+                        "_run_lint_subprocess",
+                        side_effect=[(123, check_stdout), (1, diff_stdout)],
+                    ),
+                    patch("megalinter.utils_reporter.subprocess.run", **run_patch),
+                ):
+                    linter.run()
+                text_log = self.produce_text_log(linter)
+                self.assertIn("cannot parse: broken.py:1:11", text_log)
+                for item in mode_expected:
+                    self.assertIn(item, text_log)
 
     def test_diff_context_error_line_is_not_promoted_to_diagnostic(self):
         self.write_workspace_file(
@@ -742,76 +799,37 @@ class BlackLinterSarifTest(unittest.TestCase):
         ):
             linter.run()
 
-        sarif_content = self.read_sarif(linter)
-        results = sarif_content["runs"][0]["results"]
-        self.assertEqual(len(results), 1)
-        self.assertEqual(results[0]["level"], "note")
-        self.assertEqual(self.sarif_locations(sarif_content), [("sample.py", 1)])
-        findings = self.produce_json_findings(master, linter)
-        self.assertEqual(
-            [(f["file"], f["line"], f["level"]) for f in findings],
-            [("sample.py", 1, "note")],
+        self.assert_sarif_and_json_reports(
+            linter.name,
+            self.read_sarif(linter),
+            self.produce_json_findings(master, linter),
+            [("sample.py", 1)],
+            expected_levels=("note",),
         )
-        text_log = self.produce_text_log(linter)
-        self.assertNotIn("error: sample message", text_log)
+        self.assert_black_text_log(
+            self.produce_text_log(linter),
+            ["sample.py"],
+            forbid_substrings=["error: sample message"],
+        )
 
     @unittest.skipIf(shutil.which("black") is None, "black executable not available")
     def test_real_black_diff_context_error_line_reports_single_note(self):
-        self.write_workspace_file(
-            "sample.py",
-            'message = """\nerror: sample message\n"""\nx=1\n',
+        black_linter = self.run_real_black_integration(
+            {"sample.py": 'message = """\nerror: sample message\n"""\nx=1\n'}
         )
-        request_id = str(uuid.uuid1())
-        utilstest.linter_test_setup({"request_id": request_id, "report_type": "SARIF"})
-        self.addCleanup(
-            lambda: (
-                config.delete(request_id) if request_id in config.RUN_CONFIGS else None
-            )
-        )
-        mega_linter, _output = utilstest.call_mega_linter(
-            {
-                "request_id": request_id,
-                "DEFAULT_WORKSPACE": self.workspace,
-                "REPORT_OUTPUT_FOLDER": self.report_folder,
-                "ENABLE_LINTERS": "PYTHON_BLACK",
-                "SARIF_REPORTER": "true",
-                "JSON_REPORTER": "true",
-                "TEXT_REPORTER": "true",
-                "GITHUB_COMMENT_REPORTER": "false",
-                "GITHUB_STATUS_REPORTER": "false",
-                "APPLY_FIXES": "none",
-            }
-        )
-        black_linter = mega_linter.linters[0]
         self.assertEqual(black_linter.last_return_code, 1)
-
-        sarif_path = os.path.join(self.report_folder, "sarif", "PYTHON_BLACK.sarif")
-        with open(sarif_path, encoding="utf-8") as file:
-            sarif_content = json.load(file)
-        sarif_schema.assert_sarif_follows_schema(black_linter.name, sarif_content)
-        results = sarif_content["runs"][0]["results"]
-        self.assertEqual(len(results), 1)
-        self.assertEqual(results[0]["level"], "note")
-        self.assertEqual(self.sarif_locations(sarif_content), [("sample.py", 1)])
-
-        json_path = os.path.join(self.report_folder, "mega-linter-report.json")
-        with open(json_path, encoding="utf-8") as file:
-            json_report = json.load(file)
-        findings = json_report["linters"][0]["findings"]
-        self.assertEqual(
-            [(f["file"], f["line"], f["level"]) for f in findings],
-            [("sample.py", 1, "note")],
+        self.assert_sarif_and_json_reports(
+            black_linter.name,
+            self.read_report_sarif(),
+            self.read_report_json_findings(),
+            [("sample.py", 1)],
+            expected_levels=("note",),
         )
-
-        text_path = os.path.join(
-            self.report_folder,
-            "linters_logs",
-            f"{black_linter.name}-{black_linter.status.upper()}.log",
+        self.assert_black_text_log(
+            self.read_linter_text_log(black_linter),
+            ["sample.py"],
+            forbid_substrings=["error: sample message"],
         )
-        with open(text_path, encoding="utf-8") as file:
-            text_log = file.read()
-        self.assertIn("sample.py", text_log)
-        self.assertNotIn("error: sample message", text_log)
 
 
 if __name__ == "__main__":

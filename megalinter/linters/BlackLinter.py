@@ -155,11 +155,11 @@ def add_black_parse_errors(run, stdout, workspace, rule_id):
             )
         )
     if len(run.results) > 0:
-        offset = 0
-        for line in clean_stdout.splitlines(keepends=True):
+        for line_match in re.finditer(r"[^\n]+", clean_stdout):
+            offset = line_match.start()
             # Keep leading diff prefixes (" ", "+", "-") so unified-diff context
             # lines starting with "error: " are not promoted to Black diagnostics
-            diagnostic = line.rstrip("\r\n")
+            diagnostic = line_match.group(0).rstrip("\r")
             if (
                 diagnostic.startswith("error: ")
                 and not diagnostic.startswith("error: cannot format ")
@@ -168,4 +168,3 @@ def add_black_parse_errors(run, stdout, workspace, rule_id):
                 run.add_result(
                     SarifResultBuilder().init_simple(LEVEL_ERROR, diagnostic, rule_id)
                 )
-            offset += len(line)
