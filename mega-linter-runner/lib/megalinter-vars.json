@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2937,
+    "variable_count": 2938,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -179,7 +179,7 @@
       "SALESFORCE_SFDX_SCANNER_APEX": 14,
       "SALESFORCE_SFDX_SCANNER_AURA": 14,
       "SALESFORCE_SFDX_SCANNER_LWC": 14,
-      "SARIF_REPORTER": 3,
+      "SARIF_REPORTER": 4,
       "SCALA": 4,
       "SCALA_SCALAFIX": 17,
       "SNAKEMAKE": 4,
@@ -30176,6 +30176,15 @@
         "YAML_V8R",
         "YAML_YAMLLINT"
       ]
+    },
+    "SARIF_REPORTER_MERGE_RUNS": {
+      "name": "SARIF_REPORTER_MERGE_RUNS",
+      "type": "boolean",
+      "title": "Merge the runs of the SARIF report",
+      "description": "Merge the findings of every linter into one SARIF run named MegaLinter, with rule ids prefixed by the linter key. GitHub code scanning accepts at most 25 runs in one upload: set to false to keep one run per linter",
+      "default": true,
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
     },
     "SCALA_FILTER_REGEX_EXCLUDE": {
       "name": "SCALA_FILTER_REGEX_EXCLUDE",

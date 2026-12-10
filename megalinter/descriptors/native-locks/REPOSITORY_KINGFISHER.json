@@ -9,72 +9,72 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "4076a5985df5e92a4e209c90b1f6b635d80fbbac3d693ee7749d0782f7a1cc51",
-          "size": 22316582,
-          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-darwin-x64.tgz",
+          "sha256": "480cafe7e0ffc61d5287417eceff08c867c92a3e612689c27133fe801d342a47",
+          "size": 22539943,
+          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-darwin-x64.tgz",
           "verification": [
             "github_attestation:mongodb/kingfisher"
           ]
         }
       ],
-      "version": "2.19.1"
+      "version": "2.20.0"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "c7441bb1708f65fb146121e351546661c5ace52fd948eff7fd7c6adb68e7c556",
-          "size": 19870333,
-          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-darwin-arm64.tgz",
+          "sha256": "eade605f6c4ae091aeb06e186b9d3d802b4c4a222956f661991f2b16d6655ab3",
+          "size": 20077094,
+          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-darwin-arm64.tgz",
           "verification": [
             "github_attestation:mongodb/kingfisher"
           ]
         }
       ],
-      "version": "2.19.1"
+      "version": "2.20.0"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "3449ba41007df91e6774a816dd64cc9385900a304ef3cbb58ab61e0a83448e1c",
-          "size": 24233580,
-          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-linux-x64.tgz",
+          "sha256": "825a5e89cdf6c0d52e85bf029061f76ad6ba7cc6e55406c6eb9f68572ee6b774",
+          "size": 24470711,
+          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-linux-x64.tgz",
           "verification": [
             "github_attestation:mongodb/kingfisher"
           ]
         }
       ],
-      "version": "2.19.1"
+      "version": "2.20.0"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "273744b70304704e46fb980cbe37fc9a94a96f62d65aaf07af1f21ea94b4b09f",
-          "size": 22790618,
-          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-linux-arm64.tgz",
+          "sha256": "245c34ee00caf24bffe9fed54a23bcb617fe95a0755ff881ef7d2c869f9d4ad7",
+          "size": 22984443,
+          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-linux-arm64.tgz",
           "verification": [
             "github_attestation:mongodb/kingfisher"
           ]
         }
       ],
-      "version": "2.19.1"
+      "version": "2.20.0"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "0318f322351da4b012d8c9619513ba3538f6f6c7aa10447003c3590da074efef",
-          "size": 23794870,
-          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.19.1/kingfisher-windows-x64.zip",
+          "sha256": "bcf3a5e3c196f75058cf8cc421f25685a82a794796293c10ac596df7196b7462",
+          "size": 24029457,
+          "url": "https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-windows-x64.zip",
           "verification": [
             "github_attestation:mongodb/kingfisher"
           ]
         }
       ],
-      "version": "2.19.1"
+      "version": "2.20.0"
     }
   },
-  "spec_hash": "d940e5fc0cc3238da827138b3ff07cd5c038e50754a5e0e5b87082496a6e3005"
+  "spec_hash": "288dff102a1aece824251c40c411d220d00f006158dd580fbdbf55ef5b341f3b"
 }

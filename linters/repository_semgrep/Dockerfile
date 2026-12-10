@@ -66,11 +66,11 @@ RUN python -c 'import sys; assert sys.version_info >= (3, 14, 7), "Python 3.14.7
 ARG TARGETPLATFORM
 ARG TARGETARCH
 # renovate: datasource=pypi depName=semgrep
-ARG PIP_SEMGREP_VERSION=1.186.0
+ARG PIP_SEMGREP_VERSION=1.187.0
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.15.11
+ARG PIP_VIRTUALENV_VERSION=21.15.13
 #ARG__END
 
 ####################
