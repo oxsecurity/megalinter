@@ -137,7 +137,7 @@ RUN python -c 'import sys; assert sys.version_info >= (3, 14, 7), "Python 3.14.7
 ARG TARGETPLATFORM
 ARG TARGETARCH
 # renovate: datasource=repology depName=alpine_3_24/go versioning=loose
-ARG GO_ALPINE_VERSION=1.26.11-r0
+ARG GO_ALPINE_VERSION=1.26.12-r0
 # renovate: datasource=npm depName=typescript
 ARG NPM_TYPESCRIPT_VERSION=6.0.3
 # renovate: datasource=pypi depName=zizmor
@@ -259,7 +259,7 @@ ARG NPM_PYRIGHT_VERSION=1.1.414
 # renovate: datasource=pypi depName=ruff
 ARG PIP_RUFF_VERSION=0.17.6
 # renovate: datasource=pypi depName=ty
-ARG PIP_TY_VERSION=0.0.103
+ARG PIP_TY_VERSION=0.0.111
 # renovate: datasource=pypi depName=checkov
 ARG PIP_CHECKOV_VERSION=3.4.10
 # renovate: datasource=github-tags depName=anchore/grype
