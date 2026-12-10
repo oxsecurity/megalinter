@@ -292,12 +292,13 @@ runtimes:
       linux: "Install PHP CLI from your distribution (example: sudo apt install php-cli)"
     provision:
       # Windows only (windows.php.net publishes no other platform): Linux and macOS use the distribution or Homebrew PHP.
-      # "-1" is the build revision of the Windows packages. windows.php.net moves superseded builds to /releases/archives/
+      # Package names carry the Visual Studio toolchain of the release (vs17 for PHP 8.5, vs18 for PHP 8.6): update the URL together with the version.
+      # windows.php.net moves superseded builds to /releases/archives/
       # renovate: datasource=github-tags depName=php/php-src extractVersion=^php-(?<version>\d+\.\d+\.\d+)$
       version: "8.6.0"
       assets:
         windows/amd64:
-          url: "https://windows.php.net/downloads/releases/php-{{VERSION}}-1-nts-Win32-vs17-x64.zip"
+          url: "https://windows.php.net/downloads/releases/php-{{VERSION}}-nts-Win32-vs18-x64.zip"
           archive: zip
       provenance:
         checksums_url: "https://windows.php.net/downloads/releases/sha256sum.txt"
