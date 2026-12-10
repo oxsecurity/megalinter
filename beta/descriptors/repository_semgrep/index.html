@@ -12939,7 +12939,7 @@ Exception for standalone and security flavors docker images, that use a list of 
 </div>
 <h2 id="semgrep-documentation">semgrep documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>1.186.0</strong></li>
+<li>Version in MegaLinter: <strong>1.187.0</strong></li>
 <li>Visit <a href="https://semgrep.dev/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://semgrep.dev/docs/running-rules/" target="_blank">How to configure semgrep rules</a></li>
 <li>See <a href="https://semgrep.dev/docs/ignoring-findings/#inline-comments" target="_blank">How to disable semgrep rules in files</a></li>
@@ -13871,13 +13871,13 @@ BUGS
 THIRD-PARTY<span class="w"> </span>LICENSES
 <span class="w">       </span>Semgrep<span class="w"> </span>includes<span class="w"> </span>open<span class="w"> </span><span class="nb">source</span><span class="w"> </span>software.<span class="w"> </span>The<span class="w"> </span>licenses<span class="w"> </span>and<span class="w"> </span>notices<span class="w"> </span><span class="k">for</span>
 <span class="w">       </span>these<span class="w"> </span>dependencies<span class="w"> </span>are<span class="w"> </span>listed<span class="w"> </span>at
-<span class="w">       </span>https://semgrep.dev/cli-credits?version<span class="o">=</span><span class="m">1</span>.186.0
+<span class="w">       </span>https://semgrep.dev/cli-credits?version<span class="o">=</span><span class="m">1</span>.187.0
 </code></pre></div>
 <h3 id="installation-on-mega-linter-docker-image">Installation on mega-linter Docker image</h3>
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=pypi depName=semgrep</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">PIP_SEMGREP_VERSION</span><span class="o">=</span><span class="m">1</span>.186.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PIP_SEMGREP_VERSION</span><span class="o">=</span><span class="m">1</span>.187.0
 <span class="c"># semgrep pins mcp==1.29.0 (CVE-2026-115563, fixed in 1.30.0): upgrade it in the</span>
 <span class="c"># semgrep venv. Remove once semgrep depends on mcp &gt;= 1.30.0.</span>
 <span class="k">RUN</span><span class="w"> </span><span class="nv">VIRTUAL_ENV</span><span class="o">=</span><span class="s2">"/venvs/semgrep"</span><span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache<span class="w"> </span><span class="s2">"mcp&gt;=1.30.0,&lt;2"</span>
@@ -13892,7 +13892,7 @@ THIRD-PARTY<span class="w"> </span>LICENSES
 </ul>
 <ul>
 <li>PIP packages (Python):<ul>
-<li><a href="https://pypi.org/project/semgrep/1.186.0">semgrep==1.186.0</a></li>
+<li><a href="https://pypi.org/project/semgrep/1.187.0">semgrep==1.187.0</a></li>
 </ul>
 </li>
 </ul>
@@ -13939,14 +13939,14 @@ THIRD-PARTY<span class="w"> </span>LICENSES
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_SEMGREP"</span>
 uv<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--python<span class="w"> </span><span class="s2">"&gt;=3.10"</span>
-uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin/python"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"semgrep==1.186.0"</span>
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin/python"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"semgrep==1.187.0"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_SEMGREP"</span>
 uv<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--python<span class="w"> </span><span class="s2">"&gt;=3.10"</span>
-uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/Scripts/python.exe"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"semgrep==1.186.0"</span>
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/Scripts/python.exe"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"semgrep==1.187.0"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/Scripts:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
