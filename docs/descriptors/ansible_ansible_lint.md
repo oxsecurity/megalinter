@@ -40,7 +40,7 @@ ansible-lint also runs [without Docker](https://megalinter.io/beta/install-nativ
 
 ## ansible-lint documentation
 
-- Version in MegaLinter: **26.11.0**
+- Version in MegaLinter: **26.11.1**
 - Visit [Official Web Site](https://ansible-lint.readthedocs.io/){target=_blank}
 - See [How to configure ansible-lint rules](https://ansible-lint.readthedocs.io/configuring/#configuration-file){target=_blank}
 - MegaLinter uses `.ansible-lint` when found in the workspace or in its rules directories, otherwise the first of `.ansible-lint.yml`, `.ansible-lint.yaml` found there
@@ -209,11 +209,11 @@ ANSIBLE_LINT_NODEPS: Avoids installing content dependencies and avoids performin
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=ansible-lint
-ARG PIP_ANSIBLE_LINT_VERSION=26.11.0
+ARG PIP_ANSIBLE_LINT_VERSION=26.11.1
 ```
 
 - PIP packages (Python):
-  - [ansible-lint==26.11.0](https://pypi.org/project/ansible-lint/26.11.0)
+  - [ansible-lint==26.11.1](https://pypi.org/project/ansible-lint/26.11.1)
 
 ### Installation without Docker (native mode)
 
@@ -239,7 +239,7 @@ NATIVE_LINTERS: [ANSIBLE_ANSIBLE_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/ANSIBLE_ANSIBLE_LINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ansible-lint==26.11.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ansible-lint==26.11.1"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
