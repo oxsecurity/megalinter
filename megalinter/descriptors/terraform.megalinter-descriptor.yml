@@ -194,7 +194,7 @@ linters:
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=gruntwork-io/terragrunt extractVersion=^v(?<version>.+)$
-      version: "1.2.2"
+      version: "1.2.3"
       assets:
         linux/amd64:
           url: https://github.com/gruntwork-io/terragrunt/releases/download/v{{VERSION}}/terragrunt_linux_amd64
