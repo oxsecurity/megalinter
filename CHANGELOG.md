@@ -296,6 +296,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Each **linter page** explains how to fix its errors with your coding agent, and whether it is fast enough to run in the agent loop without Docker
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
+  - New **[free training](https://megalinter.io/latest/training/)**: hands-on labs to set MegaLinter up with your coding agent, in native mode and in CI
+    - **28 labs** in 3 levels, in English, French and Spanish, with a **badge** per level
+    - Works with **Claude Code, Codex, GitHub Copilot, Gemini CLI and Cursor**
 
 - mega-linter-runner
 
@@ -320,10 +323,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **megalinter-fix** is installed again by `npx skills add oxsecurity/megalinter/skills`: its description was not valid YAML, so the command installed only three of the four skills
   - **megalinter-check** no longer force-pushes: after MegaLinter pushed its own fix commit, it pulls it and **pushes an empty commit** to re-run the checks. Coding agents in an automatic permission mode refused the force-push, and the pull request stayed without checks
   - **megalinter-setup** now excludes generated and vendored folders with a **plain regular expression** such as `(web/dist/|web/vendor/)`, or `ADDITIONAL_EXCLUDED_DIRECTORIES`: MegaLinter forwards those folders to the scanners that read the whole repository, instead of a regex with backslash alternatives for Windows that MegaLinter can not read, and an extra exclusion in each scanner's own config
+  - **megalinter-setup** now asks where MegaLinter runs (CI, your machine, or both) when you only ask to "install MegaLinter", instead of setting up CI alone
   - **megalinter-fix** can now **make MegaLinter pass without fixing everything today**, during the setup of MegaLinter: ask it to accept the remaining errors, and pay them back later ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
     - It asks, per linter still in error: fix now, accept as debt, or report without blocking
     - Accepted debt is **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`** set to the current error count plus one: the linter keeps reporting, today's errors pass, one more fails
     - **Security linters are never accepted as debt** (secrets, vulnerable dependencies, insecure infrastructure and code): it says why, and fixes them or justifies each false positive
+    - It never accepts debt by raising a limit of the linter's own configuration, such as the duplication **`threshold` of `.jscpd.json`**, which would let the debt grow unseen
     - `DISABLE_ERRORS_LINTERS` is only proposed for a linter whose count changes by itself, such as `SPELL_LYCHEE`
     - Each key it adds gets a comment in `.mega-linter.yml` and a one-line explanation
     - **Only during the setup**: once MegaLinter is on the default branch, the skills never offer to accept errors or to disable a linter, so nobody silences a linter by habit. False positives still get the narrowest exception, with its reason
@@ -400,6 +405,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **zizmor** is installed from its PyPI wheels (`musllinux`) instead of being compiled with `cargo` on Alpine: zizmor 1.29+ needs Rust 1.97, newer than the one of Alpine 3.24, and the wheels also drop the Rust build stage from the images
     - The renovate-managed version is now `PIP_ZIZMOR_VERSION` (datasource `pypi`), shared by the Docker image and native mode, whose minimum Python becomes 3.11 like zizmor 1.33.1
   - `native_lock.py` raises the Python floor of a pip lock to the `Requires-Python` of its pinned packages (PyPI JSON API) and records it as `python_requires` in the lock, which the native installer uses instead of the descriptor floor. A warning asks to update the descriptor `requires`
+  - Training: new maintainer skills **`training-impact`**, **`training-update`**, **`training-publish`** and **`training-feedback`**, and the **`e2e`** skill with its `training` scenario, which walks the course with real headless coding agents on a throwaway fork
+    - `.automation/training_impact.py` names the labs a change touches from the `training-manifest.json` of the sibling `megalinter-training` clone, with `training_impact_test.py`
+    - `/analyze`, `/design` and `/implement` now state the training impact of every change, and `/prepare-release` checks it (new `.claude/rules/training.md`)
 
 - CI
 

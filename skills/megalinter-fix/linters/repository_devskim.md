@@ -25,6 +25,10 @@ DevSkim is a security static analyzer: each finding (rule ID `DSxxxxxx`) flags a
 cryptography, hardcoded secret, insecure protocol or similar anti-pattern, with a severity of
 Critical, Important, Moderate, BestPractice or ManualReview.
 
+The log may start with `[ERR] Failed to parse ... as a XML document`: DevSkim could not read one file as
+XML and went on scanning. That line is neither the finding nor a crash: the findings are the `results` of
+the SARIF output printed after it (rule ID, file, line), and the error count is their number.
+
 - Read the rule's guidance in the report, then replace the flagged construct with the secure
   alternative it recommends (e.g. swap a broken hash or cipher for a modern one, use `https://`
   instead of `http://`, use parameterized APIs instead of string concatenation).
