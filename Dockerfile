@@ -179,7 +179,7 @@ ARG NPM_TYPESCRIPT_VERSION=6.0.3
 # renovate: datasource=pypi depName=zizmor
 ARG PIP_ZIZMOR_VERSION=1.33.1
 # renovate: datasource=pypi depName=ansible-lint
-ARG PIP_ANSIBLE_LINT_VERSION=26.11.0
+ARG PIP_ANSIBLE_LINT_VERSION=26.11.1
 # renovate: datasource=npm depName=@stoplight/spectral-cli
 ARG NPM_SPECTRAL_CLI_VERSION=6.17.1
 # renovate: datasource=github-tags depName=Azure/arm-ttk
