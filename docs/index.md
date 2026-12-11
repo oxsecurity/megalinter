@@ -69,8 +69,8 @@ npx mega-linter-runner --install
 <div class="ml-stats" markdown="0">
 <div class="ml-stat"><strong>133</strong><span>linters, and your own with plugins</span></div>
 <div class="ml-stat"><strong>67</strong><span>languages, and 45 file formats</span></div>
-<div class="ml-stat"><strong>30.4M</strong><span>Docker pulls</span></div>
-<div class="ml-stat"><strong>6,510</strong><span>repositories use it</span></div>
+<div class="ml-stat"><strong>30.5M</strong><span>Docker pulls</span></div>
+<div class="ml-stat"><strong>6,511</strong><span>repositories use it</span></div>
 </div>
 <!-- home-stats-end -->
 
@@ -113,7 +113,7 @@ npx mega-linter-runner --install
 <a class="ml-user" href="https://github.com/GSA/site-scanning-engine" target="_blank" title="GSA/site-scanning-engine (33 stars)"><img src="https://avatars.githubusercontent.com/u/643070?s=96&v=4" alt="" loading="lazy"><span>U.S. General Services Administration</span></a>
 <a class="ml-user" href="https://github.com/OpenZeppelin/secure-development-cookbook" target="_blank" title="OpenZeppelin/secure-development-cookbook (6 stars)"><img src="https://avatars.githubusercontent.com/u/20820676?s=96&v=4" alt="" loading="lazy"><span>OpenZeppelin</span></a>
 <a class="ml-user" href="https://github.com/apigee/devrel" target="_blank" title="apigee/devrel (222 stars)"><img src="https://avatars.githubusercontent.com/u/19557821?s=96&v=4" alt="" loading="lazy"><span>Apigee</span></a>
-<a class="ml-user" href="https://github.com/uxlfoundation/oneDNN" target="_blank" title="uxlfoundation/oneDNN (4107 stars)"><img src="https://avatars.githubusercontent.com/u/144704571?s=96&v=4" alt="" loading="lazy"><span>UXL Foundation</span></a>
+<a class="ml-user" href="https://github.com/uxlfoundation/oneDNN" target="_blank" title="uxlfoundation/oneDNN (4108 stars)"><img src="https://avatars.githubusercontent.com/u/144704571?s=96&v=4" alt="" loading="lazy"><span>UXL Foundation</span></a>
 <a class="ml-user" href="https://github.com/bevyengine/bevy-website" target="_blank" title="bevyengine/bevy-website (252 stars)"><img src="https://avatars.githubusercontent.com/u/60047606?s=96&v=4" alt="" loading="lazy"><span>Bevy</span></a>
 <a class="ml-user" href="https://github.com/OvertureMaps/docs" target="_blank" title="OvertureMaps/docs (94 stars)"><img src="https://avatars.githubusercontent.com/u/120673461?s=96&v=4" alt="" loading="lazy"><span>Overture Maps</span></a>
 <a class="ml-user" href="https://github.com/argoproj-labs/training-material" target="_blank" title="argoproj-labs/training-material (12 stars)"><img src="https://avatars.githubusercontent.com/u/49503628?s=96&v=4" alt="" loading="lazy"><span>Argo</span></a>
@@ -146,7 +146,7 @@ npx mega-linter-runner --install
 <a class="ml-user" href="https://github.com/GSA/site-scanning-engine" target="_blank" title="GSA/site-scanning-engine (33 stars)"><img src="https://avatars.githubusercontent.com/u/643070?s=96&v=4" alt="" loading="lazy"><span>U.S. General Services Administration</span></a>
 <a class="ml-user" href="https://github.com/OpenZeppelin/secure-development-cookbook" target="_blank" title="OpenZeppelin/secure-development-cookbook (6 stars)"><img src="https://avatars.githubusercontent.com/u/20820676?s=96&v=4" alt="" loading="lazy"><span>OpenZeppelin</span></a>
 <a class="ml-user" href="https://github.com/apigee/devrel" target="_blank" title="apigee/devrel (222 stars)"><img src="https://avatars.githubusercontent.com/u/19557821?s=96&v=4" alt="" loading="lazy"><span>Apigee</span></a>
-<a class="ml-user" href="https://github.com/uxlfoundation/oneDNN" target="_blank" title="uxlfoundation/oneDNN (4107 stars)"><img src="https://avatars.githubusercontent.com/u/144704571?s=96&v=4" alt="" loading="lazy"><span>UXL Foundation</span></a>
+<a class="ml-user" href="https://github.com/uxlfoundation/oneDNN" target="_blank" title="uxlfoundation/oneDNN (4108 stars)"><img src="https://avatars.githubusercontent.com/u/144704571?s=96&v=4" alt="" loading="lazy"><span>UXL Foundation</span></a>
 <a class="ml-user" href="https://github.com/bevyengine/bevy-website" target="_blank" title="bevyengine/bevy-website (252 stars)"><img src="https://avatars.githubusercontent.com/u/60047606?s=96&v=4" alt="" loading="lazy"><span>Bevy</span></a>
 <a class="ml-user" href="https://github.com/OvertureMaps/docs" target="_blank" title="OvertureMaps/docs (94 stars)"><img src="https://avatars.githubusercontent.com/u/120673461?s=96&v=4" alt="" loading="lazy"><span>Overture Maps</span></a>
 <a class="ml-user" href="https://github.com/argoproj-labs/training-material" target="_blank" title="argoproj-labs/training-material (12 stars)"><img src="https://avatars.githubusercontent.com/u/49503628?s=96&v=4" alt="" loading="lazy"><span>Argo</span></a>
