@@ -13023,7 +13023,7 @@
 </div>
 <h2 id="ansible-lint-documentation">ansible-lint documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>26.11.0</strong></li>
+<li>Version in MegaLinter: <strong>26.11.1</strong></li>
 <li>Visit <a href="https://ansible-lint.readthedocs.io/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://ansible-lint.readthedocs.io/configuring/#configuration-file" target="_blank">How to configure ansible-lint rules</a></li>
 <li>MegaLinter uses <code>.ansible-lint</code> when found in the workspace or in its rules directories, otherwise the first of <code>.ansible-lint.yml</code>, <code>.ansible-lint.yaml</code> found there<ul>
@@ -13367,12 +13367,12 @@ ANSIBLE_LINT_NODEPS:<span class="w"> </span>Avoids<span class="w"> </span>instal
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=pypi depName=ansible-lint</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">PIP_ANSIBLE_LINT_VERSION</span><span class="o">=</span><span class="m">26</span>.11.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PIP_ANSIBLE_LINT_VERSION</span><span class="o">=</span><span class="m">26</span>.11.1
 </code></pre></div></li>
 </ul>
 <ul>
 <li>PIP packages (Python):<ul>
-<li><a href="https://pypi.org/project/ansible-lint/26.11.0">ansible-lint==26.11.0</a></li>
+<li><a href="https://pypi.org/project/ansible-lint/26.11.1">ansible-lint==26.11.1</a></li>
 </ul>
 </li>
 </ul>
@@ -13419,7 +13419,7 @@ ANSIBLE_LINT_NODEPS:<span class="w"> </span>Avoids<span class="w"> </span>instal
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/ANSIBLE_ANSIBLE_LINT"</span>
 uv<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--python<span class="w"> </span><span class="s2">"&gt;=3.10"</span>
-uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin/python"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"ansible-lint==26.11.0"</span>
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin/python"</span><span class="w"> </span>--only-binary<span class="w"> </span>:all:<span class="w"> </span><span class="s2">"ansible-lint==26.11.1"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
