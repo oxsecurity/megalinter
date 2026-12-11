@@ -830,7 +830,7 @@
       "status": "incomplete"
     },
     "lintlang": {
-      "changed_at": "2026-12-05",
+      "changed_at": "2026-12-11",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -867,6 +867,9 @@
             },
             "linter_name": "lintlang",
             "linter_repo": "https://github.com/hermes-labs-ai/lintlang",
+            "linter_rules_configuration_url": "https://lintlang.ai/docs/cli",
+            "linter_rules_url": "https://lintlang.ai/rules",
+            "linter_spdx_license": "Apache-2.0",
             "linter_text": "This catalog entry uses the Docker descriptor. For a local scan without Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).",
             "linter_url": "https://lintlang.ai/",
             "name": "AI_LINTLANG",
@@ -877,10 +880,10 @@
         ]
       },
       "descriptor_id": "AI",
-      "descriptor_sha256": "29c6ca510cea486409713b33c5a209e8beff951689adf044cd8964cf27671746",
+      "descriptor_sha256": "26687768936696176fedd9ce219b951d4381d78c25ef156fe7e330050ca85ec0",
       "descriptor_url": "https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml",
       "errors": [],
-      "last_success_at": "2026-12-05",
+      "last_success_at": "2026-12-11",
       "linters": {
         "AI_LINTLANG": {
           "linter_name": "lintlang",
@@ -893,11 +896,8 @@
             "unsupported": {}
           },
           "recommended_missing": [
-            "linter_rules_url",
-            "linter_rules_configuration_url",
             "linter_rules_inline_disable_url",
             "linter_rules_ignore_config_url",
-            "linter_spdx_license",
             "linter_speed",
             "linter_icon_png_url",
             "ide",

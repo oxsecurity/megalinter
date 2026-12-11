@@ -1,6 +1,6 @@
 {
     "actionlint": "1.7.12",
-    "ansible-lint": "26.11.0",
+    "ansible-lint": "26.11.1",
     "arm-ttk": "0.0.0",
     "bandit": "1.9.4",
     "bash-exec": "5.3.9",
@@ -85,7 +85,7 @@
     "prettier": "3.10.1",
     "proselint": "0.16.0",
     "protolint": "0.58.0",
-    "psalm": "Psalm.7.13.2@",
+    "psalm": "Psalm.7.21.1@",
     "puppet-lint": "4.3.0",
     "pylint": "4.1.4",
     "pyright": "1.1.414",
