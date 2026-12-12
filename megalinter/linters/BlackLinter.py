@@ -9,14 +9,28 @@ black would reformat
 import re
 
 from megalinter import Linter
+from megalinter.sarif_builder import (
+    LEVEL_ERROR,
+    SarifResultBuilder,
+    strip_ansi,
+    to_sarif_uri,
+)
 
 BLACK_WOULD_REFORMAT_REGEX = re.compile(r"^would reformat (.+)$", re.MULTILINE)
+BLACK_PARSE_ERROR_REGEX = re.compile(
+    r"^error: (?P<context>cannot parse(?: for target version [^:\n]+)?): "
+    r"(?P<path>.+?):(?P<line>\d+):(?P<column>\d+)"
+    r"(?:\n(?:    [^\n]*\n){1,4}(?P<detail>(?:ParseError|TokenError): [^\n]+))?",
+    re.MULTILINE,
+)
 BLACK_SUMMARY_REGEX = re.compile(
     r"^(Oh no!|All done!|\d+ files? (would be|would fail|reformatted|left unchanged))"
 )
 
 
 class BlackLinter(Linter):
+    _defer_sarif_output = False
+
     def build_lint_command(self, file=None) -> list:
         cmd = super().build_lint_command(file)
         self.black_diff_on_failure = False
@@ -40,20 +54,49 @@ class BlackLinter(Linter):
             return targets
         return None
 
-    def execute_lint_command(self, command):
-        return_code, return_stdout = super().execute_lint_command(command)
+    def convert_output_to_sarif(self, return_stdout):
+        sarif_log = super().convert_output_to_sarif(return_stdout)
+        if sarif_log is not None and len(sarif_log.runs) > 0:
+            add_black_parse_errors(
+                sarif_log.runs[0],
+                return_stdout,
+                self.workspace,
+                self.get_sarif_rule_id(),
+            )
+        return sarif_log
+
+    def manage_sarif_output(self, return_stdout):
         if (
-            getattr(self, "black_diff_on_failure", False) is not True
-            or return_code == 0
+            not self._defer_sarif_output
+            and getattr(self, "can_output_sarif", False) is True
+            and getattr(self, "output_sarif", False) is True
         ):
-            return return_code, return_stdout
-        diff_command = self.build_black_diff_command(
-            command, return_code, return_stdout
-        )
-        if diff_command is None:
-            return return_code, return_stdout
-        _diff_return_code, diff_stdout = super().execute_lint_command(diff_command)
-        return return_code, merge_black_outputs(diff_stdout, return_stdout)
+            super().manage_sarif_output(return_stdout)
+
+    def execute_lint_command(self, command):
+        if getattr(self, "black_diff_on_failure", False) is not True:
+            return super().execute_lint_command(command)
+        self._defer_sarif_output = True
+        try:
+            return_code, return_stdout = super().execute_lint_command(command)
+            if return_code == 0 or getattr(self, "windows_launch_failed", False):
+                output = return_stdout
+            else:
+                diff_command = self.build_black_diff_command(
+                    command, return_code, return_stdout
+                )
+                if diff_command is None:
+                    output = return_stdout
+                else:
+                    _diff_return_code, diff_stdout = super().execute_lint_command(
+                        diff_command
+                    )
+                    output = merge_black_outputs(diff_stdout, return_stdout)
+        finally:
+            self._defer_sarif_output = False
+        self.last_return_code = return_code
+        self.manage_sarif_output(output)
+        return return_code, output
 
     def build_black_diff_command(self, command, check_return_code, check_stdout):
         after_check = command.index("--check") + 1
@@ -87,3 +130,41 @@ def merge_black_outputs(diff_stdout, check_stdout):
         and BLACK_WOULD_REFORMAT_REGEX.match(line) is None
     ]
     return "\n".join([*diff_lines, check_stdout.strip()]).strip() + "\n"
+
+
+def add_black_parse_errors(run, stdout, workspace, rule_id):
+    clean_stdout = strip_ansi(stdout or "")
+    matched_spans = []
+    for match in BLACK_PARSE_ERROR_REGEX.finditer(clean_stdout):
+        matched_spans.append(match.span())
+        path = match.group("path").strip()
+        file_uri = to_sarif_uri(path, workspace)
+        line = int(match.group("line"))
+        column = int(match.group("column"))
+        message_text = f"{match.group('context')}: {file_uri or path}:{line}:{column}"
+        if match.group("detail"):
+            message_text = f"{message_text} ({match.group('detail').strip()})"
+        run.add_result(
+            SarifResultBuilder().init_simple(
+                LEVEL_ERROR,
+                message_text,
+                rule_id,
+                file_uri=file_uri,
+                start_line=line,
+                start_column=column,
+            )
+        )
+    if len(run.results) > 0:
+        for line_match in re.finditer(r"[^\n]+", clean_stdout):
+            offset = line_match.start()
+            # Keep leading diff prefixes (" ", "+", "-") so unified-diff context
+            # lines starting with "error: " are not promoted to Black diagnostics
+            diagnostic = line_match.group(0).rstrip("\r")
+            if (
+                diagnostic.startswith("error: ")
+                and not diagnostic.startswith("error: cannot format ")
+                and not any(start <= offset < end for start, end in matched_spans)
+            ):
+                run.add_result(
+                    SarifResultBuilder().init_simple(LEVEL_ERROR, diagnostic, rule_id)
+                )

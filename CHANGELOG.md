@@ -158,6 +158,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **PYTHON_BLACK** SARIF reports now include one located result per file to reformat (at its first diff hunk) instead of a single fallback whole-output result, while keeping the cached `--check` step and plain diagnostic fallback ([#9763](https://github.com/oxsecurity/megalinter/issues/9763))
   - **`skip fix` in a commit message now stops MegaLinter from applying its fixes on pull requests**, as it already did on pushes: with the default `APPLY_FIXES_EVENT: pull_request`, the bot committed its fixes even when the last commit of the branch said `skip fix`
     - New workflows generated with `npx mega-linter-runner --install` include the fix
     - In an existing `.github/workflows/mega-linter.yml`, add the `Check skip fix in last commit message` step (`id: skipfix`) after `Checkout Code`, and replace `!contains(github.event.head_commit.message, 'skip fix')` with `steps.skipfix.outputs.skip != 'true'` in the four fix steps, see [GitHub Action installation](https://megalinter.io/latest/install-github/)
