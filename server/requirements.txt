@@ -4,7 +4,7 @@ fastapi==0.165.0
 h11==0.16.0
 python-multipart==0.0.34
 pygments==2.21.0
-uvicorn[standard]==0.54.0
+uvicorn[standard]==0.55.0
 redis==8.2.0
 rq==3.0.0
 idna==3.20
