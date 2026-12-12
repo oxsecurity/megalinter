@@ -6,5 +6,5 @@ python-multipart==0.0.34
 pygments==2.21.0
 uvicorn[standard]==0.54.0
 redis==8.2.0
-rq==3.0.0
+rq==3.0.1
 idna==3.20
