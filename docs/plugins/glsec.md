@@ -89,7 +89,7 @@ glsec .gitlab-ci.yml deploy.gitlab-ci.yml
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN GLSEC_VERSION=1.30.0 && \
+RUN GLSEC_VERSION=1.31.0 && \
     case "$(uname -m)" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo "glsec: unsupported architecture $(uname -m)" >&2 && exit 1 ;; esac && \
     GLSEC_ASSET="glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz" && \
     GLSEC_URL="https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}" && \
@@ -112,7 +112,7 @@ Not available: see the MegaLinter checks of the plugin.
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-04, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-12, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
