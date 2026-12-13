@@ -1011,3 +1011,11 @@ CVE-2026-137197
 # attacker. Remove when @salesforce/cli ships websocket-driver >= 0.8.3.
 CVE-2026-144302
 CVE-2026-144303
+# klauspost/compress (CVE-2026-116591, zstd): denial of service via crafted zstd
+# compressed input. Fixed in 1.20.2. Trivy is upgraded, but the still-affected
+# binaries are betterleaks, terragrunt, terraform (copied from alpine/terragrunt
+# 1.17.1) and tofu, with no upstream release carrying the fix yet. They are
+# one-shot CI CLIs reading local workspace files: at worst one failed CI job.
+# Remove when betterleaks, terragrunt, opentofu ship klauspost/compress >= 1.20.2
+# and alpine/terragrunt ships terraform >= 1.17.2.
+CVE-2026-116591
