@@ -39,7 +39,7 @@ psalm runs [without Docker](https://megalinter.io/beta/install-native/): add `PH
 
 ## psalm documentation
 
-- Version in MegaLinter: **Psalm.7.13.2@**
+- Version in MegaLinter: **Psalm.7.21.1@**
 - Visit [Official Web Site](https://psalm.dev){target=_blank}
 - See [How to configure psalm rules](https://psalm.dev/docs/running_psalm/configuration/){target=_blank}
 - MegaLinter uses `psalm.xml` when found in the workspace or in its rules directories, otherwise the first of `psalm.xml.dist`, `psalm.dist.xml` found there
@@ -186,9 +186,9 @@ Surfacing issues:
         classes, interfaces, traits and enums. @psalm-suppress of Tainted* issues is
         only checked under --taint-analysis.
 
-    --find-references-to=[class|method|property]
-        Searches the codebase for references to the given fully-qualified class or method,
-        where method is in the format class::methodName
+    --find-references-to=[class|method|property|function]
+        Searches the codebase for references to the given fully-qualified class, method,
+        property or function, where method is in the format class::methodName
 
     --no-suggestions
         Hide suggestions
@@ -313,8 +313,13 @@ Miscellaneous:
     --debug-by-line
         Debug information on a line-by-line level
 
-    --debug-performance
-        Show performance information
+    --debug-performance[=PATH]
+        Print where the time and memory went: stages, slowest files, hottest statements and functions.
+        With =PATH, also write all of it as a JSON performance profile to PATH. The path needs the `=`: after a space it is
+        a file to analyse. Debug output (--debug) distorts the timings.
+
+    --profile[=PATH]
+        Alias of --debug-performance.
 
     --debug-emitted-issues
         Print a php backtrace to stderr when emitting issues.
@@ -330,6 +335,8 @@ Miscellaneous:
 
     --shepherd[=endpoint]
         Send analysis statistics to Shepherd (shepherd.dev) or your server.
+        `endpoint` is the full URL the report is posted to, e.g. https://shepherd.example.com/hooks/psalm.
+        A value without a scheme gets https://. Only runs on a CI service with a GitHub repository are sent.
 
     --alter
         Run Psalter
@@ -355,7 +362,7 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=vimeo/psalm
-ARG PHP_VIMEO_PSALM_VERSION=7.13.2
+ARG PHP_VIMEO_PSALM_VERSION=7.21.1
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require vimeo/psalm:${PHP_VIMEO_PSALM_VERSION}
 
 ```
@@ -385,7 +392,7 @@ NATIVE_LINTERS: [PHP_PSALM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PSALM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.13.2/psalm.phar &&
+    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.21.1/psalm.phar &&
       chmod +x "$INSTALL_DIR/psalm.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # psalm: run php "$INSTALL_DIR/psalm.phar"
@@ -396,7 +403,7 @@ NATIVE_LINTERS: [PHP_PSALM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PSALM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.13.2/psalm.phar &&
+    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.21.1/psalm.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # psalm: run php "$INSTALL_DIR/psalm.phar"
     ```

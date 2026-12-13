@@ -22,6 +22,8 @@ This catalog entry uses the Docker descriptor. For a local scan without Docker, 
 ## lintlang documentation
 
 - Visit [Official Web Site](https://lintlang.ai/){target=_blank}
+- See [How to configure lintlang rules](https://lintlang.ai/docs/cli){target=_blank}
+- See [Index of problems detected by lintlang](https://lintlang.ai/rules){target=_blank}
 
 [![lintlang - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=hermes-labs-ai&repo=lintlang&show_owner=true)](https://github.com/hermes-labs-ai/lintlang){target=_blank}
 
@@ -95,7 +97,7 @@ Not available: see the MegaLinter checks of the plugin.
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-05, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-11, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
@@ -115,11 +117,8 @@ Missing required items:
 Missing recommended items:
 
 - **Native lock shipped next to the descriptor (`<name>.megalinter-native-lock.json`), for verified native installs**
-- **Rules documentation URL (`linter_rules_url`)** (`AI_LINTLANG`)
-- **Configuration documentation URL (`linter_rules_configuration_url`)** (`AI_LINTLANG`)
 - **Inline disable documentation URL (`linter_rules_inline_disable_url`)** (`AI_LINTLANG`)
 - **Ignore file documentation URL (`linter_rules_ignore_config_url`)** (`AI_LINTLANG`)
-- **SPDX license (`linter_spdx_license`)** (`AI_LINTLANG`)
 - **Speed (`linter_speed`, 1 to 5)** (`AI_LINTLANG`)
 - **Icon (`linter_icon_png_url`)** (`AI_LINTLANG`)
 - **IDE extensions (`ide`)** (`AI_LINTLANG`)

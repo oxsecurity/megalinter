@@ -208,7 +208,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_linux_amd64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_linux_amd64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -218,7 +218,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_linux_arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_linux_arm64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -228,7 +228,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_darwin_amd64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_darwin_amd64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -238,7 +238,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_darwin_arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_darwin_arm64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -248,7 +248,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt.exe" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_windows_amd64.exe &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt.exe" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_windows_amd64.exe &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

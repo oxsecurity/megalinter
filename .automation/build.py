@@ -243,7 +243,7 @@ USED_BY_STATS_ROW_REGEX = re.compile(
 )
 USED_BY_TOTAL_REGEX = re.compile(r"label=Used%20by&message=(?P<total>\d+)")
 # The docker pulls count of this badge is updated by .automation/docker_stats.py
-DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.4M-blue"
+DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.5M-blue"
 
 DESCRIPTORS_FOR_BUILD_CACHE = None
 
