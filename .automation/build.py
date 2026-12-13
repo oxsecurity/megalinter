@@ -2992,7 +2992,8 @@ def plugin_usage_md(plugin, result):
     url = (result or {}).get("raw_url") or plugin["pluginUrl"]
     return [
         "Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. "
-        "In Docker, MegaLinter installs the plugin at startup:",
+        "In Docker, MegaLinter installs the plugin at startup. "
+        "Standalone single-linter images skip plugins.",
         "",
         "```yaml",
         "PLUGINS:",
