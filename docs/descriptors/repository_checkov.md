@@ -40,7 +40,7 @@ checkov also runs [without Docker](https://megalinter.io/beta/install-native/), 
 
 ## checkov documentation
 
-- Version in MegaLinter: **3.4.10**
+- Version in MegaLinter: **3.4.11**
 - Visit [Official Web Site](https://www.checkov.io/){target=_blank}
 - See [How to configure checkov rules](https://github.com/bridgecrewio/checkov#configuration-using-a-config-file){target=_blank}
 - MegaLinter uses `.checkov.yml` when found in the workspace or in its rules directories, otherwise the first of `.checkov.yaml` found there
@@ -526,11 +526,11 @@ config file values which override defaults.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=checkov
-ARG PIP_CHECKOV_VERSION=3.4.10
+ARG PIP_CHECKOV_VERSION=3.4.11
 ```
 
 - PIP packages (Python):
-  - [checkov==3.4.10](https://pypi.org/project/checkov/3.4.10)
+  - [checkov==3.4.11](https://pypi.org/project/checkov/3.4.11)
 
 ### Installation without Docker (native mode)
 
@@ -556,7 +556,7 @@ NATIVE_LINTERS: [REPOSITORY_CHECKOV]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_CHECKOV"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "checkov==3.4.10"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "checkov==3.4.11"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -565,7 +565,7 @@ NATIVE_LINTERS: [REPOSITORY_CHECKOV]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_CHECKOV"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "checkov==3.4.10"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "checkov==3.4.11"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
