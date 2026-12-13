@@ -592,6 +592,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.13.2@ to **Psalm.7.21.1@** on 2026-12-11
   - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.0 to **7.7.1** on 2026-12-11
   - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.0 to **7.7.1** on 2026-12-11
+  - [checkov](https://www.checkov.io/) from 3.4.10 to **3.4.11** on 2026-12-13
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
