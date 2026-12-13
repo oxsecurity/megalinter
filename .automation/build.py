@@ -2881,8 +2881,9 @@ def plugin_linter_md(key, linter):
 
 
 PLUGIN_NATIVE_NOTE = (
-    "> **Native mode does not run plugins yet**: this section shows what the plugin declares "
-    "for native mode."
+    "> **Native mode** ignores `PLUGINS` by default. With "
+    "[explicit repository trust](../install-native.md#security-model), "
+    "MegaLinter loads the descriptor but never runs the plugin's install commands."
 )
 # Keys of a plugin descriptor rendered in code blocks or inline code, never as markdown
 PLUGIN_CODE_KEYS = [
@@ -2991,7 +2992,7 @@ def plugin_usage_md(plugin, result):
     url = (result or {}).get("raw_url") or plugin["pluginUrl"]
     return [
         "Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. "
-        "MegaLinter installs the plugin when it starts, whatever the flavor:",
+        "In Docker, MegaLinter installs the plugin at startup:",
         "",
         "```yaml",
         "PLUGINS:",
@@ -3028,9 +3029,13 @@ def get_plugin_install_md(linter, linter_audit):
     ]
     native_status = (linter_audit or {}).get("native", {}).get("status")
     if native_status not in ["ok", "partial"]:
-        lines += ["Not available: see the MegaLinter checks of the plugin."]
+        lines += [
+            "Native installation details are unavailable for this linter. "
+            "See [MegaLinter checks](#megalinter-checks)."
+        ]
         return lines
     spec = spec_from_linter(linter)
+    lines += ["The plugin declares the following installation details:", ""]
     return lines + get_native_install_md(vars(linter), linter.name, spec)
 
 
