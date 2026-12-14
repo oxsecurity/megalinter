@@ -183,6 +183,7 @@
     "kubernetes_kubeconform",
     "kubernetes_helm",
     "kubernetes_kubescape",
+    "latex_chktex",
     "lua_luacheck",
     "lua_stylua",
     "markdown_markdownlint",
