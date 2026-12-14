@@ -27,6 +27,8 @@ concurrency:
 jobs:
   matrix:
     name: Compute the matrix
+    # Renovate bumps descriptor versions, which makes their native locks stale until the "Auto-Update Linters" workflow refreshes them after merge: the native installs refuse stale locks
+    if: ${{ !startsWith(github.head_ref, 'renovate/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
