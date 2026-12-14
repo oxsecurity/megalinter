@@ -312,6 +312,21 @@ class sarif_to_human_test(unittest.TestCase):
                     self.assertEqual(text, self.convert(text))
                 self.assertEqual(1, len(logs.records))
 
+    def test_unexpected_sarif_structure_gives_the_raw_content_with_a_warning(self):
+        self.write_source("src/a.py", "x = 1\ny = 2\nimport os\n")
+        cases = [
+            (sarif_of([None]), "compact"),
+            (sarif_of([result(message="not an object")]), "compact"),
+            ({"runs": {"not": "a list"}}, "compact"),
+            (sarif_of([result(column="8")]), "snippet"),
+        ]
+        for sarif, style in cases:
+            text = json.dumps(sarif)
+            with self.subTest(sarif=text, style=style):
+                with self.assertLogs(level="WARNING") as logs:
+                    self.assertEqual(text, self.convert(text, style))
+                self.assertIn("Unable to read the findings", logs.output[0])
+
     def test_unknown_style_falls_back_to_compact_with_a_warning(self):
         with self.assertLogs(level="WARNING") as logs:
             output = self.convert(sarif_of([result()]), "fancy")

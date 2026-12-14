@@ -489,7 +489,15 @@ def convert_sarif_to_human(sarif_text, request_id, workspace=None) -> str:
     if not isinstance(sarif_obj, dict):
         logging.warning("SARIF is not valid JSON: using its raw content as output")
         return sarif_text
-    human_text = format_sarif_for_humans(sarif_obj, style, workspace)
+    try:
+        human_text = format_sarif_for_humans(sarif_obj, style, workspace)
+    except (AttributeError, TypeError, ValueError, KeyError, IndexError) as e:
+        # A SARIF file is written by a linter: an unexpected structure must not
+        # stop the run, its raw content stays readable
+        logging.warning(
+            f"Unable to read the findings of the SARIF ({e}): using its raw content as output"
+        )
+        return sarif_text
     # An empty output is normal: the linter found nothing to report
     return logger.sanitize_string(human_text) if human_text else ""
 
@@ -600,6 +608,10 @@ def find_source_line(finding: dict, workspace, lines_cache: dict) -> str | None:
     line = finding["line"]
     if finding["file"] and isinstance(line, int) and line > 0:
         if finding["file"] not in lines_cache:
+            # Only the file of the previous finding is kept: the findings of a file
+            # usually follow each other, and keeping every file would hold them all
+            # in memory
+            lines_cache.clear()
             lines_cache[finding["file"]] = read_workspace_lines(
                 finding["file"], workspace
             )
