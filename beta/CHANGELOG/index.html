@@ -16392,6 +16392,7 @@
 <li>
 <p>Linters enhancements</p>
 <ul>
+<li><strong>chktex</strong> (<code>LATEX_CHKTEX</code>) now runs on <strong>linux/arm64</strong>: the <code>megalinter-only-latex_chktex</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
 <li><strong>black</strong> now uses its own cache, which it ignored because MegaLinter called it with <code>--diff</code>: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged<ul>
 <li>Most visible in <strong>native mode</strong>, where black's cache is kept between runs (see the measures in Core)</li>
 </ul>
@@ -16719,6 +16720,7 @@
 <li>
 <p>Doc</p>
 <ul>
+<li>The <strong><a href="https://megalinter.io/latest/plugins/">plugin catalog</a></strong> now explains when native mode loads plugin descriptors and which installation steps it skips</li>
 <li>New <strong><a href="https://megalinter.io/latest/">home page</a></strong> in the ox.security colors<ul>
 <li>The MegaLinter logo with its ox and llama mascots, "Powered by OX Security", and a real native run</li>
 <li>The <strong>key figures</strong> and a carousel of the <strong>organizations using MegaLinter</strong></li>
