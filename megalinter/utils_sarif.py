@@ -503,8 +503,8 @@ def convert_sarif_to_human(sarif_text, request_id, workspace=None) -> str:
 
 
 def format_sarif_for_humans(sarif_obj: dict, style: str, workspace=None) -> str:
-    lines_cache = {}
-    blocks = []
+    lines_cache: dict[str, list | None] = {}
+    blocks: list[str] = []
     for run in sarif_obj.get("runs") or []:
         rules = ((run.get("tool") or {}).get("driver") or {}).get("rules") or []
         rules_by_id = {rule.get("id"): rule for rule in rules}
