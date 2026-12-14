@@ -34912,6 +34912,10 @@
         "compact",
         "snippet"
       ],
+      "enumNames": [
+        "Compact",
+        "Snippet"
+      ],
       "title": "Readable SARIF output style",
       "type": "string",
       "x-category": "SARIF_REPORTER",

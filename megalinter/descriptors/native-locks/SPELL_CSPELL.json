@@ -3,7 +3,7 @@
   "common": {
     "package_json": {
       "dependencies": {
-        "cspell": "10.5.2"
+        "cspell": "10.6.0"
       },
       "name": "megalinter-native-spell_cspell",
       "private": true,
@@ -15,7 +15,7 @@
       "packages": {
         "": {
           "dependencies": {
-            "cspell": "10.5.2"
+            "cspell": "10.6.0"
           },
           "name": "megalinter-native-spell_cspell",
           "version": "0.0.0"
@@ -27,7 +27,7 @@
             "@cspell/dict-aws": "^4.0.17",
             "@cspell/dict-bash": "^4.2.3",
             "@cspell/dict-companies": "^3.2.14",
-            "@cspell/dict-cpp": "^7.2.0",
+            "@cspell/dict-cpp": "^7.2.1",
             "@cspell/dict-cryptocurrencies": "^5.0.5",
             "@cspell/dict-csharp": "^4.0.8",
             "@cspell/dict-css": "^4.1.2",
@@ -37,7 +37,7 @@
             "@cspell/dict-docker": "^1.1.17",
             "@cspell/dict-dotnet": "^5.0.15",
             "@cspell/dict-elixir": "^4.0.8",
-            "@cspell/dict-en-common-misspellings": "^2.2.6",
+            "@cspell/dict-en-common-misspellings": "^2.2.7",
             "@cspell/dict-en-gb-mit": "^3.1.32",
             "@cspell/dict-en_us": "^4.4.43",
             "@cspell/dict-filetypes": "^3.0.18",
@@ -47,7 +47,7 @@
             "@cspell/dict-fullstack": "^3.2.9",
             "@cspell/dict-gaming-terms": "^1.1.3",
             "@cspell/dict-git": "^3.1.1",
-            "@cspell/dict-golang": "^6.0.29",
+            "@cspell/dict-golang": "^6.0.30",
             "@cspell/dict-google": "^1.0.9",
             "@cspell/dict-haskell": "^4.0.6",
             "@cspell/dict-html": "^4.0.16",
@@ -63,17 +63,17 @@
             "@cspell/dict-markdown": "^2.0.18",
             "@cspell/dict-monkeyc": "^1.1.2",
             "@cspell/dict-node": "^5.0.9",
-            "@cspell/dict-npm": "^5.2.56",
+            "@cspell/dict-npm": "^5.2.58",
             "@cspell/dict-php": "^4.1.3",
             "@cspell/dict-powershell": "^5.0.17",
             "@cspell/dict-public-licenses": "^2.0.17",
-            "@cspell/dict-python": "^4.5.3",
+            "@cspell/dict-python": "^4.5.4",
             "@cspell/dict-r": "^2.1.1",
             "@cspell/dict-ruby": "^5.1.4",
             "@cspell/dict-rust": "^4.1.2",
             "@cspell/dict-scala": "^5.0.11",
             "@cspell/dict-shell": "^1.2.0",
-            "@cspell/dict-software-terms": "^5.4.9",
+            "@cspell/dict-software-terms": "^5.4.11",
             "@cspell/dict-sql": "^2.2.1",
             "@cspell/dict-svelte": "^1.0.7",
             "@cspell/dict-swift": "^2.0.6",
@@ -85,40 +85,112 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-1EVGMy+/Ayjpu2r4i4x3K44kWoVbrdramIR+cX75fo5bDMgb1MXf7vIEfFKETY1h4eczd40SxM46twxrCxTwRw==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-UTXEbjBjrT42xaLOzDEsy5yC2lPg/76vKXr1c2jKAlFPZm4ypHb/vLtAe7o7FRA12Uf9E/CruCFi24+Nl5BF0A==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-bundled-dicts/-/cspell-bundled-dicts-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-bundled-dicts/-/cspell-bundled-dicts-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/cspell-json-reporter": {
           "dependencies": {
-            "@cspell/cspell-types": "10.5.2"
+            "@cspell/cspell-types": "10.6.0"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-ecpINoJ0qa1qP/PywhvcKQ2mA0fwhljSPvUn7+lw87dp4Ixa1qi7+re4SDGSqRr29FlJcKZRPfcRdK9iJPzbFA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-C+AeJVvKw9eHjgSCIpNeZqFwhfWjAFsh/Pii7aUE0D5D5Z3Wsp3PVVpE+FuVqXifolovvUD9/WAdnF9pXpTVhw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-json-reporter/-/cspell-json-reporter-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-json-reporter/-/cspell-json-reporter-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/cspell-performance-monitor": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-wQVHhjMd5BCum9oeBmncdu2h3i9FcWLbrKAInQafgAb0ASOLRJiaGMeH3HkjOIWgHXmoJYlrfw/MjWj3iLJp9g==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-szw9iMx/C1/T7bLFjFL9NsEat/B6aeVe6xHte61S5sgAU2KWLr4TjaFLYsM3S0zLZCekbWGEoNPcpVU+hiPtRA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-performance-monitor/-/cspell-performance-monitor-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-performance-monitor/-/cspell-performance-monitor-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/cspell-pipe": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-iwPHCMtFsIskUFijqTmaypLCRkazjjJViolJRreZycWMz+ts6JaY3iE8jtWbLZ8nTMp5nyIca6H4AdYoxuftjA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-CmmL+y383uFUf1B+uy5Tn5x7tJz0+jHeMaR4FfggYNhtxRnxF8QQ66OCtfQvzQTszOVPhaxutMwJqJ3QBg8R8w==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-pipe/-/cspell-pipe-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-pipe/-/cspell-pipe-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/cspell-resolver": {
           "dependencies": {
@@ -127,40 +199,112 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-Ia/4+nNqQFECHZo+sSrnO+Ogzom+0FrCUErWEfV660HT8DWX90sR97v6sQsDy9Rc2nI+7lt7Q9vWEk7uhHuV3g==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-bxepi38Ru0crpEGD7vikKgaffe6fAweV6JhQ2wmwYjWCPQr+otgbs4O/1uCkGiR/M1Zf9xjNT2u0KanQKnYlJw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-resolver/-/cspell-resolver-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-resolver/-/cspell-resolver-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/cspell-service-bus": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-SRJU7/dk0wGDaEp4v5VRG7WAxk8nueTIVqzC2uR2YjFSqYvOyGrvE0u2TDyD8j1H4dfam4WLcmCD7yCjl2hSuQ==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-zGC8JoHP4Y5j62BfnAAjxdOt+noC1qLa+bV07mCG36C+fLTCqW3fAXtwlcB0cnPW09FUGmESemIEYtMzOZqkjw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-service-bus/-/cspell-service-bus-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-service-bus/-/cspell-service-bus-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/cspell-types": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-vSxzSbGny4eCCWImCEzU2OhxUrNMOkl05KCDVBwkDKEb9JHIzGOeUddoRtgPA6O7e74VOIbzFwedGkJfoiLLxQ==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-QVEVG+PIN9I+vT7XlNGxYGMXcqUahxE6w3gFMI0OPxzh5uOa9OGHKO9B60P55H86YZwg4BeloaU+JSnNd/npew==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-types/-/cspell-types-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-types/-/cspell-types-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/cspell-worker": {
           "dependencies": {
-            "cspell-lib": "10.5.2"
+            "cspell-lib": "10.6.0"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-xO8MyZ4We5eGe5pfDJBrMUd7fU0j4HRUbtemnBE1Sc5ax2Ze/ucz5RZtOYRsRiY2gmZjDIWfc065HuMQx2r45g==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-fDonUd4Vmoqdadht4qwivJu5lAjanJH8oATjiCJVDvjxD7wUAhP5/y+PmBH+IqHOUyRrjFZWx2IabIAMlh2OoA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/cspell-worker/-/cspell-worker-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/cspell-worker/-/cspell-worker-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/dict-ada": {
           "integrity": "sha512-E+0YW9RhZod/9Qy2gxfNZiHJjCYFlCdI69br1eviQQWB8yOTJX0JHXLs79kOYhSW0kINPVUdvddEBe6Lu6CjGQ==",
@@ -530,52 +674,127 @@
         },
         "node_modules/@cspell/dynamic-import": {
           "dependencies": {
-            "@cspell/url": "10.5.2",
+            "@cspell/url": "10.6.0",
             "import-meta-resolve": "^4.2.0"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-sXOxhv+NoLW9k9YPvsNULjugSkIt2/EPnBnuKLDFrdyG5F0MNcgIM3Y6j/u3OGbRNOD+2OIF+Exh/Lh4E4YVEA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-Q9xQ/BhLQGuXJEC0SwAZRPYsYClZ14JBv9Jrhoch6yBF9kQVzZrFUHXizSDxnF0ah0FeAqLExLSr09hr24ZDsA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/dynamic-import/-/dynamic-import-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/dynamic-import/-/dynamic-import-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/filetypes": {
+          "dependencies": {
+            "@streetsidesoftware/auto-resolve-map": "^1.0.0"
+          },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-AVkl2lf0jobYxXWqxRDAmR73hmAeyEIV8DfdW7xeheC5vZ9SrbzgWhtk3AMtPLCuDGkCEoNvi4ahcDsu3IwQ4A==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-y/NGuZGJ9k0zBliawKrGmJn42FLRi1U/r2WI4mjU1FeD2Kl5JDK7gxgovr1uQjXpFONazHaTps9f4w0ISQDuZw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/filetypes/-/filetypes-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/filetypes/-/filetypes-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/rpc": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-4EBIBqUlaRE8NuwA8MmUR2HsqjlX3anRFiy7Sr+gNwso/njPnqKr6EeTxFapGZOR+ShrwN3dL8En7ROJtyD/kg==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-oKIAX3gRtoLJDSaUhSSC2lq4PAyW8X76Xd3WTEp+vsbRoK6ETYrapg3pzpkA5JF1QCsZHiD1ga4w1JucvbzACA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/rpc/-/rpc-10.5.2.tgz",
-          "version": "10.5.2"
-        },
-        "node_modules/@cspell/strong-weak-map": {
-          "engines": {
-            "node": ">=22.18.0"
-          },
-          "integrity": "sha512-8+uJw+DZnN84/Cd1urbb5ETp+2LDX71Xa+gjyrgZne74VRy02oXIC1etk+GwQMpjOe+iE6TQC/hfw/DIlsQ9sg==",
-          "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/strong-weak-map/-/strong-weak-map-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/rpc/-/rpc-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/@cspell/url": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-Uu02E4n52vivBApl8kLh16+9F6VMNIZheU3G44yg7yZoXyh1R7qtwvyTWtvBfuV091ENSh85EirI4ws4kmJudg==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-s2aqttFVOR6aVU/P05lsq7zHNyXMYjR3Lz1//sxgCwyKYosZ57zkDhwlTfTSrNAWVkhxhrGDCUE5HGQz6IIgHA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cspell/url/-/url-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/@cspell/url/-/url-10.6.0.tgz",
+          "version": "10.6.0"
+        },
+        "node_modules/@streetsidesoftware/auto-resolve-map": {
+          "engines": {
+            "node": ">=22.18.0"
+          },
+          "integrity": "sha512-4MYCw4F+xdLJgBaPYQ8fxbCqwZpjUBPVJbXvLw9b9HNkcuTV3JmoajsYibKgvP92RKqjXUtqwF5tIfK9oRMuEg==",
+          "license": "MIT",
+          "resolved": "https://registry.npmjs.org/@streetsidesoftware/auto-resolve-map/-/auto-resolve-map-1.0.1.tgz",
+          "version": "1.0.1"
         },
         "node_modules/@streetsidesoftware/unindent": {
           "engines": {
@@ -671,24 +890,24 @@
             "cspell-esm": "bin.mjs"
           },
           "dependencies": {
-            "@cspell/cspell-json-reporter": "10.5.2",
-            "@cspell/cspell-performance-monitor": "10.5.2",
-            "@cspell/cspell-pipe": "10.5.2",
-            "@cspell/cspell-types": "10.5.2",
-            "@cspell/cspell-worker": "10.5.2",
-            "@cspell/dynamic-import": "10.5.2",
-            "@cspell/url": "10.5.2",
+            "@cspell/cspell-json-reporter": "10.6.0",
+            "@cspell/cspell-performance-monitor": "10.6.0",
+            "@cspell/cspell-pipe": "10.6.0",
+            "@cspell/cspell-types": "10.6.0",
+            "@cspell/cspell-worker": "10.6.0",
+            "@cspell/dynamic-import": "10.6.0",
+            "@cspell/url": "10.6.0",
             "@streetsidesoftware/unindent": "^1.0.1",
             "ansi-regex": "^6.6.0",
             "chalk": "^6.0.1",
             "chalk-template": "^1.1.3",
             "commander": "^15.1.0",
-            "cspell-config-lib": "10.5.2",
-            "cspell-dictionary": "10.5.2",
-            "cspell-gitignore": "10.5.2",
-            "cspell-glob": "10.5.2",
-            "cspell-io": "10.5.2",
-            "cspell-lib": "10.5.2",
+            "cspell-config-lib": "10.6.0",
+            "cspell-dictionary": "10.6.0",
+            "cspell-gitignore": "10.6.0",
+            "cspell-glob": "10.6.0",
+            "cspell-io": "10.6.0",
+            "cspell-lib": "10.6.0",
             "flatted": "^3.4.4",
             "semver": "^7.8.6",
             "tinyglobby": "^0.2.17"
@@ -696,17 +915,32 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "funding": {
-            "url": "https://github.com/streetsidesoftware/cspell?sponsor=1"
-          },
-          "integrity": "sha512-PUfaJuF58PNok13Xo3aoCrIOCCEcLzV4W0pUK630taMmnbl8OzRths6ya9ooZ6gmJF8Y0zaAZt5IV+Dx27GHlA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-MGxaUTMYZmldg41nao2D4ToSBUi1aDPROmxN7vQlB7msHp5s2zlM9klYIazlygY+OwkX/adYLY1VOFsPQPMlbA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell/-/cspell-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell/-/cspell-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/cspell-config-lib": {
           "dependencies": {
-            "@cspell/cspell-types": "10.5.2",
+            "@cspell/cspell-types": "10.6.0",
             "comment-json": "^5.0.0",
             "smol-toml": "^1.9.1",
             "yaml": "^2.9.1"
@@ -714,104 +948,213 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-FJyqkD3eMGjxGSEiXW5V2ayCI/1su/9OHEKBNPq7YvkIb1HXVe27w1up/CXjE8fNSPet9YRz1xTeS6NcRY6mCA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-/6IVSIq7A6AtS9mpZhStLump/5GKbaifBJBVJ7kprfAwLbCfWREoT7kwZRFJaOZSSJCO6Mvuk+UysDCRDtRssg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-config-lib/-/cspell-config-lib-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell-config-lib/-/cspell-config-lib-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/cspell-dictionary": {
           "dependencies": {
-            "@cspell/cspell-performance-monitor": "10.5.2",
-            "@cspell/cspell-pipe": "10.5.2",
-            "@cspell/cspell-types": "10.5.2",
-            "cspell-trie-lib": "10.5.2",
-            "fast-equals": "^6.2.2"
+            "@cspell/cspell-performance-monitor": "10.6.0",
+            "@cspell/cspell-pipe": "10.6.0",
+            "@cspell/cspell-types": "10.6.0",
+            "@streetsidesoftware/auto-resolve-map": "^1.0.0",
+            "cspell-trie-lib": "10.6.0",
+            "fast-equals": "^6.4.1"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-mmnvKDVZdbusX6P+wGY+HMiZGvpLbz/kJfWTXsWtWWhEHqoB22cqGXigWaS0lHtYJyoNXJ+SkqO/wvRXfL8C7Q==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-erzwwga88qKb5K8m7KPuWWO3YRo4/lCm2yzSLO7/Ce8nMOtNVCz1akAlPI8jD+34Q0LKw+cjOPcVwfeuRfHC1w==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-dictionary/-/cspell-dictionary-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell-dictionary/-/cspell-dictionary-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/cspell-gitignore": {
           "bin": {
             "cspell-gitignore": "bin.mjs"
           },
           "dependencies": {
-            "@cspell/url": "10.5.2",
-            "cspell-glob": "10.5.2",
-            "cspell-io": "10.5.2"
+            "@cspell/url": "10.6.0",
+            "cspell-glob": "10.6.0",
+            "cspell-io": "10.6.0"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-O+2jqfFwIxJ4MY26eE6JpR7Hz4bRegOdlTeclCm/4Q/8Oi+ajnsnruCDXI/Kt4oM/3gCPEY4ZB6HhcFKUaWPHQ==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-46wHLwFONB6fatOrGHoDzMICpwfVBZT0pUov9DiyWTbaJ7vc+9urjKfDd8M+5sIRPLOpECruvAj9F6WiRgWH8g==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-gitignore/-/cspell-gitignore-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell-gitignore/-/cspell-gitignore-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/cspell-glob": {
           "dependencies": {
-            "@cspell/url": "10.5.2",
+            "@cspell/url": "10.6.0",
             "picomatch": "^4.0.7"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-dxzd26V9ppHk1NYImqMwF8hZ5bxyLCaLX+35uxua2QUWXTsg0YAMdmLD2A0XKr9manfryBaeVp0RltKsqCGCHw==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-Ktn7gviyf2oYmYqqaX+E4srHtu1J71J3aClFv/7AMGbNci9B1x8ZXx+R+7pebnKuj7yMdFy9unfs4460s8+Hhg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-glob/-/cspell-glob-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell-glob/-/cspell-glob-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/cspell-grammar": {
           "bin": {
             "cspell-grammar": "bin.mjs"
           },
           "dependencies": {
-            "@cspell/cspell-pipe": "10.5.2",
-            "@cspell/cspell-types": "10.5.2"
+            "@cspell/cspell-pipe": "10.6.0",
+            "@cspell/cspell-types": "10.6.0"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-wvNktzzcF/yz3WzyaD1cM7QRkSUO01fqWp/XsAakwVtY46v3VA/Ifob6Nbq0RYPyxXMTMK6v7btm2Fx5nfXtHQ==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-Nojtr+tvEVYwJZIu7AMQlikzsuSLZxmPLW/rfnpIFe/r6ZKue/5KFfIAItipE6kCWfqTnEFSeeX1v1W+X2/SSg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-grammar/-/cspell-grammar-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell-grammar/-/cspell-grammar-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/cspell-io": {
           "dependencies": {
-            "@cspell/cspell-service-bus": "10.5.2",
-            "@cspell/url": "10.5.2"
+            "@cspell/cspell-service-bus": "10.6.0",
+            "@cspell/url": "10.6.0"
           },
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-VhNKpbHHGxkDF7O4NWZni/e6HfNzSDsd+VKtJKs5qEmX5NBFcfLwc2/I5N7AxQPTU+vBlSx0LPNoCGWQxAgrnA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-pNLId+fnslvTnVgqlrkbf9N5blKUkclilCzIH/jTW0+6XAQBjWk+LPYZrCP2f66XtICtnkz/4HMM9SnzWryRbA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-io/-/cspell-io-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell-io/-/cspell-io-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/cspell-lib": {
           "dependencies": {
-            "@cspell/cspell-bundled-dicts": "10.5.2",
-            "@cspell/cspell-performance-monitor": "10.5.2",
-            "@cspell/cspell-pipe": "10.5.2",
-            "@cspell/cspell-resolver": "10.5.2",
-            "@cspell/cspell-types": "10.5.2",
-            "@cspell/dynamic-import": "10.5.2",
-            "@cspell/filetypes": "10.5.2",
-            "@cspell/rpc": "10.5.2",
-            "@cspell/strong-weak-map": "10.5.2",
-            "@cspell/url": "10.5.2",
-            "cspell-config-lib": "10.5.2",
-            "cspell-dictionary": "10.5.2",
-            "cspell-glob": "10.5.2",
-            "cspell-grammar": "10.5.2",
-            "cspell-io": "10.5.2",
-            "cspell-trie-lib": "10.5.2",
+            "@cspell/cspell-bundled-dicts": "10.6.0",
+            "@cspell/cspell-performance-monitor": "10.6.0",
+            "@cspell/cspell-pipe": "10.6.0",
+            "@cspell/cspell-resolver": "10.6.0",
+            "@cspell/cspell-types": "10.6.0",
+            "@cspell/dynamic-import": "10.6.0",
+            "@cspell/filetypes": "10.6.0",
+            "@cspell/rpc": "10.6.0",
+            "@cspell/url": "10.6.0",
+            "@streetsidesoftware/auto-resolve-map": "^1.0.0",
+            "cspell-config-lib": "10.6.0",
+            "cspell-dictionary": "10.6.0",
+            "cspell-glob": "10.6.0",
+            "cspell-grammar": "10.6.0",
+            "cspell-io": "10.6.0",
+            "cspell-trie-lib": "10.6.0",
             "env-paths": "^4.0.0",
             "gensequence": "^8.0.8",
             "import-fresh": "^4.0.1",
@@ -823,22 +1166,58 @@
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-D9WeCDj+ZmHz2Hu+H/Gc6C7PYhsVchJvIXTA8X/sOrG+kvXnsYF6eGcOJV1HGhVGxJpJ3CzFcTWqXUixYdh1ow==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-6meCLhMFfxYNG3/DnsjDEcX7e/f7bQ2PlE0xz/afb7wosNrjWaHEjtbXH6iHlB8dxCv3ArAMgL5pNP73fNEc6A==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cspell-lib/-/cspell-lib-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell-lib/-/cspell-lib-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/cspell-trie-lib": {
           "engines": {
             "node": ">=22.18.0"
           },
-          "integrity": "sha512-cyvmveYXmKxkBVGVO/HzITnuKBqgR1fpFZXqYIRUoz5F8VbVFO0jKOVsFma+cFytWv2e2bQgcRyn3WX8kHNeRw==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/streetsidesoftware"
+            },
+            {
+              "type": "opencollective",
+              "url": "https://opencollective.com/cspell"
+            },
+            {
+              "type": "thanks.dev",
+              "url": "https://thanks.dev/u/gh/streetsidesoftware"
+            },
+            {
+              "type": "corporate",
+              "url": "https://streetsidesoftware.com/sponsor/"
+            }
+          ],
+          "integrity": "sha512-wLUqpTl1HPqDmsjn1MrGNcA6+iBMxmZF9DJt8M90eH181fvxs6geb96JFy3nzWVrOWMOnFaYQtK2aNKGbmqsDw==",
           "license": "MIT",
           "peerDependencies": {
-            "@cspell/cspell-types": "10.5.2"
+            "@cspell/cspell-types": "10.6.0"
           },
-          "resolved": "https://registry.npmjs.org/cspell-trie-lib/-/cspell-trie-lib-10.5.2.tgz",
-          "version": "10.5.2"
+          "resolved": "https://registry.npmjs.org/cspell-trie-lib/-/cspell-trie-lib-10.6.0.tgz",
+          "version": "10.6.0"
         },
         "node_modules/env-paths": {
           "dependencies": {
@@ -872,10 +1251,10 @@
           "engines": {
             "node": ">=6.0.0"
           },
-          "integrity": "sha512-dn8YBkGiKgFpSyBywebzp7gOG/gTOTTxuFVTyaTM8QtDwUimT/vB5CIOhXYO7abvEXQ5yUAInd79VT7XFNcpcw==",
+          "integrity": "sha512-/vnng5tjhhCKynETvbDGPQi8hYr1owoZLZZTjQ9+xnTKC55Fhz1MQBo79O4vyaFI3kR8AfkN1BpLpGq8LGPkkQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/fast-equals/-/fast-equals-6.4.3.tgz",
-          "version": "6.4.3"
+          "resolved": "https://registry.npmjs.org/fast-equals/-/fast-equals-6.4.4.tgz",
+          "version": "6.4.4"
         },
         "node_modules/fdir": {
           "engines": {
@@ -1076,5 +1455,5 @@
   "generator": 2,
   "linter": "SPELL_CSPELL",
   "method": "npm",
-  "spec_hash": "1ef1fd66c5c85a2364aa952b74b1dd08bbf4739fa8bf4bb6b0036a7789eae1d7"
+  "spec_hash": "65d38d28051eaa5d35218e57a23205768b5e31efefecb6e27f01846ed897d1ee"
 }
