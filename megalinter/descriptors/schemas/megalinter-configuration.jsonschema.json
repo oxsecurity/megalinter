@@ -34895,6 +34895,30 @@
       "x-order": 950960,
       "x-section": "GENERAL"
     },
+    "SARIF_TO_HUMAN": {
+      "default": true,
+      "description": "Convert the SARIF output of the linters into readable text, for the console and the text reports",
+      "title": "Readable SARIF output",
+      "type": "boolean",
+      "x-category": "SARIF_REPORTER",
+      "x-doc-key": "reporters/SarifReporter",
+      "x-order": 950980,
+      "x-section": "GENERAL"
+    },
+    "SARIF_TO_HUMAN_STYLE": {
+      "default": "compact",
+      "description": "Display of the readable SARIF output: compact is one line per finding, snippet adds the source line with carets under the finding",
+      "enum": [
+        "compact",
+        "snippet"
+      ],
+      "title": "Readable SARIF output style",
+      "type": "string",
+      "x-category": "SARIF_REPORTER",
+      "x-doc-key": "reporters/SarifReporter",
+      "x-order": 950985,
+      "x-section": "GENERAL"
+    },
     "SCALA_FILTER_REGEX_EXCLUDE": {
       "description": "SCALA: Custom regex excluding filter: files matching this regex will NOT be linted",
       "items": {

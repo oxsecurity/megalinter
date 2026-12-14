@@ -97,6 +97,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - The default Anthropic model is now **`claude-sonnet-5-5`**: the previous default, `claude-3-7-sonnet-latest`, has been retired by Anthropic, so `LLM_PROVIDER: anthropic` without `LLM_MODEL_NAME` failed
     - `ANTHROPIC_API_VERSION` is now applied, and `OLLAMA_API_KEY` enables Ollama cloud
     - Local Hugging Face models: install them in `PRE_COMMANDS` with `pip install transformers torch` (`langchain-huggingface` is no longer needed)
+  - **Readable SARIF findings, one line per finding**: the console and text reports show each finding as `file:line:col: level: message [rule]`, the same in Docker and [native mode](https://megalinter.io/latest/install-native/), see [SARIF Reporter](https://megalinter.io/latest/reporters/SarifReporter/#readable-output-in-the-logs)
+    - Set **`SARIF_TO_HUMAN_STYLE: snippet`** to also show the source line, with carets under the finding
+    - `SARIF_TO_HUMAN: false` still prints the raw output of the linters
 
 - New linters
   - **[typos](https://github.com/crate-ci/typos)**, a fast source-code spell checker written in Rust that catches low-false-positive misspellings across identifiers, comments, strings, and filenames, available as **SPELL_TYPOS**
@@ -259,6 +262,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **The SARIF report is no longer rejected by GitHub code scanning when a linter fails without findings** (ex: TFLint unable to download its plugins): the findings of all the other linters reach the **Security** tab again
     - The failure message is now located at line 1 of the linter configuration file, else of your MegaLinter configuration file (`.mega-linter.yml` or `MEGALINTER_CONFIG`), else of the first file the linter analyzed
     - When the workspace holds none of these files, the result is left out of the SARIF report, with a warning in the MegaLinter log
+  - **No more "falling back to raw SARIF" warning** for each linter that finds nothing when `SARIF_REPORTER` is active, nor when all its findings are suppressed ([#9826](https://github.com/oxsecurity/megalinter/issues/9826))
+  - **Native mode with `SARIF_REPORTER: true`** now prints readable findings, instead of the raw SARIF JSON of each linter preceded by an `Unable to call sarif-fmt` warning
 
 - Reporters
 
@@ -403,6 +408,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **zizmor** is installed from its PyPI wheels (`musllinux`) instead of being compiled with `cargo` on Alpine: zizmor 1.29+ needs Rust 1.97, newer than the one of Alpine 3.24, and the wheels also drop the Rust build stage from the images
     - The renovate-managed version is now `PIP_ZIZMOR_VERSION` (datasource `pypi`), shared by the Docker image and native mode, whose minimum Python becomes 3.11 like zizmor 1.33.1
   - `native_lock.py` raises the Python floor of a pip lock to the `Requires-Python` of its pinned packages (PyPI JSON API) and records it as `python_requires` in the lock, which the native installer uses instead of the descriptor floor. A warning asks to update the descriptor `requires`
+  - SARIF to readable text is done in Python by `utils_sarif.convert_sarif_to_human()` (styles `compact` and `snippet`), replacing the `sarif-fmt` Rust binary: the `cargo-bin-sarif-fmt` build stage is removed from every flavor Dockerfile, with the flavor `from` / `copy` / `cargo` plumbing of `build.py` that only served it
+    - Snippets are read only inside the workspace, from files of 5 MB at most, else from the `snippet` embedded in the SARIF result
+    - `remove_suppressed_results()` and `remove_suppressed_results_from_text()` are removed: suppressed results are skipped while formatting
+    - New unit tests in `sarif_to_human_test.py`, including the two reports of issue #9826
 
 - CI
 

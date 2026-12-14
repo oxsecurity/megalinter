@@ -42,7 +42,6 @@ from megalinter import (
     remote_fetch,
     sarif_builder,
     utils,
-    utils_reporter,
     utils_sarif,
 )
 from megalinter.constants import DEFAULT_DOCKER_WORKSPACE_DIR
@@ -1936,11 +1935,9 @@ class Linter:
             and self.master.sarif_to_human is True
         ):
             with open(self.sarif_output_file, "r", encoding="utf-8") as file:
-                sarif_text = utils_sarif.remove_suppressed_results_from_text(
-                    file.read()
-                )
-            self.stdout_human = utils_reporter.convert_sarif_to_human(
-                sarif_text, self.request_id
+                sarif_text = file.read()
+            self.stdout_human = utils_sarif.convert_sarif_to_human(
+                sarif_text, self.request_id, self.workspace
             )
 
     # Returns linter version (can be overridden in special cases, like version has special format)

@@ -57,13 +57,13 @@ DEFAULT_DOCKERFILE_APK_PACKAGES = [
     "ca-certificates",
     "curl",
     # glibc compatibility shim so prebuilt linux-x86_64-unknown-linux-gnu
-    # binaries (zizmor, sarif-fmt, shellcheck-sarif, …) run on the Alpine
+    # binaries (zizmor, shellcheck-sarif, …) run on the Alpine
     # base, including in standalone per-linter images.
     "gcompat",
     "git",
     "git-lfs",
     # runtime libraries (libgcc_s.so.1, libstdc++.so.6) needed by Rust and C++
-    # prebuilt binaries (sarif-fmt, shellcheck-sarif, zizmor, vale, …); they
+    # prebuilt binaries (shellcheck-sarif, zizmor, vale, …); they
     # were previously pulled in transitively by the gcc package, which is now
     # evicted from final layers
     "libgcc",
@@ -115,31 +115,6 @@ DEFAULT_DOCKERFILE_PIPENV_ARGS = [
 DEFAULT_DOCKERFILE_RUST_ARGS = [
     "# renovate: datasource=github-tags depName=rust-lang/rust\nARG RUST_RUST_VERSION=1.100.0",
 ]
-
-DEFAULT_DOCKERFILE_FLAVOR_ARGS = [
-    "# renovate: datasource=crate depName=sarif-fmt\nARG CARGO_SARIF_FMT_VERSION=0.8.0",
-]
-
-# sarif-fmt: always build from source on Alpine so the resulting binary is
-# linked against musl libc and runs reliably in the Alpine-based runtime image.
-# Upstream only ships a glibc x86_64 prebuilt, which segfaults under gcompat.
-DEFAULT_DOCKERFILE_FLAVOR_FROM_STAGES = [
-    "FROM alpine:3.24 AS cargo-bin-sarif-fmt\n"
-    "ARG CARGO_SARIF_FMT_VERSION\n"
-    "RUN set -eu; \\\n"
-    "    apk add --no-cache build-base musl-dev openssl-dev"
-    " openssl-libs-static pkgconfig bash perl rust cargo && \\\n"
-    "    mkdir -p /out/bin && \\\n"
-    "    cargo install --force --locked --root /out"
-    ' "sarif-fmt@${CARGO_SARIF_FMT_VERSION}"; \\\n'
-    "    chmod +x /out/bin/sarif-fmt",
-]
-
-DEFAULT_DOCKERFILE_FLAVOR_COPY_LINES = [
-    "COPY --link --from=cargo-bin-sarif-fmt /out/bin/sarif-fmt /usr/bin/sarif-fmt",
-]
-
-DEFAULT_DOCKERFILE_FLAVOR_CARGO_PACKAGES: list[str] = []
 
 OX_MARKDOWN_LINK = (
     "[![MegaLinter is provided by OX Security]"

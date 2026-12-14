@@ -39,10 +39,6 @@ from megalinter.constants import (
     DEFAULT_DOCKERFILE_APK_PACKAGES,
     DEFAULT_DOCKERFILE_ARGS,
     DEFAULT_DOCKERFILE_BUILD_APK_PACKAGES,
-    DEFAULT_DOCKERFILE_FLAVOR_ARGS,
-    DEFAULT_DOCKERFILE_FLAVOR_CARGO_PACKAGES,
-    DEFAULT_DOCKERFILE_FLAVOR_COPY_LINES,
-    DEFAULT_DOCKERFILE_FLAVOR_FROM_STAGES,
     DEFAULT_DOCKERFILE_GEM_APK_PACKAGES,
     DEFAULT_DOCKERFILE_GEM_ARGS,
     DEFAULT_DOCKERFILE_NPM_APK_PACKAGES,
@@ -423,18 +419,7 @@ branding:
         "    chmod u+x /usr/bin/setup-runtime-user.sh",
         'ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]',
     ]
-    build_dockerfile(
-        dockerfile,
-        descriptor_and_linters,
-        flavor,
-        extra_lines,
-        DEFAULT_DOCKERFILE_FLAVOR_ARGS.copy(),
-        {
-            "cargo": DEFAULT_DOCKERFILE_FLAVOR_CARGO_PACKAGES.copy(),
-            "from": DEFAULT_DOCKERFILE_FLAVOR_FROM_STAGES.copy(),
-            "copy": DEFAULT_DOCKERFILE_FLAVOR_COPY_LINES.copy(),
-        },
-    )
+    build_dockerfile(dockerfile, descriptor_and_linters, flavor, extra_lines)
     return dockerfile
 
 
@@ -443,17 +428,11 @@ def build_dockerfile(
     descriptor_and_linters,
     flavor,
     extra_lines,
-    extra_args=None,
-    extra_packages=None,
 ):
-    if extra_packages is None:
-        extra_packages = {}
     # Gather all dockerfile commands
-    docker_from = list(extra_packages.get("from", []))
+    docker_from = []
     docker_arg = DEFAULT_DOCKERFILE_ARGS.copy()
-    if extra_args is not None:
-        docker_arg += extra_args
-    docker_copy = list(extra_packages.get("copy", []))
+    docker_copy = []
     docker_other = []
     all_dockerfile_items = []
     apk_packages = DEFAULT_DOCKERFILE_APK_PACKAGES.copy()
@@ -462,7 +441,7 @@ def build_dockerfile(
     pip_packages = []
     pipvenv_packages = {}
     gem_packages = []
-    cargo_packages = [] if "cargo" not in extra_packages else extra_packages["cargo"]
+    cargo_packages = []
     is_docker_other_run = False
     for item in descriptor_and_linters:
         if "install" not in item:
