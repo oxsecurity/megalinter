@@ -186,7 +186,7 @@ jobs:
           ruby-version: "3.4"
       - name: Setup R
         if: contains(matrix.host_runtimes, 'r')
-        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
       - name: Setup PHP
         if: contains(matrix.host_runtimes, 'php')
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
