@@ -97,6 +97,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - The default Anthropic model is now **`claude-sonnet-5-5`**: the previous default, `claude-3-7-sonnet-latest`, has been retired by Anthropic, so `LLM_PROVIDER: anthropic` without `LLM_MODEL_NAME` failed
     - `ANTHROPIC_API_VERSION` is now applied, and `OLLAMA_API_KEY` enables Ollama cloud
     - Local Hugging Face models: install them in `PRE_COMMANDS` with `pip install transformers torch` (`langchain-huggingface` is no longer needed)
+  - **Readable SARIF findings, one line per finding**: the console and text reports show each finding as `file:line:col: level: message [rule]`, the same in Docker and [native mode](https://megalinter.io/latest/install-native/), see [SARIF Reporter](https://megalinter.io/latest/reporters/SarifReporter/#readable-output-in-the-logs)
+    - Set **`SARIF_TO_HUMAN_STYLE: snippet`** to also show the source line, with carets under the finding
+    - `SARIF_TO_HUMAN: false` still prints the raw output of the linters
 
 - New linters
   - **[typos](https://github.com/crate-ci/typos)**, a fast source-code spell checker written in Rust that catches low-false-positive misspellings across identifiers, comments, strings, and filenames, available as **SPELL_TYPOS**
@@ -124,6 +127,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Linters enhancements
 
+  - **chktex** (`LATEX_CHKTEX`) now runs on **linux/arm64**: the `megalinter-only-latex_chktex` image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+  - **jscpd** (`COPYPASTE_JSCPD`) runs on **linux/arm64** again: jscpd now publishes a linux-arm64-musl binary, so the `megalinter-only-copypaste_jscpd` image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
   - **black** now uses its own cache, which it ignored because MegaLinter called it with `--diff`: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged
     - Most visible in **native mode**, where black's cache is kept between runs (see the measures in Core)
   - **djlint**: the descriptor points to the current repository (djlint/djLint), declares the GPL-3.0-or-later license and lists all supported template languages
@@ -258,6 +263,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **The SARIF report is no longer rejected by GitHub code scanning when a linter fails without findings** (ex: TFLint unable to download its plugins): the findings of all the other linters reach the **Security** tab again
     - The failure message is now located at line 1 of the linter configuration file, else of your MegaLinter configuration file (`.mega-linter.yml` or `MEGALINTER_CONFIG`), else of the first file the linter analyzed
     - When the workspace holds none of these files, the result is left out of the SARIF report, with a warning in the MegaLinter log
+  - **No more "falling back to raw SARIF" warning** for each linter that finds nothing when `SARIF_REPORTER` is active, nor when all its findings are suppressed ([#9826](https://github.com/oxsecurity/megalinter/issues/9826))
+  - **Native mode with `SARIF_REPORTER: true`** now prints readable findings, instead of the raw SARIF JSON of each linter preceded by an `Unable to call sarif-fmt` warning
 
 - Reporters
 
@@ -276,6 +283,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - The **[plugin catalog](https://megalinter.io/latest/plugins/)** now explains when native mode loads plugin descriptors and which installation steps it skips
   - New **[home page](https://megalinter.io/latest/)** in the ox.security colors
     - The MegaLinter logo with its ox and llama mascots, "Powered by OX Security", and a real native run
     - The **key figures** and a carousel of the **organizations using MegaLinter**
@@ -345,6 +353,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - **chktex** (`LATEX_CHKTEX`): the `ghcr.io/assignuser/chktex-alpine` image is pinned to a versioned tag (`LATEX_CHKTEX_IMAGE_VERSION`, updated by Renovate) instead of `latest`
   - Downloads of remote linter rules, `EXTENDS` and `PLUGINS` go through the new `megalinter/remote_fetch.py`, which validates the resolved address, every redirect and the connected peer, drops `Authorization` when a redirect leaves the host, its port or downgrades to http, honors `REQUESTS_CA_BUNDLE` / `CURL_CA_BUNDLE`, writes a rules file only once fully downloaded, and times out after 30 s; `Linter.fetch_remote_rules_file()` replaces the two duplicated fetch blocks of the configuration and ignore files; in untrusted native mode, `config.drop_repository_endpoints()` removes the `*_URL`, `*URI`, `*_HOST`, `*_SITE`, `*_ENDPOINT` and `*_API_BASE` variables coming from the repository configuration
   - Descriptors: **`config_file_names`** declared for 54 more linters, with the names each tool discovers natively (checked in its documentation or source)
     - Shared files (`pyproject.toml`, `package.json`, `setup.cfg`, `tox.ini`, `Cargo.toml`, `robot.toml`) are never listed: MegaLinter only checks that a name exists, not that it holds a section for the tool
@@ -401,6 +410,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **zizmor** is installed from its PyPI wheels (`musllinux`) instead of being compiled with `cargo` on Alpine: zizmor 1.29+ needs Rust 1.97, newer than the one of Alpine 3.24, and the wheels also drop the Rust build stage from the images
     - The renovate-managed version is now `PIP_ZIZMOR_VERSION` (datasource `pypi`), shared by the Docker image and native mode, whose minimum Python becomes 3.11 like zizmor 1.33.1
   - `native_lock.py` raises the Python floor of a pip lock to the `Requires-Python` of its pinned packages (PyPI JSON API) and records it as `python_requires` in the lock, which the native installer uses instead of the descriptor floor. A warning asks to update the descriptor `requires`
+  - SARIF to readable text is done in Python by `utils_sarif.convert_sarif_to_human()` (styles `compact` and `snippet`), replacing the `sarif-fmt` Rust binary: the `cargo-bin-sarif-fmt` build stage is removed from every flavor Dockerfile, with the flavor `from` / `copy` / `cargo` plumbing of `build.py` that only served it
+    - Snippets are read only inside the workspace, from files of 5 MB at most, else from the `snippet` embedded in the SARIF result
+    - `remove_suppressed_results()` and `remove_suppressed_results_from_text()` are removed: suppressed results are skipped while formatting
+    - New unit tests in `sarif_to_human_test.py`, including the two reports of issue #9826
 
 - CI
 
@@ -589,6 +602,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [kingfisher](https://github.com/mongodb/kingfisher) from 2.19.1 to **2.20.0** on 2026-12-10
   - [semgrep](https://semgrep.dev/) from 1.186.0 to **1.187.0** on 2026-12-10
   - [trufflehog](https://github.com/trufflesecurity/trufflehog) from 3.100.0 to **3.100.1** on 2026-12-10
+  - [ansible-lint](https://ansible-lint.readthedocs.io/) from 26.11.0 to **26.11.1** on 2026-12-11
+  - [psalm](https://psalm.dev) from Psalm.7.13.2@ to **Psalm.7.21.1@** on 2026-12-11
+  - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.0 to **7.7.1** on 2026-12-11
+  - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.0 to **7.7.1** on 2026-12-11
+  - [checkov](https://www.checkov.io/) from 3.4.10 to **3.4.11** on 2026-12-13
+  - [djlint](https://djlint.com/) from 1.54.0 to **1.54.2** on 2026-12-13
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

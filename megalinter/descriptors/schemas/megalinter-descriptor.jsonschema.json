@@ -1566,7 +1566,7 @@
                 "examples": [
                   [
                     "clippy",
-                    "sarif-fmt"
+                    "shellcheck-sarif"
                   ]
                 ],
                 "items": {
