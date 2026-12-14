@@ -175,6 +175,19 @@ class BlackLinterTest(unittest.TestCase):
         self.assertTrue(merged.startswith("--- /ws/src/b.py"))
         self.assertTrue(merged.rstrip().endswith("1 file would fail to reformat."))
 
+    def test_merge_drops_errors_printed_again_by_the_diff_run(self):
+        parse_error = (
+            "error: cannot parse for target version Python 3.15: /ws/src/c.py:1:4\n"
+            "    x(\n"
+            "      ^\n"
+            "ParseError: bad input\n"
+        )
+        diff_output = "--- /ws/src/b.py\n+++ /ws/src/b.py\n@@ -1 +1 @@\n-x=1\n+x = 1\n"
+        merged = merge_black_outputs(diff_output + parse_error, parse_error)
+        self.assertEqual(merged.count("error: cannot parse"), 1)
+        self.assertEqual(merged.count("ParseError: bad input"), 1)
+        self.assertTrue(merged.startswith(diff_output))
+
     def test_windows_launch_failure_skips_diff(self):
         linter = build_black_linter()
         command = self.build_command(linter)
@@ -344,23 +357,19 @@ class BlackLinterSarifTest(unittest.TestCase):
                 expected_locations,
             )
 
+    # The text log shows the findings of the SARIF converted to readable text
     def assert_black_text_log(
         self,
         text_log,
-        expected_raw_substrings,
+        expected_substrings,
         expected_always=(),
         forbid_substrings=(),
     ):
-        self.assertIn("The file is not formatted as black expects", text_log)
-        for item in expected_always:
+        self.assertIn("note: The file is not formatted as black expects", text_log)
+        for item in [*expected_substrings, *expected_always]:
             self.assertIn(item, text_log)
         for item in forbid_substrings:
             self.assertNotIn(item, text_log)
-        if shutil.which("sarif-fmt") is None:
-            for item in expected_raw_substrings:
-                self.assertIn(item, text_log)
-        else:
-            self.assertIn("note: The file is not formatted as black expects", text_log)
 
     def run_real_black_integration(self, workspace_files, text_reporter=True):
         for rel_path, content in workspace_files.items():
@@ -724,7 +733,7 @@ class BlackLinterSarifTest(unittest.TestCase):
             expected_always=["cannot parse: broken.py:1:11"],
         )
 
-    def test_mixed_text_log_sarif_fmt_and_raw_fallback(self):
+    def test_mixed_text_log_shows_readable_findings(self):
         self.write_workspace_file("first_bad.py", "x=1\n")
         self.write_workspace_file("broken.py", "def broken(:\n")
         check_stdout = (
@@ -733,42 +742,56 @@ class BlackLinterSarifTest(unittest.TestCase):
             "would reformat first_bad.py\n"
         )
         diff_stdout = "--- first_bad.py\n+++ first_bad.py\n@@ -1 +1 @@\n-x=1\n+x = 1\n"
-        sarif_fmt_stdout = (
-            "note: The file is not formatted as black expects\n\n"
-            "error: cannot parse: broken.py:1:11 (ParseError: bad input)\n\n"
+        _master, linter = self.build_real_black_linter(
+            ["first_bad.py", "broken.py"], sarif_to_human=True
         )
-        modes = [
-            (
-                {
-                    "return_value": SimpleNamespace(
-                        returncode=0, stdout=sarif_fmt_stdout
-                    )
-                },
-                ["note: The file is not formatted as black expects"],
-            ),
-            (
-                {"side_effect": FileNotFoundError("sarif-fmt missing")},
-                ["first_bad.py", "The file is not formatted as black expects"],
-            ),
-        ]
-        for run_patch, mode_expected in modes:
-            with self.subTest(expected=mode_expected):
-                _master, linter = self.build_real_black_linter(
-                    ["first_bad.py", "broken.py"], sarif_to_human=True
-                )
-                with (
-                    patch.object(
-                        linter,
-                        "_run_lint_subprocess",
-                        side_effect=[(123, check_stdout), (1, diff_stdout)],
-                    ),
-                    patch("megalinter.utils_reporter.subprocess.run", **run_patch),
-                ):
-                    linter.run()
-                text_log = self.produce_text_log(linter)
-                self.assertIn("cannot parse: broken.py:1:11", text_log)
-                for item in mode_expected:
-                    self.assertIn(item, text_log)
+        with patch.object(
+            linter,
+            "_run_lint_subprocess",
+            side_effect=[(123, check_stdout), (1, diff_stdout)],
+        ):
+            linter.run()
+        self.assert_black_text_log(
+            self.produce_text_log(linter),
+            ["first_bad.py:1", "broken.py:1:11: error: cannot parse: broken.py:1:11"],
+        )
+
+    def test_quiet_diff_run_errors_are_reported_once(self):
+        # With --quiet the diff run covers every file and prints the parse errors
+        # the check run already printed
+        self.write_workspace_file("first_bad.py", "x=1\n")
+        self.write_workspace_file("broken.py", "def broken(:\n")
+        master, linter = self.build_real_black_linter(
+            ["first_bad.py", "broken.py"],
+            extra_config={"PYTHON_BLACK_ARGUMENTS": "--quiet"},
+        )
+        parse_error = (
+            "error: cannot parse: broken.py:1:11\n"
+            "    def broken(:\n"
+            "              ^\n"
+            "ParseError: bad input\n"
+        )
+        diff_stdout = (
+            "--- first_bad.py\n+++ first_bad.py\n@@ -1 +1 @@\n-x=1\n+x = 1\n"
+            + parse_error
+        )
+
+        with patch.object(
+            linter,
+            "_run_lint_subprocess",
+            side_effect=[(123, parse_error), (123, diff_stdout)],
+        ) as run_sub:
+            linter.run()
+
+        self.assertIn("--quiet", run_sub.call_args_list[1].args[0])
+        self.assertEqual(linter.stdout.count("error: cannot parse"), 1)
+        self.assert_sarif_and_json_reports(
+            linter.name,
+            self.read_sarif(linter),
+            self.produce_json_findings(master, linter),
+            [("first_bad.py", 1), ("broken.py", 1)],
+            expected_levels=("note", "error"),
+        )
 
     def test_diff_context_error_line_is_not_promoted_to_diagnostic(self):
         self.write_workspace_file(

@@ -121,14 +121,28 @@ class BlackLinter(Linter):
 
 # The diff, then the messages of the check run (reformat list, parse errors and summary
 # of every analyzed file), without the summary of the diff run that only knows the
-# files to reformat
+# files to reformat. The errors printed again by the diff run (it covers every file
+# with --quiet or an unknown command layout) are dropped: the check run already
+# printed them, and keeping both would report each error twice
 def merge_black_outputs(diff_stdout, check_stdout):
-    diff_lines = [
-        line
-        for line in diff_stdout.splitlines()
-        if BLACK_SUMMARY_REGEX.match(line) is None
-        and BLACK_WOULD_REFORMAT_REGEX.match(line) is None
+    error_spans = [
+        match.span() for match in BLACK_PARSE_ERROR_REGEX.finditer(diff_stdout)
     ]
+    diff_lines = []
+    offset = 0
+    for line in diff_stdout.splitlines(keepends=True):
+        start = offset
+        offset += len(line)
+        text = line.rstrip("\r\n")
+        if (
+            BLACK_SUMMARY_REGEX.match(text) is None
+            and BLACK_WOULD_REFORMAT_REGEX.match(text) is None
+            and not strip_ansi(text).startswith("error: ")
+            and not any(
+                start < end and span_start < offset for span_start, end in error_spans
+            )
+        ):
+            diff_lines.append(text)
     return "\n".join([*diff_lines, check_stdout.strip()]).strip() + "\n"
 
 
