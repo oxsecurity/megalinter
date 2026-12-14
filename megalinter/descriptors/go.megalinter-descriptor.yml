@@ -86,6 +86,13 @@ linters:
     cli_version_arg_name: "version"
     version_extract_regex: "((\\d+(\\.\\d+)+)|(master))"
     common_linter_errors:
+      - identifier: GO_GOLANGCI_LINT_ERROR_MISSING_GO_MOD
+        regex: "(go\\.mod file not found in current directory or any parent directory|cannot find main module)"
+        message: |-
+          golangci-lint could not find a `go.mod` file for the Go files being linted.
+          Resolutions:
+            - Initialize a Go module (`go mod init <module-path>`) in the Go project directory.
+            - If your repository contains standalone Go scripts without a module, configure `GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE` or disable `GO_GOLANGCI_LINT` in `.mega-linter.yml`.
       - identifier: GO_GOLANGCI_LINT_ERROR_MODULE_DOWNLOAD
         regex: "(go: .*: (reading|module .*: Get) .*: (dial tcp|TLS handshake|connection refused)|module lookup disabled by GOPROXY=off|verifying .*: checksum mismatch)"
         message: |-
