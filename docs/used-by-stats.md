@@ -10,19 +10,19 @@ The package is integrated into various technical ecosystems, particularly **GitH
 
 Notable high-star dependent repositories include:
 
-*   `nektos/act`: A tool to run **GitHub Actions** locally (72,923 stars).
+* `nektos/act`: A tool to run **GitHub Actions** locally (72,923 stars).
 
-*   `PRQL/prql`: Pipelined Relational Query Language (10,960 stars).
+* `PRQL/prql`: Pipelined Relational Query Language (10,960 stars).
 
-*   `ever-co/gauzy`: Open-source business management platform (8,949 stars).
+* `ever-co/gauzy`: Open-source business management platform (8,949 stars).
 
-*   `dorssel/usbipd-win`: USB/IP software for **Windows** (6,375 stars).
+* `dorssel/usbipd-win`: USB/IP software for **Windows** (6,375 stars).
 
-*   `IlanCosman/tide`: A shell prompt for **Fish** (4,327 stars).
+* `IlanCosman/tide`: A shell prompt for **Fish** (4,327 stars).
 
-*   `uxlfoundation/oneDNN`: Deep neural network library (4,108 stars).
+* `uxlfoundation/oneDNN`: Deep neural network library (4,108 stars).
 
-*   `stepancheg/rust-protobuf`: **Rust** implementation of Google protocol buffers (2,970 stars).
+* `stepancheg/rust-protobuf`: **Rust** implementation of Google protocol buffers (2,970 stars).
 
 <!-- gh-dependents-info-summary-end -->
 
