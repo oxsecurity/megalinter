@@ -346,6 +346,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - **chktex** (`LATEX_CHKTEX`): the `ghcr.io/assignuser/chktex-alpine` image is pinned to a versioned tag (`LATEX_CHKTEX_IMAGE_VERSION`, updated by Renovate) instead of `latest`
   - Downloads of remote linter rules, `EXTENDS` and `PLUGINS` go through the new `megalinter/remote_fetch.py`, which validates the resolved address, every redirect and the connected peer, drops `Authorization` when a redirect leaves the host, its port or downgrades to http, honors `REQUESTS_CA_BUNDLE` / `CURL_CA_BUNDLE`, writes a rules file only once fully downloaded, and times out after 30 s; `Linter.fetch_remote_rules_file()` replaces the two duplicated fetch blocks of the configuration and ignore files; in untrusted native mode, `config.drop_repository_endpoints()` removes the `*_URL`, `*URI`, `*_HOST`, `*_SITE`, `*_ENDPOINT` and `*_API_BASE` variables coming from the repository configuration
   - Descriptors: **`config_file_names`** declared for 54 more linters, with the names each tool discovers natively (checked in its documentation or source)
     - Shared files (`pyproject.toml`, `package.json`, `setup.cfg`, `tox.ini`, `Cargo.toml`, `robot.toml`) are never listed: MegaLinter only checks that a name exists, not that it holds a section for the tool
