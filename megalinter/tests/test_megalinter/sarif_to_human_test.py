@@ -11,11 +11,9 @@ import unittest
 import uuid
 from unittest.mock import patch
 
-from megalinter import config, utils_sarif
+from megalinter import config, utils_sarif, utilstest
 
-REPO_ROOT = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir)
-)
+REPO_ROOT = utilstest.get_root_dir()
 
 
 def result(
