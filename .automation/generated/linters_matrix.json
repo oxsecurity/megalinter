@@ -146,6 +146,7 @@
     "c_cpplint",
     "c_clang_format",
     "cloudformation_cfn_lint",
+    "copypaste_jscpd",
     "cpp_cppcheck",
     "cpp_cpplint",
     "cpp_clang_format",
