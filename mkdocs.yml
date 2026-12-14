@@ -102,6 +102,7 @@ extra:
 nav:
   - "Home": "index.md"
   - "Quick Start": "quick-start.md"
+  - "Free training": "training.md"
   - "Coding Agents":
     - "MegaLinter for coding agents": "agentic-engineering.md"
     - "Skills and sub-agents": "coding-agents.md"

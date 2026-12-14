@@ -1,6 +1,6 @@
 ---
 name: megalinter-setup
-description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), update MegaLinter configuration or version, change .mega-linter.yml (exclude files or folders from MegaLinter, configure a linter), or says "install megalinter", "setup linting", "add code quality checks", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a MegaLinter custom flavor repository when the user explicitly asks for one.
+description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), choose again which linters run on their machine (NATIVE_LINTERS, after new file types arrive), update MegaLinter configuration or version, change .mega-linter.yml, even one line (exclude files or folders, configure a linter, knowing what MegaLinter forwards to each linter), or says "install megalinter", "setup linting", "add code quality checks", "which linters should run on my machine", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a MegaLinter custom flavor repository when the user explicitly asks for one.
 argument-hint: "[install|upgrade|native|custom-flavor] [flavor, e.g. python|javascript|all]"
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, WebFetch, Skill, AskUserQuestion
 user-invocable: true
@@ -31,7 +31,7 @@ MegaLinter can run in CI (Docker, every active linter), natively on the user's m
 | **CI only**                          | step 2 (`--install`)                     | CI checks every active linter. Local runs use Docker                                                               |
 | **Native only** (no CI, or CI later) | "Native mode" alone, skip `--install`    | The user's machine runs the `NATIVE_LINTERS` subset. `--native-setup` creates `.mega-linter.yml` when it is absent |
 
-- Without an answer (non-interactive run, or a request that only says "install MegaLinter"), do **CI only**.
+- A request that only says "install MegaLinter" does not answer this question: ask it, before step 2. Only when nobody can answer (non-interactive run), do **CI only**.
 - Always run `--install` **before** `--native-setup`: the installer backs up and overwrites `.mega-linter.yml`. When adding CI to a native-only repository, re-apply `NATIVE_LINTERS` from the `.megalinter-setup.bak` file.
 - `NATIVE_LINTERS` is a subset of what CI runs: never copy the CI list into it.
 - Native mode is the fast local path, not a replacement for Docker: it works next to CI and Docker, so do not offer it only to users without a container engine.
@@ -177,7 +177,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
    Read `megalinter-reports/prerun-report.json`. The suggestion whose `variable` is `NATIVE_LINTERS` has the recommended keys in `values` and one row per active linter in `details`: `recommended`, `reason`, `in_flavor` (`false` when the `MEGALINTER_FLAVOR` image, so CI, does not run it), `cli_lint_mode`, `linter_speed`, `measured_seconds` (from the previous run), `native_status`.
 
-2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
+2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. Write these lists in a message **before** asking (a table or one line per linter): the question alone does not show them, and the user can not ask why a linter stays in CI without seeing it there. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
 3. **Apply** with the confirmed keys. This writes `NATIVE_LINTERS` in `.mega-linter.yml`, installs the linters and runs a first lint:
 
    ```bash

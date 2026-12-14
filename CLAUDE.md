@@ -132,6 +132,7 @@ These rules apply to **every** skill, agent, and direct action that produces a c
 - **Never push to `main`/`master`.** If the current branch is the default branch, create a new branch first.
 - **Never `--force`, `--no-verify`, or rewrite published history.** `--force-with-lease` is allowed only in the documented MegaLinter-bot rebase case in `/pr-watch-fix`.
 - **Stage by path.** Never `git add -A` / `git add .`.
+- **State the training impact.** Every analysis, design and PR has a **Training impact** section (even "None"), from the `training-impact` skill. See `.claude/rules/training.md`.
 
 ## Claude Code Agents
 
@@ -174,7 +175,15 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/diagnose-config` - Debug `.mega-linter.yml` configuration issues
 - `/fix-security-issue [CVE or description]` - Handle CVE/vulnerability reports from trivy, osv-scanner, etc.
 - `/fix-issue [issue URL or #number]` - End-to-end GitHub issue fix: gather context, implement on a branch, commit under the user's git identity (no AI attribution), open a PR, and watch CI until green
-- `/prepare-release [vX.Y.Z]` - Full release ceremony: update CHANGELOG (prune empty sections, collapse linter versions, backfill PR numbers), run release build, push commit and tag, guide GitHub release creation
+- `/prepare-release [vX.Y.Z]` - Full release ceremony: update CHANGELOG (prune empty sections, collapse linter versions, backfill PR numbers), run release build, check the training, push commit and tag, guide GitHub release creation
+
+**Training skills** (the free course [megalinter-training](https://github.com/oxsecurity/megalinter-training), a sibling repository at `../megalinter-training`; the skills live here so every MegaLinter evolution handles its training impact):
+
+- `/training-impact [change]` - Which labs does this change break? Run `python .automation/training_impact.py --base main`. Every analysis, design and PR states its training impact, even "None"
+- `/training-update [change]` - Edit the course: labs (English first, then French and Spanish by agent), story, practice code and seeded issues, audit rules, screenshots, pre-PR checks
+- `/training-publish` - Badges, claim workflow, LinkedIn wording, the "Free training" page, course statistics
+- `/training-feedback` - Read what learners report (Discussions, issues, failed badge claims), draft replies and fixes; posts nothing before validation
+- `/e2e training [level, agent]` - Walk the course as a learner: prompts sent to real headless coding agents on a throwaway fork, GitHub and GitLab for real, every screenshot looked at, defects fixed where they live
 
 **Vendored official vendor skills** (Apache-2.0, for observability dashboard work — see `/sync-dashboards`):
 
@@ -191,3 +200,4 @@ Context-aware rules in `.claude/rules/` are automatically loaded based on which 
 - `generated-files.md` - Prevents editing auto-generated Dockerfiles, docs, test classes
 - `documentation.md` - Zensical markdown formatting rules
 - `testing.md` - Test structure, fixtures, Docker-based test execution
+- `training.md` - Training impact: which changes need a course Pull Request, where the training lives

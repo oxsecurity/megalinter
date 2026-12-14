@@ -64,6 +64,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
    - Change the source (descriptor YAML or `.automation/build.py`) instead.
 7. **Build**: after descriptor or build-logic changes, run `make megalinter-build`. Delegate to the `build-runner` agent if it gets complex. **Never run `make megalinter-build-with-doc`** — docs are owned by auto-update workflows; running it in a PR causes merge conflicts.
 8. **Dependencies**: after editing `pyproject.toml`, run `uv lock`. Prefer descriptor `install:` blocks for linter-specific runtime deps over editing the core `Dockerfile`.
+8b. **Training impact**: when the design says a lab is touched (variables, runner options, skills, reporters, CI templates, hooks, seeded linters), load `training-update` and open the course Pull Request in the same effort, cross-linked. A change that invalidates a lab is not finished until it is open. Say "None" in the Pull Request description otherwise.
 9. **CHANGELOG**: add a one-line user-facing entry under `## [beta] (master)` in repo-root `CHANGELOG.md`. Write it for end users per `.claude/rules/changelog.md` — lead with the benefit or required action, no implementation details in user-facing sections. Internal-only changes (refactors, test suite, repo CI, build tooling) go under the **Dev** or **CI** sections, where technical detail is fine. **Skip** for:
    - Routine linter version bumps (auto-upgrade workflow owns those).
    - CVE-ignore entries.

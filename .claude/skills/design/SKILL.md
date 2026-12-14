@@ -44,6 +44,7 @@ Your goal is to design a solution and produce a technical specification. Respect
    - **Testing approach** — fixtures and the Docker command that will validate.
    - **Documentation** — descriptor metadata that drives auto-generated docs (`linter_text`, `linter_rules_url`, `ide`, `examples`). Do not plan to run `make megalinter-build-with-doc`.
    - **CHANGELOG** — proposed entry under `## [beta] (master)`, or "skip" with reason (routine version bump / CVE-ignore / internal-only).
+   - **Training impact** — load `training-impact`: the labs touched, the seeded issues at risk, and whether a course Pull Request is needed (`training-update`). State "None" when none.
    - **Risks & trade-offs** — performance, breaking changes, flavor membership impact.
 5. **Delegation hints for `/implement`**:
    - Descriptor authoring → `descriptor-expert` agent.

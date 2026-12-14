@@ -144,6 +144,18 @@ python .automation/native_lock.py --check
 - Exit 0: continue.
 - Any `native lock missing or stale` line: **stop**. Tell the user to merge the open "[automation] Auto-update linters version, help, documentation and native locks" pull request (or run the **Native locks** workflow manually from main), then re-invoke `/prepare-release RELEASE_VERSION`.
 
+## Step 4c — Check the training
+
+The MegaLinter training teaches one released version (`course.megalinterVersion` in the `megalinter-training` repository). Before tagging, make sure the labs still match what ships:
+
+```bash
+python .automation/training_impact.py --base <previous release tag>
+```
+
+- No lab named: continue.
+- Labs named: load `training-impact`, classify each, and open the course Pull Request with `training-update` before the release is published. The course Pull Request bumps `course.megalinterVersion` to the new release and states which labs it re-verified.
+- On a **major or minor** release, ask the user to run the `e2e` skill (scenario `training`) on Level 1 at least, and put the report link in the release notes work. Never block a patch release on it.
+
 ## Step 5 — Run the release build (manual, in a separate terminal)
 
 **Do not run this build yourself.** It regenerates all documentation and Dockerfiles and can take several minutes — run it in a dedicated terminal so its output stays visible and interruptible.

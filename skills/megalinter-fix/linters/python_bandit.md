@@ -33,6 +33,7 @@ common security issues (test IDs `B1xx`-`B7xx`). There is no auto-fix; remediate
 - `B105`-`B107` (hardcoded passwords): move secrets to environment variables or a secret store, and rotate any credential that was committed.
 - `B602` and other `subprocess` findings: drop `shell=True`, pass the command as a list of arguments, and never interpolate user input into a shell string.
 - `B608` (`hardcoded_sql_expressions`): replace string-built SQL with parameterized queries provided by the database driver or ORM.
+- `B311` (`random`): when the value protects nothing (picking a reviewer, sampling, jitter, test data), it is a false positive. Keep `random` and justify it on the line: `# nosec B311`, then the reason. Switching to `secrets` only silences the scanner and hides the decision from the next reader; use `secrets` when the value is a token, a password, a key or anything an attacker must not guess.
 - Blacklisted calls/imports (`B3xx`/`B4xx`, e.g. `pickle`, weak hashes): switch to the safer alternative named in the rule documentation, or justify and suppress narrowly.
 - Prioritize by the reported severity and confidence levels; fix HIGH severity findings first.
 
