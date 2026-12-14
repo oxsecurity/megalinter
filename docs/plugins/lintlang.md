@@ -86,7 +86,7 @@ lintlang scan agent.yaml tools.json --fail-on fail
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN pip install --no-cache-dir lintlang==0.9.0
+RUN pip install --no-cache-dir lintlang==0.10.0
 ```
 
 ### Installation without Docker (native mode)
@@ -97,7 +97,7 @@ Not available: see the MegaLinter checks of the plugin.
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-11, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-13, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

@@ -6,7 +6,7 @@
         "@eslint/js": "10.0.1",
         "@microsoft/eslint-formatter-sarif": "3.1.0",
         "eslint": "10.15.0",
-        "eslint-config-prettier": "10.1.8",
+        "eslint-config-prettier": "10.1.9",
         "eslint-plugin-import-x": "4.18.1",
         "eslint-plugin-jest": "29.17.2",
         "eslint-plugin-n": "18.6.0",
@@ -29,7 +29,7 @@
             "@eslint/js": "10.0.1",
             "@microsoft/eslint-formatter-sarif": "3.1.0",
             "eslint": "10.15.0",
-            "eslint-config-prettier": "10.1.8",
+            "eslint-config-prettier": "10.1.9",
             "eslint-plugin-import-x": "4.18.1",
             "eslint-plugin-jest": "29.17.2",
             "eslint-plugin-n": "18.6.0",
@@ -2017,13 +2017,13 @@
           "funding": {
             "url": "https://opencollective.com/eslint-config-prettier"
           },
-          "integrity": "sha512-82GZUjRS0p/jganf6q1rEO25VSoHH0hKPCTrgillPjdI/3bgBhAE1QzHrHTizjpRvy6pGAvKjDJtk2pF9NDq8w==",
+          "integrity": "sha512-JnOR0K4u67CWOiSS3vaduGlLUWS32lGiyglMIV6AyvK9DBRpS+QhR2ESKaUe2eWGRsdVmrxy77yaOk2hzDa4Bg==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": ">=7.0.0"
           },
-          "resolved": "https://registry.npmjs.org/eslint-config-prettier/-/eslint-config-prettier-10.1.8.tgz",
-          "version": "10.1.8"
+          "resolved": "https://registry.npmjs.org/eslint-config-prettier/-/eslint-config-prettier-10.1.9.tgz",
+          "version": "10.1.9"
         },
         "node_modules/eslint-import-context": {
           "dependencies": {
@@ -3562,5 +3562,5 @@
   "generator": 2,
   "linter": "JAVASCRIPT_ES",
   "method": "npm",
-  "spec_hash": "66c833c8b7442b343f6d39afe5c332099f9e67ffdcf33310515b1045bf84e683"
+  "spec_hash": "31ae406a3c05f9d7c88d5d37933171b8cd5d60e46ec9c80c0953b104a769f0db"
 }
