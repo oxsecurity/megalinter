@@ -463,6 +463,26 @@ def log_section_end(section_key):
     return ""
 
 
+def _sarif_has_displayable_results(sarif_in: str) -> bool:
+    """Return True if sarif_in has at least one unsuppressed result, or cannot be parsed as SARIF."""
+    try:
+        data = json.loads(sarif_in)
+    except (ValueError, TypeError):
+        return True
+    if not isinstance(data, dict) or not isinstance(data.get("runs"), list):
+        return True
+    for run in data["runs"]:
+        if not isinstance(run, dict):
+            continue
+        results = run.get("results")
+        if not isinstance(results, list):
+            continue
+        for result in results:
+            if isinstance(result, dict) and not result.get("suppressions"):
+                return True
+    return False
+
+
 # Convert SARIF into human readable text
 def convert_sarif_to_human(sarif_in, request_id) -> str:
     sarif_fmt_command = "sarif-fmt"
@@ -478,7 +498,9 @@ def convert_sarif_to_human(sarif_in, request_id) -> str:
         )
         return_code = process.returncode
         output = utils.clean_string(process.stdout)
-        if return_code != 0 or output == "":
+        if return_code != 0 or (
+            output == "" and _sarif_has_displayable_results(sarif_in)
+        ):
             logging.warning(
                 "sarif-fmt failed (return code "
                 + str(return_code)

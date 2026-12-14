@@ -458,3 +458,37 @@ class mega_linter_3_sarif_test(unittest.TestCase):
                         sample_sarif,
                         "convert_sarif_to_human should return raw SARIF when sarif-fmt fails",
                     )
+
+    def test_convert_sarif_to_human_empty_results_no_warning(self):
+        self.before_start()
+        empty_sarif = json.dumps({"version": "2.1.0", "runs": [{"results": []}]})
+        suppressed_sarif = json.dumps(
+            {
+                "version": "2.1.0",
+                "runs": [
+                    {
+                        "results": [
+                            {
+                                "ruleId": "example-rule",
+                                "suppressions": [{"kind": "inSource"}],
+                            }
+                        ]
+                    }
+                ],
+            }
+        )
+        with patch("megalinter.utils_reporter.subprocess.run") as mock_subprocess_run:
+            mock_result = mock_subprocess_run.return_value
+            mock_result.returncode = 0
+            mock_result.stdout = ""
+            for label, sarif_payload in [
+                ("empty_results", empty_sarif),
+                ("suppressed_only", suppressed_sarif),
+            ]:
+                with self.subTest(case=label):
+                    with patch("megalinter.utils_reporter.logging.warning") as mock_warn:
+                        result = utils_reporter.convert_sarif_to_human(
+                            sarif_payload, self.request_id
+                        )
+                        self.assertEqual(result, "")
+                        mock_warn.assert_not_called()
