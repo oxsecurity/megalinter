@@ -32,6 +32,8 @@ ARG GO_REVIVE_VERSION=v1.17.1
 ARG GO_IMAGE_VERSION=1.27.4
 # renovate: datasource=docker depName=ghcr.io/yannh/kubeconform
 ARG KUBERNETES_KUBECONFORM_VERSION=v0.8.0-alpine
+# renovate: datasource=docker depName=ghcr.io/assignuser/chktex-alpine
+ARG LATEX_CHKTEX_IMAGE_VERSION=v0.2.0
 # renovate: datasource=github-releases depName=JohnnyMorganz/StyLua extractVersion=^v(?<version>.+)$
 ARG CARGO_STYLUA_VERSION=2.6.0
 # renovate: datasource=docker depName=yoheimuta/protolint
@@ -77,7 +79,7 @@ FROM golang:${GO_IMAGE_VERSION}-alpine AS revive
 ARG GO_REVIVE_VERSION
 RUN GOBIN=/usr/bin go install github.com/mgechev/revive@$GO_REVIVE_VERSION
 FROM ghcr.io/yannh/kubeconform:${KUBERNETES_KUBECONFORM_VERSION} AS kubeconform
-FROM ghcr.io/assignuser/chktex-alpine:latest AS chktex
+FROM ghcr.io/assignuser/chktex-alpine:${LATEX_CHKTEX_IMAGE_VERSION} AS chktex
 FROM alpine:3.24 AS cargo-bin-stylua
 ARG TARGETARCH
 ARG CARGO_STYLUA_VERSION
@@ -424,6 +426,7 @@ ARG EDITORCONFIG_EDITORCONFIG_CHECKER_VERSION
 ARG GO_REVIVE_VERSION
 ARG GO_IMAGE_VERSION
 ARG KUBERNETES_KUBECONFORM_VERSION
+ARG LATEX_CHKTEX_IMAGE_VERSION
 ARG CARGO_STYLUA_VERSION
 ARG PROTOBUF_PROTOLINT_VERSION
 ARG REPOSITORY_BETTERLEAKS_VERSION
