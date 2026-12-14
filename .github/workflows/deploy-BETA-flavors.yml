@@ -49,8 +49,8 @@ jobs:
       contents: read
 
   build:
-    # Name the Job
-    name: BETA/Flavors
+    # Name the Job: the "Wait for the other platforms" step finds the legs of a flavor by this name
+    name: BETA/Flavors (${{ matrix.flavor }}, ${{ matrix.platform }})
     needs: native_locks
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
@@ -217,6 +217,80 @@ jobs:
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 1
+          # A re-run of the job replaces the digest of the previous attempt
+          overwrite: true
+
+      # One merge per flavor: the linux/amd64 leg publishes the beta manifest list
+      # as soon as every platform of its flavor is built, without waiting for the
+      # other flavors. When a platform failed, the job fails and the previous beta
+      # tag stays untouched: a beta image never misses one of its platforms.
+      - name: Wait for the other platforms of the flavor
+        id: platforms
+        if: matrix.platform == 'linux/amd64'
+        timeout-minutes: 240
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          FLAVOR: ${{ matrix.flavor }}
+        run: |
+          prefix="BETA/Flavors (${FLAVOR}, "
+          while true; do
+            # Legs of the same flavor on another platform (latest attempt of each job).
+            # An API error fails the step: never publish without knowing every platform
+            jobs=$(gh api --paginate "repos/${GH_REPO}/actions/runs/${RUN_ID}/jobs?filter=latest&per_page=100" \
+              --jq '.jobs[] | [.name, .status] | @tsv')
+            others=$(grep -F "${prefix}" <<<"${jobs}" | grep -vF "${prefix}linux/amd64)" || true)
+            waiting=0
+            count=1
+            while IFS=$'\t' read -r name status; do
+              [ -z "${name}" ] && continue
+              platform="${name#"${prefix}"}"
+              platform="${platform%)}"
+              artifact="flavor-beta-digests-${FLAVOR}-${platform//\//-}"
+              found=$(gh api "repos/${GH_REPO}/actions/runs/${RUN_ID}/artifacts?name=${artifact}" --jq '.total_count')
+              if [ "${found}" -gt 0 ]; then
+                count=$((count + 1))
+              elif [ "${status}" = "completed" ]; then
+                echo "::error::The ${platform} image of the ${FLAVOR} flavor was not built: its beta image is not published"
+                exit 1
+              else
+                echo "Waiting for the ${platform} image of the ${FLAVOR} flavor (job ${status})"
+                waiting=1
+              fi
+            done <<<"${others}"
+            if [ "${waiting}" = "0" ]; then
+              echo "count=${count}" >> "${GITHUB_OUTPUT}"
+              break
+            fi
+            sleep 30
+          done
+
+      - name: Download the digests of the flavor
+        if: matrix.platform == 'linux/amd64'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: ${{ runner.temp }}/flavor-digests
+          pattern: flavor-beta-digests-${{ matrix.flavor }}-*
+          merge-multiple: true
+
+      - name: Publish the beta manifest list
+        if: matrix.platform == 'linux/amd64'
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}-${{ matrix.flavor }}
+          DIGESTS_DIR: ${{ runner.temp }}/flavor-digests
+          EXPECTED_COUNT: ${{ steps.platforms.outputs.count }}
+        run: |
+          refs=()
+          for digest_file in "${DIGESTS_DIR}"/*; do
+            refs+=("${IMAGE}@sha256:$(basename "${digest_file}")")
+          done
+          if [ "${#refs[@]}" -ne "${EXPECTED_COUNT}" ]; then
+            echo "::error::Found ${#refs[@]} platform digests for ${IMAGE}, expected ${EXPECTED_COUNT}: its beta image is not published"
+            exit 1
+          fi
+          docker buildx imagetools create -t "${IMAGE}:beta" "${refs[@]}"
+          docker buildx imagetools inspect "${IMAGE}:beta"
 
       # Docker Hub mirroring is disabled — MegaLinter is published to ghcr.io only.
       # - name: Invoke Mirror docker image workflow (Main image)
@@ -283,64 +357,3 @@ jobs:
       #   with:
       #     scan-args: |-
       #       --docker ${{ fromJson(steps.meta.outputs.json).tags[0] }}
-
-  merge:
-    name: BETA/Flavors Merge
-    runs-on: ubuntu-latest
-    needs: build
-    if: >-
-      (
-           !cancelled()
-        && github.repository == 'oxsecurity/megalinter'
-        && needs.build.result != 'skipped'
-      )
-    permissions:
-      contents: read
-      packages: write
-    environment:
-      name: beta
-    steps:
-      - name: Download digests
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          path: ${{ runner.temp }}/digests
-          pattern: flavor-beta-digests-*
-
-      - name: Login to GitHub Container Registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-
-      - name: Create manifest lists and push
-        env:
-          GITHUB_REPOSITORY_NAME: ${{ github.repository }}
-          DIGESTS_DIR: ${{ runner.temp }}/digests
-        run: |
-          mkdir -p "${DIGESTS_DIR}"
-          cd "${DIGESTS_DIR}"
-          shopt -s nullglob
-          flavors=$(for dir in flavor-beta-digests-*; do dir="${dir#flavor-beta-digests-}"; echo "${dir%-linux-*}"; done | sort -u)
-          if [ -z "${flavors}" ]; then
-            echo "::error::No flavor image digest was published: every flavor build failed."
-            exit 1
-          fi
-          failed=0
-          for flavor in ${flavors}; do
-            image="ghcr.io/${GITHUB_REPOSITORY_NAME}-${flavor}"
-            refs=()
-            for digest_file in flavor-beta-digests-"${flavor}"-linux-*/*; do
-              refs+=("${image}@sha256:$(basename "${digest_file}")")
-            done
-            if docker buildx imagetools create -t "${image}:beta" "${refs[@]}"; then
-              docker buildx imagetools inspect "${image}:beta"
-            else
-              echo "::error::Could not push the manifest list of ${image}:beta"
-              failed=1
-            fi
-          done
-          exit "${failed}"

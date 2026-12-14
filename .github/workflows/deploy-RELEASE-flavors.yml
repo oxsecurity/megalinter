@@ -113,9 +113,23 @@ jobs:
         id: platforms
         env:
           BETA_IMAGE: ghcr.io/oxsecurity/megalinter-${{ matrix.flavor }}:beta
+        # Never guess: a registry error or an unreadable manifest fails the release
+        # instead of publishing it without some of the platforms of the beta image
         run: |
-          platforms=$(docker buildx imagetools inspect --raw "${BETA_IMAGE}" | jq -r '[.manifests[]?.platform | select(. != null and .os != "unknown") | .os + "/" + .architecture + (if .variant then "/" + .variant else "" end)] | join(",")')
-          echo "platforms=${platforms:-linux/amd64}" >> "${GITHUB_OUTPUT}"
+          set -o pipefail
+          raw=$(docker buildx imagetools inspect --raw "${BETA_IMAGE}")
+          if jq -e '.manifests' <<<"${raw}" >/dev/null; then
+            platforms=$(jq -r '[.manifests[].platform | select(. != null and .os != "unknown") | .os + "/" + .architecture + (if .variant then "/" + .variant else "" end)] | join(",")' <<<"${raw}")
+          else
+            # Single-platform image, not a manifest list: read its platform from the image config
+            platforms=$(docker buildx imagetools inspect --format '{{json .Image}}' "${BETA_IMAGE}" | jq -r '.os + "/" + .architecture + (if .variant then "/" + .variant else "" end)')
+          fi
+          if [ -z "${platforms}" ] || [ "${platforms}" = "/" ]; then
+            echo "::error::Could not read the platforms of ${BETA_IMAGE}"
+            exit 1
+          fi
+          echo "Platforms of ${BETA_IMAGE}: ${platforms}"
+          echo "platforms=${platforms}" >> "${GITHUB_OUTPUT}"
 
       - name: Build Image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
