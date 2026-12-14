@@ -16393,6 +16393,7 @@
 <p>Linters enhancements</p>
 <ul>
 <li><strong>chktex</strong> (<code>LATEX_CHKTEX</code>) now runs on <strong>linux/arm64</strong>: the <code>megalinter-only-latex_chktex</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
+<li><strong>jscpd</strong> (<code>COPYPASTE_JSCPD</code>) runs on <strong>linux/arm64</strong> again: jscpd now publishes a linux-arm64-musl binary, so the <code>megalinter-only-copypaste_jscpd</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
 <li><strong>black</strong> now uses its own cache, which it ignored because MegaLinter called it with <code>--diff</code>: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged<ul>
 <li>Most visible in <strong>native mode</strong>, where black's cache is kept between runs (see the measures in Core)</li>
 </ul>
