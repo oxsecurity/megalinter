@@ -275,6 +275,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - The **[plugin catalog](https://megalinter.io/latest/plugins/)** now explains when native mode loads plugin descriptors and which installation steps it skips
   - New **[home page](https://megalinter.io/latest/)** in the ox.security colors
     - The MegaLinter logo with its ox and llama mascots, "Powered by OX Security", and a real native run
     - The **key figures** and a carousel of the **organizations using MegaLinter**
