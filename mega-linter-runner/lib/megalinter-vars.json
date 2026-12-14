@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2938,
+    "variable_count": 2940,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -179,7 +179,7 @@
       "SALESFORCE_SFDX_SCANNER_APEX": 14,
       "SALESFORCE_SFDX_SCANNER_AURA": 14,
       "SALESFORCE_SFDX_SCANNER_LWC": 14,
-      "SARIF_REPORTER": 4,
+      "SARIF_REPORTER": 6,
       "SCALA": 4,
       "SCALA_SCALAFIX": 17,
       "SNAKEMAKE": 4,
@@ -30183,6 +30183,28 @@
       "title": "Merge the runs of the SARIF report",
       "description": "Merge the findings of every linter into one SARIF run named MegaLinter, with rule ids prefixed by the linter key. GitHub code scanning accepts at most 25 runs in one upload: set to false to keep one run per linter",
       "default": true,
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
+    },
+    "SARIF_TO_HUMAN": {
+      "name": "SARIF_TO_HUMAN",
+      "type": "boolean",
+      "title": "Readable SARIF output",
+      "description": "Convert the SARIF output of the linters into readable text, for the console and the text reports",
+      "default": true,
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
+    },
+    "SARIF_TO_HUMAN_STYLE": {
+      "name": "SARIF_TO_HUMAN_STYLE",
+      "type": "string",
+      "title": "Readable SARIF output style",
+      "description": "Display of the readable SARIF output: compact is one line per finding, snippet adds the source line with carets under the finding",
+      "default": "compact",
+      "enum": [
+        "compact",
+        "snippet"
+      ],
       "category": "SARIF_REPORTER",
       "section": "GENERAL"
     },

@@ -3,7 +3,6 @@ import json
 import logging
 import os
 import re
-import subprocess
 
 from megalinter import ci_providers, config, utils
 from megalinter.constants import (
@@ -461,36 +460,6 @@ def log_section_end(section_key):
     if _ci_sections_enabled():
         return ci_providers.get_ci_provider(None).log_section_end(section_key)
     return ""
-
-
-# Convert SARIF into human readable text
-def convert_sarif_to_human(sarif_in, request_id) -> str:
-    sarif_fmt_command = "sarif-fmt"
-    return_code = 0
-    try:
-        process = subprocess.run(
-            sarif_fmt_command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            input=sarif_in + "\n",
-            env=config.build_env(request_id),
-        )
-        return_code = process.returncode
-        output = utils.clean_string(process.stdout)
-        if return_code != 0 or output == "":
-            logging.warning(
-                "sarif-fmt failed (return code "
-                + str(return_code)
-                + ") or returned no output; falling back to raw SARIF"
-            )
-            output = sarif_in
-    except Exception as e:
-        return_code = 1
-        output = sarif_in
-        logging.warning("Unable to call sarif-fmt: " + str(e))
-    logging.debug("Sarif to human result: " + str(return_code) + "\n" + output)
-    return output
 
 
 def build_reporter_start_message(reporter, redis_stream=False) -> dict:

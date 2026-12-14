@@ -39,10 +39,6 @@ from megalinter.constants import (
     DEFAULT_DOCKERFILE_APK_PACKAGES,
     DEFAULT_DOCKERFILE_ARGS,
     DEFAULT_DOCKERFILE_BUILD_APK_PACKAGES,
-    DEFAULT_DOCKERFILE_FLAVOR_ARGS,
-    DEFAULT_DOCKERFILE_FLAVOR_CARGO_PACKAGES,
-    DEFAULT_DOCKERFILE_FLAVOR_COPY_LINES,
-    DEFAULT_DOCKERFILE_FLAVOR_FROM_STAGES,
     DEFAULT_DOCKERFILE_GEM_APK_PACKAGES,
     DEFAULT_DOCKERFILE_GEM_ARGS,
     DEFAULT_DOCKERFILE_NPM_APK_PACKAGES,
@@ -243,7 +239,7 @@ USED_BY_STATS_ROW_REGEX = re.compile(
 )
 USED_BY_TOTAL_REGEX = re.compile(r"label=Used%20by&message=(?P<total>\d+)")
 # The docker pulls count of this badge is updated by .automation/docker_stats.py
-DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.5M-blue"
+DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.7M-blue"
 
 DESCRIPTORS_FOR_BUILD_CACHE = None
 
@@ -423,18 +419,7 @@ branding:
         "    chmod u+x /usr/bin/setup-runtime-user.sh",
         'ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]',
     ]
-    build_dockerfile(
-        dockerfile,
-        descriptor_and_linters,
-        flavor,
-        extra_lines,
-        DEFAULT_DOCKERFILE_FLAVOR_ARGS.copy(),
-        {
-            "cargo": DEFAULT_DOCKERFILE_FLAVOR_CARGO_PACKAGES.copy(),
-            "from": DEFAULT_DOCKERFILE_FLAVOR_FROM_STAGES.copy(),
-            "copy": DEFAULT_DOCKERFILE_FLAVOR_COPY_LINES.copy(),
-        },
-    )
+    build_dockerfile(dockerfile, descriptor_and_linters, flavor, extra_lines)
     return dockerfile
 
 
@@ -443,17 +428,11 @@ def build_dockerfile(
     descriptor_and_linters,
     flavor,
     extra_lines,
-    extra_args=None,
-    extra_packages=None,
 ):
-    if extra_packages is None:
-        extra_packages = {}
     # Gather all dockerfile commands
-    docker_from = list(extra_packages.get("from", []))
+    docker_from = []
     docker_arg = DEFAULT_DOCKERFILE_ARGS.copy()
-    if extra_args is not None:
-        docker_arg += extra_args
-    docker_copy = list(extra_packages.get("copy", []))
+    docker_copy = []
     docker_other = []
     all_dockerfile_items = []
     apk_packages = DEFAULT_DOCKERFILE_APK_PACKAGES.copy()
@@ -462,7 +441,7 @@ def build_dockerfile(
     pip_packages = []
     pipvenv_packages = {}
     gem_packages = []
-    cargo_packages = [] if "cargo" not in extra_packages else extra_packages["cargo"]
+    cargo_packages = []
     is_docker_other_run = False
     for item in descriptor_and_linters:
         if "install" not in item:
@@ -2881,8 +2860,9 @@ def plugin_linter_md(key, linter):
 
 
 PLUGIN_NATIVE_NOTE = (
-    "> **Native mode does not run plugins yet**: this section shows what the plugin declares "
-    "for native mode."
+    "> **Native mode** ignores `PLUGINS` by default. With "
+    "[explicit repository trust](../install-native.md#security-model), "
+    "MegaLinter loads the descriptor but never runs the plugin's install commands."
 )
 # Keys of a plugin descriptor rendered in code blocks or inline code, never as markdown
 PLUGIN_CODE_KEYS = [
@@ -2991,7 +2971,8 @@ def plugin_usage_md(plugin, result):
     url = (result or {}).get("raw_url") or plugin["pluginUrl"]
     return [
         "Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. "
-        "MegaLinter installs the plugin when it starts, whatever the flavor:",
+        "In Docker, MegaLinter installs the plugin at startup. "
+        "Standalone single-linter images skip plugins.",
         "",
         "```yaml",
         "PLUGINS:",
@@ -3028,9 +3009,13 @@ def get_plugin_install_md(linter, linter_audit):
     ]
     native_status = (linter_audit or {}).get("native", {}).get("status")
     if native_status not in ["ok", "partial"]:
-        lines += ["Not available: see the MegaLinter checks of the plugin."]
+        lines += [
+            "Native installation details are unavailable for this linter. "
+            "See [MegaLinter checks](#megalinter-checks)."
+        ]
         return lines
     spec = spec_from_linter(linter)
+    lines += ["The plugin declares the following installation details:", ""]
     return lines + get_native_install_md(vars(linter), linter.name, spec)
 
 

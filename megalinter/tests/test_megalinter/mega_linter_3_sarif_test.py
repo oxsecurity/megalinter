@@ -20,7 +20,6 @@ from megalinter import (
     Linter,
     MegaLinter,
     config,
-    utils_reporter,
     utils_sarif,
     utilstest,
 )
@@ -263,29 +262,6 @@ class mega_linter_3_sarif_test(unittest.TestCase):
             with self.subTest(result=result):
                 self.assertEqual(expected, utils_sarif.is_suppressed(result))
 
-    def test_sarif_remove_suppressed_results_from_text(self):
-        sarif_file = (
-            root
-            + f"{os.path.sep}.automation{os.path.sep}test{os.path.sep}sarif_reports"
-            + f"{os.path.sep}REPOSITORY_SEMGREP.sarif"
-        )
-        with open(sarif_file, "r", encoding="utf-8") as f:
-            sarif_text = f.read()
-
-        filtered = json.loads(
-            utils_sarif.remove_suppressed_results_from_text(sarif_text)
-        )
-
-        results = filtered["runs"][0]["results"]
-        self.assertEqual(1, len(results))
-        self.assertNotIn("suppressions", results[0])
-        # The SARIF report itself keeps the suppressed result
-        self.assertEqual(2, len(json.loads(sarif_text)["runs"][0]["results"]))
-        self.assertEqual(
-            "not a sarif",
-            utils_sarif.remove_suppressed_results_from_text("not a sarif"),
-        )
-
     # Keep only the endpoints that are currently up and accept the same kind of body
     # than ApiReporter, so a remote outage does not make the test fail.
     # Stops as soon as enough endpoints have been collected
@@ -440,21 +416,3 @@ class mega_linter_3_sarif_test(unittest.TestCase):
             "Api Reporter could not post data using any of the available remote "
             "servers:\n" + "\n".join(failures)
         )
-
-    def test_convert_sarif_to_human_failure(self):
-        self.before_start()
-        sample_sarif = '{"version": "2.1.0"}'
-        with patch("megalinter.utils_reporter.subprocess.run") as mock_subprocess_run:
-            for returncode, stdout in [(139, ""), (0, "")]:
-                with self.subTest(returncode=returncode, stdout=stdout):
-                    mock_result = mock_subprocess_run.return_value
-                    mock_result.returncode = returncode
-                    mock_result.stdout = stdout
-                    result = utils_reporter.convert_sarif_to_human(
-                        sample_sarif, self.request_id
-                    )
-                    self.assertEqual(
-                        result,
-                        sample_sarif,
-                        "convert_sarif_to_human should return raw SARIF when sarif-fmt fails",
-                    )
