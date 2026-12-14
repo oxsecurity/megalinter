@@ -10388,6 +10388,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#readable-output-in-the-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Readable output in the logs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#configuration" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12671,6 +12682,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#readable-output-in-the-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Readable output in the logs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#configuration" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12719,6 +12741,20 @@
 </code></pre></div>
 <p>The job needs the <code>security-events: write</code> permission.</p>
 <p>The report holds one SARIF run, named <strong>MegaLinter</strong>, with the findings of every linter: each rule id starts with the linter key (<code>PYTHON_BANDIT/B311</code>). GitHub code scanning accepts at most 25 runs in one upload, fewer than the linters of most MegaLinter runs. Set <code>SARIF_REPORTER_MERGE_RUNS: false</code> to get one run per linter, for tools that need it: the report of each linter is also in <code>megalinter-reports/sarif/</code>.</p>
+<h2 id="readable-output-in-the-logs">Readable output in the logs</h2>
+<p>When a linter writes SARIF, MegaLinter prints its findings as readable text in the console and in the text reports, in two styles chosen with <code>SARIF_TO_HUMAN_STYLE</code>.</p>
+<p><code>compact</code> (default) prints one line per finding:</p>
+<div class="highlight"><pre><span></span><code>src/app.py:3:8: error: `os` imported but unused [F401]
+src/app.py:10:1: warning: Line too long [E501]
+</code></pre></div>
+<p><code>snippet</code> adds the source line, with carets under the finding:</p>
+<div class="highlight"><pre><span></span><code>error[F401]: `os` imported but unused
+ --&gt; src/app.py:3:8
+  |
+3 | import os
+  |        ^^
+</code></pre></div>
+<p>A linter that finds nothing prints nothing. Set <code>SARIF_TO_HUMAN: false</code> to print the raw output of the linters instead.</p>
 <h2 id="configuration">Configuration</h2>
 <table>
 <thead>
@@ -12753,6 +12789,16 @@
 <td>SARIF_REPORTER_MERGE_RUNS</td>
 <td>Merge the findings of every linter into one SARIF run named MegaLinter (GitHub accepts at most 25 runs)</td>
 <td><code>true</code></td>
+</tr>
+<tr>
+<td>SARIF_TO_HUMAN</td>
+<td>Convert the SARIF output of the linters into readable text in the console and text reports</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>SARIF_TO_HUMAN_STYLE</td>
+<td>Readable output style: <code>compact</code> (one line per finding) or <code>snippet</code> (adds the source line with carets)</td>
+<td><code>compact</code></td>
 </tr>
 </tbody>
 </table>

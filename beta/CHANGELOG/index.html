@@ -16341,6 +16341,11 @@
 <li>Local Hugging Face models: install them in <code>PRE_COMMANDS</code> with <code>pip install transformers torch</code> (<code>langchain-huggingface</code> is no longer needed)</li>
 </ul>
 </li>
+<li><strong>Readable SARIF findings, one line per finding</strong>: the console and text reports show each finding as <code>file:line:col: level: message [rule]</code>, the same in Docker and <a href="https://megalinter.io/latest/install-native/">native mode</a>, see <a href="https://megalinter.io/latest/reporters/SarifReporter/#readable-output-in-the-logs">SARIF Reporter</a><ul>
+<li>Set <strong><code>SARIF_TO_HUMAN_STYLE: snippet</code></strong> to also show the source line, with carets under the finding</li>
+<li><code>SARIF_TO_HUMAN: false</code> still prints the raw output of the linters</li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -16690,6 +16695,8 @@
 <li>When the workspace holds none of these files, the result is left out of the SARIF report, with a warning in the MegaLinter log</li>
 </ul>
 </li>
+<li><strong>No more "falling back to raw SARIF" warning</strong> for each linter that finds nothing when <code>SARIF_REPORTER</code> is active, nor when all its findings are suppressed (<a href="https://github.com/oxsecurity/megalinter/issues/9826">#9826</a>)</li>
+<li><strong>Native mode with <code>SARIF_REPORTER: true</code></strong> now prints readable findings, instead of the raw SARIF JSON of each linter preceded by an <code>Unable to call sarif-fmt</code> warning</li>
 </ul>
 </li>
 </ul>
@@ -16832,6 +16839,7 @@
 <li>
 <p>Dev</p>
 <ul>
+<li><strong>chktex</strong> (<code>LATEX_CHKTEX</code>): the <code>ghcr.io/assignuser/chktex-alpine</code> image is pinned to a versioned tag (<code>LATEX_CHKTEX_IMAGE_VERSION</code>, updated by Renovate) instead of <code>latest</code></li>
 <li>Downloads of remote linter rules, <code>EXTENDS</code> and <code>PLUGINS</code> go through the new <code>megalinter/remote_fetch.py</code>, which validates the resolved address, every redirect and the connected peer, drops <code>Authorization</code> when a redirect leaves the host, its port or downgrades to http, honors <code>REQUESTS_CA_BUNDLE</code> / <code>CURL_CA_BUNDLE</code>, writes a rules file only once fully downloaded, and times out after 30 s; <code>Linter.fetch_remote_rules_file()</code> replaces the two duplicated fetch blocks of the configuration and ignore files; in untrusted native mode, <code>config.drop_repository_endpoints()</code> removes the <code>*_URL</code>, <code>*URI</code>, <code>*_HOST</code>, <code>*_SITE</code>, <code>*_ENDPOINT</code> and <code>*_API_BASE</code> variables coming from the repository configuration</li>
 <li>Descriptors: <strong><code>config_file_names</code></strong> declared for 54 more linters, with the names each tool discovers natively (checked in its documentation or source)<ul>
 <li>Shared files (<code>pyproject.toml</code>, <code>package.json</code>, <code>setup.cfg</code>, <code>tox.ini</code>, <code>Cargo.toml</code>, <code>robot.toml</code>) are never listed: MegaLinter only checks that a name exists, not that it holds a section for the tool</li>
@@ -16898,6 +16906,12 @@
 </ul>
 </li>
 <li><code>native_lock.py</code> raises the Python floor of a pip lock to the <code>Requires-Python</code> of its pinned packages (PyPI JSON API) and records it as <code>python_requires</code> in the lock, which the native installer uses instead of the descriptor floor. A warning asks to update the descriptor <code>requires</code></li>
+<li>SARIF to readable text is done in Python by <code>utils_sarif.convert_sarif_to_human()</code> (styles <code>compact</code> and <code>snippet</code>), replacing the <code>sarif-fmt</code> Rust binary: the <code>cargo-bin-sarif-fmt</code> build stage is removed from every flavor Dockerfile, with the flavor <code>from</code> / <code>copy</code> / <code>cargo</code> plumbing of <code>build.py</code> that only served it<ul>
+<li>Snippets are read only inside the workspace, from files of 5 MB at most, else from the <code>snippet</code> embedded in the SARIF result</li>
+<li><code>remove_suppressed_results()</code> and <code>remove_suppressed_results_from_text()</code> are removed: suppressed results are skipped while formatting</li>
+<li>New unit tests in <code>sarif_to_human_test.py</code>, including the two reports of issue #9826</li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
