@@ -42,7 +42,7 @@ clj-kondo runs [without Docker](https://megalinter.io/beta/install-native/): add
 
 ## clj-kondo documentation
 
-- Version in MegaLinter: **2026.10.26**
+- Version in MegaLinter: **2026.12.01**
 - Visit [Official Web Site](https://github.com/clj-kondo/clj-kondo#readme){target=_blank}
 - See [How to configure clj-kondo rules](https://github.com/clj-kondo/clj-kondo/blob/master/doc/config.md#configuration){target=_blank}
   - If custom `.clj-kondo/config.edn` config file isn't found, [.clj-kondo/config.edn](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.clj-kondo/config.edn){target=_blank} will be used
@@ -134,7 +134,7 @@ clj-kondo --config .clj-kondo/config.edn --lint myfile.clj
 ### Help content
 
 ```shell
-clj-kondo v2026.10.26
+clj-kondo v2026.12.01
 
 Options:
 
@@ -187,7 +187,7 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-tags depName=clj-kondo/clj-kondo extractVersion=^v(?<version>.+)$
-ARG CLJ_KONDO_VERSION=2026.10.26
+ARG CLJ_KONDO_VERSION=2026.12.01
 
 RUN case "$TARGETPLATFORM" in \
       linux/arm64) \
@@ -195,7 +195,7 @@ RUN case "$TARGETPLATFORM" in \
         && mkdir -p /opt/clj-kondo \
         && curl --retry 5 --retry-delay 5 -fsSL -o /opt/clj-kondo/clj-kondo.jar "https://github.com/clj-kondo/clj-kondo/releases/download/v${CLJ_KONDO_VERSION}/clj-kondo-${CLJ_KONDO_VERSION}-standalone.jar" \
         && echo "$(curl --retry 5 --retry-delay 5 -fsSL "https://github.com/clj-kondo/clj-kondo/releases/download/v${CLJ_KONDO_VERSION}/clj-kondo-${CLJ_KONDO_VERSION}-standalone.jar.sha256")  /opt/clj-kondo/clj-kondo.jar" | sha256sum -c - \
-        && printf '#!/bin/sh\nexec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/clj-kondo/clj-kondo.jar "$@"\n' > /usr/local/bin/clj-kondo \
+        && printf '#!/bin/sh\\nexec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/clj-kondo/clj-kondo.jar "$@"\\n' > /usr/local/bin/clj-kondo \
         && chmod +x /usr/local/bin/clj-kondo ;; \
       *) \
         curl --retry 5 --retry-delay 5 -sLO https://raw.githubusercontent.com/clj-kondo/clj-kondo/refs/tags/v${CLJ_KONDO_VERSION}/script/install-clj-kondo \
@@ -229,9 +229,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.10.26-linux-static-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.10.26/clj-kondo-2026.10.26-linux-static-amd64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.10.26-linux-static-amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.10.26-linux-static-amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-linux-static-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-linux-static-amd64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-linux-static-amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.01-linux-static-amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -240,9 +240,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.10.26-linux-aarch64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.10.26/clj-kondo-2026.10.26-linux-aarch64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.10.26-linux-aarch64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.10.26-linux-aarch64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-linux-aarch64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-linux-aarch64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-linux-aarch64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.01-linux-aarch64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -251,9 +251,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.10.26-macos-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.10.26/clj-kondo-2026.10.26-macos-amd64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.10.26-macos-amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.10.26-macos-amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-macos-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-macos-amd64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-macos-amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.01-macos-amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -262,9 +262,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.10.26-macos-aarch64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.10.26/clj-kondo-2026.10.26-macos-aarch64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.10.26-macos-aarch64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.10.26-macos-aarch64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-macos-aarch64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-macos-aarch64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-macos-aarch64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.01-macos-aarch64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -273,9 +273,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.10.26-windows-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.10.26/clj-kondo-2026.10.26-windows-amd64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.10.26-windows-amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.10.26-windows-amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-windows-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-windows-amd64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-windows-amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.01-windows-amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
