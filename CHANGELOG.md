@@ -607,6 +607,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.0 to **7.7.1** on 2026-12-11
   - [checkov](https://www.checkov.io/) from 3.4.10 to **3.4.11** on 2026-12-13
   - [djlint](https://djlint.com/) from 1.54.0 to **1.54.2** on 2026-12-13
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.6 to **0.3.10** on 2026-12-14
+  - [pylint](https://pylint.readthedocs.io) from 4.1.4 to **4.1.5** on 2026-12-14
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.5.2 to **10.6.0** on 2026-12-14
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
