@@ -13017,7 +13017,7 @@
 </div>
 <h2 id="psalm-documentation">psalm documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>Psalm.7.21.1@</strong></li>
+<li>Version in MegaLinter: <strong>Psalm.7.24.1@</strong></li>
 <li>Visit <a href="https://psalm.dev" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://psalm.dev/docs/running_psalm/configuration/" target="_blank">How to configure psalm rules</a></li>
 <li>MegaLinter uses <code>psalm.xml</code> when found in the workspace or in its rules directories, otherwise the first of <code>psalm.xml.dist</code>, <code>psalm.dist.xml</code> found there<ul>
@@ -13280,6 +13280,10 @@ Surfacing<span class="w"> </span>issues:
 <span class="w">    </span>--taint-analysis,<span class="w"> </span>--track-tainted-input,<span class="w"> </span>--security-analysis
 <span class="w">        </span>Run<span class="w"> </span>Psalm<span class="w"> </span><span class="k">in</span><span class="w"> </span>taint<span class="w"> </span>analysis<span class="w"> </span>mode<span class="w"> </span>–<span class="w"> </span>see<span class="w"> </span>https://psalm.dev/docs/security_analysis<span class="w"> </span><span class="k">for</span><span class="w"> </span>more<span class="w"> </span>info
 
+<span class="w">    </span>--no-taint-analysis
+<span class="w">        </span>Skip<span class="w"> </span>taint<span class="w"> </span>analysis<span class="w"> </span><span class="k">for</span><span class="w"> </span>this<span class="w"> </span>run,<span class="w"> </span>even<span class="w"> </span><span class="k">if</span><span class="w"> </span>runTaintAnalysis<span class="w"> </span>is<span class="w"> </span>true.<span class="w"> </span>Some<span class="w"> </span><span class="nb">type</span><span class="w"> </span>issues
+<span class="w">        </span>are<span class="w"> </span>only<span class="w"> </span>reported<span class="w"> </span>with<span class="w"> </span>taint<span class="w"> </span>analysis<span class="w"> </span>on,<span class="w"> </span>so<span class="w"> </span>finish<span class="w"> </span>with<span class="w"> </span>a<span class="w"> </span>run<span class="w"> </span>without<span class="w"> </span>this<span class="w"> </span>flag.
+
 <span class="w">    </span>--dump-taint-graph<span class="o">=</span>OUTPUT_PATH
 <span class="w">        </span>Output<span class="w"> </span>the<span class="w"> </span>taint<span class="w"> </span>graph<span class="w"> </span>using<span class="w"> </span>the<span class="w"> </span>DOT<span class="w"> </span>language<span class="w"> </span>–<span class="w"> </span>requires<span class="w"> </span>--taint-analysis
 
@@ -13314,7 +13318,8 @@ Output:
 <span class="w">        </span>FORCE_COLOR<span class="w"> </span><span class="nb">set</span><span class="w"> </span>to<span class="w"> </span>a<span class="w"> </span>non-empty<span class="w"> </span>value<span class="w"> </span>forces<span class="w"> </span>colors<span class="w"> </span>on<span class="w"> </span>instead.
 
 <span class="w">    </span>--output-format<span class="o">=</span>console
-<span class="w">        </span>Changes<span class="w"> </span>the<span class="w"> </span>output<span class="w"> </span>format.
+<span class="w">        </span>Changes<span class="w"> </span>the<span class="w"> </span>output<span class="w"> </span>format.<span class="w"> </span>Defaults<span class="w"> </span>to<span class="w"> </span>console,<span class="w"> </span>to<span class="w"> </span>compact<span class="w"> </span>when<span class="w"> </span>an<span class="w"> </span>AI<span class="w"> </span>coding<span class="w"> </span>agent<span class="w"> </span>is
+<span class="w">        </span>driving<span class="w"> </span>the<span class="w"> </span>shell.
 <span class="w">        </span>Available<span class="w"> </span>formats:
 <span class="w">            </span>by-issue-level,<span class="w"> </span>checkstyle,<span class="w"> </span>codeclimate,<span class="w"> </span>compact,<span class="w"> </span>console,<span class="w"> </span>count,<span class="w"> </span>emacs,
 <span class="w">            </span>github,<span class="w"> </span>json,<span class="w"> </span>json-summary,<span class="w"> </span>junit,<span class="w"> </span>phpstorm,<span class="w"> </span>pylint,<span class="w"> </span>sarif,<span class="w"> </span>sonarqube,
@@ -13325,12 +13330,13 @@ Output:
 
 <span class="w">    </span>--no-progress
 <span class="w">        </span>Disable<span class="w"> </span>the<span class="w"> </span>progress<span class="w"> </span>indicator.
-<span class="w">        </span>Auto-enabled<span class="w"> </span>when<span class="w"> </span>an<span class="w"> </span>AI<span class="w"> </span>coding<span class="w"> </span>agent<span class="w"> </span>is<span class="w"> </span>driving<span class="w"> </span>the<span class="w"> </span>shell
-<span class="w">        </span><span class="o">(</span>CI<span class="w"> </span>always<span class="w"> </span>keeps<span class="w"> </span>its<span class="w"> </span>phase<span class="w"> </span>breadcrumbs<span class="o">)</span>.
+<span class="w">        </span>Auto-enabled<span class="w"> </span>when<span class="w"> </span>an<span class="w"> </span>AI<span class="w"> </span>coding<span class="w"> </span>agent<span class="w"> </span>is<span class="w"> </span>driving<span class="w"> </span>the<span class="w"> </span>shell,
+<span class="w">        </span>even<span class="w"> </span><span class="k">if</span><span class="w"> </span>CI<span class="w"> </span>is<span class="w"> </span><span class="nb">set</span><span class="w"> </span>too.
 
 <span class="w">    </span>--long-progress
 <span class="w">        </span>Use<span class="w"> </span>a<span class="w"> </span>progress<span class="w"> </span>indicator<span class="w"> </span>suitable<span class="w"> </span><span class="k">for</span><span class="w"> </span>Continuous<span class="w"> </span>Integration<span class="w"> </span>logs.
 <span class="w">        </span>Auto-enabled<span class="w"> </span><span class="k">in</span><span class="w"> </span>CI<span class="w"> </span>and<span class="w"> </span>when<span class="w"> </span>stderr<span class="w"> </span>is<span class="w"> </span>not<span class="w"> </span>attached<span class="w"> </span>to<span class="w"> </span>a<span class="w"> </span>terminal.
+<span class="w">        </span>Also<span class="w"> </span>brings<span class="w"> </span>the<span class="w"> </span>progress<span class="w"> </span>back<span class="w"> </span>under<span class="w"> </span>an<span class="w"> </span>AI<span class="w"> </span>coding<span class="w"> </span>agent.
 
 <span class="w">    </span>--stats
 <span class="w">        </span>Shows<span class="w"> </span>a<span class="w"> </span>breakdown<span class="w"> </span>of<span class="w"> </span>Psalm’s<span class="w"> </span>ability<span class="w"> </span>to<span class="w"> </span>infer<span class="w"> </span>types<span class="w"> </span><span class="k">in</span><span class="w"> </span>the<span class="w"> </span>codebase
@@ -13379,6 +13385,11 @@ Caching:
 Miscellaneous:
 <span class="w">    </span>-h,<span class="w"> </span>--help
 <span class="w">        </span>Display<span class="w"> </span>this<span class="w"> </span><span class="nb">help</span><span class="w"> </span>message
+
+<span class="w">    </span>--explain<span class="o">=</span>ISSUE
+<span class="w">        </span>Print<span class="w"> </span>the<span class="w"> </span>documentation<span class="w"> </span>of<span class="w"> </span>an<span class="w"> </span>issue:<span class="w"> </span>what<span class="w"> </span>it<span class="w"> </span>means,<span class="w"> </span>an<span class="w"> </span>example<span class="w"> </span>and<span class="w"> </span>how<span class="w"> </span>to<span class="w"> </span>fix<span class="w"> </span>it.
+<span class="w">        </span>ISSUE<span class="w"> </span>is<span class="w"> </span>an<span class="w"> </span>issue<span class="w"> </span><span class="nb">type</span><span class="w"> </span><span class="o">(</span>PossiblyNullReference<span class="o">)</span>,<span class="w"> </span>a<span class="w"> </span>shortcode<span class="w"> </span><span class="o">(</span><span class="m">83</span><span class="o">)</span><span class="w"> </span>or<span class="w"> </span>a<span class="w"> </span>link<span class="w"> </span><span class="o">(</span>https://psalm.dev/083<span class="o">)</span>.
+<span class="w">        </span>Needs<span class="w"> </span>no<span class="w"> </span>config<span class="w"> </span>file.<span class="w"> </span>Exits<span class="w"> </span>with<span class="w"> </span><span class="m">1</span><span class="w"> </span>when<span class="w"> </span>the<span class="w"> </span>issue<span class="w"> </span>is<span class="w"> </span>unknown.
 
 <span class="w">    </span>-v,<span class="w"> </span>--version
 <span class="w">        </span>Display<span class="w"> </span>the<span class="w"> </span>Psalm<span class="w"> </span>version
@@ -13444,7 +13455,7 @@ Miscellaneous:
 <span class="k">ENV</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"/usr/local/composer/vendor/bin:</span><span class="si">${</span><span class="nv">PATH</span><span class="si">}</span><span class="s2">"</span>
 <span class="c"># Linter install</span>
 <span class="c"># renovate: datasource=packagist depName=vimeo/psalm</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">PHP_VIMEO_PSALM_VERSION</span><span class="o">=</span><span class="m">7</span>.21.1
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PHP_VIMEO_PSALM_VERSION</span><span class="o">=</span><span class="m">7</span>.24.1
 <span class="k">RUN</span><span class="w"> </span><span class="nv">GITHUB_AUTH_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>/run/secrets/GITHUB_TOKEN<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span>GITHUB_AUTH_TOKEN<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>composer<span class="w"> </span>global<span class="w"> </span>require<span class="w"> </span>vimeo/psalm:<span class="si">${</span><span class="nv">PHP_VIMEO_PSALM_VERSION</span><span class="si">}</span>
 </code></pre></div></li>
 </ul>
@@ -13491,7 +13502,7 @@ Miscellaneous:
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/PHP_PSALM"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span>https://github.com/vimeo/psalm/releases/download/7.21.1/psalm.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span>https://github.com/vimeo/psalm/releases/download/7.24.1/psalm.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>chmod<span class="w"> </span>+x<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="c1"># psalm: run php "$INSTALL_DIR/psalm.phar"</span>
@@ -13500,7 +13511,7 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/PHP_PSALM"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span>https://github.com/vimeo/psalm/releases/download/7.21.1/psalm.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span>https://github.com/vimeo/psalm/releases/download/7.24.1/psalm.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="c1"># psalm: run php "$INSTALL_DIR/psalm.phar"</span>
 </code></pre></div>
