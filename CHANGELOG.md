@@ -129,6 +129,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **chktex** (`LATEX_CHKTEX`) now runs on **linux/arm64**: the `megalinter-only-latex_chktex` image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
   - **jscpd** (`COPYPASTE_JSCPD`) runs on **linux/arm64** again: jscpd now publishes a linux-arm64-musl binary, so the `megalinter-only-copypaste_jscpd` image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+  - **clj-kondo** (`CLOJURE_CLJ_KONDO`) and **cljstyle** (`CLOJURE_CLJSTYLE`) now run on **linux/arm64**: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+    - On arm64 they run from their official **JVM jars** with Java 21, as neither publishes a native arm64 binary that works on Alpine, so they start more slowly than the native binaries used on amd64
   - **black** now uses its own cache, which it ignored because MegaLinter called it with `--diff`: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged
     - Most visible in **native mode**, where black's cache is kept between runs (see the measures in Core)
   - **djlint**: the descriptor points to the current repository (djlint/djLint), declares the GPL-3.0-or-later license and lists all supported template languages
