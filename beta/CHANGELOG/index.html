@@ -16399,6 +16399,10 @@
 <ul>
 <li><strong>chktex</strong> (<code>LATEX_CHKTEX</code>) now runs on <strong>linux/arm64</strong>: the <code>megalinter-only-latex_chktex</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
 <li><strong>jscpd</strong> (<code>COPYPASTE_JSCPD</code>) runs on <strong>linux/arm64</strong> again: jscpd now publishes a linux-arm64-musl binary, so the <code>megalinter-only-copypaste_jscpd</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
+<li><strong>clj-kondo</strong> (<code>CLOJURE_CLJ_KONDO</code>) and <strong>cljstyle</strong> (<code>CLOJURE_CLJSTYLE</code>) now run on <strong>linux/arm64</strong>: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
+<li>On arm64 they run from their official <strong>JVM jars</strong> with Java 21, as neither publishes a native arm64 binary that works on Alpine, so they start more slowly than the native binaries used on amd64</li>
+</ul>
+</li>
 <li><strong>black</strong> now uses its own cache, which it ignored because MegaLinter called it with <code>--diff</code>: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged<ul>
 <li>Most visible in <strong>native mode</strong>, where black's cache is kept between runs (see the measures in Core)</li>
 </ul>
@@ -17227,6 +17231,10 @@
 <li><a href="https://pylint.readthedocs.io">pylint</a> from 4.1.4 to <strong>4.1.5</strong> on 2026-12-14</li>
 <li><a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell">cspell</a> from 10.5.2 to <strong>10.6.0</strong> on 2026-12-14</li>
 <li><a href="https://eslint.org">eslint</a> from 10.15.0 to <strong>10.16.0</strong> on 2026-12-15</li>
+<li><a href="https://pmd.github.io/">pmd</a> from 7.29.0 to <strong>7.30.0</strong> on 2026-12-15</li>
+<li><a href="https://docs.astral.sh/ty/">ty</a> from 0.0.111 to <strong>0.0.115</strong> on 2026-12-15</li>
+<li><a href="https://rubocop.org/">rubocop</a> from 1.92.3 to <strong>1.93.0</strong> on 2026-12-15</li>
+<li><a href="https://github.com/crate-ci/typos">typos</a> from 1.52.2 to <strong>1.53.0</strong> on 2026-12-15</li>
 </ul>
 </li>
 </ul>

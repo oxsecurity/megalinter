@@ -12915,7 +12915,7 @@
 </div>
 <h2 id="pmd-documentation">pmd documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>7.29.0</strong></li>
+<li>Version in MegaLinter: <strong>7.30.0</strong></li>
 <li>Visit <a href="https://pmd.github.io/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://docs.pmd-code.org/pmd-doc-6.55.0/pmd_userdocs_configuring_rules.html" target="_blank">How to configure pmd rules</a><ul>
 <li>If custom <code>java-pmd-ruleset.xml</code> config file isn't found, <a href="https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/java-pmd-ruleset.xml" target="_blank">java-pmd-ruleset.xml</a> will be used</li>
@@ -13109,7 +13109,7 @@ Exit<span class="w"> </span>Codes:
 <span class="k">ENV</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$JAVA_HOME</span><span class="s2">/bin:</span><span class="si">${</span><span class="nv">PATH</span><span class="si">}</span><span class="s2">"</span>
 <span class="c"># Linter install</span>
 <span class="c"># renovate: datasource=github-tags depName=pmd/pmd extractVersion=^pmd_releases/(?&lt;version&gt;.*)$</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">PMD_VERSION</span><span class="o">=</span><span class="m">7</span>.29.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PMD_VERSION</span><span class="o">=</span><span class="m">7</span>.30.0
 
 <span class="k">RUN</span><span class="w"> </span>wget<span class="w"> </span>--quiet<span class="w"> </span>https://github.com/pmd/pmd/releases/download/pmd_releases%2F<span class="si">${</span><span class="nv">PMD_VERSION</span><span class="si">}</span>/pmd-dist-<span class="si">${</span><span class="nv">PMD_VERSION</span><span class="si">}</span>-bin.zip<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>unzip<span class="w"> </span>pmd-dist-<span class="si">${</span><span class="nv">PMD_VERSION</span><span class="si">}</span>-bin.zip<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Error unzipping"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
@@ -13161,11 +13161,11 @@ Exit<span class="w"> </span>Codes:
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/JAVA_PMD"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/pmd-dist-7.29.0-bin.zip"</span><span class="w"> </span>https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.29.0/pmd-dist-7.29.0-bin.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/pmd-dist-7.29.0-bin.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/extract"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/pmd-dist-7.30.0-bin.zip"</span><span class="w"> </span>https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.30.0/pmd-dist-7.30.0-bin.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/pmd-dist-7.30.0-bin.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/extract"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>mv<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/extract"</span>/*/*<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>/<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>rm<span class="w"> </span>-r<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/extract"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/pmd-dist-7.29.0-bin.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/pmd-dist-7.30.0-bin.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
