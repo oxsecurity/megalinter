@@ -280,6 +280,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Flavors
 
+  - The **security** flavor (`ghcr.io/oxsecurity/megalinter-security`) is now also published for **linux/arm64**, so it runs without emulation on Apple silicon and ARM runners (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+
 - Doc
 
   - The **[plugin catalog](https://megalinter.io/latest/plugins/)** now explains when native mode loads plugin descriptors and which installation steps it skips
@@ -416,6 +418,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - **Build & Deploy - BETA Flavors** builds the flavors **per platform**, like BETA/Linters:
+    - Each platform image is pushed by digest, then the `linux/amd64` job of each flavor publishes its `beta` manifest list as soon as all its platforms are built, without waiting for the other flavors
+    - When one platform of a flavor fails, the job fails and the previous `beta` image stays in place: a `beta` image never misses a platform
+    - **Build & Deploy - RELEASE - Flavors** fails instead of guessing when it can not read the platforms of the `beta` image
+    - The flavors listed with `linux/arm64` in the matrix `include` are also built on `ubuntu-24.04-arm` (only **security** for now)
+    - **Build & Deploy - RELEASE - Flavors** releases each flavor for the platforms of its `beta` image
   - **Build & Deploy - DEV** no longer deletes the preinstalled tools of the runner before each job: GitHub-hosted runners now have about 90 GB free, so the new `prepare-docker-disk` action does nothing when the root disk has at least 40 GB free (it bind-mounts Docker on `/mnt`, or deletes the tools as before, on a smaller runner)
     - The Docker build context excludes `docs`, `site`, `.github`, `.claude` and `skills`: a documentation change no longer invalidates the image layers after `COPY . .`
 
