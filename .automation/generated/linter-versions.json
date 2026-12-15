@@ -37,7 +37,7 @@
     "dotnet-format": "10.0.303",
     "dustilock": "1.2.0",
     "editorconfig-checker": "4.0.2",
-    "eslint": "10.15.0",
+    "eslint": "10.16.0",
     "eslint-plugin-jsonc": "2.15.1",
     "flake8": "7.5.0",
     "gherkin-lint": "0.0.0",
