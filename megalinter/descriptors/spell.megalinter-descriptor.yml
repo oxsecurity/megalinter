@@ -644,7 +644,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-releases depName=crate-ci/typos extractVersion=^v(?<version>.+)$
-          ARG SPELL_TYPOS_VERSION=1.52.2
+          ARG SPELL_TYPOS_VERSION=1.53.0
         - |-
           RUN case "${TARGETARCH}" in \
                 amd64) TYPOS_ARCH="x86_64" ;; \
