@@ -38,7 +38,7 @@ trivy-sbom also runs [without Docker](https://megalinter.io/beta/install-native/
 
 ## trivy-sbom documentation
 
-- Version in MegaLinter: **0.76.2**
+- Version in MegaLinter: **0.77.0**
 - Visit [Official Web Site](https://aquasecurity.github.io/trivy/){target=_blank}
 - See [How to configure trivy-sbom rules](https://aquasecurity.github.io/trivy/latest/docs/configuration/){target=_blank}
 - See [How to ignore files and directories with trivy-sbom](https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/#by-inline-comments){target=_blank}
@@ -174,17 +174,17 @@ Utility Commands
   version     Print the version
 
 Flags:
-      --cacert string             Path to PEM-encoded CA certificate file
-      --cache-dir string          cache directory (default "/root/.cache/trivy")
-  -c, --config string             config path (empty string disables loading) (default "trivy.yaml")
-  -d, --debug                     debug mode
-  -f, --format string             version format (json)
-      --generate-default-config   write the default config to trivy-default.yaml
-  -h, --help                      help for trivy
-      --insecure                  allow insecure server connections
-  -q, --quiet                     suppress progress bar and log output
-      --timeout duration          timeout (default 5m0s)
-  -v, --version                   show version
+      --cacert string                          Path to PEM-encoded CA certificate file
+      --cache-dir string                       cache directory (default "/root/.cache/trivy")
+  -c, --config string                          config path (empty string disables loading) (default "trivy.yaml")
+  -d, --debug[=true|false]                     debug mode
+  -f, --format string                          version format (json)
+      --generate-default-config[=true|false]   write the default config to trivy-default.yaml
+  -h, --help[=true|false]                      help for trivy
+      --insecure[=true|false]                  allow insecure server connections
+  -q, --quiet[=true|false]                     suppress progress bar and log output
+      --timeout duration                       timeout (default 5m0s)
+  -v, --version[=true|false]                   show version
 
 Use "trivy [command] --help" for more information about a command.
 ```
@@ -194,7 +194,7 @@ Use "trivy [command] --help" for more information about a command.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-tags depName=aquasecurity/trivy
-ARG REPOSITORY_TRIVY_SBOM_VERSION=0.76.2
+ARG REPOSITORY_TRIVY_SBOM_VERSION=0.77.0
 ARG TRIVY_DB_REPOSITORY=mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2
 RUN wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
     && for attempt in 1 2 3 4 5; do \
@@ -231,9 +231,9 @@ NATIVE_LINTERS: [REPOSITORY_TRIVY_SBOM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRIVY_SBOM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trivy_0.76.2_Linux-64bit.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trivy_0.76.2_Linux-64bit.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trivy_0.76.2_Linux-64bit.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trivy_0.77.0_Linux-64bit.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trivy_0.77.0_Linux-64bit.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trivy_0.77.0_Linux-64bit.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -242,9 +242,9 @@ NATIVE_LINTERS: [REPOSITORY_TRIVY_SBOM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRIVY_SBOM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trivy_0.76.2_Linux-ARM64.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-ARM64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trivy_0.76.2_Linux-ARM64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trivy_0.76.2_Linux-ARM64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trivy_0.77.0_Linux-ARM64.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-ARM64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trivy_0.77.0_Linux-ARM64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trivy_0.77.0_Linux-ARM64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -253,9 +253,9 @@ NATIVE_LINTERS: [REPOSITORY_TRIVY_SBOM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRIVY_SBOM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trivy_0.76.2_macOS-64bit.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_macOS-64bit.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trivy_0.76.2_macOS-64bit.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trivy_0.76.2_macOS-64bit.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trivy_0.77.0_macOS-64bit.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-64bit.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trivy_0.77.0_macOS-64bit.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trivy_0.77.0_macOS-64bit.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -264,9 +264,9 @@ NATIVE_LINTERS: [REPOSITORY_TRIVY_SBOM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRIVY_SBOM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trivy_0.76.2_macOS-ARM64.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_macOS-ARM64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/trivy_0.76.2_macOS-ARM64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trivy_0.76.2_macOS-ARM64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/trivy_0.77.0_macOS-ARM64.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-ARM64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/trivy_0.77.0_macOS-ARM64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trivy_0.77.0_macOS-ARM64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -275,9 +275,9 @@ NATIVE_LINTERS: [REPOSITORY_TRIVY_SBOM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_TRIVY_SBOM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/trivy_0.76.2_windows-64bit.zip" https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_windows-64bit.zip &&
-      unzip -q "$INSTALL_DIR/trivy_0.76.2_windows-64bit.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/trivy_0.76.2_windows-64bit.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/trivy_0.77.0_windows-64bit.zip" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_windows-64bit.zip &&
+      unzip -q "$INSTALL_DIR/trivy_0.77.0_windows-64bit.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/trivy_0.77.0_windows-64bit.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
