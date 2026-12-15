@@ -13147,7 +13147,7 @@
 </tbody>
 </table>
 <h2 id="use-this-plugin">Use this plugin</h2>
-<p>Add the descriptor URL of the plugin to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. MegaLinter installs the plugin when it starts, whatever the flavor:</p>
+<p>Add the descriptor URL of the plugin to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml</span>
 </code></pre></div>
@@ -13177,9 +13177,9 @@
 </code></pre></div>
 <h3 id="installation-without-docker-native-mode">Installation without Docker (native mode)</h3>
 <blockquote>
-<p><strong>Native mode does not run plugins yet</strong>: this section shows what the plugin declares for native mode.</p>
+<p><strong>Native mode</strong> ignores <code>PLUGINS</code> by default. With <a href="../../install-native/#security-model">explicit repository trust</a>, MegaLinter loads the descriptor but never runs the plugin's install commands.</p>
 </blockquote>
-<p>Not available: see the MegaLinter checks of the plugin.</p>
+<p>Native installation details are unavailable for this linter. See <a href="#megalinter-checks">MegaLinter checks</a>.</p>
 <h2 id="known-errors-and-resolutions">Known errors and resolutions</h2>
 <p>When this linter fails for a known non-lint reason (remote service unavailable, malformed config, missing credentials, etc.), MegaLinter detects the pattern below in the linter output and surfaces the matching guidance.</p>
 <h3 id="compose_compose_lint_error_coverage_gap">COMPOSE_COMPOSE_LINT_ERROR_COVERAGE_GAP</h3>

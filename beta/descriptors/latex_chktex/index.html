@@ -13184,7 +13184,9 @@ chktexrc<span class="w"> </span>file<span class="w"> </span><span class="o">(</s
 <h3 id="installation-on-mega-linter-docker-image">Installation on mega-linter Docker image</h3>
 <ul>
 <li>Dockerfile commands :
-<div class="highlight"><pre><span></span><code><span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/assignuser/chktex-alpine:latest</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">chktex</span>
+<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=ghcr.io/assignuser/chktex-alpine</span>
+<span class="k">ARG</span><span class="w"> </span><span class="nv">LATEX_CHKTEX_IMAGE_VERSION</span><span class="o">=</span>v0.2.0
+<span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/assignuser/chktex-alpine:${LATEX_CHKTEX_IMAGE_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">chktex</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>chktex<span class="w"> </span>/usr/bin/chktex<span class="w"> </span>/usr/bin/
 <span class="k">RUN</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>touch<span class="w"> </span>.chktexrc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/
 </code></pre></div></li>

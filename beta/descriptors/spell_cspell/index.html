@@ -12939,7 +12939,7 @@ If you do not want cspell to analyze the files names, define <code>SPELL_CSPELL_
 </div>
 <h2 id="cspell-documentation">cspell documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>10.5.2</strong></li>
+<li>Version in MegaLinter: <strong>10.6.0</strong></li>
 <li>Visit <a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#readme" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#customization" target="_blank">How to configure cspell rules</a></li>
 <li>MegaLinter uses <code>.cspell.json</code> when found in the workspace or in its rules directories, otherwise the first of <code>cspell.json</code>, <code>.cSpell.json</code>, <code>cSpell.json</code>, <code>.cspell.jsonc</code>, <code>cspell.jsonc</code> found there</li>
@@ -13241,16 +13241,14 @@ Commands:
 <span class="w">  </span><span class="nb">help</span><span class="w"> </span><span class="o">[</span>command<span class="o">]</span><span class="w">                        </span>display<span class="w"> </span><span class="nb">help</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nb">command</span>
 
 Options<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="s2">"lint"</span><span class="w"> </span><span class="o">(</span>the<span class="w"> </span>default<span class="w"> </span><span class="nb">command</span><span class="o">)</span>:
-<span class="w">  </span>-c,<span class="w"> </span>--config<span class="w"> </span>&lt;cspell.json&gt;<span class="w">     </span>Configuration<span class="w"> </span>file<span class="w"> </span>to<span class="w"> </span>use.<span class="w">  </span>By<span class="w"> </span>default<span class="w"> </span>cspell
-<span class="w">                                 </span>looks<span class="w"> </span><span class="k">for</span><span class="w"> </span>cspell.json<span class="w"> </span><span class="k">in</span><span class="w"> </span>the<span class="w"> </span>current<span class="w"> </span>directory.
+<span class="w">  </span>-c,<span class="w"> </span>--config<span class="w"> </span>&lt;cspell.json&gt;<span class="w">     </span>Configuration<span class="w"> </span>file<span class="w"> </span>to<span class="w"> </span>use<span class="w"> </span>instead<span class="w"> </span>of<span class="w"> </span>searching
+<span class="w">                                 </span><span class="k">for</span><span class="w"> </span>one.
 <span class="w">  </span>--no-config-search<span class="w">             </span>Disable<span class="w"> </span>automatic<span class="w"> </span>searching<span class="w"> </span><span class="k">for</span><span class="w"> </span>additional
 <span class="w">                                 </span>configuration<span class="w"> </span>files<span class="w"> </span><span class="k">in</span><span class="w"> </span>parent<span class="w"> </span>directories.<span class="w"> </span>Only
 <span class="w">                                 </span>the<span class="w"> </span>specified<span class="w"> </span>config<span class="w"> </span>file<span class="w"> </span><span class="o">(</span><span class="k">if</span><span class="w"> </span>any<span class="o">)</span><span class="w"> </span>will<span class="w"> </span>be
 <span class="w">                                 </span>used.
-<span class="w">  </span>--stop-config-search-at<span class="w"> </span>&lt;dir&gt;<span class="w">  </span>Specify<span class="w"> </span>a<span class="w"> </span>directory<span class="w"> </span>at<span class="w"> </span>which<span class="w"> </span>to<span class="w"> </span>stop<span class="w"> </span>searching
-<span class="w">                                 </span><span class="k">for</span><span class="w"> </span>configuration<span class="w"> </span>files<span class="w"> </span>when<span class="w"> </span>walking<span class="w"> </span>up<span class="w"> </span>from
-<span class="w">                                 </span>the<span class="w"> </span>files<span class="w"> </span>being<span class="w"> </span>checked.<span class="w"> </span>Useful<span class="w"> </span><span class="k">for</span><span class="w"> </span>limiting
-<span class="w">                                 </span>config<span class="w"> </span>inheritance.
+<span class="w">  </span>--stop-config-search-at<span class="w"> </span>&lt;dir&gt;<span class="w">  </span>Prevent<span class="w"> </span>searching<span class="w"> </span><span class="k">for</span><span class="w"> </span>configuration<span class="w"> </span>files<span class="w"> </span>past
+<span class="w">                                 </span>&lt;dir&gt;.<span class="w"> </span>This<span class="w"> </span>option<span class="w"> </span>can<span class="w"> </span>be<span class="w"> </span>used<span class="w"> </span>multiple<span class="w"> </span>times.
 <span class="w">  </span>-v,<span class="w"> </span>--verbose<span class="w">                  </span>Display<span class="w"> </span>more<span class="w"> </span>information<span class="w"> </span>about<span class="w"> </span>the<span class="w"> </span>files<span class="w"> </span>being
 <span class="w">                                 </span>checked.<span class="w"> </span>Add<span class="w"> </span>more<span class="w"> </span>than<span class="w"> </span>one<span class="w"> </span>-v<span class="w"> </span><span class="k">for</span><span class="w"> </span>increased
 <span class="w">                                 </span>verbosity.
@@ -13353,12 +13351,12 @@ References:
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=npm depName=cspell</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_CSPELL_VERSION</span><span class="o">=</span><span class="m">10</span>.5.2
+<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_CSPELL_VERSION</span><span class="o">=</span><span class="m">10</span>.6.0
 </code></pre></div></li>
 </ul>
 <ul>
 <li>NPM packages (node.js):<ul>
-<li><a href="https://www.npmjs.com/package/cspell/v/10.5.2">cspell@10.5.2</a></li>
+<li><a href="https://www.npmjs.com/package/cspell/v/10.6.0">cspell@10.6.0</a></li>
 </ul>
 </li>
 </ul>
@@ -13404,7 +13402,7 @@ References:
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/SPELL_CSPELL"</span>
-npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"cspell@10.5.2"</span>
+npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"cspell@10.6.0"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules/.bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">NODE_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules"</span>
 </code></pre></div>
