@@ -13048,7 +13048,7 @@
 </div>
 <h2 id="trivy-documentation">trivy documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>0.76.2</strong></li>
+<li>Version in MegaLinter: <strong>0.77.0</strong></li>
 <li>Visit <a href="https://aquasecurity.github.io/trivy/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://aquasecurity.github.io/trivy/latest/docs/configuration/" target="_blank">How to configure trivy rules</a></li>
 <li>See <a href="https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/#by-inline-comments" target="_blank">How to ignore files and directories with trivy</a></li>
@@ -13367,17 +13367,17 @@ Utility<span class="w"> </span>Commands
 <span class="w">  </span>version<span class="w">     </span>Print<span class="w"> </span>the<span class="w"> </span>version
 
 Flags:
-<span class="w">      </span>--cacert<span class="w"> </span>string<span class="w">             </span>Path<span class="w"> </span>to<span class="w"> </span>PEM-encoded<span class="w"> </span>CA<span class="w"> </span>certificate<span class="w"> </span>file
-<span class="w">      </span>--cache-dir<span class="w"> </span>string<span class="w">          </span>cache<span class="w"> </span>directory<span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="s2">"/root/.cache/trivy"</span><span class="o">)</span>
-<span class="w">  </span>-c,<span class="w"> </span>--config<span class="w"> </span>string<span class="w">             </span>config<span class="w"> </span>path<span class="w"> </span><span class="o">(</span>empty<span class="w"> </span>string<span class="w"> </span>disables<span class="w"> </span>loading<span class="o">)</span><span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="s2">"trivy.yaml"</span><span class="o">)</span>
-<span class="w">  </span>-d,<span class="w"> </span>--debug<span class="w">                     </span>debug<span class="w"> </span>mode
-<span class="w">  </span>-f,<span class="w"> </span>--format<span class="w"> </span>string<span class="w">             </span>version<span class="w"> </span>format<span class="w"> </span><span class="o">(</span>json<span class="o">)</span>
-<span class="w">      </span>--generate-default-config<span class="w">   </span>write<span class="w"> </span>the<span class="w"> </span>default<span class="w"> </span>config<span class="w"> </span>to<span class="w"> </span>trivy-default.yaml
-<span class="w">  </span>-h,<span class="w"> </span>--help<span class="w">                      </span><span class="nb">help</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>trivy
-<span class="w">      </span>--insecure<span class="w">                  </span>allow<span class="w"> </span>insecure<span class="w"> </span>server<span class="w"> </span>connections
-<span class="w">  </span>-q,<span class="w"> </span>--quiet<span class="w">                     </span>suppress<span class="w"> </span>progress<span class="w"> </span>bar<span class="w"> </span>and<span class="w"> </span>log<span class="w"> </span>output
-<span class="w">      </span>--timeout<span class="w"> </span>duration<span class="w">          </span>timeout<span class="w"> </span><span class="o">(</span>default<span class="w"> </span>5m0s<span class="o">)</span>
-<span class="w">  </span>-v,<span class="w"> </span>--version<span class="w">                   </span>show<span class="w"> </span>version
+<span class="w">      </span>--cacert<span class="w"> </span>string<span class="w">                          </span>Path<span class="w"> </span>to<span class="w"> </span>PEM-encoded<span class="w"> </span>CA<span class="w"> </span>certificate<span class="w"> </span>file
+<span class="w">      </span>--cache-dir<span class="w"> </span>string<span class="w">                       </span>cache<span class="w"> </span>directory<span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="s2">"/root/.cache/trivy"</span><span class="o">)</span>
+<span class="w">  </span>-c,<span class="w"> </span>--config<span class="w"> </span>string<span class="w">                          </span>config<span class="w"> </span>path<span class="w"> </span><span class="o">(</span>empty<span class="w"> </span>string<span class="w"> </span>disables<span class="w"> </span>loading<span class="o">)</span><span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="s2">"trivy.yaml"</span><span class="o">)</span>
+<span class="w">  </span>-d,<span class="w"> </span>--debug<span class="o">[=</span>true<span class="p">|</span>false<span class="o">]</span><span class="w">                     </span>debug<span class="w"> </span>mode
+<span class="w">  </span>-f,<span class="w"> </span>--format<span class="w"> </span>string<span class="w">                          </span>version<span class="w"> </span>format<span class="w"> </span><span class="o">(</span>json<span class="o">)</span>
+<span class="w">      </span>--generate-default-config<span class="o">[=</span>true<span class="p">|</span>false<span class="o">]</span><span class="w">   </span>write<span class="w"> </span>the<span class="w"> </span>default<span class="w"> </span>config<span class="w"> </span>to<span class="w"> </span>trivy-default.yaml
+<span class="w">  </span>-h,<span class="w"> </span>--help<span class="o">[=</span>true<span class="p">|</span>false<span class="o">]</span><span class="w">                      </span><span class="nb">help</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>trivy
+<span class="w">      </span>--insecure<span class="o">[=</span>true<span class="p">|</span>false<span class="o">]</span><span class="w">                  </span>allow<span class="w"> </span>insecure<span class="w"> </span>server<span class="w"> </span>connections
+<span class="w">  </span>-q,<span class="w"> </span>--quiet<span class="o">[=</span>true<span class="p">|</span>false<span class="o">]</span><span class="w">                     </span>suppress<span class="w"> </span>progress<span class="w"> </span>bar<span class="w"> </span>and<span class="w"> </span>log<span class="w"> </span>output
+<span class="w">      </span>--timeout<span class="w"> </span>duration<span class="w">                       </span>timeout<span class="w"> </span><span class="o">(</span>default<span class="w"> </span>5m0s<span class="o">)</span>
+<span class="w">  </span>-v,<span class="w"> </span>--version<span class="o">[=</span>true<span class="p">|</span>false<span class="o">]</span><span class="w">                   </span>show<span class="w"> </span>version
 
 Use<span class="w"> </span><span class="s2">"trivy [command] --help"</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>more<span class="w"> </span>information<span class="w"> </span>about<span class="w"> </span>a<span class="w"> </span>command.
 </code></pre></div>
