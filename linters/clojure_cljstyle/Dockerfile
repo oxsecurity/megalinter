@@ -171,9 +171,7 @@ RUN case "$TARGETPLATFORM" in \
         apk add --no-cache openjdk21-jre-headless \
         && mkdir -p /opt/cljstyle \
         && curl --retry 5 --retry-delay 5 -fsSL -o /opt/cljstyle/cljstyle.jar "https://github.com/greglook/cljstyle/releases/download/${CLJ_STYLE_VERSION}/cljstyle-${CLJ_STYLE_VERSION}.jar" \
-        && printf '#!/bin/sh
-exec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/cljstyle/cljstyle.jar "$@"
-' > /usr/local/bin/cljstyle \
+        && printf '#!/bin/sh\nexec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/cljstyle/cljstyle.jar "$@"\n' > /usr/local/bin/cljstyle \
         && chmod +x /usr/local/bin/cljstyle ;; \
       *) \
         curl --retry 5 --retry-delay 5 -sLO https://raw.githubusercontent.com/greglook/cljstyle/main/util/install-cljstyle \
