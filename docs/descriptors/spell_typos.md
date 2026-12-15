@@ -30,7 +30,7 @@ typos runs [without Docker](https://megalinter.io/beta/install-native/): add `SP
 
 ## typos documentation
 
-- Version in MegaLinter: **1.52.2**
+- Version in MegaLinter: **1.53.0**
 - Visit [Official Web Site](https://github.com/crate-ci/typos#readme){target=_blank}
 - See [How to configure typos rules](https://github.com/crate-ci/typos/blob/main/docs/reference.md#configuration){target=_blank}
 - MegaLinter uses `typos.toml` when found in the workspace or in its rules directories, otherwise the first of `_typos.toml`, `.typos.toml` found there
@@ -188,7 +188,7 @@ Output:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-releases depName=crate-ci/typos extractVersion=^v(?<version>.+)$
-ARG SPELL_TYPOS_VERSION=1.52.2
+ARG SPELL_TYPOS_VERSION=1.53.0
 RUN case "${TARGETARCH}" in \
       amd64) TYPOS_ARCH="x86_64" ;; \
       arm64) TYPOS_ARCH="aarch64" ;; \
@@ -223,9 +223,9 @@ NATIVE_LINTERS: [SPELL_TYPOS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_TYPOS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz" https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz &&
-      tar -xzf "$INSTALL_DIR/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz" https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz &&
+      tar -xzf "$INSTALL_DIR/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -234,9 +234,9 @@ NATIVE_LINTERS: [SPELL_TYPOS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_TYPOS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/typos-v1.52.2-aarch64-unknown-linux-musl.tar.gz" https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-aarch64-unknown-linux-musl.tar.gz &&
-      tar -xzf "$INSTALL_DIR/typos-v1.52.2-aarch64-unknown-linux-musl.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/typos-v1.52.2-aarch64-unknown-linux-musl.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/typos-v1.53.0-aarch64-unknown-linux-musl.tar.gz" https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-aarch64-unknown-linux-musl.tar.gz &&
+      tar -xzf "$INSTALL_DIR/typos-v1.53.0-aarch64-unknown-linux-musl.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/typos-v1.53.0-aarch64-unknown-linux-musl.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -245,9 +245,9 @@ NATIVE_LINTERS: [SPELL_TYPOS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_TYPOS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/typos-v1.52.2-x86_64-apple-darwin.tar.gz" https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-apple-darwin.tar.gz &&
-      tar -xzf "$INSTALL_DIR/typos-v1.52.2-x86_64-apple-darwin.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/typos-v1.52.2-x86_64-apple-darwin.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/typos-v1.53.0-x86_64-apple-darwin.tar.gz" https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-apple-darwin.tar.gz &&
+      tar -xzf "$INSTALL_DIR/typos-v1.53.0-x86_64-apple-darwin.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/typos-v1.53.0-x86_64-apple-darwin.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -256,9 +256,9 @@ NATIVE_LINTERS: [SPELL_TYPOS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_TYPOS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/typos-v1.52.2-aarch64-apple-darwin.tar.gz" https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-aarch64-apple-darwin.tar.gz &&
-      tar -xzf "$INSTALL_DIR/typos-v1.52.2-aarch64-apple-darwin.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/typos-v1.52.2-aarch64-apple-darwin.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/typos-v1.53.0-aarch64-apple-darwin.tar.gz" https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-aarch64-apple-darwin.tar.gz &&
+      tar -xzf "$INSTALL_DIR/typos-v1.53.0-aarch64-apple-darwin.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/typos-v1.53.0-aarch64-apple-darwin.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -267,9 +267,9 @@ NATIVE_LINTERS: [SPELL_TYPOS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_TYPOS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/typos-v1.52.2-x86_64-pc-windows-msvc.zip" https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-pc-windows-msvc.zip &&
-      unzip -q "$INSTALL_DIR/typos-v1.52.2-x86_64-pc-windows-msvc.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/typos-v1.52.2-x86_64-pc-windows-msvc.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/typos-v1.53.0-x86_64-pc-windows-msvc.zip" https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-pc-windows-msvc.zip &&
+      unzip -q "$INSTALL_DIR/typos-v1.53.0-x86_64-pc-windows-msvc.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/typos-v1.53.0-x86_64-pc-windows-msvc.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

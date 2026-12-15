@@ -619,6 +619,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [pylint](https://pylint.readthedocs.io) from 4.1.4 to **4.1.5** on 2026-12-14
   - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.5.2 to **10.6.0** on 2026-12-14
   - [eslint](https://eslint.org) from 10.15.0 to **10.16.0** on 2026-12-15
+  - [pmd](https://pmd.github.io/) from 7.29.0 to **7.30.0** on 2026-12-15
+  - [ty](https://docs.astral.sh/ty/) from 0.0.111 to **0.0.115** on 2026-12-15
+  - [rubocop](https://rubocop.org/) from 1.92.3 to **1.93.0** on 2026-12-15
+  - [typos](https://github.com/crate-ci/typos) from 1.52.2 to **1.53.0** on 2026-12-15
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
