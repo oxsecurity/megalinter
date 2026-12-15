@@ -36,9 +36,6 @@
     "megalinter/linters/CljKondoLinter.py": [
       "clojure_clj_kondo"
     ],
-    "megalinter/linters/CljStyleLinter.py": [
-      "clojure_cljstyle"
-    ],
     "megalinter/linters/CodespellLinter.py": [
       "spell_codespell"
     ],
@@ -67,9 +64,6 @@
     ],
     "megalinter/linters/Flake8Linter.py": [
       "python_flake8"
-    ],
-    "megalinter/linters/GherkinLintLinter.py": [
-      "gherkin_gherkin_lint"
     ],
     "megalinter/linters/GrypeLinter.py": [
       "repository_grype"
@@ -202,9 +196,6 @@
     "megalinter/linters/SyftLinter.py": [
       "repository_syft"
     ],
-    "megalinter/linters/TektonLintLinter.py": [
-      "tekton_tekton_lint"
-    ],
     "megalinter/linters/TfLintLinter.py": [
       "terraform_tflint"
     ],
@@ -275,9 +266,6 @@
     ".clj-kondo/config.edn": [
       "clojure_clj_kondo"
     ],
-    ".cljstyle": [
-      "clojure_cljstyle"
-    ],
     ".codespellrc": [
       "spell_codespell"
     ],
@@ -298,9 +286,6 @@
     ],
     ".flake8": [
       "python_flake8"
-    ],
-    ".gherkin-lintrc": [
-      "gherkin_gherkin_lint"
     ],
     ".golangci.yml": [
       "go_golangci_lint"
@@ -422,9 +407,6 @@
     ],
     ".syft.yaml": [
       "repository_syft"
-    ],
-    ".tektonlintrc.yaml": [
-      "tekton_tekton_lint"
     ],
     ".tflint.hcl": [
       "terraform_tflint"
@@ -581,8 +563,7 @@
       "c_cpplint"
     ],
     "megalinter/descriptors/clojure.megalinter-descriptor.yml": [
-      "clojure_clj_kondo",
-      "clojure_cljstyle"
+      "clojure_clj_kondo"
     ],
     "megalinter/descriptors/cloudformation.megalinter-descriptor.yml": [
       "cloudformation_cfn_lint"
@@ -615,9 +596,6 @@
     ],
     "megalinter/descriptors/env.megalinter-descriptor.yml": [
       "env_dotenv_linter"
-    ],
-    "megalinter/descriptors/gherkin.megalinter-descriptor.yml": [
-      "gherkin_gherkin_lint"
     ],
     "megalinter/descriptors/go.megalinter-descriptor.yml": [
       "go_golangci_lint",
@@ -732,8 +710,7 @@
     ],
     "megalinter/descriptors/rst.megalinter-descriptor.yml": [
       "rst_rst_lint",
-      "rst_rstcheck",
-      "rst_rstfmt"
+      "rst_rstcheck"
     ],
     "megalinter/descriptors/ruby.megalinter-descriptor.yml": [
       "ruby_rubocop"
@@ -768,9 +745,6 @@
     ],
     "megalinter/descriptors/swift.megalinter-descriptor.yml": [
       "swift_swiftlint"
-    ],
-    "megalinter/descriptors/tekton.megalinter-descriptor.yml": [
-      "tekton_tekton_lint"
     ],
     "megalinter/descriptors/terraform.megalinter-descriptor.yml": [
       "terraform_terraform_fmt",
@@ -873,9 +847,6 @@
     "clojure": [
       "clojure_clj_kondo"
     ],
-    "clojure-style": [
-      "clojure_cljstyle"
-    ],
     "cloudformation": [
       "cloudformation_cfn_lint"
     ],
@@ -919,9 +890,6 @@
     ],
     "env": [
       "env_dotenv_linter"
-    ],
-    "gherkin": [
-      "gherkin_gherkin_lint"
     ],
     "git_diff": [
       "repository_git_diff"
@@ -1089,9 +1057,6 @@
       "rst_rst_lint",
       "rst_rstcheck"
     ],
-    "rst_rstfmt": [
-      "rst_rstfmt"
-    ],
     "ruby": [
       "ruby_rubocop"
     ],
@@ -1142,9 +1107,6 @@
     ],
     "swift": [
       "swift_swiftlint"
-    ],
-    "tekton": [
-      "tekton_tekton_lint"
     ],
     "terraform_fmt": [
       "terraform_terraform_fmt"

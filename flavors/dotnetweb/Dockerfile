@@ -149,8 +149,6 @@ ARG NPM_STYLELINT_SCSS_VERSION=7.5.0
 ARG NPM_BIOMEJS_BIOME_VERSION=2.6.9
 # renovate: datasource=github-releases depName=dotenv-linter/dotenv-linter extractVersion=^v(?<version>.+)$
 ARG DOTENV_LINTER_VERSION=4.0.0
-# renovate: datasource=npm depName=gherkin-lint
-ARG NPM_GHERKIN_LINT_VERSION=4.2.4
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.1
 # renovate: datasource=pypi depName=djlint
@@ -245,8 +243,6 @@ ARG PIP_CODESPELL_VERSION=2.4.3
 ARG SPELL_TYPOS_VERSION=1.53.0
 # renovate: datasource=pypi depName=sqlfluff
 ARG PIP_SQLFLUFF_VERSION=4.5.0
-# renovate: datasource=npm depName=@ibm/tekton-lint
-ARG NPM_IBM_TEKTON_LINT_VERSION=1.3.0
 # renovate: datasource=npm depName=prettyjson
 ARG NPM_PRETTYJSON_VERSION=1.2.5
 # renovate: datasource=npm depName=@typescript-eslint/eslint-plugin
@@ -453,7 +449,6 @@ RUN npm config set prefix /usr/local \
                 stylelint-config-standard@${NPM_STYLELINT_CONFIG_STANDARD_VERSION} \
                 stylelint-scss@${NPM_STYLELINT_SCSS_VERSION} \
                 @biomejs/biome@${NPM_BIOMEJS_BIOME_VERSION} \
-                gherkin-lint@${NPM_GHERKIN_LINT_VERSION} \
                 npm-groovy-lint@${NPM_GROOVY_LINT_VERSION} \
                 htmlhint@${NPM_HTMLHINT_VERSION} \
                 eslint@${NPM_ESLINT_VERSION} \
@@ -479,7 +474,6 @@ RUN npm config set prefix /usr/local \
                 @secretlint/secretlint-rule-preset-recommend@${NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION} \
                 @secretlint/secretlint-formatter-sarif@${NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION} \
                 cspell@${NPM_CSPELL_VERSION} \
-                @ibm/tekton-lint@${NPM_IBM_TEKTON_LINT_VERSION} \
                 prettyjson@${NPM_PRETTYJSON_VERSION} \
                 @typescript-eslint/eslint-plugin@${NPM_TYPESCRIPT_ESLINT_ESLINT_PLUGIN_VERSION} \
                 @typescript-eslint/parser@${NPM_TYPESCRIPT_ESLINT_PARSER_VERSION} \
@@ -626,7 +620,6 @@ esac \
     curl --retry 5 --retry-delay 5 -fsSL \
       "https://github.com/dotenv-linter/dotenv-linter/releases/download/v${DOTENV_LINTER_VERSION}/dotenv-linter-alpine-${ARCH}.tar.gz" \
       | tar -xz -C /usr/local/bin \
-# gherkin-lint installation
 # biome installation
 # npm-groovy-lint installation
 # Next line commented because already managed by another linter
@@ -752,7 +745,6 @@ RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOS
     | tar -xz -C /usr/local/bin ./typos && \
     chmod +x /usr/local/bin/typos
 # sqlfluff installation
-# tekton-lint installation
 # eslint installation
 # biome installation
 # eslint installation
