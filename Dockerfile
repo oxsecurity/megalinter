@@ -414,7 +414,7 @@ ARG PIP_PIP_VERSION=26.3
 # renovate: datasource=pypi depName=virtualenv
 ARG PIP_VIRTUALENV_VERSION=21.15.14
 # renovate: datasource=github-tags depName=rust-lang/rust
-ARG RUST_RUST_VERSION=1.100.0
+ARG RUST_RUST_VERSION=1.100.1
 
 ARG TARGETARCH
 ARG ACTION_ACTIONLINT_VERSION

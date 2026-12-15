@@ -113,7 +113,7 @@ DEFAULT_DOCKERFILE_PIPENV_ARGS = [
 ]
 
 DEFAULT_DOCKERFILE_RUST_ARGS = [
-    "# renovate: datasource=github-tags depName=rust-lang/rust\nARG RUST_RUST_VERSION=1.100.0",
+    "# renovate: datasource=github-tags depName=rust-lang/rust\nARG RUST_RUST_VERSION=1.100.1",
 ]
 
 OX_MARKDOWN_LINK = (
