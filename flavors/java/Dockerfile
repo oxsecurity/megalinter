@@ -462,7 +462,9 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
         && mkdir -p /opt/clj-kondo \
         && curl --retry 5 --retry-delay 5 -fsSL -o /opt/clj-kondo/clj-kondo.jar "https://github.com/clj-kondo/clj-kondo/releases/download/v${CLJ_KONDO_VERSION}/clj-kondo-${CLJ_KONDO_VERSION}-standalone.jar" \
         && echo "$(curl --retry 5 --retry-delay 5 -fsSL "https://github.com/clj-kondo/clj-kondo/releases/download/v${CLJ_KONDO_VERSION}/clj-kondo-${CLJ_KONDO_VERSION}-standalone.jar.sha256")  /opt/clj-kondo/clj-kondo.jar" | sha256sum -c - \
-        && printf '#!/bin/sh\nexec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/clj-kondo/clj-kondo.jar "$@"\n' > /usr/local/bin/clj-kondo \
+        && printf '#!/bin/sh
+exec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/clj-kondo/clj-kondo.jar "$@"
+' > /usr/local/bin/clj-kondo \
         && chmod +x /usr/local/bin/clj-kondo ;; \
       *) \
         curl --retry 5 --retry-delay 5 -sLO https://raw.githubusercontent.com/clj-kondo/clj-kondo/refs/tags/v${CLJ_KONDO_VERSION}/script/install-clj-kondo \
@@ -475,7 +477,9 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
         apk add --no-cache openjdk21-jre-headless \
         && mkdir -p /opt/cljstyle \
         && curl --retry 5 --retry-delay 5 -fsSL -o /opt/cljstyle/cljstyle.jar "https://github.com/greglook/cljstyle/releases/download/${CLJ_STYLE_VERSION}/cljstyle-${CLJ_STYLE_VERSION}.jar" \
-        && printf '#!/bin/sh\nexec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/cljstyle/cljstyle.jar "$@"\n' > /usr/local/bin/cljstyle \
+        && printf '#!/bin/sh
+exec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/cljstyle/cljstyle.jar "$@"
+' > /usr/local/bin/cljstyle \
         && chmod +x /usr/local/bin/cljstyle ;; \
       *) \
         curl --retry 5 --retry-delay 5 -sLO https://raw.githubusercontent.com/greglook/cljstyle/main/util/install-cljstyle \
