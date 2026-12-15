@@ -12,7 +12,7 @@
         "eslint-plugin-n": "18.6.0",
         "eslint-plugin-prettier": "5.5.7",
         "eslint-plugin-promise": "7.3.0",
-        "eslint-plugin-vue": "10.12.1",
+        "eslint-plugin-vue": "10.13.0",
         "typescript": "6.0.3",
         "typescript-eslint": "8.74.0"
       },
@@ -35,7 +35,7 @@
             "eslint-plugin-n": "18.6.0",
             "eslint-plugin-prettier": "5.5.7",
             "eslint-plugin-promise": "7.3.0",
-            "eslint-plugin-vue": "10.12.1",
+            "eslint-plugin-vue": "10.13.0",
             "typescript": "6.0.3",
             "typescript-eslint": "8.74.0"
           },
@@ -917,10 +917,10 @@
           "engines": {
             "node": ">= 4"
           },
-          "integrity": "sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q==",
+          "integrity": "sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/ignore/-/ignore-7.0.17.tgz",
-          "version": "7.0.17"
+          "resolved": "https://registry.npmjs.org/ignore/-/ignore-7.0.18.tgz",
+          "version": "7.0.18"
         },
         "node_modules/@typescript-eslint/parser": {
           "dependencies": {
@@ -2237,13 +2237,13 @@
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
           },
-          "integrity": "sha512-Z5hmchVWq4EEOCn131J2p/uS4hjkrC+goPV5c/YApTY68xTqV3K5IYqD0mYGupDvZ6iYoTSuhSZUoWN+gZIqZQ==",
+          "integrity": "sha512-6WJaRHDEhGw+aklA2byYXtlA4Nq6JpZXRfw9OZp8lSGDcNtWcQztNSmJk11/4WyoTj9qL2/gqNZMQPL9t1lbsA==",
           "license": "MIT",
           "peerDependencies": {
-            "@stylistic/eslint-plugin": "^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0",
+            "@stylistic/eslint-plugin": "^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0",
             "@typescript-eslint/parser": "^7.0.0 || ^8.0.0",
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
-            "vue-eslint-parser": "^10.3.0"
+            "vue-eslint-parser": "^10.4.2"
           },
           "peerDependenciesMeta": {
             "@stylistic/eslint-plugin": {
@@ -2253,8 +2253,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-vue/-/eslint-plugin-vue-10.12.1.tgz",
-          "version": "10.12.1"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-vue/-/eslint-plugin-vue-10.13.0.tgz",
+          "version": "10.13.0"
         },
         "node_modules/eslint-scope": {
           "dependencies": {
@@ -3566,5 +3566,5 @@
   "generator": 2,
   "linter": "JAVASCRIPT_ES",
   "method": "npm",
-  "spec_hash": "46602bdd2f459b6c79240b63b4cc1a226dc3f9e79d17645614c294f4fa104812"
+  "spec_hash": "73337ab41fea415262b0f19f0728ccefc96e644621f7fff444f90b04c69e9ed1"
 }
