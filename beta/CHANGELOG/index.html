@@ -16722,7 +16722,12 @@
 </li>
 </ul>
 <ul>
-<li>Flavors</li>
+<li>
+<p>Flavors</p>
+<ul>
+<li>The <strong>security</strong> flavor (<code>ghcr.io/oxsecurity/megalinter-security</code>) is now also published for <strong>linux/arm64</strong>, so it runs without emulation on Apple silicon and ARM runners (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
+</ul>
+</li>
 </ul>
 <ul>
 <li>
@@ -16919,6 +16924,14 @@
 <li>
 <p>CI</p>
 <ul>
+<li><strong>Build &amp; Deploy - BETA Flavors</strong> builds the flavors <strong>per platform</strong>, like BETA/Linters:<ul>
+<li>Each platform image is pushed by digest, then the <code>linux/amd64</code> job of each flavor publishes its <code>beta</code> manifest list as soon as all its platforms are built, without waiting for the other flavors</li>
+<li>When one platform of a flavor fails, the job fails and the previous <code>beta</code> image stays in place: a <code>beta</code> image never misses a platform</li>
+<li><strong>Build &amp; Deploy - RELEASE - Flavors</strong> fails instead of guessing when it can not read the platforms of the <code>beta</code> image</li>
+<li>The flavors listed with <code>linux/arm64</code> in the matrix <code>include</code> are also built on <code>ubuntu-24.04-arm</code> (only <strong>security</strong> for now)</li>
+<li><strong>Build &amp; Deploy - RELEASE - Flavors</strong> releases each flavor for the platforms of its <code>beta</code> image</li>
+</ul>
+</li>
 <li>
 <p><strong>Build &amp; Deploy - DEV</strong> no longer deletes the preinstalled tools of the runner before each job: GitHub-hosted runners now have about 90 GB free, so the new <code>prepare-docker-disk</code> action does nothing when the root disk has at least 40 GB free (it bind-mounts Docker on <code>/mnt</code>, or deletes the tools as before, on a smaller runner)</p>
 <ul>
