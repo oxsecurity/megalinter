@@ -282,7 +282,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Flavors
 
-  - The **security** flavor (`ghcr.io/oxsecurity/megalinter-security`) is now also published for **linux/arm64**, so it runs without emulation on Apple silicon and ARM runners (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+  - **14 flavors are now also published for linux/arm64**, so they run without emulation on Apple silicon and ARM runners: **c_cpp**, **ci_light**, **cupcake**, **documentation**, **go**, **java**, **javascript**, **php**, **python**, **ruby**, **rust**, **security**, **swift** and **terraform** (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+    - **dotnet**, **dotnetweb**, **formatters** and **salesforce** stay `linux/amd64` only: they include linters with no arm64 build (ARM-TTK, bicep, PowerShell, Salesforce Code Analyzer)
 
 - Doc
 
@@ -424,7 +425,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Each platform image is pushed by digest, then the `linux/amd64` job of each flavor publishes its `beta` manifest list as soon as all its platforms are built, without waiting for the other flavors
     - When one platform of a flavor fails, the job fails and the previous `beta` image stays in place: a `beta` image never misses a platform
     - **Build & Deploy - RELEASE - Flavors** fails instead of guessing when it can not read the platforms of the `beta` image
-    - The flavors listed with `linux/arm64` in the matrix `include` are also built on `ubuntu-24.04-arm` (only **security** for now)
+    - The flavors listed with `linux/arm64` in the matrix `include` are also built on `ubuntu-24.04-arm`: every flavor whose linters all support linux/arm64
+    - The Trivy scan of **BETA Flavors** and **BETA/Linters** scans the image of the job's platform (`TRIVY_PLATFORM`): Trivy picked `linux/amd64` in the multi-platform index pushed by digest, and failed the `linux/arm64` jobs
     - **Build & Deploy - RELEASE - Flavors** releases each flavor for the platforms of its `beta` image
   - **Build & Deploy - DEV** no longer deletes the preinstalled tools of the runner before each job: GitHub-hosted runners now have about 90 GB free, so the new `prepare-docker-disk` action does nothing when the root disk has at least 40 GB free (it bind-mounts Docker on `/mnt`, or deletes the tools as before, on a smaller runner)
     - The Docker build context excludes `docs`, `site`, `.github`, `.claude` and `skills`: a documentation change no longer invalidates the image layers after `COPY . .`

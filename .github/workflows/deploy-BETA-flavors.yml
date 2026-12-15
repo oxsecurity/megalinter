@@ -92,7 +92,46 @@ jobs:
           - platform: linux/amd64
             runner: ubuntu-latest
           # Flavors whose linters all support linux/arm64
+          - flavor: c_cpp
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: ci_light
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: cupcake
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: documentation
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: go
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: java
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: javascript
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: php
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: python
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: ruby
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: rust
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
           - flavor: security
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: swift
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: terraform
             platform: linux/arm64
             runner: ubuntu-24.04-arm
     # Only run this on the main repo
@@ -351,6 +390,7 @@ jobs:
           timeout: 10m0s
         env:
             ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            TRIVY_PLATFORM: ${{ matrix.platform }}
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
