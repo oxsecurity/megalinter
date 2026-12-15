@@ -830,7 +830,7 @@
       "status": "incomplete"
     },
     "lintlang": {
-      "changed_at": "2026-12-13",
+      "changed_at": "2026-12-15",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -870,7 +870,7 @@
             "linter_rules_configuration_url": "https://lintlang.ai/docs/cli",
             "linter_rules_url": "https://lintlang.ai/rules",
             "linter_spdx_license": "Apache-2.0",
-            "linter_text": "This catalog entry uses the Docker descriptor. For a local scan without Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).",
+            "linter_text": "This catalog entry uses the Docker descriptor. For a local scan without\nDocker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).\n\n[Try a public SKILL.md](https://lintlang.ai/playground?mode=skill#github=hermes-labs-ai/lintlang/blob/6f72b73f07ec617feb04a0e119da6309dec19951/examples/real-world/retry-bounds/fixtures/unbounded/retry-example/SKILL.md)\nbefore changing CI. Select **Load file** to fetch it from GitHub, then\n**Run scan**. H2 flags the unbounded retry on line 12.\n\nWith default activation, append the descriptor to PLUGINS and\nleave ENABLE_LINTERS unset to keep other checks active.",
             "linter_url": "https://lintlang.ai/",
             "name": "AI_LINTLANG",
             "supported_cli_lint_modes": [
@@ -880,10 +880,10 @@
         ]
       },
       "descriptor_id": "AI",
-      "descriptor_sha256": "c01b3662426030c287e8eca54de6dccbd3f9e6feb1f8a856d96306eb88605507",
+      "descriptor_sha256": "792d2159474c9c269e71bd27df534393e228de9e1884d673ed41cb6ed47fde2c",
       "descriptor_url": "https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml",
       "errors": [],
-      "last_success_at": "2026-12-13",
+      "last_success_at": "2026-12-15",
       "linters": {
         "AI_LINTLANG": {
           "linter_name": "lintlang",

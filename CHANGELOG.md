@@ -628,6 +628,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [trivy-sbom](https://aquasecurity.github.io/trivy/) from 0.76.2 to **0.77.0** on 2026-12-15
   - [trivy](https://aquasecurity.github.io/trivy/) from 0.76.2 to **0.77.0** on 2026-12-15
   - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.4.0 to **9.5.0** on 2026-12-15
+  - [clj-kondo](https://github.com/clj-kondo/clj-kondo) from 2026.10.26 to **2026.12.01** on 2026-12-15
+  - [psalm](https://psalm.dev) from Psalm.7.21.1@ to **Psalm.7.24.1@** on 2026-12-15
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
