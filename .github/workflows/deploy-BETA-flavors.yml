@@ -122,6 +122,9 @@ jobs:
           - flavor: ruby
             platform: linux/arm64
             runner: ubuntu-24.04-arm
+          - flavor: salesforce
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
           - flavor: rust
             platform: linux/arm64
             runner: ubuntu-24.04-arm
