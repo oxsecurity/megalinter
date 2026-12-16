@@ -1718,7 +1718,10 @@ def build_linter_doc_body(linter, plugin=None):
             f"keep existing and inherited entries and add `{linter.name}` to `ENABLE_LINTERS` if needed."
         )
     else:
-        enable_line = f"- Enable {linter.linter_name} by adding `{linter.name}` in [ENABLE_LINTERS variable]({activation_url})"
+        enable_line = (
+            f"- Enable {linter.linter_name} by adding `{linter.name}` "
+            f"in [ENABLE_LINTERS variable]({activation_url})"
+        )
     linter_doc_md += [
         "## Configuration in MegaLinter",
         "",
