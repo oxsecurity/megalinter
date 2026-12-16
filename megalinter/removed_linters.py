@@ -144,11 +144,23 @@ REMOVED_LINTERS = {
         "reason": "Upstream repository archived by Tenable and shipping"
         " unpatched CVEs with no prospect of a fixed release",
     },
+    "CLOJURE_CLJSTYLE": {
+        "removed_in": "11.0.0",
+        "replacement": None,
+        "reason": "Unmaintained upstream (no commit since December 2024, last"
+        " release 0.17.642)",
+    },
     "COFFEE_COFFEELINT": {
         "removed_in": "11.0.0",
         "replacement": None,
         "reason": "CoffeeScript tooling is discontinued, coffeelint cannot honor"
         " EXCLUDED_DIRECTORIES, and the COFFEE descriptor had no other linter",
+    },
+    "GHERKIN_GHERKIN_LINT": {
+        "removed_in": "11.0.0",
+        "replacement": None,
+        "reason": "Unmaintained upstream (no release since 4.2.4 in December"
+        " 2023), and the GHERKIN descriptor had no other linter",
     },
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER": {
         "removed_in": "11.0.0",
@@ -161,6 +173,17 @@ REMOVED_LINTERS = {
         "replacement": None,
         "reason": "Unmaintained Checkmarx dependency-confusion scanner; use"
         " REPOSITORY_TRIVY or REPOSITORY_OSV_SCANNER for dependency scanning",
+    },
+    "RST_RSTFMT": {
+        "removed_in": "11.0.0",
+        "replacement": None,
+        "reason": "Unmaintained upstream (no commit or release since August 2023)",
+    },
+    "TEKTON_TEKTON_LINT": {
+        "removed_in": "11.0.0",
+        "replacement": None,
+        "reason": "Upstream repository archived, and the TEKTON descriptor had"
+        " no other linter",
     },
     "TYPESCRIPT_STANDARD": {
         "removed_in": "11.0.0",
@@ -208,6 +231,16 @@ REMOVED_DESCRIPTORS = {
         "removed_in": "11.0.0",
         "replacement": None,
         "reason": "Its only linter, COFFEE_COFFEELINT, has been removed",
+    },
+    "GHERKIN": {
+        "removed_in": "11.0.0",
+        "replacement": None,
+        "reason": "Its only linter, GHERKIN_GHERKIN_LINT, has been removed",
+    },
+    "TEKTON": {
+        "removed_in": "11.0.0",
+        "replacement": None,
+        "reason": "Its only linter, TEKTON_TEKTON_LINT, has been removed",
     },
 }
 

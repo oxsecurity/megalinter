@@ -232,6 +232,7 @@ jobs:
           timeout: 10m0s
         env:
             ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            TRIVY_PLATFORM: ${{ matrix.platform }}
 
       ################################################################
       # Publish the digest only once the image passed the test cases #
