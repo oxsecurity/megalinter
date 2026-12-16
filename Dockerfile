@@ -482,6 +482,7 @@ RUN apk -U --no-cache upgrade \
                 cmd:clang-format \
                 helm \
                 openssl \
+                php84-pecl-apcu \
                 libcurl \
                 libxml2 \
                 libxml2-utils \
@@ -1114,6 +1115,8 @@ RUN --mount=type=secret,id=GITHUB_TOKEN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GI
 
 # phplint 9.8+ needs an explicit mode, legacy keeps the 9.7 CLI behavior
 ENV PLINT_MODE=legacy
+# phplint 9.8.4 crashes with "APCu is not enabled" without the extension enabled for the CLI (its --cache-adapter option crashes too)
+RUN echo "apc.enable_cli=1" > /etc/php84/conf.d/99_apcu_cli.ini
 # php-cs-fixer installation
 RUN --mount=type=secret,id=GITHUB_TOKEN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require friendsofphp/php-cs-fixer:${PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION} --with-all-dependencies
 

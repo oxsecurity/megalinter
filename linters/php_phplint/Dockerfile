@@ -109,6 +109,7 @@ RUN apk -U --no-cache upgrade \
                 php84-simplexml \
                 php84-iconv \
                 dpkg \
+                php84-pecl-apcu \
     && git config --global core.autocrlf true
 #APK__END
 
@@ -192,6 +193,8 @@ RUN --mount=type=secret,id=GITHUB_TOKEN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GI
 
 # phplint 9.8+ needs an explicit mode, legacy keeps the 9.7 CLI behavior
 ENV PLINT_MODE=legacy
+# phplint 9.8.4 crashes with "APCu is not enabled" without the extension enabled for the CLI (its --cache-adapter option crashes too)
+RUN echo "apc.enable_cli=1" > /etc/php84/conf.d/99_apcu_cli.ini
 #OTHER__END
 
 ################################

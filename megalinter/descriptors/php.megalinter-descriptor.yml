@@ -430,9 +430,6 @@ linters:
       - project
     cli_lint_mode_project_exclude_arg_name: "--exclude"
     cli_lint_mode_project_exclude_config_key: "exclude"
-    # phplint 9.8.4 always builds an ApcuAdapter unless the cache is disabled, and crashes with "APCu is not enabled" when apc.enable_cli is off
-    cli_lint_extra_args:
-      - "--cache-adapter=never"
     cli_sarif_args:
       - "--output-format=sarif"
       - "--output-file={{SARIF_OUTPUT_FILE}}"
@@ -472,6 +469,8 @@ linters:
         - darwin/arm64
         - windows/amd64
     install:
+      apk:
+        - php84-pecl-apcu
       dockerfile:
         - |-
           # renovate: datasource=packagist depName=overtrue/phplint
@@ -484,6 +483,9 @@ linters:
         - |-
           # phplint 9.8+ needs an explicit mode, legacy keeps the 9.7 CLI behavior
           ENV PLINT_MODE=legacy
+        - |-
+          # phplint 9.8.4 crashes with "APCu is not enabled" without the extension enabled for the CLI (its --cache-adapter option crashes too)
+          RUN echo "apc.enable_cli=1" > /etc/php84/conf.d/99_apcu_cli.ini
     supported_platforms:
       platform:
         - linux/amd64
