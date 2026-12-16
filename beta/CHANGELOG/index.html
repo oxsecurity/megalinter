@@ -16729,7 +16729,10 @@
 <li>
 <p>Flavors</p>
 <ul>
-<li>The <strong>security</strong> flavor (<code>ghcr.io/oxsecurity/megalinter-security</code>) is now also published for <strong>linux/arm64</strong>, so it runs without emulation on Apple silicon and ARM runners (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
+<li><strong>14 flavors are now also published for linux/arm64</strong>, so they run without emulation on Apple silicon and ARM runners: <strong>c_cpp</strong>, <strong>ci_light</strong>, <strong>cupcake</strong>, <strong>documentation</strong>, <strong>go</strong>, <strong>java</strong>, <strong>javascript</strong>, <strong>php</strong>, <strong>python</strong>, <strong>ruby</strong>, <strong>rust</strong>, <strong>security</strong>, <strong>swift</strong> and <strong>terraform</strong> (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
+<li><strong>dotnet</strong>, <strong>dotnetweb</strong>, <strong>formatters</strong> and <strong>salesforce</strong> stay <code>linux/amd64</code> only: they include linters with no arm64 build (ARM-TTK, bicep, PowerShell, Salesforce Code Analyzer)</li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -16929,10 +16932,11 @@
 <p>CI</p>
 <ul>
 <li><strong>Build &amp; Deploy - BETA Flavors</strong> builds the flavors <strong>per platform</strong>, like BETA/Linters:<ul>
-<li>Each platform image is pushed by digest, then the <code>linux/amd64</code> job of each flavor publishes its <code>beta</code> manifest list as soon as all its platforms are built, without waiting for the other flavors</li>
-<li>When one platform of a flavor fails, the job fails and the previous <code>beta</code> image stays in place: a <code>beta</code> image never misses a platform</li>
+<li>Each platform image is pushed by digest, then a <strong>BETA/Flavors Merge</strong> job publishes the <code>beta</code> manifest list of each flavor once every build is done</li>
+<li>When one platform of a flavor uploaded no digest, the merge job fails for that flavor and its previous <code>beta</code> image stays in place: a <code>beta</code> image never misses a platform, and the other flavors are still published</li>
 <li><strong>Build &amp; Deploy - RELEASE - Flavors</strong> fails instead of guessing when it can not read the platforms of the <code>beta</code> image</li>
-<li>The flavors listed with <code>linux/arm64</code> in the matrix <code>include</code> are also built on <code>ubuntu-24.04-arm</code> (only <strong>security</strong> for now)</li>
+<li>The flavors listed with <code>linux/arm64</code> in the matrix <code>include</code> are also built on <code>ubuntu-24.04-arm</code>: every flavor whose linters all support linux/arm64</li>
+<li>The Trivy scan of <strong>BETA Flavors</strong> and <strong>BETA/Linters</strong> scans the image of the job's platform (<code>TRIVY_PLATFORM</code>): Trivy picked <code>linux/amd64</code> in the multi-platform index pushed by digest, and failed the <code>linux/arm64</code> jobs</li>
 <li><strong>Build &amp; Deploy - RELEASE - Flavors</strong> releases each flavor for the platforms of its <code>beta</code> image</li>
 </ul>
 </li>
