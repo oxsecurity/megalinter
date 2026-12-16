@@ -430,6 +430,9 @@ linters:
       - project
     cli_lint_mode_project_exclude_arg_name: "--exclude"
     cli_lint_mode_project_exclude_config_key: "exclude"
+    # phplint 9.8.4 always builds an ApcuAdapter unless the cache is disabled, and crashes with "APCu is not enabled" when apc.enable_cli is off
+    cli_lint_extra_args:
+      - "--cache-adapter=never"
     cli_sarif_args:
       - "--output-format=sarif"
       - "--output-file={{SARIF_OUTPUT_FILE}}"
