@@ -116,11 +116,15 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Removed linters
 
-  - **Removed 4 unmaintained linters** and the **`COFFEE`** descriptor
+  - **Removed 8 unmaintained linters** and the **`COFFEE`**, **`GHERKIN`** and **`TEKTON`** descriptors
     - Existing `.mega-linter.yml` files keep validating and ignore removed entries with a notice; see [Removed linters](https://megalinter.io/latest/removed-linters/)
+    - **`CLOJURE_CLJSTYLE`**: no commit upstream since December 2024; **`CLOJURE_CLJ_KONDO`** keeps linting Clojure files ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
     - **`COFFEE_COFFEELINT`** (and the **`COFFEE`** descriptor): CoffeeScript tooling is discontinued and `coffeelint` cannot honor `EXCLUDED_DIRECTORIES`
+    - **`GHERKIN_GHERKIN_LINT`** (and the **`GHERKIN`** descriptor): no release upstream since 4.2.4 in December 2023 ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
     - **`GRAPHQL_GRAPHQL_SCHEMA_LINTER`**: unmaintained upstream; use **`GRAPHQL_BIOME`** instead
     - **`REPOSITORY_DUSTILOCK`**: unmaintained dependency-confusion scanner; use **`REPOSITORY_TRIVY`** or **`REPOSITORY_OSV_SCANNER`** instead
+    - **`RST_RSTFMT`**: no commit upstream since August 2023; **`RST_RST_LINT`** and **`RST_RSTCHECK`** keep linting reStructuredText files ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
+    - **`TEKTON_TEKTON_LINT`** (and the **`TEKTON`** descriptor): upstream repository archived ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
     - **`TYPESCRIPT_STANDARD`**: unmaintained `ts-standard` pins legacy ESLint/TypeScript tooling; use **`TYPESCRIPT_ES`** or **`TYPESCRIPT_BIOME`** instead
 
 - Media
@@ -129,6 +133,15 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **chktex** (`LATEX_CHKTEX`) now runs on **linux/arm64**: the `megalinter-only-latex_chktex` image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
   - **jscpd** (`COPYPASTE_JSCPD`) runs on **linux/arm64** again: jscpd now publishes a linux-arm64-musl binary, so the `megalinter-only-copypaste_jscpd` image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+  - **clj-kondo** (`CLOJURE_CLJ_KONDO`) and **cljstyle** (`CLOJURE_CLJSTYLE`) now run on **linux/arm64**: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+    - On arm64 they run from their official **JVM jars** with Java 21, as neither publishes a native arm64 binary that works on Alpine, so they start more slowly than the native binaries used on amd64
+  - **dartanalyzer** (`DART_DARTANALYZER`) now runs on **linux/arm64**: the `megalinter-only-dart_dartanalyzer` image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+    - On arm64 the glibc Dart SDK runs on Alpine's `gcompat`, as the [sgerrand/alpine-pkg-glibc](https://github.com/sgerrand/alpine-pkg-glibc) packages used on amd64 are x86_64 only
+  - **PowerShell** (`POWERSHELL_POWERSHELL`), **PowerShell formatter** (`POWERSHELL_POWERSHELL_FORMATTER`) and **ARM-TTK** (`ARM_ARM_TTK`) now run on **linux/arm64**: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+    - On arm64 PowerShell comes from the Alpine `powershell` package, as PowerShell publishes no musl arm64 build ([PowerShell#25762](https://github.com/PowerShell/PowerShell/issues/25762)), so its version follows Alpine (7.6 today) instead of the release used on amd64
+  - **clj-kondo** (`CLOJURE_CLJ_KONDO`) now runs on **linux/arm64**: its image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+    - On arm64 it runs from its official **JVM jar** with Java 21, as clj-kondo publishes no native arm64 binary that works on Alpine, so it starts more slowly than the native binary used on amd64
+  - **Salesforce Code Analyzer** linters (`SALESFORCE_CODE_ANALYZER_APEX`, `SALESFORCE_CODE_ANALYZER_APEXGURU`, `SALESFORCE_CODE_ANALYZER_AURA`, `SALESFORCE_CODE_ANALYZER_FLOW` and `SALESFORCE_CODE_ANALYZER_LWC`) now run on **linux/arm64**: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
   - **black** now uses its own cache, which it ignored because MegaLinter called it with `--diff`: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged
     - Most visible in **native mode**, where black's cache is kept between runs (see the measures in Core)
   - **djlint**: the descriptor points to the current repository (djlint/djLint), declares the GPL-3.0-or-later license and lists all supported template languages
@@ -280,6 +293,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Flavors
 
+  - **16 flavors are now also published for linux/arm64**, so they run without emulation on Apple silicon and ARM runners: **c_cpp**, **ci_light**, **cupcake**, **documentation**, **formatters**, **go**, **java**, **javascript**, **php**, **python**, **ruby**, **rust**, **salesforce**, **security**, **swift** and **terraform** (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+    - **dotnet** and **dotnetweb** stay `linux/amd64` only: they include bicep, which has no arm64 build that runs on Alpine
+
 - Doc
 
   - The **[plugin catalog](https://megalinter.io/latest/plugins/)** now explains when native mode loads plugin descriptors and which installation steps it skips
@@ -416,6 +432,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - **Build & Deploy - BETA Flavors** builds the flavors **per platform**, like BETA/Linters:
+    - Each platform image is pushed by digest, then a **BETA/Flavors Merge** job publishes the `beta` manifest list of each flavor once every build is done
+    - When one platform of a flavor uploaded no digest, the merge job fails for that flavor and its previous `beta` image stays in place: a `beta` image never misses a platform, and the other flavors are still published
+    - **Build & Deploy - RELEASE - Flavors** fails instead of guessing when it can not read the platforms of the `beta` image
+    - The flavors listed with `linux/arm64` in the matrix `include` are also built on `ubuntu-24.04-arm`: every flavor whose linters all support linux/arm64
+    - The Trivy scan of **BETA Flavors** and **BETA/Linters** scans the image of the job's platform (`TRIVY_PLATFORM`): Trivy picked `linux/amd64` in the multi-platform index pushed by digest, and failed the `linux/arm64` jobs
+    - **Build & Deploy - RELEASE - Flavors** releases each flavor for the platforms of its `beta` image
   - **Build & Deploy - DEV** no longer deletes the preinstalled tools of the runner before each job: GitHub-hosted runners now have about 90 GB free, so the new `prepare-docker-disk` action does nothing when the root disk has at least 40 GB free (it bind-mounts Docker on `/mnt`, or deletes the tools as before, on a smaller runner)
     - The Docker build context excludes `docs`, `site`, `.github`, `.claude` and `skills`: a documentation change no longer invalidates the image layers after `COPY . .`
 
@@ -607,6 +630,21 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.0 to **7.7.1** on 2026-12-11
   - [checkov](https://www.checkov.io/) from 3.4.10 to **3.4.11** on 2026-12-13
   - [djlint](https://djlint.com/) from 1.54.0 to **1.54.2** on 2026-12-13
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.6 to **0.3.10** on 2026-12-14
+  - [pylint](https://pylint.readthedocs.io) from 4.1.4 to **4.1.5** on 2026-12-14
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.5.2 to **10.6.0** on 2026-12-14
+  - [eslint](https://eslint.org) from 10.15.0 to **10.16.0** on 2026-12-15
+  - [pmd](https://pmd.github.io/) from 7.29.0 to **7.30.0** on 2026-12-15
+  - [ty](https://docs.astral.sh/ty/) from 0.0.111 to **0.0.115** on 2026-12-15
+  - [rubocop](https://rubocop.org/) from 1.92.3 to **1.93.0** on 2026-12-15
+  - [typos](https://github.com/crate-ci/typos) from 1.52.2 to **1.53.0** on 2026-12-15
+  - [trivy-sbom](https://aquasecurity.github.io/trivy/) from 0.76.2 to **0.77.0** on 2026-12-15
+  - [trivy](https://aquasecurity.github.io/trivy/) from 0.76.2 to **0.77.0** on 2026-12-15
+  - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.4.0 to **9.5.0** on 2026-12-15
+  - [clj-kondo](https://github.com/clj-kondo/clj-kondo) from 2026.10.26 to **2026.12.01** on 2026-12-15
+  - [psalm](https://psalm.dev) from Psalm.7.21.1@ to **Psalm.7.24.1@** on 2026-12-15
+  - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
+  - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

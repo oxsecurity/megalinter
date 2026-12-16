@@ -17,7 +17,15 @@ Deterministic offline linter for AI agent instructions, tool definitions and pro
 
 > ⚠️ **Required items are missing in this plugin** (native mode): see [MegaLinter checks](#megalinter-checks).
 
-This catalog entry uses the Docker descriptor. For a local scan without Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).
+This catalog entry uses the Docker descriptor. For a local scan without
+Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).
+
+[Try a public SKILL.md](https://lintlang.ai/playground?mode=skill#github=hermes-labs-ai/lintlang/blob/6f72b73f07ec617feb04a0e119da6309dec19951/examples/real-world/retry-bounds/fixtures/unbounded/retry-example/SKILL.md)
+before changing CI. Select **Load file** to fetch it from GitHub, then
+**Run scan**. H2 flags the unbounded retry on line 12.
+
+With default activation, append the descriptor to PLUGINS and
+leave ENABLE_LINTERS unset to keep other checks active.
 
 ## lintlang documentation
 
@@ -51,7 +59,7 @@ This catalog entry uses the Docker descriptor. For a local scan without Docker, 
 
 ## Use this plugin
 
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
+Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
 
 ```yaml
 PLUGINS:
@@ -91,13 +99,13 @@ RUN pip install --no-cache-dir lintlang==0.10.0
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-13, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-15, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

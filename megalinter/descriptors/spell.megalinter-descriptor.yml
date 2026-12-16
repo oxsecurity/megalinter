@@ -278,14 +278,14 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=docker depName=jdkato/vale
-          ARG SPELL_VALE_VERSION=v3.28.1
+          ARG SPELL_VALE_VERSION=v3.29.0
         - FROM jdkato/vale:${SPELL_VALE_VERSION} AS vale
         - COPY --link --from=vale /bin/vale /bin/vale
     native_install:
       method: binary
       # Docker takes Vale from the jdkato/vale image (tag v3.26.0): the release asset names carry the version without the v prefix, so it is repeated here
       # renovate: datasource=github-releases depName=vale-cli/vale extractVersion=^v(?<version>.*)$
-      version: "3.28.1"
+      version: "3.29.0"
       assets:
         linux/amd64:
           url: https://github.com/vale-cli/vale/releases/download/v{{VERSION}}/vale_{{VERSION}}_Linux_64-bit.tar.gz
@@ -644,7 +644,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-releases depName=crate-ci/typos extractVersion=^v(?<version>.+)$
-          ARG SPELL_TYPOS_VERSION=1.52.2
+          ARG SPELL_TYPOS_VERSION=1.53.0
         - |-
           RUN case "${TARGETARCH}" in \
                 amd64) TYPOS_ARCH="x86_64" ;; \

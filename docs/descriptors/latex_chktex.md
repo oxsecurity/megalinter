@@ -189,7 +189,9 @@ chktexrc file (~/.chktexrc).
 
 - Dockerfile commands :
 ```dockerfile
-FROM ghcr.io/assignuser/chktex-alpine:latest AS chktex
+# renovate: datasource=docker depName=ghcr.io/assignuser/chktex-alpine
+ARG LATEX_CHKTEX_IMAGE_VERSION=v0.2.0
+FROM ghcr.io/assignuser/chktex-alpine:${LATEX_CHKTEX_IMAGE_VERSION} AS chktex
 COPY --link --from=chktex /usr/bin/chktex /usr/bin/
 RUN cd ~ && touch .chktexrc && cd /
 ```
