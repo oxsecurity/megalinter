@@ -3466,6 +3466,7 @@
       "x-section": "MISC"
     },
     "CLOJURE_CLJSTYLE_ARGUMENTS": {
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: User custom arguments to add in linter CLI call",
       "examples:": [
         "--foo",
@@ -3474,7 +3475,7 @@
       "items": {
         "type": "string"
       },
-      "title": "CLOJURE_CLJSTYLE: Custom arguments",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom arguments",
       "type": [
         "array",
         "string"
@@ -3489,11 +3490,12 @@
           "cljstyle"
         ]
       ],
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Override CLI executable used to build the linter command line (rarely needed)",
       "items": {
         "type": "string"
       },
-      "title": "CLOJURE_CLJSTYLE: CLI Executable",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: CLI Executable",
       "type": "array",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 200060,
@@ -3501,6 +3503,7 @@
     },
     "CLOJURE_CLJSTYLE_CLI_LINT_MODE": {
       "default": "list_of_files",
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Override default CLI lint mode used to call the linter (rarely needed)",
       "enum": [
         "file",
@@ -3512,7 +3515,7 @@
         "List of Files",
         "Project"
       ],
-      "title": "CLOJURE_CLJSTYLE: CLI lint mode",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: CLI lint mode",
       "type": "string",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-doc-key": "config-cli-lint-mode",
@@ -3520,6 +3523,7 @@
       "x-section": "LINTER_COMMAND"
     },
     "CLOJURE_CLJSTYLE_COMMAND_REMOVE_ARGUMENTS": {
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: User custom arguments to remove before calling linter",
       "examples:": [
         "--foo",
@@ -3528,7 +3532,7 @@
       "items": {
         "type": "string"
       },
-      "title": "CLOJURE_CLJSTYLE: Custom remove arguments",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom remove arguments",
       "type": [
         "array",
         "string"
@@ -3539,8 +3543,9 @@
     },
     "CLOJURE_CLJSTYLE_CONFIG_FILE": {
       "default": ".cljstyle",
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: User custom config file name if different from default",
-      "title": "CLOJURE_CLJSTYLE: Custom config file name",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom config file name",
       "type": "string",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 200010,
@@ -3548,8 +3553,9 @@
     },
     "CLOJURE_CLJSTYLE_DISABLE_ERRORS": {
       "default": false,
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: If true, CLOJURE_CLJSTYLE doesn't make MegaLinter fail even if errors are found",
-      "title": "CLOJURE_CLJSTYLE: Disable errors",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Disable errors",
       "type": "boolean",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 400000,
@@ -3557,8 +3563,9 @@
     },
     "CLOJURE_CLJSTYLE_DISABLE_ERRORS_IF_LESS_THAN": {
       "default": 0,
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: If the number of errors found is less than this value, CLOJURE_CLJSTYLE doesn't make MegaLinter fail",
-      "title": "CLOJURE_CLJSTYLE: Maximum number of errors allowed",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Maximum number of errors allowed",
       "type": "number",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 400010,
@@ -3571,6 +3578,7 @@
         ".cljc",
         ".edn"
       ],
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "examples": [
         ".py",
@@ -3579,7 +3587,7 @@
       "items": {
         "type": "string"
       },
-      "title": "CLOJURE_CLJSTYLE: Matching files extensions",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Matching files extensions",
       "type": "array",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 300020,
@@ -3587,6 +3595,7 @@
     },
     "CLOJURE_CLJSTYLE_FILE_NAMES_REGEX": {
       "default": [],
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "examples": [
         "Dockerfile(-.+)?",
@@ -3595,18 +3604,19 @@
       "items": {
         "type": "string"
       },
-      "title": "CLOJURE_CLJSTYLE: Matching file name regexes",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Matching file name regexes",
       "type": "array",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 300030,
       "x-section": "SCOPE"
     },
     "CLOJURE_CLJSTYLE_FILTER_REGEX_EXCLUDE": {
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Custom regex excluding filter: files matching this regex will NOT be linted. \u26a0\ufe0f Not available with CLOJURE_CLJSTYLE_CLI_LINT_MODE = project",
       "items": {
         "type": "string"
       },
-      "title": "CLOJURE_CLJSTYLE: Excluding Regex",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Excluding Regex",
       "type": [
         "string",
         "array"
@@ -3617,11 +3627,12 @@
       "x-section": "SCOPE"
     },
     "CLOJURE_CLJSTYLE_FILTER_REGEX_INCLUDE": {
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Custom regex including filter: only files matching this regex will be linted. \u26a0\ufe0f Not available with CLOJURE_CLJSTYLE_CLI_LINT_MODE = project",
       "items": {
         "type": "string"
       },
-      "title": "CLOJURE_CLJSTYLE: Including Regex",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Including Regex",
       "type": [
         "string",
         "array"
@@ -3633,14 +3644,16 @@
     },
     "CLOJURE_CLJSTYLE_FORWARD_EXCLUDED_DIRECTORIES": {
       "default": true,
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
-      "title": "CLOJURE_CLJSTYLE: Forward excluded directories in project lint mode",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Forward excluded directories in project lint mode",
       "type": "boolean",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 900999,
       "x-section": "GENERAL"
     },
     "CLOJURE_CLJSTYLE_POST_COMMANDS": {
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Define bash commands to run after running CLOJURE_CLJSTYLE",
       "examples": [
         [
@@ -3654,13 +3667,14 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "CLOJURE_CLJSTYLE: Post-run commands",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Post-run commands",
       "type": "array",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 500010,
       "x-section": "PREPOSTCOMMANDS"
     },
     "CLOJURE_CLJSTYLE_PRE_COMMANDS": {
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Define bash commands to run before running CLOJURE_CLJSTYLE",
       "examples": [
         [
@@ -3674,27 +3688,29 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "CLOJURE_CLJSTYLE: Pre-run commands",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Pre-run commands",
       "type": "array",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 500000,
       "x-section": "PREPOSTCOMMANDS"
     },
     "CLOJURE_CLJSTYLE_RULES_PATH": {
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Path where to find linter configuration file",
-      "title": "CLOJURE_CLJSTYLE: Custom config file path",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom config file path",
       "type": "string",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 200040,
       "x-section": "LINTER_COMMAND"
     },
     "CLOJURE_CLJSTYLE_TIMEOUT_SECONDS": {
+      "deprecated": true,
       "description": "CLOJURE_CLJSTYLE: Maximum duration in seconds of the CLOJURE_CLJSTYLE run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
         0
       ],
-      "title": "CLOJURE_CLJSTYLE: Timeout in seconds",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Timeout in seconds",
       "type": "integer",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-order": 900999,
@@ -3702,11 +3718,12 @@
     },
     "CLOJURE_CLJSTYLE_UNSECURED_ENV_VARIABLES": {
       "default": [],
+      "deprecated": true,
       "description": "List of env variables explicitly not filtered before calling CLOJURE_CLJSTYLE and its pre/post commands",
       "items": {
         "type": "string"
       },
-      "title": "CLOJURE_CLJSTYLE: Unsecured env variables",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Unsecured env variables",
       "type": "array",
       "x-category": "CLOJURE_CLJSTYLE",
       "x-doc-key": "config-variables-security/#unhide-variables-for-linters",
@@ -9887,11 +9904,12 @@
       "x-section": "SCOPE"
     },
     "GHERKIN_FILTER_REGEX_EXCLUDE": {
+      "deprecated": true,
       "description": "GHERKIN: Custom regex excluding filter: files matching this regex will NOT be linted",
       "items": {
         "type": "string"
       },
-      "title": "Excluding regex filter for GHERKIN descriptor",
+      "title": "(deprecated) Excluding regex filter for GHERKIN descriptor",
       "type": [
         "string",
         "array"
@@ -9902,11 +9920,12 @@
       "x-section": "SCOPE"
     },
     "GHERKIN_FILTER_REGEX_INCLUDE": {
+      "deprecated": true,
       "description": "GHERKIN: Custom regex including filter: only files matching this regex will be linted",
       "items": {
         "type": "string"
       },
-      "title": "Including regex filter for GHERKIN descriptor",
+      "title": "(deprecated) Including regex filter for GHERKIN descriptor",
       "type": [
         "string",
         "array"
@@ -9917,6 +9936,7 @@
       "x-section": "SCOPE"
     },
     "GHERKIN_GHERKIN_LINT_ARGUMENTS": {
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: User custom arguments to add in linter CLI call",
       "examples:": [
         "--foo",
@@ -9925,7 +9945,7 @@
       "items": {
         "type": "string"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Custom arguments",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom arguments",
       "type": [
         "array",
         "string"
@@ -9940,11 +9960,12 @@
           "gherkin-lint"
         ]
       ],
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Override CLI executable used to build the linter command line (rarely needed)",
       "items": {
         "type": "string"
       },
-      "title": "GHERKIN_GHERKIN_LINT: CLI Executable",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: CLI Executable",
       "type": "array",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 200060,
@@ -9952,6 +9973,7 @@
     },
     "GHERKIN_GHERKIN_LINT_CLI_LINT_MODE": {
       "default": "list_of_files",
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "enum": [
         "file",
@@ -9963,7 +9985,7 @@
         "List of Files",
         "Project"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: CLI lint mode",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: CLI lint mode",
       "type": "string",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-doc-key": "config-cli-lint-mode",
@@ -9971,6 +9993,7 @@
       "x-section": "LINTER_COMMAND"
     },
     "GHERKIN_GHERKIN_LINT_COMMAND_REMOVE_ARGUMENTS": {
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: User custom arguments to remove before calling linter",
       "examples:": [
         "--foo",
@@ -9979,7 +10002,7 @@
       "items": {
         "type": "string"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Custom remove arguments",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom remove arguments",
       "type": [
         "array",
         "string"
@@ -9990,8 +10013,9 @@
     },
     "GHERKIN_GHERKIN_LINT_CONFIG_FILE": {
       "default": ".gherkin-lintrc",
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: User custom config file name if different from default",
-      "title": "GHERKIN_GHERKIN_LINT: Custom config file name",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom config file name",
       "type": "string",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 200010,
@@ -9999,8 +10023,9 @@
     },
     "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS": {
       "default": false,
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: If true, GHERKIN_GHERKIN_LINT doesn't make MegaLinter fail even if errors are found",
-      "title": "GHERKIN_GHERKIN_LINT: Disable errors",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Disable errors",
       "type": "boolean",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 400000,
@@ -10008,8 +10033,9 @@
     },
     "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "default": 0,
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: If the number of errors found is less than this value, GHERKIN_GHERKIN_LINT doesn't make MegaLinter fail",
-      "title": "GHERKIN_GHERKIN_LINT: Maximum number of errors allowed",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Maximum number of errors allowed",
       "type": "number",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 400010,
@@ -10019,6 +10045,7 @@
       "default": [
         ".feature"
       ],
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "examples": [
         ".py",
@@ -10027,7 +10054,7 @@
       "items": {
         "type": "string"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Matching files extensions",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Matching files extensions",
       "type": "array",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 300020,
@@ -10035,6 +10062,7 @@
     },
     "GHERKIN_GHERKIN_LINT_FILE_NAMES_REGEX": {
       "default": [],
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "examples": [
         "Dockerfile(-.+)?",
@@ -10043,18 +10071,19 @@
       "items": {
         "type": "string"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Matching file name regexes",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Matching file name regexes",
       "type": "array",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 300030,
       "x-section": "SCOPE"
     },
     "GHERKIN_GHERKIN_LINT_FILTER_REGEX_EXCLUDE": {
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Custom regex excluding filter: files matching this regex will NOT be linted. \u26a0\ufe0f Not available with GHERKIN_GHERKIN_LINT_CLI_LINT_MODE = project",
       "items": {
         "type": "string"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Excluding Regex",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Excluding Regex",
       "type": [
         "string",
         "array"
@@ -10065,11 +10094,12 @@
       "x-section": "SCOPE"
     },
     "GHERKIN_GHERKIN_LINT_FILTER_REGEX_INCLUDE": {
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Custom regex including filter: only files matching this regex will be linted. \u26a0\ufe0f Not available with GHERKIN_GHERKIN_LINT_CLI_LINT_MODE = project",
       "items": {
         "type": "string"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Including Regex",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Including Regex",
       "type": [
         "string",
         "array"
@@ -10081,14 +10111,16 @@
     },
     "GHERKIN_GHERKIN_LINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "default": true,
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
-      "title": "GHERKIN_GHERKIN_LINT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Forward excluded directories in project lint mode",
       "type": "boolean",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 900999,
       "x-section": "GENERAL"
     },
     "GHERKIN_GHERKIN_LINT_POST_COMMANDS": {
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Define bash commands to run after running GHERKIN_GHERKIN_LINT",
       "examples": [
         [
@@ -10102,13 +10134,14 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Post-run commands",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Post-run commands",
       "type": "array",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 500010,
       "x-section": "PREPOSTCOMMANDS"
     },
     "GHERKIN_GHERKIN_LINT_PRE_COMMANDS": {
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Define bash commands to run before running GHERKIN_GHERKIN_LINT",
       "examples": [
         [
@@ -10122,27 +10155,29 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Pre-run commands",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Pre-run commands",
       "type": "array",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 500000,
       "x-section": "PREPOSTCOMMANDS"
     },
     "GHERKIN_GHERKIN_LINT_RULES_PATH": {
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Path where to find linter configuration file",
-      "title": "GHERKIN_GHERKIN_LINT: Custom config file path",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom config file path",
       "type": "string",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 200040,
       "x-section": "LINTER_COMMAND"
     },
     "GHERKIN_GHERKIN_LINT_TIMEOUT_SECONDS": {
+      "deprecated": true,
       "description": "GHERKIN_GHERKIN_LINT: Maximum duration in seconds of the GHERKIN_GHERKIN_LINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
         0
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Timeout in seconds",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Timeout in seconds",
       "type": "integer",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-order": 900999,
@@ -10150,11 +10185,12 @@
     },
     "GHERKIN_GHERKIN_LINT_UNSECURED_ENV_VARIABLES": {
       "default": [],
+      "deprecated": true,
       "description": "List of env variables explicitly not filtered before calling GHERKIN_GHERKIN_LINT and its pre/post commands",
       "items": {
         "type": "string"
       },
-      "title": "GHERKIN_GHERKIN_LINT: Unsecured env variables",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Unsecured env variables",
       "type": "array",
       "x-category": "GHERKIN_GHERKIN_LINT",
       "x-doc-key": "config-variables-security/#unhide-variables-for-linters",
@@ -10162,6 +10198,7 @@
       "x-section": "SECURITY"
     },
     "GHERKIN_POST_COMMANDS": {
+      "deprecated": true,
       "description": "GHERKIN: List of bash commands to run after the linters",
       "examples": [
         [
@@ -10175,13 +10212,14 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "Post commands for GHERKIN descriptor",
+      "title": "(deprecated) Post commands for GHERKIN descriptor",
       "type": "array",
       "x-category": "GHERKIN",
       "x-order": 500010,
       "x-section": "PREPOSTCOMMANDS"
     },
     "GHERKIN_PRE_COMMANDS": {
+      "deprecated": true,
       "description": "GHERKIN: List of bash commands to run before the linters",
       "examples": [
         [
@@ -10195,7 +10233,7 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "Pre commands for GHERKIN descriptor",
+      "title": "(deprecated) Pre commands for GHERKIN descriptor",
       "type": "array",
       "x-category": "GHERKIN",
       "x-order": 500000,
@@ -31383,6 +31421,7 @@
       "x-section": "SECURITY"
     },
     "RST_RSTFMT_ARGUMENTS": {
+      "deprecated": true,
       "description": "RST_RSTFMT: User custom arguments to add in linter CLI call",
       "examples:": [
         "--foo",
@@ -31391,7 +31430,7 @@
       "items": {
         "type": "string"
       },
-      "title": "RST_RSTFMT: Custom arguments",
+      "title": "(deprecated) RST_RSTFMT: Custom arguments",
       "type": [
         "array",
         "string"
@@ -31406,11 +31445,12 @@
           "rstfmt"
         ]
       ],
+      "deprecated": true,
       "description": "RST_RSTFMT: Override CLI executable used to build the linter command line (rarely needed)",
       "items": {
         "type": "string"
       },
-      "title": "RST_RSTFMT: CLI Executable",
+      "title": "(deprecated) RST_RSTFMT: CLI Executable",
       "type": "array",
       "x-category": "RST_RSTFMT",
       "x-order": 200060,
@@ -31418,6 +31458,7 @@
     },
     "RST_RSTFMT_CLI_LINT_MODE": {
       "default": "list_of_files",
+      "deprecated": true,
       "description": "RST_RSTFMT: Override default CLI lint mode used to call the linter (rarely needed)",
       "enum": [
         "file",
@@ -31429,7 +31470,7 @@
         "List of Files",
         "Project"
       ],
-      "title": "RST_RSTFMT: CLI lint mode",
+      "title": "(deprecated) RST_RSTFMT: CLI lint mode",
       "type": "string",
       "x-category": "RST_RSTFMT",
       "x-doc-key": "config-cli-lint-mode",
@@ -31437,6 +31478,7 @@
       "x-section": "LINTER_COMMAND"
     },
     "RST_RSTFMT_COMMAND_REMOVE_ARGUMENTS": {
+      "deprecated": true,
       "description": "RST_RSTFMT: User custom arguments to remove before calling linter",
       "examples:": [
         "--foo",
@@ -31445,7 +31487,7 @@
       "items": {
         "type": "string"
       },
-      "title": "RST_RSTFMT: Custom remove arguments",
+      "title": "(deprecated) RST_RSTFMT: Custom remove arguments",
       "type": [
         "array",
         "string"
@@ -31456,8 +31498,9 @@
     },
     "RST_RSTFMT_DISABLE_ERRORS": {
       "default": false,
+      "deprecated": true,
       "description": "RST_RSTFMT: If true, RST_RSTFMT doesn't make MegaLinter fail even if errors are found",
-      "title": "RST_RSTFMT: Disable errors",
+      "title": "(deprecated) RST_RSTFMT: Disable errors",
       "type": "boolean",
       "x-category": "RST_RSTFMT",
       "x-order": 400000,
@@ -31465,8 +31508,9 @@
     },
     "RST_RSTFMT_DISABLE_ERRORS_IF_LESS_THAN": {
       "default": 0,
+      "deprecated": true,
       "description": "RST_RSTFMT: If the number of errors found is less than this value, RST_RSTFMT doesn't make MegaLinter fail",
-      "title": "RST_RSTFMT: Maximum number of errors allowed",
+      "title": "(deprecated) RST_RSTFMT: Maximum number of errors allowed",
       "type": "number",
       "x-category": "RST_RSTFMT",
       "x-order": 400010,
@@ -31476,6 +31520,7 @@
       "default": [
         ".rst"
       ],
+      "deprecated": true,
       "description": "RST_RSTFMT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "examples": [
         ".py",
@@ -31484,7 +31529,7 @@
       "items": {
         "type": "string"
       },
-      "title": "RST_RSTFMT: Matching files extensions",
+      "title": "(deprecated) RST_RSTFMT: Matching files extensions",
       "type": "array",
       "x-category": "RST_RSTFMT",
       "x-order": 300020,
@@ -31492,6 +31537,7 @@
     },
     "RST_RSTFMT_FILE_NAMES_REGEX": {
       "default": [],
+      "deprecated": true,
       "description": "RST_RSTFMT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "examples": [
         "Dockerfile(-.+)?",
@@ -31500,18 +31546,19 @@
       "items": {
         "type": "string"
       },
-      "title": "RST_RSTFMT: Matching file name regexes",
+      "title": "(deprecated) RST_RSTFMT: Matching file name regexes",
       "type": "array",
       "x-category": "RST_RSTFMT",
       "x-order": 300030,
       "x-section": "SCOPE"
     },
     "RST_RSTFMT_FILTER_REGEX_EXCLUDE": {
+      "deprecated": true,
       "description": "RST_RSTFMT: Custom regex excluding filter: files matching this regex will NOT be linted. \u26a0\ufe0f Not available with RST_RSTFMT_CLI_LINT_MODE = project",
       "items": {
         "type": "string"
       },
-      "title": "RST_RSTFMT: Excluding Regex",
+      "title": "(deprecated) RST_RSTFMT: Excluding Regex",
       "type": [
         "string",
         "array"
@@ -31522,11 +31569,12 @@
       "x-section": "SCOPE"
     },
     "RST_RSTFMT_FILTER_REGEX_INCLUDE": {
+      "deprecated": true,
       "description": "RST_RSTFMT: Custom regex including filter: only files matching this regex will be linted. \u26a0\ufe0f Not available with RST_RSTFMT_CLI_LINT_MODE = project",
       "items": {
         "type": "string"
       },
-      "title": "RST_RSTFMT: Including Regex",
+      "title": "(deprecated) RST_RSTFMT: Including Regex",
       "type": [
         "string",
         "array"
@@ -31538,14 +31586,16 @@
     },
     "RST_RSTFMT_FORWARD_EXCLUDED_DIRECTORIES": {
       "default": true,
+      "deprecated": true,
       "description": "RST_RSTFMT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
-      "title": "RST_RSTFMT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) RST_RSTFMT: Forward excluded directories in project lint mode",
       "type": "boolean",
       "x-category": "RST_RSTFMT",
       "x-order": 900999,
       "x-section": "GENERAL"
     },
     "RST_RSTFMT_POST_COMMANDS": {
+      "deprecated": true,
       "description": "RST_RSTFMT: Define bash commands to run after running RST_RSTFMT",
       "examples": [
         [
@@ -31559,13 +31609,14 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "RST_RSTFMT: Post-run commands",
+      "title": "(deprecated) RST_RSTFMT: Post-run commands",
       "type": "array",
       "x-category": "RST_RSTFMT",
       "x-order": 500010,
       "x-section": "PREPOSTCOMMANDS"
     },
     "RST_RSTFMT_PRE_COMMANDS": {
+      "deprecated": true,
       "description": "RST_RSTFMT: Define bash commands to run before running RST_RSTFMT",
       "examples": [
         [
@@ -31579,19 +31630,20 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "RST_RSTFMT: Pre-run commands",
+      "title": "(deprecated) RST_RSTFMT: Pre-run commands",
       "type": "array",
       "x-category": "RST_RSTFMT",
       "x-order": 500000,
       "x-section": "PREPOSTCOMMANDS"
     },
     "RST_RSTFMT_TIMEOUT_SECONDS": {
+      "deprecated": true,
       "description": "RST_RSTFMT: Maximum duration in seconds of the RST_RSTFMT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
         0
       ],
-      "title": "RST_RSTFMT: Timeout in seconds",
+      "title": "(deprecated) RST_RSTFMT: Timeout in seconds",
       "type": "integer",
       "x-category": "RST_RSTFMT",
       "x-order": 900999,
@@ -31599,11 +31651,12 @@
     },
     "RST_RSTFMT_UNSECURED_ENV_VARIABLES": {
       "default": [],
+      "deprecated": true,
       "description": "List of env variables explicitly not filtered before calling RST_RSTFMT and its pre/post commands",
       "items": {
         "type": "string"
       },
-      "title": "RST_RSTFMT: Unsecured env variables",
+      "title": "(deprecated) RST_RSTFMT: Unsecured env variables",
       "type": "array",
       "x-category": "RST_RSTFMT",
       "x-doc-key": "config-variables-security/#unhide-variables-for-linters",
@@ -38711,11 +38764,12 @@
       "x-section": "TAP_REPORTER"
     },
     "TEKTON_FILTER_REGEX_EXCLUDE": {
+      "deprecated": true,
       "description": "TEKTON: Custom regex excluding filter: files matching this regex will NOT be linted",
       "items": {
         "type": "string"
       },
-      "title": "Excluding regex filter for TEKTON descriptor",
+      "title": "(deprecated) Excluding regex filter for TEKTON descriptor",
       "type": [
         "string",
         "array"
@@ -38726,11 +38780,12 @@
       "x-section": "SCOPE"
     },
     "TEKTON_FILTER_REGEX_INCLUDE": {
+      "deprecated": true,
       "description": "TEKTON: Custom regex including filter: only files matching this regex will be linted",
       "items": {
         "type": "string"
       },
-      "title": "Including regex filter for TEKTON descriptor",
+      "title": "(deprecated) Including regex filter for TEKTON descriptor",
       "type": [
         "string",
         "array"
@@ -38741,6 +38796,7 @@
       "x-section": "SCOPE"
     },
     "TEKTON_POST_COMMANDS": {
+      "deprecated": true,
       "description": "TEKTON: List of bash commands to run after the linters",
       "examples": [
         [
@@ -38754,13 +38810,14 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "Post commands for TEKTON descriptor",
+      "title": "(deprecated) Post commands for TEKTON descriptor",
       "type": "array",
       "x-category": "TEKTON",
       "x-order": 500010,
       "x-section": "PREPOSTCOMMANDS"
     },
     "TEKTON_PRE_COMMANDS": {
+      "deprecated": true,
       "description": "TEKTON: List of bash commands to run before the linters",
       "examples": [
         [
@@ -38774,13 +38831,14 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "Pre commands for TEKTON descriptor",
+      "title": "(deprecated) Pre commands for TEKTON descriptor",
       "type": "array",
       "x-category": "TEKTON",
       "x-order": 500000,
       "x-section": "PREPOSTCOMMANDS"
     },
     "TEKTON_TEKTON_LINT_ARGUMENTS": {
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: User custom arguments to add in linter CLI call",
       "examples:": [
         "--foo",
@@ -38789,7 +38847,7 @@
       "items": {
         "type": "string"
       },
-      "title": "TEKTON_TEKTON_LINT: Custom arguments",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom arguments",
       "type": [
         "array",
         "string"
@@ -38804,11 +38862,12 @@
           "tekton-lint"
         ]
       ],
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Override CLI executable used to build the linter command line (rarely needed)",
       "items": {
         "type": "string"
       },
-      "title": "TEKTON_TEKTON_LINT: CLI Executable",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: CLI Executable",
       "type": "array",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 200060,
@@ -38816,6 +38875,7 @@
     },
     "TEKTON_TEKTON_LINT_CLI_LINT_MODE": {
       "default": "list_of_files",
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "enum": [
         "file",
@@ -38827,7 +38887,7 @@
         "List of Files",
         "Project"
       ],
-      "title": "TEKTON_TEKTON_LINT: CLI lint mode",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: CLI lint mode",
       "type": "string",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-doc-key": "config-cli-lint-mode",
@@ -38835,6 +38895,7 @@
       "x-section": "LINTER_COMMAND"
     },
     "TEKTON_TEKTON_LINT_COMMAND_REMOVE_ARGUMENTS": {
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: User custom arguments to remove before calling linter",
       "examples:": [
         "--foo",
@@ -38843,7 +38904,7 @@
       "items": {
         "type": "string"
       },
-      "title": "TEKTON_TEKTON_LINT: Custom remove arguments",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom remove arguments",
       "type": [
         "array",
         "string"
@@ -38854,8 +38915,9 @@
     },
     "TEKTON_TEKTON_LINT_CONFIG_FILE": {
       "default": ".tektonlintrc.yaml",
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: User custom config file name if different from default",
-      "title": "TEKTON_TEKTON_LINT: Custom config file name",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom config file name",
       "type": "string",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 200010,
@@ -38863,8 +38925,9 @@
     },
     "TEKTON_TEKTON_LINT_DISABLE_ERRORS": {
       "default": false,
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: If true, TEKTON_TEKTON_LINT doesn't make MegaLinter fail even if errors are found",
-      "title": "TEKTON_TEKTON_LINT: Disable errors",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Disable errors",
       "type": "boolean",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 400000,
@@ -38872,8 +38935,9 @@
     },
     "TEKTON_TEKTON_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "default": 0,
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: If the number of errors found is less than this value, TEKTON_TEKTON_LINT doesn't make MegaLinter fail",
-      "title": "TEKTON_TEKTON_LINT: Maximum number of errors allowed",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Maximum number of errors allowed",
       "type": "number",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 400010,
@@ -38884,6 +38948,7 @@
         ".yml",
         ".yaml"
       ],
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "examples": [
         ".py",
@@ -38892,7 +38957,7 @@
       "items": {
         "type": "string"
       },
-      "title": "TEKTON_TEKTON_LINT: Matching files extensions",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Matching files extensions",
       "type": "array",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 300020,
@@ -38900,6 +38965,7 @@
     },
     "TEKTON_TEKTON_LINT_FILE_NAMES_REGEX": {
       "default": [],
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "examples": [
         "Dockerfile(-.+)?",
@@ -38908,18 +38974,19 @@
       "items": {
         "type": "string"
       },
-      "title": "TEKTON_TEKTON_LINT: Matching file name regexes",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Matching file name regexes",
       "type": "array",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 300030,
       "x-section": "SCOPE"
     },
     "TEKTON_TEKTON_LINT_FILTER_REGEX_EXCLUDE": {
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Custom regex excluding filter: files matching this regex will NOT be linted. \u26a0\ufe0f Not available with TEKTON_TEKTON_LINT_CLI_LINT_MODE = project",
       "items": {
         "type": "string"
       },
-      "title": "TEKTON_TEKTON_LINT: Excluding Regex",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Excluding Regex",
       "type": [
         "string",
         "array"
@@ -38930,11 +38997,12 @@
       "x-section": "SCOPE"
     },
     "TEKTON_TEKTON_LINT_FILTER_REGEX_INCLUDE": {
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Custom regex including filter: only files matching this regex will be linted. \u26a0\ufe0f Not available with TEKTON_TEKTON_LINT_CLI_LINT_MODE = project",
       "items": {
         "type": "string"
       },
-      "title": "TEKTON_TEKTON_LINT: Including Regex",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Including Regex",
       "type": [
         "string",
         "array"
@@ -38946,14 +39014,16 @@
     },
     "TEKTON_TEKTON_LINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "default": true,
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
-      "title": "TEKTON_TEKTON_LINT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Forward excluded directories in project lint mode",
       "type": "boolean",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 900999,
       "x-section": "GENERAL"
     },
     "TEKTON_TEKTON_LINT_POST_COMMANDS": {
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Define bash commands to run after running TEKTON_TEKTON_LINT",
       "examples": [
         [
@@ -38967,13 +39037,14 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "TEKTON_TEKTON_LINT: Post-run commands",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Post-run commands",
       "type": "array",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 500010,
       "x-section": "PREPOSTCOMMANDS"
     },
     "TEKTON_TEKTON_LINT_PRE_COMMANDS": {
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Define bash commands to run before running TEKTON_TEKTON_LINT",
       "examples": [
         [
@@ -38987,27 +39058,29 @@
       "items": {
         "$ref": "#/definitions/command_info"
       },
-      "title": "TEKTON_TEKTON_LINT: Pre-run commands",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Pre-run commands",
       "type": "array",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 500000,
       "x-section": "PREPOSTCOMMANDS"
     },
     "TEKTON_TEKTON_LINT_RULES_PATH": {
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Path where to find linter configuration file",
-      "title": "TEKTON_TEKTON_LINT: Custom config file path",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom config file path",
       "type": "string",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 200040,
       "x-section": "LINTER_COMMAND"
     },
     "TEKTON_TEKTON_LINT_TIMEOUT_SECONDS": {
+      "deprecated": true,
       "description": "TEKTON_TEKTON_LINT: Maximum duration in seconds of the TEKTON_TEKTON_LINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
         0
       ],
-      "title": "TEKTON_TEKTON_LINT: Timeout in seconds",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Timeout in seconds",
       "type": "integer",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-order": 900999,
@@ -39015,11 +39088,12 @@
     },
     "TEKTON_TEKTON_LINT_UNSECURED_ENV_VARIABLES": {
       "default": [],
+      "deprecated": true,
       "description": "List of env variables explicitly not filtered before calling TEKTON_TEKTON_LINT and its pre/post commands",
       "items": {
         "type": "string"
       },
-      "title": "TEKTON_TEKTON_LINT: Unsecured env variables",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Unsecured env variables",
       "type": "array",
       "x-category": "TEKTON_TEKTON_LINT",
       "x-doc-key": "config-variables-security/#unhide-variables-for-linters",

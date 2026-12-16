@@ -119,8 +119,6 @@ ARG NPM_SPECTRAL_CLI_VERSION=6.17.1
 # renovate: datasource=github-tags depName=clj-kondo/clj-kondo extractVersion=^v(?<version>.+)$
 ARG CLJ_KONDO_VERSION=2026.12.01
 
-# renovate: datasource=github-tags depName=greglook/cljstyle
-ARG CLJ_STYLE_VERSION=0.17.642
 # renovate: datasource=npm depName=jscpd
 ARG NPM_JSCPD_VERSION=5.4.3
 # renovate: datasource=npm depName=stylelint
@@ -131,8 +129,6 @@ ARG NPM_STYLELINT_CONFIG_STANDARD_VERSION=41.1.0
 ARG NPM_STYLELINT_SCSS_VERSION=7.5.0
 # renovate: datasource=github-releases depName=dotenv-linter/dotenv-linter extractVersion=^v(?<version>.+)$
 ARG DOTENV_LINTER_VERSION=4.0.0
-# renovate: datasource=npm depName=gherkin-lint
-ARG NPM_GHERKIN_LINT_VERSION=4.2.4
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.1
 # renovate: datasource=pypi depName=djlint
@@ -201,8 +197,6 @@ ARG PIP_CODESPELL_VERSION=2.4.3
 ARG SPELL_TYPOS_VERSION=1.53.0
 # renovate: datasource=pypi depName=sqlfluff
 ARG PIP_SQLFLUFF_VERSION=4.5.0
-# renovate: datasource=npm depName=@ibm/tekton-lint
-ARG NPM_IBM_TEKTON_LINT_VERSION=1.3.0
 # renovate: datasource=pypi depName=yamllint
 ARG PIP_YAMLLINT_VERSION=1.38.0
 # renovate: datasource=pypi depName=pip
@@ -393,7 +387,6 @@ RUN npm config set prefix /usr/local \
                 stylelint@${NPM_STYLELINT_VERSION} \
                 stylelint-config-standard@${NPM_STYLELINT_CONFIG_STANDARD_VERSION} \
                 stylelint-scss@${NPM_STYLELINT_SCSS_VERSION} \
-                gherkin-lint@${NPM_GHERKIN_LINT_VERSION} \
                 npm-groovy-lint@${NPM_GROOVY_LINT_VERSION} \
                 htmlhint@${NPM_HTMLHINT_VERSION} \
                 @prantlf/jsonlint@${NPM_PRANTLF_JSONLINT_VERSION} \
@@ -404,8 +397,7 @@ RUN npm config set prefix /usr/local \
                 secretlint@${NPM_SECRETLINT_VERSION} \
                 @secretlint/secretlint-rule-preset-recommend@${NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION} \
                 @secretlint/secretlint-formatter-sarif@${NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION} \
-                cspell@${NPM_CSPELL_VERSION} \
-                @ibm/tekton-lint@${NPM_IBM_TEKTON_LINT_VERSION} && \
+                cspell@${NPM_CSPELL_VERSION} && \
     echo "Cleaning npm cache…" \
     && (npm cache clean --force || true) \
     && echo "Changing owner of node_modules files…" \
@@ -469,19 +461,6 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
         && chmod +x install-clj-kondo \
         && ./install-clj-kondo --version "$CLJ_KONDO_VERSION" ;; \
     esac \
-# cljstyle installation
-    && case "$TARGETPLATFORM" in \
-      linux/arm64) \
-        apk add --no-cache openjdk21-jre-headless \
-        && mkdir -p /opt/cljstyle \
-        && curl --retry 5 --retry-delay 5 -fsSL -o /opt/cljstyle/cljstyle.jar "https://github.com/greglook/cljstyle/releases/download/${CLJ_STYLE_VERSION}/cljstyle-${CLJ_STYLE_VERSION}.jar" \
-        && printf '#!/bin/sh\nexec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/cljstyle/cljstyle.jar "$@"\n' > /usr/local/bin/cljstyle \
-        && chmod +x /usr/local/bin/cljstyle ;; \
-      *) \
-        curl --retry 5 --retry-delay 5 -sLO https://raw.githubusercontent.com/greglook/cljstyle/main/util/install-cljstyle \
-        && chmod +x install-cljstyle \
-        && ./install-cljstyle --static --version "$CLJ_STYLE_VERSION" ;; \
-    esac \
 # jscpd installation
 # stylelint installation
 # hadolint installation
@@ -498,7 +477,6 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
     curl --retry 5 --retry-delay 5 -fsSL \
       "https://github.com/dotenv-linter/dotenv-linter/releases/download/v${DOTENV_LINTER_VERSION}/dotenv-linter-alpine-${ARCH}.tar.gz" \
       | tar -xz -C /usr/local/bin \
-# gherkin-lint installation
 # npm-groovy-lint installation
 # Next line commented because already managed by another linter
 # ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
@@ -620,7 +598,6 @@ RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOS
     | tar -xz -C /usr/local/bin ./typos && \
     chmod +x /usr/local/bin/typos
 # sqlfluff installation
-# tekton-lint installation
 # prettier installation
 # yamllint installation
 # v8r installation
