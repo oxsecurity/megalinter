@@ -16403,6 +16403,14 @@
 <ul>
 <li><strong>chktex</strong> (<code>LATEX_CHKTEX</code>) now runs on <strong>linux/arm64</strong>: the <code>megalinter-only-latex_chktex</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
 <li><strong>jscpd</strong> (<code>COPYPASTE_JSCPD</code>) runs on <strong>linux/arm64</strong> again: jscpd now publishes a linux-arm64-musl binary, so the <code>megalinter-only-copypaste_jscpd</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
+<li><strong>clj-kondo</strong> (<code>CLOJURE_CLJ_KONDO</code>) and <strong>cljstyle</strong> (<code>CLOJURE_CLJSTYLE</code>) now run on <strong>linux/arm64</strong>: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
+<li>On arm64 they run from their official <strong>JVM jars</strong> with Java 21, as neither publishes a native arm64 binary that works on Alpine, so they start more slowly than the native binaries used on amd64</li>
+</ul>
+</li>
+<li><strong>PowerShell</strong> (<code>POWERSHELL_POWERSHELL</code>), <strong>PowerShell formatter</strong> (<code>POWERSHELL_POWERSHELL_FORMATTER</code>) and <strong>ARM-TTK</strong> (<code>ARM_ARM_TTK</code>) now run on <strong>linux/arm64</strong>: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
+<li>On arm64 PowerShell comes from the Alpine <code>powershell</code> package, as PowerShell publishes no musl arm64 build (<a href="https://github.com/PowerShell/PowerShell/issues/25762">PowerShell#25762</a>), so its version follows Alpine (7.6 today) instead of the release used on amd64</li>
+</ul>
+</li>
 <li><strong>clj-kondo</strong> (<code>CLOJURE_CLJ_KONDO</code>) now runs on <strong>linux/arm64</strong>: its image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
 <li>On arm64 it runs from its official <strong>JVM jar</strong> with Java 21, as clj-kondo publishes no native arm64 binary that works on Alpine, so it starts more slowly than the native binary used on amd64</li>
 </ul>
@@ -16733,8 +16741,8 @@
 <li>
 <p>Flavors</p>
 <ul>
-<li><strong>14 flavors are now also published for linux/arm64</strong>, so they run without emulation on Apple silicon and ARM runners: <strong>c_cpp</strong>, <strong>ci_light</strong>, <strong>cupcake</strong>, <strong>documentation</strong>, <strong>go</strong>, <strong>java</strong>, <strong>javascript</strong>, <strong>php</strong>, <strong>python</strong>, <strong>ruby</strong>, <strong>rust</strong>, <strong>security</strong>, <strong>swift</strong> and <strong>terraform</strong> (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
-<li><strong>dotnet</strong>, <strong>dotnetweb</strong>, <strong>formatters</strong> and <strong>salesforce</strong> stay <code>linux/amd64</code> only: they include linters with no arm64 build (ARM-TTK, bicep, PowerShell, Salesforce Code Analyzer)</li>
+<li><strong>15 flavors are now also published for linux/arm64</strong>, so they run without emulation on Apple silicon and ARM runners: <strong>c_cpp</strong>, <strong>ci_light</strong>, <strong>cupcake</strong>, <strong>documentation</strong>, <strong>formatters</strong>, <strong>go</strong>, <strong>java</strong>, <strong>javascript</strong>, <strong>php</strong>, <strong>python</strong>, <strong>ruby</strong>, <strong>rust</strong>, <strong>security</strong>, <strong>swift</strong> and <strong>terraform</strong> (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
+<li><strong>dotnet</strong>, <strong>dotnetweb</strong> and <strong>salesforce</strong> stay <code>linux/amd64</code> only: they include linters with no arm64 build (bicep, Salesforce Code Analyzer)</li>
 </ul>
 </li>
 </ul>
@@ -17248,6 +17256,8 @@
 <li><a href="https://github.com/MarketSquare/robotframework-robocop">robocop</a> from 9.4.0 to <strong>9.5.0</strong> on 2026-12-15</li>
 <li><a href="https://github.com/clj-kondo/clj-kondo">clj-kondo</a> from 2026.10.26 to <strong>2026.12.01</strong> on 2026-12-15</li>
 <li><a href="https://psalm.dev">psalm</a> from Psalm.7.21.1@ to <strong>Psalm.7.24.1@</strong> on 2026-12-15</li>
+<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell</a> from 7.7.1 to <strong>7.6.10</strong> on 2026-12-16</li>
+<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell_formatter</a> from 7.7.1 to <strong>7.6.10</strong> on 2026-12-16</li>
 </ul>
 </li>
 </ul>
