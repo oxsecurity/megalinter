@@ -273,7 +273,7 @@ linters:
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=mvdan/sh extractVersion=^v(?<version>.+)$
-      version: "3.14.1"
+      version: "3.15.0"
       assets:
         linux/amd64:
           url: https://github.com/mvdan/sh/releases/download/v{{VERSION}}/shfmt_v{{VERSION}}_linux_amd64
