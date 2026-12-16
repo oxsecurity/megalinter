@@ -422,8 +422,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - CI
 
   - **Build & Deploy - BETA Flavors** builds the flavors **per platform**, like BETA/Linters:
-    - Each platform image is pushed by digest, then the `linux/amd64` job of each flavor publishes its `beta` manifest list as soon as all its platforms are built, without waiting for the other flavors
-    - When one platform of a flavor fails, the job fails and the previous `beta` image stays in place: a `beta` image never misses a platform
+    - Each platform image is pushed by digest, then a **BETA/Flavors Merge** job publishes the `beta` manifest list of each flavor once every build is done
+    - When one platform of a flavor uploaded no digest, the merge job fails for that flavor and its previous `beta` image stays in place: a `beta` image never misses a platform, and the other flavors are still published
     - **Build & Deploy - RELEASE - Flavors** fails instead of guessing when it can not read the platforms of the `beta` image
     - The flavors listed with `linux/arm64` in the matrix `include` are also built on `ubuntu-24.04-arm`: every flavor whose linters all support linux/arm64
     - The Trivy scan of **BETA Flavors** and **BETA/Linters** scans the image of the job's platform (`TRIVY_PLATFORM`): Trivy picked `linux/amd64` in the multi-platform index pushed by digest, and failed the `linux/arm64` jobs
