@@ -14,7 +14,7 @@
 <!-- mega-linter-title-end -->
 <!-- mega-linter-badges-start -->
 ![GitHub release](https://img.shields.io/github/v/release/oxsecurity/megalinter?sort=semver)
-[![Docker Pulls](https://img.shields.io/badge/docker%20pulls-30.8M-blue)](https://megalinter.io/flavors/)
+[![Docker Pulls](https://img.shields.io/badge/docker%20pulls-30.3M-blue)](https://megalinter.io/flavors/)
 [![Downloads/week](https://img.shields.io/npm/dw/mega-linter-runner.svg)](https://npmjs.org/package/mega-linter-runner)
 [![Coding Agents](https://img.shields.io/badge/Coding%20Agents-compatible-blueviolet?logo=githubcopilot&logoColor=white)](https://megalinter.io/latest/coding-agents/)
 [![GitHub stars](https://img.shields.io/github/stars/oxsecurity/megalinter?cacheSeconds=3600)](https://github.com/oxsecurity/megalinter/stargazers/)
@@ -32,7 +32,7 @@
 <!-- welcome-phrase-start -->
 MegaLinter is an **open-source** tool for **CI/CD workflows** that analyzes the **consistency of your code**, **IaC**, **configuration**, and **scripts** in your repository to **ensure all your project sources are clean and formatted**, no matter which IDE or toolbox is used by your developers. Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).
 
-Supports [**67** languages](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#languages), [**23** formats](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#formats), [**22** tooling formats](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#tooling-formats), and is **ready to use out of the box** as a GitHub Action or with any CI system. It is **highly configurable** and **free for all uses**.
+Supports [**66** languages](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#languages), [**22** formats](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#formats), [**20** tooling formats](https://github.com/oxsecurity/megalinter/tree/main/docs/supported-linters.md#tooling-formats), and is **ready to use out of the box** as a GitHub Action or with any CI system. It is **highly configurable** and **free for all uses**.
 
 MegaLinter has **native integrations** with popular CI/CD tools, and is **the guardrail your [coding agents](https://megalinter.io/latest/coding-agents/) need**, checking their changes in seconds and guiding their fixes.
 
