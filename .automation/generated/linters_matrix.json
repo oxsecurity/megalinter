@@ -153,6 +153,7 @@
     "csharp_roslynator",
     "css_stylelint",
     "css_biome",
+    "dart_dartanalyzer",
     "dockerfile_hadolint",
     "editorconfig_editorconfig_checker",
     "env_dotenv_linter",
