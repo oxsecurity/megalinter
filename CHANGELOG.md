@@ -116,11 +116,15 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Removed linters
 
-  - **Removed 4 unmaintained linters** and the **`COFFEE`** descriptor
+  - **Removed 8 unmaintained linters** and the **`COFFEE`**, **`GHERKIN`** and **`TEKTON`** descriptors
     - Existing `.mega-linter.yml` files keep validating and ignore removed entries with a notice; see [Removed linters](https://megalinter.io/latest/removed-linters/)
+    - **`CLOJURE_CLJSTYLE`**: no commit upstream since December 2024; **`CLOJURE_CLJ_KONDO`** keeps linting Clojure files ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
     - **`COFFEE_COFFEELINT`** (and the **`COFFEE`** descriptor): CoffeeScript tooling is discontinued and `coffeelint` cannot honor `EXCLUDED_DIRECTORIES`
+    - **`GHERKIN_GHERKIN_LINT`** (and the **`GHERKIN`** descriptor): no release upstream since 4.2.4 in December 2023 ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
     - **`GRAPHQL_GRAPHQL_SCHEMA_LINTER`**: unmaintained upstream; use **`GRAPHQL_BIOME`** instead
     - **`REPOSITORY_DUSTILOCK`**: unmaintained dependency-confusion scanner; use **`REPOSITORY_TRIVY`** or **`REPOSITORY_OSV_SCANNER`** instead
+    - **`RST_RSTFMT`**: no commit upstream since August 2023; **`RST_RST_LINT`** and **`RST_RSTCHECK`** keep linting reStructuredText files ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
+    - **`TEKTON_TEKTON_LINT`** (and the **`TEKTON`** descriptor): upstream repository archived ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
     - **`TYPESCRIPT_STANDARD`**: unmaintained `ts-standard` pins legacy ESLint/TypeScript tooling; use **`TYPESCRIPT_ES`** or **`TYPESCRIPT_BIOME`** instead
 
 - Media
@@ -133,6 +137,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - On arm64 they run from their official **JVM jars** with Java 21, as neither publishes a native arm64 binary that works on Alpine, so they start more slowly than the native binaries used on amd64
   - **PowerShell** (`POWERSHELL_POWERSHELL`), **PowerShell formatter** (`POWERSHELL_POWERSHELL_FORMATTER`) and **ARM-TTK** (`ARM_ARM_TTK`) now run on **linux/arm64**: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
     - On arm64 PowerShell comes from the Alpine `powershell` package, as PowerShell publishes no musl arm64 build ([PowerShell#25762](https://github.com/PowerShell/PowerShell/issues/25762)), so its version follows Alpine (7.6 today) instead of the release used on amd64
+  - **clj-kondo** (`CLOJURE_CLJ_KONDO`) now runs on **linux/arm64**: its image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180))
+    - On arm64 it runs from its official **JVM jar** with Java 21, as clj-kondo publishes no native arm64 binary that works on Alpine, so it starts more slowly than the native binary used on amd64
   - **black** now uses its own cache, which it ignored because MegaLinter called it with `--diff`: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged
     - Most visible in **native mode**, where black's cache is kept between runs (see the measures in Core)
   - **djlint**: the descriptor points to the current repository (djlint/djLint), declares the GPL-3.0-or-later license and lists all supported template languages

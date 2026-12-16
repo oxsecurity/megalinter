@@ -54,7 +54,6 @@
         "SPELL_TYPOS",
         "SQL_SQLFLUFF",
         "SWIFT_SWIFTLINT",
-        "TEKTON_TEKTON_LINT",
         "XML_XMLLINT",
         "YAML_PRETTIER",
         "YAML_YAMLLINT",
