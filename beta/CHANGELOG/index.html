@@ -16379,11 +16379,15 @@
 <li>
 <p>Removed linters</p>
 <ul>
-<li><strong>Removed 4 unmaintained linters</strong> and the <strong><code>COFFEE</code></strong> descriptor<ul>
+<li><strong>Removed 8 unmaintained linters</strong> and the <strong><code>COFFEE</code></strong>, <strong><code>GHERKIN</code></strong> and <strong><code>TEKTON</code></strong> descriptors<ul>
 <li>Existing <code>.mega-linter.yml</code> files keep validating and ignore removed entries with a notice; see <a href="https://megalinter.io/latest/removed-linters/">Removed linters</a></li>
+<li><strong><code>CLOJURE_CLJSTYLE</code></strong>: no commit upstream since December 2024; <strong><code>CLOJURE_CLJ_KONDO</code></strong> keeps linting Clojure files (<a href="https://github.com/oxsecurity/megalinter/issues/9870">#9870</a>)</li>
 <li><strong><code>COFFEE_COFFEELINT</code></strong> (and the <strong><code>COFFEE</code></strong> descriptor): CoffeeScript tooling is discontinued and <code>coffeelint</code> cannot honor <code>EXCLUDED_DIRECTORIES</code></li>
+<li><strong><code>GHERKIN_GHERKIN_LINT</code></strong> (and the <strong><code>GHERKIN</code></strong> descriptor): no release upstream since 4.2.4 in December 2023 (<a href="https://github.com/oxsecurity/megalinter/issues/9870">#9870</a>)</li>
 <li><strong><code>GRAPHQL_GRAPHQL_SCHEMA_LINTER</code></strong>: unmaintained upstream; use <strong><code>GRAPHQL_BIOME</code></strong> instead</li>
 <li><strong><code>REPOSITORY_DUSTILOCK</code></strong>: unmaintained dependency-confusion scanner; use <strong><code>REPOSITORY_TRIVY</code></strong> or <strong><code>REPOSITORY_OSV_SCANNER</code></strong> instead</li>
+<li><strong><code>RST_RSTFMT</code></strong>: no commit upstream since August 2023; <strong><code>RST_RST_LINT</code></strong> and <strong><code>RST_RSTCHECK</code></strong> keep linting reStructuredText files (<a href="https://github.com/oxsecurity/megalinter/issues/9870">#9870</a>)</li>
+<li><strong><code>TEKTON_TEKTON_LINT</code></strong> (and the <strong><code>TEKTON</code></strong> descriptor): upstream repository archived (<a href="https://github.com/oxsecurity/megalinter/issues/9870">#9870</a>)</li>
 <li><strong><code>TYPESCRIPT_STANDARD</code></strong>: unmaintained <code>ts-standard</code> pins legacy ESLint/TypeScript tooling; use <strong><code>TYPESCRIPT_ES</code></strong> or <strong><code>TYPESCRIPT_BIOME</code></strong> instead</li>
 </ul>
 </li>
@@ -16399,8 +16403,8 @@
 <ul>
 <li><strong>chktex</strong> (<code>LATEX_CHKTEX</code>) now runs on <strong>linux/arm64</strong>: the <code>megalinter-only-latex_chktex</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
 <li><strong>jscpd</strong> (<code>COPYPASTE_JSCPD</code>) runs on <strong>linux/arm64</strong> again: jscpd now publishes a linux-arm64-musl binary, so the <code>megalinter-only-copypaste_jscpd</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
-<li><strong>clj-kondo</strong> (<code>CLOJURE_CLJ_KONDO</code>) and <strong>cljstyle</strong> (<code>CLOJURE_CLJSTYLE</code>) now run on <strong>linux/arm64</strong>: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
-<li>On arm64 they run from their official <strong>JVM jars</strong> with Java 21, as neither publishes a native arm64 binary that works on Alpine, so they start more slowly than the native binaries used on amd64</li>
+<li><strong>clj-kondo</strong> (<code>CLOJURE_CLJ_KONDO</code>) now runs on <strong>linux/arm64</strong>: its image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
+<li>On arm64 it runs from its official <strong>JVM jar</strong> with Java 21, as clj-kondo publishes no native arm64 binary that works on Alpine, so it starts more slowly than the native binary used on amd64</li>
 </ul>
 </li>
 <li><strong>black</strong> now uses its own cache, which it ignored because MegaLinter called it with <code>--diff</code>: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged<ul>
