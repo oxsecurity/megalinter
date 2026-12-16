@@ -16407,6 +16407,10 @@
 <li>On arm64 they run from their official <strong>JVM jars</strong> with Java 21, as neither publishes a native arm64 binary that works on Alpine, so they start more slowly than the native binaries used on amd64</li>
 </ul>
 </li>
+<li><strong>dartanalyzer</strong> (<code>DART_DARTANALYZER</code>) now runs on <strong>linux/arm64</strong>: the <code>megalinter-only-dart_dartanalyzer</code> image is built for arm64 too, and custom flavors built for linux/arm64 can include it (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
+<li>On arm64 the glibc Dart SDK runs on Alpine's <code>gcompat</code>, as the <a href="https://github.com/sgerrand/alpine-pkg-glibc">sgerrand/alpine-pkg-glibc</a> packages used on amd64 are x86_64 only</li>
+</ul>
+</li>
 <li><strong>PowerShell</strong> (<code>POWERSHELL_POWERSHELL</code>), <strong>PowerShell formatter</strong> (<code>POWERSHELL_POWERSHELL_FORMATTER</code>) and <strong>ARM-TTK</strong> (<code>ARM_ARM_TTK</code>) now run on <strong>linux/arm64</strong>: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
 <li>On arm64 PowerShell comes from the Alpine <code>powershell</code> package, as PowerShell publishes no musl arm64 build (<a href="https://github.com/PowerShell/PowerShell/issues/25762">PowerShell#25762</a>), so its version follows Alpine (7.6 today) instead of the release used on amd64</li>
 </ul>
@@ -16415,6 +16419,7 @@
 <li>On arm64 it runs from its official <strong>JVM jar</strong> with Java 21, as clj-kondo publishes no native arm64 binary that works on Alpine, so it starts more slowly than the native binary used on amd64</li>
 </ul>
 </li>
+<li><strong>Salesforce Code Analyzer</strong> linters (<code>SALESFORCE_CODE_ANALYZER_APEX</code>, <code>SALESFORCE_CODE_ANALYZER_APEXGURU</code>, <code>SALESFORCE_CODE_ANALYZER_AURA</code>, <code>SALESFORCE_CODE_ANALYZER_FLOW</code> and <code>SALESFORCE_CODE_ANALYZER_LWC</code>) now run on <strong>linux/arm64</strong>: their images are built for arm64 too, and custom flavors built for linux/arm64 can include them (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)</li>
 <li><strong>black</strong> now uses its own cache, which it ignored because MegaLinter called it with <code>--diff</code>: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged<ul>
 <li>Most visible in <strong>native mode</strong>, where black's cache is kept between runs (see the measures in Core)</li>
 </ul>
@@ -16741,8 +16746,8 @@
 <li>
 <p>Flavors</p>
 <ul>
-<li><strong>15 flavors are now also published for linux/arm64</strong>, so they run without emulation on Apple silicon and ARM runners: <strong>c_cpp</strong>, <strong>ci_light</strong>, <strong>cupcake</strong>, <strong>documentation</strong>, <strong>formatters</strong>, <strong>go</strong>, <strong>java</strong>, <strong>javascript</strong>, <strong>php</strong>, <strong>python</strong>, <strong>ruby</strong>, <strong>rust</strong>, <strong>security</strong>, <strong>swift</strong> and <strong>terraform</strong> (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
-<li><strong>dotnet</strong>, <strong>dotnetweb</strong> and <strong>salesforce</strong> stay <code>linux/amd64</code> only: they include linters with no arm64 build (bicep, Salesforce Code Analyzer)</li>
+<li><strong>16 flavors are now also published for linux/arm64</strong>, so they run without emulation on Apple silicon and ARM runners: <strong>c_cpp</strong>, <strong>ci_light</strong>, <strong>cupcake</strong>, <strong>documentation</strong>, <strong>formatters</strong>, <strong>go</strong>, <strong>java</strong>, <strong>javascript</strong>, <strong>php</strong>, <strong>python</strong>, <strong>ruby</strong>, <strong>rust</strong>, <strong>salesforce</strong>, <strong>security</strong>, <strong>swift</strong> and <strong>terraform</strong> (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>)<ul>
+<li><strong>dotnet</strong> and <strong>dotnetweb</strong> stay <code>linux/amd64</code> only: they include bicep, which has no arm64 build that runs on Alpine</li>
 </ul>
 </li>
 </ul>
