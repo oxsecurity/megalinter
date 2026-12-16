@@ -104,6 +104,9 @@ jobs:
           - flavor: documentation
             platform: linux/arm64
             runner: ubuntu-24.04-arm
+          - flavor: formatters
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
           - flavor: go
             platform: linux/arm64
             runner: ubuntu-24.04-arm
