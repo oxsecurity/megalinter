@@ -5,7 +5,7 @@ atlassian-python-api==5.0.5
 beautifulsoup4==4.15.0
 fastapi==0.165.0
 gitpython==3.2.1
-giturlparse==0.16.0
+giturlparse==0.17.0
 json-schema-for-humans==1.5.1
 jsonpickle==4.1.4
 jsonschema==4.26.0
@@ -28,7 +28,7 @@ requests==2.34.2
 urllib3==2.8.0
 webpreview==1.7.2
 yq==4.4.5
-zensical==0.1.4
+zensical==0.1.5
 pyjwt==2.15.1
 idna==3.20
 pillow==13.0.0
