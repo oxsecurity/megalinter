@@ -155,7 +155,7 @@ ARG PIP_RUMDL_VERSION=0.3.10
 # renovate: datasource=packagist depName=squizlabs/php_codesniffer
 ARG PHP_SQUIZLABS_PHP_CODESNIFFER_VERSION=4.0.4
 # renovate: datasource=packagist depName=bartlett/sarif-php-converters
-ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.8.2
+ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.9.0
 # renovate: datasource=packagist depName=phpstan/phpstan
 ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.3.7
 # renovate: datasource=packagist depName=phpstan/extension-installer
