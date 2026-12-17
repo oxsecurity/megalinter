@@ -38,7 +38,7 @@ prettier runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## prettier documentation
 
-- Version in MegaLinter: **3.10.1**
+- Version in MegaLinter: **3.10.2**
 - Visit [Official Web Site](https://prettier.io/){target=_blank}
 - See [How to configure prettier rules](https://prettier.io/docs/en/configuration.html){target=_blank}
 - MegaLinter uses `.prettierrc.json` when found in the workspace or in its rules directories, otherwise the first of `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` found there
@@ -270,12 +270,12 @@ Other options:
 ARG NPM_TYPESCRIPT_VERSION=6.0.3
 # Linter install
 # renovate: datasource=npm depName=prettier
-ARG NPM_PRETTIER_VERSION=3.10.1
+ARG NPM_PRETTIER_VERSION=3.10.2
 ```
 
 - NPM packages (node.js):
   - [typescript@6.0.3](https://www.npmjs.com/package/typescript/v/6.0.3)
-  - [prettier@3.10.1](https://www.npmjs.com/package/prettier/v/3.10.1)
+  - [prettier@3.10.2](https://www.npmjs.com/package/prettier/v/3.10.2)
 
 ### Installation without Docker (native mode)
 
@@ -300,7 +300,7 @@ NATIVE_LINTERS: [TYPESCRIPT_PRETTIER]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TYPESCRIPT_PRETTIER"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "typescript@6.0.3" "prettier@3.10.1"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "typescript@6.0.3" "prettier@3.10.2"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
