@@ -34,7 +34,7 @@ cspell also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 ## cspell documentation
 
-- Version in MegaLinter: **10.6.0**
+- Version in MegaLinter: **10.7.0**
 - Visit [Official Web Site](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#readme){target=_blank}
 - See [How to configure cspell rules](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#customization){target=_blank}
 - MegaLinter uses `.cspell.json` when found in the workspace or in its rules directories, otherwise the first of `cspell.json`, `.cSpell.json`, `cSpell.json`, `.cspell.jsonc`, `cspell.jsonc` found there
@@ -151,12 +151,10 @@ Commands:
   help [command]                        display help for command
 
 Options for "lint" (the default command):
-  -c, --config <cspell.json>     Configuration file to use instead of searching
-                                 for one.
-  --no-config-search             Disable automatic searching for additional
-                                 configuration files in parent directories. Only
-                                 the specified config file (if any) will be
-                                 used.
+  -c, --config <cspell.json>     Specify a configuration file to use. This
+                                 option can be used multiple times.
+  --no-config-search             Disable the search for configuration near each
+                                 file.
   --stop-config-search-at <dir>  Prevent searching for configuration files past
                                  <dir>. This option can be used multiple times.
   -v, --verbose                  Display more information about the files being
@@ -192,7 +190,7 @@ Options for "lint" (the default command):
   --fail-fast                    Exit after first file with an issue or error.
   --continue-on-error            Continue processing files even if there is a
                                  configuration error.
-  -r, --root <root folder>       Root directory, defaults to current directory.
+  -r, --root <root folder>       Root directory. (default: current directory)
   --no-relative                  Issues are displayed with absolute path instead
                                  of relative to the root.
   --show-context                 Show the surrounding text around an issue.
@@ -226,7 +224,8 @@ Options for "lint" (the default command):
   --disable-dictionary <name>    Disable a dictionary by name.
   --reporter <module|path>       Specify one or more reporters to use.
   --report <level>               Set how unknown words are reported (choices:
-                                 "all", "simple", "typos", "flagged")
+                                 "all", "simple", "typos", "flagged", default:
+                                 "all")
   --issue-template [template]    Use a custom issue template. See --help
                                  --issue-template for details.
 
@@ -264,11 +263,11 @@ References:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=cspell
-ARG NPM_CSPELL_VERSION=10.6.0
+ARG NPM_CSPELL_VERSION=10.7.0
 ```
 
 - NPM packages (node.js):
-  - [cspell@10.6.0](https://www.npmjs.com/package/cspell/v/10.6.0)
+  - [cspell@10.7.0](https://www.npmjs.com/package/cspell/v/10.7.0)
 
 ### Installation without Docker (native mode)
 
@@ -293,7 +292,7 @@ NATIVE_LINTERS: [SPELL_CSPELL]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_CSPELL"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "cspell@10.6.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "cspell@10.7.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
