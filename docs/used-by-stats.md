@@ -10,19 +10,19 @@ The package is integrated across various tools and ecosystems, notably **GitHub 
 
 Notable high-star repositories using the package include:
 
-*   **nektos/act** (72,955 stars)
+* **nektos/act** (72,955 stars)
 
-*   **PRQL/prql** (10,962 stars)
+* **PRQL/prql** (10,962 stars)
 
-*   **ever-co/gauzy** (8,957 stars)
+* **ever-co/gauzy** (8,957 stars)
 
-*   **dorssel/usbipd-win** (6,386 stars)
+* **dorssel/usbipd-win** (6,386 stars)
 
-*   **elastic/go-elasticsearch** (6,066 stars)
+* **elastic/go-elasticsearch** (6,066 stars)
 
-*   **IlanCosman/tide** (4,327 stars)
+* **IlanCosman/tide** (4,327 stars)
 
-*   **uxlfoundation/oneDNN** (4,111 stars)
+* **uxlfoundation/oneDNN** (4,111 stars)
 
 <!-- gh-dependents-info-summary-end -->
 
