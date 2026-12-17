@@ -32,7 +32,7 @@ protolint runs [without Docker](https://megalinter.io/beta/install-native/): add
 
 ## protolint documentation
 
-- Version in MegaLinter: **0.58.0**
+- Version in MegaLinter: **0.59.1**
 - Visit [Official Web Site](https://github.com/yoheimuta/protolint#readme){target=_blank}
 - See [How to configure protolint rules](https://github.com/yoheimuta/protolint#rules){target=_blank}
 - MegaLinter uses `.protolintrc.yml` when found in the workspace or in its rules directories, otherwise the first of `.protolint.yaml`, `.protolint.yml`, `protolint.yaml`, `protolint.yml` found there
@@ -162,7 +162,7 @@ Usage of lint:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=yoheimuta/protolint
-ARG PROTOBUF_PROTOLINT_VERSION=0.58.0
+ARG PROTOBUF_PROTOLINT_VERSION=0.59.1
 FROM yoheimuta/protolint:${PROTOBUF_PROTOLINT_VERSION} AS protolint
 COPY --link --from=protolint /usr/local/bin/protolint /usr/bin/
 ```
@@ -191,9 +191,9 @@ NATIVE_LINTERS: [PROTOBUF_PROTOLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PROTOBUF_PROTOLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/protolint_0.58.0_linux_amd64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.58.0/protolint_0.58.0_linux_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/protolint_0.58.0_linux_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/protolint_0.58.0_linux_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/protolint_0.59.1_linux_amd64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.59.1/protolint_0.59.1_linux_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/protolint_0.59.1_linux_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/protolint_0.59.1_linux_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -202,9 +202,9 @@ NATIVE_LINTERS: [PROTOBUF_PROTOLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PROTOBUF_PROTOLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/protolint_0.58.0_linux_arm64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.58.0/protolint_0.58.0_linux_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/protolint_0.58.0_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/protolint_0.58.0_linux_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/protolint_0.59.1_linux_arm64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.59.1/protolint_0.59.1_linux_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/protolint_0.59.1_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/protolint_0.59.1_linux_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -213,9 +213,9 @@ NATIVE_LINTERS: [PROTOBUF_PROTOLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PROTOBUF_PROTOLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/protolint_0.58.0_darwin_amd64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.58.0/protolint_0.58.0_darwin_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/protolint_0.58.0_darwin_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/protolint_0.58.0_darwin_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/protolint_0.59.1_darwin_amd64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.59.1/protolint_0.59.1_darwin_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/protolint_0.59.1_darwin_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/protolint_0.59.1_darwin_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -224,9 +224,9 @@ NATIVE_LINTERS: [PROTOBUF_PROTOLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PROTOBUF_PROTOLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/protolint_0.58.0_darwin_arm64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.58.0/protolint_0.58.0_darwin_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/protolint_0.58.0_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/protolint_0.58.0_darwin_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/protolint_0.59.1_darwin_arm64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.59.1/protolint_0.59.1_darwin_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/protolint_0.59.1_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/protolint_0.59.1_darwin_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -235,9 +235,9 @@ NATIVE_LINTERS: [PROTOBUF_PROTOLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PROTOBUF_PROTOLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/protolint_0.58.0_windows_amd64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.58.0/protolint_0.58.0_windows_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/protolint_0.58.0_windows_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/protolint_0.58.0_windows_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/protolint_0.59.1_windows_amd64.tar.gz" https://github.com/yoheimuta/protolint/releases/download/v0.59.1/protolint_0.59.1_windows_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/protolint_0.59.1_windows_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/protolint_0.59.1_windows_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
