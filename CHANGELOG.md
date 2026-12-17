@@ -649,6 +649,18 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
   - [vale](https://vale.sh/) from 3.28.1 to **3.29.0** on 2026-12-16
   - [syft](https://github.com/anchore/syft) from 1.57.2 to **1.58.0** on 2026-12-17
+  - [stylelint](https://stylelint.io) from 18.1.0 to **18.2.0** on 2026-12-17
+  - [djlint](https://djlint.com/) from 1.54.2 to **1.54.3** on 2026-12-17
+  - [checkov](https://www.checkov.io/) from 3.4.11 to **3.4.14** on 2026-12-17
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.6.0 to **10.7.0** on 2026-12-17
+  - [shellcheck](https://github.com/koalaman/shellcheck) from 0.11.0 to **0.12.0** on 2026-12-17
+  - [shfmt](https://github.com/mvdan/sh) from 3.14.1 to **3.15.0** on 2026-12-17
+  - [biome](https://biomejs.dev) from 2.6.9 to **2.6.10** on 2026-12-17
+  - [prettier](https://prettier.io/) from 3.10.1 to **3.10.2** on 2026-12-17
+  - [protolint](https://github.com/yoheimuta/protolint) from 0.58.0 to **0.59.1** on 2026-12-17
+  - [ty](https://docs.astral.sh/ty/) from 0.0.115 to **1.1.0** on 2026-12-17
+  - [grype](https://github.com/anchore/grype) from 0.122.1 to **0.124.0** on 2026-12-17
+  - [semgrep](https://semgrep.dev/) from 1.187.0 to **1.188.0** on 2026-12-17
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

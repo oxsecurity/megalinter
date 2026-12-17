@@ -33,7 +33,7 @@ shellcheck runs [without Docker](https://megalinter.io/beta/install-native/): ad
 
 ## shellcheck documentation
 
-- Version in MegaLinter: **0.11.0**
+- Version in MegaLinter: **0.12.0**
 - Visit [Official Web Site](https://github.com/koalaman/shellcheck#readme){target=_blank}
 - MegaLinter uses `.shellcheckrc` when found in the workspace or in its rules directories, otherwise the first of `shellcheckrc` found there
 - See [How to disable shellcheck rules in files](https://github.com/koalaman/shellcheck/wiki/Ignore){target=_blank}
@@ -136,10 +136,10 @@ Usage: shellcheck [OPTIONS...] FILES...
   -C[WHEN]            --color[=WHEN]             Use color (auto, always, never)
   -i CODE1,CODE2..    --include=CODE1,CODE2..    Consider only given types of warnings
   -e CODE1,CODE2..    --exclude=CODE1,CODE2..    Exclude types of warnings
-                      --extended-analysis=bool   Perform dataflow analysis (default true)
+                      --extended-analysis=mode   Perform dataflow analysis: true|local|false (default true; local treats sourced files as boundaries)
   -f FORMAT           --format=FORMAT            Output format (checkstyle, diff, gcc, json, json1, quiet, tty)
                       --list-optional            List checks disabled by default
-                      --norc                     Don't look for .shellcheckrc files
+                      --norc                     Don't look for .shellcheckrc and .editorconfig files
                       --rcfile=RCFILE            Prefer the specified configuration file over searching for one
   -o check1,check2..  --enable=check1,check2..   List of optional checks to enable (or 'all')
   -P SOURCEPATHS      --source-path=SOURCEPATHS  Specify path when looking for sourced files ("SCRIPTDIR" for script's dir)
@@ -149,6 +149,7 @@ Usage: shellcheck [OPTIONS...] FILES...
   -W NUM              --wiki-link-count=NUM      The number of wiki links to show, when applicable
   -x                  --external-sources         Allow 'source' outside of FILES
                       --help                     Show this usage summary and exit
+                      --files-from=FILE          Read input files from FILE (one per line, or '-' for stdin)
 
 ```
 
@@ -166,7 +167,7 @@ RUN set -eu; mkdir -p /out/bin; \
     chmod +x /out/bin/shellcheck-sarif
 COPY --link --from=cargo-bin-shellcheck-sarif /out/bin/shellcheck-sarif /usr/bin/shellcheck-sarif
 # renovate: datasource=docker depName=koalaman/shellcheck-alpine
-ARG BASH_SHELLCHECK_VERSION=v0.11.0
+ARG BASH_SHELLCHECK_VERSION=v0.12.0
 FROM koalaman/shellcheck:${BASH_SHELLCHECK_VERSION} AS shellcheck
 COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
 ```
@@ -195,9 +196,9 @@ NATIVE_LINTERS: [BASH_SHELLCHECK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BASH_SHELLCHECK"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.11.0.linux.x86_64.tar.gz" https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/shellcheck-v0.11.0.linux.x86_64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
-      rm "$INSTALL_DIR/shellcheck-v0.11.0.linux.x86_64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.12.0.linux.x86_64.tar.gz" https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/shellcheck-v0.12.0.linux.x86_64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
+      rm "$INSTALL_DIR/shellcheck-v0.12.0.linux.x86_64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -206,9 +207,9 @@ NATIVE_LINTERS: [BASH_SHELLCHECK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BASH_SHELLCHECK"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.11.0.linux.aarch64.tar.gz" https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/shellcheck-v0.11.0.linux.aarch64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
-      rm "$INSTALL_DIR/shellcheck-v0.11.0.linux.aarch64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.12.0.linux.aarch64.tar.gz" https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.aarch64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/shellcheck-v0.12.0.linux.aarch64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
+      rm "$INSTALL_DIR/shellcheck-v0.12.0.linux.aarch64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -217,9 +218,9 @@ NATIVE_LINTERS: [BASH_SHELLCHECK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BASH_SHELLCHECK"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.11.0.darwin.x86_64.tar.gz" https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.x86_64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/shellcheck-v0.11.0.darwin.x86_64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
-      rm "$INSTALL_DIR/shellcheck-v0.11.0.darwin.x86_64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.12.0.darwin.x86_64.tar.gz" https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.x86_64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/shellcheck-v0.12.0.darwin.x86_64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
+      rm "$INSTALL_DIR/shellcheck-v0.12.0.darwin.x86_64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -228,9 +229,9 @@ NATIVE_LINTERS: [BASH_SHELLCHECK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BASH_SHELLCHECK"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.11.0.darwin.aarch64.tar.gz" https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/shellcheck-v0.11.0.darwin.aarch64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
-      rm "$INSTALL_DIR/shellcheck-v0.11.0.darwin.aarch64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.12.0.darwin.aarch64.tar.gz" https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.aarch64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/shellcheck-v0.12.0.darwin.aarch64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
+      rm "$INSTALL_DIR/shellcheck-v0.12.0.darwin.aarch64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -239,9 +240,9 @@ NATIVE_LINTERS: [BASH_SHELLCHECK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BASH_SHELLCHECK"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.11.0.zip" https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.zip &&
-      unzip -q "$INSTALL_DIR/shellcheck-v0.11.0.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/shellcheck-v0.11.0.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/shellcheck-v0.12.0.zip" https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.zip &&
+      unzip -q "$INSTALL_DIR/shellcheck-v0.12.0.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/shellcheck-v0.12.0.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
