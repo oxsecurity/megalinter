@@ -12613,6 +12613,7 @@
 <ul>
 <li>Its remote <code>LINTER_RULES_PATH</code>, <code>EXTENDS</code> and <code>PLUGINS</code> are ignored (a <code>LINTER_RULES_PATH</code> set in the environment is used)</li>
 <li>The servers it declares in its configuration (variables ending with <code>_URL</code>, <code>URI</code>, <code>_HOST</code>, <code>_SITE</code>, <code>_ENDPOINT</code> or <code>_API_BASE</code>, such as <code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code> or <code>SYSTEM_COLLECTIONURI</code>) are ignored, so that it can not send the credentials of your environment to a server of its choice. Set them in the environment instead</li>
+<li>The <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code> it declares are ignored, so that it can not replace a linter by another program. Set them in the environment instead</li>
 </ul>
 <p>!!! warning</p>
 <pre><code>`.mega-linter.yml` is **trusted input** when MegaLinter runs in Docker: it can run commands (`PRE_COMMANDS`), load plugins and extend remote configurations. If you lint pull requests from untrusted authors, do not give the job secrets or access to an internal network.

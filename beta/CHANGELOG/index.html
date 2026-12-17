@@ -15828,7 +15828,7 @@
 <ul>
 <li><strong>Remote configuration only reaches public addresses</strong>: MegaLinter no longer downloads <code>LINTER_RULES_PATH</code>, <code>&lt;LINTER&gt;_RULES_PATH</code>, <code>EXTENDS</code> or <code>PLUGINS</code> from loopback, private or link-local addresses (cloud metadata services included), see <a href="https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches">Remote configuration fetches</a><ul>
 <li>To keep using configuration hosted on an internal server, set <strong><code>REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true</code></strong> in the environment of the job (it is ignored in <code>.mega-linter.yml</code>)</li>
-<li>In <a href="https://megalinter.io/latest/install-native/">native mode</a>, without <code>--trust-repo-commands</code>, a remote <code>LINTER_RULES_PATH</code> declared by the analyzed repository is ignored, and so are the <strong>servers it declares</strong> (<code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code>...): set them in the environment instead</li>
+<li>In <a href="https://megalinter.io/latest/install-native/">native mode</a>, without <code>--trust-repo-commands</code>, a remote <code>LINTER_RULES_PATH</code> declared by the analyzed repository is ignored, and so are the <strong>servers it declares</strong> (<code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code>...) and its <strong><code>&lt;LINTER&gt;_CLI_EXECUTABLE</code></strong>: set them in the environment instead</li>
 </ul>
 </li>
 <li><strong>stylelint-config-sass-guidelines</strong> is no longer bundled in the MegaLinter images: it does not support <strong>stylelint 18</strong> yet<ul>
@@ -16596,6 +16596,8 @@
 <li>
 <p>Dev</p>
 <ul>
+<li>Server: uploaded file names and <code>fileUploadId</code> values are sanitized by the new <code>server/uploads.py</code>, shared by the API and the worker</li>
+<li>Server: the worker treats the submitted workspace as untrusted, like native mode (<code>config.native_repo_untrusted()</code> is also true when <code>MEGALINTER_SERVER=true</code>), and <code>config.drop_repository_executables()</code> drops the <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code> coming from the repository configuration</li>
 <li><strong>chktex</strong> (<code>LATEX_CHKTEX</code>): the <code>ghcr.io/assignuser/chktex-alpine</code> image is pinned to a versioned tag (<code>LATEX_CHKTEX_IMAGE_VERSION</code>, updated by Renovate) instead of <code>latest</code></li>
 <li>Downloads of remote linter rules, <code>EXTENDS</code> and <code>PLUGINS</code> go through the new <code>megalinter/remote_fetch.py</code>, which validates the resolved address, every redirect and the connected peer, drops <code>Authorization</code> when a redirect leaves the host, its port or downgrades to http, honors <code>REQUESTS_CA_BUNDLE</code> / <code>CURL_CA_BUNDLE</code>, writes a rules file only once fully downloaded, and times out after 30 s; <code>Linter.fetch_remote_rules_file()</code> replaces the two duplicated fetch blocks of the configuration and ignore files; in untrusted native mode, <code>config.drop_repository_endpoints()</code> removes the <code>*_URL</code>, <code>*URI</code>, <code>*_HOST</code>, <code>*_SITE</code>, <code>*_ENDPOINT</code> and <code>*_API_BASE</code> variables coming from the repository configuration</li>
 <li>Descriptors: <strong><code>config_file_names</code></strong> declared for 54 more linters, with the names each tool discovers natively (checked in its documentation or source)<ul>
