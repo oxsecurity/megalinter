@@ -646,6 +646,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
   - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
   - [vale](https://vale.sh/) from 3.28.1 to **3.29.0** on 2026-12-16
+  - [syft](https://github.com/anchore/syft) from 1.57.2 to **1.58.0** on 2026-12-17
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

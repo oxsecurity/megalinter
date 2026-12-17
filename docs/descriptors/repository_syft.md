@@ -39,7 +39,7 @@ syft also runs [without Docker](https://megalinter.io/beta/install-native/), but
 
 ## syft documentation
 
-- Version in MegaLinter: **1.57.2**
+- Version in MegaLinter: **1.58.0**
 - Visit [Official Web Site](https://github.com/anchore/syft#readme){target=_blank}
 - MegaLinter uses `.syft.yaml` when found in the workspace or in its rules directories, otherwise the first of `.syft.yml` found there
 
