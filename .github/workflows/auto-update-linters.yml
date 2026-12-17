@@ -85,6 +85,17 @@ jobs:
         with:
           persist-credentials: false
 
+      # build.py recalculates the GitHub dependents info only when no [automation] Auto-update
+      # linters commit changed docs/used-by-stats.md during the last 7 days (dependents_info_is_fresh).
+      # Without this history, it recalculates
+      - name: Fetch the last days of git history
+        continue-on-error: true
+        env:
+          GITHUB_SHA_TO_FETCH: ${{ github.sha }}
+        run: |
+          git fetch --no-tags --shallow-since="8 days ago" origin "${GITHUB_SHA_TO_FETCH}"
+        shell: bash
+
       # Results of the plugins audit, read by build.py to generate the plugin pages
       - name: Download plugins audit
         continue-on-error: true
@@ -143,7 +154,9 @@ jobs:
       - name: Collect latest versions and help
         id: compute_versions
         shell: bash
-        run: docker run -e UPGRADE_LINTERS_VERSION=true -e GITHUB_SHA=${{ github.sha }} -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} -e GITHUB_OUTPUT="${GITHUB_OUTPUT}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "/home/runner/work/_temp/_runner_file_commands":"/github/file_commands" -v "${GITHUB_WORKSPACE}:/tmp/lint" oxsecurity/megalinter:auto_update_${{ github.sha }}
+        env:
+          FORCE_UPDATE_DEPENDENTS: ${{ github.event_name == 'workflow_dispatch' }}
+        run: docker run -e UPGRADE_LINTERS_VERSION=true -e FORCE_UPDATE_DEPENDENTS -e GITHUB_SHA=${{ github.sha }} -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} -e GITHUB_OUTPUT="${GITHUB_OUTPUT}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "/home/runner/work/_temp/_runner_file_commands":"/github/file_commands" -v "${GITHUB_WORKSPACE}:/tmp/lint" oxsecurity/megalinter:auto_update_${{ github.sha }}
         timeout-minutes: 60
 
       # The plugins audit keeps the date of unchanged results: its file changes only when the
@@ -307,6 +320,7 @@ jobs:
           # the branch instead of configuring a PAT.
           token: ${{ secrets.PAT || secrets.GITHUB_TOKEN  }}
           author: "Nicolas Vuillamy <nicolas.vuillamy@gmail.com>"
+          # build.py (dependents_info_is_fresh) finds the last refresh of the dependents info by this subject
           commit-message: "[automation] Auto-update linters version, help, documentation and native locks"
           delete-branch: true
           title: "[automation] Auto-update linters version, help, documentation and native locks"
