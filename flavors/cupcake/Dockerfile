@@ -159,7 +159,7 @@ ARG GO_GOLANGCI_LINT_VERSION=2.15.0
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.1
 # renovate: datasource=pypi depName=djlint
-ARG PIP_DJLINT_VERSION=1.54.2
+ARG PIP_DJLINT_VERSION=1.54.3
 # renovate: datasource=npm depName=htmlhint
 ARG NPM_HTMLHINT_VERSION=1.9.2
 # renovate: datasource=github-releases depName=checkstyle/checkstyle
@@ -250,7 +250,7 @@ ARG PIP_RUFF_VERSION=0.17.6
 # renovate: datasource=pypi depName=ty
 ARG PIP_TY_VERSION=0.0.115
 # renovate: datasource=pypi depName=checkov
-ARG PIP_CHECKOV_VERSION=3.4.11
+ARG PIP_CHECKOV_VERSION=3.4.14
 # renovate: datasource=github-tags depName=anchore/grype
 ARG REPOSITORY_GRYPE_VERSION=0.122.1
 # renovate: datasource=github-releases depName=loeffel-io/ls-lint extractVersion=^v(?<version>.+)$
@@ -295,7 +295,7 @@ ARG GEM_RUBOCOP_RAKE_VERSION=0.7.1
 # renovate: datasource=rubygems depName=rubocop-rspec
 ARG GEM_RUBOCOP_RSPEC_VERSION=3.11.0
 # renovate: datasource=npm depName=cspell
-ARG NPM_CSPELL_VERSION=10.6.0
+ARG NPM_CSPELL_VERSION=10.7.0
 # renovate: datasource=pypi depName=codespell
 ARG PIP_CODESPELL_VERSION=2.4.3
 # renovate: datasource=github-releases depName=crate-ci/typos extractVersion=^v(?<version>.+)$
