@@ -3042,6 +3042,20 @@ def shift_md_headings(lines):
     return shifted
 
 
+def insert_before_first_h2(lines, section):
+    split = "\n".join(lines).split("\n")
+    in_fence = False
+    for index, line in enumerate(split):
+        if line.lstrip().startswith(("```", "~~~")):
+            in_fence = not in_fence
+        elif not in_fence and line.startswith("## "):
+            before = split[:index]
+            if before and before[-1] != "":
+                before += [""]
+            return before + section + split[index:]
+    return split + [""] + section
+
+
 def plugin_checks_md(result):
     lines = [
         "## MegaLinter checks",
@@ -3160,9 +3174,9 @@ def build_plugin_doc_md(plugin, result):
     ]
     if result is not None:
         intro += plugin_missing_notice(result)
-    intro += ["## Use this plugin", ""] + plugin_usage_md(plugin, result) + [""]
+    usage = ["## Use this plugin", ""] + plugin_usage_md(plugin, result) + [""]
     if result is None:
-        lines += [f"# {name}", ""] + intro
+        lines += [f"# {name}", ""] + intro + usage
         lines += [
             "## MegaLinter checks",
             "",
@@ -3178,9 +3192,11 @@ def build_plugin_doc_md(plugin, result):
         rest = body[header_size:]
         if rest and rest[0] == "":
             rest = rest[1:]
-        lines += body[:header_size] + [""] + intro + rest + [""]
+        # The usage section follows the text of the linter, before its first section
+        lines += body[:header_size] + [""] + intro
+        lines += insert_before_first_h2(rest, usage) + [""]
     else:
-        lines += [f"# {name}", ""] + intro
+        lines += [f"# {name}", ""] + intro + usage
         for _linter, body in bodies:
             lines += shift_md_headings(body) + [""]
         if not bodies and result.get("linters"):
