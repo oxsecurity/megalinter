@@ -28,6 +28,7 @@
     "cpplint": "2.0.2",
     "csharpier": "1.2.6",
     "cspell": "10.6.0",
+    "cve-lite-cli": "1.49.0",
     "dartanalyzer": "3.12.2",
     "detekt": "1.23.8",
     "devskim": "1.0.70",

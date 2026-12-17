@@ -1,0 +1,10 @@
+{
+  "name": "cve-lite-cli-nested-poison",
+  "version": "1.0.0",
+  "description": "Nested poison fixture: same as good/.wireit, one level down, to guard the forwarding of excluded directories at any nesting level.",
+  "private": true,
+  "dependencies": {
+    "lodash": "4.17.11",
+    "minimist": "1.2.0"
+  }
+}

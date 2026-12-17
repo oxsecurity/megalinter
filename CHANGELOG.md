@@ -105,6 +105,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **[typos](https://github.com/crate-ci/typos)**, a fast source-code spell checker written in Rust that catches low-false-positive misspellings across identifiers, comments, strings, and filenames, available as **SPELL_TYPOS**
     - Supports **APPLY_FIXES** (`--write-changes` for unambiguous typos), `file`, `list_of_files`, and `project` lint modes, and forwards `EXCLUDED_DIRECTORIES` in project lint mode, and **SARIF output** with `SARIF_REPORTER: true`
 
+  - Add [CVE Lite CLI](https://owasp.org/cve-lite-cli) linter for REPOSITORY — OWASP dependency vulnerability scanner for npm, pnpm, Yarn and Bun lockfiles, available as **REPOSITORY_CVE_LITE_CLI**
+
   - Add [ty](https://docs.astral.sh/ty/) linter for PYTHON — fast Python type checker and language server written in Rust
 
 - Disabled linters

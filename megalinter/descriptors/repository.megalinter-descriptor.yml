@@ -843,6 +843,80 @@ linters:
         - linux/amd64
         - linux/arm64
 
+  # CVE LITE CLI
+  - linter_name: cve-lite-cli
+    name: REPOSITORY_CVE_LITE_CLI
+    cli_executable: cve-lite
+    can_output_sarif: true
+    descriptor_flavors:
+      - all_flavors # Applicable to CI in any language project
+      - ci_light
+      - cupcake
+      - security
+    linter_speed: 4
+    linter_text: |
+      **CVE Lite CLI** is an OWASP dependency vulnerability scanner for JavaScript and TypeScript projects. It reads the lockfile, so it installs and builds nothing from the repository.
+
+      **Key Features:**
+
+      - **Lockfile scanning**: Reads npm, pnpm, Yarn and Bun lockfiles, including nested projects in a monorepo
+      - **Two advisory sources**: Matches packages against OSV and the npm registry advisory database
+      - **Fix plan**: Prints the upgrade command that removes each finding, for direct and transitive dependencies
+      - **Severity in SARIF**: Critical and high findings are reported at `error` level and lower ones at `warning` or `note`, so a code scanning dashboard can be filtered by severity
+      - **Severity gate**: Fails only on critical findings by default. Set `REPOSITORY_CVE_LITE_CLI_ARGUMENTS: "--fail-on high"` (or `medium`, `low`) to fail earlier
+      - **Offline mode**: Can scan against a local advisory database with `--offline`
+
+      A repository without any supported lockfile passes: MegaLinter runs the scanner with `--allow-empty`.
+    linter_url: https://owasp.org/cve-lite-cli
+    linter_repo: https://github.com/OWASP/cve-lite-cli
+    linter_spdx_license: MIT
+    linter_rules_configuration_url: https://owasp.org/cve-lite-cli/docs/cli-reference
+    linter_rules_ignore_config_url: https://owasp.org/cve-lite-cli/docs/cli-reference
+    cli_lint_mode: project
+    supported_cli_lint_modes:
+      - project
+    cli_lint_extra_args:
+      - --allow-empty
+    # --exclude is repeatable, matches a directory name at any depth and adds to the
+    # built-in list (node_modules, dist, .git...) instead of replacing it
+    cli_lint_mode_project_exclude_arg_name: "--exclude"
+    cli_lint_mode_project_extra_args_after:
+      - .
+    cli_sarif_args:
+      - --sarif
+      - --output
+      - "{{SARIF_OUTPUT_FILE}}"
+    cli_help_arg_name: --help
+    cli_version_arg_name: --version
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "Failing: ([0-9]+) vulnerability finding"
+    test_folder: repository_cve_lite_cli
+    examples:
+      - "cve-lite --allow-empty ."
+      - "cve-lite --allow-empty --exclude .wireit --sarif --output report.sarif ."
+    install:
+      dockerfile:
+        - |-
+          # renovate: datasource=npm depName=cve-lite-cli
+          ARG NPM_CVE_LITE_CLI_VERSION=1.49.0
+      npm:
+        - cve-lite-cli@${NPM_CVE_LITE_CLI_VERSION}
+    native_install:
+      method: npm
+      requires:
+        - runtime: node
+          version: ">=22.13"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
+
   # SECRETLINT
   - class: SecretLintLinter
     linter_name: secretlint

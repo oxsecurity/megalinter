@@ -1,0 +1,10 @@
+{
+  "name": "cve-lite-cli-poison",
+  "version": "1.0.0",
+  "description": "Poison fixture: a vulnerable lockfile inside a default excluded directory. test_success_project_lint_mode passes only if MegaLinter forwards EXCLUDED_DIRECTORIES to cve-lite with --exclude.",
+  "private": true,
+  "dependencies": {
+    "lodash": "4.17.11",
+    "minimist": "1.2.0"
+  }
+}

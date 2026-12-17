@@ -1,0 +1,9 @@
+{
+  "name": "cve-lite-cli-good",
+  "version": "1.0.0",
+  "description": "Clean fixture: one dependency without known advisories, so repository_cve_lite_cli_test::test_success_project_lint_mode passes when the poison folders are excluded.",
+  "private": true,
+  "dependencies": {
+    "chalk": "^6.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "cve-lite-cli-bad",
+  "version": "1.0.0",
+  "description": "Intentionally vulnerable fixture: pins old minimist/lodash so CVE Lite CLI reliably reports known advisories. Kept small and static so the vulnerable versions are never silently upgraded, which would defeat repository_cve_lite_cli_test::test_failure_project_lint_mode.",
+  "private": true,
+  "dependencies": {
+    "lodash": "4.17.11",
+    "minimist": "1.2.0"
+  }
+}

@@ -149,6 +149,11 @@
     "image": "https://avatars0.githubusercontent.com/u/50543896?s=400&v=4",
     "title": "streetsidesoftware/cspell"
   },
+  "cve-lite-cli": {
+    "description": "CVE Lite CLI scans JS/TS lockfiles and pinned Python requirements files locally, explains direct and transitive dependency risk, and provides parent-aware remediation guidance.",
+    "image": "https://owasp.org/cve-lite-cli/img/social-card.png",
+    "title": "Free, local-first JavaScript and Python vulnerability scanner | CVE Lite CLI"
+  },
   "dartanalyzer": {
     "description": "The Dart SDK, including the VM, dart2js, core libraries, and more. - dart-lang/sdk",
     "image": "https://repository-images.githubusercontent.com/35726310/78196080-8aee-11ea-8736-5d358571e7db",

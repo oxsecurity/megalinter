@@ -692,6 +692,7 @@
     "megalinter/descriptors/repository.megalinter-descriptor.yml": [
       "repository_betterleaks",
       "repository_checkov",
+      "repository_cve_lite_cli",
       "repository_devskim",
       "repository_git_diff",
       "repository_grype",
@@ -1028,6 +1029,9 @@
     ],
     "repository_checkov": [
       "repository_checkov"
+    ],
+    "repository_cve_lite_cli": [
+      "repository_cve_lite_cli"
     ],
     "repository_file": [
       "repository_ls_lint"

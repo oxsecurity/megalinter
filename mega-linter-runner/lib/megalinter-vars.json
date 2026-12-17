@@ -1547,6 +1547,7 @@
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
+        "REPOSITORY_CVE_LITE_CLI",
         "REPOSITORY_DEVSKIM",
         "REPOSITORY_DUSTILOCK",
         "REPOSITORY_GITLEAKS",
@@ -7105,6 +7106,7 @@
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
+        "REPOSITORY_CVE_LITE_CLI",
         "REPOSITORY_DEVSKIM",
         "REPOSITORY_DUSTILOCK",
         "REPOSITORY_GITLEAKS",
@@ -7285,6 +7287,7 @@
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
+        "REPOSITORY_CVE_LITE_CLI",
         "REPOSITORY_DEVSKIM",
         "REPOSITORY_DUSTILOCK",
         "REPOSITORY_GITLEAKS",
@@ -8274,6 +8277,7 @@
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
+        "REPOSITORY_CVE_LITE_CLI",
         "REPOSITORY_DEVSKIM",
         "REPOSITORY_DUSTILOCK",
         "REPOSITORY_GITLEAKS",
@@ -8454,6 +8458,7 @@
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
+        "REPOSITORY_CVE_LITE_CLI",
         "REPOSITORY_DEVSKIM",
         "REPOSITORY_DUSTILOCK",
         "REPOSITORY_GITLEAKS",
@@ -15716,6 +15721,7 @@
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
+        "REPOSITORY_CVE_LITE_CLI",
         "REPOSITORY_DEVSKIM",
         "REPOSITORY_DUSTILOCK",
         "REPOSITORY_GITLEAKS",
@@ -15909,6 +15915,7 @@
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
+        "REPOSITORY_CVE_LITE_CLI",
         "REPOSITORY_DEVSKIM",
         "REPOSITORY_DUSTILOCK",
         "REPOSITORY_GITLEAKS",
@@ -30109,6 +30116,7 @@
         "RAKU_RAKU",
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_CHECKOV",
+        "REPOSITORY_CVE_LITE_CLI",
         "REPOSITORY_DEVSKIM",
         "REPOSITORY_DUSTILOCK",
         "REPOSITORY_GITLEAKS",
@@ -31815,7 +31823,7 @@
         "array",
         "string"
       ],
-      "title": "(deprecated) SPELL_PROSELINT: Custom arguments",
+      "title": "SPELL_PROSELINT: Custom arguments",
       "description": "SPELL_PROSELINT: User custom arguments to add in linter CLI call",
       "category": "SPELL_PROSELINT",
       "section": "LINTER_COMMAND",
@@ -31824,7 +31832,7 @@
     "SPELL_PROSELINT_CLI_EXECUTABLE": {
       "name": "SPELL_PROSELINT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "(deprecated) SPELL_PROSELINT: CLI Executable",
+      "title": "SPELL_PROSELINT: CLI Executable",
       "description": "SPELL_PROSELINT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -31838,7 +31846,7 @@
     "SPELL_PROSELINT_CLI_LINT_MODE": {
       "name": "SPELL_PROSELINT_CLI_LINT_MODE",
       "type": "string",
-      "title": "(deprecated) SPELL_PROSELINT: CLI lint mode",
+      "title": "SPELL_PROSELINT: CLI lint mode",
       "description": "SPELL_PROSELINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -31855,7 +31863,7 @@
         "array",
         "string"
       ],
-      "title": "(deprecated) SPELL_PROSELINT: Custom remove arguments",
+      "title": "SPELL_PROSELINT: Custom remove arguments",
       "description": "SPELL_PROSELINT: User custom arguments to remove before calling linter",
       "category": "SPELL_PROSELINT",
       "section": "LINTER_COMMAND",
@@ -31864,7 +31872,7 @@
     "SPELL_PROSELINT_CONFIG_FILE": {
       "name": "SPELL_PROSELINT_CONFIG_FILE",
       "type": "string",
-      "title": "(deprecated) SPELL_PROSELINT: Custom config file name",
+      "title": "SPELL_PROSELINT: Custom config file name",
       "description": "SPELL_PROSELINT: User custom config file name if different from default",
       "default": ".proselintrc.json",
       "category": "SPELL_PROSELINT",
@@ -31873,7 +31881,7 @@
     "SPELL_PROSELINT_DISABLE_ERRORS": {
       "name": "SPELL_PROSELINT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "(deprecated) SPELL_PROSELINT: Disable errors",
+      "title": "SPELL_PROSELINT: Disable errors",
       "description": "SPELL_PROSELINT: If true, SPELL_PROSELINT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "SPELL_PROSELINT",
@@ -31882,7 +31890,7 @@
     "SPELL_PROSELINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SPELL_PROSELINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "(deprecated) SPELL_PROSELINT: Maximum number of errors allowed",
+      "title": "SPELL_PROSELINT: Maximum number of errors allowed",
       "description": "SPELL_PROSELINT: If the number of errors found is less than this value, SPELL_PROSELINT doesn't make MegaLinter fail",
       "default": 0,
       "category": "SPELL_PROSELINT",
@@ -31891,7 +31899,7 @@
     "SPELL_PROSELINT_FILE_EXTENSIONS": {
       "name": "SPELL_PROSELINT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "(deprecated) SPELL_PROSELINT: Matching files extensions",
+      "title": "SPELL_PROSELINT: Matching files extensions",
       "description": "SPELL_PROSELINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".md",
@@ -31908,7 +31916,7 @@
     "SPELL_PROSELINT_FILE_NAMES_REGEX": {
       "name": "SPELL_PROSELINT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "(deprecated) SPELL_PROSELINT: Matching file name regexes",
+      "title": "SPELL_PROSELINT: Matching file name regexes",
       "description": "SPELL_PROSELINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -31925,7 +31933,7 @@
         "string",
         "array"
       ],
-      "title": "(deprecated) SPELL_PROSELINT: Excluding Regex",
+      "title": "SPELL_PROSELINT: Excluding Regex",
       "description": "SPELL_PROSELINT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with SPELL_PROSELINT_CLI_LINT_MODE = project",
       "category": "SPELL_PROSELINT",
       "section": "SCOPE",
@@ -31937,7 +31945,7 @@
         "string",
         "array"
       ],
-      "title": "(deprecated) SPELL_PROSELINT: Including Regex",
+      "title": "SPELL_PROSELINT: Including Regex",
       "description": "SPELL_PROSELINT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with SPELL_PROSELINT_CLI_LINT_MODE = project",
       "category": "SPELL_PROSELINT",
       "section": "SCOPE",
@@ -31946,7 +31954,7 @@
     "SPELL_PROSELINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "SPELL_PROSELINT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "(deprecated) SPELL_PROSELINT: Forward excluded directories in project lint mode",
+      "title": "SPELL_PROSELINT: Forward excluded directories in project lint mode",
       "description": "SPELL_PROSELINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "SPELL_PROSELINT",
@@ -31989,7 +31997,7 @@
     "SPELL_PROSELINT_RULES_PATH": {
       "name": "SPELL_PROSELINT_RULES_PATH",
       "type": "string",
-      "title": "(deprecated) SPELL_PROSELINT: Custom config file path",
+      "title": "SPELL_PROSELINT: Custom config file path",
       "description": "SPELL_PROSELINT: Path where to find linter configuration file",
       "category": "SPELL_PROSELINT",
       "section": "LINTER_COMMAND"
@@ -31997,7 +32005,7 @@
     "SPELL_PROSELINT_TIMEOUT_SECONDS": {
       "name": "SPELL_PROSELINT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "(deprecated) SPELL_PROSELINT: Timeout in seconds",
+      "title": "SPELL_PROSELINT: Timeout in seconds",
       "description": "SPELL_PROSELINT: Maximum duration in seconds of the SPELL_PROSELINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -32009,7 +32017,7 @@
     "SPELL_PROSELINT_UNSECURED_ENV_VARIABLES": {
       "name": "SPELL_PROSELINT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "(deprecated) SPELL_PROSELINT: Unsecured env variables",
+      "title": "SPELL_PROSELINT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling SPELL_PROSELINT and its pre/post commands",
       "default": [],
       "category": "SPELL_PROSELINT",
