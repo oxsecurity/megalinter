@@ -173,6 +173,25 @@ CVE-2026-97048
 CVE-2026-97049
 CVE-2026-97053
 
+# Go 1.27.5 security release (2026-12-08): encoding/json excessive memory consumption,
+# flagged on the toolchain baked into the Go binaries of the images (trivy reads the
+# embedded Go version and does no symbol reachability analysis).
+# - CVE-2026-97050 (GO-2026-7038, golang/go#83251, HIGH): when the
+#   ReportErrorsWithLegacySemantics(true) option is enabled (always set by encoding/json,
+#   off by default in encoding/json/v2), a malicious input makes decoding construct many
+#   error values, so CPU and/or memory use is disproportionate to the input size. The
+#   affected symbols are Decoder.Decode and Unmarshal. The attacker must control the JSON
+#   a binary decodes, and the impact is resource consumption only (a slow or out of
+#   memory one-shot CI job), with no code execution and no data disclosure. Go 1.27.0 to
+#   1.27.4 are affected, fixed in 1.27.5 (Go announcement m-SiZ8ZdQyI).
+# Genuinely fixed: revive, compiled in-repo (GO_IMAGE_VERSION=1.27.5). Not fixed, because
+# no upstream release is built with a fixed toolchain (Go version embedded as read by trivy
+# on the DEV image, 2026-12-17): golangci-lint (go1.27.0), editorconfig-checker (go1.27.1),
+# ls-lint (go1.27.2), shfmt (go1.27.0), terragrunt, tofu and grype (go1.27.3), vale,
+# betterleaks, trivy and the shfmt bundled in the snakefmt venv (go1.27.4).
+# Remove once those binaries are built with go >= 1.27.5.
+CVE-2026-97050
+
 # --- Go x/mod module-authentication (editorconfig-checker, syft, trivy) ---
 # CVE-2026-56864 and CVE-2026-56865 are supply-chain integrity flaws in
 # golang.org/x/mod < 0.40.0: a malicious GOSUMDB could serve arbitrary module content
