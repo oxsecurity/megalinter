@@ -12956,7 +12956,7 @@ Flags:
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=rhysd/actionlint</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">ACTION_ACTIONLINT_VERSION</span><span class="o">=</span><span class="m">1</span>.7.12
 <span class="c"># renovate: datasource=docker depName=koalaman/shellcheck</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">BASH_SHELLCHECK_VERSION</span><span class="o">=</span>v0.11.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">BASH_SHELLCHECK_VERSION</span><span class="o">=</span>v0.12.0
 <span class="k">FROM</span><span class="w"> </span><span class="s">rhysd/actionlint:${ACTION_ACTIONLINT_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">actionlint</span>
 <span class="c"># shellcheck is a dependency for actionlint</span>
 <span class="k">FROM</span><span class="w"> </span><span class="s">koalaman/shellcheck:${BASH_SHELLCHECK_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">shellcheck</span>
