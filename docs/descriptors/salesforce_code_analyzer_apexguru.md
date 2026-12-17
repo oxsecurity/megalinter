@@ -125,6 +125,7 @@ sf code-analyzer run --rule-selector apexguru --workspace . --include-suggestion
 ### Help content
 
 ```shell
+ ›   Warning: @salesforce/cli update available from 2.161.16 to 2.162.7.
 Analyze your code with a selection of rules to ensure good coding practices.
 
 USAGE

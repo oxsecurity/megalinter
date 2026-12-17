@@ -99,7 +99,7 @@
       "status": "incomplete"
     },
     "compose-lint": {
-      "changed_at": "2026-12-13",
+      "changed_at": "2026-12-17",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -142,7 +142,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.11.1\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
+                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.12.0\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
               ]
             },
             "linter_name": "compose-lint",
@@ -161,10 +161,10 @@
         ]
       },
       "descriptor_id": "COMPOSE",
-      "descriptor_sha256": "e946379e589f96f0abb48b060bf7801a11c536738e7a762fd30720bb201d767f",
+      "descriptor_sha256": "2abd97eeabe1f75f5d5912574540ea3dd857ac34292933ff7f8bbe45e3a5a81c",
       "descriptor_url": "https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
       "errors": [],
-      "last_success_at": "2026-12-13",
+      "last_success_at": "2026-12-17",
       "linters": {
         "COMPOSE_COMPOSE_LINT": {
           "linter_name": "compose-lint",
