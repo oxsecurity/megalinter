@@ -58,7 +58,7 @@ compose-lint does not validate the Compose schema, lint Dockerfiles or scan imag
 
 ## Use this plugin
 
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
+Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
 
 ```yaml
 PLUGINS:
@@ -98,15 +98,15 @@ MegaLinter runs these commands when it loads the plugin (only `RUN` instructions
 
 ```dockerfile
 RUN python3 -m venv /venvs/compose-lint && \
-    /venvs/compose-lint/bin/pip install --no-cache-dir "compose-lint==1.11.1" && \
+    /venvs/compose-lint/bin/pip install --no-cache-dir "compose-lint==1.12.0" && \
     ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint
 ```
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## Known errors and resolutions
 
@@ -129,7 +129,7 @@ compose-lint could not read part of the stack (for example an unresolved 'includ
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-13, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-17, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

@@ -53,7 +53,6 @@
         "SPELL_CODESPELL",
         "SPELL_TYPOS",
         "SQL_SQLFLUFF",
-        "TEKTON_TEKTON_LINT",
         "XML_XMLLINT",
         "YAML_PRETTIER",
         "YAML_YAMLLINT",

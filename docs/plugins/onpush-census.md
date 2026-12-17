@@ -55,7 +55,7 @@ The run fails on &#x27;blocked&#x27; components; set &#x27;ANGULAR_ONPUSH_CENSUS
 
 ## Use this plugin
 
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
+Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
 
 ```yaml
 PLUGINS:
@@ -103,9 +103,9 @@ RUN npm install -g --ignore-scripts --no-audit --no-fund onpush-census@0.2.0
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 

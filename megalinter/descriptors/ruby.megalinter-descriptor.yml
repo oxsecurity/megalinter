@@ -83,7 +83,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=rubygems depName=rubocop
-          ARG GEM_RUBOCOP_VERSION=1.92.3
+          ARG GEM_RUBOCOP_VERSION=1.93.0
         - |-
           # renovate: datasource=rubygems depName=rubocop-github
           ARG GEM_RUBOCOP_GITHUB_VERSION=0.30.0
@@ -98,7 +98,7 @@ linters:
           ARG GEM_RUBOCOP_RAKE_VERSION=0.7.1
         - |-
           # renovate: datasource=rubygems depName=rubocop-rspec
-          ARG GEM_RUBOCOP_RSPEC_VERSION=3.10.2
+          ARG GEM_RUBOCOP_RSPEC_VERSION=3.11.0
       gem:
         - rubocop:${GEM_RUBOCOP_VERSION}
         - rubocop-github:${GEM_RUBOCOP_GITHUB_VERSION}

@@ -27,7 +27,7 @@ comments: false
 
 <div class="ml-hero-counts" markdown>
 <!-- home-counts-start -->
-**133 linters** for [**67 languages**](supported-linters.md#languages), [**23 formats**](supported-linters.md#formats) and [**22 tooling formats**](supported-linters.md#tooling-formats), in one open-source tool. Run it in your CI, on your machine, or let your coding agent run it and fix what it finds.
+**129 linters** for [**66 languages**](supported-linters.md#languages), [**22 formats**](supported-linters.md#formats) and [**20 tooling formats**](supported-linters.md#tooling-formats), in one open-source tool. Run it in your CI, on your machine, or let your coding agent run it and fix what it finds.
 <!-- home-counts-end -->
 </div>
 
@@ -67,10 +67,10 @@ npx mega-linter-runner --install
 
 <!-- home-stats-start -->
 <div class="ml-stats" markdown="0">
-<div class="ml-stat"><strong>133</strong><span>linters, and your own with plugins</span></div>
-<div class="ml-stat"><strong>67</strong><span>languages, and 45 file formats</span></div>
-<div class="ml-stat"><strong>30.5M</strong><span>Docker pulls</span></div>
-<div class="ml-stat"><strong>6,521</strong><span>repositories use it</span></div>
+<div class="ml-stat"><strong>129</strong><span>linters, and your own with plugins</span></div>
+<div class="ml-stat"><strong>66</strong><span>languages, and 42 file formats</span></div>
+<div class="ml-stat"><strong>30.3M</strong><span>Docker pulls</span></div>
+<div class="ml-stat"><strong>6,525</strong><span>repositories use it</span></div>
 </div>
 <!-- home-stats-end -->
 
@@ -90,32 +90,32 @@ npx mega-linter-runner --install
 <!-- home-users-start -->
 <div class="ml-users" markdown="0">
 <div class="ml-users-track">
-<a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2764 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
-<a class="ml-user" href="https://github.com/github/local-action" target="_blank" title="github/local-action (467 stars)"><img src="https://avatars.githubusercontent.com/u/9919?s=96&v=4" alt="" loading="lazy"><span>GitHub</span></a>
+<a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2765 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
+<a class="ml-user" href="https://github.com/github/local-action" target="_blank" title="github/local-action (469 stars)"><img src="https://avatars.githubusercontent.com/u/9919?s=96&v=4" alt="" loading="lazy"><span>GitHub</span></a>
 <a class="ml-user" href="https://github.com/awslabs/aws-deployment-framework" target="_blank" title="awslabs/aws-deployment-framework (703 stars)"><img src="https://avatars.githubusercontent.com/u/3299148?s=96&v=4" alt="" loading="lazy"><span>AWS Labs</span></a>
 <a class="ml-user" href="https://github.com/GoogleCloudPlatform/apigee-samples" target="_blank" title="GoogleCloudPlatform/apigee-samples (143 stars)"><img src="https://avatars.githubusercontent.com/u/2810941?s=96&v=4" alt="" loading="lazy"><span>Google Cloud</span></a>
 <a class="ml-user" href="https://github.com/Boeing/config-file-validator" target="_blank" title="Boeing/config-file-validator (519 stars)"><img src="https://avatars.githubusercontent.com/u/13895029?s=96&v=4" alt="" loading="lazy"><span>Boeing</span></a>
 <a class="ml-user" href="https://github.com/NationalSecurityAgency/emissary" target="_blank" title="NationalSecurityAgency/emissary (339 stars)"><img src="https://avatars.githubusercontent.com/u/11298292?s=96&v=4" alt="" loading="lazy"><span>NSA</span></a>
-<a class="ml-user" href="https://github.com/cisagov/ScubaGear" target="_blank" title="cisagov/ScubaGear (2855 stars)"><img src="https://avatars.githubusercontent.com/u/18539691?s=96&v=4" alt="" loading="lazy"><span>CISA</span></a>
+<a class="ml-user" href="https://github.com/cisagov/ScubaGear" target="_blank" title="cisagov/ScubaGear (2863 stars)"><img src="https://avatars.githubusercontent.com/u/18539691?s=96&v=4" alt="" loading="lazy"><span>CISA</span></a>
 <a class="ml-user" href="https://github.com/elastic/go-elasticsearch" target="_blank" title="elastic/go-elasticsearch (6066 stars)"><img src="https://avatars.githubusercontent.com/u/6764390?s=96&v=4" alt="" loading="lazy"><span>Elastic</span></a>
 <a class="ml-user" href="https://github.com/Azure/ARO-RP" target="_blank" title="Azure/ARO-RP (123 stars)"><img src="https://avatars.githubusercontent.com/u/6844498?s=96&v=4" alt="" loading="lazy"><span>Microsoft Azure</span></a>
 <a class="ml-user" href="https://github.com/RedHatProductSecurity/oscal-profiles" target="_blank" title="RedHatProductSecurity/oscal-profiles (8 stars)"><img src="https://avatars.githubusercontent.com/u/8826520?s=96&v=4" alt="" loading="lazy"><span>Red Hat</span></a>
-<a class="ml-user" href="https://github.com/nektos/act" target="_blank" title="nektos/act (72924 stars)"><img src="https://avatars.githubusercontent.com/u/3813618?s=96&v=4" alt="" loading="lazy"><span>nektos/act</span></a>
+<a class="ml-user" href="https://github.com/nektos/act" target="_blank" title="nektos/act (72953 stars)"><img src="https://avatars.githubusercontent.com/u/3813618?s=96&v=4" alt="" loading="lazy"><span>nektos/act</span></a>
 <a class="ml-user" href="https://github.com/newrelic/newrelic-python-agent" target="_blank" title="newrelic/newrelic-python-agent (223 stars)"><img src="https://avatars.githubusercontent.com/u/31739?s=96&v=4" alt="" loading="lazy"><span>New Relic</span></a>
 <a class="ml-user" href="https://github.com/philips-software/amp-embedded-infra-lib" target="_blank" title="philips-software/amp-embedded-infra-lib (272 stars)"><img src="https://avatars.githubusercontent.com/u/39734771?s=96&v=4" alt="" loading="lazy"><span>Philips</span></a>
 <a class="ml-user" href="https://github.com/ZEISS/libczi" target="_blank" title="ZEISS/libczi (71 stars)"><img src="https://avatars.githubusercontent.com/u/36280239?s=96&v=4" alt="" loading="lazy"><span>ZEISS</span></a>
-<a class="ml-user" href="https://github.com/ExpediaGroup/mockql-rs" target="_blank" title="ExpediaGroup/mockql-rs (6 stars)"><img src="https://avatars.githubusercontent.com/u/38541875?s=96&v=4" alt="" loading="lazy"><span>Expedia Group</span></a>
+<a class="ml-user" href="https://github.com/ExpediaGroup/mockql-rs" target="_blank" title="ExpediaGroup/mockql-rs (7 stars)"><img src="https://avatars.githubusercontent.com/u/38541875?s=96&v=4" alt="" loading="lazy"><span>Expedia Group</span></a>
 <a class="ml-user" href="https://github.com/linuxfoundation/lfx-mcp" target="_blank" title="linuxfoundation/lfx-mcp (21 stars)"><img src="https://avatars.githubusercontent.com/u/1040002?s=96&v=4" alt="" loading="lazy"><span>Linux Foundation</span></a>
 <a class="ml-user" href="https://github.com/dysonltd/commitment-issues" target="_blank" title="dysonltd/commitment-issues (20 stars)"><img src="https://avatars.githubusercontent.com/u/85133840?s=96&v=4" alt="" loading="lazy"><span>Dyson</span></a>
 <a class="ml-user" href="https://github.com/XeroAPI/Xero-OpenAPI" target="_blank" title="XeroAPI/Xero-OpenAPI (142 stars)"><img src="https://avatars.githubusercontent.com/u/242786?s=96&v=4" alt="" loading="lazy"><span>Xero</span></a>
-<a class="ml-user" href="https://github.com/PRQL/prql" target="_blank" title="PRQL/prql (10960 stars)"><img src="https://avatars.githubusercontent.com/u/102252800?s=96&v=4" alt="" loading="lazy"><span>PRQL</span></a>
+<a class="ml-user" href="https://github.com/PRQL/prql" target="_blank" title="PRQL/prql (10961 stars)"><img src="https://avatars.githubusercontent.com/u/102252800?s=96&v=4" alt="" loading="lazy"><span>PRQL</span></a>
 <a class="ml-user" href="https://github.com/ministryofjustice/aws-root-account" target="_blank" title="ministryofjustice/aws-root-account (84 stars)"><img src="https://avatars.githubusercontent.com/u/2203574?s=96&v=4" alt="" loading="lazy"><span>UK Ministry of Justice</span></a>
 <a class="ml-user" href="https://github.com/GSA/site-scanning-engine" target="_blank" title="GSA/site-scanning-engine (33 stars)"><img src="https://avatars.githubusercontent.com/u/643070?s=96&v=4" alt="" loading="lazy"><span>U.S. General Services Administration</span></a>
 <a class="ml-user" href="https://github.com/OpenZeppelin/secure-development-cookbook" target="_blank" title="OpenZeppelin/secure-development-cookbook (6 stars)"><img src="https://avatars.githubusercontent.com/u/20820676?s=96&v=4" alt="" loading="lazy"><span>OpenZeppelin</span></a>
 <a class="ml-user" href="https://github.com/apigee/devrel" target="_blank" title="apigee/devrel (222 stars)"><img src="https://avatars.githubusercontent.com/u/19557821?s=96&v=4" alt="" loading="lazy"><span>Apigee</span></a>
-<a class="ml-user" href="https://github.com/uxlfoundation/oneDNN" target="_blank" title="uxlfoundation/oneDNN (4108 stars)"><img src="https://avatars.githubusercontent.com/u/144704571?s=96&v=4" alt="" loading="lazy"><span>UXL Foundation</span></a>
-<a class="ml-user" href="https://github.com/bevyengine/bevy-website" target="_blank" title="bevyengine/bevy-website (252 stars)"><img src="https://avatars.githubusercontent.com/u/60047606?s=96&v=4" alt="" loading="lazy"><span>Bevy</span></a>
-<a class="ml-user" href="https://github.com/OvertureMaps/docs" target="_blank" title="OvertureMaps/docs (96 stars)"><img src="https://avatars.githubusercontent.com/u/120673461?s=96&v=4" alt="" loading="lazy"><span>Overture Maps</span></a>
+<a class="ml-user" href="https://github.com/uxlfoundation/oneDNN" target="_blank" title="uxlfoundation/oneDNN (4111 stars)"><img src="https://avatars.githubusercontent.com/u/144704571?s=96&v=4" alt="" loading="lazy"><span>UXL Foundation</span></a>
+<a class="ml-user" href="https://github.com/bevyengine/bevy-website" target="_blank" title="bevyengine/bevy-website (251 stars)"><img src="https://avatars.githubusercontent.com/u/60047606?s=96&v=4" alt="" loading="lazy"><span>Bevy</span></a>
+<a class="ml-user" href="https://github.com/OvertureMaps/docs" target="_blank" title="OvertureMaps/docs (97 stars)"><img src="https://avatars.githubusercontent.com/u/120673461?s=96&v=4" alt="" loading="lazy"><span>Overture Maps</span></a>
 <a class="ml-user" href="https://github.com/argoproj-labs/training-material" target="_blank" title="argoproj-labs/training-material (12 stars)"><img src="https://avatars.githubusercontent.com/u/49503628?s=96&v=4" alt="" loading="lazy"><span>Argo</span></a>
 <a class="ml-user" href="https://github.com/input-output-hk/atala-prism" target="_blank" title="input-output-hk/atala-prism (5 stars)"><img src="https://avatars.githubusercontent.com/u/12909177?s=96&v=4" alt="" loading="lazy"><span>Input Output</span></a>
 <a class="ml-user" href="https://github.com/rasa/scoops" target="_blank" title="rasa/scoops (88 stars)"><img src="https://avatars.githubusercontent.com/u/220772?s=96&v=4" alt="" loading="lazy"><span>Rasa</span></a>
@@ -123,32 +123,32 @@ npx mega-linter-runner --install
 <a class="ml-user" href="https://github.com/pantheon-systems/documentation" target="_blank" title="pantheon-systems/documentation (207 stars)"><img src="https://avatars.githubusercontent.com/u/513357?s=96&v=4" alt="" loading="lazy"><span>Pantheon</span></a>
 <a class="ml-user" href="https://github.com/hackclub/hackatime-desktop" target="_blank" title="hackclub/hackatime-desktop (32 stars)"><img src="https://avatars.githubusercontent.com/u/5633654?s=96&v=4" alt="" loading="lazy"><span>Hack Club</span></a>
 <div class="ml-users-copy" aria-hidden="true" inert>
-<a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2764 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
-<a class="ml-user" href="https://github.com/github/local-action" target="_blank" title="github/local-action (467 stars)"><img src="https://avatars.githubusercontent.com/u/9919?s=96&v=4" alt="" loading="lazy"><span>GitHub</span></a>
+<a class="ml-user" href="https://github.com/microsoft/code-with-engineering-playbook" target="_blank" title="microsoft/code-with-engineering-playbook (2765 stars)"><img src="https://avatars.githubusercontent.com/u/6154722?s=96&v=4" alt="" loading="lazy"><span>Microsoft</span></a>
+<a class="ml-user" href="https://github.com/github/local-action" target="_blank" title="github/local-action (469 stars)"><img src="https://avatars.githubusercontent.com/u/9919?s=96&v=4" alt="" loading="lazy"><span>GitHub</span></a>
 <a class="ml-user" href="https://github.com/awslabs/aws-deployment-framework" target="_blank" title="awslabs/aws-deployment-framework (703 stars)"><img src="https://avatars.githubusercontent.com/u/3299148?s=96&v=4" alt="" loading="lazy"><span>AWS Labs</span></a>
 <a class="ml-user" href="https://github.com/GoogleCloudPlatform/apigee-samples" target="_blank" title="GoogleCloudPlatform/apigee-samples (143 stars)"><img src="https://avatars.githubusercontent.com/u/2810941?s=96&v=4" alt="" loading="lazy"><span>Google Cloud</span></a>
 <a class="ml-user" href="https://github.com/Boeing/config-file-validator" target="_blank" title="Boeing/config-file-validator (519 stars)"><img src="https://avatars.githubusercontent.com/u/13895029?s=96&v=4" alt="" loading="lazy"><span>Boeing</span></a>
 <a class="ml-user" href="https://github.com/NationalSecurityAgency/emissary" target="_blank" title="NationalSecurityAgency/emissary (339 stars)"><img src="https://avatars.githubusercontent.com/u/11298292?s=96&v=4" alt="" loading="lazy"><span>NSA</span></a>
-<a class="ml-user" href="https://github.com/cisagov/ScubaGear" target="_blank" title="cisagov/ScubaGear (2855 stars)"><img src="https://avatars.githubusercontent.com/u/18539691?s=96&v=4" alt="" loading="lazy"><span>CISA</span></a>
+<a class="ml-user" href="https://github.com/cisagov/ScubaGear" target="_blank" title="cisagov/ScubaGear (2863 stars)"><img src="https://avatars.githubusercontent.com/u/18539691?s=96&v=4" alt="" loading="lazy"><span>CISA</span></a>
 <a class="ml-user" href="https://github.com/elastic/go-elasticsearch" target="_blank" title="elastic/go-elasticsearch (6066 stars)"><img src="https://avatars.githubusercontent.com/u/6764390?s=96&v=4" alt="" loading="lazy"><span>Elastic</span></a>
 <a class="ml-user" href="https://github.com/Azure/ARO-RP" target="_blank" title="Azure/ARO-RP (123 stars)"><img src="https://avatars.githubusercontent.com/u/6844498?s=96&v=4" alt="" loading="lazy"><span>Microsoft Azure</span></a>
 <a class="ml-user" href="https://github.com/RedHatProductSecurity/oscal-profiles" target="_blank" title="RedHatProductSecurity/oscal-profiles (8 stars)"><img src="https://avatars.githubusercontent.com/u/8826520?s=96&v=4" alt="" loading="lazy"><span>Red Hat</span></a>
-<a class="ml-user" href="https://github.com/nektos/act" target="_blank" title="nektos/act (72924 stars)"><img src="https://avatars.githubusercontent.com/u/3813618?s=96&v=4" alt="" loading="lazy"><span>nektos/act</span></a>
+<a class="ml-user" href="https://github.com/nektos/act" target="_blank" title="nektos/act (72953 stars)"><img src="https://avatars.githubusercontent.com/u/3813618?s=96&v=4" alt="" loading="lazy"><span>nektos/act</span></a>
 <a class="ml-user" href="https://github.com/newrelic/newrelic-python-agent" target="_blank" title="newrelic/newrelic-python-agent (223 stars)"><img src="https://avatars.githubusercontent.com/u/31739?s=96&v=4" alt="" loading="lazy"><span>New Relic</span></a>
 <a class="ml-user" href="https://github.com/philips-software/amp-embedded-infra-lib" target="_blank" title="philips-software/amp-embedded-infra-lib (272 stars)"><img src="https://avatars.githubusercontent.com/u/39734771?s=96&v=4" alt="" loading="lazy"><span>Philips</span></a>
 <a class="ml-user" href="https://github.com/ZEISS/libczi" target="_blank" title="ZEISS/libczi (71 stars)"><img src="https://avatars.githubusercontent.com/u/36280239?s=96&v=4" alt="" loading="lazy"><span>ZEISS</span></a>
-<a class="ml-user" href="https://github.com/ExpediaGroup/mockql-rs" target="_blank" title="ExpediaGroup/mockql-rs (6 stars)"><img src="https://avatars.githubusercontent.com/u/38541875?s=96&v=4" alt="" loading="lazy"><span>Expedia Group</span></a>
+<a class="ml-user" href="https://github.com/ExpediaGroup/mockql-rs" target="_blank" title="ExpediaGroup/mockql-rs (7 stars)"><img src="https://avatars.githubusercontent.com/u/38541875?s=96&v=4" alt="" loading="lazy"><span>Expedia Group</span></a>
 <a class="ml-user" href="https://github.com/linuxfoundation/lfx-mcp" target="_blank" title="linuxfoundation/lfx-mcp (21 stars)"><img src="https://avatars.githubusercontent.com/u/1040002?s=96&v=4" alt="" loading="lazy"><span>Linux Foundation</span></a>
 <a class="ml-user" href="https://github.com/dysonltd/commitment-issues" target="_blank" title="dysonltd/commitment-issues (20 stars)"><img src="https://avatars.githubusercontent.com/u/85133840?s=96&v=4" alt="" loading="lazy"><span>Dyson</span></a>
 <a class="ml-user" href="https://github.com/XeroAPI/Xero-OpenAPI" target="_blank" title="XeroAPI/Xero-OpenAPI (142 stars)"><img src="https://avatars.githubusercontent.com/u/242786?s=96&v=4" alt="" loading="lazy"><span>Xero</span></a>
-<a class="ml-user" href="https://github.com/PRQL/prql" target="_blank" title="PRQL/prql (10960 stars)"><img src="https://avatars.githubusercontent.com/u/102252800?s=96&v=4" alt="" loading="lazy"><span>PRQL</span></a>
+<a class="ml-user" href="https://github.com/PRQL/prql" target="_blank" title="PRQL/prql (10961 stars)"><img src="https://avatars.githubusercontent.com/u/102252800?s=96&v=4" alt="" loading="lazy"><span>PRQL</span></a>
 <a class="ml-user" href="https://github.com/ministryofjustice/aws-root-account" target="_blank" title="ministryofjustice/aws-root-account (84 stars)"><img src="https://avatars.githubusercontent.com/u/2203574?s=96&v=4" alt="" loading="lazy"><span>UK Ministry of Justice</span></a>
 <a class="ml-user" href="https://github.com/GSA/site-scanning-engine" target="_blank" title="GSA/site-scanning-engine (33 stars)"><img src="https://avatars.githubusercontent.com/u/643070?s=96&v=4" alt="" loading="lazy"><span>U.S. General Services Administration</span></a>
 <a class="ml-user" href="https://github.com/OpenZeppelin/secure-development-cookbook" target="_blank" title="OpenZeppelin/secure-development-cookbook (6 stars)"><img src="https://avatars.githubusercontent.com/u/20820676?s=96&v=4" alt="" loading="lazy"><span>OpenZeppelin</span></a>
 <a class="ml-user" href="https://github.com/apigee/devrel" target="_blank" title="apigee/devrel (222 stars)"><img src="https://avatars.githubusercontent.com/u/19557821?s=96&v=4" alt="" loading="lazy"><span>Apigee</span></a>
-<a class="ml-user" href="https://github.com/uxlfoundation/oneDNN" target="_blank" title="uxlfoundation/oneDNN (4108 stars)"><img src="https://avatars.githubusercontent.com/u/144704571?s=96&v=4" alt="" loading="lazy"><span>UXL Foundation</span></a>
-<a class="ml-user" href="https://github.com/bevyengine/bevy-website" target="_blank" title="bevyengine/bevy-website (252 stars)"><img src="https://avatars.githubusercontent.com/u/60047606?s=96&v=4" alt="" loading="lazy"><span>Bevy</span></a>
-<a class="ml-user" href="https://github.com/OvertureMaps/docs" target="_blank" title="OvertureMaps/docs (96 stars)"><img src="https://avatars.githubusercontent.com/u/120673461?s=96&v=4" alt="" loading="lazy"><span>Overture Maps</span></a>
+<a class="ml-user" href="https://github.com/uxlfoundation/oneDNN" target="_blank" title="uxlfoundation/oneDNN (4111 stars)"><img src="https://avatars.githubusercontent.com/u/144704571?s=96&v=4" alt="" loading="lazy"><span>UXL Foundation</span></a>
+<a class="ml-user" href="https://github.com/bevyengine/bevy-website" target="_blank" title="bevyengine/bevy-website (251 stars)"><img src="https://avatars.githubusercontent.com/u/60047606?s=96&v=4" alt="" loading="lazy"><span>Bevy</span></a>
+<a class="ml-user" href="https://github.com/OvertureMaps/docs" target="_blank" title="OvertureMaps/docs (97 stars)"><img src="https://avatars.githubusercontent.com/u/120673461?s=96&v=4" alt="" loading="lazy"><span>Overture Maps</span></a>
 <a class="ml-user" href="https://github.com/argoproj-labs/training-material" target="_blank" title="argoproj-labs/training-material (12 stars)"><img src="https://avatars.githubusercontent.com/u/49503628?s=96&v=4" alt="" loading="lazy"><span>Argo</span></a>
 <a class="ml-user" href="https://github.com/input-output-hk/atala-prism" target="_blank" title="input-output-hk/atala-prism (5 stars)"><img src="https://avatars.githubusercontent.com/u/12909177?s=96&v=4" alt="" loading="lazy"><span>Input Output</span></a>
 <a class="ml-user" href="https://github.com/rasa/scoops" target="_blank" title="rasa/scoops (88 stars)"><img src="https://avatars.githubusercontent.com/u/220772?s=96&v=4" alt="" loading="lazy"><span>Rasa</span></a>

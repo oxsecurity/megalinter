@@ -29,7 +29,7 @@ ty runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHO
 
 ## ty documentation
 
-- Version in MegaLinter: **0.0.111**
+- Version in MegaLinter: **0.0.115**
 - Visit [Official Web Site](https://docs.astral.sh/ty/){target=_blank}
 - See [How to configure ty rules](https://docs.astral.sh/ty/configuration/){target=_blank}
 - See [How to disable ty rules in files](https://docs.astral.sh/ty/configuration/#suppression){target=_blank}
@@ -79,9 +79,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        71        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        69        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
 
 ## Behind the scenes
 
@@ -133,11 +133,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=ty
-ARG PIP_TY_VERSION=0.0.111
+ARG PIP_TY_VERSION=0.0.115
 ```
 
 - PIP packages (Python):
-  - [ty==0.0.111](https://pypi.org/project/ty/0.0.111)
+  - [ty==0.0.115](https://pypi.org/project/ty/0.0.115)
 
 ### Installation without Docker (native mode)
 
@@ -163,7 +163,7 @@ NATIVE_LINTERS: [PYTHON_TY]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_TY"
     uv venv "$INSTALL_DIR" --python ">=3.8"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ty==0.0.111"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ty==0.0.115"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -172,7 +172,7 @@ NATIVE_LINTERS: [PYTHON_TY]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_TY"
     uv venv "$INSTALL_DIR" --python ">=3.8"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ty==0.0.111"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ty==0.0.115"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
