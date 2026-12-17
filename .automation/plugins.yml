@@ -99,3 +99,9 @@ plugins:
     docUrl: https://tmatens.github.io/compose-lint/megalinter/
     pluginUrl: https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml
     author: "[Todd Matens](https://github.com/tmatens)"
+  # cve-lite-cli for dependency vulnerabilities in lockfiles
+  - name: cve-lite-cli
+    description: OWASP dependency vulnerability scanner for npm, pnpm, Yarn and Bun lockfiles that prints the upgrade fixing each finding (REPOSITORY_CVE_LITE_CLI)
+    docUrl: https://owasp.org/cve-lite-cli/docs/workflow-integration#megalinter
+    pluginUrl: https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml
+    author: "[Sonu Kapoor](https://github.com/sonukapoor)"
