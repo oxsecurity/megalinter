@@ -27,6 +27,8 @@ concurrency:
 jobs:
   matrix:
     name: Compute the matrix
+    # Renovate bumps descriptor versions, which makes their native locks stale until the "Auto-Update Linters" workflow refreshes them after merge: the native installs refuse stale locks
+    if: ${{ !startsWith(github.head_ref, 'renovate/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -84,12 +86,12 @@ jobs:
         run: python -m pip install -e . jsonschema
       - name: Setup Ruby
         if: contains(matrix.host_runtimes, 'ruby')
-        uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
+        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           ruby-version: "3.4"
       - name: Setup R
         if: contains(matrix.host_runtimes, 'r')
-        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
       - name: Setup PHP
         if: contains(matrix.host_runtimes, 'php')
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0

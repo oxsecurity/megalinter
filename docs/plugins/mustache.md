@@ -50,7 +50,7 @@ Plugin to validate [Logstash](https://www.elastic.co/guide/en/logstash/current/c
 
 ## Use this plugin
 
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
+Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
 
 ```yaml
 PLUGINS:
@@ -94,9 +94,9 @@ RUN ML_THIRD_PARTY_DIR="/third-party/mustache" \\
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 

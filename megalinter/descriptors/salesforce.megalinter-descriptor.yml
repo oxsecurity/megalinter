@@ -18,7 +18,7 @@ install:
       ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
     - |-
       # renovate: datasource=npm depName=sfdx-hardis
-      ARG SFDX_HARDIS_VERSION=8.27.0
+      ARG SFDX_HARDIS_VERSION=8.28.0
     - ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
     - ENV PATH="$JAVA_HOME/bin:${PATH}"
     - ENV XDG_DATA_HOME=/usr/local/share
@@ -152,8 +152,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       eclipse:
         - name: pmd-eclipse-plugin
@@ -310,8 +309,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Code Analyzer
@@ -434,8 +432,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack
@@ -557,8 +554,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack
@@ -679,8 +675,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack

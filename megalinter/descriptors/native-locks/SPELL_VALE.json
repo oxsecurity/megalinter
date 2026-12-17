@@ -9,72 +9,72 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "4a59f52678b4e6bd55846fb6c22371ed531a274a614ea8e4d51a365c365b563e",
-          "size": 12160384,
-          "url": "https://github.com/vale-cli/vale/releases/download/v3.28.1/vale_3.28.1_macOS_64-bit.tar.gz",
+          "sha256": "5c983d634074ea0a7a9b40e6450dff1035f2b406a3f79b130ec4cddd8ff14675",
+          "size": 12323610,
+          "url": "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_macOS_64-bit.tar.gz",
           "verification": [
-            "github_release_attestation:vale-cli/vale@v3.28.1"
+            "github_release_attestation:vale-cli/vale@v3.29.0"
           ]
         }
       ],
-      "version": "3.28.1"
+      "version": "3.29.0"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "b5362c16d2c95db9d773078b957f5bd59cef27d05dac34c5248a93fed130e9f1",
-          "size": 11347700,
-          "url": "https://github.com/vale-cli/vale/releases/download/v3.28.1/vale_3.28.1_macOS_arm64.tar.gz",
+          "sha256": "62b0eb911aa9255ad4520afa5284d0b8a27f11eea5ffe40390a1eaaca9baab73",
+          "size": 11504978,
+          "url": "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_macOS_arm64.tar.gz",
           "verification": [
-            "github_release_attestation:vale-cli/vale@v3.28.1"
+            "github_release_attestation:vale-cli/vale@v3.29.0"
           ]
         }
       ],
-      "version": "3.28.1"
+      "version": "3.29.0"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "068954ad869ebec24b8dec6ebcd1cbb1fd5f5a83e966a35baedfae8b2cdc093a",
-          "size": 11990025,
-          "url": "https://github.com/vale-cli/vale/releases/download/v3.28.1/vale_3.28.1_Linux_64-bit.tar.gz",
+          "sha256": "00356ae1bacd1160aa415664f3ed0d34ce9ef5319c61d31123a97366ea1a2f64",
+          "size": 12151982,
+          "url": "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_64-bit.tar.gz",
           "verification": [
-            "github_release_attestation:vale-cli/vale@v3.28.1"
+            "github_release_attestation:vale-cli/vale@v3.29.0"
           ]
         }
       ],
-      "version": "3.28.1"
+      "version": "3.29.0"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "af0ca36ec6133ba20093295591e43ed2823b2632520d1f3811293aa4cbe758f2",
-          "size": 10952017,
-          "url": "https://github.com/vale-cli/vale/releases/download/v3.28.1/vale_3.28.1_Linux_arm64.tar.gz",
+          "sha256": "ffff63b3aaf97ca3c7e0a0c5226a8ddf7c21f21f1695e40461b0037d2189ba74",
+          "size": 11112100,
+          "url": "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_arm64.tar.gz",
           "verification": [
-            "github_release_attestation:vale-cli/vale@v3.28.1"
+            "github_release_attestation:vale-cli/vale@v3.29.0"
           ]
         }
       ],
-      "version": "3.28.1"
+      "version": "3.29.0"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "5ad37282f16f3903bb2ec89a7b7b9e718ef838577ffc1657f892a0068cd9b0f3",
-          "size": 12205137,
-          "url": "https://github.com/vale-cli/vale/releases/download/v3.28.1/vale_3.28.1_Windows_64-bit.zip",
+          "sha256": "5977efcb833248b69c870759c74d368cdaf8845103ac59b986cad1467affc1a0",
+          "size": 12370014,
+          "url": "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Windows_64-bit.zip",
           "verification": [
-            "github_release_attestation:vale-cli/vale@v3.28.1"
+            "github_release_attestation:vale-cli/vale@v3.29.0"
           ]
         }
       ],
-      "version": "3.28.1"
+      "version": "3.29.0"
     }
   },
-  "spec_hash": "0d05173e5592c8340f43f59aca7094cd0e48c99e705039b3de47d215630bf330"
+  "spec_hash": "31eff347375a236024cce45928ce498ca61319a62a7f252e1662fce8cbae168a"
 }

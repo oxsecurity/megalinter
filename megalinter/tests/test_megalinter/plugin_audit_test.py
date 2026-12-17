@@ -277,6 +277,31 @@ class plugin_audit_test(unittest.TestCase):
                     )
                 )
 
+    @mock.patch.dict(os.environ, {"MEGALINTER_NATIVE": "true"})
+    @mock.patch.object(plugin_factory, "process_install")
+    def test_native_plugin_trust_only_allows_descriptor_loading(self, install):
+        name = "complete.megalinter-descriptor.yml"
+        text = read_fixture("mega-linter-plugin-complete", name)
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(
+                plugin_factory.utils, "get_descriptor_dir", return_value=folder
+            ),
+            mock.patch.object(
+                plugin_factory, "list_plugins", return_value=[COMPLETE_URL]
+            ),
+            mock.patch.object(plugin_factory.remote_fetch, "get") as fetch,
+        ):
+            fetch.return_value = mock.Mock(status_code=200, content=text.encode())
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            plugin_factory.initialize_plugins("test")
+            fetch.assert_not_called()
+
+            os.environ["NATIVE_TRUST_REPO_COMMANDS"] = "true"
+            plugin_factory.initialize_plugins("test")
+            self.assertTrue(os.path.isfile(os.path.join(folder, name)))
+            install.assert_not_called()
+
     def test_unreachable_keeps_previous_results(self):
         text = read_fixture(
             "mega-linter-plugin-minimal", "minimal.megalinter-descriptor.yml"
