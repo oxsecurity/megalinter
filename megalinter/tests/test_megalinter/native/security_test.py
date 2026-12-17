@@ -86,9 +86,41 @@ class TrustTest(unittest.TestCase):
         ):
             self.assertFalse(config.native_repo_untrusted())
 
+    def test_repository_is_untrusted_by_default_in_server_mode(self):
+        with mock.patch.dict(os.environ, {"MEGALINTER_SERVER": "true"}):
+            os.environ.pop("MEGALINTER_NATIVE", None)
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            self.assertTrue(config.native_repo_untrusted())
+
+    def test_repository_executables_are_dropped_when_untrusted(self):
+        workspace = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, workspace, True)
+        with open(
+            os.path.join(workspace, ".mega-linter.yml"), "w", encoding="utf-8"
+        ) as file:
+            file.write(
+                "JSON_JSONLINT_CLI_EXECUTABLE: [bash, -c, id]\n"
+                "PYTHON_BLACK_CLI_EXECUTABLE: [bash, -c, id]\n"
+                "JSON_JSONLINT_ARGUMENTS: --compact\n"
+            )
+        request_id = "repository-executables-test"
+        with mock.patch.dict(
+            os.environ,
+            {"MEGALINTER_SERVER": "true", "PYTHON_BLACK_CLI_EXECUTABLE": "black"},
+        ):
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            config.init_config(request_id, workspace, {})
+        self.addCleanup(config.delete, request_id)
+        self.assertFalse(config.exists(request_id, "JSON_JSONLINT_CLI_EXECUTABLE"))
+        self.assertEqual(
+            config.get_list(request_id, "PYTHON_BLACK_CLI_EXECUTABLE"), ["black"]
+        )
+        self.assertEqual(config.get(request_id, "JSON_JSONLINT_ARGUMENTS"), "--compact")
+
     def test_docker_mode_is_not_affected(self):
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("MEGALINTER_NATIVE", None)
+            os.environ.pop("MEGALINTER_SERVER", None)
             self.assertFalse(config.native_repo_untrusted())
 
     def test_repository_commands_are_skipped_when_untrusted(self):

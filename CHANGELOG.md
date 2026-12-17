@@ -12,7 +12,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Remote configuration only reaches public addresses**: MegaLinter no longer downloads `LINTER_RULES_PATH`, `<LINTER>_RULES_PATH`, `EXTENDS` or `PLUGINS` from loopback, private or link-local addresses (cloud metadata services included), see [Remote configuration fetches](https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches)
     - To keep using configuration hosted on an internal server, set **`REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true`** in the environment of the job (it is ignored in `.mega-linter.yml`)
-    - In [native mode](https://megalinter.io/latest/install-native/), without `--trust-repo-commands`, a remote `LINTER_RULES_PATH` declared by the analyzed repository is ignored, and so are the **servers it declares** (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`...): set them in the environment instead
+    - In [native mode](https://megalinter.io/latest/install-native/), without `--trust-repo-commands`, a remote `LINTER_RULES_PATH` declared by the analyzed repository is ignored, and so are the **servers it declares** (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`...) and its **`<LINTER>_CLI_EXECUTABLE`**: set them in the environment instead
   - **stylelint-config-sass-guidelines** is no longer bundled in the MegaLinter images: it does not support **stylelint 18** yet
     - If your stylelint configuration `extends` it, switch to another shared config such as `stylelint-config-standard-scss`
     - Or install it yourself with `CSS_STYLELINT_PRE_COMMANDS` once a release supporting stylelint 18 is published
@@ -370,6 +370,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - Server: uploaded file names and `fileUploadId` values are sanitized by the new `server/uploads.py`, shared by the API and the worker
+  - Server: the worker treats the submitted workspace as untrusted, like native mode (`config.native_repo_untrusted()` is also true when `MEGALINTER_SERVER=true`), and `config.drop_repository_executables()` drops the `<LINTER>_CLI_EXECUTABLE` coming from the repository configuration
   - **chktex** (`LATEX_CHKTEX`): the `ghcr.io/assignuser/chktex-alpine` image is pinned to a versioned tag (`LATEX_CHKTEX_IMAGE_VERSION`, updated by Renovate) instead of `latest`
   - Downloads of remote linter rules, `EXTENDS` and `PLUGINS` go through the new `megalinter/remote_fetch.py`, which validates the resolved address, every redirect and the connected peer, drops `Authorization` when a redirect leaves the host, its port or downgrades to http, honors `REQUESTS_CA_BUNDLE` / `CURL_CA_BUNDLE`, writes a rules file only once fully downloaded, and times out after 30 s; `Linter.fetch_remote_rules_file()` replaces the two duplicated fetch blocks of the configuration and ignore files; in untrusted native mode, `config.drop_repository_endpoints()` removes the `*_URL`, `*URI`, `*_HOST`, `*_SITE`, `*_ENDPOINT` and `*_API_BASE` variables coming from the repository configuration
   - Descriptors: **`config_file_names`** declared for 54 more linters, with the names each tool discovers natively (checked in its documentation or source)
@@ -649,6 +651,18 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
   - [vale](https://vale.sh/) from 3.28.1 to **3.29.0** on 2026-12-16
   - [syft](https://github.com/anchore/syft) from 1.57.2 to **1.58.0** on 2026-12-17
+  - [stylelint](https://stylelint.io) from 18.1.0 to **18.2.0** on 2026-12-17
+  - [djlint](https://djlint.com/) from 1.54.2 to **1.54.3** on 2026-12-17
+  - [checkov](https://www.checkov.io/) from 3.4.11 to **3.4.14** on 2026-12-17
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.6.0 to **10.7.0** on 2026-12-17
+  - [shellcheck](https://github.com/koalaman/shellcheck) from 0.11.0 to **0.12.0** on 2026-12-17
+  - [shfmt](https://github.com/mvdan/sh) from 3.14.1 to **3.15.0** on 2026-12-17
+  - [biome](https://biomejs.dev) from 2.6.9 to **2.6.10** on 2026-12-17
+  - [prettier](https://prettier.io/) from 3.10.1 to **3.10.2** on 2026-12-17
+  - [protolint](https://github.com/yoheimuta/protolint) from 0.58.0 to **0.59.1** on 2026-12-17
+  - [ty](https://docs.astral.sh/ty/) from 0.0.115 to **1.1.0** on 2026-12-17
+  - [grype](https://github.com/anchore/grype) from 0.122.1 to **0.124.0** on 2026-12-17
+  - [semgrep](https://semgrep.dev/) from 1.187.0 to **1.188.0** on 2026-12-17
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

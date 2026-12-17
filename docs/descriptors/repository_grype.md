@@ -40,7 +40,7 @@ grype also runs [without Docker](https://megalinter.io/beta/install-native/), bu
 
 ## grype documentation
 
-- Version in MegaLinter: **0.122.1**
+- Version in MegaLinter: **0.124.0**
 - Visit [Official Web Site](https://github.com/anchore/grype#readme){target=_blank}
 - See [How to configure grype rules](https://github.com/anchore/grype#configuration){target=_blank}
 - MegaLinter uses `.grype.yaml` when found in the workspace or in its rules directories, otherwise the first of `.grype.yml` found there

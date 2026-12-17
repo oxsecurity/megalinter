@@ -31,7 +31,7 @@ shfmt runs [without Docker](https://megalinter.io/beta/install-native/): add `BA
 
 ## shfmt documentation
 
-- Version in MegaLinter: **3.14.1**
+- Version in MegaLinter: **3.15.0**
 - Visit [Official Web Site](https://github.com/mvdan/sh#readme){target=_blank}
 - See [How to configure shfmt rules](https://github.com/mvdan/sh/blob/master/cmd/shfmt/shfmt.1.scd){target=_blank}
 - See [How to disable shfmt rules in files](https://github.com/mvdan/sh/blob/master/cmd/shfmt/shfmt.1.scd){target=_blank}
@@ -130,8 +130,9 @@ shfmt -w myfile.sh
 usage: shfmt [flags] [path ...]
 
 shfmt formats shell programs. If the only argument is a dash ('-') or no
-arguments are given, standard input will be used. If a given path is a
-directory, all shell scripts found under that directory will be used.
+arguments are given, standard input will be used, unless it is a terminal.
+If a given path is a directory, all shell scripts found under that directory
+will be used.
 
   --version  show version and exit
 
@@ -156,7 +157,8 @@ Printer options:
   -ci, --case-indent       switch cases will be indented
   -sr, --space-redirects   redirect operators will be followed by a space
   -kp, --keep-padding      keep column alignment paddings
-  -fn, --func-next-line    function opening braces are placed on a separate line
+  -fn, --func-next-line    function opening braces are placed on a separate line (deprecated; use -bl)
+  -bl, --block-next-line   multi-line block opening tokens like '{', 'then', and 'do' are placed on a separate line
   -mn, --minify             minify the code to reduce its size (implies -s)
 
 Utilities:
@@ -176,7 +178,7 @@ For more information and to report bugs, see https://github.com/mvdan/sh.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=mvdan/shfmt
-ARG BASH_SHFMT_VERSION=v3.14.1-alpine
+ARG BASH_SHFMT_VERSION=v3.15.0-alpine
 FROM mvdan/shfmt:${BASH_SHFMT_VERSION} AS shfmt
 COPY --link --from=shfmt /bin/shfmt /usr/bin/
 ```
