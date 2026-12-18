@@ -11884,6 +11884,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#use-this-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use this plugin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#onpush-census-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -11899,17 +11910,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configuration in MegaLinter
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#use-this-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Use this plugin
       </span>
     </span>
   </a>
@@ -12521,6 +12521,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#use-this-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use this plugin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#onpush-census-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12536,17 +12547,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configuration in MegaLinter
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#use-this-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Use this plugin
       </span>
     </span>
   </a>
@@ -12713,6 +12713,11 @@
 </blockquote>
 <p><strong>onpush-census</strong> reads every Angular component of the workspace and says whether it is ready for &#x27;ChangeDetectionStrategy.OnPush&#x27;, the default since Angular 22. Each component gets one verdict (&#x27;ready&#x27;, &#x27;probable&#x27;, &#x27;blocked&#x27; or &#x27;unknown&#x27;) and every verdict other than ready comes with the lines of code behind it. It is a static reading with the TypeScript compiler API and Angular&#x27;s template parser: nothing in the workspace is executed.</p>
 <p>The run fails on &#x27;blocked&#x27; components; set &#x27;ANGULAR_ONPUSH_CENSUS_ARGUMENTS&#x27; to &#x27;--fail-on blocked,probable&#x27; to tighten the gate. Test files are skipped unless &#x27;--include-tests&#x27; is added, and MegaLinter 10 and later also forward the directories they exclude (&#x27;EXCLUDED_DIRECTORIES&#x27;) through &#x27;--exclude&#x27;. The rules and their validation are described in the report linked as web site.</p>
+<h2 id="use-this-plugin">Use this plugin</h2>
+<p>Append the descriptor URL to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml</span>
+</code></pre></div>
 <h2 id="onpush-census-documentation">onpush-census documentation</h2>
 <ul>
 <li>Visit <a href="https://frontendatlas.com/research/angular-onpush-readiness" target="_blank">Official Web Site</a></li>
@@ -12723,7 +12728,7 @@
 <p><a href="https://github.com/MuslumYilmaz/onpush-census" target="_blank"><img alt="onpush-census - GitHub" src="https://github-stats-extended.vercel.app/api/pin/?username=MuslumYilmaz&amp;repo=onpush-census&amp;show_owner=true" /></a></p>
 <h2 id="configuration-in-megalinter">Configuration in MegaLinter</h2>
 <ul>
-<li>Enable onpush-census by adding <code>ANGULAR_ONPUSH_CENSUS</code> in <a href="https://megalinter.io/beta/config-activation/">ENABLE_LINTERS variable</a></li>
+<li>With default activation, leave <a href="https://megalinter.io/beta/config-activation/">ENABLE_LINTERS</a> unset. Listing only this linter turns off other default checks. If you already restrict checks with <code>ENABLE</code> or <code>ENABLE_LINTERS</code>, keep existing and inherited entries and add <code>ANGULAR_ONPUSH_CENSUS</code> to <code>ENABLE_LINTERS</code> if needed.</li>
 <li>Disable onpush-census by adding <code>ANGULAR_ONPUSH_CENSUS</code> in <a href="https://megalinter.io/beta/config-activation/">DISABLE_LINTERS variable</a></li>
 </ul>
 <table>
@@ -12812,11 +12817,6 @@
 </tr>
 </tbody>
 </table>
-<h2 id="use-this-plugin">Use this plugin</h2>
-<p>Add the descriptor URL of the plugin to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml</span>
-</code></pre></div>
 <h2 id="behind-the-scenes">Behind the scenes</h2>
 <h3 id="how-are-identified-applicable-files">How are identified applicable files</h3>
 <ul>

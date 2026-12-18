@@ -11857,6 +11857,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#use-this-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use this plugin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#glsec-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -11872,17 +11883,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configuration in MegaLinter
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#use-this-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Use this plugin
       </span>
     </span>
   </a>
@@ -12521,6 +12521,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#use-this-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use this plugin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#glsec-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12536,17 +12547,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configuration in MegaLinter
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#use-this-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Use this plugin
       </span>
     </span>
   </a>
@@ -12713,6 +12713,11 @@
 </blockquote>
 <p><strong>glsec</strong> is a static security linter for GitLab CI/CD configuration. It finds script injection through user-controlled CI variables, unpinned images, includes and CI/CD Catalog components, leaked secrets, and other pipeline misconfigurations. Findings map to the OWASP Top 10 CI/CD Security Risks and CWE.</p>
 <p>It runs offline and needs no GitLab API token.</p>
+<h2 id="use-this-plugin">Use this plugin</h2>
+<p>Append the descriptor URL to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml</span>
+</code></pre></div>
 <h2 id="glsec-documentation">glsec documentation</h2>
 <ul>
 <li>Visit <a href="https://github.com/glsec/glsec#readme" target="_blank">Official Web Site</a></li>
@@ -12723,7 +12728,7 @@
 <p><a href="https://github.com/glsec/glsec" target="_blank"><img alt="glsec - GitHub" src="https://github-stats-extended.vercel.app/api/pin/?username=glsec&amp;repo=glsec&amp;show_owner=true" /></a></p>
 <h2 id="configuration-in-megalinter">Configuration in MegaLinter</h2>
 <ul>
-<li>Enable glsec by adding <code>GITLAB_GLSEC</code> in <a href="https://megalinter.io/beta/config-activation/">ENABLE_LINTERS variable</a></li>
+<li>With default activation, leave <a href="https://megalinter.io/beta/config-activation/">ENABLE_LINTERS</a> unset. Listing only this linter turns off other default checks. If you already restrict checks with <code>ENABLE</code> or <code>ENABLE_LINTERS</code>, keep existing and inherited entries and add <code>GITLAB_GLSEC</code> to <code>ENABLE_LINTERS</code> if needed.</li>
 <li>Disable glsec by adding <code>GITLAB_GLSEC</code> in <a href="https://megalinter.io/beta/config-activation/">DISABLE_LINTERS variable</a></li>
 </ul>
 <table>
@@ -12807,11 +12812,6 @@
 </tr>
 </tbody>
 </table>
-<h2 id="use-this-plugin">Use this plugin</h2>
-<p>Add the descriptor URL of the plugin to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml</span>
-</code></pre></div>
 <h2 id="behind-the-scenes">Behind the scenes</h2>
 <h3 id="how-are-identified-applicable-files">How are identified applicable files</h3>
 <ul>

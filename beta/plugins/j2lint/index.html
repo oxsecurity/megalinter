@@ -11722,6 +11722,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#use-this-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use this plugin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#j2lint-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -11737,17 +11748,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configuration in MegaLinter
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#use-this-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Use this plugin
       </span>
     </span>
   </a>
@@ -12521,6 +12521,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#use-this-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use this plugin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#j2lint-documentation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12536,17 +12547,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configuration in MegaLinter
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#use-this-plugin" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Use this plugin
       </span>
     </span>
   </a>
@@ -12711,6 +12711,11 @@
 <blockquote>
 <p>⚠️ <strong>Required items are missing in this plugin</strong> (native mode, SARIF output): see <a href="#megalinter-checks">MegaLinter checks</a>.</p>
 </blockquote>
+<h2 id="use-this-plugin">Use this plugin</h2>
+<p>Append the descriptor URL to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-j2lint/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml</span>
+</code></pre></div>
 <h2 id="j2lint-documentation">j2lint documentation</h2>
 <ul>
 <li>Visit <a href="https://github.com/aristanetworks/j2lint#readme" target="_blank">Official Web Site</a></li>
@@ -12720,7 +12725,7 @@
 <p><a href="https://github.com/aristanetworks/j2lint" target="_blank"><img alt="j2lint - GitHub" src="https://github-stats-extended.vercel.app/api/pin/?username=aristanetworks&amp;repo=j2lint&amp;show_owner=true" /></a></p>
 <h2 id="configuration-in-megalinter">Configuration in MegaLinter</h2>
 <ul>
-<li>Enable j2lint by adding <code>PYTHON_J2LINT</code> in <a href="https://megalinter.io/beta/config-activation/">ENABLE_LINTERS variable</a></li>
+<li>With default activation, leave <a href="https://megalinter.io/beta/config-activation/">ENABLE_LINTERS</a> unset. Listing only this linter turns off other default checks. If you already restrict checks with <code>ENABLE</code> or <code>ENABLE_LINTERS</code>, keep existing and inherited entries and add <code>PYTHON_J2LINT</code> to <code>ENABLE_LINTERS</code> if needed.</li>
 <li>Disable j2lint by adding <code>PYTHON_J2LINT</code> in <a href="https://megalinter.io/beta/config-activation/">DISABLE_LINTERS variable</a></li>
 </ul>
 <table>
@@ -12804,11 +12809,6 @@
 </tr>
 </tbody>
 </table>
-<h2 id="use-this-plugin">Use this plugin</h2>
-<p>Add the descriptor URL of the plugin to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-j2lint/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml</span>
-</code></pre></div>
 <h2 id="behind-the-scenes">Behind the scenes</h2>
 <h3 id="how-are-identified-applicable-files">How are identified applicable files</h3>
 <ul>
