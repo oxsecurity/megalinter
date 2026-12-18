@@ -21,6 +21,15 @@ Angular OnPush readiness check, one verdict per component with the line of code 
 
 The run fails on &#x27;blocked&#x27; components; set &#x27;ANGULAR_ONPUSH_CENSUS_ARGUMENTS&#x27; to &#x27;--fail-on blocked,probable&#x27; to tighten the gate. Test files are skipped unless &#x27;--include-tests&#x27; is added, and MegaLinter 10 and later also forward the directories they exclude (&#x27;EXCLUDED_DIRECTORIES&#x27;) through &#x27;--exclude&#x27;. The rules and their validation are described in the report linked as web site.
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml
+```
+
 ## onpush-census documentation
 
 - Visit [Official Web Site](https://frontendatlas.com/research/angular-onpush-readiness){target=_blank}
@@ -32,7 +41,7 @@ The run fails on &#x27;blocked&#x27; components; set &#x27;ANGULAR_ONPUSH_CENSUS
 
 ## Configuration in MegaLinter
 
-- Enable onpush-census by adding `ANGULAR_ONPUSH_CENSUS` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `ANGULAR_ONPUSH_CENSUS` to `ENABLE_LINTERS` if needed.
 - Disable onpush-census by adding `ANGULAR_ONPUSH_CENSUS` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                           | Description                                                                                                                                                                                                                                                             | Default value       |
@@ -52,15 +61,6 @@ The run fails on &#x27;blocked&#x27; components; set &#x27;ANGULAR_ONPUSH_CENSUS
 | ANGULAR_ONPUSH_CENSUS_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                 |
 | ANGULAR_ONPUSH_CENSUS_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`               |
 | ANGULAR_ONPUSH_CENSUS_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['onpush-census']` |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 

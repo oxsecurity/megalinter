@@ -17,6 +17,15 @@ The uncompromising Jupyter notebook formatter
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output, `cli_lint_mode`): see [MegaLinter checks](#megalinter-checks).
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/kpj/jupyfmt/master/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml
+```
+
 ## jupyfmt documentation
 
 - Visit [Official Web Site](https://github.com/kpj/jupyfmt#readme){target=_blank}
@@ -25,7 +34,7 @@ The uncompromising Jupyter notebook formatter
 
 ## Configuration in MegaLinter
 
-- Enable jupyfmt by adding `JUPYTER_JUPYFMT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `JUPYTER_JUPYFMT` to `ENABLE_LINTERS` if needed.
 - Disable jupyfmt by adding `JUPYTER_JUPYFMT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 - Enable **autofixes** by adding `JUPYTER_JUPYFMT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
@@ -46,15 +55,6 @@ The uncompromising Jupyter notebook formatter
 | JUPYTER_JUPYFMT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                |
 | JUPYTER_JUPYFMT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`              |
 | JUPYTER_JUPYFMT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['jupyfmt']`      |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/kpj/jupyfmt/master/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 

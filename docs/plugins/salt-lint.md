@@ -19,6 +19,15 @@ Checks Salt State files (SLS) for best practices and behavior that could potenti
 
 &#x27;salt-lint&#x27; checks Salt State files (SLS) for best practices and behavior that could potentially be improved.
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/main/mega-linter-plugin-salt/salt.megalinter-descriptor.yml
+```
+
 ## saltlint documentation
 
 - Visit [Official Web Site](https://salt-lint.readthedocs.io/en/latest/){target=_blank}
@@ -27,7 +36,7 @@ Checks Salt State files (SLS) for best practices and behavior that could potenti
 
 ## Configuration in MegaLinter
 
-- Enable saltlint by adding `SALT_SALTLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `SALT_SALTLINT` to `ENABLE_LINTERS` if needed.
 - Disable saltlint by adding `SALT_SALTLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                  | Description                                                                                                                                                                                                         | Default value      |
@@ -58,15 +67,6 @@ Use saltlint in your favorite IDE to catch errors before MegaLinter !
 | <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/sublime.ico" alt="" height="32px" class="megalinter-icon"></a> | [Sublime Text](https://www.sublimetext.com/)         | [plugin](https://github.com/warpnet/SublimeLinter-salt-lint) | [Visit Web Site](https://github.com/warpnet/SublimeLinter-salt-lint){target=_blank} |
 |   <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/vim.ico" alt="" height="32px" class="megalinter-icon"></a>   | [vim](https://www.vim.org/)                          | [ale](https://github.com/dense-analysis/ale)                 |       [Visit Web Site](https://github.com/dense-analysis/ale){target=_blank}        |
 | <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/vscode.ico" alt="" height="32px" class="megalinter-icon"></a>  | [Visual Studio Code](https://code.visualstudio.com/) | [native support](https://code.visualstudio.com/)             |           [Visit Web Site](https://code.visualstudio.com/){target=_blank}           |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/main/mega-linter-plugin-salt/salt.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 

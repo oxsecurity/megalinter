@@ -10,76 +10,76 @@
         {
           "archive": "none",
           "name": "terragrunt",
-          "sha256": "5a7c7d8938eba38951e3dcbe7cc379101bba9c9a34b72e8202d4e722ad6b0782",
-          "size": 98018448,
-          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_darwin_amd64",
+          "sha256": "bfc94dfdc57952b01168aa533a4a3108b7ff59fbf24e3b715815583fb91e90b8",
+          "size": 98834816,
+          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_darwin_amd64",
           "verification": [
-            "github_release_attestation:gruntwork-io/terragrunt@v1.2.3"
+            "github_release_attestation:gruntwork-io/terragrunt@v1.2.4"
           ]
         }
       ],
-      "version": "1.2.3"
+      "version": "1.2.4"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "terragrunt",
-          "sha256": "424bd7ed24ba66cb8bd736ab680ad5ba38cf7198a6bb7de6eabab09ae113268f",
-          "size": 90316896,
-          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_darwin_arm64",
+          "sha256": "6a61631afc9207326e34dc6eac2587f3ce4d20fa33d87f6c72a8d2e455b9ac2e",
+          "size": 91029984,
+          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_darwin_arm64",
           "verification": [
-            "github_release_attestation:gruntwork-io/terragrunt@v1.2.3"
+            "github_release_attestation:gruntwork-io/terragrunt@v1.2.4"
           ]
         }
       ],
-      "version": "1.2.3"
+      "version": "1.2.4"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "terragrunt",
-          "sha256": "f55f5943f7a5976b1a3675bbbe540cf81bbba3e415c18e980203f0fd664dae6b",
-          "size": 94318752,
-          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_linux_amd64",
+          "sha256": "333353b0cf5de257062f8794028f6dafe3c321782776b3ae8462954afa740bf7",
+          "size": 95109280,
+          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_linux_amd64",
           "verification": [
-            "github_release_attestation:gruntwork-io/terragrunt@v1.2.3"
+            "github_release_attestation:gruntwork-io/terragrunt@v1.2.4"
           ]
         }
       ],
-      "version": "1.2.3"
+      "version": "1.2.4"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "terragrunt",
-          "sha256": "ac27de1383e298a91a4268b5f300852a9ef96bf2b07b4603b5784fd790b9dc05",
-          "size": 87228576,
-          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_linux_arm64",
+          "sha256": "4dcd248653a7570030e2c8ef9df81473ed0fb22854cc792a39710a43567d5539",
+          "size": 88015008,
+          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_linux_arm64",
           "verification": [
-            "github_release_attestation:gruntwork-io/terragrunt@v1.2.3"
+            "github_release_attestation:gruntwork-io/terragrunt@v1.2.4"
           ]
         }
       ],
-      "version": "1.2.3"
+      "version": "1.2.4"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "terragrunt.exe",
-          "sha256": "7e8cae89ae8edc73b97777a847367a85e83ef34cde4fcc5c7b44e1717d56bf91",
-          "size": 96564736,
-          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_windows_amd64.exe",
+          "sha256": "abc2fe1a6969ea3649591a303e5296e98bfa5fa8bfd66c5ffe979635b6f4bc11",
+          "size": 97367552,
+          "url": "https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_windows_amd64.exe",
           "verification": [
-            "github_release_attestation:gruntwork-io/terragrunt@v1.2.3"
+            "github_release_attestation:gruntwork-io/terragrunt@v1.2.4"
           ]
         }
       ],
-      "version": "1.2.3"
+      "version": "1.2.4"
     }
   },
-  "spec_hash": "cb734aab316307d38cd2846d244090f82857d0c60579efe1fdfc6af2b565c4df"
+  "spec_hash": "d669e196dc6ed2cf9f4f8df12bfb1dd85096c9d6a5fc440cc940bd0fb6d75054"
 }

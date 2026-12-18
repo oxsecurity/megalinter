@@ -666,6 +666,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [ty](https://docs.astral.sh/ty/) from 0.0.115 to **1.1.0** on 2026-12-17
   - [grype](https://github.com/anchore/grype) from 0.122.1 to **0.124.0** on 2026-12-17
   - [semgrep](https://semgrep.dev/) from 1.187.0 to **1.188.0** on 2026-12-17
+  - [djlint](https://djlint.com/) from 1.54.3 to **1.54.4** on 2026-12-18
+  - [php-cs-fixer](https://cs.symfony.com/) from 3.95.32 to **3.95.33** on 2026-12-18
+  - [sqlfluff](https://www.sqlfluff.com/) from 4.5.0 to **4.6.0** on 2026-12-18
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

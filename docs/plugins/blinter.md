@@ -20,6 +20,15 @@ Static analysis linter for Windows batch files (.bat and .cmd)
 Blinter is a static analysis linter for Windows batch scripts (&#x27;.bat&#x27; and &#x27;.cmd&#x27;).
 Error and Security findings fail the run. Warning, Style, and Performance findings do not.
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/BatchLang/Blinter/main/mega-linter-plugin-blinter/blinter.megalinter-descriptor.yml
+```
+
 ## blinter documentation
 
 - Visit [Official Web Site](https://github.com/BatchLang/Blinter#readme){target=_blank}
@@ -31,7 +40,7 @@ Error and Security findings fail the run. Warning, Style, and Performance findin
 
 ## Configuration in MegaLinter
 
-- Enable blinter by adding `BATCH_BLINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `BATCH_BLINTER` to `ENABLE_LINTERS` if needed.
 - Disable blinter by adding `BATCH_BLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                   | Description                                                                                                                                                                                                                                                             | Default value      |
@@ -53,15 +62,6 @@ Error and Security findings fail the run. Warning, Style, and Performance findin
 | BATCH_BLINTER_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                |
 | BATCH_BLINTER_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`              |
 | BATCH_BLINTER_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['blinter']`      |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/BatchLang/Blinter/main/mega-linter-plugin-blinter/blinter.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 

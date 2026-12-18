@@ -35,7 +35,7 @@ php-cs-fixer also runs [without Docker](https://megalinter.io/beta/install-nativ
 
 ## php-cs-fixer documentation
 
-- Version in MegaLinter: **3.95.32**
+- Version in MegaLinter: **3.95.33**
 - Visit [Official Web Site](https://cs.symfony.com/){target=_blank}
 - See [How to configure php-cs-fixer rules](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/config.rst){target=_blank}
 - MegaLinter uses `.php-cs-fixer.dist.php` when found in the workspace or in its rules directories, otherwise the first of `.php-cs-fixer.php` found there
@@ -175,7 +175,7 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=friendsofphp/php-cs-fixer
-ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.32
+ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.33
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require friendsofphp/php-cs-fixer:${PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION} --with-all-dependencies
 
 ```
@@ -205,7 +205,7 @@ NATIVE_LINTERS: [PHP_PHPCSFIXER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPCSFIXER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/php-cs-fixer.phar" https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v3.95.32/php-cs-fixer.phar &&
+    curl -fsSL -o "$INSTALL_DIR/php-cs-fixer.phar" https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v3.95.33/php-cs-fixer.phar &&
       chmod +x "$INSTALL_DIR/php-cs-fixer.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # php-cs-fixer: run php "$INSTALL_DIR/php-cs-fixer.phar"
@@ -216,7 +216,7 @@ NATIVE_LINTERS: [PHP_PHPCSFIXER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPCSFIXER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/php-cs-fixer.phar" https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v3.95.32/php-cs-fixer.phar &&
+    curl -fsSL -o "$INSTALL_DIR/php-cs-fixer.phar" https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v3.95.33/php-cs-fixer.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # php-cs-fixer: run php "$INSTALL_DIR/php-cs-fixer.phar"
     ```
