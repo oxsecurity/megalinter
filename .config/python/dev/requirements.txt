@@ -30,5 +30,5 @@ webpreview==1.7.2
 yq==4.4.5
 zensical==0.1.5
 pyjwt==2.15.1
-idna==3.20
+idna==3.21
 pillow==13.0.0

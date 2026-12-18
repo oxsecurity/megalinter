@@ -7,4 +7,4 @@ pygments==2.21.0
 uvicorn[standard]==0.55.0
 redis==8.2.0
 rq==3.0.1
-idna==3.20
+idna==3.21
