@@ -74,6 +74,8 @@ RELEASE = "--release" in sys.argv
 UPDATE_STATS = "--stats" in sys.argv or RELEASE is True
 UPDATE_DOC = "--doc" in sys.argv or RELEASE is True
 UPDATE_DEPENDENTS = "--dependents" in sys.argv
+FORCE_UPDATE_DEPENDENTS = os.environ.get("FORCE_UPDATE_DEPENDENTS", "") == "true"
+DEPENDENTS_MAX_AGE_DAYS = 7
 UPDATE_CHANGELOG = "--changelog" in sys.argv
 IS_LATEST = "--latest" in sys.argv
 DELETE_DOCKERFILES = "--delete-dockerfiles" in sys.argv
@@ -5246,6 +5248,36 @@ def generate_version():
     repo.create_tag(RELEASE_TAG)
 
 
+# The auto-update pull request is the only one that commits a recalculated page: its commit date
+# is the date of the last refresh, whatever other commits (formatters, fixes) touched the file.
+# A shallow clone without such a commit returns False, like a page never refreshed
+def dependents_info_is_fresh() -> bool:
+    try:
+        last_refresh = git.Repo(REPO_HOME).git.log(
+            "-1",
+            "--format=%ct",
+            "--grep=^\\[automation\\] Auto-update linters",
+            "--",
+            "docs/used-by-stats.md",
+        )
+    except git.GitError as e:
+        logging.warning(f"Unable to read the last dependents info refresh: {e}")
+        return False
+    if last_refresh.strip() == "":
+        logging.info("No previous dependents info refresh found: recalculating")
+        return False
+    age_days = (time.time() - int(last_refresh)) / 86400
+    if age_days >= DEPENDENTS_MAX_AGE_DAYS:
+        logging.info(
+            f"Dependents info refreshed {age_days:.1f} days ago (>= {DEPENDENTS_MAX_AGE_DAYS}): recalculating"
+        )
+        return False
+    logging.info(
+        f"Dependents info refreshed {age_days:.1f} days ago (< {DEPENDENTS_MAX_AGE_DAYS}): skipping the recalculation"
+    )
+    return True
+
+
 def update_dependents_info():
     logging.info("Updating dependents info…")
     command = [
@@ -5410,7 +5442,13 @@ if __name__ == "__main__":
         validate_native_install()
         validate_sarif_support()
         if UPDATE_DEPENDENTS is True:
-            update_dependents_info()
+            if FORCE_UPDATE_DEPENDENTS is True:
+                logging.info(
+                    "Dependents info refresh forced by FORCE_UPDATE_DEPENDENTS"
+                )
+                update_dependents_info()
+            elif dependents_info_is_fresh() is False:
+                update_dependents_info()
         generate_all_flavors()
         generate_linter_dockerfiles()
         generate_linters_ci_map()

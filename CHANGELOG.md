@@ -493,6 +493,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - The **.NET runtime** lock verifies the SDK archive with the `.sha512` file published next to it: a .NET SDK bump by Renovate no longer needs a manual update of the release checksums URL
   - The **scalafix** install in the Docker images retries up to 4 times, 90 seconds apart: Maven Central rate-limits the shared CI runners (`HTTP 429`) when coursier lists the Scala versions, which randomly failed the DEV and BETA image builds
   - MegaLinter's own workflows pass zizmor 1.33.1: `self-repository` disabled in `zizmor.yml` (actionlint rejects `$/`), justified inline ignores for the `issue_comment` trigger of `slash-command-dispatch.yml` (`dangerous-triggers`) and the vendor CLIs installed by `test-agent-plugins.yml` (`adhoc-packages`)
+  - **Auto-Update Linters** recalculates the **GitHub dependents info** (`docs/used-by-stats.md`, README "Used by" badge) at most once every **7 days**, instead of on every run:
+    - `build.py` skips `github-dependents-info` when an `[automation] Auto-update linters` commit changed the page less than 7 days ago; the job fetches the last 8 days of history for that, and recalculates when it finds none
+    - A manual run (`workflow_dispatch`) always recalculates; locally, set `FORCE_UPDATE_DEPENDENTS=true`
 
 - Linter versions upgrades (N)
   - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.58.0 to **1.59.0** on 2026-11-09
