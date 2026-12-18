@@ -16187,6 +16187,8 @@
 </ul>
 <ul>
 <li><strong>Plugin pages</strong>: each plugin of the <a href="https://megalinter.io/latest/plugins/">plugins catalog</a> now has its <strong>own documentation page, like the MegaLinter linters</strong>: configuration variables, IDE extensions, files analyzed, example calls and installation<ul>
+<li>Each page shows the <strong><code>PLUGINS</code> example</strong> to copy before its configuration table</li>
+<li>To keep the default checks when you add a plugin, <strong>leave <code>ENABLE_LINTERS</code> unset</strong>: listing only the plugin linter turns the other checks off</li>
 <li>Each page also shows whether the plugin supports <strong>native mode</strong> and <strong>SARIF</strong>, and which required or recommended properties are missing. MegaLinter checks the plugins every day</li>
 <li>Plugins are maintained by their <strong>community authors</strong>, not by the MegaLinter team: <strong>using a plugin means trusting its author</strong>. The catalog, each plugin page and the logs of every run loading a plugin now say so</li>
 <li>Plugin authors: see <a href="https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter">Requirements checked by MegaLinter</a></li>
@@ -16836,6 +16838,11 @@
 <li>The <strong>.NET runtime</strong> lock verifies the SDK archive with the <code>.sha512</code> file published next to it: a .NET SDK bump by Renovate no longer needs a manual update of the release checksums URL</li>
 <li>The <strong>scalafix</strong> install in the Docker images retries up to 4 times, 90 seconds apart: Maven Central rate-limits the shared CI runners (<code>HTTP 429</code>) when coursier lists the Scala versions, which randomly failed the DEV and BETA image builds</li>
 <li>MegaLinter's own workflows pass zizmor 1.33.1: <code>self-repository</code> disabled in <code>zizmor.yml</code> (actionlint rejects <code>$/</code>), justified inline ignores for the <code>issue_comment</code> trigger of <code>slash-command-dispatch.yml</code> (<code>dangerous-triggers</code>) and the vendor CLIs installed by <code>test-agent-plugins.yml</code> (<code>adhoc-packages</code>)</li>
+<li><strong>Auto-Update Linters</strong> recalculates the <strong>GitHub dependents info</strong> (<code>docs/used-by-stats.md</code>, README "Used by" badge) at most once every <strong>7 days</strong>, instead of on every run:<ul>
+<li><code>build.py</code> skips <code>github-dependents-info</code> when an <code>[automation] Auto-update linters</code> commit changed the page less than 7 days ago; the job fetches the last 8 days of history for that, and recalculates when it finds none</li>
+<li>A manual run (<code>workflow_dispatch</code>) always recalculates; locally, set <code>FORCE_UPDATE_DEPENDENTS=true</code></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
