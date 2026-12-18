@@ -1085,3 +1085,20 @@ CVE-2026-144303
 # Remove when betterleaks, terragrunt, opentofu ship klauspost/compress >= 1.20.2
 # and alpine/terragrunt ships terraform >= 1.17.2.
 CVE-2026-116591
+# --- Alpine 3.24 aarch64 OS packages (busybox, sqlite-libs), December 2026 ---
+# The fixed packages (busybox / busybox-binsh / ssl_client 1.37.0-r35, sqlite-libs
+# 3.54.1-r1) are published for Alpine 3.24 x86_64, so the amd64 images get them
+# through `apk -U upgrade`. The Alpine 3.24 aarch64 builder has published nothing
+# since 2026-12-15, so every linux/arm64 image still has busybox 1.37.0-r32 and
+# sqlite-libs 3.54.1-r0, and blocks the BETA flavors publication.
+# - CVE-2026-124747: heap overflow in the busybox wget applet when resuming an FTP
+#   download. MegaLinter never runs busybox wget at runtime, and never on FTP.
+# - CVE-2026-38754: denial of service via a heap overflow in ifsbreakup() of the
+#   busybox shell. At worst a crash of one CI step, no live service.
+# - CVE-2026-119586: command execution via the `.recover` command of the sqlite3
+#   SHELL. Only the library (sqlite-libs) is installed, not the sqlite3 CLI.
+# Remove when the Alpine 3.24 aarch64 repository ships busybox >= 1.37.0-r35 and
+# sqlite-libs >= 3.54.1-r1.
+CVE-2026-124747
+CVE-2026-38754
+CVE-2026-119586
