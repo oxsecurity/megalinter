@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+import sys
+import unittest
+import uuid
+from unittest import mock
+
+from megalinter import config
+from megalinter.reporters.GithubCommentReporter import GithubCommentReporter
+
+MARKER = (
+    "<!-- megalinter: github-comment-reporter "
+    "workflow='CI' jobid='lint' -->"
+)
+
+
+class FakeMaster:
+    def __init__(self, request_id):
+        self.request_id = request_id
+        self.status = "success"
+        self.return_code = 0
+        self.linters = []
+
+
+class FakeComment:
+    def __init__(self, comment_id, body):
+        self.id = comment_id
+        self.body = body
+        self.edited_body = None
+        self.deleted = False
+
+    def edit(self, body):
+        self.body = body
+        self.edited_body = body
+
+    def delete(self):
+        if self.deleted:
+            raise RuntimeError("comment already deleted")
+        self.deleted = True
+
+
+class FakeCommentList(list):
+    @property
+    def reversed(self):
+        return list(reversed(self))
+
+
+class FakePR:
+    def __init__(self, comments=None):
+        self.number = 5
+        self.comments = comments or []
+        self.created = []
+        self.next_id = max([c.id for c in self.comments] + [0]) + 1
+
+    def is_merged(self):
+        return False
+
+    def get_issue_comments(self):
+        return FakeCommentList(self.comments)
+
+    def create_issue_comment(self, body):
+        comment = FakeComment(self.next_id, body)
+        self.next_id += 1
+        self.comments.append(comment)
+        self.created.append(comment)
+        return comment
+
+
+class FakeRepo:
+    def __init__(self, pr):
+        self.pr = pr
+
+    def get_pull(self, number):
+        return self.pr
+
+
+class FakeGithubModule:
+    GithubException = type("GithubException", (Exception,), {})
+
+    def __init__(self, repo):
+        self.repo = repo
+
+    def Github(self, **kwargs):
+        return self
+
+    def get_repo(self, slug):
+        return self.repo
+
+
+class GithubCommentReporterTest(unittest.TestCase):
+    def setUp(self):
+        self.request_id = str(uuid.uuid1())
+        config.init_config(self.request_id)
+        for key in list(config.copy(self.request_id).keys()):
+            if key.startswith("GITHUB_") or key in ("PAT", "CI_ACTION_RUN_URL"):
+                config.delete(self.request_id, key)
+        config.set_value(self.request_id, "GITHUB_REPOSITORY", "org/repo")
+        config.set_value(self.request_id, "GITHUB_TOKEN", "tok")
+        config.set_value(self.request_id, "GITHUB_SHA", "abcdef")
+        config.set_value(self.request_id, "GITHUB_REF", "refs/pull/5/merge")
+        config.set_value(self.request_id, "GITHUB_RUN_ID", "42")
+        config.set_value(self.request_id, "GITHUB_WORKFLOW", "CI")
+        config.set_value(self.request_id, "GITHUB_JOB", "lint")
+        summary_patch = mock.patch(
+            "megalinter.reporters.GithubCommentReporter.build_markdown_summary",
+            side_effect=lambda reporter, url: "## Summary",
+        )
+        summary_patch.start()
+        self.addCleanup(summary_patch.stop)
+
+    def tearDown(self):
+        config.delete(self.request_id)
+
+    def build_reporter(self):
+        return GithubCommentReporter(
+            {"master": FakeMaster(self.request_id), "report_folder": "."}
+        )
+
+    def run_report(self, pr):
+        fake_github = FakeGithubModule(FakeRepo(pr))
+        with mock.patch.dict(sys.modules, {"github": fake_github}):
+            self.build_reporter().produce_report()
+
+    def test_creates_comment_when_none_exists(self):
+        pr = FakePR()
+        self.run_report(pr)
+        self.assertEqual(1, len(pr.created))
+        self.assertEqual(1, len(pr.comments))
+        self.assertIn(MARKER, pr.comments[0].body)
+        self.assertIn("## Summary", pr.comments[0].body)
+
+    def test_edits_oldest_comment_and_deletes_duplicates(self):
+        old = FakeComment(1, f"old summary\n{MARKER}")
+        dup = FakeComment(2, f"newer summary\n{MARKER}")
+        other = FakeComment(3, "human comment")
+        pr = FakePR(comments=[old, dup, other])
+        self.run_report(pr)
+        self.assertEqual([], pr.created)
+        self.assertIsNotNone(old.edited_body)
+        self.assertTrue(dup.deleted)
+        self.assertFalse(other.deleted)
+        self.assertIn("## Summary", old.body)
+
+    def test_deletes_duplicate_created_by_concurrent_run(self):
+        older = FakeComment(0, f"other run\n{MARKER}")
+        pr = FakePR()
+        original_create = pr.create_issue_comment
+
+        def create_then_insert(body):
+            comment = original_create(body)
+            # Simulate another run that created its comment just before ours
+            pr.comments.insert(0, older)
+            return comment
+
+        pr.create_issue_comment = create_then_insert
+        self.run_report(pr)
+        self.assertEqual(1, len(pr.created))
+        self.assertTrue(pr.created[0].deleted)
+        self.assertFalse(older.deleted)
+        self.assertEqual([older], [c for c in pr.comments if not c.deleted])
+
+    def test_duplicate_delete_failure_is_ignored(self):
+        old = FakeComment(1, f"old\n{MARKER}")
+        dup = FakeComment(2, f"dup\n{MARKER}")
+
+        def fail():
+            raise RuntimeError("not found")
+
+        dup.delete = fail
+        pr = FakePR(comments=[old, dup])
+        self.run_report(pr)
+        self.assertIsNotNone(old.edited_body)
+        self.assertFalse(old.deleted)

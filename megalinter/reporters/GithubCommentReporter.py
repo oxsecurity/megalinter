@@ -31,6 +31,17 @@ class GithubCommentReporter(Reporter):
         ):  # Legacy - true by default
             self.is_active = True
 
+    def delete_duplicate_comments(self, comments, keep):
+        for comment in comments:
+            if keep is not None and comment.id == keep.id:
+                continue
+            try:
+                comment.delete()
+            except Exception as e:
+                logging.warning(
+                    f"[GitHub Comment Reporter] Unable to delete duplicate comment: {e}"
+                )
+
     def get_comment_marker(self):
         """Generate the comment marker
 
@@ -127,13 +138,15 @@ class GithubCommentReporter(Reporter):
                 # Ignore if PR is already merged
                 if pr.is_merged():
                     continue
-                # Check if there is already a comment from MegaLinter
-                # start searching from the most recent comment, backwards.
-                existing_comment = None
-                for comment in pr.get_issue_comments().reversed:
-                    if marker in comment.body:
-                        existing_comment = comment
-                        break
+                # Check if there is already a comment from MegaLinter.
+                # GitHub returns comments oldest first: keep the oldest one
+                # and remove any duplicates left by concurrent runs.
+                matching_comments = [
+                    comment
+                    for comment in pr.get_issue_comments()
+                    if comment.body and marker in comment.body
+                ]
+                existing_comment = matching_comments[0] if matching_comments else None
                 # Process comment
                 try:
                     # Edit if there is already a MegaLinter comment
@@ -142,6 +155,15 @@ class GithubCommentReporter(Reporter):
                     # Or create a new PR comment
                     else:
                         pr.create_issue_comment(p_r_msg)
+                        matching_comments = [
+                            comment
+                            for comment in pr.get_issue_comments()
+                            if comment.body and marker in comment.body
+                        ]
+                        existing_comment = (
+                            matching_comments[0] if matching_comments else None
+                        )
+                    self.delete_duplicate_comments(matching_comments, existing_comment)
                     logging.debug(f"Posted Github comment: {p_r_msg}")
                     logging.info(
                         f"[GitHub Comment Reporter] Posted summary as comment on {github_repo} #PR{pr.number}"
