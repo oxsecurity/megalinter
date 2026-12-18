@@ -12665,7 +12665,7 @@
 </div>
 <h2 id="csharpier-documentation">csharpier documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>1.2.6</strong></li>
+<li>Version in MegaLinter: <strong>1.4.2</strong></li>
 <li>Visit <a href="https://csharpier.com/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://csharpier.com/docs/Configuration" target="_blank">How to configure csharpier rules</a></li>
 <li>MegaLinter uses <code>.csharpierrc</code> when found in the workspace or in its rules directories, otherwise the first of <code>.csharpierrc.json</code>, <code>.csharpierrc.yaml</code>, <code>.csharpierrc.yml</code> found there</li>
@@ -12897,7 +12897,7 @@ Commands:
 <span class="k">ENV</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">PATH</span><span class="si">}</span><span class="s2">:/usr/local/dotnet-tools"</span>
 <span class="c"># Linter install</span>
 <span class="c"># renovate: datasource=nuget depName=csharpier</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">CSHARP_CSHARPIER_VERSION</span><span class="o">=</span><span class="m">1</span>.2.6
+<span class="k">ARG</span><span class="w"> </span><span class="nv">CSHARP_CSHARPIER_VERSION</span><span class="o">=</span><span class="m">1</span>.4.2
 <span class="k">RUN</span><span class="w"> </span>dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--allow-roll-forward<span class="w"> </span>--tool-path<span class="w"> </span>/usr/local/dotnet-tools<span class="w"> </span>csharpier<span class="w"> </span>--version<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CSHARP_CSHARPIER_VERSION</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>find<span class="w"> </span>/usr/local/dotnet-tools/.store<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.nupkg"</span><span class="w"> </span>-delete<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">DOTNET_SDK_MAJOR</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>dotnet<span class="w"> </span>--version<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d.<span class="w"> </span>-f1<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
@@ -12957,7 +12957,7 @@ Commands:
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/CSHARP_CSHARPIER"</span>
-dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>csharpier<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.2.6<span class="w"> </span>--tool-path<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
+dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>csharpier<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.4.2<span class="w"> </span>--tool-path<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
