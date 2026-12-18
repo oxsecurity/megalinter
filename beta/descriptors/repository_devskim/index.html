@@ -12078,6 +12078,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/cve-lite-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  cve-lite-cli
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -12730,7 +12757,7 @@
 </div>
 <h2 id="devskim-documentation">devskim documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>1.0.70</strong></li>
+<li>Version in MegaLinter: <strong>1.0.103</strong></li>
 <li>Visit <a href="https://github.com/microsoft/DevSkim#readme" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://github.com/microsoft/DevSkim/wiki/Analyze-Command" target="_blank">How to configure devskim rules</a><ul>
 <li>If custom <code>.devskim.json</code> config file isn't found, <a href="https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.devskim.json" target="_blank">.devskim.json</a> will be used</li>
@@ -12900,7 +12927,7 @@
 <div class="highlight"><pre><span></span><code>devskim<span class="w"> </span>analyze<span class="w"> </span>--file-format<span class="w"> </span>sarif<span class="w"> </span>--options-json<span class="w"> </span>config<span class="w"> </span>--source-code<span class="w"> </span>.
 </code></pre></div>
 <h3 id="help-content">Help content</h3>
-<div class="highlight"><pre><span></span><code>devskim<span class="w"> </span><span class="m">1</span>.0.70+d69541fde7
+<div class="highlight"><pre><span></span><code>devskim<span class="w"> </span><span class="m">1</span>.0.103+7f8e5e24f6
 ©<span class="w"> </span>Microsoft<span class="w"> </span>Corporation.<span class="w"> </span>All<span class="w"> </span>rights<span class="w"> </span>reserved.
 
 <span class="w">  </span>analyze<span class="w">     </span>Analyze<span class="w"> </span><span class="nb">source</span><span class="w"> </span>code<span class="w"> </span>using<span class="w"> </span>DevSkim
@@ -12919,7 +12946,7 @@
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=nuget depName=Microsoft.CST.DevSkim.CLI</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">REPOSITORY_DEVSKIM_VERSION</span><span class="o">=</span><span class="m">1</span>.0.70
+<span class="k">ARG</span><span class="w"> </span><span class="nv">REPOSITORY_DEVSKIM_VERSION</span><span class="o">=</span><span class="m">1</span>.0.103
 <span class="k">RUN</span><span class="w"> </span>apk<span class="w"> </span>add<span class="w"> </span>--no-cache<span class="w"> </span>dotnet10-sdk<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>/usr/local/dotnet-tools
 <span class="k">ENV</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">PATH</span><span class="si">}</span><span class="s2">:/usr/local/dotnet-tools"</span>
 <span class="k">RUN</span><span class="w"> </span>dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--allow-roll-forward<span class="w"> </span>--tool-path<span class="w"> </span>/usr/local/dotnet-tools<span class="w"> </span>Microsoft.CST.DevSkim.CLI<span class="w"> </span>--version<span class="w"> </span><span class="si">${</span><span class="nv">REPOSITORY_DEVSKIM_VERSION</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
@@ -12981,7 +13008,7 @@
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_DEVSKIM"</span>
-dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>Microsoft.CST.DevSkim.CLI<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.0.70<span class="w"> </span>--tool-path<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
+dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>Microsoft.CST.DevSkim.CLI<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.0.103<span class="w"> </span>--tool-path<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
