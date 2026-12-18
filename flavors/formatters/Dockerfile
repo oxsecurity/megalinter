@@ -79,7 +79,7 @@ ARG POWERSHELL_VERSION=7.7.1
 # renovate: datasource=npm depName=typescript
 ARG NPM_TYPESCRIPT_VERSION=6.0.3
 # renovate: datasource=nuget depName=csharpier
-ARG CSHARP_CSHARPIER_VERSION=1.2.6
+ARG CSHARP_CSHARPIER_VERSION=1.4.2
 # renovate: datasource=nuget depName=roslynator.dotnet.cli
 ARG CSHARP_ROSLYNATOR_VERSION=1.0.1
 # renovate: datasource=npm depName=prettier
