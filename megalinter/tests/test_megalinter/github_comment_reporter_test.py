@@ -87,9 +87,13 @@ class GithubCommentReporterTest(unittest.TestCase):
     def setUp(self):
         self.request_id = str(uuid.uuid1())
         config.init_config(self.request_id)
-        for key in list(config.copy(self.request_id).keys()):
-            if key.startswith("GITHUB_") or key in ("PAT", "CI_ACTION_RUN_URL"):
-                config.delete(self.request_id, key)
+        stale_keys = [
+            key
+            for key in config.copy(self.request_id)
+            if key.startswith("GITHUB_") or key in ("PAT", "CI_ACTION_RUN_URL")
+        ]
+        for key in stale_keys:
+            config.delete(self.request_id, key)
         config.set_value(self.request_id, "GITHUB_REPOSITORY", "org/repo")
         config.set_value(self.request_id, "GITHUB_TOKEN", "tok")
         config.set_value(self.request_id, "GITHUB_SHA", "abcdef")
