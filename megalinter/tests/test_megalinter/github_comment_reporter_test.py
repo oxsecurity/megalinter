@@ -7,10 +7,7 @@ from unittest import mock
 from megalinter import config
 from megalinter.reporters.GithubCommentReporter import GithubCommentReporter
 
-MARKER = (
-    "<!-- megalinter: github-comment-reporter "
-    "workflow='CI' jobid='lint' -->"
-)
+MARKER = "<!-- megalinter: github-comment-reporter workflow='CI' jobid='lint' -->"
 
 
 class FakeMaster:
