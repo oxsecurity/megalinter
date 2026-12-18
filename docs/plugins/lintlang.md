@@ -27,6 +27,15 @@ before changing CI. Select **Load file** to fetch it from GitHub, then
 With default activation, append the descriptor to PLUGINS and
 leave ENABLE_LINTERS unset to keep other checks active.
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
+```
+
 ## lintlang documentation
 
 - Visit [Official Web Site](https://lintlang.ai/){target=_blank}
@@ -37,7 +46,7 @@ leave ENABLE_LINTERS unset to keep other checks active.
 
 ## Configuration in MegaLinter
 
-- Enable lintlang by adding `AI_LINTLANG` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `AI_LINTLANG` to `ENABLE_LINTERS` if needed.
 - Disable lintlang by adding `AI_LINTLANG` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                | Description                                                                                                                                                                                                         | Default value                                                                                                                                                               |
@@ -56,15 +65,6 @@ leave ENABLE_LINTERS unset to keep other checks active.
 | AI_LINTLANG_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                                                                                                                                                         |
 | AI_LINTLANG_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                                                                                                                                                       |
 | AI_LINTLANG_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['lintlang']`                                                                                                                                                              |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
