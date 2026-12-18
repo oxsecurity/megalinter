@@ -196,6 +196,125 @@
       "required_missing": [],
       "status": "incomplete"
     },
+    "cve-lite-cli": {
+      "changed_at": "2026-12-18",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors",
+          "ci_light",
+          "cupcake",
+          "security"
+        ],
+        "descriptor_id": "REPOSITORY",
+        "descriptor_type": "other",
+        "lint_all_files": true,
+        "linters": [
+          {
+            "can_output_sarif": true,
+            "cli_executable": "cve-lite",
+            "cli_help_arg_name": "--help",
+            "cli_lint_errors_count": "regex_number",
+            "cli_lint_errors_regex": "Failing: ([0-9]+) vulnerability finding",
+            "cli_lint_extra_args": [
+              "--allow-empty"
+            ],
+            "cli_lint_mode": "project",
+            "cli_lint_mode_project_exclude_arg_name": "--exclude",
+            "cli_lint_mode_project_extra_args_after": [
+              "."
+            ],
+            "cli_sarif_args": [
+              "--sarif",
+              "--output",
+              "{{SARIF_OUTPUT_FILE}}"
+            ],
+            "cli_version_arg_name": "--version",
+            "examples": [
+              "cve-lite --allow-empty .",
+              "cve-lite --allow-empty --fail-on high .",
+              "cve-lite --allow-empty --exclude .wireit --sarif --output report.sarif ."
+            ],
+            "install": {
+              "dockerfile": [
+                "RUN npm install -g --ignore-scripts cve-lite-cli@1.49.0"
+              ]
+            },
+            "linter_icon_png_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/assets/logo-with-title-removebg-preview.png",
+            "linter_name": "cve-lite-cli",
+            "linter_repo": "https://github.com/OWASP/cve-lite-cli",
+            "linter_rules_configuration_url": "https://owasp.org/cve-lite-cli/docs/cli-reference",
+            "linter_rules_ignore_config_url": "https://owasp.org/cve-lite-cli/docs/ratcheting",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 4,
+            "linter_text": "**CVE Lite CLI** is an OWASP dependency vulnerability scanner that reads your lockfiles, so it installs and builds nothing from the repository.\n\n**Key Features:**\n\n- **Lockfile scanning**: npm, pnpm, Yarn and Bun lockfiles, including workspaces and Rush monorepos, plus pinned Python requirements with `--python`. When the repository root has no lockfile, it scans the projects it finds in subfolders instead\n- **Fix plan**: prints the exact upgrade command for each finding, including which parent package to bump for a transitive vulnerability, scoped to the right workspace\n- **Verified fix versions**: every suggested version is checked against the registry so it is not itself vulnerable\n- **Severity in SARIF**: critical and high findings are reported at `error` level and lower ones at `warning` or `note`\n- **Severity gate**: fails only on critical findings by default. Set `REPOSITORY_CVE_LITE_CLI_ARGUMENTS: \"--fail-on high\"` (or `medium`, `low`) to fail earlier\n- **Offline mode**: can scan against a local advisory database with `--offline`\n\nA repository without any supported lockfile passes: the plugin runs the scanner with `--allow-empty`.\n",
+            "linter_url": "https://owasp.org/cve-lite-cli",
+            "name": "REPOSITORY_CVE_LITE_CLI",
+            "native_install": {
+              "method": "npm",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "node",
+                  "version": ">=22.13"
+                }
+              ]
+            },
+            "supported_cli_lint_modes": [
+              "project"
+            ]
+          }
+        ]
+      },
+      "descriptor_id": "REPOSITORY",
+      "descriptor_sha256": "bc4f3f16ec855893b51b03f7fd452c0808d14ba14df4b9a8c764fe2b1a780ac5",
+      "descriptor_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
+      "errors": [],
+      "last_success_at": "2026-12-18",
+      "linters": {
+        "REPOSITORY_CVE_LITE_CLI": {
+          "linter_name": "cve-lite-cli",
+          "linter_url": "https://owasp.org/cve-lite-cli",
+          "lock": "none",
+          "native": {
+            "errors": [
+              "REPOSITORY_CVE_LITE_CLI: method npm has no packages (install.npm is empty)"
+            ],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "invalid",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_url",
+            "linter_rules_inline_disable_url",
+            "ide",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [
+            "native_install"
+          ],
+          "sarif": "native"
+        }
+      },
+      "lock": "none",
+      "name": "cve-lite-cli",
+      "raw_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
+      "repository": "OWASP/cve-lite-cli",
+      "required_missing": [],
+      "status": "incomplete"
+    },
     "docker-compose-linter": {
       "changed_at": "2026-11-28",
       "descriptor": {
