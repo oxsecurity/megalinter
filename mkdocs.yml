@@ -471,6 +471,7 @@ nav:
       - "glsec": "plugins/glsec.md"
       - "onpush-census": "plugins/onpush-census.md"
       - "compose-lint": "plugins/compose-lint.md"
+      - "cve-lite-cli": "plugins/cve-lite-cli.md"
 # plugins-end
   - "Special thanks": "special-thanks.md"
   - "Sponsoring": 'sponsor.md'
