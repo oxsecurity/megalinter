@@ -77,7 +77,7 @@
     "php": "7.4.26",
     "php-cs-fixer": "3.95.33",
     "phpcs": "4.0.4",
-    "phplint": "9.8.3",
+    "phplint": "9.8.4",
     "phpstan": "2.4.0",
     "pmd": "7.30.0",
     "powershell": "7.7.1",

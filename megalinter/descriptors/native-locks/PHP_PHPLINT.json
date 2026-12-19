@@ -10,76 +10,76 @@
         {
           "archive": "none",
           "name": "phplint.phar",
-          "sha256": "68a92de208ffaf741a8461032252f30f010a52e3369f359447d9c7234d69e179",
-          "size": 2740170,
-          "url": "https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar",
+          "sha256": "f034923f3d16c9984e22e207d033dd5fbf15c1719318e2eb39a81c0ae26e4995",
+          "size": 3402952,
+          "url": "https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar",
           "verification": [
             "unverified: overtrue/phplint publishes the phar without signature, attestation or checksum file: the sha256 is pinned on first download by the lock"
           ]
         }
       ],
-      "version": "9.8.3"
+      "version": "9.8.4"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "phplint.phar",
-          "sha256": "68a92de208ffaf741a8461032252f30f010a52e3369f359447d9c7234d69e179",
-          "size": 2740170,
-          "url": "https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar",
+          "sha256": "f034923f3d16c9984e22e207d033dd5fbf15c1719318e2eb39a81c0ae26e4995",
+          "size": 3402952,
+          "url": "https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar",
           "verification": [
             "unverified: overtrue/phplint publishes the phar without signature, attestation or checksum file: the sha256 is pinned on first download by the lock"
           ]
         }
       ],
-      "version": "9.8.3"
+      "version": "9.8.4"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "phplint.phar",
-          "sha256": "68a92de208ffaf741a8461032252f30f010a52e3369f359447d9c7234d69e179",
-          "size": 2740170,
-          "url": "https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar",
+          "sha256": "f034923f3d16c9984e22e207d033dd5fbf15c1719318e2eb39a81c0ae26e4995",
+          "size": 3402952,
+          "url": "https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar",
           "verification": [
             "unverified: overtrue/phplint publishes the phar without signature, attestation or checksum file: the sha256 is pinned on first download by the lock"
           ]
         }
       ],
-      "version": "9.8.3"
+      "version": "9.8.4"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "phplint.phar",
-          "sha256": "68a92de208ffaf741a8461032252f30f010a52e3369f359447d9c7234d69e179",
-          "size": 2740170,
-          "url": "https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar",
+          "sha256": "f034923f3d16c9984e22e207d033dd5fbf15c1719318e2eb39a81c0ae26e4995",
+          "size": 3402952,
+          "url": "https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar",
           "verification": [
             "unverified: overtrue/phplint publishes the phar without signature, attestation or checksum file: the sha256 is pinned on first download by the lock"
           ]
         }
       ],
-      "version": "9.8.3"
+      "version": "9.8.4"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "phplint.phar",
-          "sha256": "68a92de208ffaf741a8461032252f30f010a52e3369f359447d9c7234d69e179",
-          "size": 2740170,
-          "url": "https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar",
+          "sha256": "f034923f3d16c9984e22e207d033dd5fbf15c1719318e2eb39a81c0ae26e4995",
+          "size": 3402952,
+          "url": "https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar",
           "verification": [
             "unverified: overtrue/phplint publishes the phar without signature, attestation or checksum file: the sha256 is pinned on first download by the lock"
           ]
         }
       ],
-      "version": "9.8.3"
+      "version": "9.8.4"
     }
   },
-  "spec_hash": "3815793408a357e14912c099c250c1edc7d72c008a178697deaaceea1f1da30f"
+  "spec_hash": "1ef6de608fcee1e2da681cc0ea0a80cc2f7e37de29e6309bf279ef12c3945ef6"
 }
