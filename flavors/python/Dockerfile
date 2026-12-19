@@ -153,7 +153,7 @@ ARG NPM_MARKDOWNLINT_CLI_VERSION=0.50.1
 # renovate: datasource=npm depName=markdown-table-formatter
 ARG NPM_MARKDOWN_TABLE_FORMATTER_VERSION=2.1.0
 # renovate: datasource=pypi depName=rumdl
-ARG PIP_RUMDL_VERSION=0.3.10
+ARG PIP_RUMDL_VERSION=0.3.11
 # renovate: datasource=pypi depName=pylint
 ARG PIP_PYLINT_VERSION=4.1.5
 # renovate: datasource=pypi depName=typing-extensions
