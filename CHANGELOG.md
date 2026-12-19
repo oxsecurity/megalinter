@@ -12,7 +12,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Remote configuration only reaches public addresses**: MegaLinter no longer downloads `LINTER_RULES_PATH`, `<LINTER>_RULES_PATH`, `EXTENDS` or `PLUGINS` from loopback, private or link-local addresses (cloud metadata services included), see [Remote configuration fetches](https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches)
     - To keep using configuration hosted on an internal server, set **`REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true`** in the environment of the job (it is ignored in `.mega-linter.yml`)
-    - In [native mode](https://megalinter.io/latest/install-native/), without `--trust-repo-commands`, a remote `LINTER_RULES_PATH` declared by the analyzed repository is ignored, and so are the **servers it declares** (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`...): set them in the environment instead
+    - In [native mode](https://megalinter.io/latest/install-native/), without `--trust-repo-commands`, a remote `LINTER_RULES_PATH` declared by the analyzed repository is ignored, and so are the **servers it declares** (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`...) and its **`<LINTER>_CLI_EXECUTABLE`**: set them in the environment instead
   - **stylelint-config-sass-guidelines** is no longer bundled in the MegaLinter images: it does not support **stylelint 18** yet
     - If your stylelint configuration `extends` it, switch to another shared config such as `stylelint-config-standard-scss`
     - Or install it yourself with `CSS_STYLELINT_PRE_COMMANDS` once a release supporting stylelint 18 is published
@@ -170,6 +170,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **powershell formatter** has no check mode and never fails, so its SARIF report holds no result
 
   - **Plugin pages**: each plugin of the [plugins catalog](https://megalinter.io/latest/plugins/) now has its **own documentation page, like the MegaLinter linters**: configuration variables, IDE extensions, files analyzed, example calls and installation
+    - Each page shows the **`PLUGINS` example** to copy before its configuration table
+    - To keep the default checks when you add a plugin, **leave `ENABLE_LINTERS` unset**: listing only the plugin linter turns the other checks off
     - Each page also shows whether the plugin supports **native mode** and **SARIF**, and which required or recommended properties are missing. MegaLinter checks the plugins every day
     - Plugins are maintained by their **community authors**, not by the MegaLinter team: **using a plugin means trusting its author**. The catalog, each plugin page and the logs of every run loading a plugin now say so
     - Plugin authors: see [Requirements checked by MegaLinter](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter)
@@ -277,6 +279,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - When the workspace holds none of these files, the result is left out of the SARIF report, with a warning in the MegaLinter log
   - **No more "falling back to raw SARIF" warning** for each linter that finds nothing when `SARIF_REPORTER` is active, nor when all its findings are suppressed ([#9826](https://github.com/oxsecurity/megalinter/issues/9826))
   - **Native mode with `SARIF_REPORTER: true`** now prints readable findings, instead of the raw SARIF JSON of each linter preceded by an `Unable to call sarif-fmt` warning
+  - **GitHub Comment Reporter keeps only one summary comment per pull request**: the `push` and `pull_request` runs of a same-repo pull request could each create one, and the next run updated only the most recent, leaving the other one with stale results ([#9775](https://github.com/oxsecurity/megalinter/issues/9775))
+    - The oldest MegaLinter comment is now updated, and any duplicate MegaLinter comment is deleted (a deletion failure is logged as a warning)
 
 - Reporters
 
@@ -368,6 +372,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - Server: uploaded file names and `fileUploadId` values are sanitized by the new `server/uploads.py`, shared by the API and the worker
+  - Server: the worker treats the submitted workspace as untrusted, like native mode (`config.native_repo_untrusted()` is also true when `MEGALINTER_SERVER=true`), and `config.drop_repository_executables()` drops the `<LINTER>_CLI_EXECUTABLE` coming from the repository configuration
   - **chktex** (`LATEX_CHKTEX`): the `ghcr.io/assignuser/chktex-alpine` image is pinned to a versioned tag (`LATEX_CHKTEX_IMAGE_VERSION`, updated by Renovate) instead of `latest`
   - Downloads of remote linter rules, `EXTENDS` and `PLUGINS` go through the new `megalinter/remote_fetch.py`, which validates the resolved address, every redirect and the connected peer, drops `Authorization` when a redirect leaves the host, its port or downgrades to http, honors `REQUESTS_CA_BUNDLE` / `CURL_CA_BUNDLE`, writes a rules file only once fully downloaded, and times out after 30 s; `Linter.fetch_remote_rules_file()` replaces the two duplicated fetch blocks of the configuration and ignore files; in untrusted native mode, `config.drop_repository_endpoints()` removes the `*_URL`, `*URI`, `*_HOST`, `*_SITE`, `*_ENDPOINT` and `*_API_BASE` variables coming from the repository configuration
   - Descriptors: **`config_file_names`** declared for 54 more linters, with the names each tool discovers natively (checked in its documentation or source)
@@ -491,6 +497,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - The **.NET runtime** lock verifies the SDK archive with the `.sha512` file published next to it: a .NET SDK bump by Renovate no longer needs a manual update of the release checksums URL
   - The **scalafix** install in the Docker images retries up to 4 times, 90 seconds apart: Maven Central rate-limits the shared CI runners (`HTTP 429`) when coursier lists the Scala versions, which randomly failed the DEV and BETA image builds
   - MegaLinter's own workflows pass zizmor 1.33.1: `self-repository` disabled in `zizmor.yml` (actionlint rejects `$/`), justified inline ignores for the `issue_comment` trigger of `slash-command-dispatch.yml` (`dangerous-triggers`) and the vendor CLIs installed by `test-agent-plugins.yml` (`adhoc-packages`)
+  - **Auto-Update Linters** recalculates the **GitHub dependents info** (`docs/used-by-stats.md`, README "Used by" badge) at most once every **7 days**, instead of on every run:
+    - `build.py` skips `github-dependents-info` when an `[automation] Auto-update linters` commit changed the page less than 7 days ago; the job fetches the last 8 days of history for that, and recalculates when it finds none
+    - A manual run (`workflow_dispatch`) always recalculates; locally, set `FORCE_UPDATE_DEPENDENTS=true`
 
 - Linter versions upgrades (N)
   - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.58.0 to **1.59.0** on 2026-11-09
@@ -647,6 +656,28 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
   - [vale](https://vale.sh/) from 3.28.1 to **3.29.0** on 2026-12-16
   - [syft](https://github.com/anchore/syft) from 1.57.2 to **1.58.0** on 2026-12-17
+  - [stylelint](https://stylelint.io) from 18.1.0 to **18.2.0** on 2026-12-17
+  - [djlint](https://djlint.com/) from 1.54.2 to **1.54.3** on 2026-12-17
+  - [checkov](https://www.checkov.io/) from 3.4.11 to **3.4.14** on 2026-12-17
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.6.0 to **10.7.0** on 2026-12-17
+  - [shellcheck](https://github.com/koalaman/shellcheck) from 0.11.0 to **0.12.0** on 2026-12-17
+  - [shfmt](https://github.com/mvdan/sh) from 3.14.1 to **3.15.0** on 2026-12-17
+  - [biome](https://biomejs.dev) from 2.6.9 to **2.6.10** on 2026-12-17
+  - [prettier](https://prettier.io/) from 3.10.1 to **3.10.2** on 2026-12-17
+  - [protolint](https://github.com/yoheimuta/protolint) from 0.58.0 to **0.59.1** on 2026-12-17
+  - [ty](https://docs.astral.sh/ty/) from 0.0.115 to **1.1.0** on 2026-12-17
+  - [grype](https://github.com/anchore/grype) from 0.122.1 to **0.124.0** on 2026-12-17
+  - [semgrep](https://semgrep.dev/) from 1.187.0 to **1.188.0** on 2026-12-17
+  - [djlint](https://djlint.com/) from 1.54.3 to **1.54.4** on 2026-12-18
+  - [php-cs-fixer](https://cs.symfony.com/) from 3.95.32 to **3.95.33** on 2026-12-18
+  - [sqlfluff](https://www.sqlfluff.com/) from 4.5.0 to **4.6.0** on 2026-12-18
+  - [psalm](https://psalm.dev) from Psalm.7.24.1@ to **Psalm.7.26.0@** on 2026-12-18
+  - [csharpier](https://csharpier.com/) from 1.2.6 to **1.4.2** on 2026-12-18
+  - [npm-groovy-lint](https://nvuillam.github.io/npm-groovy-lint/) from 19.0.1 to **19.0.2** on 2026-12-18
+  - [djlint](https://djlint.com/) from 1.54.4 to **1.54.5** on 2026-12-18
+  - [phpstan](https://phpstan.org/) from 2.3.7 to **2.4.0** on 2026-12-18
+  - [devskim](https://github.com/microsoft/DevSkim) from 1.0.70 to **1.0.103** on 2026-12-18
+  - [psalm](https://psalm.dev) from Psalm.7.26.0@ to **Psalm.7.27.0@** on 2026-12-18
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

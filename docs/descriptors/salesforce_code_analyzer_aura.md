@@ -118,7 +118,7 @@ sf code-analyzer run --rule-selector eslint --workspace . --file-glob '**/aura/*
 ### Help content
 
 ```shell
- ›   Warning: @salesforce/cli update available from 2.161.16 to 2.162.7.
+ ›   Warning: @salesforce/cli update available from 2.162.0 to 2.162.7.
 Analyze your code with a selection of rules to ensure good coding practices.
 
 USAGE
@@ -159,10 +159,10 @@ FLAGS
 GLOBAL FLAGS
   --flags-dir=<value>  Import flag values from a directory.
 
- ›   Warning: @salesforce/cli update available from 2.161.16 to 2.162.7.
+ ›   Warning: @salesforce/cli update available from 2.162.0 to 2.162.7.
 
 Streaming logs in real time to:
-    /tmp/sfca-2026_12_17_02_16_43_217.log
+    /tmp/sfca-2026_12_18_21_16_40_170.log
 
 Selecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 0%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 11%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 22%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 33%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 34%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 35%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 36%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 37%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 38%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 39%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 40%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 41%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 42%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 43%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 44%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 55%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 63%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 66%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 67%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 68%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 72%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 79%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 80%; Elapsed time: 0sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 80%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 87%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 88%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 89%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 90%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 97%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 98%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 99%; Elapsed time: 1sSelecting rules... Eligible engines: retire-js, regex, uibundle, eslint, apexguru, flow, sfge, pmd, cpd; Completion: 100%; Elapsed time: 1sSelecting rules... done.
 
@@ -720,7 +720,7 @@ Found 543 rule(s) from 1 engine(s):
     543 eslint rule(s) found.
 
 Additional log information written to:
-    /tmp/sfca-2026_12_17_02_16_43_217.log
+    /tmp/sfca-2026_12_18_21_16_40_170.log
 ```
 
 ### Installation on mega-linter Docker image
@@ -729,11 +729,11 @@ Additional log information written to:
 ```dockerfile
 # Parent descriptor install
 # renovate: datasource=npm depName=@salesforce/cli
-ARG NPM_SALESFORCE_CLI_VERSION=2.161.16
+ARG NPM_SALESFORCE_CLI_VERSION=2.162.0
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
-ARG SFDX_HARDIS_VERSION=8.28.0
+ARG SFDX_HARDIS_VERSION=8.28.1
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
 ENV XDG_DATA_HOME=/usr/local/share
@@ -777,7 +777,7 @@ NATIVE_LINTERS: [SALESFORCE_CODE_ANALYZER_AURA]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SALESFORCE_CODE_ANALYZER_AURA"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@salesforce/cli@2.161.16" "@salesforce/plugin-code-analyzer@5.17.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@salesforce/cli@2.162.0" "@salesforce/plugin-code-analyzer@5.17.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     export SF_AUTOUPDATE_DISABLE="true"

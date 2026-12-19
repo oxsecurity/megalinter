@@ -3,7 +3,7 @@
   "common": {
     "package_json": {
       "dependencies": {
-        "@salesforce/cli": "2.161.16",
+        "@salesforce/cli": "2.162.0",
         "@salesforce/plugin-code-analyzer": "5.17.0"
       },
       "name": "megalinter-native-salesforce_code_analyzer_apex",
@@ -16,7 +16,7 @@
       "packages": {
         "": {
           "dependencies": {
-            "@salesforce/cli": "2.161.16",
+            "@salesforce/cli": "2.162.0",
             "@salesforce/plugin-code-analyzer": "5.17.0"
           },
           "name": "megalinter-native-salesforce_code_analyzer_apex",
@@ -104,10 +104,10 @@
             "node": ">=22.0.0"
           },
           "hasInstallScript": true,
-          "integrity": "sha512-5IPkAxffTuz9UjF244dnsARB32kEie+zUMdq+cqHbqLf1tySnC9iW4VqwnmaE8ExeNnEL6sXikn5/NWm9GsBjg==",
+          "integrity": "sha512-nfF6IyQSN1HWs1iHItcVJbNKwuZSI4f4n8ZD98kWQSHm+dBZPgnQP3INcCtAZx7EIRNL6FlFCqTp7/8HhRyEdQ==",
           "license": "Apache-2.0",
-          "resolved": "https://registry.npmjs.org/@salesforce/cli/-/cli-2.161.16.tgz",
-          "version": "2.161.16"
+          "resolved": "https://registry.npmjs.org/@salesforce/cli/-/cli-2.162.0.tgz",
+          "version": "2.162.0"
         },
         "node_modules/@salesforce/cli/node_modules/@alcalzone/ansi-tokenize": {
           "dependencies": {
@@ -120,20 +120,6 @@
           "inBundle": true,
           "license": "MIT",
           "version": "0.3.1"
-        },
-        "node_modules/@salesforce/cli/node_modules/@alcalzone/ansi-tokenize/node_modules/is-fullwidth-code-point": {
-          "dependencies": {
-            "get-east-asian-width": "^1.3.1"
-          },
-          "engines": {
-            "node": ">=18"
-          },
-          "funding": {
-            "url": "https://github.com/sponsors/sindresorhus"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "5.1.0"
         },
         "node_modules/@salesforce/cli/node_modules/@azure/abort-controller": {
           "dependencies": {
@@ -342,6 +328,102 @@
           "version": "22.20.1"
         },
         "node_modules/@salesforce/cli/node_modules/@inquirer/checkbox/node_modules/signal-exit": {
+          "engines": {
+            "node": ">=14"
+          },
+          "funding": {
+            "url": "https://github.com/sponsors/isaacs"
+          },
+          "inBundle": true,
+          "license": "ISC",
+          "version": "4.1.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/@inquirer/confirm": {
+          "dependencies": {
+            "@inquirer/core": "^11.2.1",
+            "@inquirer/type": "^4.0.7"
+          },
+          "engines": {
+            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "peerDependencies": {
+            "@types/node": ">=18"
+          },
+          "peerDependenciesMeta": {
+            "@types/node": {
+              "optional": true
+            }
+          },
+          "version": "6.1.1"
+        },
+        "node_modules/@salesforce/cli/node_modules/@inquirer/confirm/node_modules/@inquirer/ansi": {
+          "engines": {
+            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "2.0.7"
+        },
+        "node_modules/@salesforce/cli/node_modules/@inquirer/confirm/node_modules/@inquirer/core": {
+          "dependencies": {
+            "@inquirer/ansi": "^2.0.7",
+            "@inquirer/figures": "^2.0.7",
+            "@inquirer/type": "^4.0.7",
+            "cli-width": "^4.1.0",
+            "fast-wrap-ansi": "^0.2.0",
+            "mute-stream": "^3.0.0",
+            "signal-exit": "^4.1.0"
+          },
+          "engines": {
+            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "peerDependencies": {
+            "@types/node": ">=18"
+          },
+          "peerDependenciesMeta": {
+            "@types/node": {
+              "optional": true
+            }
+          },
+          "version": "11.2.1"
+        },
+        "node_modules/@salesforce/cli/node_modules/@inquirer/confirm/node_modules/@inquirer/figures": {
+          "engines": {
+            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "2.0.7"
+        },
+        "node_modules/@salesforce/cli/node_modules/@inquirer/confirm/node_modules/@inquirer/type": {
+          "engines": {
+            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "peerDependencies": {
+            "@types/node": ">=18"
+          },
+          "peerDependenciesMeta": {
+            "@types/node": {
+              "optional": true
+            }
+          },
+          "version": "4.0.7"
+        },
+        "node_modules/@salesforce/cli/node_modules/@inquirer/confirm/node_modules/mute-stream": {
+          "engines": {
+            "node": "^20.17.0 || >=22.9.0"
+          },
+          "inBundle": true,
+          "license": "ISC",
+          "version": "3.0.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/@inquirer/confirm/node_modules/signal-exit": {
           "engines": {
             "node": ">=14"
           },
@@ -1420,6 +1502,14 @@
           "license": "MIT",
           "version": "1.0.9"
         },
+        "node_modules/@salesforce/cli/node_modules/@oclif/multi-stage-output/node_modules/@types/react": {
+          "dependencies": {
+            "csstype": "^3.2.2"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "19.3.0"
+        },
         "node_modules/@salesforce/cli/node_modules/@oclif/multi-stage-output/node_modules/ansi-regex": {
           "engines": {
             "node": ">=12"
@@ -1759,6 +1849,14 @@
           "inBundle": true,
           "license": "MIT",
           "version": "1.0.8"
+        },
+        "node_modules/@salesforce/cli/node_modules/@oclif/table/node_modules/@types/react": {
+          "dependencies": {
+            "csstype": "^3.2.2"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "19.3.0"
         },
         "node_modules/@salesforce/cli/node_modules/@oclif/table/node_modules/ansi-regex": {
           "engines": {
@@ -2205,29 +2303,6 @@
           "license": "Apache-2.0",
           "version": "9.6.0"
         },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/buffer": {
-          "dependencies": {
-            "base64-js": "^1.3.1",
-            "ieee754": "^1.2.1"
-          },
-          "funding": [
-            {
-              "type": "github",
-              "url": "https://github.com/sponsors/feross"
-            },
-            {
-              "type": "patreon",
-              "url": "https://www.patreon.com/feross"
-            },
-            {
-              "type": "consulting",
-              "url": "https://feross.org/support"
-            }
-          ],
-          "inBundle": true,
-          "license": "MIT",
-          "version": "6.0.3"
-        },
         "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/change-case": {
           "dependencies": {
             "camel-case": "^4.1.2",
@@ -2258,7 +2333,7 @@
           "license": "(MIT OR GPL-3.0-or-later)",
           "version": "3.10.1"
         },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/jszip/node_modules/readable-stream": {
+        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/readable-stream": {
           "dependencies": {
             "core-util-is": "~1.0.0",
             "inherits": "~2.0.3",
@@ -2272,50 +2347,18 @@
           "license": "MIT",
           "version": "2.3.8"
         },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/jszip/node_modules/string_decoder": {
+        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/safe-buffer": {
+          "inBundle": true,
+          "license": "MIT",
+          "version": "5.1.2"
+        },
+        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/string_decoder": {
           "dependencies": {
             "safe-buffer": "~5.1.0"
           },
           "inBundle": true,
           "license": "MIT",
           "version": "1.1.1"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/pino-abstract-transport": {
-          "dependencies": {
-            "readable-stream": "^4.0.0",
-            "split2": "^4.0.0"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "1.2.0"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/readable-stream": {
-          "dependencies": {
-            "abort-controller": "^3.0.0",
-            "buffer": "^6.0.3",
-            "events": "^3.3.0",
-            "process": "^0.11.10",
-            "string_decoder": "^1.3.0"
-          },
-          "engines": {
-            "node": "^12.22.0 || ^14.17.0 || >=16.0.0"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "4.7.0"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/safe-buffer": {
-          "inBundle": true,
-          "license": "MIT",
-          "version": "5.1.2"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/core/node_modules/split2": {
-          "engines": {
-            "node": ">= 10.x"
-          },
-          "inBundle": true,
-          "license": "ISC",
-          "version": "4.2.0"
         },
         "node_modules/@salesforce/cli/node_modules/@salesforce/kit": {
           "dependencies": {
@@ -2654,17 +2697,6 @@
           "license": "Apache-2.0",
           "version": "3.0.17"
         },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/plugin-packaging/node_modules/chalk": {
-          "engines": {
-            "node": "^12.17.0 || ^14.13 || >=16.0.0"
-          },
-          "funding": {
-            "url": "https://github.com/chalk/chalk?sponsor=1"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "5.6.2"
-        },
         "node_modules/@salesforce/cli/node_modules/@salesforce/plugin-schema": {
           "dependencies": {
             "@oclif/core": "^5.0.0",
@@ -2817,102 +2849,6 @@
           "inBundle": true,
           "license": "Apache-2.0",
           "version": "13.0.9"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/sf-plugins-core/node_modules/@inquirer/ansi": {
-          "engines": {
-            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "2.0.7"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/sf-plugins-core/node_modules/@inquirer/confirm": {
-          "dependencies": {
-            "@inquirer/core": "^11.2.1",
-            "@inquirer/type": "^4.0.7"
-          },
-          "engines": {
-            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "peerDependencies": {
-            "@types/node": ">=18"
-          },
-          "peerDependenciesMeta": {
-            "@types/node": {
-              "optional": true
-            }
-          },
-          "version": "6.1.1"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/sf-plugins-core/node_modules/@inquirer/core": {
-          "dependencies": {
-            "@inquirer/ansi": "^2.0.7",
-            "@inquirer/figures": "^2.0.7",
-            "@inquirer/type": "^4.0.7",
-            "cli-width": "^4.1.0",
-            "fast-wrap-ansi": "^0.2.0",
-            "mute-stream": "^3.0.0",
-            "signal-exit": "^4.1.0"
-          },
-          "engines": {
-            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "peerDependencies": {
-            "@types/node": ">=18"
-          },
-          "peerDependenciesMeta": {
-            "@types/node": {
-              "optional": true
-            }
-          },
-          "version": "11.2.1"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/sf-plugins-core/node_modules/@inquirer/figures": {
-          "engines": {
-            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "2.0.7"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/sf-plugins-core/node_modules/@inquirer/type": {
-          "engines": {
-            "node": ">=23.5.0 || ^22.13.0 || ^20.17.0"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "peerDependencies": {
-            "@types/node": ">=18"
-          },
-          "peerDependenciesMeta": {
-            "@types/node": {
-              "optional": true
-            }
-          },
-          "version": "4.0.7"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/sf-plugins-core/node_modules/mute-stream": {
-          "engines": {
-            "node": "^20.17.0 || >=22.9.0"
-          },
-          "inBundle": true,
-          "license": "ISC",
-          "version": "3.0.0"
-        },
-        "node_modules/@salesforce/cli/node_modules/@salesforce/sf-plugins-core/node_modules/signal-exit": {
-          "engines": {
-            "node": ">=14"
-          },
-          "funding": {
-            "url": "https://github.com/sponsors/isaacs"
-          },
-          "inBundle": true,
-          "license": "ISC",
-          "version": "4.1.0"
         },
         "node_modules/@salesforce/cli/node_modules/@salesforce/source-deploy-retrieve": {
           "dependencies": {
@@ -3515,14 +3451,6 @@
           "license": "MIT",
           "version": "8.3.0"
         },
-        "node_modules/@salesforce/cli/node_modules/@types/react": {
-          "dependencies": {
-            "csstype": "^3.2.2"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "19.3.0"
-        },
         "node_modules/@salesforce/cli/node_modules/@types/responselike": {
           "dependencies": {
             "@types/node": "*"
@@ -3594,11 +3522,11 @@
         },
         "node_modules/@salesforce/cli/node_modules/agent-base": {
           "engines": {
-            "node": ">= 20"
+            "node": ">= 14"
           },
           "inBundle": true,
           "license": "MIT",
-          "version": "9.0.0"
+          "version": "7.1.4"
         },
         "node_modules/@salesforce/cli/node_modules/ajv": {
           "dependencies": {
@@ -4155,33 +4083,15 @@
           "version": "2.1.1"
         },
         "node_modules/@salesforce/cli/node_modules/chalk": {
-          "dependencies": {
-            "ansi-styles": "^4.1.0",
-            "supports-color": "^7.1.0"
-          },
           "engines": {
-            "node": ">=10"
+            "node": "^12.17.0 || ^14.13 || >=16.0.0"
           },
           "funding": {
             "url": "https://github.com/chalk/chalk?sponsor=1"
           },
           "inBundle": true,
           "license": "MIT",
-          "version": "4.1.2"
-        },
-        "node_modules/@salesforce/cli/node_modules/chalk/node_modules/ansi-styles": {
-          "dependencies": {
-            "color-convert": "^2.0.1"
-          },
-          "engines": {
-            "node": ">=8"
-          },
-          "funding": {
-            "url": "https://github.com/chalk/ansi-styles?sponsor=1"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "4.3.0"
+          "version": "5.6.2"
         },
         "node_modules/@salesforce/cli/node_modules/change-case": {
           "inBundle": true,
@@ -5492,14 +5402,6 @@
           "license": "MIT",
           "version": "7.0.2"
         },
-        "node_modules/@salesforce/cli/node_modules/http-proxy-agent/node_modules/agent-base": {
-          "engines": {
-            "node": ">= 14"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "7.1.4"
-        },
         "node_modules/@salesforce/cli/node_modules/http2-wrapper": {
           "dependencies": {
             "quick-lru": "^5.1.1",
@@ -5523,14 +5425,6 @@
           "inBundle": true,
           "license": "MIT",
           "version": "7.0.6"
-        },
-        "node_modules/@salesforce/cli/node_modules/https-proxy-agent/node_modules/agent-base": {
-          "engines": {
-            "node": ">= 14"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "7.1.4"
         },
         "node_modules/@salesforce/cli/node_modules/hyperdyperid": {
           "engines": {
@@ -5680,28 +5574,6 @@
           },
           "version": "6.0.0"
         },
-        "node_modules/@salesforce/cli/node_modules/ink-text-input/node_modules/chalk": {
-          "engines": {
-            "node": "^12.17.0 || ^14.13 || >=16.0.0"
-          },
-          "funding": {
-            "url": "https://github.com/chalk/chalk?sponsor=1"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "5.6.2"
-        },
-        "node_modules/@salesforce/cli/node_modules/ink-text-input/node_modules/type-fest": {
-          "engines": {
-            "node": ">=16"
-          },
-          "funding": {
-            "url": "https://github.com/sponsors/sindresorhus"
-          },
-          "inBundle": true,
-          "license": "(MIT OR CC0-1.0)",
-          "version": "4.41.0"
-        },
         "node_modules/@salesforce/cli/node_modules/ink/node_modules/ansi-escapes": {
           "dependencies": {
             "environment": "^1.0.0"
@@ -5726,17 +5598,6 @@
           "inBundle": true,
           "license": "MIT",
           "version": "6.2.2"
-        },
-        "node_modules/@salesforce/cli/node_modules/ink/node_modules/chalk": {
-          "engines": {
-            "node": "^12.17.0 || ^14.13 || >=16.0.0"
-          },
-          "funding": {
-            "url": "https://github.com/chalk/chalk?sponsor=1"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "5.6.2"
         },
         "node_modules/@salesforce/cli/node_modules/ink/node_modules/cli-truncate": {
           "dependencies": {
@@ -5763,6 +5624,11 @@
           "inBundle": true,
           "license": "MIT",
           "version": "5.0.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/ink/node_modules/scheduler": {
+          "inBundle": true,
+          "license": "MIT",
+          "version": "0.27.0"
         },
         "node_modules/@salesforce/cli/node_modules/ink/node_modules/string-width": {
           "dependencies": {
@@ -5935,6 +5801,35 @@
           "license": "MIT",
           "version": "20.19.43"
         },
+        "node_modules/@salesforce/cli/node_modules/inquirer-autocomplete-standalone/node_modules/ansi-styles": {
+          "dependencies": {
+            "color-convert": "^2.0.1"
+          },
+          "engines": {
+            "node": ">=8"
+          },
+          "funding": {
+            "url": "https://github.com/chalk/ansi-styles?sponsor=1"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "4.3.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/inquirer-autocomplete-standalone/node_modules/chalk": {
+          "dependencies": {
+            "ansi-styles": "^4.1.0",
+            "supports-color": "^7.1.0"
+          },
+          "engines": {
+            "node": ">=10"
+          },
+          "funding": {
+            "url": "https://github.com/chalk/chalk?sponsor=1"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "4.1.2"
+        },
         "node_modules/@salesforce/cli/node_modules/inquirer-autocomplete-standalone/node_modules/escape-string-regexp": {
           "engines": {
             "node": ">=12"
@@ -6006,12 +5901,18 @@
           "version": "3.0.0"
         },
         "node_modules/@salesforce/cli/node_modules/is-fullwidth-code-point": {
+          "dependencies": {
+            "get-east-asian-width": "^1.3.1"
+          },
           "engines": {
-            "node": ">=8"
+            "node": ">=18"
+          },
+          "funding": {
+            "url": "https://github.com/sponsors/sindresorhus"
           },
           "inBundle": true,
           "license": "MIT",
-          "version": "3.0.0"
+          "version": "5.1.0"
         },
         "node_modules/@salesforce/cli/node_modules/is-in-ci": {
           "bin": {
@@ -6480,6 +6381,35 @@
             "marked": "^1.0.0 || ^2.0.0"
           },
           "version": "4.2.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/marked-terminal/node_modules/ansi-styles": {
+          "dependencies": {
+            "color-convert": "^2.0.1"
+          },
+          "engines": {
+            "node": ">=8"
+          },
+          "funding": {
+            "url": "https://github.com/chalk/ansi-styles?sponsor=1"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "4.3.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/marked-terminal/node_modules/chalk": {
+          "dependencies": {
+            "ansi-styles": "^4.1.0",
+            "supports-color": "^7.1.0"
+          },
+          "engines": {
+            "node": ">=10"
+          },
+          "funding": {
+            "url": "https://github.com/chalk/chalk?sponsor=1"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "4.1.2"
         },
         "node_modules/@salesforce/cli/node_modules/math-intrinsics": {
           "engines": {
@@ -8617,6 +8547,14 @@
           "license": "MIT",
           "version": "9.1.1"
         },
+        "node_modules/@salesforce/cli/node_modules/pac-proxy-agent/node_modules/agent-base": {
+          "engines": {
+            "node": ">= 20"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "9.0.0"
+        },
         "node_modules/@salesforce/cli/node_modules/pac-proxy-agent/node_modules/http-proxy-agent": {
           "dependencies": {
             "agent-base": "9.0.0",
@@ -8642,6 +8580,19 @@
           "inBundle": true,
           "license": "MIT",
           "version": "9.1.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/pac-proxy-agent/node_modules/socks-proxy-agent": {
+          "dependencies": {
+            "agent-base": "9.0.0",
+            "debug": "^4.3.4",
+            "socks": "^2.8.3"
+          },
+          "engines": {
+            "node": ">= 20"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "10.1.0"
         },
         "node_modules/@salesforce/cli/node_modules/pac-resolver": {
           "dependencies": {
@@ -8768,11 +8719,50 @@
         },
         "node_modules/@salesforce/cli/node_modules/pino-abstract-transport": {
           "dependencies": {
+            "readable-stream": "^4.0.0",
             "split2": "^4.0.0"
           },
           "inBundle": true,
           "license": "MIT",
-          "version": "2.0.0"
+          "version": "1.2.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/pino-abstract-transport/node_modules/buffer": {
+          "dependencies": {
+            "base64-js": "^1.3.1",
+            "ieee754": "^1.2.1"
+          },
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/feross"
+            },
+            {
+              "type": "patreon",
+              "url": "https://www.patreon.com/feross"
+            },
+            {
+              "type": "consulting",
+              "url": "https://feross.org/support"
+            }
+          ],
+          "inBundle": true,
+          "license": "MIT",
+          "version": "6.0.3"
+        },
+        "node_modules/@salesforce/cli/node_modules/pino-abstract-transport/node_modules/readable-stream": {
+          "dependencies": {
+            "abort-controller": "^3.0.0",
+            "buffer": "^6.0.3",
+            "events": "^3.3.0",
+            "process": "^0.11.10",
+            "string_decoder": "^1.3.0"
+          },
+          "engines": {
+            "node": "^12.22.0 || ^14.17.0 || >=16.0.0"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "4.7.0"
         },
         "node_modules/@salesforce/cli/node_modules/pino-abstract-transport/node_modules/split2": {
           "engines": {
@@ -8837,6 +8827,14 @@
           "license": "MIT",
           "version": "4.6.3"
         },
+        "node_modules/@salesforce/cli/node_modules/pino-pretty/node_modules/pino-abstract-transport": {
+          "dependencies": {
+            "split2": "^4.0.0"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "2.0.0"
+        },
         "node_modules/@salesforce/cli/node_modules/pino-pretty/node_modules/readable-stream": {
           "dependencies": {
             "abort-controller": "^3.0.0",
@@ -8852,10 +8850,34 @@
           "license": "MIT",
           "version": "4.7.0"
         },
+        "node_modules/@salesforce/cli/node_modules/pino-pretty/node_modules/split2": {
+          "engines": {
+            "node": ">= 10.x"
+          },
+          "inBundle": true,
+          "license": "ISC",
+          "version": "4.2.0"
+        },
         "node_modules/@salesforce/cli/node_modules/pino-std-serializers": {
           "inBundle": true,
           "license": "MIT",
           "version": "7.1.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/pino/node_modules/pino-abstract-transport": {
+          "dependencies": {
+            "split2": "^4.0.0"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "2.0.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/pino/node_modules/split2": {
+          "engines": {
+            "node": ">= 10.x"
+          },
+          "inBundle": true,
+          "license": "ISC",
+          "version": "4.2.0"
         },
         "node_modules/@salesforce/cli/node_modules/possible-typed-array-names": {
           "engines": {
@@ -8997,6 +9019,14 @@
           },
           "version": "1.1.0"
         },
+        "node_modules/@salesforce/cli/node_modules/proxy-agent/node_modules/agent-base": {
+          "engines": {
+            "node": ">= 20"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "9.0.0"
+        },
         "node_modules/@salesforce/cli/node_modules/proxy-agent/node_modules/http-proxy-agent": {
           "dependencies": {
             "agent-base": "9.0.0",
@@ -9038,6 +9068,19 @@
           "inBundle": true,
           "license": "MIT",
           "version": "2.1.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/proxy-agent/node_modules/socks-proxy-agent": {
+          "dependencies": {
+            "agent-base": "9.0.0",
+            "debug": "^4.3.4",
+            "socks": "^2.8.3"
+          },
+          "engines": {
+            "node": ">= 20"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "10.1.0"
         },
         "node_modules/@salesforce/cli/node_modules/proxy-from-env": {
           "inBundle": true,
@@ -9095,6 +9138,11 @@
             "react": "^19.2.0"
           },
           "version": "0.33.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/react-reconciler/node_modules/scheduler": {
+          "inBundle": true,
+          "license": "MIT",
+          "version": "0.27.0"
         },
         "node_modules/@salesforce/cli/node_modules/readable-stream": {
           "dependencies": {
@@ -9237,11 +9285,6 @@
           "inBundle": true,
           "license": "MIT",
           "version": "2.1.2"
-        },
-        "node_modules/@salesforce/cli/node_modules/scheduler": {
-          "inBundle": true,
-          "license": "MIT",
-          "version": "0.27.0"
         },
         "node_modules/@salesforce/cli/node_modules/secure-json-parse": {
           "inBundle": true,
@@ -9404,20 +9447,6 @@
           "license": "MIT",
           "version": "9.0.1"
         },
-        "node_modules/@salesforce/cli/node_modules/slice-ansi/node_modules/is-fullwidth-code-point": {
-          "dependencies": {
-            "get-east-asian-width": "^1.3.1"
-          },
-          "engines": {
-            "node": ">=18"
-          },
-          "funding": {
-            "url": "https://github.com/sponsors/sindresorhus"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "5.1.0"
-        },
         "node_modules/@salesforce/cli/node_modules/smart-buffer": {
           "engines": {
             "node": ">= 6.0.0",
@@ -9448,19 +9477,6 @@
           "inBundle": true,
           "license": "MIT",
           "version": "2.8.9"
-        },
-        "node_modules/@salesforce/cli/node_modules/socks-proxy-agent": {
-          "dependencies": {
-            "agent-base": "9.0.0",
-            "debug": "^4.3.4",
-            "socks": "^2.8.3"
-          },
-          "engines": {
-            "node": ">= 20"
-          },
-          "inBundle": true,
-          "license": "MIT",
-          "version": "10.1.0"
         },
         "node_modules/@salesforce/cli/node_modules/sonic-boom": {
           "dependencies": {
@@ -9525,6 +9541,14 @@
           "inBundle": true,
           "license": "MIT",
           "version": "4.2.3"
+        },
+        "node_modules/@salesforce/cli/node_modules/string-width/node_modules/is-fullwidth-code-point": {
+          "engines": {
+            "node": ">=8"
+          },
+          "inBundle": true,
+          "license": "MIT",
+          "version": "3.0.0"
         },
         "node_modules/@salesforce/cli/node_modules/string_decoder": {
           "dependencies": {
@@ -9876,6 +9900,17 @@
           "inBundle": true,
           "license": "Apache-2.0",
           "version": "0.6.0"
+        },
+        "node_modules/@salesforce/cli/node_modules/type-fest": {
+          "engines": {
+            "node": ">=16"
+          },
+          "funding": {
+            "url": "https://github.com/sponsors/sindresorhus"
+          },
+          "inBundle": true,
+          "license": "(MIT OR CC0-1.0)",
+          "version": "4.41.0"
         },
         "node_modules/@salesforce/cli/node_modules/typed-array-buffer": {
           "dependencies": {
@@ -27167,5 +27202,5 @@
   "generator": 2,
   "linter": "SALESFORCE_CODE_ANALYZER_APEX",
   "method": "npm",
-  "spec_hash": "9431579e0aafbcd5f813b145e7cabc775e5bc3c7f055a9707d957caa3a6004a5"
+  "spec_hash": "e380c02819deba33abe312c8a17eccfe20f655ee5bf0b624fadb505f709239bf"
 }

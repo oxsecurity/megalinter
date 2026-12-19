@@ -23,6 +23,15 @@ The build fails on &#x27;high&#x27; and &#x27;critical&#x27; findings by default
 
 compose-lint does not validate the Compose schema, lint Dockerfiles or scan images for vulnerabilities.
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml
+```
+
 ## compose-lint documentation
 
 - Visit [Official Web Site](https://tmatens.github.io/compose-lint/){target=_blank}
@@ -34,7 +43,7 @@ compose-lint does not validate the Compose schema, lint Dockerfiles or scan imag
 
 ## Configuration in MegaLinter
 
-- Enable compose-lint by adding `COMPOSE_COMPOSE_LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `COMPOSE_COMPOSE_LINT` to `ENABLE_LINTERS` if needed.
 - Disable compose-lint by adding `COMPOSE_COMPOSE_LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                         | Description                                                                                                                                                                                                         | Default value                                 |
@@ -55,15 +64,6 @@ compose-lint does not validate the Compose schema, lint Dockerfiles or scan imag
 | COMPOSE_COMPOSE_LINT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                           |
 | COMPOSE_COMPOSE_LINT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                         |
 | COMPOSE_COMPOSE_LINT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['compose-lint']`                            |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 

@@ -17,6 +17,15 @@ Plugin to lint Jinja2 files
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-j2lint/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml
+```
+
 ## j2lint documentation
 
 - Visit [Official Web Site](https://github.com/aristanetworks/j2lint#readme){target=_blank}
@@ -27,7 +36,7 @@ Plugin to lint Jinja2 files
 
 ## Configuration in MegaLinter
 
-- Enable j2lint by adding `PYTHON_J2LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `PYTHON_J2LINT` to `ENABLE_LINTERS` if needed.
 - Disable j2lint by adding `PYTHON_J2LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                  | Description                                                                                                                                                                                                         | Default value                  |
@@ -46,15 +55,6 @@ Plugin to lint Jinja2 files
 | PYTHON_J2LINT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                            |
 | PYTHON_J2LINT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                          |
 | PYTHON_J2LINT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['j2lint']`                   |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-j2lint/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 

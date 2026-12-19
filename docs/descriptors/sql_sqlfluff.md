@@ -40,7 +40,7 @@ sqlfluff runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## sqlfluff documentation
 
-- Version in MegaLinter: **4.5.0**
+- Version in MegaLinter: **4.6.0**
 - Visit [Official Web Site](https://www.sqlfluff.com/){target=_blank}
 - See [How to configure sqlfluff rules](https://docs.sqlfluff.com/en/stable/configuration/index.html){target=_blank}
   - If custom `.sqlfluff` config file isn't found, [.sqlfluff](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.sqlfluff){target=_blank} will be used
@@ -164,11 +164,11 @@ Commands:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=sqlfluff
-ARG PIP_SQLFLUFF_VERSION=4.5.0
+ARG PIP_SQLFLUFF_VERSION=4.6.0
 ```
 
 - PIP packages (Python):
-  - [sqlfluff==4.5.0](https://pypi.org/project/sqlfluff/4.5.0)
+  - [sqlfluff==4.6.0](https://pypi.org/project/sqlfluff/4.6.0)
 
 ### Installation without Docker (native mode)
 
@@ -194,7 +194,7 @@ NATIVE_LINTERS: [SQL_SQLFLUFF]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SQL_SQLFLUFF"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "sqlfluff==4.5.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "sqlfluff==4.6.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -203,7 +203,7 @@ NATIVE_LINTERS: [SQL_SQLFLUFF]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SQL_SQLFLUFF"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "sqlfluff==4.5.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "sqlfluff==4.6.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

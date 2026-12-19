@@ -125,7 +125,7 @@ sf code-analyzer run --rule-selector apexguru --workspace . --include-suggestion
 ### Help content
 
 ```shell
- ›   Warning: @salesforce/cli update available from 2.161.16 to 2.162.7.
+ ›   Warning: @salesforce/cli update available from 2.162.0 to 2.162.7.
 Analyze your code with a selection of rules to ensure good coding practices.
 
 USAGE
@@ -174,11 +174,11 @@ GLOBAL FLAGS
 ```dockerfile
 # Parent descriptor install
 # renovate: datasource=npm depName=@salesforce/cli
-ARG NPM_SALESFORCE_CLI_VERSION=2.161.16
+ARG NPM_SALESFORCE_CLI_VERSION=2.162.0
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
-ARG SFDX_HARDIS_VERSION=8.28.0
+ARG SFDX_HARDIS_VERSION=8.28.1
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
 ENV XDG_DATA_HOME=/usr/local/share
@@ -222,7 +222,7 @@ NATIVE_LINTERS: [SALESFORCE_CODE_ANALYZER_APEXGURU]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SALESFORCE_CODE_ANALYZER_APEXGURU"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@salesforce/cli@2.161.16" "@salesforce/plugin-code-analyzer@5.17.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "@salesforce/cli@2.162.0" "@salesforce/plugin-code-analyzer@5.17.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     export SF_AUTOUPDATE_DISABLE="true"
