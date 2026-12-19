@@ -469,10 +469,12 @@ linters:
         - darwin/arm64
         - windows/amd64
     install:
+      apk:
+        - php84-pecl-apcu
       dockerfile:
         - |-
           # renovate: datasource=packagist depName=overtrue/phplint
-          ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.3
+          ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.4
         - |-
           # renovate: datasource=packagist depName=bartlett/sarif-php-converters
           ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.9.0
@@ -481,6 +483,9 @@ linters:
         - |-
           # phplint 9.8+ needs an explicit mode, legacy keeps the 9.7 CLI behavior
           ENV PLINT_MODE=legacy
+        - |-
+          # phplint 9.8.4 crashes with "APCu is not enabled" without the extension enabled for the CLI (its --cache-adapter option crashes too)
+          RUN echo "apc.enable_cli=1" > /etc/php84/conf.d/99_apcu_cli.ini
     supported_platforms:
       platform:
         - linux/amd64
