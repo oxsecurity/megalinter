@@ -281,6 +281,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Native mode with `SARIF_REPORTER: true`** now prints readable findings, instead of the raw SARIF JSON of each linter preceded by an `Unable to call sarif-fmt` warning
   - **GitHub Comment Reporter keeps only one summary comment per pull request**: the `push` and `pull_request` runs of a same-repo pull request could each create one, and the next run updated only the most recent, leaving the other one with stale results ([#9775](https://github.com/oxsecurity/megalinter/issues/9775))
     - The oldest MegaLinter comment is now updated, and any duplicate MegaLinter comment is deleted (a deletion failure is logged as a warning)
+  - **osv-scanner** (`REPOSITORY_OSV_SCANNER`) now skips excluded directories at any nesting level in project mode: they were forwarded as bare names, which osv-scanner only skips at the root of the scan, so a nested `start-states` or `.wireit` folder was still scanned ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
 
 - Reporters
 
