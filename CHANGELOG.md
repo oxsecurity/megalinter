@@ -678,6 +678,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [phpstan](https://phpstan.org/) from 2.3.7 to **2.4.0** on 2026-12-18
   - [devskim](https://github.com/microsoft/DevSkim) from 1.0.70 to **1.0.103** on 2026-12-18
   - [psalm](https://psalm.dev) from Psalm.7.26.0@ to **Psalm.7.27.0@** on 2026-12-18
+  - [phplint](https://github.com/overtrue/phplint) from 9.8.3 to **9.8.4** on 2026-12-19
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

@@ -32,7 +32,7 @@ phplint runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## phplint documentation
 
-- Version in MegaLinter: **9.8.3**
+- Version in MegaLinter: **9.8.4**
 - Visit [Official Web Site](https://github.com/overtrue/phplint#readme){target=_blank}
 - See [How to configure phplint rules](https://github.com/overtrue/phplint/blob/main/docs/configuration.md#configuration){target=_blank}
 - MegaLinter uses `.phplint.yml` when found in the workspace or in its rules directories, otherwise the first of `.phplint.php`, `.phplint.yaml`, `.phplint.json`, `.phplint.dist.php`, `.phplint.dist.yaml`, `.phplint.dist.yml`, `.phplint.dist.json` found there
@@ -154,15 +154,34 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=overtrue/phplint
-ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.3
+ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.4
 # renovate: datasource=packagist depName=bartlett/sarif-php-converters
 ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.9.0
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require overtrue/phplint:${PHP_OVERTRUE_PHPLINT_VERSION} bartlett/sarif-php-converters:${PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION}
 
 # phplint 9.8+ needs an explicit mode, legacy keeps the 9.7 CLI behavior
 ENV PLINT_MODE=legacy
+# phplint 9.8.4 crashes with "APCu is not enabled" without the extension enabled for the CLI (its --cache-adapter option crashes too)
+RUN echo "apc.enable_cli=1" > /etc/php84/conf.d/99_apcu_cli.ini
 ```
 
+- APK packages (Linux):
+  - [gnupg](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=gnupg)
+  - [php84](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84)
+  - [php84-phar](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-phar)
+  - [php84-mbstring](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-mbstring)
+  - [php84-xmlwriter](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-xmlwriter)
+  - [php84-tokenizer](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-tokenizer)
+  - [php84-ctype](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-ctype)
+  - [php84-curl](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-curl)
+  - [php84-dom](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-dom)
+  - [php84-opcache](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-opcache)
+  - [php84-openssl](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-openssl)
+  - [php84-common](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-common)
+  - [php84-simplexml](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-simplexml)
+  - [php84-iconv](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-iconv)
+  - [dpkg](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=dpkg)
+  - [php84-pecl-apcu](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-pecl-apcu)
 
 ### Installation without Docker (native mode)
 
@@ -188,7 +207,7 @@ NATIVE_LINTERS: [PHP_PHPLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar &&
       chmod +x "$INSTALL_DIR/phplint.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # phplint: run php "$INSTALL_DIR/phplint.phar"
@@ -200,7 +219,7 @@ NATIVE_LINTERS: [PHP_PHPLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # phplint: run php "$INSTALL_DIR/phplint.phar"
     export PLINT_MODE="legacy"
