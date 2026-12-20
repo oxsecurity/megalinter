@@ -20,6 +20,8 @@
   // community first. Replaces the npm-only 'security:minimumReleaseAgeNpm'
   // preset (3 days) with a stricter setting covering every datasource.
   minimumReleaseAge: '14 days',
+  // Open no PR while the release is younger than minimumReleaseAge
+  internalChecksFilter: 'strict',
   vulnerabilityAlerts: {
     enabled: true,
     // Security fixes must not wait out the cooldown (this is Renovate's
