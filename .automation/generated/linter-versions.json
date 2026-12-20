@@ -85,7 +85,7 @@
     "prettier": "3.10.2",
     "proselint": "0.16.0",
     "protolint": "0.59.1",
-    "psalm": "Psalm.7.28.0@",
+    "psalm": "Psalm.7.29.0@",
     "puppet-lint": "4.3.0",
     "pylint": "4.1.5",
     "pyright": "1.1.414",

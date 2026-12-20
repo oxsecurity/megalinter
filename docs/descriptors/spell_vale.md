@@ -222,9 +222,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.29.0_Linux_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_64-bit.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.29.0_Linux_64-bit.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.29.0_Linux_64-bit.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.30.0_Linux_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_Linux_64-bit.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.30.0_Linux_64-bit.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.30.0_Linux_64-bit.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -233,9 +233,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.29.0_Linux_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.29.0_Linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.29.0_Linux_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.30.0_Linux_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_Linux_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.30.0_Linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.30.0_Linux_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -244,9 +244,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.29.0_macOS_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_macOS_64-bit.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.29.0_macOS_64-bit.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.29.0_macOS_64-bit.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.30.0_macOS_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_macOS_64-bit.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.30.0_macOS_64-bit.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.30.0_macOS_64-bit.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -255,9 +255,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.29.0_macOS_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_macOS_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.29.0_macOS_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.29.0_macOS_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.30.0_macOS_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_macOS_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.30.0_macOS_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.30.0_macOS_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -266,9 +266,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.29.0_Windows_64-bit.zip" https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Windows_64-bit.zip &&
-      unzip -q "$INSTALL_DIR/vale_3.29.0_Windows_64-bit.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.29.0_Windows_64-bit.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.30.0_Windows_64-bit.zip" https://github.com/vale-cli/vale/releases/download/v3.30.0/vale_3.30.0_Windows_64-bit.zip &&
+      unzip -q "$INSTALL_DIR/vale_3.30.0_Windows_64-bit.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.30.0_Windows_64-bit.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
