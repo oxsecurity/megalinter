@@ -248,7 +248,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=black
-          ARG PIP_BLACK_VERSION=26.10.1
+          ARG PIP_BLACK_VERSION=26.12.0
       pip:
         - black[jupyter]==${PIP_BLACK_VERSION}
     native_install:
@@ -442,7 +442,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=black
-          ARG PIP_BLACK_VERSION=26.10.1
+          ARG PIP_BLACK_VERSION=26.12.0
         - |-
           # renovate: datasource=pypi depName=isort
           ARG PIP_ISORT_VERSION=9.0.2
@@ -1254,7 +1254,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=ty
-          ARG PIP_TY_VERSION=1.1.0
+          ARG PIP_TY_VERSION=1.2.0
       pip:
         - ty==${PIP_TY_VERSION}
     native_install:
