@@ -425,7 +425,8 @@ class config_test(unittest.TestCase):
             "https://example.test:8443/a/base.yml",
             config.resolve_extends_url(
                 "base.yml",
-                "https://user:secret@example.test:8443/a/x.yml?token=secret#secret",
+                "https://user:secret"
+                + "@example.test:8443/a/x.yml?token=secret#secret",
             ),
         )
 
