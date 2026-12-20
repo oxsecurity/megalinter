@@ -46,6 +46,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
 
@@ -57,6 +59,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
   - package-ecosystem: "uv"
@@ -64,6 +68,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
   - package-ecosystem: "bundler"
@@ -71,6 +77,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
   - package-ecosystem: "gomod"
@@ -78,6 +86,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
   - package-ecosystem: "cargo"
@@ -85,6 +95,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
 
