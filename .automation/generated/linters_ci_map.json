@@ -698,6 +698,7 @@
       "repository_kingfisher",
       "repository_ls_lint",
       "repository_osv_scanner",
+      "repository_raivana",
       "repository_secretlint",
       "repository_semgrep",
       "repository_syft",
@@ -1040,6 +1041,9 @@
     ],
     "repository_osv_scanner": [
       "repository_osv_scanner"
+    ],
+    "repository_raivana": [
+      "repository_raivana"
     ],
     "repository_semgrep": [
       "repository_semgrep"

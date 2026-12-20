@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "filesystem": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "."]},
+    "fetch": {"command": "uvx", "args": ["mcp-server-fetch"]},
+    "playwright": {"command": "npx", "args": ["-y", "@playwright/mcp@0.0.41"]}
+  }
+}

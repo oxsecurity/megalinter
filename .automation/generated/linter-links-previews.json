@@ -464,6 +464,11 @@
     "image": null,
     "title": "pytype - \ud83e\udd86\u2714"
   },
+  "raivana": {
+    "description": "Read-only NHI & AI agent access audit with OWASP mapping, plus plain-English policy compiled to verified Cedar/Rego. Offline. - michaelcgood/raivana",
+    "image": "https://repository-images.githubusercontent.com/1463024119/a4d5d06a-5eb1-4737-bbb6-ab1c2bcf5816",
+    "title": "GitHub - michaelcgood/raivana: Read-only NHI & AI agent access audit with OWASP mapping, plus plain-English policy compiled to verified Cedar/Rego. Offline."
+  },
   "raku": {
     "description": "Home page for Raku, the newest member of the family of languages known as Perl.",
     "image": null,

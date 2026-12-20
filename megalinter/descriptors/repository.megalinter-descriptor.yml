@@ -1677,3 +1677,71 @@ linters:
       platform:
         - linux/amd64
         - linux/arm64
+  # raivana
+  - linter_name: raivana
+    can_output_sarif: true
+    descriptor_flavors:
+      - all
+      - security
+    linter_text: |
+      **raivana** checks the MCP server configurations committed to a repository for servers that, loaded into one AI agent session, can together read private data, take in untrusted input and send data out (the "lethal trifecta" for prompt injection).
+
+      - Reads `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` and `.gemini/settings.json` at the repository root
+      - Reports cross-server trifectas (`RVN001` when every server is described by a capability manifest, `RVN002` when one is classified by heuristic), plaintext secrets (`RVN003`), remote servers over plain `http://` (`RVN004`) and unpinned server packages (`RVN005`)
+      - Reads files only: it does not start or connect to any MCP server, and needs no network access or API key
+
+      raivana reads only those fixed paths, so `EXCLUDED_DIRECTORIES` does not apply to it.
+    linter_url: https://github.com/michaelcgood/raivana
+    linter_repo: https://github.com/michaelcgood/raivana
+    linter_rules_url: https://github.com/michaelcgood/raivana#running-in-ci
+    linter_megalinter_ref_url: "no"
+    linter_spdx_license: Apache-2.0
+    linter_speed: 5
+    test_folder: repository_raivana
+    active_only_if_file_found:
+      - ".mcp.json"
+      - ".cursor/mcp.json"
+      - ".vscode/mcp.json"
+      - ".gemini/settings.json:mcpServers"
+    cli_lint_mode: project
+    supported_cli_lint_modes:
+      - project
+    cli_lint_extra_args:
+      - scan
+      - --fail-on
+      - low
+    cli_lint_mode_project_extra_args_after:
+      - .
+    cli_sarif_args:
+      - --sarif
+      - "{{SARIF_OUTPUT_FILE}}"
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^\\s+(RVN-[0-9A-F]{8}|RVN00[1-5])\\s"
+    cli_help_extra_args:
+      - scan
+    cli_help_arg_name: --help
+    examples:
+      - "raivana scan . --fail-on low"
+      - "raivana scan . --fail-on low --sarif raivana.sarif"
+    install:
+      dockerfile:
+        - |-
+          # renovate: datasource=pypi depName=raivana
+          ARG PIP_RAIVANA_VERSION=0.3.4
+      pip:
+        - raivana==${PIP_RAIVANA_VERSION}
+    native_install:
+      method: pip
+      requires:
+        - runtime: python
+          version: ">=3.10"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64

@@ -107,6 +107,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - Add [ty](https://docs.astral.sh/ty/) linter for PYTHON — fast Python type checker and language server written in Rust
 
+  - Add [raivana](https://github.com/michaelcgood/raivana) linter for REPOSITORY — MCP server configurations whose servers together can read private data, take in untrusted input and send data out, plus plaintext secrets, plain-http servers and unpinned packages in them
+
 - Disabled linters
 
 - Re-enabled linters

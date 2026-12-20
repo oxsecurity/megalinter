@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "time": {"command": "uvx", "args": ["mcp-server-time==2025.9.25"]}
+  }
+}
