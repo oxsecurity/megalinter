@@ -12693,7 +12693,7 @@ MegaLinter analyze markdown and restructuredText files by default, you can chang
 </div>
 <h2 id="vale-documentation">vale documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>3.29.0</strong></li>
+<li>Version in MegaLinter: <strong>3.30.0</strong></li>
 <li>Visit <a href="https://vale.sh/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://vale.sh/explorer/" target="_blank">How to configure vale rules</a></li>
 <li>MegaLinter uses <code>.vale.ini</code> when found in the workspace or in its rules directories, otherwise the first of <code>vale.ini</code>, <code>_vale.ini</code> found there</li>
@@ -13013,8 +13013,10 @@ To<span class="w"> </span>get<span class="w"> </span>started,<span class="w"> </
 
 <span class="s1">More flags:</span>
 
+<span class="s1"> --cache           Keep each file'</span>s<span class="w"> </span>alerts<span class="w"> </span>and<span class="w"> </span>lint<span class="w"> </span>only<span class="w"> </span>the<span class="w"> </span>files<span class="w"> </span>that<span class="w"> </span>changed<span class="w"> </span><span class="o">(</span><span class="k">in</span><span class="w"> </span><span class="nv">$VALE_CACHE_DIR</span>,<span class="w"> </span>or<span class="w"> </span>the<span class="w"> </span>user<span class="s1">'s cache folder).</span>
 <span class="s1"> --coverage        With `vale test`: fail when a rule produced no alert in any case.</span>
 <span class="s1"> --ext             An extension to associate with stdin (--ext=.md).</span>
+<span class="s1"> --if-needed       With `vale sync`: skip the sync when nothing has changed since the last one.</span>
 <span class="s1"> --ignore-syntax   Lint all files line-by-line.</span>
 <span class="s1"> --no-color        Don'</span>t<span class="w"> </span>colorize<span class="w"> </span>CLI<span class="w"> </span>output.
 <span class="w"> </span>--no-exit<span class="w">         </span>Don<span class="s1">'t return a nonzero exit code on errors.</span>
@@ -13039,7 +13041,7 @@ Run<span class="w"> </span>vale<span class="w"> </span>&lt;command&gt;<span clas
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=jdkato/vale</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">SPELL_VALE_VERSION</span><span class="o">=</span>v3.29.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">SPELL_VALE_VERSION</span><span class="o">=</span>v3.30.0
 <span class="k">FROM</span><span class="w"> </span><span class="s">jdkato/vale:${SPELL_VALE_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">vale</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>vale<span class="w"> </span>/bin/vale<span class="w"> </span>/bin/vale
 </code></pre></div></li>
