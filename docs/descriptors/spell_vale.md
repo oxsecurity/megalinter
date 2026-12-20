@@ -34,7 +34,7 @@ vale also runs [without Docker](https://megalinter.io/beta/install-native/), but
 
 ## vale documentation
 
-- Version in MegaLinter: **3.29.0**
+- Version in MegaLinter: **3.30.0**
 - Visit [Official Web Site](https://vale.sh/){target=_blank}
 - See [How to configure vale rules](https://vale.sh/explorer/){target=_blank}
 - MegaLinter uses `.vale.ini` when found in the workspace or in its rules directories, otherwise the first of `vale.ini`, `_vale.ini` found there
@@ -164,8 +164,10 @@ Flags:
 
 More flags:
 
+ --cache           Keep each file's alerts and lint only the files that changed (in $VALE_CACHE_DIR, or the user's cache folder).
  --coverage        With `vale test`: fail when a rule produced no alert in any case.
  --ext             An extension to associate with stdin (--ext=.md).
+ --if-needed       With `vale sync`: skip the sync when nothing has changed since the last one.
  --ignore-syntax   Lint all files line-by-line.
  --no-color        Don't colorize CLI output.
  --no-exit         Don't return a nonzero exit code on errors.
@@ -193,7 +195,7 @@ Run vale <command> --help for a command's own help.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=jdkato/vale
-ARG SPELL_VALE_VERSION=v3.29.0
+ARG SPELL_VALE_VERSION=v3.30.0
 FROM jdkato/vale:${SPELL_VALE_VERSION} AS vale
 COPY --link --from=vale /bin/vale /bin/vale
 ```

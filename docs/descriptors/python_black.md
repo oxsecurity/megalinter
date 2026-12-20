@@ -300,11 +300,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=black
-ARG PIP_BLACK_VERSION=26.10.1
+ARG PIP_BLACK_VERSION=26.12.0
 ```
 
 - PIP packages (Python):
-  - [black[jupyter]==26.10.1](https://pypi.org/project/black[jupyter]/26.10.1)
+  - [black[jupyter]==26.12.0](https://pypi.org/project/black[jupyter]/26.12.0)
 
 ### Installation without Docker (native mode)
 
@@ -330,7 +330,7 @@ NATIVE_LINTERS: [PYTHON_BLACK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_BLACK"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "black[jupyter]==26.10.1"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "black[jupyter]==26.12.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -339,7 +339,7 @@ NATIVE_LINTERS: [PYTHON_BLACK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_BLACK"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "black[jupyter]==26.10.1"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "black[jupyter]==26.12.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
