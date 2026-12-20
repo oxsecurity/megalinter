@@ -86,6 +86,10 @@ linters:
     linter_rules_inline_disable_url: https://yamllint.readthedocs.io/en/stable/disable_with_comments.html
     linter_megalinter_ref_url: "no"
     config_file_name: ".yamllint.yml"
+    config_file_names:
+      - .yamllint
+      - .yamllint.yaml
+      - .yamllint.yml
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file

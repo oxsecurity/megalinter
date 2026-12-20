@@ -20,39 +20,50 @@ description: How to use phplint (configure, ignore files, ignore errors, help & 
 - **Memory Efficient**: Minimal memory footprint for scanning large PHP projects
 - **Configurable Scanning**: Flexible file inclusion/exclusion patterns and custom validation rules
 
+<div class="ml-agent-fix" markdown>
+
+**Fix phplint errors with your coding agent**
+
+Ask your agent to _"fix the phplint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [phplint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/php_phplint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+phplint runs [without Docker](https://megalinter.io/beta/install-native/): add `PHP_PHPLINT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## phplint documentation
 
-- Version in MegaLinter: **9.8.3**
+- Version in MegaLinter: **9.8.4**
 - Visit [Official Web Site](https://github.com/overtrue/phplint#readme){target=_blank}
 - See [How to configure phplint rules](https://github.com/overtrue/phplint/blob/main/docs/configuration.md#configuration){target=_blank}
-  - If custom `.phplint.yml` config file isn't found, [.phplint.yml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.phplint.yml){target=_blank} will be used
+- MegaLinter uses `.phplint.yml` when found in the workspace or in its rules directories, otherwise the first of `.phplint.php`, `.phplint.yaml`, `.phplint.json`, `.phplint.dist.php`, `.phplint.dist.yaml`, `.phplint.dist.yml`, `.phplint.dist.json` found there
+  - If no custom config file is found, [.phplint.yml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.phplint.yml){target=_blank} will be used
 
 [![phplint - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=overtrue&repo=phplint&show_owner=true)](https://github.com/overtrue/phplint){target=_blank}
 
 ## Configuration in MegaLinter
 
-- Enable phplint by adding `PHP_PHPLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable phplint by adding `PHP_PHPLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable phplint by adding `PHP_PHPLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable phplint by adding `PHP_PHPLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-| Variable                                 | Description                                                                                                                                                                                                                                                             | Default value                                   |
-|------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| PHP_PHPLINT_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                 |
-| PHP_PHPLINT_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                 |
-| PHP_PHPLINT_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with PHP_PHPLINT_CLI_LINT_MODE = project                                                                                                                                                        | Exclude no file                                 |
-| PHP_PHPLINT_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with PHP_PHPLINT_CLI_LINT_MODE = project                                                                                                                                                  | Exclude no file                                 |
-| PHP_PHPLINT_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `list_of_files`: Call the linter with the list of files as argument<br/>- `project`: Call the linter from the root of the project                                                     | `list_of_files`                                 |
-| PHP_PHPLINT_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                          |
-| PHP_PHPLINT_FILE_EXTENSIONS              | Allowed file extensions. `"*"` matches any extension, `""` matches empty extension. Empty list excludes all files<br/>Ex: `[".py", ""]`                                                                                                                                 | `[".php"]`                                      |
-| PHP_PHPLINT_FILE_NAMES_REGEX             | File name regex filters. Regular expression list for filtering files by their base names using regex full match. Empty list includes all files<br/>Ex: `["Dockerfile(-.+)?", "Jenkinsfile"]`                                                                            | Include every file                              |
-| PHP_PHPLINT_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
-| PHP_PHPLINT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
-| PHP_PHPLINT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling PHP_PHPLINT and its pre/post commands                                                                                                                                                                      | None                                            |
-| PHP_PHPLINT_CONFIG_FILE                  | phplint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                      | `.phplint.yml`                                  |
-| PHP_PHPLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
-| PHP_PHPLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| PHP_PHPLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
-| PHP_PHPLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
-| PHP_PHPLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['phplint']`                                   |
+| Variable                                 | Description                                                                                                                                                                                                                                                             | Default value                                                                                                                                               |
+|------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| PHP_PHPLINT_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                                                                                                                             |
+| PHP_PHPLINT_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                                                                                                                             |
+| PHP_PHPLINT_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with PHP_PHPLINT_CLI_LINT_MODE = project                                                                                                                                                        | Exclude no file                                                                                                                                             |
+| PHP_PHPLINT_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with PHP_PHPLINT_CLI_LINT_MODE = project                                                                                                                                                  | Exclude no file                                                                                                                                             |
+| PHP_PHPLINT_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `list_of_files`: Call the linter with the list of files as argument<br/>- `project`: Call the linter from the root of the project                                                     | `list_of_files`                                                                                                                                             |
+| PHP_PHPLINT_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                                                                                                                                      |
+| PHP_PHPLINT_FILE_EXTENSIONS              | Allowed file extensions. `"*"` matches any extension, `""` matches empty extension. Empty list excludes all files<br/>Ex: `[".py", ""]`                                                                                                                                 | `[".php"]`                                                                                                                                                  |
+| PHP_PHPLINT_FILE_NAMES_REGEX             | File name regex filters. Regular expression list for filtering files by their base names using regex full match. Empty list includes all files<br/>Ex: `["Dockerfile(-.+)?", "Jenkinsfile"]`                                                                            | Include every file                                                                                                                                          |
+| PHP_PHPLINT_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                                                                                                                                        |
+| PHP_PHPLINT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                                                                                                                                        |
+| PHP_PHPLINT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling PHP_PHPLINT and its pre/post commands                                                                                                                                                                      | None                                                                                                                                                        |
+| PHP_PHPLINT_CONFIG_FILE                  | phplint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                      | `.phplint.yml`, then `.phplint.php`, `.phplint.yaml`, `.phplint.json`, `.phplint.dist.php`, `.phplint.dist.yaml`, `.phplint.dist.yml`, `.phplint.dist.json` |
+| PHP_PHPLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                                                                                                             |
+| PHP_PHPLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                                                                                                                     |
+| PHP_PHPLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                                                                                                                         |
+| PHP_PHPLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                                                                                                                       |
+| PHP_PHPLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['phplint']`                                                                                                                                               |
 
 ## MegaLinter Flavors
 
@@ -60,9 +71,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        58        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
 
 ## Behind the scenes
 
@@ -143,15 +154,34 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=overtrue/phplint
-ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.3
+ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.4
 # renovate: datasource=packagist depName=bartlett/sarif-php-converters
-ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.8.2
+ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.9.0
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require overtrue/phplint:${PHP_OVERTRUE_PHPLINT_VERSION} bartlett/sarif-php-converters:${PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION}
 
 # phplint 9.8+ needs an explicit mode, legacy keeps the 9.7 CLI behavior
 ENV PLINT_MODE=legacy
+# phplint 9.8.4 crashes with "APCu is not enabled" without the extension enabled for the CLI (its --cache-adapter option crashes too)
+RUN echo "apc.enable_cli=1" > /etc/php84/conf.d/99_apcu_cli.ini
 ```
 
+- APK packages (Linux):
+  - [gnupg](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=gnupg)
+  - [php84](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84)
+  - [php84-phar](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-phar)
+  - [php84-mbstring](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-mbstring)
+  - [php84-xmlwriter](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-xmlwriter)
+  - [php84-tokenizer](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-tokenizer)
+  - [php84-ctype](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-ctype)
+  - [php84-curl](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-curl)
+  - [php84-dom](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-dom)
+  - [php84-opcache](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-opcache)
+  - [php84-openssl](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-openssl)
+  - [php84-common](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-common)
+  - [php84-simplexml](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-simplexml)
+  - [php84-iconv](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-iconv)
+  - [dpkg](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=dpkg)
+  - [php84-pecl-apcu](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-pecl-apcu)
 
 ### Installation without Docker (native mode)
 
@@ -177,7 +207,7 @@ NATIVE_LINTERS: [PHP_PHPLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar &&
       chmod +x "$INSTALL_DIR/phplint.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # phplint: run php "$INSTALL_DIR/phplint.phar"
@@ -189,7 +219,7 @@ NATIVE_LINTERS: [PHP_PHPLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # phplint: run php "$INSTALL_DIR/phplint.phar"
     export PLINT_MODE="legacy"

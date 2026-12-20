@@ -22,9 +22,19 @@ description: How to use bicep_linter (configure, ignore files, ignore errors, he
 
 By default, Bicep linter errors are set as warnings. To customize linter settings, use a `bicepconfig.json` file. For more information, see the [documentation for the Bicep Linter](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-config-linter#customize-linter)
 
+<div class="ml-agent-fix" markdown>
+
+**Fix bicep_linter errors with your coding agent**
+
+Ask your agent to _"fix the bicep_linter errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [bicep_linter fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/bicep_bicep_linter.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+bicep_linter runs [without Docker](https://megalinter.io/beta/install-native/): add `BICEP_BICEP_LINTER` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## bicep_linter documentation
 
-- Version in MegaLinter: **0.48.1**
+- Version in MegaLinter: **0.49.2**
 - Visit [Official Web Site](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter){target=_blank}
 - See [How to configure bicep_linter rules](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-config){target=_blank}
 - See [How to disable bicep_linter rules in files](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter#silencing-false-positives){target=_blank}
@@ -34,8 +44,8 @@ By default, Bicep linter errors are set as warnings. To customize linter setting
 
 ## Configuration in MegaLinter
 
-- Enable bicep_linter by adding `BICEP_BICEP_LINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable bicep_linter by adding `BICEP_BICEP_LINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable bicep_linter by adding `BICEP_BICEP_LINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable bicep_linter by adding `BICEP_BICEP_LINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                       | Description                                                                                                                                                                                                         | Default value      |
 |------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
@@ -68,9 +78,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                              | Embedded linters |                                                                                                                                                                                           Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:---------------------------------------------------------|:----------------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                                |       135        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)       | Optimized for C, C++, C# or VB based projects            |        67        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnet/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnet) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/) | Optimized for C, C++, C# or VB based projects with JS/TS |        82        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                                |       129        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)       | Optimized for C, C++, C# or VB based projects            |        65        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnet/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnet) |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/) | Optimized for C, C++, C# or VB based projects with JS/TS |        79        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
 
 ## Behind the scenes
 
@@ -140,7 +150,7 @@ Commands:
 ```dockerfile
 ARG TARGETPLATFORM
 # renovate: datasource=github-tags depName=Azure/bicep
-ARG BICEP_VERSION=0.48.1
+ARG BICEP_VERSION=0.49.2
 ARG BICEP_EXE='bicep'
 ARG BICEP_DIR='/usr/local/bin'
 RUN case ${TARGETPLATFORM} in \
@@ -179,7 +189,7 @@ NATIVE_LINTERS: [BICEP_BICEP_LINTER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BICEP_BICEP_LINTER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/bicep" https://github.com/Azure/bicep/releases/download/v0.48.1/bicep-linux-x64 &&
+    curl -fsSL -o "$INSTALL_DIR/bicep" https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-linux-x64 &&
       chmod +x "$INSTALL_DIR/bicep" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -189,7 +199,7 @@ NATIVE_LINTERS: [BICEP_BICEP_LINTER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BICEP_BICEP_LINTER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/bicep" https://github.com/Azure/bicep/releases/download/v0.48.1/bicep-linux-arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/bicep" https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-linux-arm64 &&
       chmod +x "$INSTALL_DIR/bicep" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -199,7 +209,7 @@ NATIVE_LINTERS: [BICEP_BICEP_LINTER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BICEP_BICEP_LINTER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/bicep" https://github.com/Azure/bicep/releases/download/v0.48.1/bicep-osx-x64 &&
+    curl -fsSL -o "$INSTALL_DIR/bicep" https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-osx-x64 &&
       chmod +x "$INSTALL_DIR/bicep" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -209,7 +219,7 @@ NATIVE_LINTERS: [BICEP_BICEP_LINTER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BICEP_BICEP_LINTER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/bicep" https://github.com/Azure/bicep/releases/download/v0.48.1/bicep-osx-arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/bicep" https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-osx-arm64 &&
       chmod +x "$INSTALL_DIR/bicep" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -219,7 +229,7 @@ NATIVE_LINTERS: [BICEP_BICEP_LINTER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/BICEP_BICEP_LINTER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/bicep.exe" https://github.com/Azure/bicep/releases/download/v0.48.1/bicep-win-x64.exe &&
+    curl -fsSL -o "$INSTALL_DIR/bicep.exe" https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-win-x64.exe &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

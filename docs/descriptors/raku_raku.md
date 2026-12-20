@@ -20,9 +20,19 @@ description: How to use raku (configure, ignore files, ignore errors, help & ver
 - **Multi-File Analysis**: Can analyze entire project structures with proper library path inclusion
 - **Zero Execution**: Validates code without running it, making it safe for untrusted or incomplete code
 
+<div class="ml-agent-fix" markdown>
+
+**Fix raku errors with your coding agent**
+
+Ask your agent to _"fix the raku errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [raku fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/raku_raku.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+raku runs [without Docker](https://megalinter.io/beta/install-native/): add `RAKU_RAKU` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## raku documentation
 
-- Version in MegaLinter: **2026.09**
+- Version in MegaLinter: **2026.11**
 - Visit [Official Web Site](https://raku.org/){target=_blank}
 - See [How to configure raku rules](https://docs.raku.org/language/pragmas){target=_blank}
 - See [How to disable raku rules in files](https://docs.raku.org/language/pragmas#no){target=_blank}
@@ -31,8 +41,8 @@ description: How to use raku (configure, ignore files, ignore errors, help & ver
 
 ## Configuration in MegaLinter
 
-- Enable raku by adding `RAKU_RAKU` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable raku by adding `RAKU_RAKU` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable raku by adding `RAKU_RAKU` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable raku by adding `RAKU_RAKU` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                              | Description                                                                                                                                                                                                         | Default value                                               |
 |---------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
@@ -67,7 +77,7 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
 
 ## Behind the scenes
 
@@ -185,7 +195,7 @@ The following environment variables are respected:
 ```dockerfile
 ARG TARGETPLATFORM
 # renovate: datasource=github-tags depName=nxadm/rakudo-pkg extractVersion=^v(?<version>.+)$
-ARG RAKU_RAKU_VERSION=2026.09
+ARG RAKU_RAKU_VERSION=2026.11
 ARG RAKU_RAKU_ALPINE_VERSION=3.23
 
 RUN case ${TARGETPLATFORM} in \

@@ -113,9 +113,12 @@ def unsupported_reason(native, platform):
 
 
 def spec_from_linter(linter):
+    # cli_executable: the installer checks that the tool's command exists, and it is not
+    # always the linter name (ruff for ruff-format)
     data = {
         "linter_name": linter.linter_name,
         "name": linter.name,
+        "cli_executable": getattr(linter, "cli_executable", None),
         "install": getattr(linter, "install", None) or {},
         "native_install": getattr(linter, "native_install", None),
     }

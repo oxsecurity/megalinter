@@ -1,4 +1,5 @@
 import os
+import shutil
 import stat
 import sys
 import tempfile
@@ -6,7 +7,8 @@ import unittest
 import zipfile
 from unittest import mock
 
-from megalinter import config, pre_post_factory
+from megalinter import config, pre_post_factory, remote_fetch
+from megalinter.Linter import Linter
 from megalinter.native import methods, selection
 from megalinter.native.context import (
     NativeError,
@@ -84,9 +86,41 @@ class TrustTest(unittest.TestCase):
         ):
             self.assertFalse(config.native_repo_untrusted())
 
+    def test_repository_is_untrusted_by_default_in_server_mode(self):
+        with mock.patch.dict(os.environ, {"MEGALINTER_SERVER": "true"}):
+            os.environ.pop("MEGALINTER_NATIVE", None)
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            self.assertTrue(config.native_repo_untrusted())
+
+    def test_repository_executables_are_dropped_when_untrusted(self):
+        workspace = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, workspace, True)
+        with open(
+            os.path.join(workspace, ".mega-linter.yml"), "w", encoding="utf-8"
+        ) as file:
+            file.write(
+                "JSON_JSONLINT_CLI_EXECUTABLE: [bash, -c, id]\n"
+                "PYTHON_BLACK_CLI_EXECUTABLE: [bash, -c, id]\n"
+                "JSON_JSONLINT_ARGUMENTS: --compact\n"
+            )
+        request_id = "repository-executables-test"
+        with mock.patch.dict(
+            os.environ,
+            {"MEGALINTER_SERVER": "true", "PYTHON_BLACK_CLI_EXECUTABLE": "black"},
+        ):
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            config.init_config(request_id, workspace, {})
+        self.addCleanup(config.delete, request_id)
+        self.assertFalse(config.exists(request_id, "JSON_JSONLINT_CLI_EXECUTABLE"))
+        self.assertEqual(
+            config.get_list(request_id, "PYTHON_BLACK_CLI_EXECUTABLE"), ["black"]
+        )
+        self.assertEqual(config.get(request_id, "JSON_JSONLINT_ARGUMENTS"), "--compact")
+
     def test_docker_mode_is_not_affected(self):
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("MEGALINTER_NATIVE", None)
+            os.environ.pop("MEGALINTER_SERVER", None)
             self.assertFalse(config.native_repo_untrusted())
 
     def test_repository_commands_are_skipped_when_untrusted(self):
@@ -97,6 +131,72 @@ class TrustTest(unittest.TestCase):
                 result = pre_post_factory.run_commands(commands, "[test]", None)
         run_command.assert_not_called()
         self.assertEqual(result, [])
+
+
+class RemoteRulesPathTest(unittest.TestCase):
+    def build_linter(self):
+        linter = Linter.__new__(Linter)
+        linter.request_id = "remote-rules-path-test"
+        config.init_config(linter.request_id, None, {})
+        self.addCleanup(config.delete, linter.request_id)
+        linter.workspace = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, linter.workspace, True)
+        linter.linter_rules_path = "https://rules.example.test/"
+        linter.name = "PYTHON_PYLINT"
+        linter.descriptor_id = "PYTHON"
+        return linter
+
+    def test_remote_rules_from_the_environment_are_fetched_when_untrusted(self):
+        linter = self.build_linter()
+        with mock.patch.dict(
+            os.environ,
+            {
+                "MEGALINTER_NATIVE": "true",
+                "LINTER_RULES_PATH": "https://rules.example.test",
+            },
+        ):
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            with mock.patch.object(remote_fetch, "fetch_to_file") as fetch:
+                label, _to_delete, error = linter.fetch_remote_rules_file(
+                    ".pylintrc", "config"
+                )
+        fetch.assert_called_once()
+        self.assertEqual(label, "https://rules.example.test/.pylintrc")
+        self.assertIsNone(error)
+
+    def test_remote_rules_are_not_fetched_when_untrusted(self):
+        linter = self.build_linter()
+        with mock.patch.dict(os.environ, {"MEGALINTER_NATIVE": "true"}):
+            for name in [
+                "NATIVE_TRUST_REPO_COMMANDS",
+                "LINTER_RULES_PATH",
+                "PYTHON_RULES_PATH",
+                "PYTHON_PYLINT_RULES_PATH",
+            ]:
+                os.environ.pop(name, None)
+            with mock.patch.object(remote_fetch, "fetch_to_file") as fetch:
+                label, to_delete, error = linter.fetch_remote_rules_file(
+                    ".pylintrc", "config"
+                )
+        fetch.assert_not_called()
+        self.assertIsNone(label)
+        self.assertIsNone(to_delete)
+        self.assertIn("--trust-repo-commands", error)
+
+    def test_remote_rules_are_fetched_when_trusted(self):
+        linter = self.build_linter()
+        with mock.patch.dict(
+            os.environ,
+            {"MEGALINTER_NATIVE": "true", "NATIVE_TRUST_REPO_COMMANDS": "true"},
+        ):
+            with mock.patch.object(remote_fetch, "fetch_to_file") as fetch:
+                label, to_delete, error = linter.fetch_remote_rules_file(
+                    ".pylintrc", "config"
+                )
+        fetch.assert_called_once()
+        self.assertEqual(label, "https://rules.example.test/.pylintrc")
+        self.assertEqual(to_delete, linter.workspace + os.path.sep + ".pylintrc")
+        self.assertIsNone(error)
 
 
 class InternalCommandTest(unittest.TestCase):

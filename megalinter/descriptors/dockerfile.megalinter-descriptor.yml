@@ -64,6 +64,9 @@ linters:
       - list_of_files
     cli_config_arg_name: "--config"
     config_file_name: .hadolint.yaml
+    config_file_names:
+      - .hadolint.yaml
+      - .hadolint.yml
     cli_sarif_args:
       - --format
       - sarif

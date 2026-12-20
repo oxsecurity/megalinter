@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/php_phplint/>
 - Official documentation: <https://github.com/overtrue/phplint>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.phplint.yml` (custom path can be defined with `PHP_PHPLINT_CONFIG_FILE`)
+- Configuration file: `.phplint.yml` (else `.phplint.php`, `.phplint.yaml`, `.phplint.json`, `.phplint.dist.php`, `.phplint.dist.yaml`, `.phplint.dist.yml`, `.phplint.dist.json`, in that order; custom path can be defined with `PHP_PHPLINT_CONFIG_FILE`)
 - Rules configuration: <https://github.com/overtrue/phplint/blob/main/docs/configuration.md#configuration>
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `PHP_PHPLINT` to fully disable this linter

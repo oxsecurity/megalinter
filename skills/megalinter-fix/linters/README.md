@@ -13,7 +13,6 @@ One guide per linter: load a guide only when the related linter reports errors.
 | C_CPPLINT                         | C              | [c_cpplint.md](c_cpplint.md)                                                 |
 | C_CLANG_FORMAT                    | C              | [c_clang_format.md](c_clang_format.md)                                       |
 | CLOJURE_CLJ_KONDO                 | CLOJURE        | [clojure_clj_kondo.md](clojure_clj_kondo.md)                                 |
-| CLOJURE_CLJSTYLE                  | CLOJURE        | [clojure_cljstyle.md](clojure_cljstyle.md)                                   |
 | CPP_CPPCHECK                      | CPP            | [cpp_cppcheck.md](cpp_cppcheck.md)                                           |
 | CPP_CPPLINT                       | CPP            | [cpp_cpplint.md](cpp_cpplint.md)                                             |
 | CPP_CLANG_FORMAT                  | CPP            | [cpp_clang_format.md](cpp_clang_format.md)                                   |
@@ -70,7 +69,6 @@ One guide per linter: load a guide only when the related linter reports errors.
 | TSX_ESLINT                        | TSX            | [tsx_eslint.md](tsx_eslint.md)                                               |
 | TSX_BIOME                         | TSX            | [tsx_biome.md](tsx_biome.md)                                                 |
 | TYPESCRIPT_ES                     | TYPESCRIPT     | [typescript_es.md](typescript_es.md)                                         |
-| TYPESCRIPT_STANDARD               | TYPESCRIPT     | [typescript_standard.md](typescript_standard.md)                             |
 | TYPESCRIPT_PRETTIER               | TYPESCRIPT     | [typescript_prettier.md](typescript_prettier.md)                             |
 | TYPESCRIPT_BIOME                  | TYPESCRIPT     | [typescript_biome.md](typescript_biome.md)                                   |
 | VBDOTNET_DOTNET_FORMAT            | VBDOTNET       | [vbdotnet_dotnet_format.md](vbdotnet_dotnet_format.md)                       |
@@ -92,7 +90,6 @@ One guide per linter: load a guide only when the related linter reports errors.
 | PROTOBUF_PROTOLINT                | PROTOBUF       | [protobuf_protolint.md](protobuf_protolint.md)                               |
 | RST_RST_LINT                      | RST            | [rst_rst_lint.md](rst_rst_lint.md)                                           |
 | RST_RSTCHECK                      | RST            | [rst_rstcheck.md](rst_rstcheck.md)                                           |
-| RST_RSTFMT                        | RST            | [rst_rstfmt.md](rst_rstfmt.md)                                               |
 | XML_XMLLINT                       | XML            | [xml_xmllint.md](xml_xmllint.md)                                             |
 | YAML_PRETTIER                     | YAML           | [yaml_prettier.md](yaml_prettier.md)                                         |
 | YAML_YAMLLINT                     | YAML           | [yaml_yamllint.md](yaml_yamllint.md)                                         |
@@ -106,14 +103,12 @@ One guide per linter: load a guide only when the related linter reports errors.
 | CLOUDFORMATION_CFN_LINT           | CLOUDFORMATION | [cloudformation_cfn_lint.md](cloudformation_cfn_lint.md)                     |
 | DOCKERFILE_HADOLINT               | DOCKERFILE     | [dockerfile_hadolint.md](dockerfile_hadolint.md)                             |
 | EDITORCONFIG_EDITORCONFIG_CHECKER | EDITORCONFIG   | [editorconfig_editorconfig_checker.md](editorconfig_editorconfig_checker.md) |
-| GHERKIN_GHERKIN_LINT              | GHERKIN        | [gherkin_gherkin_lint.md](gherkin_gherkin_lint.md)                           |
 | KUBERNETES_KUBECONFORM            | KUBERNETES     | [kubernetes_kubeconform.md](kubernetes_kubeconform.md)                       |
 | KUBERNETES_HELM                   | KUBERNETES     | [kubernetes_helm.md](kubernetes_helm.md)                                     |
 | KUBERNETES_KUBESCAPE              | KUBERNETES     | [kubernetes_kubescape.md](kubernetes_kubescape.md)                           |
 | ROBOTFRAMEWORK_ROBOCOP            | ROBOTFRAMEWORK | [robotframework_robocop.md](robotframework_robocop.md)                       |
 | SNAKEMAKE_LINT                    | SNAKEMAKE      | [snakemake_lint.md](snakemake_lint.md)                                       |
 | SNAKEMAKE_SNAKEFMT                | SNAKEMAKE      | [snakemake_snakefmt.md](snakemake_snakefmt.md)                               |
-| TEKTON_TEKTON_LINT                | TEKTON         | [tekton_tekton_lint.md](tekton_tekton_lint.md)                               |
 | TERRAFORM_TFLINT                  | TERRAFORM      | [terraform_tflint.md](terraform_tflint.md)                                   |
 | TERRAFORM_TERRAGRUNT              | TERRAFORM      | [terraform_terragrunt.md](terraform_terragrunt.md)                           |
 | TERRAFORM_TERRAFORM_FMT           | TERRAFORM      | [terraform_terraform_fmt.md](terraform_terraform_fmt.md)                     |
@@ -122,7 +117,6 @@ One guide per linter: load a guide only when the related linter reports errors.
 | COPYPASTE_JSCPD                   | COPYPASTE      | [copypaste_jscpd.md](copypaste_jscpd.md)                                     |
 | REPOSITORY_CHECKOV                | REPOSITORY     | [repository_checkov.md](repository_checkov.md)                               |
 | REPOSITORY_DEVSKIM                | REPOSITORY     | [repository_devskim.md](repository_devskim.md)                               |
-| REPOSITORY_DUSTILOCK              | REPOSITORY     | [repository_dustilock.md](repository_dustilock.md)                           |
 | REPOSITORY_GIT_DIFF               | REPOSITORY     | [repository_git_diff.md](repository_git_diff.md)                             |
 | REPOSITORY_BETTERLEAKS            | REPOSITORY     | [repository_betterleaks.md](repository_betterleaks.md)                       |
 | REPOSITORY_GRYPE                  | REPOSITORY     | [repository_grype.md](repository_grype.md)                                   |

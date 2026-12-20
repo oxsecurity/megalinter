@@ -20,9 +20,19 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 
 **Note**: In MegaLinter, only syntactic rules are applied as there is no prior compilation or semantic database generation. Semantic options cannot be used in this context.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix scalafix errors with your coding agent**
+
+Ask your agent to _"fix the scalafix errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [scalafix fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/scala_scalafix.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+scalafix runs [without Docker](https://megalinter.io/beta/install-native/): add `SCALA_SCALAFIX` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## scalafix documentation
 
-- Version in MegaLinter: **0.14.9**
+- Version in MegaLinter: **0.14.10**
 - Visit [Official Web Site](https://scalacenter.github.io/scalafix/){target=_blank}
 - See [How to configure scalafix rules](https://scalacenter.github.io/scalafix/docs/users/configuration.html){target=_blank}
   - If custom `.scalafix.conf` config file isn't found, [.scalafix.conf](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.scalafix.conf){target=_blank} will be used
@@ -33,8 +43,8 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 
 ## Configuration in MegaLinter
 
-- Enable scalafix by adding `SCALA_SCALAFIX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable scalafix by adding `SCALA_SCALAFIX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable scalafix by adding `SCALA_SCALAFIX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable scalafix by adding `SCALA_SCALAFIX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                    | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -62,7 +72,7 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
 
 ## Behind the scenes
 
@@ -97,7 +107,7 @@ scalafix --config .scalafix.conf myfile.scala
 ### Help content
 
 ```shell
-Scalafix 0.14.9
+Scalafix 0.14.10
 Usage: scalafix [options] [<path> ...]
 
 Scalafix is a refactoring and linting tool. Scalafix supports both syntactic and
@@ -138,7 +148,7 @@ Common options:
     If set, only apply scalafix to added and edited files in git diff against a
     provided branch, commit or tag.
 
-  --scala-version ScalaVersion (default: "3.9.0")
+  --scala-version ScalaVersion (default: "3.10.0")
     The major or binary Scala version that the provided files are targeting, or the
     full version that was used to compile them when a classpath is provided.
 
@@ -255,12 +265,17 @@ ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
 # Linter install
 # renovate: datasource=github-tags depName=scalacenter/scalafix
-ARG SCALA_SCALAFIX_VERSION=0.14.9
+ARG SCALA_SCALAFIX_VERSION=0.14.10
 # renovate: datasource=github-tags depName=coursier/coursier
-ARG SCALA_COURSIER_VERSION=2.1.26
+ARG SCALA_COURSIER_VERSION=2.1.27
 RUN curl --retry-all-errors --retry 10 -fLo /tmp/coursier https://github.com/coursier/coursier/releases/download/v${SCALA_COURSIER_VERSION}/coursier.jar && \
     chmod +x /tmp/coursier && \
-    /tmp/coursier install scalafix:${SCALA_SCALAFIX_VERSION} --quiet --install-dir /usr/bin && \
+    for attempt in 1 2 3 4; do \
+      /tmp/coursier install scalafix:${SCALA_SCALAFIX_VERSION} --quiet --install-dir /usr/bin && break; \
+      if [ "$attempt" = 4 ]; then exit 1; fi; \
+      echo "coursier install of scalafix failed (attempt $attempt/4), retrying in 90s"; \
+      sleep 90; \
+    done && \
     rm -rf /tmp/coursier /root/.cache
 
 ```

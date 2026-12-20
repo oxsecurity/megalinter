@@ -122,7 +122,10 @@ export class MegaLinterRunner {
         path.join(__dirname, "..", "generators", "mega-linter-custom-flavor"),
       );
       console.log("Yeoman generator used: " + generatorPath);
-      env.run(generatorPath);
+      env.run(generatorPath, {
+        noPrompt: options.prompt === false,
+        force: options.prompt === false,
+      });
       return { status: 0 };
     }
 

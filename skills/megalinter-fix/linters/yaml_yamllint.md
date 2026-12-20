@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/yaml_yamllint/>
 - Official documentation: <https://yamllint.readthedocs.io/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.yamllint.yml` (custom path can be defined with `YAML_YAMLLINT_CONFIG_FILE`)
+- Configuration file: `.yamllint.yml` (else `.yamllint`, `.yamllint.yaml`, in that order; custom path can be defined with `YAML_YAMLLINT_CONFIG_FILE`)
 - Rules index: <https://yamllint.readthedocs.io/en/stable/rules.html>
 - Rules configuration: <https://yamllint.readthedocs.io/en/stable/configuration.html#configuration>
 - How to disable rules inline: <https://yamllint.readthedocs.io/en/stable/disable_with_comments.html>

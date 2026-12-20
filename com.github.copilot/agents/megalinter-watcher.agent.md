@@ -50,8 +50,9 @@ A compact JSON object, nothing else:
 }
 ```
 
-- `linters` contains only linters with errors (blocking ❌ first, then non-blocking ⚠️ with `"blocking": false`).
+- `linters` contains only linters with errors (blocking ❌ first, then non-blocking ⚠️ and ☑️ with `"blocking": false`; ☑️ = errors accepted as debt, below their threshold). `errors` is the `Errors` column of the summary table (the error count).
 - `samples`: at most 10 representative error lines per linter, verbatim from the log.
+- Also parse the `Max errors` column of the summary table: for every linter with a value there (its `<KEY>_DISABLE_ERRORS_IF_LESS_THAN` threshold), even at 0 errors, add an entry to a `"thresholds"` field: `[{"key": "PYTHON_RUFF", "max_errors": 5, "errors": 2}]`, `errors` being the `Errors` column. Omit the field when the column is empty for every linter.
 - Also parse the `Elapsed time` column of the summary table (even on success) and add a `"slow_linters": [{"key": "...", "elapsed_seconds": ...}]` field listing linters over 30 seconds or over 25% of the total lint time.
 - Add a `"tips": ["..."]` field (even on success) with the curated console tips: at most 10 one-line entries, keeping only lines that suggest a configuration, performance, or upgrade action; drop per-file lint errors, banners, and progress lines; dedupe repeats. Omit the field when nothing relevant was found.
 - `status: "failure"` is for non-lint job failures (infrastructure, Docker pull, configuration): include a `"failure_reason"` field with a ≤20-line log excerpt.

@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/ansible_ansible_lint/>
 - Official documentation: <https://ansible-lint.readthedocs.io/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.ansible-lint` (custom path can be defined with `ANSIBLE_ANSIBLE_LINT_CONFIG_FILE`)
+- Configuration file: `.ansible-lint` (else `.ansible-lint.yml`, `.ansible-lint.yaml`, in that order; custom path can be defined with `ANSIBLE_ANSIBLE_LINT_CONFIG_FILE`)
 - Rules index: <https://ansible-lint.readthedocs.io/rules/>
 - Rules configuration: <https://ansible-lint.readthedocs.io/configuring/#configuration-file>
 - How to disable rules inline: <https://ansible-lint.readthedocs.io/usage/#muting-warnings-to-avoid-false-positives>

@@ -29,7 +29,7 @@ class filters_test(unittest.TestCase):
 
     def test_file_is_generated_true(self):
         repo_home = utils.REPO_HOME_DEFAULT
-        file = f"{repo_home}/docs/index.md"
+        file = f"{repo_home}/docs/mega-linter-runner.md"
         file_contains_res = utils.file_is_generated(file)
         self.assertTrue(file_contains_res, f"{file} should be identified as generated")
 

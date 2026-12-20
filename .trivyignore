@@ -66,7 +66,7 @@ CVE-2026-42504
 #   case is one linter crashing inside a short-lived CI container, triggered by whoever
 #   committed the hostile file into their own repository. No data exposure, no
 #   long-lived service to take down.
-# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive and dustilock in-repo
+# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive in-repo
 # (GO_IMAGE_VERSION, renovate-managed); every other Go binary is copied from an upstream
 # vendor image or release archive that is already pinned at its latest version, so their
 # stdlib is upstream's to rebuild. Remove once those images ship a fixed toolchain.
@@ -85,8 +85,8 @@ CVE-2026-56862
 #   response message. Reaching it requires the binary to perform its own DNS message
 #   parsing against a hostile resolver; these linters resolve no names at lint time,
 #   and the worst case would be one CLI crashing in its short-lived CI container.
-# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive and dustilock in-repo
-# and both now build on golang 1.26.7, so they are genuinely fixed; the remaining
+# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive in-repo
+# and it now builds on golang 1.26.7, so it is genuinely fixed; the remaining
 # binaries are copied from upstream vendor images (rhysd/actionlint, mvdan/shfmt,
 # mstruebing/editorconfig-checker) or prebuilt release archives already pinned at their
 # latest version, so their toolchain is upstream's to rebuild.
@@ -105,8 +105,8 @@ CVE-2026-46600
 # actionlint 1.7.12, shfmt 3.14.1, editorconfig-checker 4.0.2 are the latest upstream
 # releases, and the other Go binaries (golangci-lint, kubeconform, protolint, ls-lint,
 # betterleaks, vale, terraform/tofu, terragrunt, tflint, grype, syft, trivy) are copied
-# from upstream images or release archives too. revive and dustilock are compiled
-# in-repo and now build on golang 1.27.2, so they are genuinely fixed.
+# from upstream images or release archives too. revive is compiled
+# in-repo and now builds on golang 1.27.2, so it is genuinely fixed.
 # Remove once those binaries are built with go >= 1.27.2 / 1.26.9.
 CVE-2026-78667
 CVE-2026-78669
@@ -118,7 +118,7 @@ CVE-2026-97031
 #   limit leaves the connection open instead of closing it. Only a process accepting
 #   HTTP/1 requests from a hostile client is affected; every linter runs as a one-shot
 #   CLI over workspace files and binds no listener (trivy and vale run as clients only).
-# revive and dustilock (compiled in-repo, GO_IMAGE_VERSION) and betterleaks (v1.10.1) are
+# revive (compiled in-repo, GO_IMAGE_VERSION) and betterleaks (v1.10.1) are
 # genuinely fixed by PR #9554. The other Go binaries have no release built with a fixed
 # toolchain yet: golangci-lint 2.15.0, vale 3.27.0, actionlint 1.7.12, editorconfig-checker
 # 4.0.2, kubeconform 0.8.0, ls-lint 2.3.2, protolint 0.58.0, shfmt 3.14.1, terraform,
@@ -126,6 +126,72 @@ CVE-2026-97031
 # syft 1.57.2 and trivy 0.76.2 are all copied from upstream images or release archives.
 # Remove once those binaries are built with go >= 1.27.4 / 1.26.11.
 CVE-2026-97054
+
+# Go 1.27.5 / 1.26.12 security release (2026-12-08): five more stdlib CVEs, flagged on the
+# toolchain baked into every Go binary of the images (trivy reads the embedded Go version
+# and does no symbol reachability analysis). Advisories: pkg.go.dev/vuln/GO-2026-7051,
+# -7052, -7037, -7039 and -7049, checked against their affected symbols:
+# - CVE-2026-97044 (GO-2026-7051, HIGH): converting a Unicode hostname to ASCII did not
+#   limit DNS label length, so a long invalid hostname costs excessive CPU. CLIENT side
+#   (Client.Do, Transport.RoundTrip, Request.Write): the hostname must come from a URL the
+#   tool dials, i.e. a registry or release host, or a host written in the analyzed
+#   repository's own configuration. Impact is CPU only: a slow one-shot CI job. Trivy also
+#   flags golang.org/x/net < 0.64.0 (idna.ToASCII, same flaw, fixed in v0.64.0) in vale,
+#   protolint, terraform, terragrunt, tflint, tofu, grype, syft and trivy: same reasoning.
+# - CVE-2026-97047 (GO-2026-7052): a malicious backend returning a very large number of
+#   trailers makes ReverseProxy.ServeHTTP and the HTTP/2 server (x/net/http2 < 0.64.0) waste
+#   resources. SERVER-side code only. No linter starts an HTTP server or a reverse proxy
+#   (trivy server mode and similar are never run).
+# - CVE-2026-97048 and CVE-2026-97049 (GO-2026-7037, GO-2026-7039): a crafted Content-Type
+#   or Content-Disposition header (many RFC 2231 continuation parameters, or a very long
+#   value) forces large allocations or keeps the header in memory. The affected code is
+#   HTTP form parsing (Request.ParseMultipartForm, FormValue), ReverseProxy and
+#   mime/multipart (Reader.ReadForm, Part.FileName, Part.FormName). The impact is memory
+#   use only: a denial of service of a one-shot CI process. No linter serves HTTP forms.
+# - CVE-2026-97053 (GO-2026-7049, HIGH): with a client configured to use an https:// proxy,
+#   the TLS connection to the proxy can be pooled under the target host's address after a
+#   plain-http request to that host, so a later HTTPS request to the target is sent to the
+#   proxy, which then sees its content. It needs an operator-configured https:// proxy AND
+#   a plain-http request to a host that the same process later contacts over HTTPS. The
+#   only party that could observe the content is that proxy. The one residual case is an
+#   operator who uses an https:// proxy they do not trust.
+# Genuinely fixed: revive, compiled in-repo (GO_IMAGE_VERSION=1.27.5). Not fixed, because
+# no upstream release is built with a fixed toolchain (checked on 2026-12-16: the Go build
+# version embedded in the release binaries published after 2026-12-08 was read, the others
+# predate Go 1.27.5): golangci-lint 2.15.0 (latest 2.16.0 is built with go1.27.4), vale
+# v3.29.0 (latest 3.32.0, go1.27.3), actionlint 1.7.12, editorconfig-checker 4.0.2,
+# kubeconform 0.8.0, ls-lint 2.3.2, protolint 0.58.0, shfmt 3.14.1, terraform, tflint
+# 0.65.0, tofu 1.13.2, terragrunt (alpine/terragrunt 1.17.1), grype 0.122.1, syft 1.57.2,
+# trivy 0.77.0, the tsc binary of @typescript/typescript-linux-x64 shipped in the
+# Salesforce CLI (go1.26.4) and the shfmt bundled in the snakefmt venv (go1.27.4). The only
+# build with go1.27.5 is betterleaks 2.0.2, a major upgrade from the pinned v1.10.1.
+# Remove once those binaries are built with go >= 1.27.5 / 1.26.12 and
+# golang.org/x/net >= 0.64.0.
+CVE-2026-97044
+CVE-2026-97047
+CVE-2026-97048
+CVE-2026-97049
+CVE-2026-97053
+
+# Go 1.27.5 security release (2026-12-08): encoding/json excessive memory consumption,
+# flagged on the toolchain baked into the Go binaries of the images (trivy reads the
+# embedded Go version and does no symbol reachability analysis).
+# - CVE-2026-97050 (GO-2026-7038, golang/go#83251, HIGH): when the
+#   ReportErrorsWithLegacySemantics(true) option is enabled (always set by encoding/json,
+#   off by default in encoding/json/v2), a malicious input makes decoding construct many
+#   error values, so CPU and/or memory use is disproportionate to the input size. The
+#   affected symbols are encoding/json Decoder.Decode and Unmarshal, and the
+#   encoding/json/v2 Marshal* and Unmarshal* functions. The attacker must control the JSON
+#   a binary decodes, and the impact is resource consumption only (a slow or out of
+#   memory one-shot CI job), with no code execution and no data disclosure. Go 1.27.0 to
+#   1.27.4 are affected, fixed in 1.27.5 (Go announcement m-SiZ8ZdQyI).
+# Genuinely fixed: revive, compiled in-repo (GO_IMAGE_VERSION=1.27.5). Not fixed, because
+# no upstream release is built with a fixed toolchain (Go version embedded as read by trivy
+# on the DEV image, 2026-12-17): golangci-lint (go1.27.0), editorconfig-checker (go1.27.1),
+# ls-lint (go1.27.2), shfmt (go1.27.0), terragrunt, tofu and grype (go1.27.3), vale,
+# betterleaks, trivy and the shfmt bundled in the snakefmt venv (go1.27.4).
+# Remove once those binaries are built with go >= 1.27.5.
+CVE-2026-97050
 
 # --- Go x/mod module-authentication (editorconfig-checker, syft, trivy) ---
 # CVE-2026-56864 and CVE-2026-56865 are supply-chain integrity flaws in
@@ -874,7 +940,7 @@ CVE-2026-63209
 # still accept them in Certificate.Verify. Exploitation needs an attacker who has recovered
 # one of those keys AND sits on the CI network path.
 # Upgraded past the fix: terraform/terragrunt (alpine/terragrunt 1.17.0), tflint 0.65.0,
-# tofu 1.13.2, trivy/trivy-sbom 0.76.1, revive/dustilock (golang 1.27.3 builder).
+# tofu 1.13.2, trivy/trivy-sbom 0.76.1, revive (golang 1.27.3 builder).
 # No network TLS at lint time (not reachable): golangci-lint, vale (no `vale sync`),
 # actionlint, editorconfig-checker, ls-lint, protolint, shfmt (+ snakefmt's copy),
 # betterleaks (TLS only with --validate, not passed by default).
@@ -932,3 +998,107 @@ CVE-2026-114613
 # Remove once @salesforce/plugin-info drops marked-terminal 4.x or moves to marked >= 4.0.10.
 CVE-2022-21680
 CVE-2022-21681
+# tar 7.5.24 in mega-linter-runner/yarn.lock: 19 node-tar advisories (symlink and PAX
+# header escapes, extraction hangs and memory exhaustion) that all need tar to EXTRACT or
+# PARSE a crafted archive. Not exploitable here: tar is reached only through @npmcli/arborist
+# and pacote (yeoman-environment installing generator packages from npm) and node-gyp
+# (native addon builds). mega-linter-runner runs only the generators bundled in its own
+# package, so it never downloads, extracts nor builds a package at runtime.
+# The fixes ship only in tar 8, a rewrite without callbacks and Node.js streams, which pacote
+# and node-gyp (tar ^7) do not support. Remove once they depend on tar >= 8.
+CVE-2026-140252
+CVE-2026-140250
+CVE-2026-140249
+CVE-2026-140248
+CVE-2026-140241
+CVE-2026-140240
+CVE-2026-140251
+CVE-2026-140231
+CVE-2026-140239
+CVE-2026-140247
+CVE-2026-140246
+CVE-2026-140245
+CVE-2026-140244
+CVE-2026-140238
+CVE-2026-140237
+CVE-2026-140236
+CVE-2026-140235
+CVE-2026-140234
+CVE-2026-140230
+
+# --- Salesforce Code Analyzer and Salesforce CLI npm dependencies, December 2026 ---
+# @salesforce/plugin-code-analyzer 5.17.0 (latest) locks these versions in its
+# npm-shrinkwrap.json, so they can not be upgraded from MegaLinter.
+# cross-spawn 7.0.6: command and argument injection on Windows only (batch files,
+# backslashes before a double quote). The image is Linux: the vulnerable code
+# path is never used.
+CVE-2026-137199
+CVE-2026-137198
+# ws 8.21.1: memory exhaustion of a WebSocket peer flooded with pings. Code
+# Analyzer is only a client of the user's own Salesforce org (ApexGuru engine),
+# never a server reachable by an attacker.
+CVE-2026-140009
+# tar 7.5.22 bundled in npm 11.21.3, a dependency of @salesforce/cli
+# (@oclif/plugin-plugins, @salesforce/plugin-trust require npm ^11.21.0, and
+# every npm 11 release bundles tar 7.5.22). A PAX size of Infinity drops an
+# entry: this npm only extracts registry tarballs with verified integrity while
+# the image is built. Remove when npm 11 bundles tar >= 7.5.24.
+CVE-2026-140242
+# unzipper 0.10.14 (CVE-2026-59972, GHSA-2756-j7rr-9464) in the sf plugins
+# folder, pulled by exceljs 4.4.0 (latest, requires unzipper ^0.10.11) that
+# sfdx-hardis pins. Zip Slip when unzipper EXTRACTS an archive to disk: exceljs
+# only calls unzipper.Parse to read xlsx entries in memory, and never writes
+# them to the filesystem. Remove when exceljs depends on unzipper >= 0.12.4.
+CVE-2026-59972
+# tar 7.5.22 / 7.5.24 (CVE-2026-140229, GHSA-9239-v992-p74f): memory exhaustion
+# when extracting a crafted archive. Fixed only in tar 8 (major), and every
+# parent still requires tar ^7: node-gyp 13.1.0 and pacote 22.0.2 (pulled by
+# fly-import in mega-linter-runner), npm 11 in @salesforce/cli. They only
+# extract npm registry tarballs with verified integrity, in a one-shot process:
+# a denial of service of the run itself, not reachable by an attacker. Remove
+# when node-gyp, pacote and npm accept tar 8.
+CVE-2026-140229
+# tar 7.5.24 (CVE-2026-140118, GHSA-343g-5v7x-x325 and CVE-2026-140119,
+# GHSA-5qxq-cgm8-6j7r): out-of-memory denial of service when extracting a crafted
+# archive whose symlinks have a deep or uncapped linkpath. Fixed only in tar 8
+# (major), and every parent still requires tar ^7: node-gyp and pacote (pulled by
+# fly-import in mega-linter-runner), npm 11 in @salesforce/cli. They only extract
+# npm registry tarballs with verified integrity, at worst a denial of service of
+# the run itself. Remove when node-gyp, pacote and npm accept tar 8.
+CVE-2026-140118
+CVE-2026-140119
+# cross-spawn 7.0.6 (CVE-2026-137197, GHSA-w3gc-668g-rf8f) in node-deps and the
+# Salesforce CLI: command injection on Windows only (batch file detection
+# bypass). The image is Linux: the vulnerable code path is never used.
+CVE-2026-137197
+# websocket-driver 0.8.2 (CVE-2026-144302, CVE-2026-144303) in the Salesforce
+# CLI: crash or memory exhaustion of a WebSocket SERVER. The CLI is only a
+# client of the user's own Salesforce org, never a server reachable by an
+# attacker. Remove when @salesforce/cli ships websocket-driver >= 0.8.3.
+CVE-2026-144302
+CVE-2026-144303
+# klauspost/compress (CVE-2026-116591, zstd): denial of service via crafted zstd
+# compressed input. Fixed in 1.20.2. Trivy is upgraded, but the still-affected
+# binaries are betterleaks, terragrunt, terraform (copied from alpine/terragrunt
+# 1.17.1) and tofu, with no upstream release carrying the fix yet. They are
+# one-shot CI CLIs reading local workspace files: at worst one failed CI job.
+# Remove when betterleaks, terragrunt, opentofu ship klauspost/compress >= 1.20.2
+# and alpine/terragrunt ships terraform >= 1.17.2.
+CVE-2026-116591
+# --- Alpine 3.24 aarch64 OS packages (busybox, sqlite-libs), December 2026 ---
+# The fixed packages (busybox / busybox-binsh / ssl_client 1.37.0-r35, sqlite-libs
+# 3.54.1-r1) are published for Alpine 3.24 x86_64, so the amd64 images get them
+# through `apk -U upgrade`. The Alpine 3.24 aarch64 builder has published nothing
+# since 2026-12-15, so every linux/arm64 image still has busybox 1.37.0-r32 and
+# sqlite-libs 3.54.1-r0, and blocks the BETA flavors publication.
+# - CVE-2026-124747: heap overflow in the busybox wget applet when resuming an FTP
+#   download. MegaLinter never runs busybox wget at runtime, and never on FTP.
+# - CVE-2026-38754: denial of service via a heap overflow in ifsbreakup() of the
+#   busybox shell. At worst a crash of one CI step, no live service.
+# - CVE-2026-119586: command execution via the `.recover` command of the sqlite3
+#   SHELL. Only the library (sqlite-libs) is installed, not the sqlite3 CLI.
+# Remove when the Alpine 3.24 aarch64 repository ships busybox >= 1.37.0-r35 and
+# sqlite-libs >= 3.54.1-r1.
+CVE-2026-124747
+CVE-2026-38754
+CVE-2026-119586

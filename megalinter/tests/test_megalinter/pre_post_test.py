@@ -26,6 +26,28 @@ class PrePostTest(unittest.TestCase):
             }
         )
 
+    def test_venv_command_keeps_workspace_cwd(self):
+        command_info = pre_post_factory.complete_command(
+            {
+                "command": "pip install -r api/requirements.txt",
+                "venv": "mypy",
+                "cwd": "workspace",
+            }
+        )
+        self.assertEqual(
+            command_info["command"],
+            "source /venvs/mypy/bin/activate && pip install -r api/requirements.txt && deactivate",
+        )
+
+    def test_venv_command_without_cwd_runs_in_venv_folder(self):
+        command_info = pre_post_factory.complete_command(
+            {"command": "pip install flake8-cognitive-complexity", "venv": "flake8"}
+        )
+        self.assertEqual(
+            command_info["command"],
+            "cd /venvs/flake8 && source bin/activate && pip install flake8-cognitive-complexity && deactivate",
+        )
+
     def test_pre_post_success(self):
         config.SKIP_DELETE_CONFIG = True
         mega_linter, output = utilstest.call_mega_linter(

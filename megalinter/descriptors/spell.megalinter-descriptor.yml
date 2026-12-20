@@ -42,6 +42,13 @@ linters:
     linter_rules_inline_disable_url: https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#enable--disable-checking-sections-of-code
     linter_megalinter_ref_url: https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#mega-linter
     config_file_name: ".cspell.json"
+    config_file_names:
+      - .cspell.json
+      - cspell.json
+      - .cSpell.json
+      - cSpell.json
+      - .cspell.jsonc
+      - cspell.jsonc
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -69,7 +76,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=cspell
-          ARG NPM_CSPELL_VERSION=10.4.1
+          ARG NPM_CSPELL_VERSION=10.7.0
       npm:
         - "cspell@${NPM_CSPELL_VERSION}"
     native_install:
@@ -218,7 +225,9 @@ linters:
       - ".md"
       - ".rst"
     active_only_if_file_found:
+      - vale.ini
       - .vale.ini
+      - _vale.ini
     descriptor_flavors:
       - all_flavors
       - documentation
@@ -253,6 +262,10 @@ linters:
       - .
     cli_config_arg_name: "--config"
     config_file_name: .vale.ini
+    config_file_names:
+      - vale.ini
+      - .vale.ini
+      - _vale.ini
     cli_lint_errors_count: regex_number
     cli_lint_errors_regex: "([0-9]+) errors?"
     cli_lint_warnings_count: regex_number
@@ -265,14 +278,14 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=docker depName=jdkato/vale
-          ARG SPELL_VALE_VERSION=v3.26.0
+          ARG SPELL_VALE_VERSION=v3.30.0
         - FROM jdkato/vale:${SPELL_VALE_VERSION} AS vale
         - COPY --link --from=vale /bin/vale /bin/vale
     native_install:
       method: binary
       # Docker takes Vale from the jdkato/vale image (tag v3.26.0): the release asset names carry the version without the v prefix, so it is repeated here
       # renovate: datasource=github-releases depName=vale-cli/vale extractVersion=^v(?<version>.*)$
-      version: "3.26.0"
+      version: "3.30.0"
       assets:
         linux/amd64:
           url: https://github.com/vale-cli/vale/releases/download/v{{VERSION}}/vale_{{VERSION}}_Linux_64-bit.tar.gz
@@ -589,6 +602,10 @@ linters:
       - _typos.toml
       - .typos.toml
     config_file_name: typos.toml
+    config_file_names:
+      - typos.toml
+      - _typos.toml
+      - .typos.toml
     cli_config_arg_name: --config
     cli_help_arg_name: --help
     cli_version_arg_name: --version
@@ -627,7 +644,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-releases depName=crate-ci/typos extractVersion=^v(?<version>.+)$
-          ARG SPELL_TYPOS_VERSION=1.52.2
+          ARG SPELL_TYPOS_VERSION=1.53.0
         - |-
           RUN case "${TARGETARCH}" in \
                 amd64) TYPOS_ARCH="x86_64" ;; \

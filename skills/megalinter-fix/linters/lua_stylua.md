@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/lua_stylua/>
 - Official documentation: <https://github.com/JohnnyMorganz/StyLua>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `stylua.toml` (custom path can be defined with `LUA_STYLUA_CONFIG_FILE`)
+- Configuration file: `stylua.toml` (else `.stylua.toml`, in that order; custom path can be defined with `LUA_STYLUA_CONFIG_FILE`)
 - Rules index: <https://roblox.github.io/lua-style-guide/>
 - Rules configuration: <https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#configuration>
 - How to disable rules inline: <https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#ignoring-parts-of-a-file>

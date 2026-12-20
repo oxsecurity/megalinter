@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="description"
+      content="Frames of the MegaLinter tour animation, rendered by render.py"
+    />
+    <title>MegaLinter tour</title>
+    <link rel="stylesheet" href="scene.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <header id="caption"></header>
+      <section id="title" class="card-scene">
+        <img
+          src="../../docs/assets/images/megalinter-banner-1.png"
+          alt=""
+          class="banner"
+        />
+        <p class="tagline">Lint, fix and secure your whole repository</p>
+      </section>
+      <section id="terminal" class="window">
+        <div class="window-bar">
+          <span class="dot red"></span><span class="dot yellow"></span
+          ><span class="dot green"></span>
+          <span class="window-title"></span>
+        </div>
+        <pre class="console"></pre>
+      </section>
+      <section id="browser" class="window">
+        <div class="window-bar">
+          <span class="dot red"></span><span class="dot yellow"></span
+          ><span class="dot green"></span>
+          <span class="url">github.com/oxsecurity/megalinter-demo/pull/1</span>
+        </div>
+        <div class="viewport">
+          <div class="page">
+            <h2 class="pr-title">
+              Add weather alerts <span class="pr-number">#1</span>
+            </h2>
+            <div class="pr-state">
+              <span class="open">Open</span> feature/weather-alerts → main
+            </div>
+            <div class="comment">
+              <div class="comment-head">
+                <b>github-actions</b> <span class="bot">bot</span> commented
+              </div>
+              <div class="comment-body"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="end" class="card-scene">
+        <img
+          src="../../docs/assets/images/megalinter-banner-1.png"
+          alt=""
+          class="banner"
+        />
+        <p class="ways">
+          <span>CI with Docker</span><span>Native mode</span
+          ><span>Coding agents</span>
+        </p>
+        <p class="site">megalinter.io</p>
+      </section>
+    </main>
+    <pre id="frames" hidden></pre>
+    <script src="scene-data.js"></script>
+    <script src="scene.js"></script>
+  </body>
+</html>

@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/php_php_cs_fixer/>
 - Official documentation: <https://cs.symfony.com/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.php-cs-fixer.dist.php` (custom path can be defined with `PHP_PHPCSFIXER_CONFIG_FILE`)
+- Configuration file: `.php-cs-fixer.dist.php` (else `.php-cs-fixer.php`, in that order; custom path can be defined with `PHP_PHPCSFIXER_CONFIG_FILE`)
 - Rules index: <https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/rules/index.rst>
 - Rules configuration: <https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/config.rst>
 - How to disable rules inline: <https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/usage.rst#ignoring-code>

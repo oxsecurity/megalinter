@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/php_phpstan/>
 - Official documentation: <https://phpstan.org/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `phpstan.neon.dist` (custom path can be defined with `PHP_PHPSTAN_CONFIG_FILE`)
+- Configuration file: `phpstan.neon.dist` (else `.phpstan.neon`, `phpstan.neon`, `.phpstan.neon.dist`, `.phpstan.dist.neon`, `phpstan.dist.neon`, in that order; custom path can be defined with `PHP_PHPSTAN_CONFIG_FILE`)
 - Rules configuration: <https://phpstan.org/config-reference#neon-format>
 - How to disable rules inline: <https://phpstan.org/user-guide/ignoring-errors#ignoring-in-code-using-phpdocs>
 - Error line format (regex): `Found ([0-9]+) error`

@@ -2,7 +2,7 @@
 import json
 import logging
 import os
-import subprocess
+import re
 
 from megalinter import ci_providers, config, utils
 from megalinter.constants import (
@@ -170,10 +170,7 @@ def get_linter_summary_data(linter, action_run_url=""):
     linter_status = get_linter_status_icon(linter)
 
     # Build linter documentation link
-    lang_lower = linter.descriptor_id.lower()
-    linter_name_lower = linter.linter_name.lower().replace("-", "_")
-    linter_doc_url = f"{ML_DOC_URL_DESCRIPTORS_ROOT}/{lang_lower}_{linter_name_lower}"
-    linter_link = f"[{linter.linter_name}]({linter_doc_url})"
+    linter_link = f"[{linter_display_name(linter)}]({get_linter_doc_url(linter)})"
 
     # Calculate files/fixes/errors/warnings
     nb_fixed_cell = str(linter.number_fixed) if linter.try_fix is True else ""
@@ -418,7 +415,26 @@ def log_link(label, url):
         return f"[{label}]({url})"
 
 
+def linter_display_name(linter):
+    if getattr(linter, "is_plugin", False) is True:
+        return f"{linter.linter_name} (plugin)"
+    return linter.linter_name
+
+
+# A plugin of the catalog links to its page in the MegaLinter documentation. Other plugins link
+# to the tool of their community author, or to the plugins catalog when their descriptor gives
+# no valid URL (SARIF requires a URI)
 def get_linter_doc_url(linter):
+    if getattr(linter, "is_plugin", False) is True:
+        doc_page = getattr(linter, "plugin_doc_page", None)
+        if isinstance(doc_page, str) and re.match(r"^[a-z0-9-]+$", doc_page):
+            return f"{ML_DOC_URL}/plugins/{doc_page}"
+        linter_url = getattr(linter, "linter_url", None)
+        if isinstance(linter_url, str) and re.match(
+            r"^https?://[^\s()<>\[\]`\"']+$", linter_url
+        ):
+            return linter_url
+        return f"{ML_DOC_URL}/plugins/"
     lang_lower = linter.descriptor_id.lower()
     linter_name_lower = linter.linter_name.lower().replace("-", "_")
     linter_doc_url = f"{ML_DOC_URL_DESCRIPTORS_ROOT}/{lang_lower}_{linter_name_lower}"
@@ -444,36 +460,6 @@ def log_section_end(section_key):
     if _ci_sections_enabled():
         return ci_providers.get_ci_provider(None).log_section_end(section_key)
     return ""
-
-
-# Convert SARIF into human readable text
-def convert_sarif_to_human(sarif_in, request_id) -> str:
-    sarif_fmt_command = "sarif-fmt"
-    return_code = 0
-    try:
-        process = subprocess.run(
-            sarif_fmt_command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            input=sarif_in + "\n",
-            env=config.build_env(request_id),
-        )
-        return_code = process.returncode
-        output = utils.clean_string(process.stdout)
-        if return_code != 0 or output == "":
-            logging.warning(
-                "sarif-fmt failed (return code "
-                + str(return_code)
-                + ") or returned no output; falling back to raw SARIF"
-            )
-            output = sarif_in
-    except Exception as e:
-        return_code = 1
-        output = sarif_in
-        logging.warning("Unable to call sarif-fmt: " + str(e))
-    logging.debug("Sarif to human result: " + str(return_code) + "\n" + output)
-    return output
 
 
 def build_reporter_start_message(reporter, redis_stream=False) -> dict:
@@ -565,9 +551,7 @@ def build_linter_reporter_external_result(reporter, redis_stream=False) -> dict:
 
 
 def get_linter_infos(linter):
-    lang_lower = linter.descriptor_id.lower()
-    linter_name_lower = linter.linter_name.lower().replace("-", "_")
-    linter_doc_url = f"{ML_DOC_URL_DESCRIPTORS_ROOT}/{lang_lower}_{linter_name_lower}"
+    linter_doc_url = get_linter_doc_url(linter)
     linter_infos = {
         "descriptorId": linter.descriptor_id,
         "linterId": linter.linter_name,

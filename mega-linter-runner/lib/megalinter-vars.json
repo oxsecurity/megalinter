@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2937,
+    "variable_count": 2940,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -179,7 +179,7 @@
       "SALESFORCE_SFDX_SCANNER_APEX": 14,
       "SALESFORCE_SFDX_SCANNER_AURA": 14,
       "SALESFORCE_SFDX_SCANNER_LWC": 14,
-      "SARIF_REPORTER": 3,
+      "SARIF_REPORTER": 6,
       "SCALA": 4,
       "SCALA_SCALAFIX": 17,
       "SNAKEMAKE": 4,
@@ -282,7 +282,7 @@
       "name": "ACTION_ACTIONLINT_CONFIG_FILE",
       "type": "string",
       "title": "ACTION_ACTIONLINT: Custom config file name",
-      "description": "ACTION_ACTIONLINT: User custom config file name if different from default",
+      "description": "ACTION_ACTIONLINT: User custom config file name if different from default (without it, `actionlint.yaml` are also searched after `actionlint.yml`)",
       "default": "actionlint.yml",
       "category": "ACTION_ACTIONLINT",
       "section": "LINTER_COMMAND"
@@ -546,7 +546,7 @@
       "name": "ACTION_ZIZMOR_CONFIG_FILE",
       "type": "string",
       "title": "ACTION_ZIZMOR: Custom config file name",
-      "description": "ACTION_ZIZMOR: User custom config file name if different from default",
+      "description": "ACTION_ZIZMOR: User custom config file name if different from default (without it, `zizmor.yaml` are also searched after `zizmor.yml`)",
       "default": "zizmor.yml",
       "category": "ACTION_ZIZMOR",
       "section": "LINTER_COMMAND"
@@ -767,7 +767,7 @@
       "name": "ANSIBLE_ANSIBLE_LINT_CONFIG_FILE",
       "type": "string",
       "title": "ANSIBLE_ANSIBLE_LINT: Custom config file name",
-      "description": "ANSIBLE_ANSIBLE_LINT: User custom config file name if different from default",
+      "description": "ANSIBLE_ANSIBLE_LINT: User custom config file name if different from default (without it, `.ansible-lint.yml`, `.ansible-lint.yaml` are also searched after `.ansible-lint`)",
       "default": ".ansible-lint",
       "category": "ANSIBLE_ANSIBLE_LINT",
       "section": "LINTER_COMMAND"
@@ -1286,7 +1286,7 @@
       "name": "API_SPECTRAL_CONFIG_FILE",
       "type": "string",
       "title": "API_SPECTRAL: Custom config file name",
-      "description": "API_SPECTRAL: User custom config file name if different from default",
+      "description": "API_SPECTRAL: User custom config file name if different from default (without it, `.spectral.yml`, `.spectral.json`, `.spectral.js`, `.spectral.mjs`, `spectral.yaml`, `spectral.yml`, `spectral.json`, `spectral.js`, `spectral.mjs` are also searched after `.spectral.yaml`)",
       "default": ".spectral.yaml",
       "category": "API_SPECTRAL",
       "section": "LINTER_COMMAND"
@@ -2183,7 +2183,7 @@
       "name": "BASH_SHELLCHECK_CONFIG_FILE",
       "type": "string",
       "title": "BASH_SHELLCHECK: Custom config file name",
-      "description": "BASH_SHELLCHECK: User custom config file name if different from default",
+      "description": "BASH_SHELLCHECK: User custom config file name if different from default (without it, `shellcheckrc` are also searched after `.shellcheckrc`)",
       "default": ".shellcheckrc",
       "category": "BASH_SHELLCHECK",
       "section": "LINTER_COMMAND"
@@ -2778,7 +2778,7 @@
         "array",
         "string"
       ],
-      "title": "CLOJURE_CLJSTYLE: Custom arguments",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom arguments",
       "description": "CLOJURE_CLJSTYLE: User custom arguments to add in linter CLI call",
       "category": "CLOJURE_CLJSTYLE",
       "section": "LINTER_COMMAND",
@@ -2787,7 +2787,7 @@
     "CLOJURE_CLJSTYLE_CLI_EXECUTABLE": {
       "name": "CLOJURE_CLJSTYLE_CLI_EXECUTABLE",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: CLI Executable",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: CLI Executable",
       "description": "CLOJURE_CLJSTYLE: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -2801,7 +2801,7 @@
     "CLOJURE_CLJSTYLE_CLI_LINT_MODE": {
       "name": "CLOJURE_CLJSTYLE_CLI_LINT_MODE",
       "type": "string",
-      "title": "CLOJURE_CLJSTYLE: CLI lint mode",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: CLI lint mode",
       "description": "CLOJURE_CLJSTYLE: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -2818,7 +2818,7 @@
         "array",
         "string"
       ],
-      "title": "CLOJURE_CLJSTYLE: Custom remove arguments",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom remove arguments",
       "description": "CLOJURE_CLJSTYLE: User custom arguments to remove before calling linter",
       "category": "CLOJURE_CLJSTYLE",
       "section": "LINTER_COMMAND",
@@ -2827,7 +2827,7 @@
     "CLOJURE_CLJSTYLE_CONFIG_FILE": {
       "name": "CLOJURE_CLJSTYLE_CONFIG_FILE",
       "type": "string",
-      "title": "CLOJURE_CLJSTYLE: Custom config file name",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom config file name",
       "description": "CLOJURE_CLJSTYLE: User custom config file name if different from default",
       "default": ".cljstyle",
       "category": "CLOJURE_CLJSTYLE",
@@ -2836,7 +2836,7 @@
     "CLOJURE_CLJSTYLE_DISABLE_ERRORS": {
       "name": "CLOJURE_CLJSTYLE_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "CLOJURE_CLJSTYLE: Disable errors",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Disable errors",
       "description": "CLOJURE_CLJSTYLE: If true, CLOJURE_CLJSTYLE doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "CLOJURE_CLJSTYLE",
@@ -2845,7 +2845,7 @@
     "CLOJURE_CLJSTYLE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CLOJURE_CLJSTYLE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CLOJURE_CLJSTYLE: Maximum number of errors allowed",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Maximum number of errors allowed",
       "description": "CLOJURE_CLJSTYLE: If the number of errors found is less than this value, CLOJURE_CLJSTYLE doesn't make MegaLinter fail",
       "default": 0,
       "category": "CLOJURE_CLJSTYLE",
@@ -2854,7 +2854,7 @@
     "CLOJURE_CLJSTYLE_FILE_EXTENSIONS": {
       "name": "CLOJURE_CLJSTYLE_FILE_EXTENSIONS",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Matching files extensions",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Matching files extensions",
       "description": "CLOJURE_CLJSTYLE: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".clj",
@@ -2873,7 +2873,7 @@
     "CLOJURE_CLJSTYLE_FILE_NAMES_REGEX": {
       "name": "CLOJURE_CLJSTYLE_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Matching file name regexes",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Matching file name regexes",
       "description": "CLOJURE_CLJSTYLE: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -2890,7 +2890,7 @@
         "string",
         "array"
       ],
-      "title": "CLOJURE_CLJSTYLE: Excluding Regex",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Excluding Regex",
       "description": "CLOJURE_CLJSTYLE: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with CLOJURE_CLJSTYLE_CLI_LINT_MODE = project",
       "category": "CLOJURE_CLJSTYLE",
       "section": "SCOPE",
@@ -2902,7 +2902,7 @@
         "string",
         "array"
       ],
-      "title": "CLOJURE_CLJSTYLE: Including Regex",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Including Regex",
       "description": "CLOJURE_CLJSTYLE: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with CLOJURE_CLJSTYLE_CLI_LINT_MODE = project",
       "category": "CLOJURE_CLJSTYLE",
       "section": "SCOPE",
@@ -2911,7 +2911,7 @@
     "CLOJURE_CLJSTYLE_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "CLOJURE_CLJSTYLE_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "CLOJURE_CLJSTYLE: Forward excluded directories in project lint mode",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Forward excluded directories in project lint mode",
       "description": "CLOJURE_CLJSTYLE: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "CLOJURE_CLJSTYLE",
@@ -2920,7 +2920,7 @@
     "CLOJURE_CLJSTYLE_POST_COMMANDS": {
       "name": "CLOJURE_CLJSTYLE_POST_COMMANDS",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Post-run commands",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Post-run commands",
       "description": "CLOJURE_CLJSTYLE: Define bash commands to run after running CLOJURE_CLJSTYLE",
       "examples": [
         [
@@ -2937,7 +2937,7 @@
     "CLOJURE_CLJSTYLE_PRE_COMMANDS": {
       "name": "CLOJURE_CLJSTYLE_PRE_COMMANDS",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Pre-run commands",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Pre-run commands",
       "description": "CLOJURE_CLJSTYLE: Define bash commands to run before running CLOJURE_CLJSTYLE",
       "examples": [
         [
@@ -2954,7 +2954,7 @@
     "CLOJURE_CLJSTYLE_RULES_PATH": {
       "name": "CLOJURE_CLJSTYLE_RULES_PATH",
       "type": "string",
-      "title": "CLOJURE_CLJSTYLE: Custom config file path",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom config file path",
       "description": "CLOJURE_CLJSTYLE: Path where to find linter configuration file",
       "category": "CLOJURE_CLJSTYLE",
       "section": "LINTER_COMMAND"
@@ -2962,7 +2962,7 @@
     "CLOJURE_CLJSTYLE_TIMEOUT_SECONDS": {
       "name": "CLOJURE_CLJSTYLE_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "CLOJURE_CLJSTYLE: Timeout in seconds",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Timeout in seconds",
       "description": "CLOJURE_CLJSTYLE: Maximum duration in seconds of the CLOJURE_CLJSTYLE run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -2974,7 +2974,7 @@
     "CLOJURE_CLJSTYLE_UNSECURED_ENV_VARIABLES": {
       "name": "CLOJURE_CLJSTYLE_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Unsecured env variables",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling CLOJURE_CLJSTYLE and its pre/post commands",
       "default": [],
       "category": "CLOJURE_CLJSTYLE",
@@ -3304,7 +3304,7 @@
       "name": "CLOUDFORMATION_CFN_LINT_CONFIG_FILE",
       "type": "string",
       "title": "CLOUDFORMATION_CFN_LINT: Custom config file name",
-      "description": "CLOUDFORMATION_CFN_LINT: User custom config file name if different from default",
+      "description": "CLOUDFORMATION_CFN_LINT: User custom config file name if different from default (without it, `.cfnlintrc`, `.cfnlintrc.yaml` are also searched after `.cfnlintrc.yml`)",
       "default": ".cfnlintrc.yml",
       "category": "CLOUDFORMATION_CFN_LINT",
       "section": "LINTER_COMMAND"
@@ -3520,7 +3520,7 @@
         "array",
         "string"
       ],
-      "title": "COFFEE_COFFEELINT: Custom arguments",
+      "title": "(deprecated) COFFEE_COFFEELINT: Custom arguments",
       "description": "COFFEE_COFFEELINT: User custom arguments to add in linter CLI call",
       "category": "COFFEE_COFFEELINT",
       "section": "LINTER_COMMAND",
@@ -3529,7 +3529,7 @@
     "COFFEE_COFFEELINT_CLI_EXECUTABLE": {
       "name": "COFFEE_COFFEELINT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "COFFEE_COFFEELINT: CLI Executable",
+      "title": "(deprecated) COFFEE_COFFEELINT: CLI Executable",
       "description": "COFFEE_COFFEELINT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -3543,7 +3543,7 @@
     "COFFEE_COFFEELINT_CLI_LINT_MODE": {
       "name": "COFFEE_COFFEELINT_CLI_LINT_MODE",
       "type": "string",
-      "title": "COFFEE_COFFEELINT: CLI lint mode",
+      "title": "(deprecated) COFFEE_COFFEELINT: CLI lint mode",
       "description": "COFFEE_COFFEELINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -3560,7 +3560,7 @@
         "array",
         "string"
       ],
-      "title": "COFFEE_COFFEELINT: Custom remove arguments",
+      "title": "(deprecated) COFFEE_COFFEELINT: Custom remove arguments",
       "description": "COFFEE_COFFEELINT: User custom arguments to remove before calling linter",
       "category": "COFFEE_COFFEELINT",
       "section": "LINTER_COMMAND",
@@ -3569,7 +3569,7 @@
     "COFFEE_COFFEELINT_CONFIG_FILE": {
       "name": "COFFEE_COFFEELINT_CONFIG_FILE",
       "type": "string",
-      "title": "COFFEE_COFFEELINT: Custom config file name",
+      "title": "(deprecated) COFFEE_COFFEELINT: Custom config file name",
       "description": "COFFEE_COFFEELINT: User custom config file name if different from default",
       "default": ".coffee-lint.json",
       "category": "COFFEE_COFFEELINT",
@@ -3578,7 +3578,7 @@
     "COFFEE_COFFEELINT_DISABLE_ERRORS": {
       "name": "COFFEE_COFFEELINT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "COFFEE_COFFEELINT: Disable errors",
+      "title": "(deprecated) COFFEE_COFFEELINT: Disable errors",
       "description": "COFFEE_COFFEELINT: If true, COFFEE_COFFEELINT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "COFFEE_COFFEELINT",
@@ -3587,7 +3587,7 @@
     "COFFEE_COFFEELINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "COFFEE_COFFEELINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "COFFEE_COFFEELINT: Maximum number of errors allowed",
+      "title": "(deprecated) COFFEE_COFFEELINT: Maximum number of errors allowed",
       "description": "COFFEE_COFFEELINT: If the number of errors found is less than this value, COFFEE_COFFEELINT doesn't make MegaLinter fail",
       "default": 0,
       "category": "COFFEE_COFFEELINT",
@@ -3596,7 +3596,7 @@
     "COFFEE_COFFEELINT_FILE_EXTENSIONS": {
       "name": "COFFEE_COFFEELINT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "COFFEE_COFFEELINT: Matching files extensions",
+      "title": "(deprecated) COFFEE_COFFEELINT: Matching files extensions",
       "description": "COFFEE_COFFEELINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".coffee"
@@ -3612,7 +3612,7 @@
     "COFFEE_COFFEELINT_FILE_NAMES_REGEX": {
       "name": "COFFEE_COFFEELINT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "COFFEE_COFFEELINT: Matching file name regexes",
+      "title": "(deprecated) COFFEE_COFFEELINT: Matching file name regexes",
       "description": "COFFEE_COFFEELINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -3629,7 +3629,7 @@
         "string",
         "array"
       ],
-      "title": "COFFEE_COFFEELINT: Excluding Regex",
+      "title": "(deprecated) COFFEE_COFFEELINT: Excluding Regex",
       "description": "COFFEE_COFFEELINT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with COFFEE_COFFEELINT_CLI_LINT_MODE = project",
       "category": "COFFEE_COFFEELINT",
       "section": "SCOPE",
@@ -3641,7 +3641,7 @@
         "string",
         "array"
       ],
-      "title": "COFFEE_COFFEELINT: Including Regex",
+      "title": "(deprecated) COFFEE_COFFEELINT: Including Regex",
       "description": "COFFEE_COFFEELINT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with COFFEE_COFFEELINT_CLI_LINT_MODE = project",
       "category": "COFFEE_COFFEELINT",
       "section": "SCOPE",
@@ -3650,7 +3650,7 @@
     "COFFEE_COFFEELINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "COFFEE_COFFEELINT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "COFFEE_COFFEELINT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) COFFEE_COFFEELINT: Forward excluded directories in project lint mode",
       "description": "COFFEE_COFFEELINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "COFFEE_COFFEELINT",
@@ -3659,7 +3659,7 @@
     "COFFEE_COFFEELINT_POST_COMMANDS": {
       "name": "COFFEE_COFFEELINT_POST_COMMANDS",
       "type": "array",
-      "title": "COFFEE_COFFEELINT: Post-run commands",
+      "title": "(deprecated) COFFEE_COFFEELINT: Post-run commands",
       "description": "COFFEE_COFFEELINT: Define bash commands to run after running COFFEE_COFFEELINT",
       "examples": [
         [
@@ -3676,7 +3676,7 @@
     "COFFEE_COFFEELINT_PRE_COMMANDS": {
       "name": "COFFEE_COFFEELINT_PRE_COMMANDS",
       "type": "array",
-      "title": "COFFEE_COFFEELINT: Pre-run commands",
+      "title": "(deprecated) COFFEE_COFFEELINT: Pre-run commands",
       "description": "COFFEE_COFFEELINT: Define bash commands to run before running COFFEE_COFFEELINT",
       "examples": [
         [
@@ -3693,7 +3693,7 @@
     "COFFEE_COFFEELINT_RULES_PATH": {
       "name": "COFFEE_COFFEELINT_RULES_PATH",
       "type": "string",
-      "title": "COFFEE_COFFEELINT: Custom config file path",
+      "title": "(deprecated) COFFEE_COFFEELINT: Custom config file path",
       "description": "COFFEE_COFFEELINT: Path where to find linter configuration file",
       "category": "COFFEE_COFFEELINT",
       "section": "LINTER_COMMAND"
@@ -3701,7 +3701,7 @@
     "COFFEE_COFFEELINT_TIMEOUT_SECONDS": {
       "name": "COFFEE_COFFEELINT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "COFFEE_COFFEELINT: Timeout in seconds",
+      "title": "(deprecated) COFFEE_COFFEELINT: Timeout in seconds",
       "description": "COFFEE_COFFEELINT: Maximum duration in seconds of the COFFEE_COFFEELINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -3713,7 +3713,7 @@
     "COFFEE_COFFEELINT_UNSECURED_ENV_VARIABLES": {
       "name": "COFFEE_COFFEELINT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "COFFEE_COFFEELINT: Unsecured env variables",
+      "title": "(deprecated) COFFEE_COFFEELINT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling COFFEE_COFFEELINT and its pre/post commands",
       "default": [],
       "category": "COFFEE_COFFEELINT",
@@ -3726,7 +3726,7 @@
         "string",
         "array"
       ],
-      "title": "Excluding regex filter for COFFEE descriptor",
+      "title": "(deprecated) Excluding regex filter for COFFEE descriptor",
       "description": "COFFEE: Custom regex excluding filter: files matching this regex will NOT be linted",
       "category": "COFFEE",
       "section": "SCOPE",
@@ -3738,7 +3738,7 @@
         "string",
         "array"
       ],
-      "title": "Including regex filter for COFFEE descriptor",
+      "title": "(deprecated) Including regex filter for COFFEE descriptor",
       "description": "COFFEE: Custom regex including filter: only files matching this regex will be linted",
       "category": "COFFEE",
       "section": "SCOPE",
@@ -3747,7 +3747,7 @@
     "COFFEE_POST_COMMANDS": {
       "name": "COFFEE_POST_COMMANDS",
       "type": "array",
-      "title": "Post commands for COFFEE descriptor",
+      "title": "(deprecated) Post commands for COFFEE descriptor",
       "description": "COFFEE: List of bash commands to run after the linters",
       "examples": [
         [
@@ -3764,7 +3764,7 @@
     "COFFEE_PRE_COMMANDS": {
       "name": "COFFEE_PRE_COMMANDS",
       "type": "array",
-      "title": "Pre commands for COFFEE descriptor",
+      "title": "(deprecated) Pre commands for COFFEE descriptor",
       "description": "COFFEE: List of bash commands to run before the linters",
       "examples": [
         [
@@ -4767,7 +4767,7 @@
       "name": "CSHARP_CSHARPIER_CONFIG_FILE",
       "type": "string",
       "title": "CSHARP_CSHARPIER: Custom config file name",
-      "description": "CSHARP_CSHARPIER: User custom config file name if different from default",
+      "description": "CSHARP_CSHARPIER: User custom config file name if different from default (without it, `.csharpierrc.json`, `.csharpierrc.yaml`, `.csharpierrc.yml` are also searched after `.csharpierrc`)",
       "default": ".csharpierrc",
       "category": "CSHARP_CSHARPIER",
       "section": "LINTER_COMMAND"
@@ -5400,7 +5400,7 @@
       "name": "CSS_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "CSS_BIOME: Custom config file name",
-      "description": "CSS_BIOME: User custom config file name if different from default",
+      "description": "CSS_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "CSS_BIOME",
       "section": "LINTER_COMMAND"
@@ -5831,7 +5831,7 @@
       "name": "CSS_STYLELINT_CONFIG_FILE",
       "type": "string",
       "title": "CSS_STYLELINT: Custom config file name",
-      "description": "CSS_STYLELINT: User custom config file name if different from default",
+      "description": "CSS_STYLELINT: User custom config file name if different from default (without it, `.stylelintrc`, `.stylelintrc.yaml`, `.stylelintrc.yml`, `.stylelintrc.js`, `.stylelintrc.cjs`, `.stylelintrc.mjs`, `stylelint.config.js`, `stylelint.config.cjs`, `stylelint.config.mjs` are also searched after `.stylelintrc.json`)",
       "default": ".stylelintrc.json",
       "category": "CSS_STYLELINT",
       "section": "LINTER_COMMAND"
@@ -7565,7 +7565,7 @@
       "name": "DOCKERFILE_HADOLINT_CONFIG_FILE",
       "type": "string",
       "title": "DOCKERFILE_HADOLINT: Custom config file name",
-      "description": "DOCKERFILE_HADOLINT: User custom config file name if different from default",
+      "description": "DOCKERFILE_HADOLINT: User custom config file name if different from default (without it, `.hadolint.yml` are also searched after `.hadolint.yaml`)",
       "default": ".hadolint.yaml",
       "category": "DOCKERFILE_HADOLINT",
       "section": "LINTER_COMMAND"
@@ -8922,7 +8922,7 @@
         "string",
         "array"
       ],
-      "title": "Excluding regex filter for GHERKIN descriptor",
+      "title": "(deprecated) Excluding regex filter for GHERKIN descriptor",
       "description": "GHERKIN: Custom regex excluding filter: files matching this regex will NOT be linted",
       "category": "GHERKIN",
       "section": "SCOPE",
@@ -8934,7 +8934,7 @@
         "string",
         "array"
       ],
-      "title": "Including regex filter for GHERKIN descriptor",
+      "title": "(deprecated) Including regex filter for GHERKIN descriptor",
       "description": "GHERKIN: Custom regex including filter: only files matching this regex will be linted",
       "category": "GHERKIN",
       "section": "SCOPE",
@@ -8946,7 +8946,7 @@
         "array",
         "string"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Custom arguments",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom arguments",
       "description": "GHERKIN_GHERKIN_LINT: User custom arguments to add in linter CLI call",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "LINTER_COMMAND",
@@ -8955,7 +8955,7 @@
     "GHERKIN_GHERKIN_LINT_CLI_EXECUTABLE": {
       "name": "GHERKIN_GHERKIN_LINT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: CLI Executable",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: CLI Executable",
       "description": "GHERKIN_GHERKIN_LINT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -8969,7 +8969,7 @@
     "GHERKIN_GHERKIN_LINT_CLI_LINT_MODE": {
       "name": "GHERKIN_GHERKIN_LINT_CLI_LINT_MODE",
       "type": "string",
-      "title": "GHERKIN_GHERKIN_LINT: CLI lint mode",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: CLI lint mode",
       "description": "GHERKIN_GHERKIN_LINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -8986,7 +8986,7 @@
         "array",
         "string"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Custom remove arguments",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom remove arguments",
       "description": "GHERKIN_GHERKIN_LINT: User custom arguments to remove before calling linter",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "LINTER_COMMAND",
@@ -8995,7 +8995,7 @@
     "GHERKIN_GHERKIN_LINT_CONFIG_FILE": {
       "name": "GHERKIN_GHERKIN_LINT_CONFIG_FILE",
       "type": "string",
-      "title": "GHERKIN_GHERKIN_LINT: Custom config file name",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom config file name",
       "description": "GHERKIN_GHERKIN_LINT: User custom config file name if different from default",
       "default": ".gherkin-lintrc",
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9004,7 +9004,7 @@
     "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS": {
       "name": "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "GHERKIN_GHERKIN_LINT: Disable errors",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Disable errors",
       "description": "GHERKIN_GHERKIN_LINT: If true, GHERKIN_GHERKIN_LINT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9013,7 +9013,7 @@
     "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "GHERKIN_GHERKIN_LINT: Maximum number of errors allowed",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Maximum number of errors allowed",
       "description": "GHERKIN_GHERKIN_LINT: If the number of errors found is less than this value, GHERKIN_GHERKIN_LINT doesn't make MegaLinter fail",
       "default": 0,
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9022,7 +9022,7 @@
     "GHERKIN_GHERKIN_LINT_FILE_EXTENSIONS": {
       "name": "GHERKIN_GHERKIN_LINT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Matching files extensions",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Matching files extensions",
       "description": "GHERKIN_GHERKIN_LINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".feature"
@@ -9038,7 +9038,7 @@
     "GHERKIN_GHERKIN_LINT_FILE_NAMES_REGEX": {
       "name": "GHERKIN_GHERKIN_LINT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Matching file name regexes",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Matching file name regexes",
       "description": "GHERKIN_GHERKIN_LINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -9055,7 +9055,7 @@
         "string",
         "array"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Excluding Regex",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Excluding Regex",
       "description": "GHERKIN_GHERKIN_LINT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with GHERKIN_GHERKIN_LINT_CLI_LINT_MODE = project",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "SCOPE",
@@ -9067,7 +9067,7 @@
         "string",
         "array"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Including Regex",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Including Regex",
       "description": "GHERKIN_GHERKIN_LINT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with GHERKIN_GHERKIN_LINT_CLI_LINT_MODE = project",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "SCOPE",
@@ -9076,7 +9076,7 @@
     "GHERKIN_GHERKIN_LINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "GHERKIN_GHERKIN_LINT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "GHERKIN_GHERKIN_LINT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Forward excluded directories in project lint mode",
       "description": "GHERKIN_GHERKIN_LINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9085,7 +9085,7 @@
     "GHERKIN_GHERKIN_LINT_POST_COMMANDS": {
       "name": "GHERKIN_GHERKIN_LINT_POST_COMMANDS",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Post-run commands",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Post-run commands",
       "description": "GHERKIN_GHERKIN_LINT: Define bash commands to run after running GHERKIN_GHERKIN_LINT",
       "examples": [
         [
@@ -9102,7 +9102,7 @@
     "GHERKIN_GHERKIN_LINT_PRE_COMMANDS": {
       "name": "GHERKIN_GHERKIN_LINT_PRE_COMMANDS",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Pre-run commands",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Pre-run commands",
       "description": "GHERKIN_GHERKIN_LINT: Define bash commands to run before running GHERKIN_GHERKIN_LINT",
       "examples": [
         [
@@ -9119,7 +9119,7 @@
     "GHERKIN_GHERKIN_LINT_RULES_PATH": {
       "name": "GHERKIN_GHERKIN_LINT_RULES_PATH",
       "type": "string",
-      "title": "GHERKIN_GHERKIN_LINT: Custom config file path",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom config file path",
       "description": "GHERKIN_GHERKIN_LINT: Path where to find linter configuration file",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "LINTER_COMMAND"
@@ -9127,7 +9127,7 @@
     "GHERKIN_GHERKIN_LINT_TIMEOUT_SECONDS": {
       "name": "GHERKIN_GHERKIN_LINT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "GHERKIN_GHERKIN_LINT: Timeout in seconds",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Timeout in seconds",
       "description": "GHERKIN_GHERKIN_LINT: Maximum duration in seconds of the GHERKIN_GHERKIN_LINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -9139,7 +9139,7 @@
     "GHERKIN_GHERKIN_LINT_UNSECURED_ENV_VARIABLES": {
       "name": "GHERKIN_GHERKIN_LINT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Unsecured env variables",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling GHERKIN_GHERKIN_LINT and its pre/post commands",
       "default": [],
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9149,7 +9149,7 @@
     "GHERKIN_POST_COMMANDS": {
       "name": "GHERKIN_POST_COMMANDS",
       "type": "array",
-      "title": "Post commands for GHERKIN descriptor",
+      "title": "(deprecated) Post commands for GHERKIN descriptor",
       "description": "GHERKIN: List of bash commands to run after the linters",
       "examples": [
         [
@@ -9166,7 +9166,7 @@
     "GHERKIN_PRE_COMMANDS": {
       "name": "GHERKIN_PRE_COMMANDS",
       "type": "array",
-      "title": "Pre commands for GHERKIN descriptor",
+      "title": "(deprecated) Pre commands for GHERKIN descriptor",
       "description": "GHERKIN: List of bash commands to run before the linters",
       "examples": [
         [
@@ -9350,7 +9350,7 @@
       "name": "GO_GOLANGCI_LINT_CONFIG_FILE",
       "type": "string",
       "title": "GO_GOLANGCI_LINT: Custom config file name",
-      "description": "GO_GOLANGCI_LINT: User custom config file name if different from default",
+      "description": "GO_GOLANGCI_LINT: User custom config file name if different from default (without it, `.golangci.yaml`, `.golangci.toml`, `.golangci.json` are also searched after `.golangci.yml`)",
       "default": ".golangci.yml",
       "category": "GO_GOLANGCI_LINT",
       "section": "LINTER_COMMAND"
@@ -9786,7 +9786,7 @@
       "name": "GRAPHQL_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "GRAPHQL_BIOME: Custom config file name",
-      "description": "GRAPHQL_BIOME: User custom config file name if different from default",
+      "description": "GRAPHQL_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "GRAPHQL_BIOME",
       "section": "LINTER_COMMAND"
@@ -9966,7 +9966,7 @@
         "array",
         "string"
       ],
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom arguments",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom arguments",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: User custom arguments to add in linter CLI call",
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
       "section": "LINTER_COMMAND",
@@ -9975,7 +9975,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_CLI_EXECUTABLE": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_CLI_EXECUTABLE",
       "type": "array",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: CLI Executable",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: CLI Executable",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -9989,7 +9989,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_CLI_LINT_MODE": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_CLI_LINT_MODE",
       "type": "string",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: CLI lint mode",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: CLI lint mode",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -10006,7 +10006,7 @@
         "array",
         "string"
       ],
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom remove arguments",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom remove arguments",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: User custom arguments to remove before calling linter",
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
       "section": "LINTER_COMMAND",
@@ -10015,7 +10015,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_CONFIG_FILE": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_CONFIG_FILE",
       "type": "string",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom config file name",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom config file name",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: User custom config file name if different from default",
       "default": ".graphql-schema-linterrc",
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
@@ -10024,7 +10024,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_DISABLE_ERRORS": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Disable errors",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Disable errors",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: If true, GRAPHQL_GRAPHQL_SCHEMA_LINTER doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
@@ -10033,7 +10033,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Maximum number of errors allowed",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Maximum number of errors allowed",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: If the number of errors found is less than this value, GRAPHQL_GRAPHQL_SCHEMA_LINTER doesn't make MegaLinter fail",
       "default": 0,
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
@@ -10042,7 +10042,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_FILE_EXTENSIONS": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_FILE_EXTENSIONS",
       "type": "array",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Matching files extensions",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Matching files extensions",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".graphql"
@@ -10058,7 +10058,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_FILE_NAMES_REGEX": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Matching file name regexes",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Matching file name regexes",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -10075,7 +10075,7 @@
         "string",
         "array"
       ],
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Excluding Regex",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Excluding Regex",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with GRAPHQL_GRAPHQL_SCHEMA_LINTER_CLI_LINT_MODE = project",
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
       "section": "SCOPE",
@@ -10087,7 +10087,7 @@
         "string",
         "array"
       ],
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Including Regex",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Including Regex",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with GRAPHQL_GRAPHQL_SCHEMA_LINTER_CLI_LINT_MODE = project",
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
       "section": "SCOPE",
@@ -10096,7 +10096,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Forward excluded directories in project lint mode",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Forward excluded directories in project lint mode",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
@@ -10105,7 +10105,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_POST_COMMANDS": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_POST_COMMANDS",
       "type": "array",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Post-run commands",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Post-run commands",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Define bash commands to run after running GRAPHQL_GRAPHQL_SCHEMA_LINTER",
       "examples": [
         [
@@ -10122,7 +10122,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_PRE_COMMANDS": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_PRE_COMMANDS",
       "type": "array",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Pre-run commands",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Pre-run commands",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Define bash commands to run before running GRAPHQL_GRAPHQL_SCHEMA_LINTER",
       "examples": [
         [
@@ -10139,7 +10139,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_RULES_PATH": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_RULES_PATH",
       "type": "string",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom config file path",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Custom config file path",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Path where to find linter configuration file",
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
       "section": "LINTER_COMMAND"
@@ -10147,7 +10147,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_TIMEOUT_SECONDS": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Timeout in seconds",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Timeout in seconds",
       "description": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Maximum duration in seconds of the GRAPHQL_GRAPHQL_SCHEMA_LINTER run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -10159,7 +10159,7 @@
     "GRAPHQL_GRAPHQL_SCHEMA_LINTER_UNSECURED_ENV_VARIABLES": {
       "name": "GRAPHQL_GRAPHQL_SCHEMA_LINTER_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "GRAPHQL_GRAPHQL_SCHEMA_LINTER: Unsecured env variables",
+      "title": "(deprecated) GRAPHQL_GRAPHQL_SCHEMA_LINTER: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling GRAPHQL_GRAPHQL_SCHEMA_LINTER and its pre/post commands",
       "default": [],
       "category": "GRAPHQL_GRAPHQL_SCHEMA_LINTER",
@@ -10292,7 +10292,7 @@
       "name": "GROOVY_NPM_GROOVY_LINT_CONFIG_FILE",
       "type": "string",
       "title": "GROOVY_NPM_GROOVY_LINT: Custom config file name",
-      "description": "GROOVY_NPM_GROOVY_LINT: User custom config file name if different from default",
+      "description": "GROOVY_NPM_GROOVY_LINT: User custom config file name if different from default (without it, `.groovylintrc.js`, `.groovylintrc.cjs`, `.groovylintrc.yml`, `.groovylintrc.yaml`, `.groovylintrc` are also searched after `.groovylintrc.json`)",
       "default": ".groovylintrc.json",
       "category": "GROOVY_NPM_GROOVY_LINT",
       "section": "LINTER_COMMAND"
@@ -11010,7 +11010,7 @@
       "name": "JAVASCRIPT_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "JAVASCRIPT_BIOME: Custom config file name",
-      "description": "JAVASCRIPT_BIOME: User custom config file name if different from default",
+      "description": "JAVASCRIPT_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "JAVASCRIPT_BIOME",
       "section": "LINTER_COMMAND"
@@ -11233,7 +11233,7 @@
       "name": "JAVASCRIPT_ES_CONFIG_FILE",
       "type": "string",
       "title": "JAVASCRIPT_ES: Custom config file name",
-      "description": "JAVASCRIPT_ES: User custom config file name if different from default",
+      "description": "JAVASCRIPT_ES: User custom config file name if different from default (without it, `eslint.config.mjs`, `eslint.config.cjs` are also searched after `eslint.config.js`)",
       "default": "eslint.config.js",
       "category": "JAVASCRIPT_ES",
       "section": "LINTER_COMMAND"
@@ -11481,7 +11481,7 @@
       "name": "JAVASCRIPT_PRETTIER_CONFIG_FILE",
       "type": "string",
       "title": "JAVASCRIPT_PRETTIER: Custom config file name",
-      "description": "JAVASCRIPT_PRETTIER: User custom config file name if different from default",
+      "description": "JAVASCRIPT_PRETTIER: User custom config file name if different from default (without it, `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` are also searched after `.prettierrc.json`)",
       "default": ".prettierrc.json",
       "category": "JAVASCRIPT_PRETTIER",
       "section": "LINTER_COMMAND"
@@ -12371,7 +12371,7 @@
       "name": "JSON_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "JSON_BIOME: Custom config file name",
-      "description": "JSON_BIOME: User custom config file name if different from default",
+      "description": "JSON_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "JSON_BIOME",
       "section": "LINTER_COMMAND"
@@ -12788,7 +12788,7 @@
       "name": "JSON_JSONLINT_CONFIG_FILE",
       "type": "string",
       "title": "JSON_JSONLINT: Custom config file name",
-      "description": "JSON_JSONLINT: User custom config file name if different from default",
+      "description": "JSON_JSONLINT: User custom config file name if different from default (without it, `.jsonlintrc.json`, `.jsonlintrc.yaml`, `.jsonlintrc.yml` are also searched after `.jsonlintrc`)",
       "default": ".jsonlintrc",
       "category": "JSON_JSONLINT",
       "section": "LINTER_COMMAND"
@@ -12992,7 +12992,7 @@
       "name": "JSON_NPM_PACKAGE_JSON_LINT_CONFIG_FILE",
       "type": "string",
       "title": "JSON_NPM_PACKAGE_JSON_LINT: Custom config file name",
-      "description": "JSON_NPM_PACKAGE_JSON_LINT: User custom config file name if different from default",
+      "description": "JSON_NPM_PACKAGE_JSON_LINT: User custom config file name if different from default (without it, `.npmpackagejsonlintrc`, `.npmpackagejsonlintrc.yaml`, `.npmpackagejsonlintrc.yml`, `.npmpackagejsonlintrc.js`, `.npmpackagejsonlintrc.cjs`, `npmpackagejsonlint.config.js`, `npmpackagejsonlint.config.cjs` are also searched after `.npmpackagejsonlintrc.json`)",
       "default": ".npmpackagejsonlintrc.json",
       "category": "JSON_NPM_PACKAGE_JSON_LINT",
       "section": "LINTER_COMMAND"
@@ -13217,7 +13217,7 @@
       "name": "JSON_PRETTIER_CONFIG_FILE",
       "type": "string",
       "title": "JSON_PRETTIER: Custom config file name",
-      "description": "JSON_PRETTIER: User custom config file name if different from default",
+      "description": "JSON_PRETTIER: User custom config file name if different from default (without it, `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` are also searched after `.prettierrc.json`)",
       "default": ".prettierrc.json",
       "category": "JSON_PRETTIER",
       "section": "LINTER_COMMAND"
@@ -13668,7 +13668,7 @@
       "name": "JSX_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "JSX_BIOME: Custom config file name",
-      "description": "JSX_BIOME: User custom config file name if different from default",
+      "description": "JSX_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "JSX_BIOME",
       "section": "LINTER_COMMAND"
@@ -13874,7 +13874,7 @@
       "name": "JSX_ESLINT_CONFIG_FILE",
       "type": "string",
       "title": "JSX_ESLINT: Custom config file name",
-      "description": "JSX_ESLINT: User custom config file name if different from default",
+      "description": "JSX_ESLINT: User custom config file name if different from default (without it, `eslint.config.js`, `eslint.config.mjs` are also searched after `eslint.config.cjs`)",
       "default": "eslint.config.cjs",
       "category": "JSX_ESLINT",
       "section": "LINTER_COMMAND"
@@ -15582,7 +15582,7 @@
       "name": "LINTER_RULES_PATH",
       "type": "string",
       "title": "Linter rules path",
-      "description": "Directory for all linter configuration rules. Can be a local folder or a remote URL. Not necessary if your linters configuration files are at the root of your repository",
+      "description": "Directory for all linter configuration rules. Can be a local folder or a remote URL, which must resolve to a public address. Not necessary if your linters configuration files are at the root of your repository",
       "default": ".github/linters",
       "examples": [
         "myrulesfolder",
@@ -16608,7 +16608,7 @@
       "name": "LUA_STYLUA_CONFIG_FILE",
       "type": "string",
       "title": "LUA_STYLUA: Custom config file name",
-      "description": "LUA_STYLUA: User custom config file name if different from default",
+      "description": "LUA_STYLUA: User custom config file name if different from default (without it, `.stylua.toml` are also searched after `stylua.toml`)",
       "default": "stylua.toml",
       "category": "LUA_STYLUA",
       "section": "LINTER_COMMAND"
@@ -17094,7 +17094,7 @@
       "name": "MARKDOWN_MARKDOWNLINT_CONFIG_FILE",
       "type": "string",
       "title": "MARKDOWN_MARKDOWNLINT: Custom config file name",
-      "description": "MARKDOWN_MARKDOWNLINT: User custom config file name if different from default",
+      "description": "MARKDOWN_MARKDOWNLINT: User custom config file name if different from default (without it, `.markdownlint.jsonc`, `.markdownlint.yaml`, `.markdownlint.yml` are also searched after `.markdownlint.json`)",
       "default": ".markdownlint.json",
       "category": "MARKDOWN_MARKDOWNLINT",
       "section": "LINTER_COMMAND"
@@ -17927,7 +17927,7 @@
       "name": "MARKDOWN_RUMDL_CONFIG_FILE",
       "type": "string",
       "title": "MARKDOWN_RUMDL: Custom config file name",
-      "description": "MARKDOWN_RUMDL: User custom config file name if different from default",
+      "description": "MARKDOWN_RUMDL: User custom config file name if different from default (without it, `rumdl.toml` are also searched after `.rumdl.toml`)",
       "default": ".rumdl.toml",
       "category": "MARKDOWN_RUMDL",
       "section": "LINTER_COMMAND"
@@ -18774,7 +18774,7 @@
       "name": "PHP_PHPCSFIXER_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PHPCSFIXER: Custom config file name",
-      "description": "PHP_PHPCSFIXER: User custom config file name if different from default",
+      "description": "PHP_PHPCSFIXER: User custom config file name if different from default (without it, `.php-cs-fixer.php` are also searched after `.php-cs-fixer.dist.php`)",
       "default": ".php-cs-fixer.dist.php",
       "category": "PHP_PHPCSFIXER",
       "section": "LINTER_COMMAND"
@@ -18980,7 +18980,7 @@
       "name": "PHP_PHPCS_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PHPCS: Custom config file name",
-      "description": "PHP_PHPCS: User custom config file name if different from default",
+      "description": "PHP_PHPCS: User custom config file name if different from default (without it, `.phpcs.xml`, `.phpcs.xml.dist`, `phpcs.xml.dist` are also searched after `phpcs.xml`)",
       "default": "phpcs.xml",
       "category": "PHP_PHPCS",
       "section": "LINTER_COMMAND"
@@ -19186,7 +19186,7 @@
       "name": "PHP_PHPLINT_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PHPLINT: Custom config file name",
-      "description": "PHP_PHPLINT: User custom config file name if different from default",
+      "description": "PHP_PHPLINT: User custom config file name if different from default (without it, `.phplint.php`, `.phplint.yaml`, `.phplint.json`, `.phplint.dist.php`, `.phplint.dist.yaml`, `.phplint.dist.yml`, `.phplint.dist.json` are also searched after `.phplint.yml`)",
       "default": ".phplint.yml",
       "category": "PHP_PHPLINT",
       "section": "LINTER_COMMAND"
@@ -19392,7 +19392,7 @@
       "name": "PHP_PHPSTAN_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PHPSTAN: Custom config file name",
-      "description": "PHP_PHPSTAN: User custom config file name if different from default",
+      "description": "PHP_PHPSTAN: User custom config file name if different from default (without it, `.phpstan.neon`, `phpstan.neon`, `.phpstan.neon.dist`, `.phpstan.dist.neon`, `phpstan.dist.neon` are also searched after `phpstan.neon.dist`)",
       "default": "phpstan.neon.dist",
       "category": "PHP_PHPSTAN",
       "section": "LINTER_COMMAND"
@@ -19632,7 +19632,7 @@
       "name": "PHP_PSALM_CONFIG_FILE",
       "type": "string",
       "title": "PHP_PSALM: Custom config file name",
-      "description": "PHP_PSALM: User custom config file name if different from default",
+      "description": "PHP_PSALM: User custom config file name if different from default (without it, `psalm.xml.dist`, `psalm.dist.xml` are also searched after `psalm.xml`)",
       "default": "psalm.xml",
       "category": "PHP_PSALM",
       "section": "LINTER_COMMAND"
@@ -20465,7 +20465,7 @@
       "name": "PROTOBUF_PROTOLINT_CONFIG_FILE",
       "type": "string",
       "title": "PROTOBUF_PROTOLINT: Custom config file name",
-      "description": "PROTOBUF_PROTOLINT: User custom config file name if different from default",
+      "description": "PROTOBUF_PROTOLINT: User custom config file name if different from default (without it, `.protolint.yaml`, `.protolint.yml`, `protolint.yaml`, `protolint.yml` are also searched after `.protolintrc.yml`)",
       "default": ".protolintrc.yml",
       "category": "PROTOBUF_PROTOLINT",
       "section": "LINTER_COMMAND"
@@ -21786,7 +21786,7 @@
       "name": "PYTHON_MYPY_CONFIG_FILE",
       "type": "string",
       "title": "PYTHON_MYPY: Custom config file name",
-      "description": "PYTHON_MYPY: User custom config file name if different from default",
+      "description": "PYTHON_MYPY: User custom config file name if different from default (without it, `mypy.ini` are also searched after `.mypy.ini`)",
       "default": ".mypy.ini",
       "category": "PYTHON_MYPY",
       "section": "LINTER_COMMAND"
@@ -22233,7 +22233,7 @@
       "name": "PYTHON_PYLINT_CONFIG_FILE",
       "type": "string",
       "title": "PYTHON_PYLINT: Custom config file name",
-      "description": "PYTHON_PYLINT: User custom config file name if different from default",
+      "description": "PYTHON_PYLINT: User custom config file name if different from default (without it, `pylintrc`, `pylintrc.toml`, `.pylintrc.toml` are also searched after `.pylintrc`)",
       "default": ".pylintrc",
       "category": "PYTHON_PYLINT",
       "section": "LINTER_COMMAND"
@@ -22647,7 +22647,7 @@
       "name": "PYTHON_RUFF_CONFIG_FILE",
       "type": "string",
       "title": "PYTHON_RUFF: Custom config file name",
-      "description": "PYTHON_RUFF: User custom config file name if different from default",
+      "description": "PYTHON_RUFF: User custom config file name if different from default (without it, `ruff.toml` are also searched after `.ruff.toml`)",
       "default": ".ruff.toml",
       "category": "PYTHON_RUFF",
       "section": "LINTER_COMMAND"
@@ -22782,7 +22782,7 @@
       "name": "PYTHON_RUFF_FORMAT_CONFIG_FILE",
       "type": "string",
       "title": "PYTHON_RUFF_FORMAT: Custom config file name",
-      "description": "PYTHON_RUFF_FORMAT: User custom config file name if different from default",
+      "description": "PYTHON_RUFF_FORMAT: User custom config file name if different from default (without it, `ruff.toml` are also searched after `.ruff.toml`)",
       "default": ".ruff.toml",
       "category": "PYTHON_RUFF_FORMAT",
       "section": "LINTER_COMMAND"
@@ -23768,7 +23768,7 @@
       "name": "REPOSITORY_CHECKOV_CONFIG_FILE",
       "type": "string",
       "title": "REPOSITORY_CHECKOV: Custom config file name",
-      "description": "REPOSITORY_CHECKOV: User custom config file name if different from default",
+      "description": "REPOSITORY_CHECKOV: User custom config file name if different from default (without it, `.checkov.yaml` are also searched after `.checkov.yml`)",
       "default": ".checkov.yml",
       "category": "REPOSITORY_CHECKOV",
       "section": "LINTER_COMMAND"
@@ -24070,7 +24070,7 @@
         "array",
         "string"
       ],
-      "title": "REPOSITORY_DUSTILOCK: Custom arguments",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Custom arguments",
       "description": "REPOSITORY_DUSTILOCK: User custom arguments to add in linter CLI call",
       "category": "REPOSITORY_DUSTILOCK",
       "section": "LINTER_COMMAND",
@@ -24079,7 +24079,7 @@
     "REPOSITORY_DUSTILOCK_CLI_EXECUTABLE": {
       "name": "REPOSITORY_DUSTILOCK_CLI_EXECUTABLE",
       "type": "array",
-      "title": "REPOSITORY_DUSTILOCK: CLI Executable",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: CLI Executable",
       "description": "REPOSITORY_DUSTILOCK: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -24093,7 +24093,7 @@
     "REPOSITORY_DUSTILOCK_CLI_LINT_MODE": {
       "name": "REPOSITORY_DUSTILOCK_CLI_LINT_MODE",
       "type": "string",
-      "title": "REPOSITORY_DUSTILOCK: CLI lint mode",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: CLI lint mode",
       "description": "REPOSITORY_DUSTILOCK: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "project",
       "enum": [
@@ -24108,7 +24108,7 @@
         "array",
         "string"
       ],
-      "title": "REPOSITORY_DUSTILOCK: Custom remove arguments",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Custom remove arguments",
       "description": "REPOSITORY_DUSTILOCK: User custom arguments to remove before calling linter",
       "category": "REPOSITORY_DUSTILOCK",
       "section": "LINTER_COMMAND",
@@ -24117,7 +24117,7 @@
     "REPOSITORY_DUSTILOCK_DISABLE_ERRORS": {
       "name": "REPOSITORY_DUSTILOCK_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "REPOSITORY_DUSTILOCK: Disable errors",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Disable errors",
       "description": "REPOSITORY_DUSTILOCK: If true, REPOSITORY_DUSTILOCK doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "REPOSITORY_DUSTILOCK",
@@ -24126,7 +24126,7 @@
     "REPOSITORY_DUSTILOCK_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_DUSTILOCK_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_DUSTILOCK: Maximum number of errors allowed",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Maximum number of errors allowed",
       "description": "REPOSITORY_DUSTILOCK: If the number of errors found is less than this value, REPOSITORY_DUSTILOCK doesn't make MegaLinter fail",
       "default": 0,
       "category": "REPOSITORY_DUSTILOCK",
@@ -24138,7 +24138,7 @@
         "string",
         "array"
       ],
-      "title": "REPOSITORY_DUSTILOCK: Excluding Regex",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Excluding Regex",
       "description": "REPOSITORY_DUSTILOCK: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with REPOSITORY_DUSTILOCK_CLI_LINT_MODE = project",
       "category": "REPOSITORY_DUSTILOCK",
       "section": "SCOPE",
@@ -24150,7 +24150,7 @@
         "string",
         "array"
       ],
-      "title": "REPOSITORY_DUSTILOCK: Including Regex",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Including Regex",
       "description": "REPOSITORY_DUSTILOCK: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with REPOSITORY_DUSTILOCK_CLI_LINT_MODE = project",
       "category": "REPOSITORY_DUSTILOCK",
       "section": "SCOPE",
@@ -24159,7 +24159,7 @@
     "REPOSITORY_DUSTILOCK_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "REPOSITORY_DUSTILOCK_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "REPOSITORY_DUSTILOCK: Forward excluded directories in project lint mode",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Forward excluded directories in project lint mode",
       "description": "REPOSITORY_DUSTILOCK: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "REPOSITORY_DUSTILOCK",
@@ -24168,7 +24168,7 @@
     "REPOSITORY_DUSTILOCK_POST_COMMANDS": {
       "name": "REPOSITORY_DUSTILOCK_POST_COMMANDS",
       "type": "array",
-      "title": "REPOSITORY_DUSTILOCK: Post-run commands",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Post-run commands",
       "description": "REPOSITORY_DUSTILOCK: Define bash commands to run after running REPOSITORY_DUSTILOCK",
       "examples": [
         [
@@ -24185,7 +24185,7 @@
     "REPOSITORY_DUSTILOCK_PRE_COMMANDS": {
       "name": "REPOSITORY_DUSTILOCK_PRE_COMMANDS",
       "type": "array",
-      "title": "REPOSITORY_DUSTILOCK: Pre-run commands",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Pre-run commands",
       "description": "REPOSITORY_DUSTILOCK: Define bash commands to run before running REPOSITORY_DUSTILOCK",
       "examples": [
         [
@@ -24202,7 +24202,7 @@
     "REPOSITORY_DUSTILOCK_TIMEOUT_SECONDS": {
       "name": "REPOSITORY_DUSTILOCK_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "REPOSITORY_DUSTILOCK: Timeout in seconds",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Timeout in seconds",
       "description": "REPOSITORY_DUSTILOCK: Maximum duration in seconds of the REPOSITORY_DUSTILOCK run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -24214,7 +24214,7 @@
     "REPOSITORY_DUSTILOCK_UNSECURED_ENV_VARIABLES": {
       "name": "REPOSITORY_DUSTILOCK_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "REPOSITORY_DUSTILOCK: Unsecured env variables",
+      "title": "(deprecated) REPOSITORY_DUSTILOCK: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling REPOSITORY_DUSTILOCK and its pre/post commands",
       "default": [],
       "category": "REPOSITORY_DUSTILOCK",
@@ -24725,7 +24725,7 @@
       "name": "REPOSITORY_GRYPE_CONFIG_FILE",
       "type": "string",
       "title": "REPOSITORY_GRYPE: Custom config file name",
-      "description": "REPOSITORY_GRYPE: User custom config file name if different from default",
+      "description": "REPOSITORY_GRYPE: User custom config file name if different from default (without it, `.grype.yml` are also searched after `.grype.yaml`)",
       "default": ".grype.yaml",
       "category": "REPOSITORY_GRYPE",
       "section": "LINTER_COMMAND"
@@ -25599,7 +25599,7 @@
       "name": "REPOSITORY_SECRETLINT_CONFIG_FILE",
       "type": "string",
       "title": "REPOSITORY_SECRETLINT: Custom config file name",
-      "description": "REPOSITORY_SECRETLINT: User custom config file name if different from default",
+      "description": "REPOSITORY_SECRETLINT: User custom config file name if different from default (without it, `.secretlintrc.yaml`, `.secretlintrc.yml`, `.secretlintrc.js`, `.secretlintrc` are also searched after `.secretlintrc.json`)",
       "default": ".secretlintrc.json",
       "category": "REPOSITORY_SECRETLINT",
       "section": "LINTER_COMMAND"
@@ -25945,7 +25945,7 @@
       "name": "REPOSITORY_SYFT_CONFIG_FILE",
       "type": "string",
       "title": "REPOSITORY_SYFT: Custom config file name",
-      "description": "REPOSITORY_SYFT: User custom config file name if different from default",
+      "description": "REPOSITORY_SYFT: User custom config file name if different from default (without it, `.syft.yml` are also searched after `.syft.yaml`)",
       "default": ".syft.yaml",
       "category": "REPOSITORY_SYFT",
       "section": "LINTER_COMMAND"
@@ -27126,7 +27126,7 @@
         "array",
         "string"
       ],
-      "title": "RST_RSTFMT: Custom arguments",
+      "title": "(deprecated) RST_RSTFMT: Custom arguments",
       "description": "RST_RSTFMT: User custom arguments to add in linter CLI call",
       "category": "RST_RSTFMT",
       "section": "LINTER_COMMAND",
@@ -27135,7 +27135,7 @@
     "RST_RSTFMT_CLI_EXECUTABLE": {
       "name": "RST_RSTFMT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "RST_RSTFMT: CLI Executable",
+      "title": "(deprecated) RST_RSTFMT: CLI Executable",
       "description": "RST_RSTFMT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -27149,7 +27149,7 @@
     "RST_RSTFMT_CLI_LINT_MODE": {
       "name": "RST_RSTFMT_CLI_LINT_MODE",
       "type": "string",
-      "title": "RST_RSTFMT: CLI lint mode",
+      "title": "(deprecated) RST_RSTFMT: CLI lint mode",
       "description": "RST_RSTFMT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -27166,7 +27166,7 @@
         "array",
         "string"
       ],
-      "title": "RST_RSTFMT: Custom remove arguments",
+      "title": "(deprecated) RST_RSTFMT: Custom remove arguments",
       "description": "RST_RSTFMT: User custom arguments to remove before calling linter",
       "category": "RST_RSTFMT",
       "section": "LINTER_COMMAND",
@@ -27175,7 +27175,7 @@
     "RST_RSTFMT_DISABLE_ERRORS": {
       "name": "RST_RSTFMT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "RST_RSTFMT: Disable errors",
+      "title": "(deprecated) RST_RSTFMT: Disable errors",
       "description": "RST_RSTFMT: If true, RST_RSTFMT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "RST_RSTFMT",
@@ -27184,7 +27184,7 @@
     "RST_RSTFMT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "RST_RSTFMT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "RST_RSTFMT: Maximum number of errors allowed",
+      "title": "(deprecated) RST_RSTFMT: Maximum number of errors allowed",
       "description": "RST_RSTFMT: If the number of errors found is less than this value, RST_RSTFMT doesn't make MegaLinter fail",
       "default": 0,
       "category": "RST_RSTFMT",
@@ -27193,7 +27193,7 @@
     "RST_RSTFMT_FILE_EXTENSIONS": {
       "name": "RST_RSTFMT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "RST_RSTFMT: Matching files extensions",
+      "title": "(deprecated) RST_RSTFMT: Matching files extensions",
       "description": "RST_RSTFMT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".rst"
@@ -27209,7 +27209,7 @@
     "RST_RSTFMT_FILE_NAMES_REGEX": {
       "name": "RST_RSTFMT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "RST_RSTFMT: Matching file name regexes",
+      "title": "(deprecated) RST_RSTFMT: Matching file name regexes",
       "description": "RST_RSTFMT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -27226,7 +27226,7 @@
         "string",
         "array"
       ],
-      "title": "RST_RSTFMT: Excluding Regex",
+      "title": "(deprecated) RST_RSTFMT: Excluding Regex",
       "description": "RST_RSTFMT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with RST_RSTFMT_CLI_LINT_MODE = project",
       "category": "RST_RSTFMT",
       "section": "SCOPE",
@@ -27238,7 +27238,7 @@
         "string",
         "array"
       ],
-      "title": "RST_RSTFMT: Including Regex",
+      "title": "(deprecated) RST_RSTFMT: Including Regex",
       "description": "RST_RSTFMT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with RST_RSTFMT_CLI_LINT_MODE = project",
       "category": "RST_RSTFMT",
       "section": "SCOPE",
@@ -27247,7 +27247,7 @@
     "RST_RSTFMT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "RST_RSTFMT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "RST_RSTFMT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) RST_RSTFMT: Forward excluded directories in project lint mode",
       "description": "RST_RSTFMT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "RST_RSTFMT",
@@ -27256,7 +27256,7 @@
     "RST_RSTFMT_POST_COMMANDS": {
       "name": "RST_RSTFMT_POST_COMMANDS",
       "type": "array",
-      "title": "RST_RSTFMT: Post-run commands",
+      "title": "(deprecated) RST_RSTFMT: Post-run commands",
       "description": "RST_RSTFMT: Define bash commands to run after running RST_RSTFMT",
       "examples": [
         [
@@ -27273,7 +27273,7 @@
     "RST_RSTFMT_PRE_COMMANDS": {
       "name": "RST_RSTFMT_PRE_COMMANDS",
       "type": "array",
-      "title": "RST_RSTFMT: Pre-run commands",
+      "title": "(deprecated) RST_RSTFMT: Pre-run commands",
       "description": "RST_RSTFMT: Define bash commands to run before running RST_RSTFMT",
       "examples": [
         [
@@ -27290,7 +27290,7 @@
     "RST_RSTFMT_TIMEOUT_SECONDS": {
       "name": "RST_RSTFMT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "RST_RSTFMT: Timeout in seconds",
+      "title": "(deprecated) RST_RSTFMT: Timeout in seconds",
       "description": "RST_RSTFMT: Maximum duration in seconds of the RST_RSTFMT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -27302,7 +27302,7 @@
     "RST_RSTFMT_UNSECURED_ENV_VARIABLES": {
       "name": "RST_RSTFMT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "RST_RSTFMT: Unsecured env variables",
+      "title": "(deprecated) RST_RSTFMT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling RST_RSTFMT and its pre/post commands",
       "default": [],
       "category": "RST_RSTFMT",
@@ -27612,7 +27612,7 @@
       "name": "RUBY_RUBOCOP_CONFIG_FILE",
       "type": "string",
       "title": "RUBY_RUBOCOP: Custom config file name",
-      "description": "RUBY_RUBOCOP: User custom config file name if different from default",
+      "description": "RUBY_RUBOCOP: User custom config file name if different from default (without it, `.rubocop.yml` are also searched after `.ruby-lint.yml`)",
       "default": ".ruby-lint.yml",
       "category": "RUBY_RUBOCOP",
       "section": "LINTER_COMMAND"
@@ -28334,7 +28334,7 @@
       "name": "SALESFORCE_CODE_ANALYZER_APEXGURU_CONFIG_FILE",
       "type": "string",
       "title": "SALESFORCE_CODE_ANALYZER_APEXGURU: Custom config file name",
-      "description": "SALESFORCE_CODE_ANALYZER_APEXGURU: User custom config file name if different from default",
+      "description": "SALESFORCE_CODE_ANALYZER_APEXGURU: User custom config file name if different from default (without it, `code-analyzer.yaml` are also searched after `code-analyzer.yml`)",
       "default": "code-analyzer.yml",
       "category": "SALESFORCE_CODE_ANALYZER_APEXGURU",
       "section": "LINTER_COMMAND"
@@ -28517,7 +28517,7 @@
       "name": "SALESFORCE_CODE_ANALYZER_APEX_CONFIG_FILE",
       "type": "string",
       "title": "SALESFORCE_CODE_ANALYZER_APEX: Custom config file name",
-      "description": "SALESFORCE_CODE_ANALYZER_APEX: User custom config file name if different from default",
+      "description": "SALESFORCE_CODE_ANALYZER_APEX: User custom config file name if different from default (without it, `code-analyzer.yaml` are also searched after `code-analyzer.yml`)",
       "default": "code-analyzer.yml",
       "category": "SALESFORCE_CODE_ANALYZER_APEX",
       "section": "LINTER_COMMAND"
@@ -28700,7 +28700,7 @@
       "name": "SALESFORCE_CODE_ANALYZER_AURA_CONFIG_FILE",
       "type": "string",
       "title": "SALESFORCE_CODE_ANALYZER_AURA: Custom config file name",
-      "description": "SALESFORCE_CODE_ANALYZER_AURA: User custom config file name if different from default",
+      "description": "SALESFORCE_CODE_ANALYZER_AURA: User custom config file name if different from default (without it, `code-analyzer.yaml` are also searched after `code-analyzer.yml`)",
       "default": "code-analyzer.yml",
       "category": "SALESFORCE_CODE_ANALYZER_AURA",
       "section": "LINTER_COMMAND"
@@ -29066,7 +29066,7 @@
       "name": "SALESFORCE_CODE_ANALYZER_LWC_CONFIG_FILE",
       "type": "string",
       "title": "SALESFORCE_CODE_ANALYZER_LWC: Custom config file name",
-      "description": "SALESFORCE_CODE_ANALYZER_LWC: User custom config file name if different from default",
+      "description": "SALESFORCE_CODE_ANALYZER_LWC: User custom config file name if different from default (without it, `code-analyzer.yaml` are also searched after `code-analyzer.yml`)",
       "default": "code-analyzer.yml",
       "category": "SALESFORCE_CODE_ANALYZER_LWC",
       "section": "LINTER_COMMAND"
@@ -30177,6 +30177,37 @@
         "YAML_YAMLLINT"
       ]
     },
+    "SARIF_REPORTER_MERGE_RUNS": {
+      "name": "SARIF_REPORTER_MERGE_RUNS",
+      "type": "boolean",
+      "title": "Merge the runs of the SARIF report",
+      "description": "Merge the findings of every linter into one SARIF run named MegaLinter, with rule ids prefixed by the linter key. GitHub code scanning accepts at most 25 runs in one upload: set to false to keep one run per linter",
+      "default": true,
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
+    },
+    "SARIF_TO_HUMAN": {
+      "name": "SARIF_TO_HUMAN",
+      "type": "boolean",
+      "title": "Readable SARIF output",
+      "description": "Convert the SARIF output of the linters into readable text, for the console and the text reports",
+      "default": true,
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
+    },
+    "SARIF_TO_HUMAN_STYLE": {
+      "name": "SARIF_TO_HUMAN_STYLE",
+      "type": "string",
+      "title": "Readable SARIF output style",
+      "description": "Display of the readable SARIF output: compact is one line per finding, snippet adds the source line with carets under the finding",
+      "default": "compact",
+      "enum": [
+        "compact",
+        "snippet"
+      ],
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
+    },
     "SCALA_FILTER_REGEX_EXCLUDE": {
       "name": "SCALA_FILTER_REGEX_EXCLUDE",
       "type": [
@@ -30461,7 +30492,7 @@
         "SYSTEM_ACCESSTOKEN",
         "(^|_)(USERNAME)($|_)",
         "(^|_)(PASSWORD|PASSWD|PASS|PWD)($|_)",
-        "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER)($|_)",
+        "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)",
         "(^|_)(SECRET|SECRETS)($|_)",
         "(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|_)",
         "(^|_)(AUTH|AUTHORIZATION)($|_)",
@@ -30471,7 +30502,8 @@
         "(GCP_SERVICE_ACCOUNT.*)",
         "(SFDX_CLIENT_ID_.*)",
         "(SFDX_CLIENT_KEY_.*)",
-        "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)_URL($|_)"
+        "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)",
+        "CI_REPOSITORY_URL"
       ],
       "category": "GENERAL",
       "section": "SECURITY",
@@ -31234,7 +31266,7 @@
       "name": "SPELL_CSPELL_CONFIG_FILE",
       "type": "string",
       "title": "SPELL_CSPELL: Custom config file name",
-      "description": "SPELL_CSPELL: User custom config file name if different from default",
+      "description": "SPELL_CSPELL: User custom config file name if different from default (without it, `cspell.json`, `.cSpell.json`, `cSpell.json`, `.cspell.jsonc`, `cspell.jsonc` are also searched after `.cspell.json`)",
       "default": ".cspell.json",
       "category": "SPELL_CSPELL",
       "section": "LINTER_COMMAND"
@@ -32040,7 +32072,7 @@
       "name": "SPELL_TYPOS_CONFIG_FILE",
       "type": "string",
       "title": "SPELL_TYPOS: Custom config file name",
-      "description": "SPELL_TYPOS: User custom config file name if different from default",
+      "description": "SPELL_TYPOS: User custom config file name if different from default (without it, `_typos.toml`, `.typos.toml` are also searched after `typos.toml`)",
       "default": "typos.toml",
       "category": "SPELL_TYPOS",
       "section": "LINTER_COMMAND"
@@ -32244,7 +32276,7 @@
       "name": "SPELL_VALE_CONFIG_FILE",
       "type": "string",
       "title": "SPELL_VALE: Custom config file name",
-      "description": "SPELL_VALE: User custom config file name if different from default",
+      "description": "SPELL_VALE: User custom config file name if different from default (without it, `vale.ini`, `_vale.ini` are also searched after `.vale.ini`)",
       "default": ".vale.ini",
       "category": "SPELL_VALE",
       "section": "LINTER_COMMAND"
@@ -33299,7 +33331,7 @@
         "string",
         "array"
       ],
-      "title": "Excluding regex filter for TEKTON descriptor",
+      "title": "(deprecated) Excluding regex filter for TEKTON descriptor",
       "description": "TEKTON: Custom regex excluding filter: files matching this regex will NOT be linted",
       "category": "TEKTON",
       "section": "SCOPE",
@@ -33311,7 +33343,7 @@
         "string",
         "array"
       ],
-      "title": "Including regex filter for TEKTON descriptor",
+      "title": "(deprecated) Including regex filter for TEKTON descriptor",
       "description": "TEKTON: Custom regex including filter: only files matching this regex will be linted",
       "category": "TEKTON",
       "section": "SCOPE",
@@ -33320,7 +33352,7 @@
     "TEKTON_POST_COMMANDS": {
       "name": "TEKTON_POST_COMMANDS",
       "type": "array",
-      "title": "Post commands for TEKTON descriptor",
+      "title": "(deprecated) Post commands for TEKTON descriptor",
       "description": "TEKTON: List of bash commands to run after the linters",
       "examples": [
         [
@@ -33337,7 +33369,7 @@
     "TEKTON_PRE_COMMANDS": {
       "name": "TEKTON_PRE_COMMANDS",
       "type": "array",
-      "title": "Pre commands for TEKTON descriptor",
+      "title": "(deprecated) Pre commands for TEKTON descriptor",
       "description": "TEKTON: List of bash commands to run before the linters",
       "examples": [
         [
@@ -33357,7 +33389,7 @@
         "array",
         "string"
       ],
-      "title": "TEKTON_TEKTON_LINT: Custom arguments",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom arguments",
       "description": "TEKTON_TEKTON_LINT: User custom arguments to add in linter CLI call",
       "category": "TEKTON_TEKTON_LINT",
       "section": "LINTER_COMMAND",
@@ -33366,7 +33398,7 @@
     "TEKTON_TEKTON_LINT_CLI_EXECUTABLE": {
       "name": "TEKTON_TEKTON_LINT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: CLI Executable",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: CLI Executable",
       "description": "TEKTON_TEKTON_LINT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -33380,7 +33412,7 @@
     "TEKTON_TEKTON_LINT_CLI_LINT_MODE": {
       "name": "TEKTON_TEKTON_LINT_CLI_LINT_MODE",
       "type": "string",
-      "title": "TEKTON_TEKTON_LINT: CLI lint mode",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: CLI lint mode",
       "description": "TEKTON_TEKTON_LINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -33397,7 +33429,7 @@
         "array",
         "string"
       ],
-      "title": "TEKTON_TEKTON_LINT: Custom remove arguments",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom remove arguments",
       "description": "TEKTON_TEKTON_LINT: User custom arguments to remove before calling linter",
       "category": "TEKTON_TEKTON_LINT",
       "section": "LINTER_COMMAND",
@@ -33406,7 +33438,7 @@
     "TEKTON_TEKTON_LINT_CONFIG_FILE": {
       "name": "TEKTON_TEKTON_LINT_CONFIG_FILE",
       "type": "string",
-      "title": "TEKTON_TEKTON_LINT: Custom config file name",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom config file name",
       "description": "TEKTON_TEKTON_LINT: User custom config file name if different from default",
       "default": ".tektonlintrc.yaml",
       "category": "TEKTON_TEKTON_LINT",
@@ -33415,7 +33447,7 @@
     "TEKTON_TEKTON_LINT_DISABLE_ERRORS": {
       "name": "TEKTON_TEKTON_LINT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "TEKTON_TEKTON_LINT: Disable errors",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Disable errors",
       "description": "TEKTON_TEKTON_LINT: If true, TEKTON_TEKTON_LINT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "TEKTON_TEKTON_LINT",
@@ -33424,7 +33456,7 @@
     "TEKTON_TEKTON_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TEKTON_TEKTON_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TEKTON_TEKTON_LINT: Maximum number of errors allowed",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Maximum number of errors allowed",
       "description": "TEKTON_TEKTON_LINT: If the number of errors found is less than this value, TEKTON_TEKTON_LINT doesn't make MegaLinter fail",
       "default": 0,
       "category": "TEKTON_TEKTON_LINT",
@@ -33433,7 +33465,7 @@
     "TEKTON_TEKTON_LINT_FILE_EXTENSIONS": {
       "name": "TEKTON_TEKTON_LINT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Matching files extensions",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Matching files extensions",
       "description": "TEKTON_TEKTON_LINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".yml",
@@ -33450,7 +33482,7 @@
     "TEKTON_TEKTON_LINT_FILE_NAMES_REGEX": {
       "name": "TEKTON_TEKTON_LINT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Matching file name regexes",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Matching file name regexes",
       "description": "TEKTON_TEKTON_LINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -33467,7 +33499,7 @@
         "string",
         "array"
       ],
-      "title": "TEKTON_TEKTON_LINT: Excluding Regex",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Excluding Regex",
       "description": "TEKTON_TEKTON_LINT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with TEKTON_TEKTON_LINT_CLI_LINT_MODE = project",
       "category": "TEKTON_TEKTON_LINT",
       "section": "SCOPE",
@@ -33479,7 +33511,7 @@
         "string",
         "array"
       ],
-      "title": "TEKTON_TEKTON_LINT: Including Regex",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Including Regex",
       "description": "TEKTON_TEKTON_LINT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with TEKTON_TEKTON_LINT_CLI_LINT_MODE = project",
       "category": "TEKTON_TEKTON_LINT",
       "section": "SCOPE",
@@ -33488,7 +33520,7 @@
     "TEKTON_TEKTON_LINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "TEKTON_TEKTON_LINT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "TEKTON_TEKTON_LINT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Forward excluded directories in project lint mode",
       "description": "TEKTON_TEKTON_LINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "TEKTON_TEKTON_LINT",
@@ -33497,7 +33529,7 @@
     "TEKTON_TEKTON_LINT_POST_COMMANDS": {
       "name": "TEKTON_TEKTON_LINT_POST_COMMANDS",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Post-run commands",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Post-run commands",
       "description": "TEKTON_TEKTON_LINT: Define bash commands to run after running TEKTON_TEKTON_LINT",
       "examples": [
         [
@@ -33514,7 +33546,7 @@
     "TEKTON_TEKTON_LINT_PRE_COMMANDS": {
       "name": "TEKTON_TEKTON_LINT_PRE_COMMANDS",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Pre-run commands",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Pre-run commands",
       "description": "TEKTON_TEKTON_LINT: Define bash commands to run before running TEKTON_TEKTON_LINT",
       "examples": [
         [
@@ -33531,7 +33563,7 @@
     "TEKTON_TEKTON_LINT_RULES_PATH": {
       "name": "TEKTON_TEKTON_LINT_RULES_PATH",
       "type": "string",
-      "title": "TEKTON_TEKTON_LINT: Custom config file path",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom config file path",
       "description": "TEKTON_TEKTON_LINT: Path where to find linter configuration file",
       "category": "TEKTON_TEKTON_LINT",
       "section": "LINTER_COMMAND"
@@ -33539,7 +33571,7 @@
     "TEKTON_TEKTON_LINT_TIMEOUT_SECONDS": {
       "name": "TEKTON_TEKTON_LINT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "TEKTON_TEKTON_LINT: Timeout in seconds",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Timeout in seconds",
       "description": "TEKTON_TEKTON_LINT: Maximum duration in seconds of the TEKTON_TEKTON_LINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -33551,7 +33583,7 @@
     "TEKTON_TEKTON_LINT_UNSECURED_ENV_VARIABLES": {
       "name": "TEKTON_TEKTON_LINT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Unsecured env variables",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling TEKTON_TEKTON_LINT and its pre/post commands",
       "default": [],
       "category": "TEKTON_TEKTON_LINT",
@@ -34468,7 +34500,7 @@
       "name": "TERRAFORM_TFLINT_CONFIG_FILE",
       "type": "string",
       "title": "TERRAFORM_TFLINT: Custom config file name",
-      "description": "TERRAFORM_TFLINT: User custom config file name if different from default",
+      "description": "TERRAFORM_TFLINT: User custom config file name if different from default (without it, `.tflint.json` are also searched after `.tflint.hcl`)",
       "default": ".tflint.hcl",
       "category": "TERRAFORM_TFLINT",
       "section": "LINTER_COMMAND"
@@ -35057,7 +35089,7 @@
       "name": "TSX_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "TSX_BIOME: Custom config file name",
-      "description": "TSX_BIOME: User custom config file name if different from default",
+      "description": "TSX_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "TSX_BIOME",
       "section": "LINTER_COMMAND"
@@ -35263,7 +35295,7 @@
       "name": "TSX_ESLINT_CONFIG_FILE",
       "type": "string",
       "title": "TSX_ESLINT: Custom config file name",
-      "description": "TSX_ESLINT: User custom config file name if different from default",
+      "description": "TSX_ESLINT: User custom config file name if different from default (without it, `eslint.config.js`, `eslint.config.mjs` are also searched after `eslint.config.cjs`)",
       "default": "eslint.config.cjs",
       "category": "TSX_ESLINT",
       "section": "LINTER_COMMAND"
@@ -35527,7 +35559,7 @@
       "name": "TYPESCRIPT_BIOME_CONFIG_FILE",
       "type": "string",
       "title": "TYPESCRIPT_BIOME: Custom config file name",
-      "description": "TYPESCRIPT_BIOME: User custom config file name if different from default",
+      "description": "TYPESCRIPT_BIOME: User custom config file name if different from default (without it, `biome.jsonc`, `.biome.json`, `.biome.jsonc` are also searched after `biome.json`)",
       "default": "biome.json",
       "category": "TYPESCRIPT_BIOME",
       "section": "LINTER_COMMAND"
@@ -35750,7 +35782,7 @@
       "name": "TYPESCRIPT_ES_CONFIG_FILE",
       "type": "string",
       "title": "TYPESCRIPT_ES: Custom config file name",
-      "description": "TYPESCRIPT_ES: User custom config file name if different from default",
+      "description": "TYPESCRIPT_ES: User custom config file name if different from default (without it, `eslint.config.mjs`, `eslint.config.cjs` are also searched after `eslint.config.js`)",
       "default": "eslint.config.js",
       "category": "TYPESCRIPT_ES",
       "section": "LINTER_COMMAND"
@@ -35997,7 +36029,7 @@
       "name": "TYPESCRIPT_PRETTIER_CONFIG_FILE",
       "type": "string",
       "title": "TYPESCRIPT_PRETTIER: Custom config file name",
-      "description": "TYPESCRIPT_PRETTIER: User custom config file name if different from default",
+      "description": "TYPESCRIPT_PRETTIER: User custom config file name if different from default (without it, `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` are also searched after `.prettierrc.json`)",
       "default": ".prettierrc.json",
       "category": "TYPESCRIPT_PRETTIER",
       "section": "LINTER_COMMAND"
@@ -36170,7 +36202,7 @@
         "array",
         "string"
       ],
-      "title": "TYPESCRIPT_STANDARD: Custom arguments",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Custom arguments",
       "description": "TYPESCRIPT_STANDARD: User custom arguments to add in linter CLI call",
       "category": "TYPESCRIPT_STANDARD",
       "section": "LINTER_COMMAND",
@@ -36179,7 +36211,7 @@
     "TYPESCRIPT_STANDARD_CLI_EXECUTABLE": {
       "name": "TYPESCRIPT_STANDARD_CLI_EXECUTABLE",
       "type": "array",
-      "title": "TYPESCRIPT_STANDARD: CLI Executable",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: CLI Executable",
       "description": "TYPESCRIPT_STANDARD: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -36193,7 +36225,7 @@
     "TYPESCRIPT_STANDARD_CLI_LINT_MODE": {
       "name": "TYPESCRIPT_STANDARD_CLI_LINT_MODE",
       "type": "string",
-      "title": "TYPESCRIPT_STANDARD: CLI lint mode",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: CLI lint mode",
       "description": "TYPESCRIPT_STANDARD: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -36210,7 +36242,7 @@
         "array",
         "string"
       ],
-      "title": "TYPESCRIPT_STANDARD: Custom remove arguments",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Custom remove arguments",
       "description": "TYPESCRIPT_STANDARD: User custom arguments to remove before calling linter",
       "category": "TYPESCRIPT_STANDARD",
       "section": "LINTER_COMMAND",
@@ -36219,7 +36251,7 @@
     "TYPESCRIPT_STANDARD_DISABLE_ERRORS": {
       "name": "TYPESCRIPT_STANDARD_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "TYPESCRIPT_STANDARD: Disable errors",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Disable errors",
       "description": "TYPESCRIPT_STANDARD: If true, TYPESCRIPT_STANDARD doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "TYPESCRIPT_STANDARD",
@@ -36228,7 +36260,7 @@
     "TYPESCRIPT_STANDARD_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TYPESCRIPT_STANDARD_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TYPESCRIPT_STANDARD: Maximum number of errors allowed",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Maximum number of errors allowed",
       "description": "TYPESCRIPT_STANDARD: If the number of errors found is less than this value, TYPESCRIPT_STANDARD doesn't make MegaLinter fail",
       "default": 0,
       "category": "TYPESCRIPT_STANDARD",
@@ -36237,7 +36269,7 @@
     "TYPESCRIPT_STANDARD_FILE_EXTENSIONS": {
       "name": "TYPESCRIPT_STANDARD_FILE_EXTENSIONS",
       "type": "array",
-      "title": "TYPESCRIPT_STANDARD: Matching files extensions",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Matching files extensions",
       "description": "TYPESCRIPT_STANDARD: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".ts"
@@ -36253,7 +36285,7 @@
     "TYPESCRIPT_STANDARD_FILE_NAMES_REGEX": {
       "name": "TYPESCRIPT_STANDARD_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "TYPESCRIPT_STANDARD: Matching file name regexes",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Matching file name regexes",
       "description": "TYPESCRIPT_STANDARD: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -36270,7 +36302,7 @@
         "string",
         "array"
       ],
-      "title": "TYPESCRIPT_STANDARD: Excluding Regex",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Excluding Regex",
       "description": "TYPESCRIPT_STANDARD: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with TYPESCRIPT_STANDARD_CLI_LINT_MODE = project",
       "category": "TYPESCRIPT_STANDARD",
       "section": "SCOPE",
@@ -36282,7 +36314,7 @@
         "string",
         "array"
       ],
-      "title": "TYPESCRIPT_STANDARD: Including Regex",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Including Regex",
       "description": "TYPESCRIPT_STANDARD: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with TYPESCRIPT_STANDARD_CLI_LINT_MODE = project",
       "category": "TYPESCRIPT_STANDARD",
       "section": "SCOPE",
@@ -36291,7 +36323,7 @@
     "TYPESCRIPT_STANDARD_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "TYPESCRIPT_STANDARD_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "TYPESCRIPT_STANDARD: Forward excluded directories in project lint mode",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Forward excluded directories in project lint mode",
       "description": "TYPESCRIPT_STANDARD: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "TYPESCRIPT_STANDARD",
@@ -36300,7 +36332,7 @@
     "TYPESCRIPT_STANDARD_POST_COMMANDS": {
       "name": "TYPESCRIPT_STANDARD_POST_COMMANDS",
       "type": "array",
-      "title": "TYPESCRIPT_STANDARD: Post-run commands",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Post-run commands",
       "description": "TYPESCRIPT_STANDARD: Define bash commands to run after running TYPESCRIPT_STANDARD",
       "examples": [
         [
@@ -36317,7 +36349,7 @@
     "TYPESCRIPT_STANDARD_PRE_COMMANDS": {
       "name": "TYPESCRIPT_STANDARD_PRE_COMMANDS",
       "type": "array",
-      "title": "TYPESCRIPT_STANDARD: Pre-run commands",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Pre-run commands",
       "description": "TYPESCRIPT_STANDARD: Define bash commands to run before running TYPESCRIPT_STANDARD",
       "examples": [
         [
@@ -36334,7 +36366,7 @@
     "TYPESCRIPT_STANDARD_TIMEOUT_SECONDS": {
       "name": "TYPESCRIPT_STANDARD_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "TYPESCRIPT_STANDARD: Timeout in seconds",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Timeout in seconds",
       "description": "TYPESCRIPT_STANDARD: Maximum duration in seconds of the TYPESCRIPT_STANDARD run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -36346,7 +36378,7 @@
     "TYPESCRIPT_STANDARD_UNSECURED_ENV_VARIABLES": {
       "name": "TYPESCRIPT_STANDARD_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "TYPESCRIPT_STANDARD: Unsecured env variables",
+      "title": "(deprecated) TYPESCRIPT_STANDARD: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling TYPESCRIPT_STANDARD and its pre/post commands",
       "default": [],
       "category": "TYPESCRIPT_STANDARD",
@@ -36981,7 +37013,7 @@
       "name": "YAML_PRETTIER_CONFIG_FILE",
       "type": "string",
       "title": "YAML_PRETTIER: Custom config file name",
-      "description": "YAML_PRETTIER: User custom config file name if different from default",
+      "description": "YAML_PRETTIER: User custom config file name if different from default (without it, `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml` are also searched after `.prettierrc.json`)",
       "default": ".prettierrc.json",
       "category": "YAML_PRETTIER",
       "section": "LINTER_COMMAND"
@@ -37412,7 +37444,7 @@
       "name": "YAML_YAMLLINT_CONFIG_FILE",
       "type": "string",
       "title": "YAML_YAMLLINT: Custom config file name",
-      "description": "YAML_YAMLLINT: User custom config file name if different from default",
+      "description": "YAML_YAMLLINT: User custom config file name if different from default (without it, `.yamllint`, `.yamllint.yaml` are also searched after `.yamllint.yml`)",
       "default": ".yamllint.yml",
       "category": "YAML_YAMLLINT",
       "section": "LINTER_COMMAND"

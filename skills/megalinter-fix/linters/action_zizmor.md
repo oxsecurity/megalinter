@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/action_zizmor/>
 - Official documentation: <https://zizmor.sh/>
 - Auto-fix support: **yes** — add `ACTION_ZIZMOR` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter ACTION_ZIZMOR --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `zizmor.yml` (custom path can be defined with `ACTION_ZIZMOR_CONFIG_FILE`)
+- Configuration file: `zizmor.yml` (else `zizmor.yaml`, in that order; custom path can be defined with `ACTION_ZIZMOR_CONFIG_FILE`)
 - Rules index: <https://docs.zizmor.sh/audits/>
 - Rules configuration: <https://docs.zizmor.sh/configuration/>
 - How to disable rules inline: <https://docs.zizmor.sh/usage/#with-comments>

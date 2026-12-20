@@ -1,6 +1,6 @@
 ---
 name: megalinter-setup
-description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), update MegaLinter configuration or version, or says "install megalinter", "setup linting", "add code quality checks", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a MegaLinter custom flavor repository when the user explicitly asks for one.
+description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), update MegaLinter configuration or version, change .mega-linter.yml (exclude files or folders from MegaLinter, configure a linter), or says "install megalinter", "setup linting", "add code quality checks", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a MegaLinter custom flavor repository when the user explicitly asks for one.
 argument-hint: "[install|upgrade|native|custom-flavor] [flavor, e.g. python|javascript|all]"
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, WebFetch, Skill, AskUserQuestion
 user-invocable: true
@@ -150,7 +150,12 @@ Once the runner has generated/upgraded the files, you may adjust `.mega-linter.y
 - Ensure `MEGALINTER_FLAVOR` and `MEGALINTER_VERSION` are set (the installer writes them; add them if upgrading an older config) — they drive which Docker image `mega-linter-runner` and these skills use.
 - Add `DISABLE` / `DISABLE_LINTERS` entries the user asks for.
 - When the user chose native mode in step 1b (alone or with CI), follow "Native mode" below. Docker runs of a repository without `NATIVE_LINTERS` print a suggestion to try native mode, which points users to this skill; `NATIVE_SUGGESTIONS: false` hides it if they do not want native mode.
-- Add `FILTER_REGEX_EXCLUDE` for generated or vendored folders (e.g. `(dist/|build/|vendor/|node_modules/)`). Excluded directories (and folders identified from these regexes) are also automatically forwarded to project-mode linters through their native exclusion arguments or generated ignore/config files; if the repository already maintains its own up-to-date ignore/config files for a linter, that forwarding can be turned off with `FORWARD_EXCLUDED_DIRECTORIES: false` (global) or `<LINTER_KEY>_FORWARD_EXCLUDED_DIRECTORIES: false` (per linter).
+- Exclude generated or vendored folders. A folder name, at any depth: `ADDITIONAL_EXCLUDED_DIRECTORIES: [dist, vendor]` (added to the default list, that `EXCLUDED_DIRECTORIES` would replace). A given path: `FILTER_REGEX_EXCLUDE` written as a plain alternation of folder paths, e.g. `(web/dist/|web/vendor/)`:
+  - MegaLinter matches it against workspace-relative paths written with `/` on every OS, Windows native mode included: never add `\` or `[\/]` alternatives
+  - Keep it literal, without character classes or nested groups: MegaLinter reads the folders from it to forward them (below). From a regex it can not read, nothing is forwarded, and the scanners keep reading those folders
+  - Do not repeat the folders in a linter's own ignore file (such as `ignore` in `.jscpd.json`): the forwarding does it
+
+  Excluded directories (and folders identified from these regexes) are also automatically forwarded to project-mode linters through their native exclusion arguments or generated ignore/config files; if the repository already maintains its own up-to-date ignore/config files for a linter, that forwarding can be turned off with `FORWARD_EXCLUDED_DIRECTORIES: false` (global) or `<LINTER_KEY>_FORWARD_EXCLUDED_DIRECTORIES: false` (per linter).
 
 Validate the file against its JSON schema: <https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json>
 
@@ -160,6 +165,8 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
 **`NATIVE_LINTERS` is a subset of what CI runs.** CI keeps running every active linter: the variable only scopes local runs. Slow linters (spell checkers, type checkers, link checkers) and the ones scanning the whole repository (`REPOSITORY_*`, copy-paste detection) are better left to CI, so never copy the CI list into it, and say so to the user.
 
+**Only the linters of the CI flavor are proposed.** A linter missing from the `MEGALINTER_FLAVOR` image (a Python linter with the `javascript` flavor, for example) is never proposed: CI does not run it, so a native run would report errors or apply fixes on files that CI never checks. Tell the user which ones were left out and why. They can still add any of them on purpose: it then runs only on their machine.
+
 **Runner command**: use `mega-linter-runner` from `PATH` when its `--help` lists `--native-setup`, otherwise `npx mega-linter-runner@beta`. While native mode is in beta (until MegaLinter v11), a global runner installed before native mode lacks these options, so check `--help` instead of assuming. Never pass `--release` for native commands: `beta` is the default.
 
 1. **Analyze** (no linter is run, nothing is installed):
@@ -168,9 +175,9 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
    <runner> --native --prerun
    ```
 
-   Read `megalinter-reports/prerun-report.json`. The suggestion whose `variable` is `NATIVE_LINTERS` has the recommended keys in `values` and one row per active linter in `details`: `recommended`, `reason`, `cli_lint_mode`, `linter_speed`, `measured_seconds` (from the previous run), `native_status`.
+   Read `megalinter-reports/prerun-report.json`. The suggestion whose `variable` is `NATIVE_LINTERS` has the recommended keys in `values` and one row per active linter in `details`: `recommended`, `reason`, `in_flavor` (`false` when the `MEGALINTER_FLAVOR` image, so CI, does not run it), `cli_lint_mode`, `linter_speed`, `measured_seconds` (from the previous run), `native_status`.
 
-2. **Confirm with the user.** Show two lists, each linter with its `reason`: the ones proposed for native runs, and the ones left to CI. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
+2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
 3. **Apply** with the confirmed keys. This writes `NATIVE_LINTERS` in `.mega-linter.yml`, installs the linters and runs a first lint:
 
    ```bash
@@ -288,4 +295,10 @@ Offer this to the user only if they seem interested in monitoring or already use
 - Propose the two ways to see MegaLinter in action (first install and upgrade alike), and offer to do it for them. A local run is **resource-consuming** (Docker-based, downloads an image of several GB on first run, then loads CPU/RAM/disk), so **running in CI is usually the recommended option** — ask the user which one they want (use your platform's structured question mechanism if it has one, with the CI option first/recommended) instead of picking silently:
   - **Create a pull request** (recommended) with the generated/updated files (commit on the current branch if it is already a feature branch, otherwise on a new branch — never on the default branch —, push, open the PR), then run the `megalinter-check` skill (watch mode) on the created PR to watch the CI job results and fix the errors.
   - **Run MegaLinter locally** through the `megalinter-check` skill (local mode) to preview and fix errors before pushing anything. Its first run starts with a prerun analysis (`--prerun`, MegaLinter v10 or beta) that suggests `.mega-linter.yml` performance tuning (directories to exclude, flavor) before the real lint.
+- **When the first run is red**, which is normal on an existing codebase, the setup does not have to wait for a clean repository. This is **the moment to accept today's errors**: the skills offer it only while MegaLinter is being set up (install or upgrade) and never afterwards, so tell the user that once the setup pull request is merged, new errors are fixed and not bypassed. Ask the user (a structured question when your platform has one):
+  - **Fix the security findings now, accept the rest as debt** (recommended): `megalinter-fix` fixes the secrets, vulnerable dependencies and insecure code, then proposes a threshold per remaining linter, `<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` set to its current error count plus one: the linter keeps reporting, today's errors pass, one more fails
+  - **Fix everything now**: the `megalinter-fix` loop
+  - **Leave it red**: the user handles the findings later
+
+  When you hand over to `megalinter-fix`, tell it this is a **setup phase** (it needs that to offer the thresholds). Follow section 4 of `megalinter-fix` for the thresholds: never for security linters, `DISABLE_ERRORS_LINTERS` only for a linter whose count is not meaningful (such as `SPELL_LYCHEE`, which checks external websites), each key explained to the user in one line, and never `DISABLE_LINTERS` to get green.
 - Do not commit or push without user confirmation, and never on the default branch.

@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/terraform_tflint/>
 - Official documentation: <https://github.com/terraform-linters/tflint>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.tflint.hcl` (custom path can be defined with `TERRAFORM_TFLINT_CONFIG_FILE`)
+- Configuration file: `.tflint.hcl` (else `.tflint.json`, in that order; custom path can be defined with `TERRAFORM_TFLINT_CONFIG_FILE`)
 - Rules index: <https://github.com/terraform-linters/tflint-ruleset-terraform/blob/main/docs/rules/README.md>
 - Rules configuration: <https://github.com/terraform-linters/tflint/blob/master/docs/user-guide/config.md>
 - How to disable rules inline: <https://github.com/terraform-linters/tflint/blob/master/docs/user-guide/annotations.md>

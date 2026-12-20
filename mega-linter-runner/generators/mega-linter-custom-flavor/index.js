@@ -79,6 +79,27 @@ Example: 'megalinter-custom-flavor-python-light'
       }
     }
 
+    if (this.options.noPrompt === true) {
+      if (defaultSelectedLinters.length === 0) {
+        throw new Error(
+          "--no-prompt needs --custom-flavor-linters, or an existing megalinter-custom-flavor.yml listing the linters",
+        );
+      }
+      // Without prompts, the label is the existing one, else the end of the repository name
+      const repoSuffix = getFirstRemoteFetchUrl()
+        .replace(/\.git$/, "")
+        .split("megalinter-custom-flavor-")[1];
+      this.props = {
+        customFlavorLabel:
+          defaultFlavorLabel === "MyCustomFlavor" && repoSuffix
+            ? repoSuffix
+            : defaultFlavorLabel,
+        selectedLinters: defaultSelectedLinters,
+      };
+      await this._computeValues();
+      return;
+    }
+
     const prompts = [
       {
         type: "input",

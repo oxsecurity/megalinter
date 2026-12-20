@@ -22,6 +22,8 @@
   // git-tags): .github/workflows/renovate-release-cooldown.yml enforces the same
   // age on those pull requests, and reads this value.
   minimumReleaseAge: '14 days',
+  // Open no PR while the release is younger than minimumReleaseAge
+  internalChecksFilter: 'strict',
   vulnerabilityAlerts: {
     enabled: true,
     // Security fixes must not wait out the cooldown (this is Renovate's
@@ -65,7 +67,7 @@
       // TypeScript 7 is the native (Go) port and drops the JS compiler API that
       // typescript-eslint relies on: @typescript-eslint/type-utils crashes on load
       // ("Cannot read properties of undefined (reading 'Any')"), breaking
-      // TYPESCRIPT_ES, TYPESCRIPT_STANDARD, TSX_ESLINT... Keep TypeScript on v6
+      // TYPESCRIPT_ES, TSX_ESLINT... Keep TypeScript on v6
       // until typescript-eslint and the other dependents support v7 (see #8404).
       matchPackageNames: [
         'typescript',
@@ -230,6 +232,7 @@
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+version: ["\']?(?<currentValue>[^"\'\\s]+)["\']?',
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+- [A-Za-z0-9_.-]+==(?<currentValue>[^"\'\\s]+)',
+        '# renovate: datasource=(?<datasource>npm) depName=(?<depName>[^\\s]+?)\\s+- ["\']?(?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+@(?<currentValue>[0-9][^"\'\\s]*)["\']?',
       ],
     },
     {
@@ -293,10 +296,14 @@
   // folder (good/, fix/...) is kept up to date, except repository_syft/good/good:
   // a snapshot of an old mega-linter-runner whose lock file only exists as SBOM input
   // for syft, and that npm refuses to regenerate (remote npm-6.14.18.tgz download blocked).
+  // plugin_audit holds fake plugin descriptors (ex: pypi package audit-lint) whose
+  // renovate comments name packages that do not exist: looking them up only adds a
+  // "Package lookup failures" warning to every run.
   ignorePaths: [
     '.automation/test/**/bad/**',
     '.automation/test/**/.wireit/**',
     '.automation/test/repository_syft/good/good/**',
+    '.automation/test/plugin_audit/**',
   ],
   dockerfile: {
     managerFilePatterns: [

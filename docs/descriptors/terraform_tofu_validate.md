@@ -68,6 +68,16 @@ TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS:
 
 Initialization writes a `.terraform` directory in every analyzed module directory, as any OpenTofu run does. Add `.terraform` to `EXCLUDED_DIRECTORIES` when your repository vendors modules there and you do not want their configuration validated as modules of their own.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix tofu-validate errors with your coding agent**
+
+Ask your agent to _"fix the tofu-validate errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [tofu-validate fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tofu_validate.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+tofu-validate runs [without Docker](https://megalinter.io/beta/install-native/): add `TERRAFORM_TOFU_VALIDATE` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## tofu-validate documentation
 
 - Version in MegaLinter: **1.13.2**
@@ -79,8 +89,8 @@ Initialization writes a `.terraform` directory in every analyzed module director
 
 ## Configuration in MegaLinter
 
-- Enable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                            | Description                                                                                                                                                                                                         | Default value                           |
 |-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------|
@@ -115,9 +125,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |                                                                                                                                                                                           Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       135        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |       100        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        58        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       129        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
 
 ## Behind the scenes
 
@@ -222,9 +232,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -233,9 +243,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_arm64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_arm64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -244,9 +254,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -255,9 +265,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_arm64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_arm64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -266,9 +276,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_windows_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_windows_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

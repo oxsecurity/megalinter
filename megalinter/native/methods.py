@@ -118,9 +118,10 @@ def install_pip(ctx):
     binary_only = (
         [] if ctx.native.get("allow_source_build") else ["--only-binary", ":all:"]
     )
+    # The lock raises the declared floor to the Requires-Python of the pinned packages
+    constraint = ctx.common.get("python_requires") or python_constraint(ctx.native)
     uv = shutil.which("uv")
     if uv:
-        constraint = python_constraint(ctx.native)
         run_command(
             [
                 uv,
@@ -152,10 +153,10 @@ def install_pip(ctx):
     else:
         if not satisfies(
             ".".join(str(part) for part in sys.version_info[:3]),
-            python_constraint(ctx.native),
+            constraint,
         ):
             raise NativeError(
-                f"{ctx.key} needs Python {python_constraint(ctx.native)} and uv is not installed "
+                f"{ctx.key} needs Python {constraint} and uv is not installed "
                 "(install uv: https://docs.astral.sh/uv/getting-started/installation/)"
             )
         run_command([sys.executable, "-m", "venv", venv], ctx.env)

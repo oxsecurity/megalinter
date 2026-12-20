@@ -23,6 +23,7 @@ The following list of items can/must be overridden on custom linter local class:
 import copy
 import errno
 import hashlib
+import itertools
 import json
 import logging
 import os
@@ -32,17 +33,15 @@ import signal
 import subprocess
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 from time import perf_counter
 
 import yaml
 from megalinter import (
     config,
     pre_post_factory,
+    remote_fetch,
     sarif_builder,
     utils,
-    utils_reporter,
     utils_sarif,
 )
 from megalinter.constants import DEFAULT_DOCKER_WORKSPACE_DIR
@@ -71,6 +70,9 @@ DEFAULT_LINTER_TIMEOUT_SECONDS = 300
 # of the command line
 MAX_PROJECT_EXCLUDE_ARG_BYTES = 64 * 1024
 
+# Variables holding the GitHub token that tools send to the GitHub API
+GITHUB_TOKEN_VARIABLES = ("GH_TOKEN", "GITHUB_TOKEN")
+
 
 class Linter:
     TEMPLATES_DIR = "/action/lib/.automation/"
@@ -80,6 +82,8 @@ class Linter:
     windows_launch_failed = False
     windows_files_not_linted = ()
     windows_truncation_message = None
+    # Token variables removed from the linter environment when MegaLinter hides them
+    hidden_token_variables: tuple[str, ...] = GITHUB_TOKEN_VARIABLES
 
     # Constructor: Initialize Linter instance with name and config variables
     def __init__(self, params=None, linter_config=None):
@@ -120,6 +124,7 @@ class Linter:
         self.file_names_regex = []
         # Default name of the configuration file to use with the linter. Ex: '.eslintrc.js'
         self.config_file_name = None
+        self.config_file_names = []
         self.final_config_file = None
         # Ignore file name and arg
         self.ignore_file_name = None
@@ -662,33 +667,71 @@ class Linter:
             return mode in self.supported_cli_lint_modes
         return self.descriptor_cli_lint_mode == mode
 
+    def fetch_remote_rules_file(self, file_name, file_kind):
+        remote_file = self.linter_rules_path + file_name
+        local_file = self.workspace + os.path.sep + file_name
+        fallback = f" fallback to repository config or MegaLinter default {file_kind}"
+        if config.native_repo_untrusted() and not self.rules_path_from_environment():
+            return (
+                None,
+                None,
+                f"[native] Remote rules path {remote_file} ignored: trust the "
+                "repository with --trust-repo-commands (or "
+                f"NATIVE_TRUST_REPO_COMMANDS=true in the environment) to use it\n{fallback}",
+            )
+        existing_before = os.path.isfile(local_file)
+        try:
+            remote_fetch.fetch_to_file(
+                remote_file,
+                local_file,
+                config.private_hosts_allowed(),
+            )
+        except Exception as e:
+            return None, None, f"Unable to fetch {remote_file}\n{str(e)}\n{fallback}"
+        return remote_file, None if existing_before else local_file, None
+
+    # In untrusted native mode, only a remote rules path declared by the analyzed
+    # repository is ignored: the environment of the user is trusted
+    def rules_path_from_environment(self):
+        rules_path = self.linter_rules_path.rstrip("/")
+        return any(
+            os.environ.get(variable, "").rstrip("/") == rules_path
+            for variable in (
+                self.name + "_RULES_PATH",
+                self.descriptor_id + "_RULES_PATH",
+                "LINTER_RULES_PATH",
+            )
+        )
+
+    # Rules path as the user wrote it: relative to the repository when inside it
+    def describe_rules_path(self):
+        rules_path = os.path.abspath(self.linter_rules_path)
+        workspace = os.path.abspath(self.workspace)
+        if os.path.normcase(rules_path).startswith(
+            os.path.normcase(workspace + os.path.sep)
+        ):
+            return rules_path[len(workspace) + 1 :].replace(os.path.sep, "/")
+        return self.linter_rules_path
+
     def load_config_vars(self, params):
         _sentinel = object()
-        # Configuration file name: try first NAME + _FILE_NAME, then LANGUAGE + _FILE_NAME
-        # _CONFIG_FILE = _FILE_NAME (config renaming but keeping config ascending compatibility)
-        _val = config.get(self.request_id, self.name + "_CONFIG_FILE", _sentinel)
-        if _val is not _sentinel:
-            self.config_file_name = _val
-            self.update_active_if_file_found()
-        else:
-            _val = config.get(
-                self.request_id, self.descriptor_id + "_CONFIG_FILE", _sentinel
-            )
-            if _val is not _sentinel:
-                self.config_file_name = _val
+        # Prefer linter settings to descriptor settings within each option name.
+        # The legacy _FILE_NAME options remain available after _CONFIG_FILE.
+        config_name_overridden = False
+        config_name_option = None
+        for option in (
+            self.name + "_CONFIG_FILE",
+            self.descriptor_id + "_CONFIG_FILE",
+            self.name + "_FILE_NAME",
+            self.descriptor_id + "_FILE_NAME",
+        ):
+            value = config.get(self.request_id, option, _sentinel)
+            if value is not _sentinel:
+                self.config_file_name = value
                 self.update_active_if_file_found()
-            else:
-                _val = config.get(self.request_id, self.name + "_FILE_NAME", _sentinel)
-                if _val is not _sentinel:
-                    self.config_file_name = _val
-                    self.update_active_if_file_found()
-                else:
-                    _val = config.get(
-                        self.request_id, self.descriptor_id + "_FILE_NAME", _sentinel
-                    )
-                    if _val is not _sentinel:
-                        self.config_file_name = _val
-                        self.update_active_if_file_found()
+                config_name_overridden = True
+                config_name_option = option
+                break
         # Ignore file name: try first NAME + _FILE_NAME, then LANGUAGE + _FILE_NAME
         if self.cli_lint_ignore_arg_name is not None:
             _val = config.get(self.request_id, self.name + "_IGNORE_FILE", _sentinel)
@@ -717,7 +760,8 @@ class Linter:
         # 3: linter_rules_path + config_file_name
         # 4: workspace root + linter_rules_path + config_file_name
         # 5: workspace root + .config + config_file_name (https://dot-config.github.io)
-        # 6: mega-linter default rules path + config_file_name
+        # 6: directories 2 to 5 + the other config_file_names of the descriptor
+        # 7: mega-linter default rules path + config_file_name
         if (
             self.config_file_name is not None
             and self.config_file_name != "LINTER_DEFAULT"
@@ -725,84 +769,73 @@ class Linter:
             if self.linter_rules_path.startswith("http"):
                 if not self.linter_rules_path.endswith("/"):
                     self.linter_rules_path += "/"
-                remote_config_file = self.linter_rules_path + self.config_file_name
-                local_config_file = self.workspace + os.path.sep + self.config_file_name
-                existing_before = os.path.isfile(local_config_file)
-                try:
-                    with (
-                        urllib.request.urlopen(remote_config_file) as response,
-                        open(local_config_file, "wb") as out_file,
-                    ):
-                        shutil.copyfileobj(response, out_file)
-                        self.config_file_label = remote_config_file
-                        if existing_before is False:
-                            self.remote_config_file_to_delete = local_config_file
-                except urllib.error.HTTPError as e:
-                    self.config_file_error = (
-                        f"Unable to fetch {remote_config_file}\n{str(e)}\n"
-                        f" fallback to repository config or MegaLinter default config"
-                    )
-                except Exception as e:
-                    self.config_file_error = (
-                        f"Unable to fetch {remote_config_file}\n{str(e)}\n"
-                        f" fallback to repository config or MegaLinter default config"
-                    )
-            # in repo root (already here or fetched by code above)
-            if os.path.isfile(self.workspace + os.path.sep + self.config_file_name):
-                self.config_file = self.workspace + os.path.sep + self.config_file_name
-            # in user repo ./github/linters folder
-            elif os.path.isfile(
-                self.linter_rules_path + os.path.sep + self.config_file_name
+                (
+                    fetched_label,
+                    self.remote_config_file_to_delete,
+                    self.config_file_error,
+                ) = self.fetch_remote_rules_file(self.config_file_name, "config")
+                if fetched_label is not None:
+                    self.config_file_label = fetched_label
+            local_directories = (
+                self.workspace,
+                self.linter_rules_path,
+                self.workspace + os.path.sep + self.linter_rules_path,
+                self.workspace + os.path.sep + ".config",
+            )
+            # config_file_name is searched in every directory first, so that
+            # adding config_file_names never changes the file of a repository
+            # where it was found before. A fetched remote config wins over them.
+            other_names = []
+            if (
+                self.config_file_names
+                and not config_name_overridden
+                and self.config_file_label is None
             ):
-                self.config_file = (
-                    self.linter_rules_path + os.path.sep + self.config_file_name
-                )
-            # in workspace root
-            elif os.path.isfile(
-                self.workspace
-                + os.path.sep
-                + self.linter_rules_path
-                + os.path.sep
-                + self.config_file_name
-            ):
-                self.config_file = (
-                    self.workspace
-                    + os.path.sep
-                    + self.linter_rules_path
-                    + os.path.sep
-                    + self.config_file_name
-                )
-            # in user repo ./config folder (https://dot-config.github.io)
-            elif os.path.isfile(
-                self.workspace
-                + os.path.sep
-                + ".config"
-                + os.path.sep
-                + self.config_file_name
-            ):
-                self.config_file = (
-                    self.workspace
-                    + os.path.sep
-                    + ".config"
-                    + os.path.sep
-                    + self.config_file_name
-                )
-            # in user repo directory provided in <Linter>RULES_PATH or LINTER_RULES_PATH
-            # Native mode: a default configuration can have a variant for native
-            # installs (ex: phpstan without the SARIF formatter installed by Composer)
-            elif is_native_mode() and os.path.isfile(
-                os.path.join(
+                other_names = [
+                    name
+                    for name in self.config_file_names
+                    if name != self.config_file_name
+                ]
+            config_candidates = itertools.chain(
+                (
+                    directory + os.path.sep + self.config_file_name
+                    for directory in local_directories
+                ),
+                (
+                    directory + os.path.sep + name
+                    for directory in local_directories
+                    for name in other_names
+                ),
+            )
+            self.config_file = next(
+                (path for path in config_candidates if os.path.isfile(path)), None
+            )
+            if self.config_file is None:
+                # The bundled configuration has a single name, with an
+                # optional variant for native installs.
+                native_path = os.path.join(
                     self.default_rules_location, "native", self.config_file_name
                 )
-            ):
-                self.config_file = os.path.join(
-                    self.default_rules_location, "native", self.config_file_name
-                )
-            elif os.path.isfile(
-                self.default_rules_location + os.path.sep + self.config_file_name
-            ):
-                self.config_file = (
+                default_path = (
                     self.default_rules_location + os.path.sep + self.config_file_name
+                )
+                if is_native_mode(self.request_id) and os.path.isfile(native_path):
+                    self.config_file = native_path
+                elif os.path.isfile(default_path):
+                    self.config_file = default_path
+            # A configuration file named by the user but found nowhere would be
+            # silently ignored: the linter would run with its own defaults
+            if (
+                self.config_file is None
+                and config_name_overridden
+                and not self.linter_rules_path.startswith("http")
+            ):
+                self.config_file_error = (
+                    f"{config_name_option} is set to {self.config_file_name}, but this "
+                    "file was found neither at the root of the repository, nor in "
+                    f"{self.describe_rules_path()}, nor in .config: "
+                    f"{self.linter_name} runs with its own default configuration. "
+                    f"Commit the file or fix the value of {config_name_option}."
                 )
             # Make config file path absolute if not located in workspace
             if self.config_file is not None and not os.path.isfile(
@@ -830,28 +863,13 @@ class Linter:
             if self.linter_rules_path.startswith("http"):
                 if not self.linter_rules_path.endswith("/"):
                     self.linter_rules_path += "/"
-                remote_ignore_file = self.linter_rules_path + self.ignore_file_name
-                local_ignore_file = self.workspace + os.path.sep + self.ignore_file_name
-                existing_before = os.path.isfile(local_ignore_file)
-                try:
-                    with (
-                        urllib.request.urlopen(remote_ignore_file) as response,
-                        open(local_ignore_file, "wb") as out_file,
-                    ):
-                        shutil.copyfileobj(response, out_file)
-                        self.ignore_file_label = remote_ignore_file
-                        if existing_before is False:
-                            self.remote_ignore_file_to_delete = local_ignore_file
-                except urllib.error.HTTPError as e:
-                    self.ignore_file_error = (
-                        f"Unable to fetch {remote_ignore_file}\n{str(e)}\n"
-                        f" fallback to repository config or MegaLinter default ignore file"
-                    )
-                except Exception as e:
-                    self.ignore_file_error = (
-                        f"Unable to fetch {remote_ignore_file}\n{str(e)}\n"
-                        f" fallback to repository config or MegaLinter default ignore file"
-                    )
+                (
+                    fetched_label,
+                    self.remote_ignore_file_to_delete,
+                    self.ignore_file_error,
+                ) = self.fetch_remote_rules_file(self.ignore_file_name, "ignore file")
+                if fetched_label is not None:
+                    self.ignore_file_label = fetched_label
             # in repo root (already here or fetched by code above)
             if os.path.isfile(self.workspace + os.path.sep + self.ignore_file_name):
                 self.ignore_file = self.workspace + os.path.sep + self.ignore_file_name
@@ -1624,11 +1642,21 @@ class Linter:
             utils_sarif.merge_sarif_logs(self.merged_sarif, file_sarif)
 
     def native_environment(self, env):
-        if self.native_toolchain is None:
-            return env
-        return native_toolchain.build_subprocess_env(
-            env, self.native_toolchain, self.request_id, self.unsecured_env_variables
-        )
+        if self.native_toolchain is not None:
+            env = native_toolchain.build_subprocess_env(
+                env,
+                self.native_toolchain,
+                self.request_id,
+                self.unsecured_env_variables,
+            )
+        # A token hidden by MegaLinter reaches the tool as "HIDDEN_BY_MEGALINTER": sent to
+        # GitHub, it gets a 401 (zizmor online audits, tflint --init plugin downloads).
+        # Without a token, the tool calls GitHub anonymously or skips its online checks
+        return {
+            key: value
+            for key, value in env.items()
+            if not (key in self.hidden_token_variables and value == config.HIDDEN_VALUE)
+        }
 
     def native_search_path(self, env=None):
         if self.native_toolchain is None:
@@ -1907,11 +1935,9 @@ class Linter:
             and self.master.sarif_to_human is True
         ):
             with open(self.sarif_output_file, "r", encoding="utf-8") as file:
-                sarif_text = utils_sarif.remove_suppressed_results_from_text(
-                    file.read()
-                )
-            self.stdout_human = utils_reporter.convert_sarif_to_human(
-                sarif_text, self.request_id
+                sarif_text = file.read()
+            self.stdout_human = utils_sarif.convert_sarif_to_human(
+                sarif_text, self.request_id, self.workspace
             )
 
     # Returns linter version (can be overridden in special cases, like version has special format)

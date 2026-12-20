@@ -275,7 +275,7 @@ def test_linter_success(linter, test_self):
 def test_linter_failure(linter, test_self):
     if (
         (linter.disabled is True)
-        or (linter.linter_name in ["dustilock", "syft"])  # ugly
+        or (linter.linter_name in ["syft"])  # ugly
         or ("all" in getattr(linter, "descriptor_flavors_exclude", []))
     ):
         raise unittest.SkipTest("Linter or test has been disabled")
@@ -737,7 +737,6 @@ def test_linter_report_sarif(linter, test_self):
             and linter.cli_lint_mode != "file"
             and linter.name
             not in [
-                "REPOSITORY_DUSTILOCK",
                 "REPOSITORY_SYFT",
             ]
         ):
@@ -755,8 +754,7 @@ def test_linter_report_sarif(linter, test_self):
             # nor are the warnings of luacheck, rst-lint and rstcheck. The fixtures of
             # helm (one chart) and npm-package-json-lint (one package.json) give one
             # error, and git diff --check finds nothing in the committed fixtures
-            # (they have no_test_failure). ts-standard needs the tsconfig.json of the bad
-            # folder, which the eslint tests of the same folder must not use
+            # (they have no_test_failure).
             if linter.name not in [
                 "REPOSITORY_BETTERLEAKS",
                 "REPOSITORY_OSV_SCANNER",
@@ -774,7 +772,6 @@ def test_linter_report_sarif(linter, test_self):
                 "RST_RST_LINT",
                 "RST_RSTCHECK",
                 "REPOSITORY_GIT_DIFF",
-                "TYPESCRIPT_STANDARD",
             ]:  # does not report errors
                 test_self.assertTrue(
                     linter.total_number_errors > 1,

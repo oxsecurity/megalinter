@@ -11,7 +11,7 @@ class BiomeLinter(Linter):
     def manage_excluded_directories_config(self, cmd):
         user_config_file = self.final_config_file
         if user_config_file is None:
-            for config_file_name in ["biome.json", "biome.jsonc"]:
+            for config_file_name in self.config_file_names:
                 candidate = os.path.join(self.workspace, config_file_name)
                 if os.path.isfile(candidate):
                     user_config_file = candidate

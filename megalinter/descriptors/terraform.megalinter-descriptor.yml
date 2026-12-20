@@ -64,6 +64,9 @@ linters:
     cli_lint_warnings_count: regex_count
     cli_lint_warnings_regex: "Warning:"
     config_file_name: .tflint.hcl
+    config_file_names:
+      - .tflint.hcl
+      - .tflint.json
     cli_lint_mode_project_extra_args_after:
       - --recursive
     cli_sarif_args:
@@ -191,7 +194,7 @@ linters:
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=gruntwork-io/terragrunt extractVersion=^v(?<version>.+)$
-      version: "1.2.2"
+      version: "1.2.4"
       assets:
         linux/amd64:
           url: https://github.com/gruntwork-io/terragrunt/releases/download/v{{VERSION}}/terragrunt_linux_amd64
@@ -393,7 +396,7 @@ linters:
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.+)$
-      version: "1.13.9"
+      version: "1.13.11"
       assets:
         linux/amd64:
           url: https://github.com/opentofu/opentofu/releases/download/v{{VERSION}}/tofu_{{VERSION}}_linux_amd64.zip
@@ -567,7 +570,7 @@ linters:
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=opentofu/opentofu extractVersion=^v(?<version>.+)$
-      version: "1.13.9"
+      version: "1.13.11"
       assets:
         linux/amd64:
           url: https://github.com/opentofu/opentofu/releases/download/v{{VERSION}}/tofu_{{VERSION}}_linux_amd64.zip

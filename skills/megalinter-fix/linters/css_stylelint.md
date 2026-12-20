@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/css_stylelint/>
 - Official documentation: <https://stylelint.io>
 - Auto-fix support: **yes** — add `CSS_STYLELINT` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter CSS_STYLELINT --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `.stylelintrc.json` (custom path can be defined with `CSS_STYLELINT_CONFIG_FILE`)
+- Configuration file: `.stylelintrc.json` (else `.stylelintrc`, `.stylelintrc.yaml`, `.stylelintrc.yml`, `.stylelintrc.js`, `.stylelintrc.cjs`, `.stylelintrc.mjs`, `stylelint.config.js`, `stylelint.config.cjs`, `stylelint.config.mjs`, in that order; custom path can be defined with `CSS_STYLELINT_CONFIG_FILE`)
 - Rules index: <https://stylelint.io/user-guide/rules/list>
 - Rules configuration: <https://stylelint.io/user-guide/configure>
 - How to disable rules inline: <https://stylelint.io/user-guide/ignore-code>

@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/repository_secretlint/>
 - Official documentation: <https://github.com/secretlint/secretlint>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.secretlintrc.json` (custom path can be defined with `REPOSITORY_SECRETLINT_CONFIG_FILE`)
+- Configuration file: `.secretlintrc.json` (else `.secretlintrc.yaml`, `.secretlintrc.yml`, `.secretlintrc.js`, `.secretlintrc`, in that order; custom path can be defined with `REPOSITORY_SECRETLINT_CONFIG_FILE`)
 - Ignore file: `.secretlintignore`
 - Rules index: <https://github.com/secretlint/secretlint#rule-packages>
 - Rules configuration: <https://github.com/secretlint/secretlint#configuration>

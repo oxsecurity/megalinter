@@ -68,7 +68,7 @@ ARG TARGETARCH
 # renovate: datasource=github-tags depName=scalacenter/scalafix
 ARG SCALA_SCALAFIX_VERSION=0.14.10
 # renovate: datasource=github-tags depName=coursier/coursier
-ARG SCALA_COURSIER_VERSION=2.1.26
+ARG SCALA_COURSIER_VERSION=2.1.27
 #ARG__END
 
 ####################
@@ -174,7 +174,12 @@ ENV PATH="$JAVA_HOME/bin:${PATH}"
 # scalafix installation
 RUN curl --retry-all-errors --retry 10 -fLo /tmp/coursier https://github.com/coursier/coursier/releases/download/v${SCALA_COURSIER_VERSION}/coursier.jar && \
     chmod +x /tmp/coursier && \
-    /tmp/coursier install scalafix:${SCALA_SCALAFIX_VERSION} --quiet --install-dir /usr/bin && \
+    for attempt in 1 2 3 4; do \
+      /tmp/coursier install scalafix:${SCALA_SCALAFIX_VERSION} --quiet --install-dir /usr/bin && break; \
+      if [ "$attempt" = 4 ]; then exit 1; fi; \
+      echo "coursier install of scalafix failed (attempt $attempt/4), retrying in 90s"; \
+      sleep 90; \
+    done && \
     rm -rf /tmp/coursier /root/.cache
 
 #OTHER__END

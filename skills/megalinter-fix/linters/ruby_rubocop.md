@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/ruby_rubocop/>
 - Official documentation: <https://rubocop.org/>
 - Auto-fix support: **yes** — add `RUBY_RUBOCOP` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter RUBY_RUBOCOP --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `.ruby-lint.yml` (custom path can be defined with `RUBY_RUBOCOP_CONFIG_FILE`)
+- Configuration file: `.ruby-lint.yml` (else `.rubocop.yml`, in that order; custom path can be defined with `RUBY_RUBOCOP_CONFIG_FILE`)
 - Rules index: <https://docs.rubocop.org/rubocop/cops.html>
 - Rules configuration: <https://docs.rubocop.org/rubocop/configuration.html>
 - How to disable rules inline: <https://docs.rubocop.org/rubocop/configuration.html#disabling-cops-within-source-code>

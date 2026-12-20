@@ -10,7 +10,7 @@ install:
   dockerfile:
     - |-
       # renovate: datasource=repology depName=alpine_3_24/go versioning=loose
-      ARG GO_ALPINE_VERSION=1.26.11-r0
+      ARG GO_ALPINE_VERSION=1.26.12-r0
     - |-
       RUN apk add --no-cache \
           go=${GO_ALPINE_VERSION}
@@ -67,6 +67,11 @@ linters:
     linter_rules_configuration_url: https://golangci-lint.run/usage/configuration/#config-file
     linter_rules_inline_disable_url: https://golangci-lint.run/usage/false-positives/#nolint
     config_file_name: .golangci.yml
+    config_file_names:
+      - .golangci.yml
+      - .golangci.yaml
+      - .golangci.toml
+      - .golangci.json
     cli_lint_mode: project
     supported_cli_lint_modes:
       - file
@@ -81,6 +86,13 @@ linters:
     cli_version_arg_name: "version"
     version_extract_regex: "((\\d+(\\.\\d+)+)|(master))"
     common_linter_errors:
+      - identifier: GO_GOLANGCI_LINT_ERROR_MISSING_GO_MOD
+        regex: "(go\\.mod file not found in current directory or any parent directory|cannot find main module)"
+        message: |-
+          golangci-lint could not find a `go.mod` file for the Go files being linted.
+          Resolutions:
+            - Initialize a Go module (`go mod init <module-path>`) in the Go project directory.
+            - If your repository contains standalone Go scripts without a module, configure `GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE` or disable `GO_GOLANGCI_LINT` in `.mega-linter.yml`.
       - identifier: GO_GOLANGCI_LINT_ERROR_MODULE_DOWNLOAD
         regex: "(go: .*: (reading|module .*: Get) .*: (dial tcp|TLS handshake|connection refused)|module lookup disabled by GOPROXY=off|verifying .*: checksum mismatch)"
         message: |-
@@ -134,9 +146,12 @@ linters:
     native_install:
       method: binary
       version: "${GO_GOLANGCI_LINT_VERSION}"
-      # golangci-lint loads the packages with the go toolchain
+      # golangci-lint loads the packages with the go toolchain, which can not be older than the Go
+      # golangci-lint is built with (go directive of its go.mod): an older host Go is replaced by a
+      # MegaLinter-managed one
       requires:
         - runtime: go
+          version: ">=1.26"
       assets:
         linux/amd64:
           url: https://github.com/golangci/golangci-lint/releases/download/v{{VERSION}}/golangci-lint-{{VERSION}}-linux-amd64.tar.gz
@@ -241,7 +256,7 @@ linters:
           ARG GO_REVIVE_VERSION=v1.17.1
         - |-
           # renovate: datasource=docker depName=golang versioning=semver
-          ARG GO_IMAGE_VERSION=1.27.4
+          ARG GO_IMAGE_VERSION=1.27.5
         - |-
           FROM golang:${GO_IMAGE_VERSION}-alpine AS revive
           ## The golang image used as a builder is a temporary workaround (https://github.com/mgechev/revive/issues/787)

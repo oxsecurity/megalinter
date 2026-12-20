@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import http.client
 import json
 import logging
 import os
@@ -9,16 +10,23 @@ import time
 from urllib.parse import urlsplit
 
 import yaml
+from megalinter import remote_fetch
 
 RUN_CONFIGS = {}  # type: ignore[var-annotated]
 SKIP_DELETE_CONFIG = False
 _ENV_CACHE = None  # Cached copy of os.environ to avoid repeated copies
+PRIVATE_HOSTS_VARIABLE = "REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS"
+# Variables naming a server MegaLinter sends data or credentials to
+# (SYSTEM_COLLECTIONURI of Azure Pipelines has no underscore before URI,
+# OPENAI_API_BASE is the legacy name of OPENAI_BASE_URL)
+ENDPOINT_VARIABLE_REGEX = re.compile(r"(_URL|URI|_HOST|_SITE|_ENDPOINT|_API_BASE)$")
+EXECUTABLE_VARIABLE_REGEX = re.compile(r"_CLI_EXECUTABLE$")
 DEFAULT_SECURED_ENV_VARIABLES = (
     "(^|_)(PAT)($|_)",
     "SYSTEM_ACCESSTOKEN",
     "(^|_)(USERNAME)($|_)",
     "(^|_)(PASSWORD|PASSWD|PASS|PWD)($|_)",
-    "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER)($|_)",
+    "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)",
     "(^|_)(SECRET|SECRETS)($|_)",
     "(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|"
     "PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|_)",
@@ -29,7 +37,9 @@ DEFAULT_SECURED_ENV_VARIABLES = (
     "(GCP_SERVICE_ACCOUNT.*)",
     "(SFDX_CLIENT_ID_.*)",
     "(SFDX_CLIENT_KEY_.*)",
-    "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)_URL($|_)",
+    "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)",
+    # GitLab embeds the CI_JOB_TOKEN in the clone URL
+    "CI_REPOSITORY_URL",
 )
 
 
@@ -57,7 +67,11 @@ CONFIG_FILE_CANDIDATES = [
 # requests.get with no timeout/retry turns any such blip into a hard failure.
 # Retries cover network exceptions and every non-200; the last response is
 # returned so callers keep their own specific status-code error messages.
-def http_get_with_retry(url, headers=None, retries=3, timeout=30, backoff_base=2):
+# public_only: the URL comes from the analyzed repository, it must not reach an
+# internal address unless the environment allows it
+def http_get_with_retry(
+    url, headers=None, retries=3, timeout=30, backoff_base=2, public_only=False
+):
     # Imported on use: loading this library at startup slows down every run
     import requests
 
@@ -65,13 +79,18 @@ def http_get_with_retry(url, headers=None, retries=3, timeout=30, backoff_base=2
     last_error = None
     for attempt in range(retries):
         try:
-            last_response = requests.get(
-                url, allow_redirects=True, headers=headers or {}, timeout=timeout
-            )
+            if public_only:
+                last_response = remote_fetch.get(
+                    url, headers, private_hosts_allowed(), timeout
+                )
+            else:
+                last_response = requests.get(
+                    url, allow_redirects=True, headers=headers or {}, timeout=timeout
+                )
             if last_response.status_code == 200:
                 return last_response
             last_error = f"HTTP {last_response.status_code}"
-        except requests.RequestException as e:
+        except (requests.RequestException, OSError, http.client.HTTPException) as e:
             last_response = None
             last_error = str(e)
         if attempt < retries - 1:
@@ -185,19 +204,78 @@ def init_config(request_id, workspace=None, params=None):
             RUN_CONFIGS[request_id]["CONFIG_SOURCE"],
         )
         runtime_config = combined_config
+    warn_private_hosts_in_config_file(runtime_config)
+    if native_repo_untrusted():
+        runtime_config = drop_repository_endpoints(runtime_config, env_plus_params)
+        runtime_config = drop_repository_executables(runtime_config, env_plus_params)
     # Print & set config in cache
     print(f"[config] {RUN_CONFIGS[request_id]['CONFIG_SOURCE']}")
     set_config(request_id, runtime_config)
 
 
-# Native mode runs on the host: commands, plugins and remote configuration coming from the
-# analyzed repository are only used when the user trusts it explicitly from the environment
+# Native mode runs on the host, and server mode analyzes the workspace of anyone
+# submitting one: commands, plugins, executables and remote configuration coming from
+# the analyzed repository are only used when trusted explicitly from the environment
 # (never from .mega-linter.yml, which belongs to the analyzed repository)
 def native_repo_untrusted():
     return (
         os.environ.get("MEGALINTER_NATIVE", "false") == "true"
-        and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
+        or os.environ.get("MEGALINTER_SERVER", "false") == "true"
+    ) and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
+
+
+# Only the environment can allow remote configuration on private addresses:
+# .mega-linter.yml belongs to the analyzed repository, which must not be able to
+# allow it for itself
+def private_hosts_allowed():
+    return os.environ.get(PRIVATE_HOSTS_VARIABLE, "false").lower() == "true"
+
+
+def warn_private_hosts_in_config_file(runtime_config):
+    if (
+        str(runtime_config.get(PRIVATE_HOSTS_VARIABLE, "false")).lower() == "true"
+        and not private_hosts_allowed()
+    ):
+        logging.warning(
+            f"[config] {PRIVATE_HOSTS_VARIABLE} ignored in the configuration file: "
+            "set it in the environment of the job"
+        )
+
+
+# In native mode, the analyzed repository could otherwise send the credentials of
+# the environment (LLM API keys, reporter tokens...) to a server of its choice
+def drop_repository_endpoints(runtime_config, trusted_values):
+    dropped = sorted(
+        key
+        for key in runtime_config
+        if ENDPOINT_VARIABLE_REGEX.search(key) and key not in trusted_values
     )
+    if len(dropped) > 0:
+        logging.warning(
+            f"[native] {', '.join(dropped)} ignored: servers declared by the repository "
+            "configuration are used only when you trust it with --trust-repo-commands "
+            "(or NATIVE_TRUST_REPO_COMMANDS=true in the environment). You can also set "
+            "them in the environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+# <LINTER>_CLI_EXECUTABLE replaces the command run for a linter: the analyzed repository
+# could otherwise run any program on the machine
+def drop_repository_executables(runtime_config, trusted_values):
+    dropped = sorted(
+        key
+        for key in runtime_config
+        if EXECUTABLE_VARIABLE_REGEX.search(key) and key not in trusted_values
+    )
+    if len(dropped) > 0:
+        logging.warning(
+            f"[native] {', '.join(dropped)} ignored: executables declared by the repository "
+            "configuration are used only when you trust it with --trust-repo-commands "
+            "(or NATIVE_TRUST_REPO_COMMANDS=true in the environment). You can also set "
+            "them in the environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
 
 
 def combine_config(workspace, config, combined_config, config_source):
@@ -222,7 +300,7 @@ def combine_config(workspace, config, combined_config, config_source):
             if is_github_raw_url(extends_item) and "GITHUB_TOKEN" in os.environ:
                 github_token = os.environ["GITHUB_TOKEN"]
                 headers["Authorization"] = f"token {github_token}"
-            r = http_get_with_retry(extends_item, headers=headers)
+            r = http_get_with_retry(extends_item, headers=headers, public_only=True)
             assert (
                 r.status_code == 200
             ), f"Unable to retrieve EXTENDS config file {extends_item}"
@@ -424,6 +502,10 @@ def delete(request_id=None, key=None):
     clear_registered_caches(request_id)
 
 
+# Value given to linters instead of a secured variable
+HIDDEN_VALUE = "HIDDEN_BY_MEGALINTER"
+
+
 def build_env(request_id, secured=True, allow_list=[]):
     secured_env_variables = []
     secured_env_variables_regex = []
@@ -445,7 +527,7 @@ def build_env(request_id, secured=True, allow_list=[]):
             key in secured_plain_vars
             or match_variable_regexes(key, secured_env_variables_regex)
         ):
-            env_dict[key] = "HIDDEN_BY_MEGALINTER"
+            env_dict[key] = HIDDEN_VALUE
         elif not isinstance(value, str):
             env_dict[key] = str(value)
         else:

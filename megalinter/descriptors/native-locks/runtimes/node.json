@@ -6,83 +6,83 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "525c9b29bb0263d687de60a4cec0e2a6db876a8eb032369e5795eca71e7c358e",
-          "size": 59802926,
+          "sha256": "beb83702da2b17cef03a9b714ece776ccdc4cc424c21d6403e4f5d12d9a74ce8",
+          "size": 59814130,
           "strip_components": 1,
-          "url": "https://nodejs.org/dist/v26.13.0/node-v26.13.0-darwin-x64.tar.gz",
+          "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-x64.tar.gz",
           "verification": [
             "checksums_url",
             "gpg:nodejs.asc"
           ]
         }
       ],
-      "version": "26.13.0"
+      "version": "26.14.0"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "d38bd5e5a2ddce6bbb5ce45e46e208337da4d51fffe611e567fd32073d6439f6",
-          "size": 58334661,
+          "sha256": "1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe",
+          "size": 58318372,
           "strip_components": 1,
-          "url": "https://nodejs.org/dist/v26.13.0/node-v26.13.0-darwin-arm64.tar.gz",
+          "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.gz",
           "verification": [
             "checksums_url",
             "gpg:nodejs.asc"
           ]
         }
       ],
-      "version": "26.13.0"
+      "version": "26.14.0"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.xz",
-          "sha256": "d28a96af6c38596f6d9d97c0ee531c13d238d757742387d1928de822d959e997",
-          "size": 34083252,
+          "sha256": "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1",
+          "size": 34762392,
           "strip_components": 1,
-          "url": "https://nodejs.org/dist/v26.13.0/node-v26.13.0-linux-x64.tar.xz",
+          "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz",
           "verification": [
             "checksums_url",
             "gpg:nodejs.asc"
           ]
         }
       ],
-      "version": "26.13.0"
+      "version": "26.14.0"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.xz",
-          "sha256": "406fe3fbde1c054adff8b297c16fdb5af6659db327c1ac8acd46b56ef1af9a92",
-          "size": 33049732,
+          "sha256": "99064162db575e6a4cf77a6c34ea278b41d535808078766ec6ebd833915e872b",
+          "size": 33346980,
           "strip_components": 1,
-          "url": "https://nodejs.org/dist/v26.13.0/node-v26.13.0-linux-arm64.tar.xz",
+          "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-arm64.tar.xz",
           "verification": [
             "checksums_url",
             "gpg:nodejs.asc"
           ]
         }
       ],
-      "version": "26.13.0"
+      "version": "26.14.0"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "dcc60d59a0746999f99064a01c020445d54d84228c691cdbf25b49ac3b59150a",
-          "size": 41157375,
+          "sha256": "3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c",
+          "size": 41097160,
           "strip_components": 1,
-          "url": "https://nodejs.org/dist/v26.13.0/node-v26.13.0-win-x64.zip",
+          "url": "https://nodejs.org/dist/v26.14.0/node-v26.14.0-win-x64.zip",
           "verification": [
             "checksums_url",
             "gpg:nodejs.asc"
           ]
         }
       ],
-      "version": "26.13.0"
+      "version": "26.14.0"
     }
   },
   "runtime": "node",
-  "spec_hash": "81865a9b467333a7932e7c92340d81c106e0a5c84f29f0c3703c19e928c7d50f"
+  "spec_hash": "f64451c27e332d70285c542fe0f06b692730a9f939f80ec2861669ac6bc248e5"
 }

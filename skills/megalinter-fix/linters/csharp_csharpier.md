@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/csharp_csharpier/>
 - Official documentation: <https://csharpier.com/>
 - Auto-fix support: **yes** — add `CSHARP_CSHARPIER` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter CSHARP_CSHARPIER --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `.csharpierrc` (custom path can be defined with `CSHARP_CSHARPIER_CONFIG_FILE`)
+- Configuration file: `.csharpierrc` (else `.csharpierrc.json`, `.csharpierrc.yaml`, `.csharpierrc.yml`, in that order; custom path can be defined with `CSHARP_CSHARPIER_CONFIG_FILE`)
 - Ignore file: `.csharpierignore`
 - Rules configuration: <https://csharpier.com/docs/Configuration>
 - How to disable rules inline: <https://csharpier.com/docs/Ignore>
