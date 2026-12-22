@@ -16247,6 +16247,7 @@
 <li>Separator classes such as <code>[\\/]</code> are read as <code>/</code></li>
 </ul>
 </li>
+<li><strong>Custom flavors including <code>REPOSITORY_KINGFISHER</code> build again</strong>: they failed with <code>Fail-closed verification requires GitHub CLI (gh)</code> since a change in the kingfisher installer. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/9992">#9992</a></li>
 <li><strong>PYTHON_PYLINT no longer fails with <code>E0015 Unrecognized option found: suggestion-mode</code></strong> on repositories without their own pylint configuration: MegaLinter's default <code>.pylintrc</code> no longer sets the option pylint 4 removed (<a href="https://github.com/oxsecurity/megalinter/issues/8419">#8419</a>)</li>
 <li><strong>SQL_SQLFLUFF no longer fails with <code>No such option '--format'</code></strong> when <code>APPLY_FIXES</code> and <code>SARIF_REPORTER</code> are both on: <code>sqlfluff fix</code> can not write SARIF, so its findings are read from its text output</li>
 <li><strong>JAVASCRIPT_ES no longer fails in native mode with <code>Cannot find module '@typescript-eslint/parser'</code></strong> when your eslint config also covers TypeScript: its native install now includes <code>typescript-eslint</code> and <code>typescript</code>, as the Docker image does</li>
