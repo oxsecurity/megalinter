@@ -99,3 +99,12 @@ version = "7.5.24"
 ecosystem = "npm"
 vulnerability.ignore = true
 reason = "Crafted-archive extraction/parsing flaws; tar is only reached by yeoman package installs and node-gyp builds that mega-linter-runner never runs (bundled generators only). Fixes only in tar 8, unsupported by pacote and node-gyp."
+
+# pillow 13.0.0 (.config/python/dev/requirements.txt) - GHSA-rr9w-vmjp-9cg9, crash
+# (SIGFPE) when ImageMath divides a crafted 32-bit TIFF by -1. Not exploitable here:
+# pillow is a development dependency, no code of this repository uses ImageMath, and
+# the only images opened are our own. 13.0.0 is the latest release.
+# Remove when a pillow release fixes it.
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+reason = "Crash in ImageMath division, never used by this repository; pillow is a development dependency opening only our own images. No fixed version exists."
