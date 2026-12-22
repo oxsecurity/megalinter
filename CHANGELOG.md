@@ -258,6 +258,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Native mode: **PYTHON_RUFF_FORMAT** installs again from a run, instead of failing with `executable(s) not found after install: ruff-format`
   - Restore the **GitHub repository cards** on linter documentation pages and on the users page, after the `gh-card.dev` service shut down (#9433)
   - **phplint**: the default configuration uses `file-extensions`, removing the deprecation warning printed by phplint 9.8 on every run
+  - Native mode: **phplint** (`PHP_PHPLINT`) no longer fails with **`APCu is not enabled`** when PHP has no APCu extension, as on most macOS and Windows machines: it stays on **9.8.3** until phplint releases its fix
   - Windows: the **Fixed** column of the summary counts the files fixed in subfolders (it showed 0 for them)
   - **Linter notices** (such as checkov `--skip-framework secrets`) are now displayed inside the section of their linter in the console log, instead of out of context before the first linter
   - Windows, native mode: linters no longer fail with **"The command line is too long"** on repositories with many files
@@ -270,7 +271,6 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **ENABLE_LINTERS** and **DISABLE_LINTERS** now log a **warning** (and show it in the tips of the reports) for names that match no linter, such as a misspelled linter key
   - The **guidance for known linter errors** (such as `[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]`) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter
   - Native mode: **nbqa-mypy** (`PYTHON_NBQA_MYPY`) now requires **Python 3.11** or later, like nbqa 1.10.0. Its native lock could not be generated anymore
-  - Native mode: **phplint** (`PHP_PHPLINT`) no longer fails with **`APCu is not enabled`** when PHP has no APCu extension, as on most macOS and Windows machines: it stays on **9.8.3** until phplint releases its fix
   - Native mode: **cfn-lint** (`CLOUDFORMATION_CFN_LINT`) now requires **Python 3.11** and **checkov** (`REPOSITORY_CHECKOV`) **Python 3.10** or later, like their latest versions
     - A Python linter is now installed with the **minimum Python version of the tool itself** when it is higher than the declared one: a tool dropping an old Python version no longer makes its native install unavailable
   - Native mode: the **Salesforce Code Analyzer** linters (`SALESFORCE_CODE_ANALYZER_*`) can be installed again, with **@salesforce/cli 2.161.16**: the dependencies of 2.160.6 were rejected by `npm ci`
