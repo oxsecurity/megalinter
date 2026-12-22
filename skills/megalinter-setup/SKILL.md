@@ -167,7 +167,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
 **Only the linters of the CI flavor are proposed.** A linter missing from the `MEGALINTER_FLAVOR` image (a Python linter with the `javascript` flavor, for example) is never proposed: CI does not run it, so a native run would report errors or apply fixes on files that CI never checks. Tell the user which ones were left out and why. They can still add any of them on purpose: it then runs only on their machine.
 
-**Runner command**: use `mega-linter-runner` from `PATH` when its `--help` lists `--native-setup`, otherwise `npx mega-linter-runner@beta`. While native mode is in beta (until MegaLinter v11), a global runner installed before native mode lacks these options, so check `--help` instead of assuming. Never pass `--release` for native commands: `beta` is the default.
+**Runner command**: always `npx mega-linter-runner@beta` while native mode is in beta (until MegaLinter v11), even when `mega-linter-runner` is on the `PATH`: that one can be older than this skill, or linked to a development checkout. `<runner>` below stands for this command. Never pass `--release` for native commands: `beta` is the default.
 
 1. **Analyze** (no linter is run, nothing is installed):
 
@@ -183,6 +183,12 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
    ```bash
    <runner> --native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT --json
    ```
+
+   The first lint **applies the fixes** allowed by `APPLY_FIXES`, so it can rewrite files of the user. Check `git status --porcelain` before the command: when files are already modified, offer to commit or stash them first. After the command, tell the user:
+
+   - which linters applied fixes: the ones with `number_fixed` above 0 in `linters[]` of `megalinter-reports/mega-linter-report.json`
+   - which files changed: show `git diff --stat`
+   - on Windows, that the files listed by `git status` but not by `git diff --stat` only had their line endings rewritten (CRLF to LF): there is nothing to review or commit in them
 
    Without the runner option (`--help` does not list it) or when the prerun fails because the installed core does not know it, add `NATIVE_LINTERS` to `.mega-linter.yml` yourself, choosing the linters from the technologies of the repository, then run `<runner> --install-linters`.
 

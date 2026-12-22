@@ -337,6 +337,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - New **`--native-setup`** option (see above) and new **`--sarif`** option (equivalent to `-e SARIF_REPORTER=true`)
   - New **`--uninstall-linters`**, **`--list-linters`** (with `--json`), **`--doctor`** and **`--prune-cache`** options: **every native command** now goes through `mega-linter-runner`, so you do not need to install the `megalinter` engine yourself
+  - When an install fails because your network or antivirus **inspects HTTPS connections** (`invalid peer certificate: UnknownIssuer`), the error now gives the variables to set: `UV_NATIVE_TLS=1`, and `NODE_USE_SYSTEM_CA=1` or `NODE_EXTRA_CA_CERTS` ([#9761](https://github.com/oxsecurity/megalinter/issues/9761))
   - The runner README and the [native mode](https://megalinter.io/latest/install-native/) and [run locally](https://megalinter.io/latest/install-locally/) pages now explain **how `mega-linter-runner` and `megalinter` fit together** (with a diagram), the requirements of each mode, and the options that were missing from the table
   - **`--native`** now honors **`--json`** and **`--prerun`**, which it ignored: `--native --prerun` ran a full lint
   - **`--json`** writes the JSON report `megalinter-reports/mega-linter-report.json`: its description said it printed it on stdout
@@ -369,6 +370,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - The **megalinter-runner** sub-agent runs native checks and returns the skipped linters
   - **megalinter-setup** now **asks where MegaLinter should run**: in CI, natively on your machine, or both (recommended), and sets up what you chose. A native-only setup needs no CI workflow file
   - **megalinter-check**, **megalinter-setup** and **megalinter-runner** now **diagnose a failing native setup with `--doctor`** and `--list-linters`, and always go through `mega-linter-runner` instead of installing the `megalinter` engine themselves
+  - Fixes from a complete walk of the [MegaLinter training](https://github.com/oxsecurity/megalinter-training) ([#9761](https://github.com/oxsecurity/megalinter/issues/9761)):
+    - **megalinter-setup** always sets up native mode with `npx mega-linter-runner@beta`, instead of an older or development runner found on the `PATH`
+    - **megalinter-setup** tells you **which linters applied fixes and which files changed** after the first native run
+    - The **megalinter-watcher** sub-agent waits for a GitHub job with `gh run watch` instead of shell loops, which needed an approval each
   - **megalinter-fix** now **edits your existing markdownlint configuration** (`.markdownlint.jsonc`, `.yaml` or `.yml`) instead of creating a `.markdownlint.json` that would replace it
 
 - Dev
