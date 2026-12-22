@@ -188,7 +188,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
    - which linters applied fixes: the ones with `number_fixed` above 0 in `linters[]` of `megalinter-reports/mega-linter-report.json`
    - which files changed: show `git diff --stat`
-   - on Windows, that the files listed by `git status` but not by `git diff --stat` only had their line endings rewritten (CRLF to LF): there is nothing to review or commit in them
+   - on Windows, that the files listed by `git status` but not by `git diff --stat` only had their line endings rewritten (CRLF to LF): there is nothing to review or commit in them. When there are some, offer to add the `.gitattributes` described in <https://megalinter.io/latest/install-native/#line-endings-on-windows>
 
    Without the runner option (`--help` does not list it) or when the prerun fails because the installed core does not know it, add `NATIVE_LINTERS` to `.mega-linter.yml` yourself, choosing the linters from the technologies of the repository, then run `<runner> --install-linters`.
 

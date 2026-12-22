@@ -374,6 +374,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **megalinter-setup** always sets up native mode with `npx mega-linter-runner@beta`, instead of an older or development runner found on the `PATH`
     - **megalinter-setup** tells you **which linters applied fixes and which files changed** after the first native run
     - The **megalinter-watcher** sub-agent waits for a GitHub job with `gh run watch` instead of shell loops, which needed an approval each
+    - The [native mode](https://megalinter.io/latest/install-native/#line-endings-on-windows) page explains how to **avoid files listed as modified on Windows** when fixes only change their line endings, with `eol=lf` in `.gitattributes`
   - **megalinter-fix** now **edits your existing markdownlint configuration** (`.markdownlint.jsonc`, `.yaml` or `.yml`) instead of creating a `.markdownlint.json` that would replace it
 
 - Dev
