@@ -107,7 +107,7 @@ plugins:
     author: "[Sonu Kapoor](https://github.com/sonukapoor)"
   # raivana for MCP server configs used by AI coding agents
   - name: raivana
-    description: Checks the MCP server configs committed to a repository (.mcp.json, .cursor/mcp.json, .vscode/mcp.json, .gemini/settings.json) for servers that together give an AI agent the lethal trifecta for prompt injection, plaintext secrets and unpinned packages (REPOSITORY_RAIVANA)
+    description: Checks the MCP server configs that AI coding agents read from a repository for servers that together give an agent the lethal trifecta for prompt injection, plus plaintext secrets and unpinned packages (REPOSITORY_RAIVANA)
     docUrl: https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md
     pluginUrl: https://raw.githubusercontent.com/michaelcgood/raivana/main/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml
     author: "[Michael Good](https://github.com/michaelcgood)"
