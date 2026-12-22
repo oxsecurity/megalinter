@@ -16,6 +16,15 @@ Plugin to lint GNU Awk files
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-gawk/refs/heads/main/mega-linter-plugin-gawk/gawk.megalinter-descriptor.yml
+```
+
 ## gawk documentation
 
 - Visit [Official Web Site](https://www.gnu.org/software/gawk/){target=_blank}
@@ -24,7 +33,7 @@ Plugin to lint GNU Awk files
 
 ## Configuration in MegaLinter
 
-- Enable gawk by adding `AWK_GAWK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `AWK_GAWK` to `ENABLE_LINTERS` if needed.
 - Disable gawk by adding `AWK_GAWK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                             | Description                                                                                                                                                                                                         | Default value      |
@@ -43,15 +52,6 @@ Plugin to lint GNU Awk files
 | AWK_GAWK_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                |
 | AWK_GAWK_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`              |
 | AWK_GAWK_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['bash']`         |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-gawk/refs/heads/main/mega-linter-plugin-gawk/gawk.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -86,9 +86,9 @@ RUN apk add --no-cache 'gawk=~5' && gawk --version | grep -Eq '^GNU Awk 5\.'
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 

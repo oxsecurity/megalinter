@@ -12,6 +12,7 @@ from megalinter.run import enable_crash_diagnostics
 from pygments import lexers
 from server.errors import MegalinterServerException
 from server.types import AnalysisRequestInput, AnalysisStatus
+from server.uploads import get_upload_dir
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +100,7 @@ class MegaLinterAnalysis:
     # Init by getting uploaded file(s)
     def init_from_file_upload(self, file_upload_id):
         temp_dir = self.create_temp_dir()
-        upload_dir = os.path.join("/tmp/server-files", file_upload_id)
+        upload_dir = get_upload_dir(file_upload_id)
         if os.path.exists(upload_dir):
             zip_files = glob.glob(upload_dir + "/*.zip")
             if len(zip_files) == 1:

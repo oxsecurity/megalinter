@@ -20,6 +20,7 @@ PRIVATE_HOSTS_VARIABLE = "REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS"
 # (SYSTEM_COLLECTIONURI of Azure Pipelines has no underscore before URI,
 # OPENAI_API_BASE is the legacy name of OPENAI_BASE_URL)
 ENDPOINT_VARIABLE_REGEX = re.compile(r"(_URL|URI|_HOST|_SITE|_ENDPOINT|_API_BASE)$")
+EXECUTABLE_VARIABLE_REGEX = re.compile(r"_CLI_EXECUTABLE$")
 DEFAULT_SECURED_ENV_VARIABLES = (
     "(^|_)(PAT)($|_)",
     "SYSTEM_ACCESSTOKEN",
@@ -206,19 +207,21 @@ def init_config(request_id, workspace=None, params=None):
     warn_private_hosts_in_config_file(runtime_config)
     if native_repo_untrusted():
         runtime_config = drop_repository_endpoints(runtime_config, env_plus_params)
+        runtime_config = drop_repository_executables(runtime_config, env_plus_params)
     # Print & set config in cache
     print(f"[config] {RUN_CONFIGS[request_id]['CONFIG_SOURCE']}")
     set_config(request_id, runtime_config)
 
 
-# Native mode runs on the host: commands, plugins and remote configuration coming from the
-# analyzed repository are only used when the user trusts it explicitly from the environment
+# Native mode runs on the host, and server mode analyzes the workspace of anyone
+# submitting one: commands, plugins, executables and remote configuration coming from
+# the analyzed repository are only used when trusted explicitly from the environment
 # (never from .mega-linter.yml, which belongs to the analyzed repository)
 def native_repo_untrusted():
     return (
         os.environ.get("MEGALINTER_NATIVE", "false") == "true"
-        and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
-    )
+        or os.environ.get("MEGALINTER_SERVER", "false") == "true"
+    ) and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
 
 
 # Only the environment can allow remote configuration on private addresses:
@@ -250,6 +253,24 @@ def drop_repository_endpoints(runtime_config, trusted_values):
     if len(dropped) > 0:
         logging.warning(
             f"[native] {', '.join(dropped)} ignored: servers declared by the repository "
+            "configuration are used only when you trust it with --trust-repo-commands "
+            "(or NATIVE_TRUST_REPO_COMMANDS=true in the environment). You can also set "
+            "them in the environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+# <LINTER>_CLI_EXECUTABLE replaces the command run for a linter: the analyzed repository
+# could otherwise run any program on the machine
+def drop_repository_executables(runtime_config, trusted_values):
+    dropped = sorted(
+        key
+        for key in runtime_config
+        if EXECUTABLE_VARIABLE_REGEX.search(key) and key not in trusted_values
+    )
+    if len(dropped) > 0:
+        logging.warning(
+            f"[native] {', '.join(dropped)} ignored: executables declared by the repository "
             "configuration are used only when you trust it with --trust-repo-commands "
             "(or NATIVE_TRUST_REPO_COMMANDS=true in the environment). You can also set "
             "them in the environment"

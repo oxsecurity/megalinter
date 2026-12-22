@@ -71,10 +71,10 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |                                                                                                                                                                                           Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       133        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        99        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       129        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
 |      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)   | Optimized for security                          |        23        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        58        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
 
 ## Behind the scenes
 
@@ -208,7 +208,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_linux_amd64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_linux_amd64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -218,7 +218,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_linux_arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_linux_arm64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -228,7 +228,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_darwin_amd64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_darwin_amd64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -238,7 +238,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_darwin_arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_darwin_arm64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -248,7 +248,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt.exe" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.3/terragrunt_windows_amd64.exe &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt.exe" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_windows_amd64.exe &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

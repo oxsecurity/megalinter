@@ -17,6 +17,15 @@ Plugin to check and validate markdown links exist and working
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/shiranr/linkcheck/main/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml
+```
+
 ## linkcheck documentation
 
 - Visit [Official Web Site](https://github.com/shiranr/linkcheck#readme){target=_blank}
@@ -25,7 +34,7 @@ Plugin to check and validate markdown links exist and working
 
 ## Configuration in MegaLinter
 
-- Enable linkcheck by adding `MDLINKCHECK_LINKCHECK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `MDLINKCHECK_LINKCHECK` to `ENABLE_LINTERS` if needed.
 - Disable linkcheck by adding `MDLINKCHECK_LINKCHECK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 - Enable **autofixes** by adding `MDLINKCHECK_LINKCHECK` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
@@ -46,15 +55,6 @@ Plugin to check and validate markdown links exist and working
 | MDLINKCHECK_LINKCHECK_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`              |
 | MDLINKCHECK_LINKCHECK_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`            |
 | MDLINKCHECK_LINKCHECK_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['linkcheck']`  |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/shiranr/linkcheck/main/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -99,9 +99,9 @@ RUN export GO111MODULE=on && go install github.com/shiranr/linkcheck@v2.0.1.beta
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 

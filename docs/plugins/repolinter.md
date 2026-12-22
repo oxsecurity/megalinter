@@ -17,6 +17,15 @@ Plugin to run TODO Group's repolinter to look for repository best practices (dep
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-repolinter/main/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml
+```
+
 ## repolinter documentation
 
 - Visit [Official Web Site](https://github.com/todogroup/repolinter#readme){target=_blank}
@@ -26,7 +35,7 @@ Plugin to run TODO Group's repolinter to look for repository best practices (dep
 
 ## Configuration in MegaLinter
 
-- Enable repolinter by adding `REPOSITORY_REPOLINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `REPOSITORY_REPOLINTER` to `ENABLE_LINTERS` if needed.
 - Disable repolinter by adding `REPOSITORY_REPOLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                           | Description                                                                                                                                                                                                                                                             | Default value     |
@@ -46,15 +55,6 @@ Plugin to run TODO Group's repolinter to look for repository best practices (dep
 | REPOSITORY_REPOLINTER_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`               |
 | REPOSITORY_REPOLINTER_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`             |
 | REPOSITORY_REPOLINTER_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['repolinter']`  |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-repolinter/main/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -92,9 +92,9 @@ RUN npm install --global repolinter@0.12.0
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 

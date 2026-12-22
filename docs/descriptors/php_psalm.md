@@ -39,7 +39,7 @@ psalm runs [without Docker](https://megalinter.io/beta/install-native/): add `PH
 
 ## psalm documentation
 
-- Version in MegaLinter: **Psalm.7.21.1@**
+- Version in MegaLinter: **Psalm.7.29.0@**
 - Visit [Official Web Site](https://psalm.dev){target=_blank}
 - See [How to configure psalm rules](https://psalm.dev/docs/running_psalm/configuration/){target=_blank}
 - MegaLinter uses `psalm.xml` when found in the workspace or in its rules directories, otherwise the first of `psalm.xml.dist`, `psalm.dist.xml` found there
@@ -89,9 +89,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        58        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
 
 ## Behind the scenes
 
@@ -196,6 +196,10 @@ Surfacing issues:
     --taint-analysis, --track-tainted-input, --security-analysis
         Run Psalm in taint analysis mode – see https://psalm.dev/docs/security_analysis for more info
 
+    --no-taint-analysis
+        Skip taint analysis for this run, even if runTaintAnalysis is true. Some type issues
+        are only reported with taint analysis on, so finish with a run without this flag.
+
     --dump-taint-graph=OUTPUT_PATH
         Output the taint graph using the DOT language – requires --taint-analysis
 
@@ -230,7 +234,8 @@ Output:
         FORCE_COLOR set to a non-empty value forces colors on instead.
 
     --output-format=console
-        Changes the output format.
+        Changes the output format. Defaults to console, to compact when an AI coding agent is
+        driving the shell.
         Available formats:
             by-issue-level, checkstyle, codeclimate, compact, console, count, emacs,
             github, json, json-summary, junit, phpstorm, pylint, sarif, sonarqube,
@@ -241,12 +246,13 @@ Output:
 
     --no-progress
         Disable the progress indicator.
-        Auto-enabled when an AI coding agent is driving the shell
-        (CI always keeps its phase breadcrumbs).
+        Auto-enabled when an AI coding agent is driving the shell,
+        even if CI is set too.
 
     --long-progress
         Use a progress indicator suitable for Continuous Integration logs.
         Auto-enabled in CI and when stderr is not attached to a terminal.
+        Also brings the progress back under an AI coding agent.
 
     --stats
         Shows a breakdown of Psalm’s ability to infer types in the codebase
@@ -295,6 +301,11 @@ Caching:
 Miscellaneous:
     -h, --help
         Display this help message
+
+    --explain=ISSUE
+        Print the documentation of an issue: what it means, an example and how to fix it.
+        ISSUE is an issue type (PossiblyNullReference), a shortcode (83) or a link (https://psalm.dev/083).
+        Needs no config file. Exits with 1 when the issue is unknown.
 
     -v, --version
         Display the Psalm version
@@ -349,6 +360,9 @@ Miscellaneous:
 
     --language-server
         Run Psalm Language Server
+
+    --mcp
+        Run the MCP server for AI agents (see psalm-mcp --help)
 ```
 
 ### Installation on mega-linter Docker image
@@ -362,7 +376,7 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=vimeo/psalm
-ARG PHP_VIMEO_PSALM_VERSION=7.21.1
+ARG PHP_VIMEO_PSALM_VERSION=7.29.0
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require vimeo/psalm:${PHP_VIMEO_PSALM_VERSION}
 
 ```
@@ -392,7 +406,7 @@ NATIVE_LINTERS: [PHP_PSALM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PSALM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.21.1/psalm.phar &&
+    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.29.0/psalm.phar &&
       chmod +x "$INSTALL_DIR/psalm.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # psalm: run php "$INSTALL_DIR/psalm.phar"
@@ -403,7 +417,7 @@ NATIVE_LINTERS: [PHP_PSALM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PSALM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.21.1/psalm.phar &&
+    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.29.0/psalm.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # psalm: run php "$INSTALL_DIR/psalm.phar"
     ```

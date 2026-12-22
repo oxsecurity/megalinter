@@ -17,6 +17,7 @@
   - `GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
   - `GO_GOLANGCI_LINT_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
+  - `GO_GOLANGCI_LINT_ERROR_MISSING_GO_MOD`
   - `GO_GOLANGCI_LINT_ERROR_MODULE_DOWNLOAD`
   - `GO_GOLANGCI_LINT_ERROR_CONFIG_INVALID`
   - `GO_GOLANGCI_LINT_ERROR_TYPECHECK`

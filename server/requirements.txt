@@ -1,10 +1,10 @@
 aiofiles==25.1.0
 gitpython==3.2.1
-fastapi==0.165.0
+fastapi==0.165.2
 h11==0.16.0
 python-multipart==0.0.34
 pygments==2.21.0
 uvicorn[standard]==0.55.0
 redis==8.2.0
 rq==3.0.1
-idna==3.20
+idna==3.21

@@ -21,6 +21,15 @@ Static security linter for GitLab CI/CD configuration files (GITLAB_GLSEC)
 
 It runs offline and needs no GitLab API token.
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml
+```
+
 ## glsec documentation
 
 - Visit [Official Web Site](https://github.com/glsec/glsec#readme){target=_blank}
@@ -32,7 +41,7 @@ It runs offline and needs no GitLab API token.
 
 ## Configuration in MegaLinter
 
-- Enable glsec by adding `GITLAB_GLSEC` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `GITLAB_GLSEC` to `ENABLE_LINTERS` if needed.
 - Disable glsec by adding `GITLAB_GLSEC` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                         | Default value                                        |
@@ -51,15 +60,6 @@ It runs offline and needs no GitLab API token.
 | GITLAB_GLSEC_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                                  |
 | GITLAB_GLSEC_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                                |
 | GITLAB_GLSEC_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['glsec']`                                          |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -106,9 +106,9 @@ RUN GLSEC_VERSION=1.31.0 && \
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 

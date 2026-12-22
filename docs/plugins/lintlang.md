@@ -17,7 +17,24 @@ Deterministic offline linter for AI agent instructions, tool definitions and pro
 
 > ⚠️ **Required items are missing in this plugin** (native mode): see [MegaLinter checks](#megalinter-checks).
 
-This catalog entry uses the Docker descriptor. For a local scan without Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).
+This catalog entry uses the Docker descriptor. For a local scan without
+Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).
+
+[Try a public SKILL.md](https://lintlang.ai/playground?mode=skill#github=hermes-labs-ai/lintlang/blob/6f72b73f07ec617feb04a0e119da6309dec19951/examples/real-world/retry-bounds/fixtures/unbounded/retry-example/SKILL.md)
+before changing CI. Select **Load file** to fetch it from GitHub, then
+**Run scan**. H2 flags the unbounded retry on line 12.
+
+With default activation, append the descriptor to PLUGINS and
+leave ENABLE_LINTERS unset to keep other checks active.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
+```
 
 ## lintlang documentation
 
@@ -29,7 +46,7 @@ This catalog entry uses the Docker descriptor. For a local scan without Docker, 
 
 ## Configuration in MegaLinter
 
-- Enable lintlang by adding `AI_LINTLANG` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `AI_LINTLANG` to `ENABLE_LINTERS` if needed.
 - Disable lintlang by adding `AI_LINTLANG` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                | Description                                                                                                                                                                                                         | Default value                                                                                                                                                               |
@@ -48,15 +65,6 @@ This catalog entry uses the Docker descriptor. For a local scan without Docker, 
 | AI_LINTLANG_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                                                                                                                                                         |
 | AI_LINTLANG_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                                                                                                                                                       |
 | AI_LINTLANG_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['lintlang']`                                                                                                                                                              |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -91,13 +99,13 @@ RUN pip install --no-cache-dir lintlang==0.10.0
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-13, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-15, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

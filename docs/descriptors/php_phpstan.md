@@ -32,7 +32,7 @@ phpstan runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## phpstan documentation
 
-- Version in MegaLinter: **2.3.7**
+- Version in MegaLinter: **2.4.0**
 - Visit [Official Web Site](https://phpstan.org/){target=_blank}
 - See [How to configure phpstan rules](https://phpstan.org/config-reference#neon-format){target=_blank}
 - MegaLinter uses `phpstan.neon.dist` when found in the workspace or in its rules directories, otherwise the first of `.phpstan.neon`, `phpstan.neon`, `.phpstan.neon.dist`, `.phpstan.dist.neon`, `phpstan.dist.neon` found there
@@ -72,9 +72,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        58        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
 
 ## Behind the scenes
 
@@ -139,7 +139,7 @@ Options:
       --fix                                    Fix auto-fixable errors (experimental)
       --fix-ignored                            Fix auto-fixable ignored errors, can be combined with --fix (experimental)
       --fix-round                              (Internal) Run one round of --fix and print its counts as JSON
-      --fixed-ignored-in=FIXED-IGNORED-IN      (Internal) Files changed by the previous rounds of --fix-ignored (multiple values allowed)
+      --fixed-files=FIXED-FILES                (Internal) JSON file with the list of the files changed by the previous rounds of --fix
       --watch                                  Launch PHPStan Pro
       --pro                                    Launch PHPStan Pro
       --fail-without-result-cache              Return non-zero exit code when result cache is not used
@@ -162,11 +162,11 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=phpstan/phpstan
-ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.3.7
+ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.4.0
 # renovate: datasource=packagist depName=phpstan/extension-installer
-ARG PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION=1.4.3
+ARG PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION=1.4.4
 # renovate: datasource=packagist depName=bartlett/sarif-php-converters
-ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.8.2
+ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.9.0
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer config --global allow-plugins.phpstan/extension-installer true && composer global require phpstan/phpstan:${PHP_PHPSTAN_PHPSTAN_VERSION} phpstan/extension-installer:${PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION} bartlett/sarif-php-converters:${PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION}
 ```
 
@@ -195,7 +195,7 @@ NATIVE_LINTERS: [PHP_PHPSTAN]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPSTAN"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar &&
       chmod +x "$INSTALL_DIR/phpstan.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # phpstan: run php "$INSTALL_DIR/phpstan.phar"
@@ -206,7 +206,7 @@ NATIVE_LINTERS: [PHP_PHPSTAN]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPSTAN"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # phpstan: run php "$INSTALL_DIR/phpstan.phar"
     ```

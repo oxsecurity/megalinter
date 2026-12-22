@@ -19,6 +19,15 @@ Plugin to validate [Logstash](https://www.elastic.co/guide/en/logstash/current/c
 
 &#x27;mustache&#x27; is a Logstash configuration file parser that will check for valid syntax
 
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/one-acre-fund/mega-linter-plugin-logstash/main/mega-linter-plugin-logstash/logstash.megalinter-descriptor.yml
+```
+
 ## mustache documentation
 
 - Visit [Official Web Site](https://github.com/breml/logstash-config#readme){target=_blank}
@@ -27,7 +36,7 @@ Plugin to validate [Logstash](https://www.elastic.co/guide/en/logstash/current/c
 
 ## Configuration in MegaLinter
 
-- Enable mustache by adding `LOGSTASH_MUSTACHE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `LOGSTASH_MUSTACHE` to `ENABLE_LINTERS` if needed.
 - Disable mustache by adding `LOGSTASH_MUSTACHE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                      | Description                                                                                                                                                                                                         | Default value      |
@@ -47,15 +56,6 @@ Plugin to validate [Logstash](https://www.elastic.co/guide/en/logstash/current/c
 | LOGSTASH_MUSTACHE_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`              |
 | LOGSTASH_MUSTACHE_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['mustache']`     |
 | LOGSTASH_DIRECTORY                            | Directory containing LOGSTASH files (use `any` to always activate the linter)                                                                                                                                       | `logstash`         |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/one-acre-fund/mega-linter-plugin-logstash/main/mega-linter-plugin-logstash/logstash.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -94,9 +94,9 @@ RUN ML_THIRD_PARTY_DIR="/third-party/mustache" \\
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 
