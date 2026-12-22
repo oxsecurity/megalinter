@@ -161,7 +161,7 @@ ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.4.0
 # renovate: datasource=packagist depName=phpstan/extension-installer
 ARG PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION=1.4.4
 # renovate: datasource=packagist depName=vimeo/psalm
-ARG PHP_VIMEO_PSALM_VERSION=7.30.0
+ARG PHP_VIMEO_PSALM_VERSION=7.31.0
 # renovate: datasource=packagist depName=overtrue/phplint
 ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.4
 # renovate: datasource=packagist depName=friendsofphp/php-cs-fixer
