@@ -1113,3 +1113,8 @@ CVE-2026-137940
 # workspace files: at worst one failed CI job, no live service.
 # Remove when csharpier and devskim ship YamlDotNet >= 18.1.2.
 CVE-2026-142212
+# docutils 0.22.4 (CVE-2026-144963, fixed in 0.23.1) in the snakemake venv: TeX
+# injection through image URIs in the LaTeX writer. snakemake 9.27.2, the latest
+# release, requires docutils < 0.23. MegaLinter only runs snakemake --lint, which
+# never writes LaTeX. Remove when snakemake accepts docutils 0.23.
+CVE-2026-144963
