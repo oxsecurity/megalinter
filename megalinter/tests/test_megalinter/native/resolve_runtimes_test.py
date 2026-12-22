@@ -1,5 +1,6 @@
 import os
 import unittest
+import zipfile
 from unittest import mock
 
 import megalinter
@@ -10,6 +11,7 @@ from megalinter.native.installer import (
     host_version_matches,
     tool_names,
 )
+from megalinter.native.lock import load_runtime_lock
 from megalinter.native.resolve import (
     NativeLinterSpec,
     apply_native_overrides,
@@ -18,7 +20,15 @@ from megalinter.native.resolve import (
     resolve_version_reference,
     spec_from_linter,
 )
-from megalinter.native.runtimes import ask_user, satisfies, version_tuple
+from megalinter.native.runtimes import (
+    ask_user,
+    load_runtime_catalog,
+    provision_runtime,
+    satisfies,
+    version_tuple,
+)
+
+from megalinter.tests.test_megalinter.native.native_home import NativeHomeTestCase
 
 MEGALINTER_DESCRIPTORS = os.path.join(
     os.path.dirname(megalinter.__file__), "descriptors"
@@ -160,6 +170,35 @@ class VersionTest(unittest.TestCase):
 # The complete native_install validation (JSON schema, platforms, versions) runs in the build
 # and in the "Native descriptors and locks" CI job: these tests only use the core dependencies,
 # so that they can run inside the Docker images
+class PhpProvisionTest(NativeHomeTestCase):
+    def test_superseded_build_is_looked_for_in_the_archives(self):
+        calls = []
+
+        def fake_fetch(url, sha256, *_args, fallback_url=None):
+            calls.append((url, sha256, fallback_url))
+            archive = os.path.join(self.home, "php.zip")
+            with zipfile.ZipFile(archive, "w") as content:
+                content.writestr("php.exe", "php")
+            return archive
+
+        with (
+            mock.patch("megalinter.native.runtimes.fetch_verified", fake_fetch),
+            mock.patch(
+                "megalinter.native.runtimes.current_platform",
+                return_value="windows/amd64",
+            ),
+        ):
+            runtime = provision_runtime("php", load_runtime_catalog()["php"], self.home)
+        self.assertTrue(
+            os.path.isfile(os.path.join(runtime.path_dirs[0], "php.exe")),
+        )
+        asset = load_runtime_lock("php")["platforms"]["windows/amd64"]["assets"][0]
+        folder, name = asset["url"].rsplit("/", 1)
+        self.assertEqual(
+            calls, [(asset["url"], asset["sha256"], f"{folder}/archives/{name}")]
+        )
+
+
 class DescriptorsTest(unittest.TestCase):
     def test_every_linter_resolves_its_native_install(self):
         # The descriptors of MegaLinter itself: in the Docker images, test plugins are also
