@@ -11,7 +11,6 @@ from megalinter.native.installer import (
     host_version_matches,
     tool_names,
 )
-from megalinter.native.lock import load_runtime_lock
 from megalinter.native.resolve import (
     NativeLinterSpec,
     apply_native_overrides,
@@ -172,6 +171,14 @@ class VersionTest(unittest.TestCase):
 # so that they can run inside the Docker images
 class PhpProvisionTest(NativeHomeTestCase):
     def test_superseded_build_is_looked_for_in_the_archives(self):
+        # The Docker images, where these tests also run, do not ship the native locks
+        releases = "https://windows.php.net/downloads/releases"
+        name = "php-8.6.0-nts-Win32-vs18-x64.zip"
+        asset = {"url": f"{releases}/{name}", "sha256": "a" * 64, "archive": "zip"}
+        lock = {
+            "runtime": "php",
+            "platforms": {"windows/amd64": {"version": "8.6.0", "assets": [asset]}},
+        }
         calls = []
 
         def fake_fetch(url, sha256, *_args, fallback_url=None):
@@ -184,6 +191,9 @@ class PhpProvisionTest(NativeHomeTestCase):
         with (
             mock.patch("megalinter.native.runtimes.fetch_verified", fake_fetch),
             mock.patch(
+                "megalinter.native.runtimes.load_runtime_lock", return_value=lock
+            ),
+            mock.patch(
                 "megalinter.native.runtimes.current_platform",
                 return_value="windows/amd64",
             ),
@@ -192,10 +202,8 @@ class PhpProvisionTest(NativeHomeTestCase):
         self.assertTrue(
             os.path.isfile(os.path.join(runtime.path_dirs[0], "php.exe")),
         )
-        asset = load_runtime_lock("php")["platforms"]["windows/amd64"]["assets"][0]
-        folder, name = asset["url"].rsplit("/", 1)
         self.assertEqual(
-            calls, [(asset["url"], asset["sha256"], f"{folder}/archives/{name}")]
+            calls, [(asset["url"], asset["sha256"], f"{releases}/archives/{name}")]
         )
 
 
