@@ -35,7 +35,7 @@ from docker_pulls_chart import generate_docker_pulls_chart
 from docker_stats import update_docker_pulls_counter
 from giturlparse import parse
 from megalinter import config, plugin_audit, plugin_factory, utils
-from megalinter.constants import (
+from megalinter.constants import (  # ML_DOCKER_IMAGE,  # used only by the Docker Hub badges, disabled below
     DEFAULT_DOCKERFILE_APK_PACKAGES,
     DEFAULT_DOCKERFILE_ARGS,
     DEFAULT_DOCKERFILE_BUILD_APK_PACKAGES,
@@ -50,7 +50,6 @@ from megalinter.constants import (
     DEFAULT_REPORT_FOLDER_NAME,
     DESCRIPTOR_YAML_LOADER,
     ML_DOC_URL_BASE,
-    # ML_DOCKER_IMAGE,  # used only by the Docker Hub badges, disabled below
     ML_DOCKER_IMAGE_WITH_HOST,
     ML_REPO,
     ML_REPO_URL,
