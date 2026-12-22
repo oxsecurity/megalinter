@@ -178,6 +178,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
+    - To accept the errors you have today without failing, set it to that number plus one
+    - The schema description now says so too, and no existing configuration changes meaning
   - **`skip fix` in a commit message now stops MegaLinter from applying its fixes on pull requests**, as it already did on pushes: with the default `APPLY_FIXES_EVENT: pull_request`, the bot committed its fixes even when the last commit of the branch said `skip fix`
     - New workflows generated with `npx mega-linter-runner --install` include the fix
     - In an existing `.github/workflows/mega-linter.yml`, add the `Check skip fix in last commit message` step (`id: skipfix`) after `Checkout Code`, and replace `!contains(github.event.head_commit.message, 'skip fix')` with `steps.skipfix.outputs.skip != 'true'` in the four fix steps, see [GitHub Action installation](https://megalinter.io/latest/install-github/)

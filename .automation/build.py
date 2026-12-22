@@ -2105,7 +2105,8 @@ def build_linter_doc_body(linter, plugin=None):
                     "description": (
                         f"{linter.name}: "
                         f"If the number of errors found is less than this value, {linter.name} doesn't "
-                        "make MegaLinter fail"
+                        "make MegaLinter fail. Set it to the current number of errors plus "
+                        "one to accept the errors you have today."
                     ),
                     "title": (
                         f"{title_prefix}{linter.name}: Errors stop blocking "
