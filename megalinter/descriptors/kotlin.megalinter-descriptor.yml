@@ -46,8 +46,9 @@ linters:
       - project
     cli_lint_mode_project_exclude_arg_name: ""
     cli_lint_mode_project_exclude_arg_value: "!**/{{DIR}}/**"
-    cli_lint_errors_count: regex_sum
-    cli_lint_errors_regex: '\s+[\w\-_]+:[\w\-_]+: ([0-9]+)'
+    # One line per violation, ending with the rule in parentheses (empty for a file that can not be parsed)
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '[\s:]\d+:\d+:? .*\((?:[\w\-]+:[\w\-]+)?\)'
     cli_sarif_args:
       - --reporter=sarif,output={{SARIF_OUTPUT_FILE}}
     common_linter_errors:
