@@ -26,7 +26,6 @@ from megalinter.native.runtimes import (
     satisfies,
     version_tuple,
 )
-
 from megalinter.tests.test_megalinter.native.native_home import NativeHomeTestCase
 
 MEGALINTER_DESCRIPTORS = os.path.join(
