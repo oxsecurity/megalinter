@@ -80,6 +80,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     | **Total, 3 commands**                                   | 67.28 s | 27.92 s | -59 % |
 
     Before: published beta, 6 linters chosen by the agent. After: 5 linters proposed, the one scanning the whole repository is left to CI. Measured once per flow, with an antivirus active.
+  - Docker images now run on **Python 3.14.11**, which fixes several CVEs of the Python standard library. It is the same version everywhere: flavors, linter images, server, CI and local development
   - The native **results cache** now also works when the **SARIF** report is enabled: the files without any finding are still not linted again
   - **Lighter Docker images**: the main image download shrinks by **21%**, with the same linters and the same behavior (#9497)
     - The Rust toolchain used by `RUST_CLIPPY` is now installed once instead of twice
