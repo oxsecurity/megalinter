@@ -403,6 +403,8 @@ When you don't know what option to select, please use default values`,
         APPLY_FIXES: this.props.applyFixes === true ? "all" : "none",
         DEFAULT_BRANCH: this.props.defaultBranch,
         DISABLE: this.disable === true ? "DISABLE:" : "# DISABLE:",
+        // prettier and yamllint refuse indented comments below a commented key
+        DISABLE_INDENT: this.disable === true ? "  " : "",
         COPYPASTE: this.configCopyPaste,
         SPELL: this.configSpell,
         MEGALINTER_FLAVOR: this.props.flavor,
