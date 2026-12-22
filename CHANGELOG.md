@@ -16,6 +16,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **stylelint-config-sass-guidelines** is no longer bundled in the MegaLinter images: it does not support **stylelint 18** yet
     - If your stylelint configuration `extends` it, switch to another shared config such as `stylelint-config-standard-scss`
     - Or install it yourself with `CSS_STYLELINT_PRE_COMMANDS` once a release supporting stylelint 18 is published
+  - **ktlint 2** (`KOTLIN_KTLINT`) can report new errors on code that passed with ktlint 1 (#10009)
+    - Rules now **enabled by default**: `kdoc`, `when-entry-bracing`, `mixed-condition-operators`, `square-brackets-spacing`, `blank-line-between-when-conditions` and `then-spacing`. Disable one in `.editorconfig`, for example `ktlint_standard_kdoc = disabled`
+    - **Renamed rules**: `no-semi` is now `semicolon`, and `context-receiver-list-wrapping` is now `context-parameter-list-wrapping`. Update their names in your `.editorconfig` and `@Suppress` annotations
+    - In [native mode](https://megalinter.io/latest/install-native/), ktlint needs **Java 17 or later**. When your machine has no suitable version, MegaLinter can install its own Java 21 (`NATIVE_INSTALL_RUNTIMES`)
 
 - Core
 
