@@ -105,3 +105,9 @@ plugins:
     docUrl: https://owasp.org/cve-lite-cli/docs/workflow-integration#megalinter
     pluginUrl: https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml
     author: "[Sonu Kapoor](https://github.com/sonukapoor)"
+  # minutelint
+  - name: minutelint
+    description: Finds the GitHub Actions minutes your workflows waste
+    docUrl: https://github.com/kundan121/minutelint#install
+    pluginUrl: https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml
+    author: "[Kundan Singh Sorout](https://github.com/kundan121)"
