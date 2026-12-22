@@ -1150,7 +1150,7 @@ ENV MYPY_CACHE_DIR=/tmp/.mypy_cache
 # evicted from the final layers
 RUN apk add --no-cache --virtual .r-build-deps gcc g++ make musl-dev linux-headers libffi-dev libxml2-dev R-dev \
     && mkdir -p /home/r-library \
-    && cp -r /usr/lib/R/library/ /home/r-library/ \
+    && cp -R /usr/lib/R/library/ /home/r-library/ \
     && Rscript -e "install.packages(c('lintr','purrr','jsonlite'), repos = 'https://cloud.r-project.org/')" \
     && R -e "install.packages(list.dirs('/home/r-library',recursive = FALSE), repos = NULL, type = 'source')" \
     && apk del .r-build-deps
