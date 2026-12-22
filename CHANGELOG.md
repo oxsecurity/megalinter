@@ -686,7 +686,6 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.27.0@ to **Psalm.7.28.0@** on 2026-12-19
   - [psalm](https://psalm.dev) from Psalm.7.28.0@ to **Psalm.7.29.0@** on 2026-12-20
   - [vale](https://vale.sh/) from 3.29.0 to **3.30.0** on 2026-12-20
-  - [phplint](https://github.com/overtrue/phplint) from 9.8.4 to **9.8.3** on 2026-12-22
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
