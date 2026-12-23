@@ -303,6 +303,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - The **[SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/)** page explains how to show MegaLinter findings in the **GitLab** Security tab and merge requests, with a `.gitlab-ci.yml` example ([#9981](https://github.com/oxsecurity/megalinter/issues/9981))
   - The **[plugin catalog](https://megalinter.io/latest/plugins/)** now explains when native mode loads plugin descriptors and which installation steps it skips
   - New **[home page](https://megalinter.io/latest/)** in the ox.security colors
     - The MegaLinter logo with its ox and llama mascots, "Powered by OX Security", and a real native run

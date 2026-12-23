@@ -35,6 +35,38 @@ The job needs the `security-events: write` permission.
 
 The report holds one SARIF run, named **MegaLinter**, with the findings of every linter: each rule id starts with the linter key (`PYTHON_BANDIT/B311`). GitHub code scanning accepts at most 25 runs in one upload, fewer than the linters of most MegaLinter runs. Set `SARIF_REPORTER_MERGE_RUNS: false` to get one run per linter, for tools that need it: the report of each linter is also in `megalinter-reports/sarif/`.
 
+### GitLab security reports
+
+GitLab can read the SARIF report directly and show its findings in the pipeline **Security** tab, the merge request security widget and the vulnerability report. This needs **GitLab 19.2 or later** and the **Ultimate** tier, see the [GitLab documentation](https://docs.gitlab.com/user/application_security/detect/sarif/).
+
+Declare the report as a `sarif` artifact in `.gitlab-ci.yml`:
+
+```yaml
+mega-linter:
+  stage: test
+  image: ghcr.io/oxsecurity/megalinter:v10
+  script: [ "true" ]
+  variables:
+    DEFAULT_WORKSPACE: $CI_PROJECT_DIR
+    SARIF_REPORTER: "true"
+    # Send only the findings of security linters to GitLab
+    SARIF_REPORTER_LINTERS: REPOSITORY_TRIVY,REPOSITORY_OSV_SCANNER,REPOSITORY_SEMGREP,PYTHON_BANDIT
+    # Keep the original rule ids, so GitLab recognizes the CVE ones
+    SARIF_REPORTER_MERGE_RUNS: "false"
+    # GitLab ignores the findings of a failed job
+    DISABLE_ERRORS: "true"
+  artifacts:
+    when: always
+    paths:
+      - megalinter-reports
+    reports:
+      sarif: megalinter-reports/megalinter-report.sarif
+```
+
+- **`DISABLE_ERRORS: "true"`**: GitLab reads the findings only when the job succeeds, and `allow_failure: true` is not enough. With this setting, linter errors no longer fail the job.
+- **`SARIF_REPORTER_LINTERS`**: without it, the findings of every linter with SARIF output, including code style ones, are reported as vulnerabilities. Adapt the list to the linters you use.
+- **`SARIF_REPORTER_MERGE_RUNS: "false"`**: GitLab classifies a finding as dependency scanning when its rule id is a CVE. In the merged report, rule ids start with the linter key (`REPOSITORY_TRIVY/CVE-2026-0001`), so GitLab may show these findings as SAST. GitLab reads at most 20 runs per file: if you list more than 20 linters, keep the default value.
+
 ## Readable output in the logs
 
 When a linter writes SARIF, MegaLinter prints its findings as readable text in the console and in the text reports, in two styles chosen with `SARIF_TO_HUMAN_STYLE`.
