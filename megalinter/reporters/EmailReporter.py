@@ -93,7 +93,7 @@ class EmailReporter(Reporter):
         the_msg = MIMEMultipart()
         the_msg["Subject"] = "MegaLinter report"
         the_msg["To"] = ", ".join(recipients)
-        the_msg["From"] = "mega-linter@gmail.com"
+        the_msg["From"] = sender
         the_msg.preamble = "I am not using a MIME-aware mail reader.\n"
         msg = MIMEBase("application", "zip")
         msg.set_payload(zf.read())
