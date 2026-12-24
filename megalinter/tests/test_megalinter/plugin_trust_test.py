@@ -144,6 +144,15 @@ class plugin_trust_test(unittest.TestCase):
         self.assertIsNone(result["repository_info"])
         self.assertIn("repository_unknown", result["flags"])
 
+    def test_unread_descriptor_is_never_shown_as_clean(self):
+        for url, descriptor in [
+            (PLUGIN_URL, "a: ["),
+            (PLUGIN_URL.replace("x.mega", "missing.mega"), DESCRIPTOR),
+        ]:
+            with self.subTest(url=url):
+                result = audit(github_responses(), descriptor=descriptor, url=url)
+                self.assertIn("install_unknown", result["flags"])
+
     def test_outage_keeps_the_previous_facts(self):
         first = audit(github_responses())
         self.assertIs(audit({}, first, date="2026-06-02"), first)
@@ -184,14 +193,20 @@ class plugin_trust_test(unittest.TestCase):
         for url, moving in [
             (f"{raw}/main/{PLUGIN_PATH}", True),
             (f"{raw}/refs/heads/v1.2.3/{PLUGIN_PATH}", True),
-            (f"{raw}/refs/tags/stable/{PLUGIN_PATH}", False),
+            (f"{raw}/refs/tags/latest/{PLUGIN_PATH}", True),
+            (f"{raw}/refs/tags/v1.2.3/{PLUGIN_PATH}", False),
             (f"{raw}/v1.2.3/{PLUGIN_PATH}", False),
             (f"{raw}/v1/{PLUGIN_PATH}", True),
+            (f"{raw}/v1.2/{PLUGIN_PATH}", True),
+            (f"{raw}/1.2.x/{PLUGIN_PATH}", True),
             (f"{raw}/{COMMIT}/{PLUGIN_PATH}", False),
             (f"https://github.com/owner/repo/blob/main/{PLUGIN_PATH}", True),
             (f"https://github.com/owner/repo/blob/{COMMIT}/{PLUGIN_PATH}", False),
             (f"https://gitlab.com/owner/repo/-/raw/main/{PLUGIN_PATH}", True),
             (f"https://gitlab.com/owner/repo/-/raw/{COMMIT}/{PLUGIN_PATH}", False),
+            (f"https://gitlab.com/owner/repo/-/raw/main/1.2.3/{PLUGIN_PATH}", True),
+            (f"https://gitlab.com/owner/repo/-/raw/v1.2.3/{PLUGIN_PATH}", False),
+            (f"https://example.com/1.2.3/{PLUGIN_PATH}", False),
             (f"file://{PLUGIN_PATH}", False),
         ]:
             with self.subTest(url=url):
@@ -210,6 +225,18 @@ class plugin_trust_test(unittest.TestCase):
             "RUN go install example.com/foo@latest",
             "RUN cargo install foo",
             "RUN apk add --no-cache git && \\\n    pip install foo==1.0 bar",
+            "RUN pip install 'foo==1.*'",
+            "RUN pip install -r/tmp/requirements.txt",
+            "RUN pip install --requirement=requirements.txt",
+            "RUN npm install -g foo@1",
+            "RUN npm install -g foo@1.2.x",
+            "RUN npm install -g -f foo",
+            "RUN npm --prefix /opt/foo install foo",
+            "RUN yarn global add foo",
+            "RUN go install example.com/foo@v1",
+            "RUN gem install foo -v '~> 1.0'",
+            "RUN gem install 'foo:>= 1.0'",
+            "RUN cargo install foo --version '^1.0.0'",
         ]:
             with self.subTest(command=command):
                 self.assertEqual(findings(command), ["unpinned_package"])
@@ -227,6 +254,10 @@ class plugin_trust_test(unittest.TestCase):
             "RUN export GO111MODULE=on && go install example.com/foo@v2.0.1.beta && go clean",
             "RUN cargo install --locked --version 1.0.0 foo",
             "RUN apk add --no-cache gawk",
+            "RUN pip install --trusted-host pypi.example.com foo==1.0",
+            "RUN npm install -g foo@v${FOO_VERSION}",
+            "RUN yarn global add foo@1.2.3",
+            "RUN gem install foo:1.0 && cargo install foo --version=1.0.0",
         ]:
             with self.subTest(command=command):
                 self.assertEqual(findings(command), [])
@@ -246,6 +277,17 @@ class plugin_trust_test(unittest.TestCase):
             (
                 f"RUN git clone https://example.com/foo && git checkout {COMMIT}",
                 [],
+            ),
+            (
+                f"RUN git clone https://example.com/foo && git checkout {COMMIT} && "
+                "curl -o bar https://example.com/bar",
+                ["unverified_download"],
+            ),
+            ("RUN apk add --no-cache curl git && pip install foo==1.0", []),
+            ("RUN command -v curl >/dev/null || apk add wget && true", []),
+            (
+                "RUN apk add --no-cache curl && curl -o foo https://example.com/foo",
+                ["unverified_download"],
             ),
         ]:
             with self.subTest(command=command):

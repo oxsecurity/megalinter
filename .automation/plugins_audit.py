@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Audits the community plugins listed in .automation/plugins.yml (schema, native install, SARIF,
-# main descriptor properties) and their repository (age, activity, license), and writes .automation/generated/plugins-audit.json, used by build.py to
-# generate the plugin pages of the documentation.
+# main descriptor properties) and their repository (age, activity, license), and writes
+# .automation/generated/plugins-audit.json, used by build.py to generate the
+# plugin pages of the documentation.
 # --check-added <base ref>: checks only the plugins added or changed by a pull request.
 import argparse
 import logging

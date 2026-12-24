@@ -62,6 +62,10 @@ TRUST_FLAGS = {
         "description": "The install commands get software without a pinned version or without "
         "checking what they download",
     },
+    "install_unknown": {
+        "label": "❔ Install not checked",
+        "description": "The descriptor could not be read: its install commands were not checked",
+    },
     "repository_unknown": {
         "label": "❔ Repository not checked",
         "description": "The age, activity and license of the repository could not be checked",
@@ -77,13 +81,22 @@ PIPE_TO_SHELL_REGEX = re.compile(
     r"\b(?:curl|wget)\b[^|;&]*\|\s*(?:sudo\s+)?(?:/\S*/)?(?:env\s+)?(?:ba|z|da|a)?sh\b"
     r"|\b(?:ba|z|da|a)?sh\s+(?:-\w+\s+)*[\"']?(?:\$\(|<\(|`)\s*(?:curl|wget)\b"
 )
-DOWNLOAD_REGEX = re.compile(r"\b(?:curl|wget)\s|\bgit\s+clone\b")
+DOWNLOAD_REGEX = re.compile(r"\b(?:curl|wget)\s")
+GIT_CLONE_REGEX = re.compile(r"\bgit\s+clone\b")
+# curl and wget named there are installed or looked for, not run
+TOOL_MENTION_REGEX = re.compile(
+    r"\b(?:apk|apt|apt-get|dnf|microdnf|yum)\s[^;&|\n]*|\b(?:command\s+-v|which)\s+\S+"
+)
 VERIFICATION_REGEX = re.compile(
     r"\b(?:sha(?:256|384|512)sum|shasum|minisign|cosign\s+verify|gh\s+attestation\s+verify)"
     r"|\bgpg2?\s[^;&|]*--verify"
 )
 COMMIT_IN_COMMAND_REGEX = re.compile(r"\b[0-9a-f]{40}\b")
-EXACT_VERSION_REGEX = re.compile(r"^v?(?:\d|\$)")
+EXACT_VERSION_REGEX = re.compile(r"^v?(?:\d[0-9A-Za-z.+-]*$|[0-9.]*\$)")
+# npm and go resolve 1, 1.2 or 1.x to the last matching version
+FULL_VERSION_REGEX = re.compile(r"^v?(?:\d+\.\d+\.\d+[0-9A-Za-z.+-]*$|[0-9.]*\$)")
+REQUIREMENTS_FILE_REGEX = re.compile(r"^(?:-r|--requirement(?:=|$))")
+VERSION_OPTION_REGEX = re.compile(r"^(?:--version|--vers|-v)(?:=(.*))?$")
 # Options followed by a value, which is not a package
 VALUE_OPTIONS = {
     "--index-url",
@@ -99,10 +112,17 @@ VALUE_OPTIONS = {
     "--features",
     "--no-binary",
     "--only-binary",
-    "-i",
-    "-c",
-    "-f",
-    "-t",
+    "--trusted-host",
+    "--progress-bar",
+    "--cache-dir",
+    "--install-dir",
+    "--bindir",
+}
+# Short options depend on the tool: -f is --find-links for pip, --force for the others
+SHORT_VALUE_OPTIONS = {
+    "pip": {"-i", "-c", "-f", "-t"},
+    "gem": {"-i", "-n"},
+    "cargo": {"-F", "-j"},
 }
 
 
@@ -226,36 +246,67 @@ def is_package_pinned(tool, package):
     if package.startswith((".", "/")):
         return True
     if tool == "pip" and "==" in package:
-        return True
+        return "*" not in package
     if "git+" in package or "://" in package:
         return COMMIT_IN_COMMAND_REGEX.search(package) is not None
     if tool == "gem":
-        return ":" in package
+        return EXACT_VERSION_REGEX.match(package.partition(":")[2]) is not None
     # The first character is skipped: scope of a npm package (@scope/name)
     version = package[1:].rpartition("@")[2] if "@" in package[1:] else ""
+    version_regex = FULL_VERSION_REGEX if tool in ["npm", "go"] else EXACT_VERSION_REGEX
     return (
-        EXACT_VERSION_REGEX.match(version) is not None
+        version_regex.match(version) is not None
         or COMMIT_REGEX.match(version) is not None
     )
+
+
+# True when an option of the command gives the exact version of its packages
+def has_exact_version_option(arguments):
+    for word, next_word in zip(arguments, arguments[1:] + [""]):
+        match = VERSION_OPTION_REGEX.match(word)
+        if match:
+            version = match.group(1)
+            if version is None:
+                version = next_word
+            return EXACT_VERSION_REGEX.match(version.lstrip("= ")) is not None
+    return False
+
+
+# Index of the first word which is not an option nor the value of an option
+def subcommand_index(words):
+    skip_next = False
+    for index, word in enumerate(words):
+        if skip_next:
+            skip_next = False
+        elif word in VALUE_OPTIONS:
+            skip_next = True
+        elif not word.startswith("-"):
+            return index
+    return None
 
 
 # (tool, arguments) of a command installing packages, None for the other commands
 def package_install(words):
     names = [word.rsplit("/", 1)[-1].lstrip("(") for word in words]
     for index, name in enumerate(names):
-        rest = names[index + 1 :]
-        subcommand = next((word for word in rest if not word.startswith("-")), None)
+        start = index + 1
+        rest = names[start:]
+        position = subcommand_index(rest)
+        subcommand = None if position is None else rest[position]
         if re.match(r"^pip[\d.]*$|^pipx$", name) and subcommand == "install":
             tool = "pip"
         elif name == "uv" and rest[:2] == ["tool", "install"]:
-            return "pip", words[index + 3 :]
-        elif name in ["npm", "pnpm"] and subcommand in ["install", "i", "add"]:
+            return "pip", words[start:][2:]
+        elif name == "yarn" and rest[:2] == ["global", "add"]:
+            return "npm", words[start:][2:]
+        elif name in ["npm", "pnpm", "yarn"] and subcommand in ["install", "i", "add"]:
             tool = "npm"
         elif name in ["gem", "go", "cargo"] and subcommand == "install":
             tool = name
         else:
             continue
-        return tool, words[index + 2 + rest.index(subcommand) :]
+        start += position + 1
+        return tool, words[start:]
     return None
 
 
@@ -269,21 +320,32 @@ def has_unpinned_package(command):
         # Hashes of every package are checked
         if "--require-hashes" in arguments:
             continue
-        if tool in ["gem", "cargo"] and any(
-            re.match(r"^(?:--version|--vers|-v)(?:=|$)", word) for word in arguments
-        ):
+        if tool in ["gem", "cargo"] and has_exact_version_option(arguments):
             continue
+        value_options = VALUE_OPTIONS | SHORT_VALUE_OPTIONS.get(tool, set())
         skip_next = False
         for word in arguments:
             if skip_next:
                 skip_next = False
-            elif word in ["-r", "--requirement"]:
+            elif tool == "pip" and REQUIREMENTS_FILE_REGEX.match(word):
                 return True
-            elif word in VALUE_OPTIONS:
+            elif word in value_options:
                 skip_next = True
             elif not word.startswith("-") and not is_package_pinned(tool, word):
                 return True
     return False
+
+
+# A commit pins what git clones, not the files downloaded by the same command
+def has_unverified_download(command):
+    if VERIFICATION_REGEX.search(command):
+        return False
+    if DOWNLOAD_REGEX.search(TOOL_MENTION_REGEX.sub(" ", command)):
+        return True
+    return (
+        GIT_CLONE_REGEX.search(command) is not None
+        and COMMIT_IN_COMMAND_REGEX.search(command) is None
+    )
 
 
 # Heuristic: a plugin without finding is not proven to be safe
@@ -292,11 +354,7 @@ def install_findings(descriptor):
     for command in plugin_commands(descriptor):
         if PIPE_TO_SHELL_REGEX.search(command):
             findings.add("pipe_to_shell")
-        elif (
-            DOWNLOAD_REGEX.search(command)
-            and not VERIFICATION_REGEX.search(command)
-            and not ("git clone" in command and COMMIT_IN_COMMAND_REGEX.search(command))
-        ):
+        elif has_unverified_download(command):
             findings.add("unverified_download")
         if has_unpinned_package(command):
             findings.add("unpinned_package")
@@ -321,6 +379,8 @@ def trust_flags(result, date):
             flags.add("no_license")
     if is_moving_plugin_url(result["descriptor_url"]):
         flags.add("moving_url")
+    if not isinstance(result.get("descriptor"), dict):
+        flags.add("install_unknown")
     if result["install_findings"]:
         flags.add("unverified_install")
     return [flag for flag in TRUST_FLAGS if flag in flags]

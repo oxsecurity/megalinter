@@ -3114,8 +3114,9 @@ def plugin_trust_md(result):
         definition = plugin_trust.TRUST_FLAGS[flag]
         lines.append(f"- **{definition['label']}**: {definition['description']}")
         if flag == "unverified_install":
+            # 2 spaces: mdx_truly_sane_lists does not nest a list indented by 4
             lines += [
-                f"    - {plugin_trust.INSTALL_FINDINGS[finding]}"
+                f"  - {plugin_trust.INSTALL_FINDINGS[finding]}"
                 for finding in result["install_findings"]
             ]
     if result.get("flags") == []:

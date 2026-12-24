@@ -22,7 +22,12 @@ GITHUB_FILE_URL_REGEX = re.compile(
     r"(?:(?:blob|raw)/)?(?:refs/(heads|tags)/)?([^/]+)/(.+)$"
 )
 COMMIT_REGEX = re.compile(r"^[0-9a-f]{40}$")
-VERSION_TAG_REGEX = re.compile(r"^v?\d+\.\d+[0-9A-Za-z.+-]*$")
+# GitLab, whatever the host: "heads" or "tags" when the URL tells it, ref
+GITLAB_FILE_URL_REGEX = re.compile(
+    r"^https://[^/]+/.+?/-/(?:raw|blob)/(?:refs/(heads|tags)/)?([^/]+)/"
+)
+# Complete versions only: 1.2 and 1.2.x are usually moved to the last patch
+VERSION_TAG_REGEX = re.compile(r"^v?\d+\.\d+\.\d+[0-9A-Za-z.+-]*$")
 
 
 def list_plugins(request_id):
@@ -120,15 +125,21 @@ def is_moving_plugin_url(url):
     if not url.startswith("https://"):
         return False
     match = GITHUB_FILE_URL_REGEX.match(url)
+    if match is not None:
+        ref_type, ref = match.group(3), match.group(4)
+    else:
+        match = GITLAB_FILE_URL_REGEX.match(url)
+        if match is not None:
+            ref_type, ref = match.groups()
     if match is None:
         # Other hosts: a commit or a version somewhere in the path
         return not any(
             COMMIT_REGEX.match(part) or VERSION_TAG_REGEX.match(part)
             for part in url.split("/")[3:-1]
         )
-    ref_type, ref = match.group(3), match.group(4)
-    if ref_type is not None:
-        return ref_type == "heads"
+    if ref_type == "heads":
+        return True
+    # Tags like latest or v1 are moved at each release
     return not (COMMIT_REGEX.match(ref) or VERSION_TAG_REGEX.match(ref))
 
 

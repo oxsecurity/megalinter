@@ -21,7 +21,7 @@ But our core architecture allows building and publishing MegaLinter plugins!
     - **Run any command**: its install commands run when MegaLinter starts, then its linter runs on your code
     - **Read and change your repository**, and use the credentials stored in it, like the ones Git keeps after a checkout
     - **Take control of the machine** when the Docker socket is shared with MegaLinter (`-v /var/run/docker.sock:/var/run/docker.sock`)
-    - **Read some of your environment variables**: MegaLinter [hides the ones whose name looks like a secret](config-variables-security.md), a secret with another name is visible
+    - **Read your environment variables, secrets included**: MegaLinter [hides the ones whose name looks like a secret](config-variables-security.md) from the commands it runs, but a malicious plugin can still read them from the MegaLinter process
     - **Change at any time**, when its URL follows a branch
 
 Before using a plugin:
@@ -45,6 +45,7 @@ MegaLinter checks the repository of each plugin every day, and lists what deserv
 | 📄 No license             | GitHub finds no license in the repository                                                               |
 | 🔀 Moving URL             | The descriptor URL of the catalog follows a branch: its content can change at any time                  |
 | 🔓 Unverified install     | Software is installed without an exact version, or downloaded without verifying a checksum or signature |
+| ❔ Install not checked    | The descriptor could not be read: its install commands were not checked                                 |
 | ❔ Repository not checked | The age, activity and license of the repository could not be checked                                    |
 
 ### Pin a plugin to a commit
