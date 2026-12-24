@@ -15863,6 +15863,12 @@
 <li>Or install it yourself with <code>CSS_STYLELINT_PRE_COMMANDS</code> once a release supporting stylelint 18 is published</li>
 </ul>
 </li>
+<li><strong>ktlint 2</strong> (<code>KOTLIN_KTLINT</code>) can report new errors on code that passed with ktlint 1 (#10009)<ul>
+<li>Rules now <strong>enabled by default</strong>: <code>kdoc</code>, <code>when-entry-bracing</code>, <code>mixed-condition-operators</code>, <code>square-brackets-spacing</code>, <code>blank-line-between-when-conditions</code> and <code>then-spacing</code>. Disable one in <code>.editorconfig</code>, for example <code>ktlint_standard_kdoc = disabled</code></li>
+<li><strong>Renamed rules</strong>: <code>no-semi</code> is now <code>semicolon</code>, and <code>context-receiver-list-wrapping</code> is now <code>context-parameter-list-wrapping</code>. Update their names in your <code>.editorconfig</code> and <code>@Suppress</code> annotations</li>
+<li>In <a href="https://megalinter.io/latest/install-native/">native mode</a>, ktlint needs <strong>Java 17 or later</strong>. When your machine has no suitable version, MegaLinter can install its own Java 21 (<code>NATIVE_INSTALL_RUNTIMES</code>)</li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

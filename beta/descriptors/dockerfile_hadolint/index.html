@@ -13133,7 +13133,7 @@ Available<span class="w"> </span>options:
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=hadolint/hadolint</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">DOCKERFILE_HADOLINT_VERSION</span><span class="o">=</span>v2.15.1-alpine
+<span class="k">ARG</span><span class="w"> </span><span class="nv">DOCKERFILE_HADOLINT_VERSION</span><span class="o">=</span>v2.16.1-alpine
 <span class="k">FROM</span><span class="w"> </span><span class="s">hadolint/hadolint:${DOCKERFILE_HADOLINT_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">hadolint</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>hadolint<span class="w"> </span>/bin/hadolint<span class="w"> </span>/usr/bin/hadolint
 </code></pre></div></li>
