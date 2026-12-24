@@ -261,6 +261,46 @@ class ExtendsTest(unittest.TestCase):
                     None, {"EXTENDS": "http://169.254.169.254/x.yml"}, {}, ""
                 )
 
+    def test_relative_extends_of_a_remote_config_goes_through_the_same_checks(self):
+        for extends_item in [
+            "base.yml",
+            "//169.254.169.254/x.yml",
+            "file:///etc/passwd",
+            "ftp://rules.example.test/x.yml",
+        ]:
+            with mock.patch.dict(os.environ, {}):
+                os.environ.pop("REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS", None)
+                with self.assertRaises(RemoteFetchBlocked):
+                    config.combine_config(
+                        None,
+                        {"EXTENDS": extends_item},
+                        {},
+                        "",
+                        parent_url="https://127.0.0.1/shared.yml",
+                    )
+
+    def test_only_http_urls_are_opened_when_private_hosts_are_allowed(self):
+        with (
+            mock.patch.dict(os.environ, {"REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS": "true"}),
+            mock.patch.object(urllib.request, "build_opener") as build_opener,
+        ):
+            for extends_item in [
+                "file:///etc/passwd",
+                "file:/etc/passwd",
+                "data:text/plain,A: b",
+                "C:/secrets.yml",
+                "ftp://rules.example.test/x.yml",
+            ]:
+                with self.assertRaisesRegex(RemoteFetchBlocked, "not an http"):
+                    config.combine_config(
+                        None,
+                        {"EXTENDS": extends_item},
+                        {},
+                        "",
+                        parent_url="https://10.0.0.5/shared.yml",
+                    )
+        build_opener.assert_not_called()
+
     def test_remote_extends_on_a_private_address_is_allowed_by_the_environment(self):
         with (
             mock.patch.dict(os.environ, {"REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS": "true"}),

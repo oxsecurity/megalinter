@@ -4,9 +4,6 @@ description: dotnet flavor is an optimized MegaLinter with only linters related 
 ---
 # dotnet MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnet/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnet)
-
 ## Description
 
 Optimized for C, C++, C# or VB based projects
@@ -18,7 +15,6 @@ Optimized for C, C++, C# or VB based projects
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-dotnet:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-dotnet:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor dotnet`
 

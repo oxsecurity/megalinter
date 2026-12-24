@@ -6,10 +6,44 @@ Provides AI-powered hints for fixing linter errors using various LLM providers
 """
 
 import logging
+import threading
 from typing import Any, Dict, Optional
 
 from megalinter import config
+from megalinter.llm_provider.llm_provider import LLMProvider
 from megalinter.llm_provider.llm_provider_factory import LLMProviderFactory
+
+# Provider of each run, shared by the linters running in parallel threads: loading a
+# local model is slow and uses a lot of memory. None when the provider failed to load
+_run_providers: Dict[Optional[str], Optional[LLMProvider]] = {}
+_run_providers_lock = threading.Lock()
+
+
+def get_run_provider(
+    provider_name: str, request_id: Optional[str] = None
+) -> Optional[LLMProvider]:
+    with _run_providers_lock:
+        if request_id not in _run_providers:
+            provider = LLMProviderFactory.create_provider(provider_name, request_id)
+            if provider is None:
+                logging.error(
+                    f"[LLM Advisor] Failed to create provider: {provider_name}. "
+                    "There will be no fix suggestions in this run"
+                )
+            _run_providers[request_id] = provider
+        return _run_providers[request_id]
+
+
+# Registered into config so that config.delete() drops the provider (and its model) at
+# the end of the run: in server mode the process is long-lived and handles many runs
+def clear_run_providers(request_id=None):
+    if request_id is None:
+        _run_providers.clear()
+    else:
+        _run_providers.pop(request_id, None)
+
+
+config.register_cache_cleaner(clear_run_providers)
 
 
 class LLMAdvisor:
@@ -17,19 +51,15 @@ class LLMAdvisor:
     def __init__(self, request_id: Optional[str] = None):
         self.request_id = request_id
         self.enabled = False
-        self.provider = None
+        self.provider: Optional[LLMProvider] = None
         self.provider_name = None
         self.model_name = None
         self.advisor_level = "ERROR"  # Always set, even if disabled
         self.enable_linters: list[str] = []
         self.disable_linters: list[str] = []
 
-        # Load configuration
+        # Load configuration. The provider is loaded only once a linter needs it
         self._load_config()
-
-        # Initialize LLM provider if enabled
-        if self.enabled:
-            self._initialize_provider()
 
     def _load_config(self):
         self.advisor_level = config.get(
@@ -59,7 +89,8 @@ class LLMAdvisor:
             supported_providers_api_keys = (
                 LLMProviderFactory.get_supported_providers_api_key_var_names()
             )
-            api_key_present = any(
+            # Local models need no API key
+            api_key_present = self.provider_name in ["ollama", "huggingface"] or any(
                 config.get(self.request_id, key, None)
                 for key in supported_providers_api_keys
             )
@@ -83,34 +114,23 @@ class LLMAdvisor:
         )
 
     def _initialize_provider(self):
-        try:
-            self.provider = LLMProviderFactory.create_provider(
-                self.provider_name, self.request_id
-            )
-
-            if self.provider:
-                self.model_name = (
-                    self.provider.get_config_value("model_name")
-                    or self.provider.get_default_model()
-                )
-                logging.debug(
-                    f"[LLM Advisor] LLM Advisor initialized with {self.provider_name} ("
-                    f"{self.model_name})"
-                )
-            else:
-                self.enabled = False
-                logging.error(
-                    f"[LLM Advisor] Failed to create provider: {self.provider_name}"
-                )
-
-        except Exception as e:
-            logging.error(
-                f"[LLM Advisor] Failed to initialize LLM provider ({self.provider_name}): {str(e)}"
-            )
+        self.provider = get_run_provider(self.provider_name, self.request_id)
+        if self.provider is None:
             self.enabled = False
-            self.provider = None
+            return
+        self.model_name = (
+            self.provider.get_config_value("model_name")
+            or self.provider.get_default_model()
+        )
+        logging.debug(
+            f"[LLM Advisor] LLM Advisor initialized with {self.provider_name} ("
+            f"{self.model_name})"
+        )
 
+    # Loads the provider on first use: call should_analyze_linter first
     def is_available(self) -> bool:
+        if self.enabled and self.provider is None:
+            self._initialize_provider()
         return (
             self.enabled and self.provider is not None and self.provider.is_available()
         )
@@ -200,7 +220,7 @@ Your response must not exceed 1000 characters, so prioritize the most critical i
         return "\n".join(prompt_parts)
 
     def should_analyze_linter(self, linter) -> bool:
-        if not self.is_available():
+        if not self.enabled:
             return False
 
         # Check linter-specific enable/disable lists first
