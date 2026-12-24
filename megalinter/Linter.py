@@ -495,9 +495,7 @@ class Linter:
                         break
                     # filename + prop case
                     if found_file is not None and prop is not None:
-                        with open(found_file, "r", encoding="utf-8") as json_file:
-                            found_file_content = json.load(json_file)
-                        if prop in found_file_content:
+                        if self.is_property_in_json_file(found_file, prop):
                             is_found = True
                             break
                 if is_found is False:
@@ -1077,6 +1075,21 @@ class Linter:
         ):
             self.active_only_if_file_found.append(self.config_file_name)
 
+    # Check if a JSON file contains a property at its root. Comments and trailing
+    # commas are accepted. A file that can not be read must not stop the whole run:
+    # the property is considered as not found
+    def is_property_in_json_file(self, json_file: str, prop: str) -> bool:
+        try:
+            with open(json_file, "r", encoding="utf-8") as file:
+                content = utils.parse_jsonc(file.read())
+        except (OSError, ValueError) as e:
+            logging.warning(
+                f"[Activation] {self.name}: unable to read {json_file},"
+                f" property {prop} is considered as not found: {e}"
+            )
+            return False
+        return isinstance(content, dict) and prop in content
+
     # Processes the linter
     def run(
         self,
@@ -1225,7 +1238,7 @@ class Linter:
         # Set LLM Advisor suggestions if available
         try:
             llm_advisor = LLMAdvisor(self.request_id)
-            if llm_advisor.is_available() and llm_advisor.should_analyze_linter(self):
+            if llm_advisor.should_analyze_linter(self):
                 # Get raw linter output for AI analysis
                 raw_linter_output = ""
                 if self.stdout is not None:
@@ -1272,7 +1285,7 @@ class Linter:
                     )
             else:
                 logging.debug(
-                    f"[LLM Advisor] LLM advisor not available or not analyzing {self.name}"
+                    f"[LLM Advisor] LLM advisor not enabled or not analyzing {self.name}"
                 )
         except Exception as e:
             logging.warning(

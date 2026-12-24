@@ -68,6 +68,48 @@ describe("Install generator (--install)", function () {
     assert.match(gitignore, /megalinter-reports\//);
   });
 
+  it("pins the third-party actions of the GitHub Actions workflow to a commit SHA", async () => {
+    const tmpDir = await runGenerator({});
+    const workflow = await fs.promises.readFile(
+      path.join(tmpDir, ".github", "workflows", "mega-linter.yml"),
+      "utf8",
+    );
+    const uses = [...workflow.matchAll(/^\s+uses: (.+)$/gm)].map(
+      (match) => match[1],
+    );
+    const megalinter = uses.filter((ref) => ref.startsWith("oxsecurity/"));
+    // MegaLinter itself follows the version chosen by the user
+    assert.deepStrictEqual(megalinter, [
+      `oxsecurity/megalinter@${DEFAULT_RELEASE} # zizmor: ignore[unpinned-uses]`,
+    ]);
+    const thirdParty = uses.filter((ref) => !megalinter.includes(ref));
+    assert.ok(thirdParty.length > 0, "third-party actions should be found");
+    for (const ref of thirdParty) {
+      assert.match(ref, /^[^@]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    }
+  });
+
+  it("indents the DISABLE entries of .mega-linter.yml only when DISABLE is active", async () => {
+    const readConfig = async (answers) =>
+      fs.promises.readFile(
+        path.join(await runGenerator(answers), ".mega-linter.yml"),
+        "utf8",
+      );
+    const nothingDisabled = await readConfig({
+      copyPaste: true,
+      spellingMistakes: true,
+    });
+    assert.match(nothingDisabled, /^# DISABLE:\n# - COPYPASTE .*\n# - SPELL /m);
+    const spellDisabled = await readConfig({
+      copyPaste: true,
+      spellingMistakes: false,
+    });
+    assert.match(
+      spellDisabled,
+      /^DISABLE:\n {2}# - COPYPASTE .*\n {2}- SPELL /m,
+    );
+  });
+
   it("generates GitLab CI config when ci=gitLabCI", async () => {
     const tmpDir = await runGenerator({ ci: "gitLabCI" });
     assert.ok(
