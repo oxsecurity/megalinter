@@ -39,15 +39,19 @@ The report holds one SARIF run, named **MegaLinter**, with the findings of every
 
 GitLab can read the SARIF report directly and show its findings in the pipeline **Security** tab, the merge request security widget and the vulnerability report. This needs **GitLab 19.2 or later** and the **Ultimate** tier, see the [GitLab documentation](https://docs.gitlab.com/user/application_security/detect/sarif/).
 
-Declare the report as a `sarif` artifact in `.gitlab-ci.yml`:
+GitLab reads the findings only when the job succeeds, so use a separate job for this report. Your main MegaLinter job can then still fail on errors. Add this job to `.gitlab-ci.yml`, next to the [main one](../install-gitlab.md):
 
 ```yaml
-mega-linter:
+mega-linter-security-report:
   stage: test
   image: ghcr.io/oxsecurity/megalinter:v10
   script: [ "true" ]
   variables:
     DEFAULT_WORKSPACE: $CI_PROJECT_DIR
+    # Run only security linters in this job
+    ENABLE_LINTERS: REPOSITORY_TRIVY,REPOSITORY_OSV_SCANNER,REPOSITORY_SEMGREP,PYTHON_BANDIT
+    # Semgrep runs in the full image only when rulesets are defined
+    REPOSITORY_SEMGREP_RULESETS: p/security-audit,p/owasp-top-ten
     SARIF_REPORTER: "true"
     # Send only the findings of security linters to GitLab
     SARIF_REPORTER_LINTERS: REPOSITORY_TRIVY,REPOSITORY_OSV_SCANNER,REPOSITORY_SEMGREP,PYTHON_BANDIT
@@ -55,6 +59,8 @@ mega-linter:
     SARIF_REPORTER_MERGE_RUNS: "false"
     # GitLab ignores the findings of a failed job
     DISABLE_ERRORS: "true"
+    # The main job already comments on merge requests
+    GITLAB_COMMENT_REPORTER: "false"
   artifacts:
     when: always
     paths:
@@ -63,8 +69,9 @@ mega-linter:
       sarif: megalinter-reports/megalinter-report.sarif
 ```
 
-- **`DISABLE_ERRORS: "true"`**: GitLab reads the findings only when the job succeeds, and `allow_failure: true` is not enough. With this setting, linter errors no longer fail the job.
-- **`SARIF_REPORTER_LINTERS`**: without it, the findings of every linter with SARIF output, including code style ones, are reported as vulnerabilities. Adapt the list to the linters you use.
+- **`DISABLE_ERRORS: "true"`**: GitLab reads the findings only when the job succeeds, and `allow_failure: true` is not enough. With this setting, linter errors no longer fail this job, so do not set it in `.mega-linter.yml`, which the main job also reads.
+- **`ENABLE_LINTERS`** and **`SARIF_REPORTER_LINTERS`**: use the same list in both, adapted to the linters you use. The second one is needed if your `.mega-linter.yml` defines `ENABLE`, because the linters of these descriptors also run in this job: without it, their findings, including code style ones, are reported as vulnerabilities.
+- **`REPOSITORY_SEMGREP_RULESETS`**: without it, Semgrep does not run in the full image. Choose the [rulesets](https://semgrep.dev/r) that match your project, or remove Semgrep from both lists.
 - **`SARIF_REPORTER_MERGE_RUNS: "false"`**: GitLab classifies a finding as dependency scanning when its rule id is a CVE. In the merged report, rule ids start with the linter key (`REPOSITORY_TRIVY/CVE-2026-0001`), so GitLab may show these findings as SAST. GitLab reads at most 20 runs per file: if you list more than 20 linters, keep the default value.
 
 ## Readable output in the logs
