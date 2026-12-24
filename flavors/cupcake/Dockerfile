@@ -138,7 +138,7 @@ ARG PIP_ANSIBLE_LINT_VERSION=26.11.1
 # renovate: datasource=pypi depName=cpplint
 ARG PIP_CPPLINT_VERSION=2.0.2
 # renovate: datasource=github-tags depName=clj-kondo/clj-kondo extractVersion=^v(?<version>.+)$
-ARG CLJ_KONDO_VERSION=2026.12.01
+ARG CLJ_KONDO_VERSION=2026.12.07
 
 # renovate: datasource=pypi depName=cfn-lint
 ARG PIP_CFN_LINT_VERSION=1.61.0
