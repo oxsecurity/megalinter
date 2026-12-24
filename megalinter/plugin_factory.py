@@ -119,28 +119,32 @@ def load_plugin(plugin):
         )
 
 
+# (heads, tags or None, ref) of the URL of a file hosted on GitHub or GitLab, None for the others
+def plugin_url_ref(url):
+    match = GITHUB_FILE_URL_REGEX.match(url)
+    if match is not None:
+        return match.group(3), match.group(4)
+    match = GITLAB_FILE_URL_REGEX.match(url)
+    if match is not None:
+        return match.group(1), match.group(2)
+    return None
+
+
+def is_fixed_ref(ref):
+    return bool(COMMIT_REGEX.match(ref) or VERSION_TAG_REGEX.match(ref))
+
+
 # True when the content behind the URL of a plugin can change: a commit or a version tag is
-# expected to always give the same descriptor, a branch is not
+# expected to always give the same descriptor, a branch or a tag like latest is not
 def is_moving_plugin_url(url):
     if not url.startswith("https://"):
         return False
-    match = GITHUB_FILE_URL_REGEX.match(url)
-    if match is not None:
-        ref_type, ref = match.group(3), match.group(4)
-    else:
-        match = GITLAB_FILE_URL_REGEX.match(url)
-        if match is not None:
-            ref_type, ref = match.groups()
-    if match is None:
+    url_ref = plugin_url_ref(url)
+    if url_ref is None:
         # Other hosts: a commit or a version somewhere in the path
-        return not any(
-            COMMIT_REGEX.match(part) or VERSION_TAG_REGEX.match(part)
-            for part in url.split("/")[3:-1]
-        )
-    if ref_type == "heads":
-        return True
-    # Tags like latest or v1 are moved at each release
-    return not (COMMIT_REGEX.match(ref) or VERSION_TAG_REGEX.match(ref))
+        return not any(is_fixed_ref(part) for part in url.split("/")[3:-1])
+    ref_type, ref = url_ref
+    return ref_type == "heads" or not is_fixed_ref(ref)
 
 
 # Same key for the blob, raw and pinned URLs of a descriptor hosted on GitHub
