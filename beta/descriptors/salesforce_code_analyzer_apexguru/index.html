@@ -12989,7 +12989,6 @@
 <th style="text-align: left;">Flavor</th>
 <th style="text-align: left;">Description</th>
 <th style="text-align: center;">Embedded linters</th>
-<th style="text-align: right;">Info</th>
 </tr>
 </thead>
 <tbody>
@@ -12998,14 +12997,12 @@
 <td style="text-align: left;"><a href="https://megalinter.io/beta/supported-linters/">all</a></td>
 <td style="text-align: left;">Default MegaLinter Flavor</td>
 <td style="text-align: center;">129</td>
-<td style="text-align: right;"><a class="glightbox" data-type="image" href="https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta"><img alt="Docker Image Size (tag)" src="https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta" /></a> <a class="glightbox" data-type="image" href="https://img.shields.io/docker/pulls/oxsecurity/megalinter"><img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/oxsecurity/megalinter" /></a></td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
 <td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/salesforce/">salesforce</a></td>
 <td style="text-align: left;">Optimized for Salesforce based projects</td>
 <td style="text-align: center;">58</td>
-<td style="text-align: right;"><a class="glightbox" data-type="image" href="https://img.shields.io/docker/image-size/oxsecurity/megalinter-salesforce/beta"><img alt="Docker Image Size (tag)" src="https://img.shields.io/docker/image-size/oxsecurity/megalinter-salesforce/beta" /></a> <a class="glightbox" data-type="image" href="https://img.shields.io/docker/pulls/oxsecurity/megalinter-salesforce"><img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/oxsecurity/megalinter-salesforce" /></a></td>
 </tr>
 </tbody>
 </table>
@@ -13027,8 +13024,7 @@
 <div class="highlight"><pre><span></span><code>sf<span class="w"> </span>code-analyzer<span class="w"> </span>run<span class="w"> </span>--rule-selector<span class="w"> </span>apexguru<span class="w"> </span>--workspace<span class="w"> </span>.<span class="w"> </span>--include-suggestions<span class="w"> </span>--output-file<span class="w"> </span>results.csv
 </code></pre></div>
 <h3 id="help-content">Help content</h3>
-<div class="highlight"><pre><span></span><code><span class="w"> </span>›<span class="w">   </span>Warning:<span class="w"> </span>@salesforce/cli<span class="w"> </span>update<span class="w"> </span>available<span class="w"> </span>from<span class="w"> </span><span class="m">2</span>.162.0<span class="w"> </span>to<span class="w"> </span><span class="m">2</span>.162.7.
-Analyze<span class="w"> </span>your<span class="w"> </span>code<span class="w"> </span>with<span class="w"> </span>a<span class="w"> </span>selection<span class="w"> </span>of<span class="w"> </span>rules<span class="w"> </span>to<span class="w"> </span>ensure<span class="w"> </span>good<span class="w"> </span>coding<span class="w"> </span>practices.
+<div class="highlight"><pre><span></span><code>Analyze<span class="w"> </span>your<span class="w"> </span>code<span class="w"> </span>with<span class="w"> </span>a<span class="w"> </span>selection<span class="w"> </span>of<span class="w"> </span>rules<span class="w"> </span>to<span class="w"> </span>ensure<span class="w"> </span>good<span class="w"> </span>coding<span class="w"> </span>practices.
 
 USAGE
 <span class="w">  </span>$<span class="w"> </span>sf<span class="w"> </span>code-analyzer<span class="w"> </span>run<span class="w"> </span><span class="o">[</span>--flags-dir<span class="w"> </span>&lt;value&gt;<span class="o">]</span><span class="w"> </span><span class="o">[</span>-w<span class="w"> </span>&lt;value&gt;...<span class="o">]</span><span class="w"> </span><span class="o">[</span>-t<span class="w"> </span>&lt;value&gt;...<span class="o">]</span>
@@ -13073,7 +13069,7 @@ GLOBAL<span class="w"> </span>FLAGS
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># Parent descriptor install</span>
 <span class="c"># renovate: datasource=npm depName=@salesforce/cli</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SALESFORCE_CLI_VERSION</span><span class="o">=</span><span class="m">2</span>.162.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SALESFORCE_CLI_VERSION</span><span class="o">=</span><span class="m">2</span>.162.7
 <span class="c"># renovate: datasource=npm depName=@salesforce/plugin-packaging</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION</span><span class="o">=</span><span class="m">3</span>.0.17
 <span class="c"># renovate: datasource=npm depName=sfdx-hardis</span>
@@ -13139,7 +13135,7 @@ GLOBAL<span class="w"> </span>FLAGS
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/SALESFORCE_CODE_ANALYZER_APEXGURU"</span>
-npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"@salesforce/cli@2.162.0"</span><span class="w"> </span><span class="s2">"@salesforce/plugin-code-analyzer@5.17.0"</span>
+npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"@salesforce/cli@2.162.7"</span><span class="w"> </span><span class="s2">"@salesforce/plugin-code-analyzer@5.17.0"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules/.bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">NODE_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">SF_AUTOUPDATE_DISABLE</span><span class="o">=</span><span class="s2">"true"</span>
