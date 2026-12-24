@@ -29,7 +29,7 @@ ruff-format runs [without Docker](https://megalinter.io/beta/install-native/): a
 
 ## ruff-format documentation
 
-- Version in MegaLinter: **0.17.6**
+- Version in MegaLinter: **0.17.7**
 - Visit [Official Web Site](https://github.com/astral-sh/ruff#readme){target=_blank}
 - See [How to configure ruff-format rules](https://docs.astral.sh/ruff/configuration/){target=_blank}
 - MegaLinter uses `.ruff.toml` when found in the workspace or in its rules directories, otherwise the first of `ruff.toml` found there
@@ -61,7 +61,7 @@ ruff-format runs [without Docker](https://megalinter.io/beta/install-native/): a
 | PYTHON_RUFF_FORMAT_CONFIG_FILE                  | ruff-format configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                  | `.ruff.toml`, then `ruff.toml`                  |
 | PYTHON_RUFF_FORMAT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | PYTHON_RUFF_FORMAT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `true`                                          |
-| PYTHON_RUFF_FORMAT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| PYTHON_RUFF_FORMAT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | PYTHON_RUFF_FORMAT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | PYTHON_RUFF_FORMAT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['ruff']`                                      |
 
@@ -175,11 +175,11 @@ For help with a specific command, see: `ruff help <command>`.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=ruff
-ARG PIP_RUFF_VERSION=0.17.6
+ARG PIP_RUFF_VERSION=0.17.7
 ```
 
 - PIP packages (Python):
-  - [ruff==0.17.6](https://pypi.org/project/ruff/0.17.6)
+  - [ruff==0.17.7](https://pypi.org/project/ruff/0.17.7)
 
 ### Installation without Docker (native mode)
 
@@ -205,7 +205,7 @@ NATIVE_LINTERS: [PYTHON_RUFF_FORMAT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_RUFF_FORMAT"
     uv venv "$INSTALL_DIR" --python ">=3.7"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ruff==0.17.6"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ruff==0.17.7"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -214,7 +214,7 @@ NATIVE_LINTERS: [PYTHON_RUFF_FORMAT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_RUFF_FORMAT"
     uv venv "$INSTALL_DIR" --python ">=3.7"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ruff==0.17.6"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ruff==0.17.7"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

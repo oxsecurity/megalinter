@@ -4,6 +4,7 @@
   "glsec/glsec/glsec.megalinter-descriptor.yml": "glsec",
   "hermes-labs-ai/lintlang/lintlang.megalinter-descriptor.yml": "lintlang",
   "kpj/jupyfmt/jupyfmt.megalinter-descriptor.yml": "jupyfmt",
+  "michaelcgood/raivana/raivana.megalinter-descriptor.yml": "raivana",
   "muslumyilmaz/onpush-census/onpush-census.megalinter-descriptor.yml": "onpush-census",
   "one-acre-fund/mega-linter-plugin-logstash/logstash.megalinter-descriptor.yml": "mustache",
   "owasp/cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml": "cve-lite-cli",

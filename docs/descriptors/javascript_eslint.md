@@ -179,7 +179,7 @@ eslint runs [without Docker](https://megalinter.io/beta/install-native/): add `J
 | JAVASCRIPT_ES_CONFIG_FILE                  | eslint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                       | `eslint.config.js`, then `eslint.config.mjs`, `eslint.config.cjs` |
 | JAVASCRIPT_ES_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                   |
 | JAVASCRIPT_ES_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                           |
-| JAVASCRIPT_ES_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                               |
+| JAVASCRIPT_ES_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                               |
 | JAVASCRIPT_ES_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                             |
 | JAVASCRIPT_ES_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['eslint']`                                                      |
 
@@ -327,9 +327,9 @@ ARG NPM_ESLINT_JS_VERSION=10.0.1
 # renovate: datasource=npm depName=eslint-config-prettier
 ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.1.9
 # renovate: datasource=npm depName=eslint-plugin-import-x
-ARG NPM_ESLINT_PLUGIN_IMPORT_X_VERSION=4.19.0
+ARG NPM_ESLINT_PLUGIN_IMPORT_X_VERSION=4.19.1
 # renovate: datasource=npm depName=eslint-plugin-jest
-ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.2
+ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.4
 # renovate: datasource=npm depName=eslint-plugin-n
 ARG NPM_ESLINT_PLUGIN_N_VERSION=18.6.0
 # renovate: datasource=npm depName=eslint-plugin-prettier
@@ -346,8 +346,8 @@ ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
   - [eslint@10.16.0](https://www.npmjs.com/package/eslint/v/10.16.0)
   - [@eslint/js@10.0.1](https://www.npmjs.com/package/@eslint/js/v/10.0.1)
   - [eslint-config-prettier@10.1.9](https://www.npmjs.com/package/eslint-config-prettier/v/10.1.9)
-  - [eslint-plugin-import-x@4.19.0](https://www.npmjs.com/package/eslint-plugin-import-x/v/4.19.0)
-  - [eslint-plugin-jest@29.17.2](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.2)
+  - [eslint-plugin-import-x@4.19.1](https://www.npmjs.com/package/eslint-plugin-import-x/v/4.19.1)
+  - [eslint-plugin-jest@29.17.4](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.4)
   - [eslint-plugin-n@18.6.0](https://www.npmjs.com/package/eslint-plugin-n/v/18.6.0)
   - [eslint-plugin-prettier@5.5.7](https://www.npmjs.com/package/eslint-plugin-prettier/v/5.5.7)
   - [eslint-plugin-promise@7.3.0](https://www.npmjs.com/package/eslint-plugin-promise/v/7.3.0)
@@ -377,7 +377,7 @@ NATIVE_LINTERS: [JAVASCRIPT_ES]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JAVASCRIPT_ES"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.16.0" "@eslint/js@10.0.1" "eslint-config-prettier@10.1.9" "eslint-plugin-import-x@4.19.0" "eslint-plugin-jest@29.17.2" "eslint-plugin-n@18.6.0" "eslint-plugin-prettier@5.5.7" "eslint-plugin-promise@7.3.0" "eslint-plugin-vue@10.13.0" "@microsoft/eslint-formatter-sarif@3.1.0" "typescript-eslint@8.75.0" "typescript@6.0.3"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.16.0" "@eslint/js@10.0.1" "eslint-config-prettier@10.1.9" "eslint-plugin-import-x@4.19.1" "eslint-plugin-jest@29.17.4" "eslint-plugin-n@18.6.0" "eslint-plugin-prettier@5.5.7" "eslint-plugin-promise@7.3.0" "eslint-plugin-vue@10.13.0" "@microsoft/eslint-formatter-sarif@3.1.0" "typescript-eslint@8.75.0" "typescript@6.0.3"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
