@@ -4,8 +4,10 @@ HTTP request shape tests of the LLM Advisor providers (no network)
 """
 
 import json
+import logging
 import os
 import tempfile
+import threading
 import unittest
 from typing import Any, Dict, Optional
 from unittest.mock import MagicMock, patch
@@ -416,23 +418,54 @@ class TestOllamaProvider(LLMProviderHttpTestBase):
 
 
 class TestHuggingFaceProvider(LLMProviderHttpTestBase):
-    def test_pipeline_invocation(self):
-        hf_pipeline = MagicMock(return_value=[[{"generated_text": "Generated"}]])
-        hf_pipeline.task = "text-generation"
+    def create_with_pipeline(self, hf_pipeline: MagicMock, env: Dict[str, str]):
         fake_transformers = MagicMock()
         fake_transformers.pipeline.return_value = hf_pipeline
         with patch.dict("sys.modules", {"transformers": fake_transformers}):
-            provider = self.create(
-                "huggingface",
-                {"HUGGINGFACE_API_TOKEN": API_KEY, "LLM_MODEL_NAME": "gpt2"},
-            )
+            provider = self.create("huggingface", env)
+        return provider, fake_transformers
+
+    def make_pipeline(self, prompt_length: int, context_length: int) -> MagicMock:
+        hf_pipeline = MagicMock(return_value=[[{"generated_text": "Generated"}]])
+        hf_pipeline.task = "text-generation"
+        hf_pipeline.tokenizer.return_value = {"input_ids": [0] * prompt_length}
+        hf_pipeline.tokenizer.model_max_length = context_length
+        return hf_pipeline
+
+    def test_pipeline_invocation(self):
+        hf_pipeline = self.make_pipeline(prompt_length=100, context_length=32768)
+        provider, fake_transformers = self.create_with_pipeline(
+            hf_pipeline,
+            {
+                "HUGGINGFACE_API_TOKEN": API_KEY,
+                "LLM_MODEL_NAME": "gpt2",
+                "LLM_MAX_TOKENS": "500",
+            },
+        )
         fake_transformers.pipeline.assert_called_once_with(
             task="text-generation", model="gpt2", device=-1, token=API_KEY
         )
         self.assertEqual(provider.invoke(USER_PROMPT, SYSTEM_PROMPT), "Generated")
         hf_pipeline.assert_called_once_with(
-            [f"System: {SYSTEM_PROMPT}\n\nUser: {USER_PROMPT}"]
+            [f"System: {SYSTEM_PROMPT}\n\nUser: {USER_PROMPT}"],
+            max_new_tokens=500,
+            return_full_text=False,
         )
+
+    def test_answer_fits_in_the_model_context(self):
+        hf_pipeline = self.make_pipeline(prompt_length=300, context_length=1024)
+        provider, _ = self.create_with_pipeline(hf_pipeline, {})
+        provider.invoke(USER_PROMPT)
+        self.assertEqual(hf_pipeline.call_args.kwargs["max_new_tokens"], 724)
+
+    def test_other_tasks_keep_their_own_options(self):
+        hf_pipeline = MagicMock(return_value=[{"summary_text": "Summary"}])
+        hf_pipeline.task = "summarization"
+        provider, _ = self.create_with_pipeline(
+            hf_pipeline, {"HUGGINGFACE_TASK": "summarization"}
+        )
+        self.assertEqual(provider.invoke(USER_PROMPT), "Summary")
+        hf_pipeline.assert_called_once_with([USER_PROMPT])
 
     def test_missing_dependencies(self):
         with (
@@ -442,6 +475,57 @@ class TestHuggingFaceProvider(LLMProviderHttpTestBase):
             provider = LLMProviderFactory.create_provider("huggingface", "test-request")
         self.assertIsNone(provider)
         self.assertIn("pip install transformers torch", "\n".join(logs.output))
+
+
+class TestLogLevels(LLMProviderHttpTestBase):
+    def setUp(self):
+        super().setUp()
+        for logger_name in ["", *LLMProvider.NOISY_LOGGERS]:
+            logger = logging.getLogger(logger_name)
+            self.addCleanup(logger.setLevel, logger.level)
+
+    def test_parallel_calls_keep_the_root_log_level(self):
+        root_logger = logging.getLogger()
+        root_logger.setLevel(logging.INFO)
+        first_started, second_started, first_ended = (
+            threading.Event() for _ in range(3)
+        )
+        levels = []
+
+        # The second call starts before the end of the first one, and ends after it
+        def generate(prompt, system_prompt=None):
+            if prompt == "first":
+                first_started.set()
+                second_started.wait(5)
+            else:
+                second_started.set()
+                first_ended.wait(5)
+            levels.append(root_logger.level)
+            return "Answer"
+
+        def invoke_first():
+            provider.invoke("first")
+            first_ended.set()
+
+        provider = self.create("ollama", {})
+        with patch.object(provider, "generate", side_effect=generate):
+            first = threading.Thread(target=invoke_first)
+            first.start()
+            first_started.wait(5)
+            second = threading.Thread(target=provider.invoke, args=["second"])
+            second.start()
+            first.join()
+            second.join()
+        self.assertEqual(levels, [logging.INFO, logging.INFO])
+        self.assertEqual(root_logger.level, logging.INFO)
+
+    def test_http_libraries_are_quiet(self):
+        logging.getLogger().setLevel(logging.DEBUG)
+        self.create("ollama", {})
+        for logger_name in ["httpx", "urllib3.connectionpool"]:
+            logger = logging.getLogger(logger_name)
+            self.assertFalse(logger.isEnabledFor(logging.INFO), logger_name)
+            self.assertTrue(logger.isEnabledFor(logging.WARNING), logger_name)
 
 
 class TestHttpHelper(LLMProviderHttpTestBase):

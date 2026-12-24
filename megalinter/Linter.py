@@ -1225,7 +1225,7 @@ class Linter:
         # Set LLM Advisor suggestions if available
         try:
             llm_advisor = LLMAdvisor(self.request_id)
-            if llm_advisor.is_available() and llm_advisor.should_analyze_linter(self):
+            if llm_advisor.should_analyze_linter(self):
                 # Get raw linter output for AI analysis
                 raw_linter_output = ""
                 if self.stdout is not None:
@@ -1272,7 +1272,7 @@ class Linter:
                     )
             else:
                 logging.debug(
-                    f"[LLM Advisor] LLM advisor not available or not analyzing {self.name}"
+                    f"[LLM Advisor] LLM advisor not enabled or not analyzing {self.name}"
                 )
         except Exception as e:
             logging.warning(
