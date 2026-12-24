@@ -15858,6 +15858,11 @@
 <li>In <a href="https://megalinter.io/latest/install-native/">native mode</a>, without <code>--trust-repo-commands</code>, a remote <code>LINTER_RULES_PATH</code> declared by the analyzed repository is ignored, and so are the <strong>servers it declares</strong> (<code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code>...) and its <strong><code>&lt;LINTER&gt;_CLI_EXECUTABLE</code></strong>: set them in the environment instead</li>
 </ul>
 </li>
+<li><strong>Relative <code>EXTENDS</code> in a remote configuration</strong> is now resolved against the URL of that configuration, instead of being read from your workspace: a shared config can extend another file of its own repository, at any level, also when it is the remote <code>MEGALINTER_CONFIG</code>. See <a href="https://megalinter.io/latest/config-file/#extend-another-configuration-file">Extend another configuration file</a>. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/2371">#2371</a><ul>
+<li>If your remote config relied on reading a file of the analyzed repository, the run now stops with <code>Unable to retrieve EXTENDS config file</code>: list this file in the <code>EXTENDS</code> of the repository's <code>.mega-linter.yml</code>, or set <code>EXTENDS</code> in the environment of the job when you use a remote <code>MEGALINTER_CONFIG</code></li>
+<li>Relative paths in a local config, or in the <code>EXTENDS</code> environment variable, are still read from the workspace</li>
+</ul>
+</li>
 <li><strong>stylelint-config-sass-guidelines</strong> is no longer bundled in the MegaLinter images: it does not support <strong>stylelint 18</strong> yet<ul>
 <li>If your stylelint configuration <code>extends</code> it, switch to another shared config such as <code>stylelint-config-standard-scss</code></li>
 <li>Or install it yourself with <code>CSS_STYLELINT_PRE_COMMANDS</code> once a release supporting stylelint 18 is published</li>
@@ -16258,6 +16263,7 @@
 <li><strong>SQL_SQLFLUFF no longer fails with <code>No such option '--format'</code></strong> when <code>APPLY_FIXES</code> and <code>SARIF_REPORTER</code> are both on: <code>sqlfluff fix</code> can not write SARIF, so its findings are read from its text output</li>
 <li><strong>JAVASCRIPT_ES no longer fails in native mode with <code>Cannot find module '@typescript-eslint/parser'</code></strong> when your eslint config also covers TypeScript: its native install now includes <code>typescript-eslint</code> and <code>typescript</code>, as the Docker image does</li>
 <li><strong>GO_GOLANGCI_LINT runs in native mode with an old Go on the machine</strong>: golangci-lint needs Go 1.26 or newer to load the packages. With an older Go, MegaLinter now installs its own Go, after asking (or directly with <code>NATIVE_INSTALL_RUNTIMES: auto</code>)</li>
+<li><strong>A comment, a trailing comma or a syntax error in <code>package.json</code> no longer stops the whole run</strong>: MegaLinter reads this file to find an <code>eslintConfig</code> property when it loads eslint. Comments and trailing commas are now accepted, and a file that can not be read only logs a warning. The same applies to any <code>file:property</code> entry of <code>active_only_if_file_found</code> in a plugin descriptor</li>
 <li><strong>MegaLinter now warns when the file named in <code>&lt;LINTER_KEY&gt;_CONFIG_FILE</code> is not found</strong>, instead of silently running the linter with its own defaults<ul>
 <li>Example: <code>PYTHON_RUFF_CONFIG_FILE: .ruff-ci.toml</code> with no <code>.ruff-ci.toml</code> in the repository root, <code>.github/linters</code> or <code>.config</code></li>
 <li>The warning appears in the linter's section of the log: commit the file or fix the value</li>
@@ -16452,6 +16458,7 @@
 <li>Native mode: <strong>PYTHON_RUFF_FORMAT</strong> installs again from a run, instead of failing with <code>executable(s) not found after install: ruff-format</code></li>
 <li>Restore the <strong>GitHub repository cards</strong> on linter documentation pages and on the users page, after the <code>gh-card.dev</code> service shut down (#9433)</li>
 <li><strong>phplint</strong>: the default configuration uses <code>file-extensions</code>, removing the deprecation warning printed by phplint 9.8 on every run</li>
+<li>Native mode: <strong>phplint</strong> (<code>PHP_PHPLINT</code>) no longer fails with <strong><code>APCu is not enabled</code></strong> when PHP has no APCu extension, as on most macOS and Windows machines: it stays on <strong>9.8.3</strong> until phplint releases its fix</li>
 <li>Windows: the <strong>Fixed</strong> column of the summary counts the files fixed in subfolders (it showed 0 for them)</li>
 <li><strong>Linter notices</strong> (such as checkov <code>--skip-framework secrets</code>) are now displayed inside the section of their linter in the console log, instead of out of context before the first linter</li>
 <li>Windows, native mode: linters no longer fail with <strong>"The command line is too long"</strong> on repositories with many files<ul>
@@ -16488,6 +16495,7 @@
 </li>
 <li><strong>No more "falling back to raw SARIF" warning</strong> for each linter that finds nothing when <code>SARIF_REPORTER</code> is active, nor when all its findings are suppressed (<a href="https://github.com/oxsecurity/megalinter/issues/9826">#9826</a>)</li>
 <li><strong>Native mode with <code>SARIF_REPORTER: true</code></strong> now prints readable findings, instead of the raw SARIF JSON of each linter preceded by an <code>Unable to call sarif-fmt</code> warning</li>
+<li>Windows, native mode: the <strong>SARIF report of clang-format</strong> (<code>C_CLANG_FORMAT</code>, <code>CPP_CLANG_FORMAT</code>) holds one finding per formatting problem, with its file and line, instead of a single one with the whole output</li>
 <li><strong>GitHub Comment Reporter keeps only one summary comment per pull request</strong>: the <code>push</code> and <code>pull_request</code> runs of a same-repo pull request could each create one, and the next run updated only the most recent, leaving the other one with stale results (<a href="https://github.com/oxsecurity/megalinter/issues/9775">#9775</a>)<ul>
 <li>The oldest MegaLinter comment is now updated, and any duplicate MegaLinter comment is deleted (a deletion failure is logged as a warning)</li>
 </ul>
@@ -16531,6 +16539,7 @@
 <li>
 <p>Doc</p>
 <ul>
+<li>The flavor pages, the flavor tables and the <a href="https://megalinter.io/latest/standalone-linters/">standalone linter images</a> page no longer show <strong>Docker Hub</strong> images and badges: the images are published on <code>ghcr.io</code> only, and Docker Hub stays at v9.4.0. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/9752">#9752</a></li>
 <li>The <strong><a href="https://megalinter.io/latest/plugins/">plugin catalog</a></strong> now explains when native mode loads plugin descriptors and which installation steps it skips</li>
 <li>New <strong><a href="https://megalinter.io/latest/">home page</a></strong> in the ox.security colors<ul>
 <li>The MegaLinter logo with its ox and llama mascots, "Powered by OX Security", and a real native run</li>
@@ -16590,12 +16599,17 @@
 <ul>
 <li>New <strong><code>--native-setup</code></strong> option (see above) and new <strong><code>--sarif</code></strong> option (equivalent to <code>-e SARIF_REPORTER=true</code>)</li>
 <li>New <strong><code>--uninstall-linters</code></strong>, <strong><code>--list-linters</code></strong> (with <code>--json</code>), <strong><code>--doctor</code></strong> and <strong><code>--prune-cache</code></strong> options: <strong>every native command</strong> now goes through <code>mega-linter-runner</code>, so you do not need to install the <code>megalinter</code> engine yourself</li>
+<li>When an install fails because your network or antivirus <strong>inspects HTTPS connections</strong> (<code>invalid peer certificate: UnknownIssuer</code>), the error now gives the variables to set: <code>UV_NATIVE_TLS=1</code>, and <code>NODE_USE_SYSTEM_CA=1</code> or <code>NODE_EXTRA_CA_CERTS</code> (<a href="https://github.com/oxsecurity/megalinter/issues/9761">#9761</a>)</li>
 <li>The runner README and the <a href="https://megalinter.io/latest/install-native/">native mode</a> and <a href="https://megalinter.io/latest/install-locally/">run locally</a> pages now explain <strong>how <code>mega-linter-runner</code> and <code>megalinter</code> fit together</strong> (with a diagram), the requirements of each mode, and the options that were missing from the table</li>
 <li><strong><code>--native</code></strong> now honors <strong><code>--json</code></strong> and <strong><code>--prerun</code></strong>, which it ignored: <code>--native --prerun</code> ran a full lint</li>
 <li><strong><code>--json</code></strong> writes the JSON report <code>megalinter-reports/mega-linter-report.json</code>: its description said it printed it on stdout</li>
 <li><code>--native --release beta</code> looks for a new beta on PyPI <strong>at most once an hour</strong> instead of on every run (it downloaded the 345 KB list of all the releases each time), which speeds up frequent runs such as pre-commit hooks</li>
 <li>New <strong><code>--native</code></strong> option to run MegaLinter without Docker, and <strong><code>--install-linters</code></strong> to install the linters it needs (not to be confused with <code>--install</code>, which sets up MegaLinter in your repository)<ul>
 <li>With <code>--native</code>, the files given as arguments are the only ones linted, and <code>--env</code> accepts the same quoted values as with Docker (<code>"'ENABLE=MARKDOWN,YAML'"</code>)</li>
+</ul>
+</li>
+<li><strong><code>--install</code></strong> now writes files that <strong>pass MegaLinter on the first run</strong> with GitHub Actions (zizmor, yamllint, cspell, prettier): the third-party actions of the workflow are <strong>pinned to a commit SHA</strong>, while <code>oxsecurity/megalinter</code> keeps following the version you chose (<a href="https://github.com/oxsecurity/megalinter/issues/9760">#9760</a>)<ul>
+<li>The workflow of the <a href="https://megalinter.io/latest/install-github/">GitHub Actions installation page</a> is pinned the same way, and Renovate keeps these versions up to date</li>
 </ul>
 </li>
 </ul>
@@ -16634,6 +16648,13 @@
 <li>The <strong>megalinter-runner</strong> sub-agent runs native checks and returns the skipped linters</li>
 <li><strong>megalinter-setup</strong> now <strong>asks where MegaLinter should run</strong>: in CI, natively on your machine, or both (recommended), and sets up what you chose. A native-only setup needs no CI workflow file</li>
 <li><strong>megalinter-check</strong>, <strong>megalinter-setup</strong> and <strong>megalinter-runner</strong> now <strong>diagnose a failing native setup with <code>--doctor</code></strong> and <code>--list-linters</code>, and always go through <code>mega-linter-runner</code> instead of installing the <code>megalinter</code> engine themselves</li>
+<li>Fixes from a complete walk of the <a href="https://github.com/oxsecurity/megalinter-training">MegaLinter training</a> (<a href="https://github.com/oxsecurity/megalinter/issues/9761">#9761</a>):<ul>
+<li><strong>megalinter-setup</strong> always sets up native mode with <code>npx mega-linter-runner@beta</code>, instead of an older or development runner found on the <code>PATH</code></li>
+<li><strong>megalinter-setup</strong> tells you <strong>which linters applied fixes and which files changed</strong> after the first native run</li>
+<li>The <strong>megalinter-watcher</strong> sub-agent waits for a GitHub job with <code>gh run watch</code> instead of shell loops, which needed an approval each</li>
+<li>The <a href="https://megalinter.io/latest/install-native/#line-endings-on-windows">native mode</a> page explains how to <strong>avoid files listed as modified on Windows</strong> when fixes only change their line endings, with <code>eol=lf</code> in <code>.gitattributes</code></li>
+</ul>
+</li>
 <li><strong>megalinter-fix</strong> now <strong>edits your existing markdownlint configuration</strong> (<code>.markdownlint.jsonc</code>, <code>.yaml</code> or <code>.yml</code>) instead of creating a <code>.markdownlint.json</code> that would replace it</li>
 </ul>
 </li>

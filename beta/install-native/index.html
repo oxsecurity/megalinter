@@ -972,6 +972,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#line-endings-on-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Line endings on Windows
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#security-model" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12697,6 +12708,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#line-endings-on-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Line endings on Windows
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#security-model" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12980,6 +13002,23 @@ npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--nati
 <span class="nb">export</span><span class="w"> </span><span class="nv">NODE_USE_SYSTEM_CA</span><span class="o">=</span><span class="m">1</span><span class="w">        </span><span class="c1"># Node.js linters</span>
 </code></pre></div>
 <p><code>SSL_CERT_FILE</code>, <code>REQUESTS_CA_BUNDLE</code>, <code>NODE_EXTRA_CA_CERTS</code>, <code>PIP_CERT</code> and <code>NPM_CONFIG_CAFILE</code> are given to the installers too.</p>
+<h2 id="line-endings-on-windows">Line endings on Windows</h2>
+<p>By default, Git for Windows checks out text files with CRLF line endings. Several linters write LF when they fix a file, so after a native run <code>git status</code> can list files whose content did not change.</p>
+<p>To avoid it, check out the files with LF on every platform, with a <code>.gitattributes</code> file at the root of your repository:</p>
+<div class="highlight"><pre><span></span><code>* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+</code></pre></div>
+<p>Commit it, together with the files whose line endings Git normalizes:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>.gitattributes
+git<span class="w"> </span>add<span class="w"> </span>--renormalize<span class="w"> </span>.
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Use LF line endings"</span>
+</code></pre></div>
+<p>The files already on your disk keep their CRLF until Git writes them again. Clone the repository again, or run these commands <strong>once everything is committed</strong>, because the second one discards uncommitted changes:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>rm<span class="w"> </span>-rq<span class="w"> </span>--cached<span class="w"> </span>.
+git<span class="w"> </span>reset<span class="w"> </span>--hard
+</code></pre></div>
+<p>Each teammate on Windows does the same once, after pulling the commit. <code>git ls-files --eol</code> shows the line endings of each file: <code>w/lf</code> is what you want.</p>
 <h2 id="security-model">Security model</h2>
 <ul>
 <li>Commands declared by the analyzed repository (<code>PRE_COMMANDS</code>, <code>POST_COMMANDS</code>), <code>PLUGINS</code>, remote <code>EXTENDS</code>, remote <code>LINTER_RULES_PATH</code> / <code>&lt;LINTER&gt;_RULES_PATH</code>, <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code> and the servers it declares (<code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code>... see <a href="../config-variables-security/#remote-configuration-fetches">remote configuration fetches</a>) are <strong>ignored</strong> in native mode, because they would run on your machine with your privileges. Use <code>--trust-repo-commands</code> (or <code>NATIVE_TRUST_REPO_COMMANDS=true</code> in the environment, never in <code>.mega-linter.yml</code>) only for a repository you fully trust. It is not available with <code>--native-setup</code>: set up native mode first, then run <code>--native --trust-repo-commands</code>.</li>

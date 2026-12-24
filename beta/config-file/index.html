@@ -952,6 +952,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  .mega-linter.yml file
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -967,6 +984,37 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#extend-another-configuration-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Extend another configuration file
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -12332,6 +12380,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -12343,6 +12396,25 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#extend-another-configuration-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Extend another configuration file
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -12375,6 +12447,40 @@ You can see an example config file in this repo: <a href="https://github.com/oxs
 <p>You can also define variables as environment variables.
 - If a variable exists in both ENV and the <code>.mega-linter.yml</code> file, priority is given to the ENV variable.</p>
 <p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/assisted-configuration.gif"><img alt="Assisted configuration" src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/assisted-configuration.gif" /></a></p>
+<h2 id="extend-another-configuration-file">Extend another configuration file</h2>
+<p>Use <code>EXTENDS</code> to share one configuration between repositories, with a single value or a list:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">EXTENDS</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://example.com/shared/.mega-linter.yml</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.config/local.mega-linter.yml</span>
+</code></pre></div>
+<p>Where MegaLinter reads an item of <code>EXTENDS</code> depends on the file that contains it:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>In a local config, or in an environment variable</th>
+<th>In a remote config</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL (<code>https://...</code>)</td>
+<td>Downloaded from this URL</td>
+<td>Downloaded from this URL</td>
+</tr>
+<tr>
+<td>Relative path (<code>base/common.yml</code>...)</td>
+<td>Read from the root of the workspace</td>
+<td>Downloaded from the same server, next to the file that has it</td>
+</tr>
+</tbody>
+</table>
+<p>For example, if <code>https://example.com/shared/.mega-linter.yml</code> contains <code>EXTENDS: base/common.yml</code>, MegaLinter downloads <code>https://example.com/shared/base/common.yml</code>. It works the same way when the remote config is the one set in <code>MEGALINTER_CONFIG</code>, and at any level of nesting.</p>
+<ul>
+<li>The query string of the parent URL is not kept (<code>?ref=main</code>, <code>?token=...</code>): if your server needs one, write the full URL in <code>EXTENDS</code></li>
+<li>A remote config can not read a file of the workspace. To add a file of the analyzed repository to a remote configuration, list both in the <code>EXTENDS</code> of its <code>.mega-linter.yml</code>, or if you use a remote <code>MEGALINTER_CONFIG</code>, set <code>EXTENDS</code> in the environment of the job: it replaces the <code>EXTENDS</code> of the remote config</li>
+<li>Resolved URLs follow the same rules as the others, see <a href="../config-variables-security/#remote-configuration-fetches">Remote configuration fetches</a></li>
+</ul>
 
 
 
