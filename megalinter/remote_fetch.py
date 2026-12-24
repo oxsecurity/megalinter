@@ -99,6 +99,7 @@ def open_url(url, headers=None, allow_private=False, timeout=FETCH_TIMEOUT_SECON
     request = urllib.request.Request(url, headers=headers or {})
     context = build_ssl_context()
     if allow_private:
+        check_http_url(url)
         opener = urllib.request.build_opener(
             urllib.request.HTTPSHandler(context=context),
             SafeRedirectHandler(check_public=False),
@@ -143,11 +144,17 @@ def same_origin_or_upgrade(url, new_url):
     )
 
 
+# urllib also opens file:, ftp: and data: URLs
+def check_http_url(url):
+    parts = urlsplit(url)
+    if parts.scheme not in ALLOWED_SCHEMES or not parts.hostname:
+        raise RemoteFetchBlocked(f"{url} is not an http(s) URL")
+
+
 def check_public_url(url):
+    check_http_url(url)
     parts = urlsplit(url)
     host = parts.hostname
-    if parts.scheme not in ALLOWED_SCHEMES or not host:
-        raise RemoteFetchBlocked(f"{url} is not an http(s) URL")
     legacy_ipv4 = parse_legacy_ipv4(host)
     if legacy_ipv4 is not None and is_blocked_ip(legacy_ipv4):
         raise RemoteFetchBlocked(

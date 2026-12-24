@@ -5,6 +5,7 @@ import stat
 import tarfile
 import tempfile
 import unittest
+import urllib.error
 import zipfile
 
 from megalinter.native import extract
@@ -28,6 +29,21 @@ class FakeOpener:
     def open(self, request, timeout=None):
         self.calls += 1
         return FakeResponse(self.content)
+
+
+# Answers each URL with its content, or with an HTTP error when it is a status code
+class FakeSite:
+    def __init__(self, answers):
+        self.answers = answers
+        self.urls = []
+
+    def open(self, request, timeout=None):
+        url = request.full_url
+        self.urls.append(url)
+        answer = self.answers[url]
+        if isinstance(answer, int):
+            raise urllib.error.HTTPError(url, answer, "error", None, None)
+        return FakeResponse(answer)
 
 
 def tar_bytes(entries, kind="w:gz"):
@@ -107,6 +123,65 @@ class DownloadTest(unittest.TestCase):
             fetch_verified(
                 "https://example.com/a", self.sha256, None, self.folder, offline=True
             )
+
+
+# windows.php.net moves a PHP build to another folder when the next one is released
+class FallbackUrlTest(unittest.TestCase):
+    url = "https://example.com/releases/a.zip"
+    fallback_url = "https://example.com/releases/archives/a.zip"
+
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.content = b"megalinter native"
+        self.sha256 = hashlib.sha256(self.content).hexdigest()
+
+    def fetch(self, site, fallback_url=fallback_url):
+        return fetch_verified(
+            self.url,
+            self.sha256,
+            len(self.content),
+            self.folder,
+            opener=site,
+            fallback_url=fallback_url,
+        )
+
+    def test_fallback_is_used_on_404(self):
+        site = FakeSite({self.url: 404, self.fallback_url: self.content})
+        self.assertEqual(sha256_of_file(self.fetch(site)), self.sha256)
+        self.assertEqual(site.urls, [self.url, self.fallback_url])
+
+    def test_fallback_is_not_called_when_the_url_works(self):
+        site = FakeSite({self.url: self.content})
+        self.fetch(site)
+        self.assertEqual(site.urls, [self.url])
+
+    def test_fallback_content_must_match_the_sha256(self):
+        tampered = b"x" * len(self.content)
+        site = FakeSite({self.url: 404, self.fallback_url: tampered})
+        with self.assertRaisesRegex(NativeError, "sha256 mismatch"):
+            self.fetch(site)
+        self.assertEqual(os.listdir(self.folder), [])
+
+    def test_sha256_mismatch_does_not_use_the_fallback(self):
+        tampered = b"x" * len(self.content)
+        site = FakeSite({self.url: tampered, self.fallback_url: self.content})
+        with self.assertRaisesRegex(NativeError, "sha256 mismatch"):
+            self.fetch(site)
+        self.assertEqual(site.urls, [self.url])
+
+    def test_other_http_errors_do_not_use_the_fallback(self):
+        site = FakeSite({self.url: 503, self.fallback_url: self.content})
+        with self.assertRaises(urllib.error.HTTPError):
+            self.fetch(site)
+        self.assertEqual(site.urls, [self.url])
+
+    def test_404_without_fallback_is_an_error(self):
+        with self.assertRaises(urllib.error.HTTPError):
+            self.fetch(FakeSite({self.url: 404}), fallback_url=None)
+
+    def test_http_fallback_is_rejected(self):
+        with self.assertRaisesRegex(NativeError, "non-HTTPS"):
+            self.fetch(FakeSite({self.url: 404}), fallback_url="http://example.com/a")
 
 
 class ExtractTest(unittest.TestCase):
