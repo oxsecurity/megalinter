@@ -130,7 +130,7 @@ ARG TRIVY_DB_REPOSITORY=mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/tr
 # renovate: datasource=github-tags depName=aquasecurity/trivy
 ARG REPOSITORY_TRIVY_SBOM_VERSION=0.77.0
 # renovate: datasource=pypi depName=pip
-ARG PIP_PIP_VERSION=26.3
+ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
 ARG PIP_VIRTUALENV_VERSION=21.16.0
 

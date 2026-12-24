@@ -136,6 +136,25 @@ script.js:8:1: no-undef 'console' is not defined"""
             advisor = LLMAdvisor()
             self.assertFalse(advisor.is_available())
 
+    @patch(
+        "megalinter.llm_provider.llm_provider_factory.LLMProviderFactory.create_provider"
+    )
+    def test_api_key_needed_only_by_cloud_providers(self, mock_create_provider):
+        for provider_name, expected in [
+            ("ollama", True),
+            ("huggingface", True),
+            ("openai", False),
+        ]:
+            with (
+                self.subTest(provider=provider_name),
+                patch("megalinter.config.get") as mock_config,
+            ):
+                mock_config.side_effect = lambda req_id, key, default: {
+                    "LLM_ADVISOR_ENABLED": "true",
+                    "LLM_PROVIDER": provider_name,
+                }.get(key, default)
+                self.assertEqual(expected, LLMAdvisor("test-request").enabled)
+
     @patch("megalinter.config.get")
     def test_ai_suggestions_not_available_when_disabled(self, mock_config):
 

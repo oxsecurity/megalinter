@@ -4,9 +4,6 @@ description: formatters flavor is an optimized MegaLinter with only linters rela
 ---
 # formatters MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-formatters/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-formatters)
-
 ## Description
 
 Contains only formatters
@@ -18,7 +15,6 @@ Contains only formatters
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-formatters:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-formatters:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor formatters`
 

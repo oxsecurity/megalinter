@@ -13,6 +13,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Remote configuration only reaches public addresses**: MegaLinter no longer downloads `LINTER_RULES_PATH`, `<LINTER>_RULES_PATH`, `EXTENDS` or `PLUGINS` from loopback, private or link-local addresses (cloud metadata services included), see [Remote configuration fetches](https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches)
     - To keep using configuration hosted on an internal server, set **`REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true`** in the environment of the job (it is ignored in `.mega-linter.yml`)
     - In [native mode](https://megalinter.io/latest/install-native/), without `--trust-repo-commands`, a remote `LINTER_RULES_PATH` declared by the analyzed repository is ignored, and so are the **servers it declares** (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`...) and its **`<LINTER>_CLI_EXECUTABLE`**: set them in the environment instead
+  - **Relative `EXTENDS` in a remote configuration** is now resolved against the URL of that configuration, instead of being read from your workspace: a shared config can extend another file of its own repository, at any level, also when it is the remote `MEGALINTER_CONFIG`. See [Extend another configuration file](https://megalinter.io/latest/config-file/#extend-another-configuration-file). Fixes [#2371](https://github.com/oxsecurity/megalinter/issues/2371)
+    - If your remote config relied on reading a file of the analyzed repository, the run now stops with `Unable to retrieve EXTENDS config file`: list this file in the `EXTENDS` of the repository's `.mega-linter.yml`, or set `EXTENDS` in the environment of the job when you use a remote `MEGALINTER_CONFIG`
+    - Relative paths in a local config, or in the `EXTENDS` environment variable, are still read from the workspace
   - **stylelint-config-sass-guidelines** is no longer bundled in the MegaLinter images: it does not support **stylelint 18** yet
     - If your stylelint configuration `extends` it, switch to another shared config such as `stylelint-config-standard-scss`
     - Or install it yourself with `CSS_STYLELINT_PRE_COMMANDS` once a release supporting stylelint 18 is published
@@ -183,6 +186,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
+    - To accept the errors you have today without failing, set it to that number plus one
+    - The schema description now says so too, and no existing configuration changes meaning
   - **`skip fix` in a commit message now stops MegaLinter from applying its fixes on pull requests**, as it already did on pushes: with the default `APPLY_FIXES_EVENT: pull_request`, the bot committed its fixes even when the last commit of the branch said `skip fix`
     - New workflows generated with `npx mega-linter-runner --install` include the fix
     - In an existing `.github/workflows/mega-linter.yml`, add the `Check skip fix in last commit message` step (`id: skipfix`) after `Checkout Code`, and replace `!contains(github.event.head_commit.message, 'skip fix')` with `steps.skipfix.outputs.skip != 'true'` in the four fix steps, see [GitHub Action installation](https://megalinter.io/latest/install-github/)
@@ -201,6 +207,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **SQL_SQLFLUFF no longer fails with `No such option '--format'`** when `APPLY_FIXES` and `SARIF_REPORTER` are both on: `sqlfluff fix` can not write SARIF, so its findings are read from its text output
   - **JAVASCRIPT_ES no longer fails in native mode with `Cannot find module '@typescript-eslint/parser'`** when your eslint config also covers TypeScript: its native install now includes `typescript-eslint` and `typescript`, as the Docker image does
   - **GO_GOLANGCI_LINT runs in native mode with an old Go on the machine**: golangci-lint needs Go 1.26 or newer to load the packages. With an older Go, MegaLinter now installs its own Go, after asking (or directly with `NATIVE_INSTALL_RUNTIMES: auto`)
+  - **A comment, a trailing comma or a syntax error in `package.json` no longer stops the whole run**: MegaLinter reads this file to find an `eslintConfig` property when it loads eslint. Comments and trailing commas are now accepted, and a file that can not be read only logs a warning. The same applies to any `file:property` entry of `active_only_if_file_found` in a plugin descriptor
   - **MegaLinter now warns when the file named in `<LINTER_KEY>_CONFIG_FILE` is not found**, instead of silently running the linter with its own defaults
     - Example: `PYTHON_RUFF_CONFIG_FILE: .ruff-ci.toml` with no `.ruff-ci.toml` in the repository root, `.github/linters` or `.config`
     - The warning appears in the linter's section of the log: commit the file or fix the value
@@ -210,6 +217,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - GitLab JWT variables such as `CI_JOB_JWT` and `CI_JOB_JWT_V2`
     - **`WEBHOOK_REPORTER_URL`**, which usually contains the webhook secret
     - A linter that needs one of them can still receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
+  - **LLM Advisor works with local models without an API key**: with `LLM_PROVIDER: ollama` or `huggingface`, it was silently disabled unless the API key of some provider was set
   - **Markdownlint** now uses your `.markdownlint.jsonc`, `.markdownlint.yaml` or `.markdownlint.yml` file, not only `.markdownlint.json`. Fixes [#2056](https://github.com/oxsecurity/megalinter/issues/2056)
     - `.markdownlint.json` still comes first: a repository where it is found (workspace root, `.github/linters` or `.config`) keeps the same rules
     - Otherwise MegaLinter takes the first of `.markdownlint.jsonc`, `.markdownlint.yaml` and `.markdownlint.yml` found in these folders, then the bundled rules
@@ -293,6 +301,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Windows, native mode: the **SARIF report of clang-format** (`C_CLANG_FORMAT`, `CPP_CLANG_FORMAT`) holds one finding per formatting problem, with its file and line, instead of a single one with the whole output
   - **GitHub Comment Reporter keeps only one summary comment per pull request**: the `push` and `pull_request` runs of a same-repo pull request could each create one, and the next run updated only the most recent, leaving the other one with stale results ([#9775](https://github.com/oxsecurity/megalinter/issues/9775))
     - The oldest MegaLinter comment is now updated, and any duplicate MegaLinter comment is deleted (a deletion failure is logged as a warning)
+  - **osv-scanner** (`REPOSITORY_OSV_SCANNER`) now skips **nested excluded directories** in project mode: only the ones at the root of the repository were skipped before ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
 
 - Reporters
 
@@ -314,6 +323,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - The flavor pages, the flavor tables and the [standalone linter images](https://megalinter.io/latest/standalone-linters/) page no longer show **Docker Hub** images and badges: the images are published on `ghcr.io` only, and Docker Hub stays at v9.4.0. Fixes [#9752](https://github.com/oxsecurity/megalinter/issues/9752)
   - The **[plugin catalog](https://megalinter.io/latest/plugins/)** now explains when native mode loads plugin descriptors and which installation steps it skips
   - New **[home page](https://megalinter.io/latest/)** in the ox.security colors
     - The MegaLinter logo with its ox and llama mascots, "Powered by OX Security", and a real native run
@@ -336,6 +346,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Each **linter page** explains how to fix its errors with your coding agent, and whether it is fast enough to run in the agent loop without Docker
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
+  - Add the [raivana plugin](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) (`REPOSITORY_RAIVANA`) to the external plugins catalog: checks the MCP server configs committed to a repository for servers that together give an AI agent the lethal trifecta for prompt injection.
 
 - mega-linter-runner
 
@@ -348,12 +359,15 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - New **`--native-setup`** option (see above) and new **`--sarif`** option (equivalent to `-e SARIF_REPORTER=true`)
   - New **`--uninstall-linters`**, **`--list-linters`** (with `--json`), **`--doctor`** and **`--prune-cache`** options: **every native command** now goes through `mega-linter-runner`, so you do not need to install the `megalinter` engine yourself
+  - When an install fails because your network or antivirus **inspects HTTPS connections** (`invalid peer certificate: UnknownIssuer`), the error now gives the variables to set: `UV_NATIVE_TLS=1`, and `NODE_USE_SYSTEM_CA=1` or `NODE_EXTRA_CA_CERTS` ([#9761](https://github.com/oxsecurity/megalinter/issues/9761))
   - The runner README and the [native mode](https://megalinter.io/latest/install-native/) and [run locally](https://megalinter.io/latest/install-locally/) pages now explain **how `mega-linter-runner` and `megalinter` fit together** (with a diagram), the requirements of each mode, and the options that were missing from the table
   - **`--native`** now honors **`--json`** and **`--prerun`**, which it ignored: `--native --prerun` ran a full lint
   - **`--json`** writes the JSON report `megalinter-reports/mega-linter-report.json`: its description said it printed it on stdout
   - `--native --release beta` looks for a new beta on PyPI **at most once an hour** instead of on every run (it downloaded the 345 KB list of all the releases each time), which speeds up frequent runs such as pre-commit hooks
   - New **`--native`** option to run MegaLinter without Docker, and **`--install-linters`** to install the linters it needs (not to be confused with `--install`, which sets up MegaLinter in your repository)
     - With `--native`, the files given as arguments are the only ones linted, and `--env` accepts the same quoted values as with Docker (`"'ENABLE=MARKDOWN,YAML'"`)
+  - **`--install`** now writes files that **pass MegaLinter on the first run** with GitHub Actions (zizmor, yamllint, cspell, prettier): the third-party actions of the workflow are **pinned to a commit SHA**, while `oxsecurity/megalinter` keeps following the version you chose ([#9760](https://github.com/oxsecurity/megalinter/issues/9760))
+    - The workflow of the [GitHub Actions installation page](https://megalinter.io/latest/install-github/) is pinned the same way, and Renovate keeps these versions up to date
 
 - Agent Skills
 
@@ -380,6 +394,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - The **megalinter-runner** sub-agent runs native checks and returns the skipped linters
   - **megalinter-setup** now **asks where MegaLinter should run**: in CI, natively on your machine, or both (recommended), and sets up what you chose. A native-only setup needs no CI workflow file
   - **megalinter-check**, **megalinter-setup** and **megalinter-runner** now **diagnose a failing native setup with `--doctor`** and `--list-linters`, and always go through `mega-linter-runner` instead of installing the `megalinter` engine themselves
+  - Fixes from a complete walk of the [MegaLinter training](https://github.com/oxsecurity/megalinter-training) ([#9761](https://github.com/oxsecurity/megalinter/issues/9761)):
+    - **megalinter-setup** always sets up native mode with `npx mega-linter-runner@beta`, instead of an older or development runner found on the `PATH`
+    - **megalinter-setup** tells you **which linters applied fixes and which files changed** after the first native run
+    - The **megalinter-watcher** sub-agent waits for a GitHub job with `gh run watch` instead of shell loops, which needed an approval each
+    - The [native mode](https://megalinter.io/latest/install-native/#line-endings-on-windows) page explains how to **avoid files listed as modified on Windows** when fixes only change their line endings, with `eol=lf` in `.gitattributes`
   - **megalinter-fix** now **edits your existing markdownlint configuration** (`.markdownlint.jsonc`, `.yaml` or `.yml`) instead of creating a `.markdownlint.json` that would replace it
 
 - Dev
@@ -707,6 +726,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.29.0@ to **Psalm.7.30.0@** on 2026-12-22
   - [kingfisher](https://github.com/mongodb/kingfisher) from 2.20.0 to **2.21.0** on 2026-12-22
   - [psalm](https://psalm.dev) from Psalm.7.30.0@ to **Psalm.7.31.0@** on 2026-12-23
+  - [hadolint](https://github.com/hadolint/hadolint) from 2.15.1 to **2.16.1** on 2026-12-24
+  - [ktlint](https://ktlint.github.io) from 1.8.0 to **2.0.0** on 2026-12-24
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.21.0 to **2.22.0** on 2026-12-24
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
