@@ -59,6 +59,15 @@ def audit_complete_variant(old, new):
     )
 
 
+def write_complete_plugin(root, text):
+    folder = os.path.join(root, "mega-linter-plugin-complete")
+    os.mkdir(folder)
+    path = os.path.join(folder, "complete.megalinter-descriptor.yml")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return path
+
+
 def complete_lock(descriptor_text, spec_hash=None):
     descriptor = yaml.safe_load(descriptor_text)
     linter = descriptor["linters"][0]
@@ -418,12 +427,7 @@ class CheckPluginCommandTest(unittest.TestCase):
         linter["install"] = install
         linter["native_install"]["packages"] = ["audit-lint==1.2.3"]
         with tempfile.TemporaryDirectory() as root:
-            folder = os.path.join(root, "mega-linter-plugin-complete")
-            os.mkdir(folder)
-            path = os.path.join(folder, "complete.megalinter-descriptor.yml")
-            with open(path, "w", encoding="utf-8") as f:
-                yaml.safe_dump(descriptor, f)
-            return self.check(path)
+            return self.check(write_complete_plugin(root, yaml.safe_dump(descriptor)))
 
     def test_complete_local_plugin(self):
         exit_code, output = self.check_complete_variant(
@@ -481,11 +485,7 @@ class CheckPluginCommandTest(unittest.TestCase):
             "mega-linter-plugin-complete", "complete.megalinter-descriptor.yml"
         )
         with tempfile.TemporaryDirectory() as root:
-            folder = os.path.join(root, "mega-linter-plugin-complete")
-            os.mkdir(folder)
-            path = os.path.join(folder, "complete.megalinter-descriptor.yml")
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(text)
+            path = write_complete_plugin(root, text)
             with open(plugin_audit.plugin_lock_url(path), "w", encoding="utf-8") as f:
                 json.dump(complete_lock(text, "wrong"), f)
             result = plugin_audit.audit_local_plugin(path)
