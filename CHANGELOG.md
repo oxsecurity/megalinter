@@ -185,6 +185,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
+    - To accept the errors you have today without failing, set it to that number plus one
+    - The schema description now says so too, and no existing configuration changes meaning
   - **PYTHON_BLACK** SARIF reports now include one located result per file to reformat (at its first diff hunk) instead of a single fallback whole-output result, while keeping the cached `--check` step and plain diagnostic fallback ([#9763](https://github.com/oxsecurity/megalinter/issues/9763))
   - **`skip fix` in a commit message now stops MegaLinter from applying its fixes on pull requests**, as it already did on pushes: with the default `APPLY_FIXES_EVENT: pull_request`, the bot committed its fixes even when the last commit of the branch said `skip fix`
     - New workflows generated with `npx mega-linter-runner --install` include the fix
