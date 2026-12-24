@@ -494,6 +494,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - The release date comes from the GitHub release, the pinned commit or the image creation date (the most recent one counts)
     - A daily run re-runs the failed checks whose cooldown is over, so they turn green
     - Security updates are not delayed, and maintainers can accept an update earlier with the `skip-release-cooldown` label
+    - The **uv** image is no longer part of the weekly **test fixtures** pull request, which stayed blocked by its frequent releases
   - **No more automerge** of dependency updates: Renovate and Auto-Update Linters pull requests are all merged by a maintainer
   - **Test native long command lines**: runs every native linter on Windows with a file list above the command line limit, and reports which ones receive all the files, lint a reported part of them, or are broken
   - The **Benchmark native mode** workflow has an **Agent loop** job on the 5 native platforms: it measures the commands of a coding agent that sets up native mode, lints and re-checks a fixed file, with the published beta and with this checkout, and adds the table to the summary (`benchmark_native.py agent-loop`)

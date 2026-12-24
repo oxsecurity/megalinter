@@ -78,8 +78,14 @@
       // Test fixtures under .automation/test (except the frozen bad/ and .wireit/
       // ones, see ignorePaths) only need to stay current: one weekly grouped PR
       // instead of one PR per fixture dependency.
+      // The uv image is left out: it is released several times a week, so the
+      // "Renovate release cooldown" check would keep the whole group red. The fixtures
+      // get it from the pull request that updates uv in the other Dockerfiles.
       matchFileNames: [
         '.automation/test/**',
+      ],
+      matchPackageNames: [
+        '!ghcr.io/astral-sh/uv',
       ],
       groupName: 'test fixtures',
       schedule: [
