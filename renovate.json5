@@ -37,6 +37,8 @@
   // forever, while Dependabot applies its 14-day cooldown on the tag release.
   // Lock file maintenance is not enabled for the same reason: a lock file
   // refresh has no release timestamp, so it could never pass minimumReleaseAge.
+  // Exception: the workflows given to the users (installer template, TEMPLATES,
+  // docs) are out of reach of Dependabot, a custom manager below updates them.
   'github-actions': {
     enabled: false,
   },
@@ -73,6 +75,18 @@
         'typescript',
       ],
       allowedVersions: '<7',
+    },
+    {
+      // Native mode only (Docker uses the packagist datasource): the phar of phplint
+      // 9.8.4 crashes with "APCu is not enabled" when PHP has no APCu extension
+      // (https://github.com/overtrue/phplint/issues/269). Skip it, take the next one.
+      matchDatasources: [
+        'github-releases',
+      ],
+      matchPackageNames: [
+        'overtrue/phplint',
+      ],
+      allowedVersions: '!/^9\\.8\\.4$/',
     },
     {
       // Test fixtures under .automation/test (except the frozen bad/ and .wireit/
@@ -284,6 +298,23 @@
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?) branch=(?<currentValue>[^\\s]+?)\\s+["\']?[A-Za-z0-9_.-]+ @ git\\+[^@\\s]+@(?<currentDigest>[0-9a-f]{40})',
       ],
+    },
+    {
+      customType: 'regex',
+      // Dependabot can not read these files: a template with <%= %> tags, a workflow
+      // outside .github/workflows and a markdown page. The github-releases datasource
+      // dates the releases, so minimumReleaseAge applies to them (github-tags would
+      // also propose tags without release).
+      description: 'Update the SHA-pinned GitHub Actions of the workflows given to the users: installer template, TEMPLATES and documentation',
+      managerFilePatterns: [
+        '/^mega-linter-runner/generators/mega-linter/templates/mega-linter\\.yml$/',
+        '/^TEMPLATES/mega-linter\\.yml$/',
+        '/^docs/install-github\\.md$/',
+      ],
+      matchStrings: [
+        'uses: (?<depName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)',
+      ],
+      datasourceTemplate: 'github-releases',
     },
     {
       customType: 'regex',

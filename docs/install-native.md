@@ -158,6 +158,35 @@ export NODE_USE_SYSTEM_CA=1        # Node.js linters
 
 `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`, `PIP_CERT` and `NPM_CONFIG_CAFILE` are given to the installers too.
 
+## Line endings on Windows
+
+By default, Git for Windows checks out text files with CRLF line endings. Several linters write LF when they fix a file, so after a native run `git status` can list files whose content did not change.
+
+To avoid it, check out the files with LF on every platform, with a `.gitattributes` file at the root of your repository:
+
+```gitattributes
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+```
+
+Commit it, together with the files whose line endings Git normalizes:
+
+```shell
+git add .gitattributes
+git add --renormalize .
+git commit -m "Use LF line endings"
+```
+
+The files already on your disk keep their CRLF until Git writes them again. Clone the repository again, or run these commands **once everything is committed**, because the second one discards uncommitted changes:
+
+```shell
+git rm -rq --cached .
+git reset --hard
+```
+
+Each teammate on Windows does the same once, after pulling the commit. `git ls-files --eol` shows the line endings of each file: `w/lf` is what you want.
+
 ## Security model
 
 - Commands declared by the analyzed repository (`PRE_COMMANDS`, `POST_COMMANDS`), `PLUGINS`, remote `EXTENDS`, remote `LINTER_RULES_PATH` / `<LINTER>_RULES_PATH`, `<LINTER>_CLI_EXECUTABLE` and the servers it declares (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`... see [remote configuration fetches](config-variables-security.md#remote-configuration-fetches)) are **ignored** in native mode, because they would run on your machine with your privileges. Use `--trust-repo-commands` (or `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, never in `.mega-linter.yml`) only for a repository you fully trust. It is not available with `--native-setup`: set up native mode first, then run `--native --trust-repo-commands`.

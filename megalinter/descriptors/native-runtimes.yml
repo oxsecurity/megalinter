@@ -44,7 +44,7 @@ runtimes:
       linux: "Install Node.js LTS from https://nodejs.org/en/download or your distribution"
     provision:
       # renovate: datasource=node-version depName=node
-      version: "26.14.0"
+      version: "26.15.0"
       assets:
         linux/amd64:
           url: "https://nodejs.org/dist/v{{VERSION}}/node-v{{VERSION}}-linux-x64.tar.xz"
@@ -175,7 +175,7 @@ runtimes:
       linux: "Install Go from https://go.dev/doc/install or your distribution"
     provision:
       # renovate: datasource=golang-version depName=go
-      version: "1.27.4"
+      version: "1.27.5"
       assets:
         linux/amd64:
           url: "https://dl.google.com/go/go{{VERSION}}.linux-amd64.tar.gz"

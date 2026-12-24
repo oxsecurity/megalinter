@@ -89,7 +89,8 @@ class LLMAdvisor:
             supported_providers_api_keys = (
                 LLMProviderFactory.get_supported_providers_api_key_var_names()
             )
-            api_key_present = any(
+            # Local models need no API key
+            api_key_present = self.provider_name in ["ollama", "huggingface"] or any(
                 config.get(self.request_id, key, None)
                 for key in supported_providers_api_keys
             )

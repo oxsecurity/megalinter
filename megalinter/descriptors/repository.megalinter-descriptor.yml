@@ -746,6 +746,7 @@ linters:
       - scan
       - source
     cli_lint_mode_project_exclude_arg_name: "--experimental-exclude"
+    cli_lint_mode_project_exclude_arg_value: "{{DIR_PATH}}"
     cli_lint_mode_project_extra_args_after:
       - --recursive
       - .
