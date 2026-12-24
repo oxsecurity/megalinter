@@ -66,9 +66,9 @@ RUN python -c 'import sys; assert sys.version_info >= (3, 14, 7), "Python 3.14.7
 ARG TARGETPLATFORM
 ARG TARGETARCH
 # renovate: datasource=pypi depName=robotframework-robocop
-ARG PIP_ROBOT_FRAMEWORK_ROBOCOP_VERSION=9.5.0
+ARG PIP_ROBOT_FRAMEWORK_ROBOCOP_VERSION=9.5.1
 # renovate: datasource=pypi depName=pip
-ARG PIP_PIP_VERSION=26.3
+ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
 ARG PIP_VIRTUALENV_VERSION=21.16.0
 #ARG__END

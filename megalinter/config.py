@@ -7,7 +7,7 @@ import re
 import shlex
 import tempfile
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import yaml
 from megalinter import remote_fetch
@@ -150,10 +150,12 @@ def init_config(request_id, workspace=None, params=None):
         ] = "TEMPORARY VAL THAT SHOULD NOT REMAIN"
     # Search for config file
     config_file = None
+    config_url = None
     if "MEGALINTER_CONFIG" in env_plus_params:
         config_file_name = env_plus_params.get("MEGALINTER_CONFIG")
         if config_file_name.startswith("https://"):
             # Remote configuration file
+            config_url = config_file_name
             config_file = (
                 tempfile.gettempdir()
                 + os.path.sep
@@ -202,6 +204,8 @@ def init_config(request_id, workspace=None, params=None):
             runtime_config,
             combined_config,
             RUN_CONFIGS[request_id]["CONFIG_SOURCE"],
+            # An EXTENDS set in the environment is not written in the remote file
+            parent_url=None if "EXTENDS" in env_plus_params else config_url,
         )
         runtime_config = combined_config
     warn_private_hosts_in_config_file(runtime_config)
@@ -278,7 +282,8 @@ def drop_repository_executables(runtime_config, trusted_values):
     return {key: value for key, value in runtime_config.items() if key not in dropped}
 
 
-def combine_config(workspace, config, combined_config, config_source):
+# parent_url: URL the config was downloaded from, None for a local config
+def combine_config(workspace, config, combined_config, config_source, parent_url=None):
     config_properties_to_append = []
 
     if "CONFIG_PROPERTIES_TO_APPEND" in config:
@@ -288,22 +293,27 @@ def combine_config(workspace, config, combined_config, config_source):
     if isinstance(extends, str):
         extends = extends.split(",")
     for extends_item in extends:
-        if extends_item.startswith("http") and native_repo_untrusted():
+        extends_url = resolve_extends_url(extends_item, parent_url)
+        if extends_url is not None and native_repo_untrusted():
             logging.warning(
-                f"[native] Remote EXTENDS {extends_item} ignored: trust the repository "
+                f"[native] Remote EXTENDS {extends_url} ignored: trust the repository "
                 "with --trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the "
                 "environment) to use it"
             )
             continue
-        if extends_item.startswith("http"):
+        if extends_url is not None:
             headers = {}
-            if is_github_raw_url(extends_item) and "GITHUB_TOKEN" in os.environ:
+            if is_github_raw_url(extends_url) and "GITHUB_TOKEN" in os.environ:
                 github_token = os.environ["GITHUB_TOKEN"]
                 headers["Authorization"] = f"token {github_token}"
-            r = http_get_with_retry(extends_item, headers=headers, public_only=True)
-            assert (
-                r.status_code == 200
-            ), f"Unable to retrieve EXTENDS config file {extends_item}"
+            r = http_get_with_retry(extends_url, headers=headers, public_only=True)
+            error_message = f"Unable to retrieve EXTENDS config file {extends_url}"
+            if extends_url != extends_item:
+                error_message += (
+                    f" ({extends_item} is written in a remote config: it is resolved "
+                    "against the URL of that config, not read from the workspace)"
+                )
+            assert r.status_code == 200, error_message
             extends_config_data = yaml.safe_load(r.content)
         else:
             with open(
@@ -311,16 +321,36 @@ def combine_config(workspace, config, combined_config, config_source):
             ) as f:
                 extends_config_data = yaml.safe_load(f)
         merge_dicts(combined_config, extends_config_data, config_properties_to_append)
-        config_source += f"\n[config] - extends from: {extends_item}"
+        config_source += f"\n[config] - extends from: {extends_url or extends_item}"
         if "EXTENDS" in extends_config_data:
             combine_config(
                 workspace,
                 extends_config_data,
                 combined_config,
                 config_source,
+                parent_url=extends_url,
             )
     merge_dicts(combined_config, config, config_properties_to_append)
     return config_source
+
+
+# URL to download an EXTENDS item from, None when it is a file of the workspace.
+# An item of a remote config never designates a file of the workspace: a relative one
+# belongs to the server of its parent. The credentials and the query string of the
+# parent URL are left out, as the resolved URL is displayed in the log
+def resolve_extends_url(extends_item, parent_url):
+    if extends_item.startswith(("http://", "https://")):
+        return extends_item
+    if parent_url is None:
+        return extends_item if extends_item.startswith("http") else None
+    parent = urlsplit(parent_url)
+    base_url = parent._replace(
+        netloc=parent.netloc.rpartition("@")[2], query="", fragment=""
+    ).geturl()
+    extends_url = urljoin(base_url, extends_item)
+    if extends_url == base_url:
+        raise RuntimeError(f"EXTENDS config file {extends_url} extends itself")
+    return extends_url
 
 
 def merge_dicts(first, second, config_properties_to_append):

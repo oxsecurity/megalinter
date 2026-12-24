@@ -4,9 +4,6 @@ description: swift flavor is an optimized MegaLinter with only linters related t
 ---
 # swift MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-swift/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-swift)
-
 ## Description
 
 Optimized for SWIFT based projects
@@ -18,7 +15,6 @@ Optimized for SWIFT based projects
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-swift:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-swift:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor swift`
 

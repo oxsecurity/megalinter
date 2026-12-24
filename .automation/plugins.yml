@@ -111,3 +111,9 @@ plugins:
     docUrl: https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags
     pluginUrl: https://raw.githubusercontent.com/KronossAi/docflags/main/mega-linter-plugin-docflags/docflags.megalinter-descriptor.yml
     author: "[KronossAi](https://github.com/KronossAi)"
+  # raivana for MCP server configs used by AI coding agents
+  - name: raivana
+    description: Checks the MCP server configs that AI coding agents read from a repository for servers that together give an agent the lethal trifecta for prompt injection, plus plaintext secrets and unpinned packages (REPOSITORY_RAIVANA)
+    docUrl: https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md
+    pluginUrl: https://raw.githubusercontent.com/michaelcgood/raivana/main/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml
+    author: "[Michael Good](https://github.com/michaelcgood)"
