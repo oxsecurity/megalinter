@@ -16,6 +16,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **stylelint-config-sass-guidelines** is no longer bundled in the MegaLinter images: it does not support **stylelint 18** yet
     - If your stylelint configuration `extends` it, switch to another shared config such as `stylelint-config-standard-scss`
     - Or install it yourself with `CSS_STYLELINT_PRE_COMMANDS` once a release supporting stylelint 18 is published
+  - **ktlint 2** (`KOTLIN_KTLINT`) can report new errors on code that passed with ktlint 1 (#10009)
+    - Rules now **enabled by default**: `kdoc`, `when-entry-bracing`, `mixed-condition-operators`, `square-brackets-spacing`, `blank-line-between-when-conditions` and `then-spacing`. Disable one in `.editorconfig`, for example `ktlint_standard_kdoc = disabled`
+    - **Renamed rules**: `no-semi` is now `semicolon`, and `context-receiver-list-wrapping` is now `context-parameter-list-wrapping`. Update their names in your `.editorconfig` and `@Suppress` annotations
+    - In [native mode](https://megalinter.io/latest/install-native/), ktlint needs **Java 17 or later**. When your machine has no suitable version, MegaLinter can install its own Java 21 (`NATIVE_INSTALL_RUNTIMES`)
 
 - Core
 
@@ -268,8 +272,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Spaces around the elements** of comma-separated variables are now ignored: `ENABLE_LINTERS: "BASH_SHELLCHECK, BASH_SHFMT"` (or a YAML folded scalar `>-`) enables both linters, instead of silently skipping `BASH_SHFMT`. Fixes [#9605](https://github.com/oxsecurity/megalinter/issues/9605)
   - **SSH mode** (`MEGALINTER_SSH=true`) run as a non-root user no longer logs `Unsupported option UsePAM` when the SSH server starts. Fixes [#9578](https://github.com/oxsecurity/megalinter/issues/9578)
   - **ENABLE_LINTERS** and **DISABLE_LINTERS** now log a **warning** (and show it in the tips of the reports) for names that match no linter, such as a misspelled linter key
+  - **LLM Advisor** loads its provider only when a linter has errors to explain, and **once per run** instead of once per linter: a local Hugging Face model no longer fills the memory, and a provider that can not be loaded is reported once
+    - Its calls no longer hide the next `INFO` lines of the log, console report included, when several linters ask for suggestions at the same time
+    - **Hugging Face** suggestions no longer start with the prompt, and follow **`LLM_MAX_TOKENS`**
   - The **guidance for known linter errors** (such as `[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]`) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter
   - Native mode: **nbqa-mypy** (`PYTHON_NBQA_MYPY`) now requires **Python 3.11** or later, like nbqa 1.10.0. Its native lock could not be generated anymore
+  - Windows, native mode: **PHP** still installs once a newer PHP version is out: MegaLinter also looks for it in the archives of windows.php.net, where superseded builds are moved, and still checks its sha256
   - Native mode: **cfn-lint** (`CLOUDFORMATION_CFN_LINT`) now requires **Python 3.11** and **checkov** (`REPOSITORY_CHECKOV`) **Python 3.10** or later, like their latest versions
     - A Python linter is now installed with the **minimum Python version of the tool itself** when it is higher than the declared one: a tool dropping an old Python version no longer makes its native install unavailable
   - Native mode: the **Salesforce Code Analyzer** linters (`SALESFORCE_CODE_ANALYZER_*`) can be installed again, with **@salesforce/cli 2.161.16**: the dependencies of 2.160.6 were rejected by `npm ci`
@@ -436,6 +444,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Snippets are read only inside the workspace, from files of 5 MB at most, else from the `snippet` embedded in the SARIF result
     - `remove_suppressed_results()` and `remove_suppressed_results_from_text()` are removed: suppressed results are skipped while formatting
     - New unit tests in `sarif_to_human_test.py`, including the two reports of issue #9826
+  - **Salesforce CLI** upgraded to 2.162.7, which fixes a high severity vulnerability of `es-toolkit` (CVE-2026-144776)
 
 - CI
 
@@ -480,6 +489,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - Renovate no longer looks up the fake packages of the plugin audit test fixtures, which added a "Package lookup failures" warning to every run
   - **Check plugins catalog**: pull requests changing `.automation/plugins.yml` fail when an added or changed plugin descriptor is unreachable or breaks the plugin URL rules, and report its missing required and recommended properties as annotations. **Auto-Update Linters** audits the whole catalog (read-only job, no secrets) before generating the documentation
+  - **Renovate** now creates PRs for dependencies it can not date: images from `ghcr.io` and the `git-refs` / `git-tags` datasources, which stayed pending forever
+  - **Renovate release cooldown**: a check fails these Renovate pull requests until the release is as old as `minimumReleaseAge` (14 days)
+    - The release date comes from the GitHub release, the pinned commit or the image creation date (the most recent one counts)
+    - A daily run re-runs the failed checks whose cooldown is over, so they turn green
+    - Security updates are not delayed, and maintainers can accept an update earlier with the `skip-release-cooldown` label
+    - The **uv** image is no longer part of the weekly **test fixtures** pull request, which stayed blocked by its frequent releases
+  - **No more automerge** of dependency updates: Renovate and Auto-Update Linters pull requests are all merged by a maintainer
   - **Test native long command lines**: runs every native linter on Windows with a file list above the command line limit, and reports which ones receive all the files, lint a reported part of them, or are broken
   - The **Benchmark native mode** workflow has an **Agent loop** job on the 5 native platforms: it measures the commands of a coding agent that sets up native mode, lints and re-checks a fixed file, with the published beta and with this checkout, and adds the table to the summary (`benchmark_native.py agent-loop`)
   - **Test native mode**: installs every linter natively, then runs the usual linter tests against the native installs: on Linux x86-64 for pull requests and pushes to main, on the 5 native platforms (Linux x86-64 and ARM64, macOS Intel and Apple Silicon, Windows) nightly, on manual runs and for pull requests labeled `native-full-matrix`. **Native locks** regenerates the install locks after descriptor changes. **Deploy MegaLinter to PyPI** publishes the package with Trusted Publishing and attestations, like mega-linter-runner: beta on each push to main, release on each GitHub release, both approved in the `release-runner` environment
@@ -490,7 +506,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Benchmark native mode**: manual workflow comparing native and Docker runs (install, run times, npx overhead, disk, memory, per-linter times and errors) on the 5 native platforms, with the published beta packages and a demo repository with planted problems
   - Stale **native locks** no longer fail pull requests: a warning, and the native install tests are skipped until the locks are refreshed. They block the alpha, beta and release deploys instead (Docker images, mega-linter-runner, PyPI), through the reusable `check-native-locks.yml` workflow, and `/prepare-release` checks them before tagging
   - `native_lock.py --check` also checks the **runtime locks** (`native-locks/runtimes/`), shipped in the PyPI package too
-  - **Auto-Update Linters** now also refreshes the native locks on main, in a job running in parallel with the versions and docs update, and opens a single pull request for both (without automerge when the locks changed, so pinned hashes are reviewed). **Native locks** only runs on feature branches and on manual runs; both share the `native-lock-setup` composite action
+  - **Auto-Update Linters** now also refreshes the native locks on main, in a job running in parallel with the versions and docs update, and opens a single pull request for both (a maintainer reviews the pinned hashes when the locks changed). **Native locks** only runs on feature branches and on manual runs; both share the `native-lock-setup` composite action
   - The Auto-Update Linters container now gets a read-only token: only the pull request job writes
   - ty no longer reports `jsonschema` as an unresolved import in `megalinter/native/spec.py` and `sarif_schema.py`: like `build.py`, they use this build/test dependency that the MegaLinter image does not ship
   - **Generate native locks** (Auto-Update Linters) now lists its failures at the end of the log, with the error and how to fix it, and shows them as annotations and in the job summary
@@ -685,6 +701,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.27.0@ to **Psalm.7.28.0@** on 2026-12-19
   - [psalm](https://psalm.dev) from Psalm.7.28.0@ to **Psalm.7.29.0@** on 2026-12-20
   - [vale](https://vale.sh/) from 3.29.0 to **3.30.0** on 2026-12-20
+  - [psalm](https://psalm.dev) from Psalm.7.29.0@ to **Psalm.7.30.0@** on 2026-12-22
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.20.0 to **2.21.0** on 2026-12-22
+  - [psalm](https://psalm.dev) from Psalm.7.30.0@ to **Psalm.7.31.0@** on 2026-12-23
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
