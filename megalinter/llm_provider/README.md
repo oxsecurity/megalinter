@@ -73,7 +73,6 @@ Base class provides:
 - `get_config_value(key, default=None)`: Access configuration with centralized defaults
 - `post_json(url, payload, headers=None, stream=False)`: HTTP POST with timeouts, retries on connection errors, HTTP 429 and 5xx (honoring `Retry-After`), proxy and CA bundle support (`REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE`, `SSL_CERT_DIR`), and error messages that never contain the API key
 - `get_default_config_value(key)`: Access centralized default values
-- `requires_api_key() -> bool`: Check if API key needed
 
 ## Centralized Default Configuration
 

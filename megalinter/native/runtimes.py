@@ -20,6 +20,7 @@ from megalinter.native.context import (
 )
 from megalinter.native.download import fetch_verified
 from megalinter.native.lock import load_runtime_lock, platform_lock
+from megalinter.native.resolve import render_asset_template
 from megalinter.native.state import read_state, update_state
 from megalinter.utils import get_descriptor_dir
 
@@ -206,9 +207,19 @@ def provision_runtime(name, definition, home, offline=False):
     temp_dir = install_dir + ".tmp"
     if os.path.isdir(temp_dir):
         shutil.rmtree(temp_dir)
+    archives_url = platform_provision(definition).get("archives_url")
     for asset in entry["assets"]:
+        fallback_url = None
+        if archives_url:
+            asset_name = os.path.basename(asset["url"])
+            fallback_url = render_asset_template(archives_url, version, asset_name)
         archive = fetch_verified(
-            asset["url"], asset["sha256"], asset.get("size"), cache_dir(home), offline
+            asset["url"],
+            asset["sha256"],
+            asset.get("size"),
+            cache_dir(home),
+            offline,
+            fallback_url=fallback_url,
         )
         extract.extract_archive(
             archive,
