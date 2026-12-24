@@ -53,10 +53,10 @@ class EmailReporterTest(unittest.TestCase):
         )
 
     def test_only_the_name_of_the_sender_is_encoded(self):
-        _, header = self.sent_from("Équipe Lint <lint@example.com>")
+        _, header = self.sent_from("Café Lint <lint@example.com>")
         name, address = parseaddr(header)
         self.assertEqual("lint@example.com", address)
-        self.assertEqual("Équipe Lint", str(make_header(decode_header(name))))
+        self.assertEqual("Café Lint", str(make_header(decode_header(name))))
 
     def test_empty_sender_falls_back_to_the_default(self):
         self.assertEqual(
