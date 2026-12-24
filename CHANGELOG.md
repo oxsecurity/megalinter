@@ -344,6 +344,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Each **linter page** explains how to fix its errors with your coding agent, and whether it is fast enough to run in the agent loop without Docker
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
+  - Add the [raivana plugin](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) (`REPOSITORY_RAIVANA`) to the external plugins catalog: checks the MCP server configs committed to a repository for servers that together give an AI agent the lethal trifecta for prompt injection.
 
 - mega-linter-runner
 
