@@ -62,6 +62,13 @@ const UV_INSTALL_HELP = {
     "pipx install uv (or see https://docs.astral.sh/uv/getting-started/installation/)",
 };
 
+const CERTIFICATE_ERROR_REGEX =
+  /UnknownIssuer|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_GET_ISSUER_CERT_LOCALLY|UNABLE_TO_VERIFY_LEAF_SIGNATURE/;
+const CERTIFICATE_ERROR_HELP =
+  "The certificate of the server is not trusted, probably because your network or antivirus inspects HTTPS connections. " +
+  "Set UV_NATIVE_TLS=1 (uv), and NODE_USE_SYSTEM_CA=1 or NODE_EXTRA_CA_CERTS=<certificates file> (npm), then run the same command again. " +
+  "See https://megalinter.io/latest/install-native/#corporate-proxies";
+
 // Timestamp of a beta version (X.Y.Z.post0.devYYYYMMDDHHMMSS), comparable as a string
 function devTimestamp(version) {
   return (version.split(".dev")[1] || "").padStart(14, "0");
@@ -300,8 +307,12 @@ export class NativeRunner {
       ...options,
     });
     if (result.status !== 0) {
+      const output = `${result.stdout || ""}${result.stderr || ""}`;
+      const help = CERTIFICATE_ERROR_REGEX.test(output)
+        ? `\n${CERTIFICATE_ERROR_HELP}`
+        : "";
       throw new Error(
-        `${command} ${args.join(" ")} failed (${result.status}):\n${result.stdout || ""}${result.stderr || ""}`,
+        `${command} ${args.join(" ")} failed (${result.status}):\n${output}${help}`,
       );
     }
     return result;

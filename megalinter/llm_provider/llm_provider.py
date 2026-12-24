@@ -38,6 +38,9 @@ class LLMProvider(ABC):
         "retry_attempts": 3,
     }
 
+    # Loggers of the HTTP libraries, that log every request (httpx: Hugging Face)
+    NOISY_LOGGERS = ["httpcore", "httpx", "urllib3"]
+
     RETRY_BACKOFF_BASE_SECONDS = 0.5
     RETRY_BACKOFF_MAX_SECONDS = 8.0
     RETRY_AFTER_MAX_SECONDS = 30.0
@@ -48,6 +51,13 @@ class LLMProvider(ABC):
         self.provider_name = self.__class__.__name__.replace("Provider", "").lower()
         self.config: Dict[str, Any] = {}
         self.request_id: Optional[str] = None
+
+    # Never change the level of the root logger instead: it is shared with the linters
+    # running in the other threads
+    @classmethod
+    def quiet_noisy_loggers(cls) -> None:
+        for logger_name in cls.NOISY_LOGGERS:
+            logging.getLogger(logger_name).setLevel(logging.WARNING)
 
     @abstractmethod
     def initialize(self) -> bool:
@@ -81,23 +91,10 @@ class LLMProvider(ABC):
             )
 
         try:
-            return self._invoke_with_logging_suppression(prompt, system_prompt)
+            return self.generate(prompt, system_prompt)
         except Exception as e:
             logging.error(f"Error invoking {self.provider_name}: {str(e)}")
             raise
-
-    def _invoke_with_logging_suppression(
-        self, prompt: str, system_prompt: Optional[str] = None
-    ) -> str:
-        original_level = logging.getLogger().level
-        logging.getLogger().setLevel(logging.WARNING)
-        try:
-            return self.generate(prompt, system_prompt)
-        except Exception as e:
-            logging.error(f"Error during LLM invocation: {str(e)}")
-            raise
-        finally:
-            logging.getLogger().setLevel(original_level)
 
     # Prompt format of the text-completion providers (Ollama, Hugging Face)
     @staticmethod
@@ -114,11 +111,6 @@ class LLMProvider(ABC):
             return self.DEFAULT_CONFIG[key]
         else:
             return default
-
-    def requires_api_key(self) -> bool:
-        return self.provider_name not in [
-            "ollama"
-        ]  # Only Ollama doesn't require API key
 
     def create_http_session(self) -> requests.Session:
         # Imported on use: loading this library at startup slows down every run
