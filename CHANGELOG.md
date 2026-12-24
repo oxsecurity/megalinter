@@ -300,6 +300,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Windows, native mode: the **SARIF report of clang-format** (`C_CLANG_FORMAT`, `CPP_CLANG_FORMAT`) holds one finding per formatting problem, with its file and line, instead of a single one with the whole output
   - **GitHub Comment Reporter keeps only one summary comment per pull request**: the `push` and `pull_request` runs of a same-repo pull request could each create one, and the next run updated only the most recent, leaving the other one with stale results ([#9775](https://github.com/oxsecurity/megalinter/issues/9775))
     - The oldest MegaLinter comment is now updated, and any duplicate MegaLinter comment is deleted (a deletion failure is logged as a warning)
+  - **osv-scanner** (`REPOSITORY_OSV_SCANNER`) now skips **nested excluded directories** in project mode: only the ones at the root of the repository were skipped before ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
 
 - Reporters
 
