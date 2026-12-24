@@ -1392,10 +1392,10 @@
           "version": "8.77.0"
         },
         "node_modules/@ungap/structured-clone": {
-          "integrity": "sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA==",
+          "integrity": "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==",
           "license": "ISC",
-          "resolved": "https://registry.npmjs.org/@ungap/structured-clone/-/structured-clone-1.4.1.tgz",
-          "version": "1.4.1"
+          "resolved": "https://registry.npmjs.org/@ungap/structured-clone/-/structured-clone-1.4.0.tgz",
+          "version": "1.4.0"
         },
         "node_modules/@unrs/resolver-binding-android-arm-eabi": {
           "cpu": [
