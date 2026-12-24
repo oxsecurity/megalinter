@@ -1635,11 +1635,12 @@ linters:
       - "kingfisher scan ."
     install:
       dockerfile:
+        # Not datasource=docker: Renovate can not date ghcr.io tags, so minimumReleaseAge would hold every update
         - |-
           # renovate: datasource=github-tags depName=mongodb/kingfisher
-          ARG REPOSITORY_KINGFISHER_VERSION=2.20.0
-        - |
-          RUN curl --silent --location https://raw.githubusercontent.com/mongodb/kingfisher/main/scripts/install-kingfisher.sh | bash -s -- /usr/local/bin --tag "v${REPOSITORY_KINGFISHER_VERSION}"
+          ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
+        - FROM ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION} AS kingfisher
+        - COPY --link --from=kingfisher /usr/local/bin/kingfisher /usr/local/bin/
     native_install:
       method: binary
       version: "${REPOSITORY_KINGFISHER_VERSION}"

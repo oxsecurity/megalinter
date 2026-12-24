@@ -1102,3 +1102,19 @@ CVE-2026-116591
 CVE-2026-124747
 CVE-2026-38754
 CVE-2026-119586
+# pillow 13.0.0 (CVE-2026-137940, GHSA-rr9w-vmjp-9cg9) in
+# .config/python/dev/requirements.txt: crash when ImageMath divides a crafted
+# 32-bit TIFF by -1. Development dependency, ImageMath is never used, and only our
+# own images are opened. 13.0.0 is the latest release: no fixed version exists.
+# Remove when a pillow release fixes it (also in osv-scanner.toml).
+CVE-2026-137940
+# YamlDotNet 16.3.0 (CVE-2026-142212, fixed in 18.1.2) in csharpier 1.4.2 and
+# devskim 1.0.103: stack exhaustion on crafted YAML. One-shot CI CLIs reading local
+# workspace files: at worst one failed CI job, no live service.
+# Remove when csharpier and devskim ship YamlDotNet >= 18.1.2.
+CVE-2026-142212
+# docutils 0.22.4 (CVE-2026-144963, fixed in 0.23.1) in the snakemake venv: TeX
+# injection through image URIs in the LaTeX writer. snakemake 9.27.2, the latest
+# release, requires docutils < 0.23. MegaLinter only runs snakemake --lint, which
+# never writes LaTeX. Remove when snakemake accepts docutils 0.23.
+CVE-2026-144963
