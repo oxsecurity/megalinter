@@ -99,7 +99,7 @@
       "status": "incomplete"
     },
     "compose-lint": {
-      "changed_at": "2026-12-17",
+      "changed_at": "2026-12-23",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -142,7 +142,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.12.0\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
+                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.12.1\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
               ]
             },
             "linter_name": "compose-lint",
@@ -161,10 +161,10 @@
         ]
       },
       "descriptor_id": "COMPOSE",
-      "descriptor_sha256": "2abd97eeabe1f75f5d5912574540ea3dd857ac34292933ff7f8bbe45e3a5a81c",
+      "descriptor_sha256": "dc775970235bb2a5d7782c4769064b919ec525667f972dc8b364656bfecf4443",
       "descriptor_url": "https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
       "errors": [],
-      "last_success_at": "2026-12-17",
+      "last_success_at": "2026-12-23",
       "linters": {
         "COMPOSE_COMPOSE_LINT": {
           "linter_name": "compose-lint",
@@ -197,7 +197,7 @@
       "status": "incomplete"
     },
     "cve-lite-cli": {
-      "changed_at": "2026-12-18",
+      "changed_at": "2026-12-23",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors",
@@ -236,7 +236,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN npm install -g --ignore-scripts cve-lite-cli@1.49.0"
+                "RUN npm install -g --ignore-scripts cve-lite-cli@1.50.0"
               ]
             },
             "linter_icon_png_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/assets/logo-with-title-removebg-preview.png",
@@ -272,10 +272,10 @@
         ]
       },
       "descriptor_id": "REPOSITORY",
-      "descriptor_sha256": "bc4f3f16ec855893b51b03f7fd452c0808d14ba14df4b9a8c764fe2b1a780ac5",
+      "descriptor_sha256": "2145ad815ee8ecd65493dc3e3a0836f9d5b9cf298457fd55ab522fd732d5dbce",
       "descriptor_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
       "errors": [],
-      "last_success_at": "2026-12-18",
+      "last_success_at": "2026-12-23",
       "linters": {
         "REPOSITORY_CVE_LITE_CLI": {
           "linter_name": "cve-lite-cli",
