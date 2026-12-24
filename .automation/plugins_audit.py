@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Audits the community plugins listed in .automation/plugins.yml (schema, native install, SARIF,
-# main descriptor properties) and writes .automation/generated/plugins-audit.json, used by build.py to
+# main descriptor properties) and their repository (age, activity, license), and writes .automation/generated/plugins-audit.json, used by build.py to
 # generate the plugin pages of the documentation.
 # --check-added <base ref>: checks only the plugins added or changed by a pull request.
 import argparse
@@ -14,12 +14,19 @@ import yaml
 REPO_HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_HOME)
 
-from megalinter import plugin_audit  # noqa: E402
+from megalinter import plugin_audit, plugin_trust  # noqa: E402
 
 PLUGINS_FILE = os.path.join(REPO_HOME, ".automation", "plugins.yml")
 AUDIT_FILE = os.path.join(REPO_HOME, ".automation", "generated", "plugins-audit.json")
 PLUGINS_FILE_GIT_PATH = ".automation/plugins.yml"
-REQUIRED_ENTRY_KEYS = ["name", "description", "docUrl", "pluginUrl", "author"]
+REQUIRED_ENTRY_KEYS = [
+    "name",
+    "category",
+    "description",
+    "docUrl",
+    "pluginUrl",
+    "author",
+]
 
 
 def parse_plugins(text):
@@ -39,6 +46,12 @@ def catalog_errors(plugins):
         missing = [key for key in REQUIRED_ENTRY_KEYS if not plugin.get(key)]
         if missing:
             errors.append(f"plugins[{index}] has no {', '.join(missing)}")
+        category = plugin.get("category")
+        if category and category not in plugin_trust.PLUGIN_CATEGORIES:
+            errors.append(
+                f"plugins[{index}]: unknown category {category}, use one of "
+                + ", ".join(plugin_trust.PLUGIN_CATEGORIES)
+            )
         if plugin.get("name") in names:
             errors.append(f"plugins[{index}]: duplicate name {plugin.get('name')}")
         names.add(plugin.get("name"))
@@ -81,6 +94,11 @@ def annotation(level, title, message):
     )
 
 
+# GITHUB_TOKEN raises the rate limit of the GitHub API
+def github_api():
+    return plugin_trust.github_api_get(os.environ.get("GITHUB_TOKEN"))
+
+
 def report_plugin(name, result):
     title = f"Plugin {name}"
     blocking = []
@@ -118,6 +136,17 @@ def report_plugin(name, result):
                 ),
             )
         )
+    if result["flags"]:
+        logging.info(
+            annotation(
+                "notice",
+                title,
+                "Points to check shown to the users: "
+                + ", ".join(
+                    plugin_trust.TRUST_FLAGS[flag]["label"] for flag in result["flags"]
+                ),
+            )
+        )
     logging.info(f"{name}: {result['status']}")
     return len(blocking)
 
@@ -133,7 +162,7 @@ def check_added(base_ref):
     if not changed:
         logging.info("No plugin added or changed in .automation/plugins.yml")
         return 0
-    audit = plugin_audit.audit_catalog(changed)
+    audit = plugin_audit.audit_catalog(changed, github_api=github_api())
     blocking = sum(report_plugin(name, result) for name, result in audit.items())
     return 1 if blocking else 0
 
@@ -147,7 +176,7 @@ def audit_all(only, output):
         return 1
     previous = plugin_audit.load_audit_file(output)
     selected = [plugin for plugin in plugins if not only or plugin["name"] in only]
-    audit = plugin_audit.audit_catalog(selected, previous)
+    audit = plugin_audit.audit_catalog(selected, previous, github_api=github_api())
     for name, result in audit.items():
         logging.info(f"{name}: {result['status']}")
     names = {plugin["name"] for plugin in plugins}

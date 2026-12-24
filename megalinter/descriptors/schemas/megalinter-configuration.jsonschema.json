@@ -22591,10 +22591,10 @@
       "x-section": "SECURITY"
     },
     "PLUGINS": {
-      "description": "List of MegaLinter plugins. URL must follow format https://**/mega-linter-plugin-**/**.mega-linter-descriptor.yml",
+      "description": "List of MegaLinter plugins. URL must follow format https://**/mega-linter-plugin-**/**.megalinter-descriptor.yml. WARNING: community plugins are not reviewed by MegaLinter. They can run any command, read and change your repository, and use the credentials they can reach: use only plugins whose author you trust, with a URL pinned to a commit",
       "examples": [
         [
-          "https://raw.githubusercontent.com/cookiejar/megalinter-plugin-cookiejar/master/cookietemplate.mega-linter-descriptor.yml"
+          "https://raw.githubusercontent.com/some-user/some-repo/0123456789abcdef0123456789abcdef01234567/mega-linter-plugin-example/example.megalinter-descriptor.yml"
         ]
       ],
       "items": {

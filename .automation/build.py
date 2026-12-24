@@ -34,7 +34,7 @@ from bs4 import BeautifulSoup
 from docker_pulls_chart import generate_docker_pulls_chart
 from docker_stats import update_docker_pulls_counter
 from giturlparse import parse
-from megalinter import config, plugin_audit, plugin_factory, utils
+from megalinter import config, plugin_audit, plugin_factory, plugin_trust, utils
 from megalinter.constants import (
     DEFAULT_DOCKERFILE_APK_PACKAGES,
     DEFAULT_DOCKERFILE_ARGS,
@@ -1175,11 +1175,16 @@ def generate_documentation():
     logging.info("Generated Flavors table for README:\n" + flavors_table_md_str)
     replace_in_doc_page("flavors", "flavors-table", flavors_table_md_str)
 
-    # Build & Update flavors table
-    plugins_table_md = build_plugins_md_table()
-    plugins_table_md_str = "\n".join(plugins_table_md)
-    logging.info("Generated Plugins table for README:\n" + plugins_table_md_str)
-    replace_in_doc_page("plugins", "plugins-table", plugins_table_md_str)
+    # Build & Update plugins tables, and the page of each plugin
+    replace_in_doc_page(
+        "plugins", "plugins-table", "\n".join(build_plugins_md_tables())
+    )
+    replace_in_file(
+        f"{REPO_HOME}/README.md",
+        "<!-- plugins-table-start -->",
+        "<!-- plugins-table-end -->",
+        "\n".join(build_plugins_md_tables(compact=True)),
+    )
     generate_plugins_documentation()
 
     # Generate flavors individual documentations
@@ -2791,29 +2796,84 @@ def plugin_sarif_cell(result):
     return "❌"
 
 
-# Build plugins table from .automation/plugins.yml and the results of the plugins audit
-def build_plugins_md_table():
-    plugins = read_plugins_catalog()
+# (category label, plugins) of each category having plugins, sorted by name
+def plugins_by_category(plugins):
+    by_category = []
+    for category, label in plugin_trust.PLUGIN_CATEGORIES.items():
+        category_plugins = sorted(
+            [plugin for plugin in plugins if plugin["category"] == category],
+            key=lambda plugin: plugin["name"].lower(),
+        )
+        if category_plugins:
+            by_category.append((label, category_plugins))
+    return by_category
+
+
+# Live badge: the audit does not store values changing every day
+def plugin_badge(kind, label, repository, link=""):
+    return (
+        f"[![{label}](https://img.shields.io/{kind}/{repository}?cacheSeconds=3600)]"
+        f"(https://github.com/{repository}{link})"
+    )
+
+
+def plugin_flags_cell(result):
+    if "flags" not in result:
+        return plugin_trust.TRUST_FLAGS["repository_unknown"]["label"]
+    labels = [plugin_trust.TRUST_FLAGS[flag]["label"] for flag in result["flags"]]
+    return ", ".join(labels) or "None found"
+
+
+# One table per category, from .automation/plugins.yml and the results of the plugins audit.
+# compact: tables of README.md
+def build_plugins_md_tables(compact=False):
     audit = plugin_audit.load_audit_file(PLUGINS_AUDIT_FILE)
-    md_table = [
-        "| Name | Description | Maintainer (community) | Native | SARIF | Checks |",
-        "| :----- | :---------- | :--------------: | :---: | :---: | :---: |",
-    ]
-    for plugin in plugins:
-        result = audit.get(plugin["name"])
-        if result is None:
-            name_cell = f"[**{plugin['name']}**]({plugin['docUrl']})"
-            native_cell = sarif_cell = status_cell = ""
+    lines = []
+    for label, plugins in plugins_by_category(read_plugins_catalog()):
+        lines += ["", f"### {label}", ""]
+        if compact:
+            lines += [
+                "| Name | Description | Created | Stars | Points to check |",
+                "| :--- | :---------- | :-----: | :---: | :-------------- |",
+            ]
         else:
-            name_cell = f"[**{plugin['name']}**]({plugin_page_url(plugin)})"
-            native_cell = plugin_native_cell(result, compact=True)
-            sarif_cell = plugin_sarif_cell(result)
-            status_cell = PLUGIN_STATUS_LABELS[result["status"]]
-        md_table += [
-            f"| {name_cell} | {plugin['description']} | {plugin['author']} | "
-            f"{native_cell} | {sarif_cell} | {status_cell} |",
-        ]
-    return md_table
+            lines += [
+                "| Name | Description | Maintainer (community) | Created | Stars "
+                "| Points to check | Descriptor |",
+                "| :--- | :---------- | :--------------------: | :-----: | :---: "
+                "| :-------------- | :--------: |",
+            ]
+        for plugin in plugins:
+            result = audit.get(plugin["name"]) or {}
+            info = result.get("repository_info") or {}
+            page_url = plugin["docUrl"]
+            if result:
+                page_url = (
+                    f"{MKDOCS_URL_ROOT}/plugins/"
+                    f"{plugin_audit.plugin_slug(plugin['name'])}/"
+                    if compact
+                    else plugin_page_url(plugin)
+                )
+            repository = info.get("name") or plugin_audit.github_repository(
+                plugin["pluginUrl"]
+            )
+            stars = (
+                plugin_badge("github/stars", "GitHub stars", repository)
+                if repository
+                else ""
+            )
+            cells = [f"[**{plugin['name']}**]({page_url})", plugin["description"]]
+            if not compact:
+                cells.append(plugin["author"])
+            cells += [
+                info.get("created_at", "")[:7],
+                stars,
+                plugin_flags_cell(result),
+            ]
+            if not compact:
+                cells.append(PLUGIN_STATUS_LABELS.get(result.get("status"), ""))
+            lines.append(f"| {' | '.join(cells)} |")
+    return lines + [""]
 
 
 # Values read from a community plugin descriptor: rendered as plain text, never as markdown or HTML
@@ -2990,18 +3050,108 @@ def build_plugin_linters(plugin, result):
     return [linter for linter in linters if linter.name in result["linters"]]
 
 
-def plugin_usage_md(plugin, result):
-    url = (result or {}).get("raw_url") or plugin["pluginUrl"]
+def plugin_danger_md(plugin):
     return [
+        '!!! danger "Community plugin: use it at your own risk"',
+        "",
+        f"    {PLUGIN_TRUST_DISCLAIMER}",
+        "",
+        "    Being listed here is not an endorsement. Read "
+        "[Risks of community plugins](../plugins.md#risks-of-community-plugins) first.",
+        "",
+        f"    This plugin is maintained by {plugin['author']}.",
+        "",
+    ]
+
+
+# Facts about the repository of the plugin, and points to check before using it
+def plugin_trust_md(result):
+    lines = ["## Before using this plugin", ""]
+    info = result.get("repository_info")
+    if info is not None:
+        repository = info["name"]
+        owner = repository.split("/")[0]
+        license_id = info["license"]
+        if license_id == "NOASSERTION":
+            license_id = "Not recognized by GitHub"
+        lines += [
+            "These facts are about the repository hosting the plugin descriptor, which may not "
+            "be the one of the linter it runs.",
+            "",
+            "| Repository | " + f"[{repository}](https://github.com/{repository}) |",
+            "| :--------- | :----- |",
+            f"| Created | {info['created_at']} |",
+            f"| Owner | [{owner}](https://github.com/{owner}) ({info['owner_type']}, on GitHub "
+            f"since {info['owner_created_at']}) |",
+            f"| License | {license_id or 'None found'} |",
+            "| Activity | "
+            + plugin_badge(
+                "github/last-commit", "GitHub last commit", repository, "/commits"
+            )
+            + " |",
+            "| Popularity | "
+            + plugin_badge("github/stars", "GitHub stars", repository)
+            + " "
+            + plugin_badge("github/forks", "GitHub forks", repository, "/forks")
+            + " "
+            + plugin_badge(
+                "github/contributors",
+                "GitHub contributors",
+                repository,
+                "/graphs/contributors",
+            )
+            + " |",
+        ]
+        if info["scorecard"]:
+            lines.append(
+                "| Security practices | [![OpenSSF Scorecard]"
+                f"(https://api.scorecard.dev/projects/github.com/{repository}/badge)]"
+                f"(https://scorecard.dev/viewer/?uri=github.com/{repository}) |"
+            )
+        lines.append("")
+    lines += ["### Points to check", ""]
+    for flag in result.get("flags", ["repository_unknown"]):
+        definition = plugin_trust.TRUST_FLAGS[flag]
+        lines.append(f"- **{definition['label']}**: {definition['description']}")
+        if flag == "unverified_install":
+            lines += [
+                f"    - {plugin_trust.INSTALL_FINDINGS[finding]}"
+                for finding in result["install_findings"]
+            ]
+    if result.get("flags") == []:
+        lines.append("- No point found by the automatic checks")
+    return lines + [
+        "",
+        "These points come from automatic checks. **A plugin without any of them is not proven "
+        "to be safe**: read its descriptor and its install commands.",
+        "",
+    ]
+
+
+def plugin_usage_md(plugin, result):
+    raw_url = ((result or {}).get("raw_url") or plugin["pluginUrl"]).replace("`", "")
+    pinned_url = (result or {}).get("pinned_url")
+    lines = [
         "Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. "
         "In Docker, MegaLinter installs the plugin at startup. "
         "Standalone single-linter images skip plugins.",
         "",
         "```yaml",
         "PLUGINS:",
-        f"  - {url.replace('`', '')}",
+        f"  - {(pinned_url or raw_url).replace('`', '')}",
         "```",
     ]
+    if pinned_url and pinned_url != raw_url:
+        lines += [
+            "",
+            "This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can "
+            "not change without you knowing it. Review the changes before moving to another "
+            "commit. What the install commands download is not pinned by this URL.",
+            "",
+            f"The descriptor followed by the catalog is [{raw_url}]({raw_url}): with this URL, "
+            "you run every change of its author, without review.",
+        ]
+    return lines
 
 
 def get_plugin_install_md(linter, linter_audit):
@@ -3173,21 +3323,23 @@ def build_plugin_doc_md(plugin, result):
         "<!-- markdownlint-disable MD013 MD033 MD041 MD046 -->",
         "<!-- Generated by .automation/build.py, please do not update manually -->",
     ]
-    intro = [
-        f"> **Community plugin**: {PLUGIN_TRUST_DISCLAIMER} "
-        f"This plugin is maintained by {plugin['author']}: report its problems on "
-        f"{report_link}, not to MegaLinter.",
-        "",
+    intro = plugin_danger_md(plugin) + [
         plugin["description"],
         "",
         f"- Documentation: [{plugin['docUrl']}]({plugin['docUrl']})",
         f"- Descriptor: [{plugin['pluginUrl']}]({plugin['pluginUrl']})",
         f"- Maintainer: {plugin['author']}",
+        f"- Problems: report them on {report_link}, not to MegaLinter",
         "",
     ]
     if result is not None:
         intro += plugin_missing_notice(result)
-    usage = ["## Use this plugin", ""] + plugin_usage_md(plugin, result) + [""]
+    usage = (
+        plugin_trust_md(result or {})
+        + ["## Use this plugin", ""]
+        + plugin_usage_md(plugin, result)
+        + [""]
+    )
     if result is None:
         lines += [f"# {name}", ""] + intro + usage
         lines += [
@@ -3243,7 +3395,13 @@ def generate_plugins_documentation():
             f"{DOCS_PLUGINS_DIR}/{slug}.md", "w", encoding="utf-8", newline="\n"
         ) as f:
             f.write(build_plugin_doc_md(plugin, audit.get(plugin["name"])))
-        nav_lines.append(f'      - {json.dumps(plugin["name"])}: "plugins/{slug}.md"')
+    for label, category_plugins in plugins_by_category(plugins):
+        nav_lines.append(f"      - {json.dumps(label)}:")
+        nav_lines += [
+            f'          - {json.dumps(plugin["name"])}: '
+            f'"plugins/{plugin_audit.plugin_slug(plugin["name"])}.md"'
+            for plugin in category_plugins
+        ]
     for page in glob.glob(f"{DOCS_PLUGINS_DIR}/*.md"):
         if os.path.basename(page) not in page_names:
             os.remove(page)
@@ -3261,7 +3419,7 @@ def generate_plugins_documentation():
         newline="\n",
     ) as f:
         f.write(json.dumps(dict(sorted(doc_pages.items())), indent=2) + "\n")
-    logging.info(f"Generated {len(nav_lines)} plugin pages in {DOCS_PLUGINS_DIR}")
+    logging.info(f"Generated {len(page_names)} plugin pages in {DOCS_PLUGINS_DIR}")
 
 
 def update_mkdocs_and_workflow_yml_with_flavors():

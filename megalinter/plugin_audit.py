@@ -9,7 +9,7 @@ import re
 
 import jsonschema
 import yaml
-from megalinter import config, linter_factory
+from megalinter import config, linter_factory, plugin_trust
 from megalinter.constants import DESCRIPTOR_YAML_LOADER
 from megalinter.native.lock import LOCK_FORMAT_VERSION, compute_spec_hash
 from megalinter.native.resolve import (
@@ -522,18 +522,23 @@ def without_dates(result):
 
 # Results unchanged since the previous audit keep their dates: the audit file and the
 # documentation change only when the results do
-def audit_plugin(entry, previous=None, get=http_get, date=None):
-    result = check_plugin(entry, previous, get, date or today())
+def audit_plugin(entry, previous=None, get=http_get, date=None, github_api=None):
+    date = date or today()
+    result = check_plugin(entry, previous, get, date)
+    if github_api is not None:
+        plugin_trust.add_trust(result, previous, get, github_api, date)
     if previous is not None and without_dates(result) == without_dates(previous):
         return previous
     return result
 
 
-def audit_catalog(plugins, previous_audit=None, get=http_get, date=None):
+def audit_catalog(
+    plugins, previous_audit=None, get=http_get, date=None, github_api=None
+):
     previous_audit = previous_audit or {}
     return {
         plugin["name"]: audit_plugin(
-            plugin, previous_audit.get(plugin["name"]), get, date
+            plugin, previous_audit.get(plugin["name"]), get, date, github_api
         )
         for plugin in plugins
     }

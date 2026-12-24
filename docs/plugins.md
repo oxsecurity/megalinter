@@ -10,11 +10,60 @@ For performance and security reasons, we cannot embed every linter in MegaLinter
 
 But our core architecture allows building and publishing MegaLinter plugins!
 
-> **Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author.** MegaLinter checks the descriptor of each plugin listed below (native mode support, SARIF output, main properties), but it does not review the plugins nor the tools they run. Report the problems of a plugin to its author.
+## Risks of community plugins
+
+!!! danger "A plugin runs code written by someone you may not know"
+
+    Plugins are maintained by their community authors, **not by the MegaLinter team, which does not review them**. Being listed in the catalog is **not an endorsement**.
+
+    When you add a plugin to `PLUGINS`, it can:
+
+    - **Run any command**: its install commands run when MegaLinter starts, then its linter runs on your code
+    - **Read and change your repository**, and use the credentials stored in it, like the ones Git keeps after a checkout
+    - **Take control of the machine** when the Docker socket is shared with MegaLinter (`-v /var/run/docker.sock:/var/run/docker.sock`)
+    - **Read some of your environment variables**: MegaLinter [hides the ones whose name looks like a secret](config-variables-security.md), a secret with another name is visible
+    - **Change at any time**, when its URL follows a branch
+
+Before using a plugin:
+
+1. Read its descriptor, mainly the `install` commands and what they download
+2. Look at its author, and at the **points to check** listed on its page
+3. [Pin it to a commit](#pin-a-plugin-to-a-commit)
+4. Give the CI job only the permissions and secrets it needs
+5. Do not share the Docker socket with MegaLinter, unless one of your linters needs it
+
+### Points to check
+
+MegaLinter checks the repository of each plugin every day, and lists what deserves your attention. These are facts, not a rating: **a plugin without any point to check is not proven to be safe**, and stars do not prove that a plugin is good, as they can be bought.
+
+| Point to check            | Meaning                                                                                                 |
+|:--------------------------|:--------------------------------------------------------------------------------------------------------|
+| 📦 Archived               | The repository no longer receives fixes                                                                 |
+| 💤 Inactive               | Nothing was pushed to the repository for more than 18 months                                            |
+| 🆕 New repository         | The repository is less than 6 months old                                                                |
+| 👤 New owner              | The GitHub account or organization owning the repository is less than 6 months old                      |
+| 📄 No license             | GitHub finds no license in the repository                                                               |
+| 🔀 Moving URL             | The descriptor URL of the catalog follows a branch: its content can change at any time                  |
+| 🔓 Unverified install     | Software is installed without an exact version, or downloaded without verifying a checksum or signature |
+| ❔ Repository not checked | The age, activity and license of the repository could not be checked                                    |
+
+### Pin a plugin to a commit
+
+A URL containing a branch name, like `main`, gives the last version of the plugin: its author, or someone who took over the account, can change what runs in your CI. Use a URL containing a **commit** instead:
+
+```yaml
+PLUGINS:
+  # Follows the main branch: avoid it
+  # - https://raw.githubusercontent.com/some-user/some-repo/main/mega-linter-plugin-example/example.megalinter-descriptor.yml
+  # Pinned to a commit
+  - https://raw.githubusercontent.com/some-user/some-repo/0123456789abcdef0123456789abcdef01234567/mega-linter-plugin-example/example.megalinter-descriptor.yml
+```
+
+The page of each plugin gives a URL pinned to the last commit checked by MegaLinter. Pinning freezes the descriptor, not what its install commands download.
 
 ## External Plugins Catalog
 
-Each plugin has a page showing the results of these checks. They are refreshed every day.
+**Read the [risks of community plugins](#risks-of-community-plugins) before using one.** MegaLinter checks the descriptor of each plugin (native mode support, SARIF output, main properties) and its repository every day, but it does not review the plugins nor the tools they run. The page of each plugin shows the results. Report the problems of a plugin to its author.
 
 <!-- plugins-table-start -->
 | Name                                                          | Description                                                                                                                                                                                                        |                Maintainer (community)                | Native | SARIF |    Checks     |
@@ -37,7 +86,7 @@ Each plugin has a page showing the results of these checks. They are refreshed e
 | [**cve-lite-cli**](plugins/cve-lite-cli.md)                   | OWASP dependency vulnerability scanner for npm, pnpm, Yarn and Bun lockfiles that prints the upgrade fixing each finding (REPOSITORY_CVE_LITE_CLI)                                                                 |     [Sonu Kapoor](https://github.com/sonukapoor)     |   ❌   |  ✅   | ⚠️ Incomplete |
 <!-- plugins-table-end -->
 
-Submit a Pull Request adding your plugin to [plugins.yml](https://github.com/oxsecurity/megalinter/blob/main/.automation/plugins.yml) if you want it to appear here :)
+Submit a Pull Request adding your plugin to [plugins.yml](https://github.com/oxsecurity/megalinter/blob/main/.automation/plugins.yml) if you want it to appear here :) Set its `category`: `security`, `code_quality`, `formats`, `infrastructure`, `ai` or `other`.
 
 ## Use external plugins
 

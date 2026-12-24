@@ -94,6 +94,17 @@ MegaLinter has **native integrations** with popular CI/CD tools, and is **the gu
 - **Shows trends**: send the results to [Grafana, Datadog, New Relic or Elastic](https://megalinter.io/latest/observability/).
 - **Free for all uses**: 100% open source, your code never leaves your CI or your machine.
 
+## Community plugins
+
+Plugins add linters that are not embedded in MegaLinter.
+
+> [!CAUTION]
+> **Use community plugins at your own risk.** They are maintained by their authors, not by the MegaLinter team, which does not review them: being listed here is not an endorsement. A plugin can **run any command, read and change your repository, and use the credentials it can reach**. Read the [risks of community plugins](https://megalinter.io/beta/plugins/#risks-of-community-plugins) and check the plugin before using it.
+
+<!-- plugins-table-start -->
+See the [plugins catalog](https://megalinter.io/beta/plugins/).
+<!-- plugins-table-end -->
+
 ## Learn more
 
 - [Quick start](https://megalinter.io/latest/quick-start/)

@@ -182,6 +182,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Each page also shows whether the plugin supports **native mode** and **SARIF**, and which required or recommended properties are missing. MegaLinter checks the plugins every day
     - Plugins are maintained by their **community authors**, not by the MegaLinter team: **using a plugin means trusting its author**. The catalog, each plugin page and the logs of every run loading a plugin now say so
     - Plugin authors: see [Requirements checked by MegaLinter](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter)
+  - **Community plugins: know what you run before using one**. A plugin can run any command and access your repository: read the [risks of community plugins](https://megalinter.io/beta/plugins/#risks-of-community-plugins)
+    - The [plugins catalog](https://megalinter.io/beta/plugins/) is now sorted **by category**, is also in the README, and shows the **age and the GitHub stars** of each plugin repository
+    - **Points to check** are listed for each plugin: new repository or owner, inactive or archived repository, no license, unverified install commands, descriptor that can change at any time
+    - Each plugin page gives a **URL pinned to a commit** to use in `PLUGINS`, so that the descriptor can not change without you knowing it
+    - The log now warns when the URL of a plugin is **not pinned**, and before running its install commands
+    - Plugin authors: **`category`** is now required to add a plugin to the catalog
 
 - Fixes
 
