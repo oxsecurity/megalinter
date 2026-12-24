@@ -157,6 +157,17 @@ def build_parser():
 
     commands.add_parser("doctor", help="Check the native mode prerequisites")
 
+    check_plugin = commands.add_parser(
+        "check-plugin",
+        help="Check plugin descriptors against the requirements of the plugins catalog",
+    )
+    check_plugin.add_argument(
+        "descriptors",
+        nargs="+",
+        help="Path or https URL of a <name>.megalinter-descriptor.yml file",
+    )
+    check_plugin.add_argument("--json", action="store_true")
+
     cache = commands.add_parser("cache", help="Manage the download and linter caches")
     cache.add_argument("action", choices=["prune"])
     return parser
@@ -422,6 +433,54 @@ def command_doctor(arguments):
     return 1 if problems else 0
 
 
+def command_check_plugin(arguments):
+    # Imported on use: loading this library at startup slows down every run
+    from megalinter import plugin_audit, plugin_trust
+
+    results = []
+    for descriptor in arguments.descriptors:
+        if descriptor.startswith("https://"):
+            result = plugin_audit.audit_plugin(
+                {"name": descriptor, "pluginUrl": descriptor}
+            )
+        else:
+            result = plugin_audit.audit_local_plugin(descriptor)
+        plugin_descriptor = result.get("descriptor") or {}
+        result["install_findings"] = plugin_trust.install_findings(plugin_descriptor)
+        result["install_errors"] = plugin_audit.docker_install_errors(plugin_descriptor)
+        if result["install_errors"]:
+            result["status"] = "invalid"
+        results.append(result)
+    if arguments.json:
+        logging.info(json.dumps(results, indent=2))
+    else:
+        for result in results:
+            log_plugin_check(result)
+    return 0 if all(result["status"] == "ok" for result in results) else 1
+
+
+def log_plugin_check(result):
+    from megalinter import plugin_audit, plugin_trust
+
+    logging.info(f"{result['name']}: {result['status']}")
+    if result.get("fetch_error"):
+        logging.error(f"  [error] {result['fetch_error']}")
+    for error in result["errors"] + result["install_errors"]:
+        logging.error(f"  [error] {error}")
+    for scope, item in plugin_audit.missing_requirements(result):
+        prefix = f"{scope}: " if scope else ""
+        check = plugin_audit.REQUIRED_CHECKS[item]
+        logging.error(f"  [required] {prefix}{check['label']}. {check['fix']}")
+    for key, linter in result["linters"].items():
+        for error in linter["native"]["errors"]:
+            logging.error(f"  [error] {key}: {error.removeprefix(key + ': ')}")
+    for finding in result["install_findings"]:
+        logging.warning(f"  [install] {plugin_trust.INSTALL_FINDINGS[finding]}")
+    for scope, item in plugin_audit.missing_recommendations(result):
+        prefix = f"{scope}: " if scope else ""
+        logging.info(f"  [recommended] {prefix}{plugin_audit.requirement_label(item)}")
+
+
 def command_cache(arguments):
     folder = cache_dir(megalinter_home())
     if os.path.isdir(folder):
@@ -438,6 +497,7 @@ COMMANDS = {
     "uninstall-linters": command_uninstall_linters,
     "list-linters": command_list_linters,
     "doctor": command_doctor,
+    "check-plugin": command_check_plugin,
     "cache": command_cache,
 }
 

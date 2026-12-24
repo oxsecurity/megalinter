@@ -107,6 +107,8 @@ PLUGINS:
 
 You can implement your own descriptors and load them as plugins during MegaLinter runtime.
 
+With a coding agent, install the [MegaLinter skills](install-agent-skills.md) and ask it to _"create a MegaLinter plugin for `<tool>`"_: it writes the descriptor, tests it and helps you publish it.
+
 - Descriptor format is exactly the same as [MegaLinter embedded ones](https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors) ([see JSON schema documentation](https://megalinter.io/json-schemas/descriptor.html))
 - Plugin descriptor files must be named **\*\*.megalinter-descriptor.yml** and conform to the [MegaLinter JSON Schema](https://github.com/oxsecurity/megalinter/blob/main/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json)
 - Plugins must be hosted in a URL containing **\*\*/mega-linter-plugin-\*\*/**
@@ -115,6 +117,12 @@ You can implement your own descriptors and load them as plugins during MegaLinte
 ### Requirements checked by MegaLinter
 
 MegaLinter checks every plugin of the catalog each day, and shows the results on the page of the plugin.
+
+Run the same checks on your plugin before publishing it (without Docker, requires [uv](https://docs.astral.sh/uv/)), with the path or the URL of its descriptor:
+
+```bash
+npx mega-linter-runner@beta --check-plugin mega-linter-plugin-example/example.megalinter-descriptor.yml
+```
 
 Required:
 
@@ -129,7 +137,7 @@ Recommended: the documentation URLs of the rules (`linter_rules_url`, `linter_ru
 
 ### Limitations
 
-- In Docker, the only `install` attributes managed are `dockerfile` instructions starting by `RUN`
+- In Docker, the only `install` attributes managed are `dockerfile` instructions starting by `RUN` (an `ARG` instruction stops the run: write the versions in the commands)
 - Native mode never runs the `install` commands of plugins
 
 ## Community Tools
