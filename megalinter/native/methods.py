@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -20,6 +21,18 @@ INSTALL_TIMEOUT_SECONDS = 1800
 OUTPUT_HEAD_LINES = 10
 OUTPUT_TAIL_LINES = 30
 PYTHON_RUNTIME = "python"
+# uv, then npm (Node.js error codes)
+CERTIFICATE_ERROR_REGEX = re.compile(
+    "UnknownIssuer|SELF_SIGNED_CERT_IN_CHAIN"
+    "|UNABLE_TO_GET_ISSUER_CERT_LOCALLY|UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+)
+CERTIFICATE_ERROR_HELP = (
+    "The certificate of the server is not trusted, probably because your network or "
+    "antivirus inspects HTTPS connections. Set UV_NATIVE_TLS=1 (uv), and "
+    "NODE_USE_SYSTEM_CA=1 or NODE_EXTRA_CA_CERTS=<certificates file> (npm), then run "
+    "the same command again. "
+    "See https://megalinter.io/latest/install-native/#corporate-proxies"
+)
 
 
 class InstallContext:
@@ -67,7 +80,8 @@ def run_command(command, env, cwd=None):
     except (OSError, subprocess.TimeoutExpired) as e:
         raise NativeError(f"Unable to run {' '.join(command)}: {e}") from e
     if process.returncode != 0:
-        lines = process.stdout.decode("utf-8", errors="replace").splitlines()
+        full_output = process.stdout.decode("utf-8", errors="replace")
+        lines = full_output.splitlines()
         # The cause is often printed first, above a long backtrace (ruby, java),
         # sometimes after interpreter warnings
         if len(lines) > OUTPUT_HEAD_LINES + OUTPUT_TAIL_LINES:
@@ -78,6 +92,8 @@ def run_command(command, env, cwd=None):
                 if ": warning: " not in line and not line.lstrip().startswith("from ")
             ][:OUTPUT_HEAD_LINES]
             lines = [*head, "[...]", *tail]
+        if CERTIFICATE_ERROR_REGEX.search(full_output):
+            lines.append(CERTIFICATE_ERROR_HELP)
         output = "\n".join(lines)
         raise NativeError(
             f"{' '.join(command)} failed ({process.returncode}):\n{output}"

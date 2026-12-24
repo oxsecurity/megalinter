@@ -50,7 +50,6 @@ from megalinter.constants import (
     DEFAULT_REPORT_FOLDER_NAME,
     DESCRIPTOR_YAML_LOADER,
     ML_DOC_URL_BASE,
-    ML_DOCKER_IMAGE,
     ML_DOCKER_IMAGE_WITH_HOST,
     ML_REPO,
     ML_REPO_URL,
@@ -138,8 +137,11 @@ NPM_UNUSED_FILES_CLEANUP_COMMAND = (
     ' -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete'
 )
 
-BASE_SHIELD_IMAGE_LINK = "https://img.shields.io/docker/image-size"
-BASE_SHIELD_COUNT_LINK = "https://img.shields.io/docker/pulls"
+# Docker Hub mirroring is disabled: MegaLinter is published to ghcr.io only, and
+# Docker Hub stays at v9.4.0. The links and badges reading Docker Hub are commented
+# out in this file: uncomment them if the images are published there again
+# BASE_SHIELD_IMAGE_LINK = "https://img.shields.io/docker/image-size"
+# BASE_SHIELD_COUNT_LINK = "https://img.shields.io/docker/pulls"
 
 DESCRIPTOR_JSON_SCHEMA = (
     f"{REPO_HOME}/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json"
@@ -875,8 +877,9 @@ def generate_linter_dockerfiles():
         shutil.rmtree(os.path.realpath(LINTERS_DIR))
     # Browse descriptors
     linters_md = "# Standalone linter docker images\n\n"
-    linters_md += "| Linter key | Docker image | Size |\n"
-    linters_md += "| :----------| :----------- | :--: |\n"
+    # Docker Hub (disabled): add the column "Size"
+    linters_md += "| Linter key | Docker image |\n"
+    linters_md += "| :----------| :----------- |\n"
     descriptor_files = megalinter.linter_factory.list_descriptor_files()
     active_linter_list_lower = []
     active_linter_list_lower_arm = []
@@ -951,13 +954,12 @@ def generate_linter_dockerfiles():
             docker_image = (
                 f"{ML_DOCKER_IMAGE_WITH_HOST}-only-{linter_lower_name}:{VERSION_V}"
             )
-            docker_image_badge = (
-                f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
-                f"{ML_DOCKER_IMAGE}-only-{linter_lower_name}/{VERSION_V})"
-            )
-            linters_md += (
-                f"| {linter.name} | {docker_image} | {docker_image_badge}  |\n"
-            )
+            # Docker Hub (disabled): add {docker_image_badge} in the column "Size"
+            # docker_image_badge = (
+            #     f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
+            #     f"{ML_DOCKER_IMAGE}-only-{linter_lower_name}/{VERSION_V})"
+            # )
+            linters_md += f"| {linter.name} | {docker_image} |\n"
             if not (hasattr(linter, "disabled") and linter.disabled is True):
                 active_linter_list_lower += [linter_lower_name]
 
@@ -1355,16 +1357,17 @@ def generate_descriptor_documentation(descriptor):
 def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
     flavor_github_action = f"{ML_REPO}/flavors/{flavor_id}@{VERSION_V}"
     flavor_docker_image = f"{ML_DOCKER_IMAGE_WITH_HOST}-{flavor_id}:{VERSION_V}"
-    flavor_docker_image_dockerhub = (
-        f"docker.io/{ML_DOCKER_IMAGE}-{flavor_id}:{VERSION_V}"
-    )
-    docker_image_badge = (
-        f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
-        f"{ML_DOCKER_IMAGE}-{flavor_id}/{VERSION_V})"
-    )
-    docker_pulls_badge = (
-        f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/{ML_DOCKER_IMAGE}-{flavor_id})"
-    )
+    # Docker Hub (disabled)
+    # flavor_docker_image_dockerhub = (
+    #     f"docker.io/{ML_DOCKER_IMAGE}-{flavor_id}:{VERSION_V}"
+    # )
+    # docker_image_badge = (
+    #     f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
+    #     f"{ML_DOCKER_IMAGE}-{flavor_id}/{VERSION_V})"
+    # )
+    # docker_pulls_badge = (
+    #     f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/{ML_DOCKER_IMAGE}-{flavor_id})"
+    # )
     flavor_doc_md = [
         "---",
         f"title: {flavor_id} flavor in MegaLinter",
@@ -1373,9 +1376,9 @@ def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
         "---",
         f"# {flavor_id} MegaLinter Flavor",
         "",
-        docker_image_badge,
-        docker_pulls_badge,
-        "",
+        # docker_image_badge,
+        # docker_pulls_badge,
+        # "",
         "## Description",
         "",
         flavor["label"],
@@ -1387,7 +1390,7 @@ def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
         "- Docker images:",
         "",
         f"  - GitHub Packages: **{flavor_docker_image}**",
-        f"  - Docker Hub: **{flavor_docker_image_dockerhub}**",
+        # f"  - Docker Hub: **{flavor_docker_image_dockerhub}**",
         "",
         f"- [mega-linter-runner]({MKDOCS_URL_ROOT}/mega-linter-runner/): `mega-linter-runner --flavor {flavor_id}`",
         "",
@@ -2662,9 +2665,10 @@ def generate_agent_skills_fix_files():
 
 
 def build_flavors_md_table(filter_linter_name=None, replace_link=False):
+    # Docker Hub (disabled): add the column "Info"
     md_table = [
-        "| <!-- --> | Flavor | Description | Embedded linters | Info |",
-        "| :------: | :----- | :---------- | :--------------: | ---: |",
+        "| <!-- --> | Flavor | Description | Embedded linters |",
+        "| :------: | :----- | :---------- | :--------------: |",
     ]
     icon_html = icon(
         f"{DOCS_URL_RAW_ROOT}/assets/images/mega-linter-square.png",
@@ -2680,11 +2684,12 @@ def build_flavors_md_table(filter_linter_name=None, replace_link=False):
         + count_active_linters(linters_by_type["tooling_format"])
         + count_active_linters(linters_by_type["other"])
     )
-    docker_image_badge = f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/{ML_DOCKER_IMAGE}/{VERSION_V})"
-    docker_pulls_badge = f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/{ML_DOCKER_IMAGE})"
+    # Docker Hub (disabled): add {docker_image_badge} {docker_pulls_badge} in the column "Info"
+    # docker_image_badge = f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/{ML_DOCKER_IMAGE}/{VERSION_V})"
+    # docker_pulls_badge = f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/{ML_DOCKER_IMAGE})"
     md_line_all = (
         f"| {icon_html} | [all]({MKDOCS_URL_ROOT}/supported-linters/) | "
-        f"Default MegaLinter Flavor | {str(linters_number)} | {docker_image_badge} {docker_pulls_badge} |"
+        f"Default MegaLinter Flavor | {str(linters_number)} |"
     )
     md_table += [md_line_all]
     all_flavors = megalinter.flavor_factory.get_all_flavors()
@@ -2703,17 +2708,18 @@ def build_flavors_md_table(filter_linter_name=None, replace_link=False):
         ):
             continue
         flavor_doc_url = f"{DOCS_URL_FLAVORS_ROOT}/{flavor_id}.md"
-        docker_image_badge = (
-            f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
-            f"{ML_DOCKER_IMAGE}-{flavor_id}/{VERSION_V})"
-        )
-        docker_pulls_badge = (
-            f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/"
-            f"{ML_DOCKER_IMAGE}-{flavor_id})"
-        )
+        # Docker Hub (disabled): add {docker_image_badge} {docker_pulls_badge} in the column "Info"
+        # docker_image_badge = (
+        #     f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
+        #     f"{ML_DOCKER_IMAGE}-{flavor_id}/{VERSION_V})"
+        # )
+        # docker_pulls_badge = (
+        #     f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/"
+        #     f"{ML_DOCKER_IMAGE}-{flavor_id})"
+        # )
         md_line = (
             f"| {icon_html} | [{flavor_id}]({doc_url(flavor_doc_url)}) |"
-            f" {flavor['label']} | {str(linters_number)} | {docker_image_badge} {docker_pulls_badge} |"
+            f" {flavor['label']} | {str(linters_number)} |"
         )
         if replace_link is True:
             md_line = (
