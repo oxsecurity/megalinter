@@ -72,7 +72,7 @@ ARG NPM_ESLINT_VERSION=10.16.0
 # renovate: datasource=npm depName=eslint-config-prettier
 ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.1.9
 # renovate: datasource=npm depName=eslint-plugin-jest
-ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.2
+ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.4
 # renovate: datasource=npm depName=eslint-plugin-prettier
 ARG NPM_ESLINT_PLUGIN_PRETTIER_VERSION=5.5.7
 # renovate: datasource=npm depName=@eslint-react/eslint-plugin
