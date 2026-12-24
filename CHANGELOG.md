@@ -360,6 +360,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - New **`--native`** option to run MegaLinter without Docker, and **`--install-linters`** to install the linters it needs (not to be confused with `--install`, which sets up MegaLinter in your repository)
     - With `--native`, the files given as arguments are the only ones linted, and `--env` accepts the same quoted values as with Docker (`"'ENABLE=MARKDOWN,YAML'"`)
   - **`--install`** now writes files that **pass MegaLinter on the first run** with GitHub Actions (zizmor, yamllint, cspell, prettier): the third-party actions of the workflow are **pinned to a commit SHA**, while `oxsecurity/megalinter` keeps following the version you chose ([#9760](https://github.com/oxsecurity/megalinter/issues/9760))
+    - The workflow of the [GitHub Actions installation page](https://megalinter.io/latest/install-github/) is pinned the same way, and Renovate keeps these versions up to date
 
 - Agent Skills
 
