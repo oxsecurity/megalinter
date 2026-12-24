@@ -69,11 +69,11 @@ phplint runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |
 
 ## Behind the scenes
 
@@ -207,7 +207,7 @@ NATIVE_LINTERS: [PHP_PHPLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar &&
       chmod +x "$INSTALL_DIR/phplint.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # phplint: run php "$INSTALL_DIR/phplint.phar"
@@ -219,7 +219,7 @@ NATIVE_LINTERS: [PHP_PHPLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.4/phplint.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phplint.phar" https://github.com/overtrue/phplint/releases/download/9.8.3/phplint.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # phplint: run php "$INSTALL_DIR/phplint.phar"
     export PLINT_MODE="legacy"

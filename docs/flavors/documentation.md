@@ -4,9 +4,6 @@ description: documentation flavor is an optimized MegaLinter with only linters r
 ---
 # documentation MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-documentation/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-documentation)
-
 ## Description
 
 MegaLinter for documentation projects
@@ -18,7 +15,6 @@ MegaLinter for documentation projects
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-documentation:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-documentation:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor documentation`
 
