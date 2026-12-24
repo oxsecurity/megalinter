@@ -213879,7 +213879,7 @@
             />
         </svg>
     <a href="#PLUGINS" onclick="anchorLink('PLUGINS')">PLUGINS</a></div><h4>List of plugins loaded at runtime</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
-<span class="description"><p>List of MegaLinter plugins. URL must follow format https://<strong>/mega-linter-plugin-</strong>/**.mega-linter-descriptor.yml</p>
+<span class="description"><p>List of MegaLinter plugins. URL must follow format https://<strong>/mega-linter-plugin-</strong>/**.megalinter-descriptor.yml. WARNING: community plugins are not reviewed by MegaLinter. They can run any command, read and change your repository, and use the credentials they can reach: use only plugins whose author you trust, with a URL pinned to a commit</p>
 </span>
         
 
@@ -213917,7 +213917,7 @@
     </div><br/>
 <div class="badge badge-secondary">Example:</div>
 <br/><div id="PLUGINS_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
-<span class="w">    </span><span class="s2">"https://raw.githubusercontent.com/cookiejar/megalinter-plugin-cookiejar/master/cookietemplate.mega-linter-descriptor.yml"</span>
+<span class="w">    </span><span class="s2">"https://raw.githubusercontent.com/some-user/some-repo/0123456789abcdef0123456789abcdef01234567/mega-linter-plugin-example/example.megalinter-descriptor.yml"</span>
 <span class="p">]</span>
 </pre></div>
 </div>

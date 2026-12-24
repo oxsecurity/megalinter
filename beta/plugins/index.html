@@ -11506,6 +11506,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#risks-of-community-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Risks of community plugins
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Risks of community plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#points-to-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Points to check
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pin-a-plugin-to-a-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pin a plugin to a commit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#external-plugins-catalog" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12482,6 +12521,45 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#risks-of-community-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Risks of community plugins
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Risks of community plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#points-to-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Points to check
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pin-a-plugin-to-a-commit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pin a plugin to a commit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#external-plugins-catalog" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12595,11 +12673,86 @@
 <h1 id="plugins">Plugins</h1>
 <p>For performance and security reasons, we cannot embed every linter in MegaLinter.</p>
 <p>But our core architecture allows building and publishing MegaLinter plugins!</p>
-<blockquote>
-<p><strong>Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author.</strong> MegaLinter checks the descriptor of each plugin listed below (native mode support, SARIF output, main properties), but it does not review the plugins nor the tools they run. Report the problems of a plugin to its author.</p>
-</blockquote>
+<h2 id="risks-of-community-plugins">Risks of community plugins</h2>
+<div class="admonition danger">
+<p class="admonition-title">A plugin runs code written by someone you may not know</p>
+<p>Plugins are maintained by their community authors, <strong>not by the MegaLinter team, which does not review them</strong>. Being listed in the catalog is <strong>not an endorsement</strong>.</p>
+<p>When you add a plugin to <code>PLUGINS</code>, it can:</p>
+<ul>
+<li><strong>Run any command</strong>: its install commands run when MegaLinter starts, then its linter runs on your code</li>
+<li><strong>Read and change your repository</strong>, and use the credentials stored in it, like the ones Git keeps after a checkout</li>
+<li><strong>Take control of the machine</strong> when the Docker socket is shared with MegaLinter (<code>-v /var/run/docker.sock:/var/run/docker.sock</code>)</li>
+<li><strong>Read your environment variables, secrets included</strong>: MegaLinter <a href="../config-variables-security/">hides the ones whose name looks like a secret</a> from the commands it runs, but a malicious plugin can still read them from the MegaLinter process</li>
+<li><strong>Change at any time</strong>, when its URL follows a branch</li>
+</ul>
+</div>
+<p>Before using a plugin:</p>
+<ol>
+<li>Read its descriptor, mainly the <code>install</code> commands and what they download</li>
+<li>Look at its author, and at the <strong>points to check</strong> listed on its page</li>
+<li><a href="#pin-a-plugin-to-a-commit">Pin it to a commit</a></li>
+<li>Give the CI job only the permissions and secrets it needs</li>
+<li>Do not share the Docker socket with MegaLinter, unless one of your linters needs it</li>
+</ol>
+<h3 id="points-to-check">Points to check</h3>
+<p>MegaLinter checks the repository of each plugin every day, and lists what deserves your attention. These are facts, not a rating: <strong>a plugin without any point to check is not proven to be safe</strong>, and stars do not prove that a plugin is good, as they can be bought.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Point to check</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">📦 Archived</td>
+<td style="text-align: left;">The repository no longer receives fixes</td>
+</tr>
+<tr>
+<td style="text-align: left;">💤 Inactive</td>
+<td style="text-align: left;">Nothing was pushed to the repository for more than 18 months</td>
+</tr>
+<tr>
+<td style="text-align: left;">🆕 New repository</td>
+<td style="text-align: left;">The repository is less than 6 months old</td>
+</tr>
+<tr>
+<td style="text-align: left;">👤 New owner</td>
+<td style="text-align: left;">The GitHub account or organization owning the repository is less than 6 months old</td>
+</tr>
+<tr>
+<td style="text-align: left;">📄 No license</td>
+<td style="text-align: left;">GitHub finds no license in the repository</td>
+</tr>
+<tr>
+<td style="text-align: left;">🔀 Moving URL</td>
+<td style="text-align: left;">The descriptor URL of the catalog follows a branch: its content can change at any time</td>
+</tr>
+<tr>
+<td style="text-align: left;">🔓 Unverified install</td>
+<td style="text-align: left;">Software is installed without an exact version, or downloaded without verifying a checksum or signature</td>
+</tr>
+<tr>
+<td style="text-align: left;">❔ Install not checked</td>
+<td style="text-align: left;">The descriptor could not be read: its install commands were not checked</td>
+</tr>
+<tr>
+<td style="text-align: left;">❔ Repository not checked</td>
+<td style="text-align: left;">The age, activity and license of the repository could not be checked</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pin-a-plugin-to-a-commit">Pin a plugin to a commit</h3>
+<p>A URL containing a branch name, like <code>main</code>, gives the last version of the plugin: its author, or someone who took over the account, can change what runs in your CI. Use a URL containing a <strong>commit</strong> instead:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
+<span class="w">  </span><span class="c1"># Follows the main branch: avoid it</span>
+<span class="w">  </span><span class="c1"># - https://raw.githubusercontent.com/some-user/some-repo/main/mega-linter-plugin-example/example.megalinter-descriptor.yml</span>
+<span class="w">  </span><span class="c1"># Pinned to a commit</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/some-user/some-repo/0123456789abcdef0123456789abcdef01234567/mega-linter-plugin-example/example.megalinter-descriptor.yml</span>
+</code></pre></div>
+<p>The page of each plugin gives a URL pinned to the last commit checked by MegaLinter. Pinning freezes the descriptor, not what its install commands download.</p>
 <h2 id="external-plugins-catalog">External Plugins Catalog</h2>
-<p>Each plugin has a page showing the results of these checks. They are refreshed every day.</p>
+<p><strong>Read the <a href="#risks-of-community-plugins">risks of community plugins</a> before using one.</strong> MegaLinter checks the descriptor of each plugin (native mode support, SARIF output, main properties) and its repository every day, but it does not review the plugins nor the tools they run. The page of each plugin shows the results. Report the problems of a plugin to its author.</p>
 <!-- plugins-table-start -->
 <table>
 <thead>
@@ -12745,7 +12898,7 @@
 </table>
 <!-- plugins-table-end -->
 
-<p>Submit a Pull Request adding your plugin to <a href="https://github.com/oxsecurity/megalinter/blob/main/.automation/plugins.yml">plugins.yml</a> if you want it to appear here :)</p>
+<p>Submit a Pull Request adding your plugin to <a href="https://github.com/oxsecurity/megalinter/blob/main/.automation/plugins.yml">plugins.yml</a> if you want it to appear here :) Set its <code>category</code>: <code>security</code>, <code>code_quality</code>, <code>formats</code>, <code>infrastructure</code>, <code>ai</code> or <code>other</code>.</p>
 <h2 id="use-external-plugins">Use external plugins</h2>
 <p>Add plugin URLs in the <code>PLUGINS</code> property of <code>.mega-linter.yml</code>. URLs must either begin with "https://" or take the form of "file://\&lt;path&gt;", where \&lt;path&gt; points to a valid plugin descriptor file.</p>
 <blockquote>
