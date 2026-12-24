@@ -440,6 +440,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Snippets are read only inside the workspace, from files of 5 MB at most, else from the `snippet` embedded in the SARIF result
     - `remove_suppressed_results()` and `remove_suppressed_results_from_text()` are removed: suppressed results are skipped while formatting
     - New unit tests in `sarif_to_human_test.py`, including the two reports of issue #9826
+  - **Salesforce CLI** upgraded to 2.162.7, which fixes a high severity vulnerability of `es-toolkit` (CVE-2026-144776)
 
 - CI
 
