@@ -4,9 +4,6 @@ description: go flavor is an optimized MegaLinter with only linters related to g
 ---
 # go MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-go/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-go)
-
 ## Description
 
 Optimized for GO based projects
@@ -18,7 +15,6 @@ Optimized for GO based projects
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-go:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-go:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor go`
 
