@@ -23,7 +23,7 @@ ARG BASH_SHELLCHECK_VERSION=v0.12.0
 # renovate: datasource=docker depName=mvdan/shfmt
 ARG BASH_SHFMT_VERSION=v3.15.0-alpine
 # renovate: datasource=docker depName=hadolint/hadolint
-ARG DOCKERFILE_HADOLINT_VERSION=v2.15.1-alpine
+ARG DOCKERFILE_HADOLINT_VERSION=v2.16.1-alpine
 # renovate: datasource=docker depName=mstruebing/editorconfig-checker
 ARG EDITORCONFIG_EDITORCONFIG_CHECKER_VERSION=4.0.2
 # renovate: datasource=docker depName=ghcr.io/yannh/kubeconform
@@ -162,7 +162,7 @@ ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
 # renovate: datasource=npm depName=npm-package-json-lint-config-default
 ARG NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION=10.0.0
 # renovate: datasource=github-tags depName=pinterest/ktlint
-ARG KTLINT_VERSION=1.8.0
+ARG KTLINT_VERSION=2.0.0
 
 # renovate: datasource=github-tags depName=detekt/detekt
 ARG DETEKT_VERSION=1.23.8

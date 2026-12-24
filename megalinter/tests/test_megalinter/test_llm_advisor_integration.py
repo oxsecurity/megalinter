@@ -5,10 +5,13 @@ Integration test for LLM Advisor with MegaLinter reporting
 
 import os
 import sys
+import threading
+import time
 import unittest
 from unittest.mock import Mock, patch
 
-from megalinter.llm_advisor import LLMAdvisor
+from megalinter import config
+from megalinter.llm_advisor import LLMAdvisor, clear_run_providers
 
 # Add megalinter to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -16,7 +19,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 class TestLLMAdvisorIntegration(unittest.TestCase):
     def setUp(self):
-        pass
+        clear_run_providers()
+        self.addCleanup(clear_run_providers)
 
     @patch("megalinter.config.get")
     @patch(
@@ -45,6 +49,7 @@ class TestLLMAdvisorIntegration(unittest.TestCase):
         advisor = LLMAdvisor("test-request")
 
         self.assertTrue(advisor.enabled)
+        self.assertTrue(advisor.is_available())
         self.assertEqual(advisor.provider_name, "openai")
         self.assertEqual(advisor.model_name, "gpt-3.5-turbo")
         self.assertIsNotNone(advisor.provider)
@@ -690,6 +695,102 @@ script.js:8:1: no-undef 'console' is not defined"""
 
             # Should not analyze linter with no issues, even if enabled
             self.assertFalse(advisor.should_analyze_linter(mock_linter_clean))
+
+
+class TestRunProvider(unittest.TestCase):
+    THREADS_NUMBER = 8
+
+    def setUp(self):
+        clear_run_providers()
+        self.addCleanup(clear_run_providers)
+        env = {
+            "LLM_ADVISOR_ENABLED": "true",
+            "LLM_PROVIDER": "huggingface",
+            "LLM_TEST_API_KEY_PRESENT": "true",
+        }
+        config_patch = patch(
+            "megalinter.config.get",
+            side_effect=lambda request_id, key, default=None: env.get(key, default),
+        )
+        config_patch.start()
+        self.addCleanup(config_patch.stop)
+        self.provider = Mock()
+        self.provider.get_config_value.return_value = "gpt2"
+        self.provider.is_available.return_value = True
+        self.provider.invoke.return_value = "Remove the unused import"
+        create_provider_patch = patch(
+            "megalinter.llm_provider.llm_provider_factory.LLMProviderFactory.create_provider"
+        )
+        self.create_provider = create_provider_patch.start()
+        self.create_provider.side_effect = self.load_slowly
+        self.addCleanup(create_provider_patch.stop)
+
+    # Lets the other threads ask for the provider while it is loading
+    def load_slowly(self, provider_name, request_id):
+        time.sleep(0.1)
+        return self.provider
+
+    def make_linter(self, number_errors):
+        linter = Mock()
+        linter.name = "PYTHON_FLAKE8"
+        linter.linter_name = "flake8"
+        linter.lint_command_log = ["flake8 test.py"]
+        linter.number_errors = number_errors
+        linter.total_number_warnings = 0
+        linter.return_code = 1 if number_errors > 0 else 0
+        return linter
+
+    # Each linter creates its own advisor in its own thread
+    def run_failing_linters(self):
+        start = threading.Barrier(self.THREADS_NUMBER)
+        suggestions = []
+
+        def run_linter():
+            linter = self.make_linter(number_errors=1)
+            start.wait()
+            advisor = LLMAdvisor("test-request")
+            if advisor.should_analyze_linter(linter):
+                suggestions.append(advisor.get_fix_suggestions(linter, "F401 unused"))
+
+        threads = [
+            threading.Thread(target=run_linter) for _ in range(self.THREADS_NUMBER)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(len(suggestions), self.THREADS_NUMBER)
+        return suggestions
+
+    def test_provider_not_loaded_without_errors(self):
+        advisor = LLMAdvisor("test-request")
+        self.assertFalse(advisor.should_analyze_linter(self.make_linter(0)))
+        self.create_provider.assert_not_called()
+
+    def test_provider_loaded_once_for_parallel_linters(self):
+        suggestions = self.run_failing_linters()
+        self.create_provider.assert_called_once_with("huggingface", "test-request")
+        for suggestion in suggestions:
+            self.assertEqual(suggestion["text"], "Remove the unused import")
+            self.assertEqual(suggestion["model"], "gpt2")
+
+    def test_load_failure_logged_once(self):
+        self.provider = None
+        with self.assertLogs(level="ERROR") as logs:
+            suggestions = self.run_failing_linters()
+        self.create_provider.assert_called_once()
+        self.assertEqual(suggestions, [None] * self.THREADS_NUMBER)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("Failed to create provider: huggingface", logs.output[0])
+
+    def test_provider_dropped_with_the_run_config(self):
+        self.assertTrue(LLMAdvisor("test-request").is_available())
+        config.clear_registered_caches("other-request")
+        self.assertTrue(LLMAdvisor("test-request").is_available())
+        self.create_provider.assert_called_once()
+        config.clear_registered_caches("test-request")
+        self.assertTrue(LLMAdvisor("test-request").is_available())
+        self.assertEqual(self.create_provider.call_count, 2)
 
 
 if __name__ == "__main__":
