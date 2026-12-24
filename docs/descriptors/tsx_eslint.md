@@ -121,7 +121,7 @@ eslint runs [without Docker](https://megalinter.io/beta/install-native/): add `T
 | TSX_ESLINT_CONFIG_FILE                  | eslint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                       | `eslint.config.cjs`, then `eslint.config.js`, `eslint.config.mjs` |
 | TSX_ESLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                   |
 | TSX_ESLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                           |
-| TSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                               |
+| TSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                               |
 | TSX_ESLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                             |
 | TSX_ESLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['eslint']`                                                      |
 
@@ -269,7 +269,7 @@ ARG NPM_ESLINT_VERSION=10.16.0
 # renovate: datasource=npm depName=eslint-config-prettier
 ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.1.9
 # renovate: datasource=npm depName=eslint-plugin-jest
-ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.2
+ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.4
 # renovate: datasource=npm depName=eslint-plugin-prettier
 ARG NPM_ESLINT_PLUGIN_PRETTIER_VERSION=5.5.7
 # renovate: datasource=npm depName=@eslint-react/eslint-plugin
@@ -290,7 +290,7 @@ ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
   - [typescript@6.0.3](https://www.npmjs.com/package/typescript/v/6.0.3)
   - [eslint@10.16.0](https://www.npmjs.com/package/eslint/v/10.16.0)
   - [eslint-config-prettier@10.1.9](https://www.npmjs.com/package/eslint-config-prettier/v/10.1.9)
-  - [eslint-plugin-jest@29.17.2](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.2)
+  - [eslint-plugin-jest@29.17.4](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.4)
   - [eslint-plugin-prettier@5.5.7](https://www.npmjs.com/package/eslint-plugin-prettier/v/5.5.7)
   - [@eslint-react/eslint-plugin@5.30.8](https://www.npmjs.com/package/@eslint-react/eslint-plugin/v/5.30.8)
   - [prettier@3.10.2](https://www.npmjs.com/package/prettier/v/3.10.2)
@@ -322,7 +322,7 @@ NATIVE_LINTERS: [TSX_ESLINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TSX_ESLINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "typescript@6.0.3" "eslint@10.16.0" "eslint-config-prettier@10.1.9" "eslint-plugin-jest@29.17.2" "eslint-plugin-prettier@5.5.7" "@eslint-react/eslint-plugin@5.30.8" "prettier@3.10.2" "prettyjson@1.2.5" "@typescript-eslint/eslint-plugin@8.75.0" "@typescript-eslint/parser@8.75.0" "@microsoft/eslint-formatter-sarif@3.1.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "typescript@6.0.3" "eslint@10.16.0" "eslint-config-prettier@10.1.9" "eslint-plugin-jest@29.17.4" "eslint-plugin-prettier@5.5.7" "@eslint-react/eslint-plugin@5.30.8" "prettier@3.10.2" "prettyjson@1.2.5" "@typescript-eslint/eslint-plugin@8.75.0" "@typescript-eslint/parser@8.75.0" "@microsoft/eslint-formatter-sarif@3.1.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
