@@ -203,6 +203,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **SQL_SQLFLUFF no longer fails with `No such option '--format'`** when `APPLY_FIXES` and `SARIF_REPORTER` are both on: `sqlfluff fix` can not write SARIF, so its findings are read from its text output
   - **JAVASCRIPT_ES no longer fails in native mode with `Cannot find module '@typescript-eslint/parser'`** when your eslint config also covers TypeScript: its native install now includes `typescript-eslint` and `typescript`, as the Docker image does
   - **GO_GOLANGCI_LINT runs in native mode with an old Go on the machine**: golangci-lint needs Go 1.26 or newer to load the packages. With an older Go, MegaLinter now installs its own Go, after asking (or directly with `NATIVE_INSTALL_RUNTIMES: auto`)
+  - **A comment, a trailing comma or a syntax error in `package.json` no longer stops the whole run**: MegaLinter reads this file to find an `eslintConfig` property when it loads eslint. Comments and trailing commas are now accepted, and a file that can not be read only logs a warning. The same applies to any `file:property` entry of `active_only_if_file_found` in a plugin descriptor
   - **MegaLinter now warns when the file named in `<LINTER_KEY>_CONFIG_FILE` is not found**, instead of silently running the linter with its own defaults
     - Example: `PYTHON_RUFF_CONFIG_FILE: .ruff-ci.toml` with no `.ruff-ci.toml` in the repository root, `.github/linters` or `.config`
     - The warning appears in the linter's section of the log: commit the file or fix the value

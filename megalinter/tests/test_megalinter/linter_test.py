@@ -70,6 +70,72 @@ class LinterTest(unittest.TestCase):
             self.run_activation(["JAVASCRIPT_ES"], ["JAVASCRIPT_ES"], "WHATEVER")
         )
 
+    # JAVASCRIPT_ES is active only if one of its config files is found, or if
+    # package.json contains the property eslintConfig (package.json:eslintConfig)
+    def is_active_with_package_json(self, package_json_content):
+        request_id = str(uuid.uuid4())
+        config.init_config(request_id, None, {})
+        self.addCleanup(config.delete, request_id)
+        with tempfile.TemporaryDirectory() as workspace:
+            (Path(workspace) / "package.json").write_text(
+                package_json_content, encoding="utf-8"
+            )
+            linter = linter_factory.build_linter(
+                "JAVASCRIPT",
+                "eslint",
+                {
+                    "request_id": request_id,
+                    "default_linter_activation": True,
+                    "enable_descriptors": [],
+                    "enable_linters": [],
+                    "disable_descriptors": [],
+                    "disable_linters": [],
+                    "workspace": workspace,
+                    "linter_rules_path": os.path.join(workspace, ".github", "linters"),
+                },
+            )
+        return linter.is_active
+
+    def test_activation_file_with_property(self):
+        self.assertTrue(
+            self.is_active_with_package_json('{"name": "a", "eslintConfig": {}}')
+        )
+
+    def test_activation_file_without_property(self):
+        self.assertFalse(self.is_active_with_package_json('{"name": "a"}'))
+
+    def test_activation_file_with_comments_and_trailing_commas(self):
+        self.assertTrue(
+            self.is_active_with_package_json(
+                '{\n  // line comment\n  "homepage": "https://example.com",\n'
+                '  /* block comment */\n  "eslintConfig": {"root": true,},\n}\n'
+            )
+        )
+
+    def test_activation_file_with_commented_property(self):
+        self.assertFalse(
+            self.is_active_with_package_json(
+                '{\n  // "eslintConfig": {},\n  "name": "a"\n}\n'
+            )
+        )
+
+    def test_activation_file_with_broken_json(self):
+        with self.assertLogs(level="WARNING") as logs:
+            is_active = self.is_active_with_package_json('{"eslintConfig": ')
+        self.assertFalse(is_active)
+        self.assertTrue(
+            any(
+                "package.json" in message and "eslintConfig" in message
+                for message in logs.output
+            ),
+            logs.output,
+        )
+
+    def test_activation_file_whose_root_is_not_an_object(self):
+        for content in ["null", "42", '["eslintConfig"]']:
+            with self.subTest(content=content):
+                self.assertFalse(self.is_active_with_package_json(content))
+
     def markdownlint_config_arg(self, workspace, config_values=None, rules_path=None):
         request_id = str(uuid.uuid4())
         config.init_config(request_id, None, config_values or {})
