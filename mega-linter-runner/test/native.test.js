@@ -576,5 +576,21 @@ describe("mega-linter-runner native mode", () => {
       });
       await assert.rejects(runner.findUv(), /uv is required/);
     });
+
+    it("explains how to trust the system certificates on a certificate error", () => {
+      const failWith = (stderr) =>
+        makeRunner(async () => {}, {
+          spawnSyncFn: () => ({ status: 2, stdout: "", stderr }),
+        });
+      assert.throws(
+        () =>
+          failWith("invalid peer certificate: UnknownIssuer").run_("uv", []),
+        /UnknownIssuer\n.*UV_NATIVE_TLS=1/,
+      );
+      assert.throws(
+        () => failWith("No solution found").run_("uv", []),
+        (error) => !error.message.includes("UV_NATIVE_TLS"),
+      );
+    });
   });
 });
