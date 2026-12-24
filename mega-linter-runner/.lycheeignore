@@ -16,6 +16,7 @@ https?://storage\.googleapis.com/dart-archive/channels/stable/release
 https?://stylelint\.io/user-guide/integrations/other#analysis-platform-engines
 https?://raw\.githubusercontent\.com/some_org/some_repo/mega-linter-rules
 https?://raw\.githubusercontent\.com/cookiejar/megalinter-plugin-cookiejar/main/cookietemplate\.mega-linter-descriptor\.yml
+https?://raw\.githubusercontent\.com/some-user/some-repo/
 https?://github\.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security\,ico
 https?://github\.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift\.ico
 https?://stylelint\.io/user-guide/integrations/other#analysis-platform-engines

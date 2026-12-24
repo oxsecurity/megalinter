@@ -39,6 +39,7 @@ plugins:
   - glightbox
   - search
 markdown_extensions:
+  - admonition
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
