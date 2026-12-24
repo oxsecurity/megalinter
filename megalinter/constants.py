@@ -17,8 +17,9 @@ ML_DOC_URL_DESCRIPTORS_ROOT = f"{ML_DOC_URL}/descriptors"
 
 # Shown everywhere a plugin is listed, loaded or documented
 PLUGIN_TRUST_DISCLAIMER = (
-    "Plugins are maintained by their community authors, not by the MegaLinter team. "
-    "Using a plugin means trusting its author."
+    "Plugins are maintained by their community authors, not by the MegaLinter team, which does "
+    "not review them. A plugin can run any command, read and change your repository, and use the "
+    "credentials it can reach. Using a plugin means trusting its author."
 )
 
 
