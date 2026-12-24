@@ -14,7 +14,7 @@
         "eslint-plugin-promise": "7.3.0",
         "eslint-plugin-vue": "10.13.0",
         "typescript": "6.0.3",
-        "typescript-eslint": "8.74.0"
+        "typescript-eslint": "8.75.0"
       },
       "name": "megalinter-native-javascript_es",
       "private": true,
@@ -37,32 +37,32 @@
             "eslint-plugin-promise": "7.3.0",
             "eslint-plugin-vue": "10.13.0",
             "typescript": "6.0.3",
-            "typescript-eslint": "8.74.0"
+            "typescript-eslint": "8.75.0"
           },
           "name": "megalinter-native-javascript_es",
           "version": "0.0.0"
         },
         "node_modules/@cacheable/memory": {
           "dependencies": {
-            "@cacheable/utils": "^2.5.0",
+            "@cacheable/utils": "^2.5.2",
             "@keyv/bigmap": "^1.3.1",
-            "hookified": "^1.15.1",
+            "hookified": "^3.0.4",
             "keyv": "^5.6.0"
           },
-          "integrity": "sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==",
+          "integrity": "sha512-3hVfIqv0zB6W6TmFQS/O5qJY5G/PHpIFWn97VJso4m/GhjQra3X5Pwr7ST1e2QH5I0XBVCY55IK4ZvaP/HO1qw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cacheable/memory/-/memory-2.2.0.tgz",
-          "version": "2.2.0"
+          "resolved": "https://registry.npmjs.org/@cacheable/memory/-/memory-2.2.2.tgz",
+          "version": "2.2.2"
         },
         "node_modules/@cacheable/utils": {
           "dependencies": {
-            "hashery": "^1.5.1",
+            "hashery": "^3.0.2",
             "keyv": "^5.6.0"
           },
-          "integrity": "sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==",
+          "integrity": "sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@cacheable/utils/-/utils-2.5.0.tgz",
-          "version": "2.5.0"
+          "resolved": "https://registry.npmjs.org/@cacheable/utils/-/utils-2.5.2.tgz",
+          "version": "2.5.2"
         },
         "node_modules/@dual-bundle/import-meta-resolve": {
           "funding": {
@@ -428,10 +428,10 @@
           "version": "0.4.3"
         },
         "node_modules/@isaacs/nonrecursive-glob-match": {
-          "integrity": "sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==",
+          "integrity": "sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.9.tgz",
-          "version": "1.1.9"
+          "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.10.tgz",
+          "version": "1.1.10"
         },
         "node_modules/@keyv/bigmap": {
           "dependencies": {
@@ -448,6 +448,24 @@
           },
           "resolved": "https://registry.npmjs.org/@keyv/bigmap/-/bigmap-1.3.1.tgz",
           "version": "1.3.1"
+        },
+        "node_modules/@keyv/bigmap/node_modules/hashery": {
+          "dependencies": {
+            "hookified": "^1.15.0"
+          },
+          "engines": {
+            "node": ">=20"
+          },
+          "integrity": "sha512-iZyKG96/JwPz1N55vj2Ie2vXbhu440zfUfJvSwEqEbeLluk7NnapfGqa7LH0mOsnDxTF85Mx8/dyR6HfqcbmbQ==",
+          "license": "MIT",
+          "resolved": "https://registry.npmjs.org/hashery/-/hashery-1.5.1.tgz",
+          "version": "1.5.1"
+        },
+        "node_modules/@keyv/bigmap/node_modules/hookified": {
+          "integrity": "sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==",
+          "license": "MIT",
+          "resolved": "https://registry.npmjs.org/hookified/-/hookified-1.15.1.tgz",
+          "version": "1.15.1"
         },
         "node_modules/@keyv/serialize": {
           "integrity": "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==",
@@ -748,10 +766,10 @@
         "node_modules/@typescript-eslint/eslint-plugin": {
           "dependencies": {
             "@eslint-community/regexpp": "^4.12.2",
-            "@typescript-eslint/scope-manager": "8.74.0",
-            "@typescript-eslint/type-utils": "8.74.0",
-            "@typescript-eslint/utils": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0",
+            "@typescript-eslint/scope-manager": "8.75.0",
+            "@typescript-eslint/type-utils": "8.75.0",
+            "@typescript-eslint/utils": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0",
             "ignore": "^7.0.5",
             "natural-compare": "^1.4.0",
             "ts-api-utils": "^2.5.0"
@@ -763,20 +781,20 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==",
+          "integrity": "sha512-v5P+L8ewNJEfnuJ7wxiSeBGsMc+iExY2nqAk5Yc57VPWBtZTh6PpNvnUlZ+KqqeWGPKjOe6S+aHkZVePCzrA/Q==",
           "license": "MIT",
           "peerDependencies": {
-            "@typescript-eslint/parser": "^8.74.0",
+            "@typescript-eslint/parser": "^8.75.0",
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/project-service": {
           "dependencies": {
-            "@typescript-eslint/tsconfig-utils": "^8.74.0",
-            "@typescript-eslint/types": "^8.74.0",
+            "@typescript-eslint/tsconfig-utils": "^8.75.0",
+            "@typescript-eslint/types": "^8.75.0",
             "debug": "^4.4.3"
           },
           "engines": {
@@ -786,18 +804,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
+          "integrity": "sha512-3D9zcinMobQCS9X/hdSJORXEgdzG57172peZak1I3bJiHQaZqBFyhDWdf+oUUcnOtytrL/vCZGUqGF40QsfEIQ==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/scope-manager": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0"
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -806,10 +824,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-kpOdpu4CpWN5U38ox3f727DwWRBtUAVhyUJtqTBYe5gf2wYoxac7PgKP14txrxN7ICVtcjlLdzjqfRgpSnDKvQ==",
+          "integrity": "sha512-c3F79eSLeoPUA1fHaazW9yaGGWms685tI776J97YYaQhcf+k5FggeOeQdc8TAkXixsSOMSbwFkCzCG21Dc/xeg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/tsconfig-utils": {
           "engines": {
@@ -819,13 +837,13 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
+          "integrity": "sha512-e5qNxB9FM2WS11K68FG6wG8IOqu7chP+UF8a9iRE3qqUCn3xyJfTYtwV9UGkkjeYnIfRRhEKgAKLUuEJw/Wb5A==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/types": {
           "engines": {
@@ -835,17 +853,17 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==",
+          "integrity": "sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/typescript-estree": {
           "dependencies": {
-            "@typescript-eslint/project-service": "8.74.0",
-            "@typescript-eslint/tsconfig-utils": "8.74.0",
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0",
+            "@typescript-eslint/project-service": "8.75.0",
+            "@typescript-eslint/tsconfig-utils": "8.75.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0",
             "debug": "^4.4.3",
             "minimatch": "^11.0.1",
             "semver": "^7.7.3",
@@ -859,7 +877,7 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==",
+          "integrity": "sha512-/YV664D7yeU8cQDrEFZTBJQYJVHcCBS1KF5SvpxBdrLlSxC1Y/UYFZ63sg5EvsKa4ttmyVtWJ6esDn0oiShwiw==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript/native": "npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev",
@@ -870,15 +888,15 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/utils": {
           "dependencies": {
             "@eslint-community/eslint-utils": "^4.9.1",
-            "@typescript-eslint/scope-manager": "8.74.0",
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/typescript-estree": "8.74.0"
+            "@typescript-eslint/scope-manager": "8.75.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/typescript-estree": "8.75.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -887,18 +905,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA==",
+          "integrity": "sha512-VEYPv7w9qaqhXWmrueSMdKvlMUyPKYzXuIaJNQsns/l/fcS/2mZ3RmL1RyW9fnO3Q+odgu7SF/Qv1idQigaAlQ==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/eslint-plugin/node_modules/@typescript-eslint/visitor-keys": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
+            "@typescript-eslint/types": "8.75.0",
             "eslint-visitor-keys": "^5.0.0"
           },
           "engines": {
@@ -908,10 +926,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==",
+          "integrity": "sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore": {
           "engines": {
@@ -924,10 +942,10 @@
         },
         "node_modules/@typescript-eslint/parser": {
           "dependencies": {
-            "@typescript-eslint/scope-manager": "8.74.0",
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/typescript-estree": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0",
+            "@typescript-eslint/scope-manager": "8.75.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/typescript-estree": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0",
             "debug": "^4.4.3"
           },
           "engines": {
@@ -937,19 +955,19 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-ecr8AYdig7avVkxaHdQvxHnIJ/mOyliO4Gv/uWF8q69vBew/z3sexqBwHUZX5Vql+Ns0w4sH6gBLkICGbOvJkA==",
+          "integrity": "sha512-mhMAw99nJSrdPR+UWSy7UDvBGpfMGE9hPujCEY1vmYKj4QHos5numYOkRn+5qRmHyKX5LVjBtHVNZZNU+rmHJQ==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/project-service": {
           "dependencies": {
-            "@typescript-eslint/tsconfig-utils": "^8.74.0",
-            "@typescript-eslint/types": "^8.74.0",
+            "@typescript-eslint/tsconfig-utils": "^8.75.0",
+            "@typescript-eslint/types": "^8.75.0",
             "debug": "^4.4.3"
           },
           "engines": {
@@ -959,18 +977,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
+          "integrity": "sha512-3D9zcinMobQCS9X/hdSJORXEgdzG57172peZak1I3bJiHQaZqBFyhDWdf+oUUcnOtytrL/vCZGUqGF40QsfEIQ==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/scope-manager": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0"
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -979,10 +997,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-kpOdpu4CpWN5U38ox3f727DwWRBtUAVhyUJtqTBYe5gf2wYoxac7PgKP14txrxN7ICVtcjlLdzjqfRgpSnDKvQ==",
+          "integrity": "sha512-c3F79eSLeoPUA1fHaazW9yaGGWms685tI776J97YYaQhcf+k5FggeOeQdc8TAkXixsSOMSbwFkCzCG21Dc/xeg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/tsconfig-utils": {
           "engines": {
@@ -992,13 +1010,13 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
+          "integrity": "sha512-e5qNxB9FM2WS11K68FG6wG8IOqu7chP+UF8a9iRE3qqUCn3xyJfTYtwV9UGkkjeYnIfRRhEKgAKLUuEJw/Wb5A==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/types": {
           "engines": {
@@ -1008,17 +1026,17 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==",
+          "integrity": "sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/typescript-estree": {
           "dependencies": {
-            "@typescript-eslint/project-service": "8.74.0",
-            "@typescript-eslint/tsconfig-utils": "8.74.0",
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0",
+            "@typescript-eslint/project-service": "8.75.0",
+            "@typescript-eslint/tsconfig-utils": "8.75.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0",
             "debug": "^4.4.3",
             "minimatch": "^11.0.1",
             "semver": "^7.7.3",
@@ -1032,7 +1050,7 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==",
+          "integrity": "sha512-/YV664D7yeU8cQDrEFZTBJQYJVHcCBS1KF5SvpxBdrLlSxC1Y/UYFZ63sg5EvsKa4ttmyVtWJ6esDn0oiShwiw==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript/native": "npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev",
@@ -1043,12 +1061,12 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/parser/node_modules/@typescript-eslint/visitor-keys": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
+            "@typescript-eslint/types": "8.75.0",
             "eslint-visitor-keys": "^5.0.0"
           },
           "engines": {
@@ -1058,15 +1076,15 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==",
+          "integrity": "sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/project-service": {
           "dependencies": {
-            "@typescript-eslint/tsconfig-utils": "^8.76.0",
-            "@typescript-eslint/types": "^8.76.0",
+            "@typescript-eslint/tsconfig-utils": "^8.77.0",
+            "@typescript-eslint/types": "^8.77.0",
             "debug": "^4.4.3"
           },
           "engines": {
@@ -1076,18 +1094,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-2gboj5OdZnSy8fa18oda9Tq1Ci12bkES1zKI1CGS3a2jHWaFQblglQdH6jbupOp7edEcEhrEG4Z03NaX4zEVpg==",
+          "integrity": "sha512-l12aAWXIt75NneURk/9B/QhN95eV+5Vq8uRxFIAZeaJwMZEDyMrdZCWb5ahXLigU5h4LBX6r9F2mcee45rXKnQ==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.76.0.tgz",
-          "version": "8.76.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.77.0.tgz",
+          "version": "8.77.0"
         },
         "node_modules/@typescript-eslint/scope-manager": {
           "dependencies": {
-            "@typescript-eslint/types": "8.76.0",
-            "@typescript-eslint/visitor-keys": "8.76.0"
+            "@typescript-eslint/types": "8.77.0",
+            "@typescript-eslint/visitor-keys": "8.77.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -1096,10 +1114,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-KVbsme1Zf4klZYq/1gzE3J2jtE/k34FrFv/Fx7il62SkIaL+d+nMOKDK8fe4wuaDpcAFMWsV5lZQeCdpV6AKfA==",
+          "integrity": "sha512-XwAZH/uDu+mmfxj+8RQQPVJhAKi+sXVMB2Q2GmfhlpdBgi1EgyZikbT2UpqhUBsWryOxY36euvrTygKb/hiPpg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.76.0.tgz",
-          "version": "8.76.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.77.0.tgz",
+          "version": "8.77.0"
         },
         "node_modules/@typescript-eslint/tsconfig-utils": {
           "engines": {
@@ -1109,19 +1127,19 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-YMfqFYyL+K7X+yE2n+NTgDbctdSfZUF4WkAb0KUFskdY59JSxLWfes7H891oRsDnUbG2RJR3IOy/krOlUsvr4A==",
+          "integrity": "sha512-0L+RQvK6DSK4OMfYilcVVbUEbNQfbNv5CNYROO/iTOZ3P2+KFP+D7aPQQIwhUovrNFQGxp4i7ZAEk7A5mmtONg==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.76.0.tgz",
-          "version": "8.76.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.77.0.tgz",
+          "version": "8.77.0"
         },
         "node_modules/@typescript-eslint/type-utils": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/typescript-estree": "8.74.0",
-            "@typescript-eslint/utils": "8.74.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/typescript-estree": "8.75.0",
+            "@typescript-eslint/utils": "8.75.0",
             "debug": "^4.4.3",
             "ts-api-utils": "^2.5.0"
           },
@@ -1132,19 +1150,19 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-CV3Y3la8l3F9ANfxcfpgSSiQgJTe4IeLEoZV4O/gcW86Ugp8X6SKiQ0vm+QegXaRIbbDMokZZSF3A1CgiU/kPw==",
+          "integrity": "sha512-Btuk2h4MGSPwgwssHV7NNwhZMobMD6X37SMsIazKc83g4jDqocXsAlCaR0HZP/ro/pxsleEqpIUujWu7qZRnyQ==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/type-utils/node_modules/@typescript-eslint/project-service": {
           "dependencies": {
-            "@typescript-eslint/tsconfig-utils": "^8.74.0",
-            "@typescript-eslint/types": "^8.74.0",
+            "@typescript-eslint/tsconfig-utils": "^8.75.0",
+            "@typescript-eslint/types": "^8.75.0",
             "debug": "^4.4.3"
           },
           "engines": {
@@ -1154,18 +1172,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
+          "integrity": "sha512-3D9zcinMobQCS9X/hdSJORXEgdzG57172peZak1I3bJiHQaZqBFyhDWdf+oUUcnOtytrL/vCZGUqGF40QsfEIQ==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/type-utils/node_modules/@typescript-eslint/scope-manager": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0"
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -1174,10 +1192,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-kpOdpu4CpWN5U38ox3f727DwWRBtUAVhyUJtqTBYe5gf2wYoxac7PgKP14txrxN7ICVtcjlLdzjqfRgpSnDKvQ==",
+          "integrity": "sha512-c3F79eSLeoPUA1fHaazW9yaGGWms685tI776J97YYaQhcf+k5FggeOeQdc8TAkXixsSOMSbwFkCzCG21Dc/xeg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/type-utils/node_modules/@typescript-eslint/tsconfig-utils": {
           "engines": {
@@ -1187,13 +1205,13 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
+          "integrity": "sha512-e5qNxB9FM2WS11K68FG6wG8IOqu7chP+UF8a9iRE3qqUCn3xyJfTYtwV9UGkkjeYnIfRRhEKgAKLUuEJw/Wb5A==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/type-utils/node_modules/@typescript-eslint/types": {
           "engines": {
@@ -1203,17 +1221,17 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==",
+          "integrity": "sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/type-utils/node_modules/@typescript-eslint/typescript-estree": {
           "dependencies": {
-            "@typescript-eslint/project-service": "8.74.0",
-            "@typescript-eslint/tsconfig-utils": "8.74.0",
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0",
+            "@typescript-eslint/project-service": "8.75.0",
+            "@typescript-eslint/tsconfig-utils": "8.75.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0",
             "debug": "^4.4.3",
             "minimatch": "^11.0.1",
             "semver": "^7.7.3",
@@ -1227,7 +1245,7 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==",
+          "integrity": "sha512-/YV664D7yeU8cQDrEFZTBJQYJVHcCBS1KF5SvpxBdrLlSxC1Y/UYFZ63sg5EvsKa4ttmyVtWJ6esDn0oiShwiw==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript/native": "npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev",
@@ -1238,15 +1256,15 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/type-utils/node_modules/@typescript-eslint/utils": {
           "dependencies": {
             "@eslint-community/eslint-utils": "^4.9.1",
-            "@typescript-eslint/scope-manager": "8.74.0",
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/typescript-estree": "8.74.0"
+            "@typescript-eslint/scope-manager": "8.75.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/typescript-estree": "8.75.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -1255,18 +1273,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA==",
+          "integrity": "sha512-VEYPv7w9qaqhXWmrueSMdKvlMUyPKYzXuIaJNQsns/l/fcS/2mZ3RmL1RyW9fnO3Q+odgu7SF/Qv1idQigaAlQ==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/type-utils/node_modules/@typescript-eslint/visitor-keys": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
+            "@typescript-eslint/types": "8.75.0",
             "eslint-visitor-keys": "^5.0.0"
           },
           "engines": {
@@ -1276,10 +1294,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==",
+          "integrity": "sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/@typescript-eslint/types": {
           "engines": {
@@ -1289,17 +1307,17 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-24hyaXm6fNuSu0vsfyRuhVRqh0EVlKEu0cSswcC2+j/1TwZgEkiP7ubE+u9D4NRO0HyUpdC/I6K+BrFfG4VU+g==",
+          "integrity": "sha512-NHEz9nEsuZ/r0TdZsix3DesI3E6RYtkg/AjvomHxMQxh0/UCmLf9Ie2SJ08gxosqbygj/GHlMl//cnaIjxb8aA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.76.0.tgz",
-          "version": "8.76.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.77.0.tgz",
+          "version": "8.77.0"
         },
         "node_modules/@typescript-eslint/typescript-estree": {
           "dependencies": {
-            "@typescript-eslint/project-service": "8.76.0",
-            "@typescript-eslint/tsconfig-utils": "8.76.0",
-            "@typescript-eslint/types": "8.76.0",
-            "@typescript-eslint/visitor-keys": "8.76.0",
+            "@typescript-eslint/project-service": "8.77.0",
+            "@typescript-eslint/tsconfig-utils": "8.77.0",
+            "@typescript-eslint/types": "8.77.0",
+            "@typescript-eslint/visitor-keys": "8.77.0",
             "debug": "^4.4.3",
             "minimatch": "^11.0.1",
             "semver": "^7.7.3",
@@ -1313,7 +1331,7 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-EMNEt7arO9LBf2STCerEOuEmw8MPdIt3LDBAbvPM3w4vSrJomCto6p2kZ4QGUvPH8dEV86FyHLeZ5hEJ3Yoj7g==",
+          "integrity": "sha512-vzGgZBLFLQjFSP57Zb+HD1KG+xvS6XnJWJDl7EwYFuD2onhBNOLg5cXGls/MJUedEIy/+iO8OhCijFzA1TDSFw==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript/native": "npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev",
@@ -1328,15 +1346,15 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.76.0.tgz",
-          "version": "8.76.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.77.0.tgz",
+          "version": "8.77.0"
         },
         "node_modules/@typescript-eslint/utils": {
           "dependencies": {
             "@eslint-community/eslint-utils": "^4.9.1",
-            "@typescript-eslint/scope-manager": "8.76.0",
-            "@typescript-eslint/types": "8.76.0",
-            "@typescript-eslint/typescript-estree": "8.76.0"
+            "@typescript-eslint/scope-manager": "8.77.0",
+            "@typescript-eslint/types": "8.77.0",
+            "@typescript-eslint/typescript-estree": "8.77.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -1345,18 +1363,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-jFiCteg98LbMXBmGG9/5LKd2o9YrM030MzvxST6mWAIZcVCAIqIqWq9R3OhUiglBWujn4DVwJid5dG3Afckq6g==",
+          "integrity": "sha512-KYzsvQe0SpAbLwxQr4QgCNhOl6Vq3HvcqS73GUsZbSWS2Q+XnyQkKB3PffGvMmwZabUfGBp7BVz7xSad077IOA==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.76.0.tgz",
-          "version": "8.76.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.77.0.tgz",
+          "version": "8.77.0"
         },
         "node_modules/@typescript-eslint/visitor-keys": {
           "dependencies": {
-            "@typescript-eslint/types": "8.76.0",
+            "@typescript-eslint/types": "8.77.0",
             "eslint-visitor-keys": "^5.0.0"
           },
           "engines": {
@@ -1366,10 +1384,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-6UpwGN+GRJHab+ultfBzfKzUMZL4yaRAWvcpZt/l8ZavFItPL25s+c+NmhkodlvngWmvVcrWMG6/g+aRClQmjg==",
+          "integrity": "sha512-e9PamQeZQ8a69fJwJ4jX18GIGFUgnax2uKBVWJlXznN7wJI8crevWDo3hKIDE5Yw9MAwlb7ICG/uV3DAq4EfsQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.76.0.tgz",
-          "version": "8.76.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.77.0.tgz",
+          "version": "8.77.0"
         },
         "node_modules/@ungap/structured-clone": {
           "integrity": "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==",
@@ -1752,10 +1770,10 @@
               "url": "https://github.com/sponsors/nodeca"
             }
           ],
-          "integrity": "sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==",
+          "integrity": "sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==",
           "license": "PSF-2.0",
-          "resolved": "https://registry.npmjs.org/argparse/-/argparse-3.0.4.tgz",
-          "version": "3.0.4"
+          "resolved": "https://registry.npmjs.org/argparse/-/argparse-3.0.5.tgz",
+          "version": "3.0.5"
         },
         "node_modules/balanced-match": {
           "engines": {
@@ -1786,16 +1804,16 @@
         },
         "node_modules/cacheable": {
           "dependencies": {
-            "@cacheable/memory": "^2.2.0",
-            "@cacheable/utils": "^2.5.0",
-            "hookified": "^1.15.0",
+            "@cacheable/memory": "^2.2.2",
+            "@cacheable/utils": "^2.5.2",
+            "hookified": "^3.0.4",
             "keyv": "^5.6.0",
-            "qified": "^0.10.1"
+            "qified": "^0.13.2"
           },
-          "integrity": "sha512-60cyAOytib/OzBw1JNSoSV/boK1AtHryDIjvVBk7XbN4ugfkM3+Sry7fEjNgPMGgOjuaZPAp8ruZ0Cxafwyq9g==",
+          "integrity": "sha512-VluBvpFvZJHlgdtHed9KbiYojHJowXnGMeA2ynHZ5YtFHNx5upeqnwuw3U0C3IWRbjjolaRxC+l18zr96ei3KA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/cacheable/-/cacheable-2.5.0.tgz",
-          "version": "2.5.0"
+          "resolved": "https://registry.npmjs.org/cacheable/-/cacheable-2.6.0.tgz",
+          "version": "2.6.0"
         },
         "node_modules/callsites": {
           "engines": {
@@ -2403,12 +2421,12 @@
         },
         "node_modules/file-entry-cache": {
           "dependencies": {
-            "flat-cache": "^6.1.23"
+            "flat-cache": "^6.1.25"
           },
-          "integrity": "sha512-+PFTHITI08JIGhnNpGNI8T8inUpgZfk3GNEqfT9R2zZV2iFXg3CvqzSl/uEhs7TSGujYRELEANyDvS8Fj7+S7Q==",
+          "integrity": "sha512-aSZGs82wJcgA4Glc/SYnd93U8Odp/p2NhksStVjstLTS4aqKShQ2MKP13iE+yVibPCAhr/kePUSceis7dcSs3A==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/file-entry-cache/-/file-entry-cache-11.1.5.tgz",
-          "version": "11.1.5"
+          "resolved": "https://registry.npmjs.org/file-entry-cache/-/file-entry-cache-11.1.7.tgz",
+          "version": "11.1.7"
         },
         "node_modules/find-up": {
           "dependencies": {
@@ -2428,14 +2446,14 @@
         },
         "node_modules/flat-cache": {
           "dependencies": {
-            "cacheable": "^2.5.0",
-            "flatted": "^3.4.2",
-            "hookified": "^1.15.0"
+            "cacheable": "^2.6.0",
+            "flatted": "^3.4.4",
+            "hookified": "^3.0.4"
           },
-          "integrity": "sha512-f++BY9pTk+983xK1FLzlLpmM0i0z+jHmx3QESGkURMXujQZz1k5wzwX6hjnQ8goaD0B+sYnDK1yZ6MTyZfUaqA==",
+          "integrity": "sha512-TTBpZ6VOf6SMqd4q8CyzeJNWyHEUI9eRmqjxKeBV4akeepNBlIqWqXt2YQlZVUi2dq2dbDI4NXvuIaxqwn4Wkg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/flat-cache/-/flat-cache-6.1.23.tgz",
-          "version": "6.1.23"
+          "resolved": "https://registry.npmjs.org/flat-cache/-/flat-cache-6.1.25.tgz",
+          "version": "6.1.25"
         },
         "node_modules/flatted": {
           "integrity": "sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==",
@@ -2563,21 +2581,24 @@
         },
         "node_modules/hashery": {
           "dependencies": {
-            "hookified": "^1.15.0"
+            "hookified": "^3.1.0"
           },
           "engines": {
-            "node": ">=20"
+            "node": ">=22.18"
           },
-          "integrity": "sha512-iZyKG96/JwPz1N55vj2Ie2vXbhu440zfUfJvSwEqEbeLluk7NnapfGqa7LH0mOsnDxTF85Mx8/dyR6HfqcbmbQ==",
+          "integrity": "sha512-o5cIFPKDvcNbz8gjVfiguXhjnByXuEPLT3c39hsxD59sLA/6odMTRQNT2DFskAo/i8URfwLZfnqJG1xjVCBi+Q==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/hashery/-/hashery-1.5.1.tgz",
-          "version": "1.5.1"
+          "resolved": "https://registry.npmjs.org/hashery/-/hashery-3.0.6.tgz",
+          "version": "3.0.6"
         },
         "node_modules/hookified": {
-          "integrity": "sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==",
+          "engines": {
+            "node": ">=22.18.0"
+          },
+          "integrity": "sha512-ORUEDMQ9CkwDKKg4hAwMiCQ4famgD9kSsVzpfsDlyviBRWJ1As3M9yaJvpIH702Ru7MJGFnOLeabeHKxwqE/5A==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/hookified/-/hookified-1.15.1.tgz",
-          "version": "1.15.1"
+          "resolved": "https://registry.npmjs.org/hookified/-/hookified-3.3.1.tgz",
+          "version": "3.3.1"
         },
         "node_modules/ignore": {
           "engines": {
@@ -2683,10 +2704,10 @@
               "url": "https://github.com/sponsors/nodeca"
             }
           ],
-          "integrity": "sha512-fF1WnlbTX3gxmLf3gjj8qXnXFVMA1E7UcYQeUhI+FwyvAVE5kxaGqJWBIqBVyyxItIGfo3wU3xRzBJxR6iSG1g==",
+          "integrity": "sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.6.0.tgz",
-          "version": "5.6.0"
+          "resolved": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.6.1.tgz",
+          "version": "5.6.1"
         },
         "node_modules/jschardet": {
           "bin": {
@@ -2769,8 +2790,8 @@
         },
         "node_modules/minimatch": {
           "dependencies": {
-            "@isaacs/nonrecursive-glob-match": "^1.1.8",
-            "brace-expansion": "^5.0.12"
+            "@isaacs/nonrecursive-glob-match": "^1.1.10",
+            "brace-expansion": "^5.1.6"
           },
           "engines": {
             "node": "20 || >=22"
@@ -2778,10 +2799,10 @@
           "funding": {
             "url": "https://github.com/sponsors/isaacs"
           },
-          "integrity": "sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA==",
+          "integrity": "sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.18.tgz",
-          "version": "11.0.18"
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.22.tgz",
+          "version": "11.0.22"
         },
         "node_modules/ms": {
           "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
@@ -2990,21 +3011,15 @@
         },
         "node_modules/qified": {
           "dependencies": {
-            "hookified": "^2.1.1"
+            "hookified": "^3.3.0"
           },
           "engines": {
-            "node": ">=20"
+            "node": ">=22"
           },
-          "integrity": "sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==",
+          "integrity": "sha512-LaDq8WI96p84Ep/TLtUevOKqrf5SNG1F/tGWIqNvWXpJVUoxED4BFYEs0aPxqDGTkHhp8flRhVzIEiO7F9GOPA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/qified/-/qified-0.10.1.tgz",
-          "version": "0.10.1"
-        },
-        "node_modules/qified/node_modules/hookified": {
-          "integrity": "sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==",
-          "license": "MIT",
-          "resolved": "https://registry.npmjs.org/hookified/-/hookified-2.2.0.tgz",
-          "version": "2.2.0"
+          "resolved": "https://registry.npmjs.org/qified/-/qified-0.13.4.tgz",
+          "version": "0.13.4"
         },
         "node_modules/queue-microtask": {
           "funding": [
@@ -3273,10 +3288,10 @@
         },
         "node_modules/typescript-eslint": {
           "dependencies": {
-            "@typescript-eslint/eslint-plugin": "8.74.0",
-            "@typescript-eslint/parser": "8.74.0",
-            "@typescript-eslint/typescript-estree": "8.74.0",
-            "@typescript-eslint/utils": "8.74.0"
+            "@typescript-eslint/eslint-plugin": "8.75.0",
+            "@typescript-eslint/parser": "8.75.0",
+            "@typescript-eslint/typescript-estree": "8.75.0",
+            "@typescript-eslint/utils": "8.75.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -3285,19 +3300,19 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-OsWQlsedt1ZpZXfZZMNK3m4SoQONFFcy4h/uRznsCeRfVuEic3gh4KGUs2pJJ5o0Jj0Jr7keUHQGN1Ns9aDw7Q==",
+          "integrity": "sha512-78XFXqlBBqxVTIeaGGx4bRah1MR7c+QOofHwMYbb7stqu81k1ZN05e9/jF6LocJO79iYbh8omJieVyybXbYmzQ==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/typescript-eslint/-/typescript-eslint-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/typescript-eslint/-/typescript-eslint-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/typescript-eslint/node_modules/@typescript-eslint/project-service": {
           "dependencies": {
-            "@typescript-eslint/tsconfig-utils": "^8.74.0",
-            "@typescript-eslint/types": "^8.74.0",
+            "@typescript-eslint/tsconfig-utils": "^8.75.0",
+            "@typescript-eslint/types": "^8.75.0",
             "debug": "^4.4.3"
           },
           "engines": {
@@ -3307,18 +3322,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
+          "integrity": "sha512-3D9zcinMobQCS9X/hdSJORXEgdzG57172peZak1I3bJiHQaZqBFyhDWdf+oUUcnOtytrL/vCZGUqGF40QsfEIQ==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/typescript-eslint/node_modules/@typescript-eslint/scope-manager": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0"
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -3327,10 +3342,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-kpOdpu4CpWN5U38ox3f727DwWRBtUAVhyUJtqTBYe5gf2wYoxac7PgKP14txrxN7ICVtcjlLdzjqfRgpSnDKvQ==",
+          "integrity": "sha512-c3F79eSLeoPUA1fHaazW9yaGGWms685tI776J97YYaQhcf+k5FggeOeQdc8TAkXixsSOMSbwFkCzCG21Dc/xeg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/typescript-eslint/node_modules/@typescript-eslint/tsconfig-utils": {
           "engines": {
@@ -3340,13 +3355,13 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
+          "integrity": "sha512-e5qNxB9FM2WS11K68FG6wG8IOqu7chP+UF8a9iRE3qqUCn3xyJfTYtwV9UGkkjeYnIfRRhEKgAKLUuEJw/Wb5A==",
           "license": "MIT",
           "peerDependencies": {
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/typescript-eslint/node_modules/@typescript-eslint/types": {
           "engines": {
@@ -3356,17 +3371,17 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==",
+          "integrity": "sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/typescript-eslint/node_modules/@typescript-eslint/typescript-estree": {
           "dependencies": {
-            "@typescript-eslint/project-service": "8.74.0",
-            "@typescript-eslint/tsconfig-utils": "8.74.0",
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/visitor-keys": "8.74.0",
+            "@typescript-eslint/project-service": "8.75.0",
+            "@typescript-eslint/tsconfig-utils": "8.75.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/visitor-keys": "8.75.0",
             "debug": "^4.4.3",
             "minimatch": "^11.0.1",
             "semver": "^7.7.3",
@@ -3380,7 +3395,7 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==",
+          "integrity": "sha512-/YV664D7yeU8cQDrEFZTBJQYJVHcCBS1KF5SvpxBdrLlSxC1Y/UYFZ63sg5EvsKa4ttmyVtWJ6esDn0oiShwiw==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript/native": "npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev",
@@ -3391,15 +3406,15 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/typescript-eslint/node_modules/@typescript-eslint/utils": {
           "dependencies": {
             "@eslint-community/eslint-utils": "^4.9.1",
-            "@typescript-eslint/scope-manager": "8.74.0",
-            "@typescript-eslint/types": "8.74.0",
-            "@typescript-eslint/typescript-estree": "8.74.0"
+            "@typescript-eslint/scope-manager": "8.75.0",
+            "@typescript-eslint/types": "8.75.0",
+            "@typescript-eslint/typescript-estree": "8.75.0"
           },
           "engines": {
             "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
@@ -3408,18 +3423,18 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA==",
+          "integrity": "sha512-VEYPv7w9qaqhXWmrueSMdKvlMUyPKYzXuIaJNQsns/l/fcS/2mZ3RmL1RyW9fnO3Q+odgu7SF/Qv1idQigaAlQ==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
             "typescript": ">=4.8.4 <6.1.0"
           },
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/typescript-eslint/node_modules/@typescript-eslint/visitor-keys": {
           "dependencies": {
-            "@typescript-eslint/types": "8.74.0",
+            "@typescript-eslint/types": "8.75.0",
             "eslint-visitor-keys": "^5.0.0"
           },
           "engines": {
@@ -3429,10 +3444,10 @@
             "type": "opencollective",
             "url": "https://opencollective.com/typescript-eslint"
           },
-          "integrity": "sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==",
+          "integrity": "sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.74.0.tgz",
-          "version": "8.74.0"
+          "resolved": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.75.0.tgz",
+          "version": "8.75.0"
         },
         "node_modules/unrs-resolver": {
           "dependencies": {
@@ -3574,5 +3589,5 @@
   "generator": 2,
   "linter": "JAVASCRIPT_ES",
   "method": "npm",
-  "spec_hash": "60df5af459707f25ef1d91002573b965ff9a062fe42f507a4f94637f4f56eae9"
+  "spec_hash": "15cbbe462d1932e3f68f26b17807a4afee37cead290ed27a4d6244bc924438a3"
 }
