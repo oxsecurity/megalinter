@@ -24,7 +24,7 @@ Ask the user what the request does not say (a structured question when your plat
 **Hosting:**
 
 | Hosting       | `PLUGINS` value                                                          | Use it for                                                                                                      |
-| :------------ | :----------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+|:--------------|:-------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------|
 | **Local**     | `file://mega-linter-plugin-<name>/<name>.megalinter-descriptor.yml`      | One repository. The natural choice for a custom script                                                          |
 | **Published** | `https://.../mega-linter-plugin-<name>/<name>.megalinter-descriptor.yml` | Several repositories, or the public. Use the repository of the tool when the user owns it, else a dedicated one |
 
