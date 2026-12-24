@@ -11,8 +11,6 @@ To improve run performance, we provide **flavored MegaLinter images** containing
 - When using the default MegaLinter, if a MegaLinter flavor would cover all your project requirements, a message is added in the logs.
 - If your project uses a MegaLinter flavor that doesn't cover linter requirements, an error message will be thrown with instructions on how to solve the issue.
 
-_The following table doesn't display docker pulls from [MegaLinter v4 & v5 images](https://hub.docker.com/r/nvuillam/mega-linter)._
-
 <!-- flavors-table-start -->
 |                                                                         <!-- -->                                                                         | Flavor                                               | Description                                                            | Embedded linters |                                                                                                                                                                                                   Info |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:-----------------------------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|

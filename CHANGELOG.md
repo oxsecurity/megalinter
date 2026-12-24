@@ -317,6 +317,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - The flavor pages, the flavor tables and the [standalone linter images](https://megalinter.io/latest/standalone-linters/) page no longer show **Docker Hub** images and badges: the images are published on `ghcr.io` only, and Docker Hub stays at v9.4.0. Fixes [#9752](https://github.com/oxsecurity/megalinter/issues/9752)
   - The **[plugin catalog](https://megalinter.io/latest/plugins/)** now explains when native mode loads plugin descriptors and which installation steps it skips
   - New **[home page](https://megalinter.io/latest/)** in the ox.security colors
     - The MegaLinter logo with its ox and llama mascots, "Powered by OX Security", and a real native run
