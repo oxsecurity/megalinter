@@ -746,6 +746,7 @@ linters:
       - scan
       - source
     cli_lint_mode_project_exclude_arg_name: "--experimental-exclude"
+    cli_lint_mode_project_exclude_arg_value: "{{DIR_PATH}}"
     cli_lint_mode_project_extra_args_after:
       - --recursive
       - .
@@ -1638,7 +1639,7 @@ linters:
         # Not datasource=docker: Renovate can not date ghcr.io tags, so minimumReleaseAge would hold every update
         - |-
           # renovate: datasource=github-tags depName=mongodb/kingfisher
-          ARG REPOSITORY_KINGFISHER_VERSION=2.21.0
+          ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
         - FROM ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION} AS kingfisher
         - COPY --link --from=kingfisher /usr/local/bin/kingfisher /usr/local/bin/
     native_install:

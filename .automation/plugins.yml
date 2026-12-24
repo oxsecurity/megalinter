@@ -105,9 +105,15 @@ plugins:
     docUrl: https://owasp.org/cve-lite-cli/docs/workflow-integration#megalinter
     pluginUrl: https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml
     author: "[Sonu Kapoor](https://github.com/sonukapoor)"
+  # raivana for MCP server configs used by AI coding agents
+  - name: raivana
+    description: Checks the MCP server configs that AI coding agents read from a repository for servers that together give an agent the lethal trifecta for prompt injection, plus plaintext secrets and unpinned packages (REPOSITORY_RAIVANA)
+    docUrl: https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md
+    pluginUrl: https://raw.githubusercontent.com/michaelcgood/raivana/main/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml
+    author: "[Michael Good](https://github.com/michaelcgood)"
   # minutelint
   - name: minutelint
-    description: Finds the GitHub Actions minutes your workflows waste
+    description: Finds the GitHub Actions minutes your workflows waste (ACTION_MINUTELINT)
     docUrl: https://github.com/kundan121/minutelint#install
     pluginUrl: https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml
     author: "[Kundan Singh Sorout](https://github.com/kundan121)"

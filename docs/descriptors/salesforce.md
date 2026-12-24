@@ -36,7 +36,7 @@ description: code-analyzer-apex, code-analyzer-apexguru, code-analyzer-aura, cod
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=@salesforce/cli
-ARG NPM_SALESFORCE_CLI_VERSION=2.162.0
+ARG NPM_SALESFORCE_CLI_VERSION=2.162.7
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
@@ -56,4 +56,4 @@ ENV SF_AUTOUPDATE_DISABLE=true SF_CLI_DISABLE_AUTOUPDATE=true
   - [coreutils](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=coreutils)
   - [openjdk21](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=openjdk21)
 - NPM packages (node.js):
-  - [@salesforce/cli@2.162.0](https://www.npmjs.com/package/@salesforce/cli/v/2.162.0)
+  - [@salesforce/cli@2.162.7](https://www.npmjs.com/package/@salesforce/cli/v/2.162.7)

@@ -97,9 +97,11 @@ def regex_output_to_sarif(
     unified_diff=False,
 ):
     run = SarifRunBuilder().init_simple(tool_name, url=url)
+    # On Windows, linters end their lines with \r\n, and "$" only matches before the \n
+    stdout = strip_ansi(stdout or "").replace("\r\n", "\n")
     if regex:
         levels = levels or {}
-        for match in re.finditer(regex, strip_ansi(stdout), re.MULTILINE):
+        for match in re.finditer(regex, stdout, re.MULTILINE):
             groups = match.groupdict()
             message_text = (groups.get("message") or default_message or "").strip()
             if groups.get("cell"):

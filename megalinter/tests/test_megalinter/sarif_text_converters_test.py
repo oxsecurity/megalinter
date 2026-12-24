@@ -355,6 +355,28 @@ class DescriptorRegexTest(unittest.TestCase):
             [("-Wclang-format-violations", "error", "src/a.c", 3, 8)],
         )
 
+    # clang-format on Windows
+    def test_windows_line_endings(self):
+        stdout = (
+            "bad/a.c:3:11: error: code should be clang-formatted [-Wclang-format-violations]\r\n"
+            "int main()\r\n"
+            "          ^\r\n"
+            "bad/b.c:4:2: error: code should be clang-formatted [-Wclang-format-violations]\r\n"
+            "{\r\n"
+            " ^\r\n"
+        )
+        self.assertEqual(
+            summary(
+                convert_with_descriptor(
+                    "c.megalinter-descriptor.yml", "clang-format", stdout
+                )
+            ),
+            [
+                ("-Wclang-format-violations", "error", "bad/a.c", 3, 11),
+                ("-Wclang-format-violations", "error", "bad/b.c", 4, 2),
+            ],
+        )
+
     def test_terragrunt(self):
         stdout = f"10:00:00.123 ERROR  File '{WORKSPACE_URI}/stack/terragrunt.hcl' needs formatting\n"
         self.assertEqual(

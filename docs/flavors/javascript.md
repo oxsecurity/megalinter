@@ -4,9 +4,6 @@ description: javascript flavor is an optimized MegaLinter with only linters rela
 ---
 # javascript MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-javascript/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-javascript)
-
 ## Description
 
 Optimized for JAVASCRIPT or TYPESCRIPT based projects
@@ -18,7 +15,6 @@ Optimized for JAVASCRIPT or TYPESCRIPT based projects
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-javascript:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-javascript:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor javascript`
 

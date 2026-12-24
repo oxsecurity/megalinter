@@ -11,6 +11,17 @@
   ],
   "language": "en",
   "noConfigSearch": true,
-  "words": ["megalinter", "oxsecurity"],
+  "words": [
+    "artipacked",
+    "jscpd",
+    "megalinter",
+    "nocasematch",
+    "oxsecurity",
+    "shopt",
+    "skipfix",
+    "stefanzweifel",
+    "venv",
+    "zizmor"
+  ],
   "version": "0.2"
 }

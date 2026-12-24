@@ -4,9 +4,6 @@ description: salesforce flavor is an optimized MegaLinter with only linters rela
 ---
 # salesforce MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-salesforce/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-salesforce)
-
 ## Description
 
 Optimized for Salesforce based projects
@@ -18,7 +15,6 @@ Optimized for Salesforce based projects
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-salesforce:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-salesforce:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor salesforce`
 
