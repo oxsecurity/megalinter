@@ -4,9 +4,6 @@ description: cupcake flavor is an optimized MegaLinter with only linters related
 ---
 # cupcake MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake)
-
 ## Description
 
 MegaLinter for the most commonly used languages
@@ -18,7 +15,6 @@ MegaLinter for the most commonly used languages
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-cupcake:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-cupcake:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor cupcake`
 
