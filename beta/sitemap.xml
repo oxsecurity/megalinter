@@ -1180,6 +1180,9 @@
         <loc>https://megalinter.io/beta/plugins/onpush-census/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/plugins/raivana/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/plugins/repolinter/</loc>
       </url>
       <url>
