@@ -85,7 +85,7 @@ DOWNLOAD_REGEX = re.compile(r"\b(?:curl|wget)\s")
 GIT_CLONE_REGEX = re.compile(r"\bgit\s+clone\b")
 # curl and wget named there are installed or looked for, not run
 TOOL_MENTION_REGEX = re.compile(
-    r"\b(?:apk|apt|apt-get|dnf|microdnf|yum)\s[^;&|\n]*|\b(?:command\s+-v|which)\s+\S+"
+    r"\b(?:apk|apt|apt-get|dnf|yum)\s[^;&|\n]*|\b(?:command\s+-v|which)\s+\S+"
 )
 VERIFICATION_REGEX = re.compile(
     r"\b(?:sha(?:256|384|512)sum|shasum|minisign|cosign\s+verify|gh\s+attestation\s+verify)"
