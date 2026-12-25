@@ -31,6 +31,10 @@ HOST_VARIABLES = frozenset(
         "SYSTEM_PULLREQUEST_SOURCEBRANCH",
         "DEFAULT_WORKSPACE",
         "GITHUB_OUTPUT",
+        # Where the GitHub reporters publish with the token of the environment
+        "GITHUB_REF",
+        "GITHUB_REPOSITORY",
+        "GITHUB_SHA",
         "GITHUB_STEP_SUMMARY",
         "GITHUB_WORKSPACE",
         # Installed in the certificates of the machine by the GitLab comment reporter
@@ -371,6 +375,28 @@ def is_safe_report_folder(value, workspace):
         return False
     parts = relative.replace("\\", "/").lower().split("/")
     return parts[0] not in (".", "..") and ".git" not in parts
+
+
+# Repository of the workspace, which can be one of its subfolders
+def find_repository_root(workspace):
+    root = os.path.realpath(workspace)
+    folder = root
+    while not os.path.exists(os.path.join(folder, ".git")):
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return root
+        folder = parent
+    return folder
+
+
+# Symbolic links resolved: a repository can commit a link to any file of the machine
+def is_inside_repository(path, workspace):
+    return is_inside_folder(path, find_repository_root(workspace))
+
+
+def is_inside_folder(path, folder):
+    root = os.path.normcase(os.path.realpath(folder)).rstrip(os.sep)
+    return os.path.normcase(os.path.realpath(path)).startswith(root + os.sep)
 
 
 def is_relative_inside(value):

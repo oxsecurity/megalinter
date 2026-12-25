@@ -9,14 +9,11 @@ import tempfile
 import threading
 import time
 import unittest
-import uuid
 from types import SimpleNamespace
 from unittest import mock
 
-import megalinter
 from megalinter import (
     Linter,
-    MegaLinter,
     cli,
     config,
     linter_processes,
@@ -25,85 +22,7 @@ from megalinter import (
 )
 from megalinter.native import approval, hooks, selection
 from megalinter.native.context import NativeError
-
-
-class GitRepositoryTestCase(unittest.TestCase):
-    def setUp(self):
-        self.home = tempfile.mkdtemp()
-        os.chmod(self.home, 0o700)
-        self.workspace = os.path.realpath(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, self.home, True)
-        self.addCleanup(shutil.rmtree, self.workspace, True)
-        # The git configuration of the machine (hooksPath, signature...) is not used
-        self.env = {
-            **{
-                name: value
-                for name, value in os.environ.items()
-                if not name.startswith("GIT_")
-            },
-            "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "MEGALINTER_HOME": self.home,
-        }
-        environment = mock.patch.dict(os.environ, self.env, clear=True)
-        environment.start()
-        self.addCleanup(environment.stop)
-        self.addCleanup(config.refresh_env_snapshot)
-        self.git("init", "-q")
-        for name, value in [("user.name", "Test"), ("user.email", "test@example.com")]:
-            self.git("config", name, value)
-        self.git("config", "core.autocrlf", "false")
-
-    def git(self, *arguments, check=True):
-        result = subprocess.run(
-            ["git", *arguments],
-            cwd=self.workspace,
-            env=self.env,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if check:
-            self.assertEqual(result.returncode, 0, result.stderr)
-        return result
-
-    def write(self, name, content):
-        path = os.path.join(self.workspace, name)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as file:
-            file.write(content)
-        return path
-
-    def read(self, name):
-        with open(
-            os.path.join(self.workspace, name), "r", encoding="utf-8", newline=""
-        ) as file:
-            return file.read()
-
-    def staged(self, name):
-        return self.git("show", f":{name}").stdout
-
-    def commit_files(self, **files):
-        for name, content in files.items():
-            self.write(name.replace("_", "."), content)
-        self.git("add", ".")
-        self.git("commit", "-q", "-m", "init")
-
-    def state(self):
-        return hooks.state_folder(self.home, self.workspace)
-
-    def lint(self, action=None):
-        seen = {}
-
-        def lint(files):
-            for name in files:
-                seen[name] = self.read(name)
-            if action is not None:
-                action()
-            return 0
-
-        result = hooks.lint_staged_files(self.workspace, self.home, self.env, lint)
-        return seen, result
+from megalinter.tests.test_megalinter.native.git_repository import GitRepositoryTestCase
 
 
 class StagedFilesTest(GitRepositoryTestCase):
@@ -364,40 +283,7 @@ class InterruptedRunTest(unittest.TestCase):
         self.assertEqual(results[1][0], 130)
 
 
-# `git commit` with an installed hook: only the linters are replaced, by a formatter that
-# writes "fixed" in the staged files containing "bad"
 class CommitTest(GitRepositoryTestCase):
-    def install(self, code=0):
-        hooks.install_hooks(self.workspace, self.home, ["pre-commit"])
-        driver = os.path.join(self.home, "driver.py")
-        root = os.path.dirname(os.path.dirname(os.path.abspath(cli.__file__)))
-        with open(driver, "w", encoding="utf-8") as file:
-            file.write(f"""import os, sys
-sys.path.insert(0, {root!r})
-from megalinter import cli
-def lint(files=None):
-    assert not [name for name in cli.hooks.GIT_LOCAL_VARIABLES if name in os.environ]
-    for name in files:
-        with open(name, encoding="utf-8") as f:
-            content = f.read()
-        if "bad" in content:
-            with open(name, "w", encoding="utf-8", newline="\\n") as f:
-                f.write(content.replace("bad", "fixed"))
-    return {code}
-cli.run_hook_linters = lint
-sys.exit(cli.main(sys.argv[1:]))
-""")
-        path = os.path.join(self.workspace, ".git", "hooks", "pre-commit")
-        with open(path, "r", encoding="utf-8") as file:
-            script = file.read()
-        call = "-I -m megalinter.cli"
-        self.assertIn(call, script)
-        with open(path, "w", encoding="utf-8", newline="\n") as file:
-            file.write(script.replace(call, hooks.shell_path(driver)))
-
-    def committed(self, name):
-        return self.git("show", f"HEAD:{name}").stdout
-
     def test_commit_contains_the_fixes(self):
         self.commit_files(a_txt="1\n")
         self.install()
@@ -434,7 +320,7 @@ sys.exit(cli.main(sys.argv[1:]))
         result = self.git("commit", "-m", "x", check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.read("a.txt"), "bad\nunstaged\n")
-        hooks.uninstall_hooks(self.workspace)
+        hooks.uninstall_hooks(self.workspace, self.home)
         self.install(code=1)
         self.write("a.txt", "good\n")
         self.git("add", ".")
@@ -473,7 +359,7 @@ class InstallHooksTest(GitRepositoryTestCase):
         # Again: an upgrade replaces the hook of MegaLinter
         hooks.install_hooks(self.workspace, self.home, ["pre-commit"])
         self.assertEqual(
-            hooks.uninstall_hooks(self.workspace), ["pre-commit", "pre-push"]
+            hooks.uninstall_hooks(self.workspace, self.home), ["pre-commit", "pre-push"]
         )
         self.assertFalse(os.path.exists(self.hook()))
 
@@ -489,7 +375,7 @@ class InstallHooksTest(GitRepositoryTestCase):
         self.assertFalse(os.path.exists(self.hook("pre-push")))
         hooks.install_hooks(self.workspace, self.home, ["pre-commit"], force=True)
         self.assertTrue(hooks.is_megalinter_hook(self.hook()))
-        hooks.uninstall_hooks(self.workspace)
+        hooks.uninstall_hooks(self.workspace, self.home)
         self.assertIn("echo mine", self.read(".git/hooks/pre-commit"))
 
     def test_hooks_managed_by_another_tool_are_refused(self):
@@ -505,23 +391,17 @@ class InstallHooksTest(GitRepositoryTestCase):
 
     def test_deleted_branches_are_not_linted(self):
         zero = "0" * 40
-        self.assertTrue(hooks.is_only_deleting([f"(delete) {zero} refs/x {'a' * 40}"]))
-        self.assertFalse(hooks.is_only_deleting([f"refs/x {'a' * 40} refs/x {zero}"]))
-        self.assertFalse(hooks.is_only_deleting([]))
+        self.assertFalse(
+            hooks.has_pushed_commits([f"(delete) {zero} refs/x {'a' * 40}"])
+        )
+        self.assertTrue(hooks.has_pushed_commits([f"refs/x {'a' * 40} refs/x {zero}"]))
+        self.assertFalse(hooks.has_pushed_commits([]))
 
 
 class ApprovalTest(GitRepositoryTestCase):
     def setUp(self):
         super().setUp()
         self.write(".mega-linter.yml", "NATIVE_LINTERS: [PYTHON_PYLINT]\n")
-
-    def status(self):
-        return approval.approval_status(self.home, self.workspace)
-
-    def approve(self):
-        approval.approve(
-            self.home, self.workspace, approval.compute_fingerprint(self.workspace)
-        )
 
     def test_approval_ends_when_the_configuration_changes(self):
         self.assertEqual(self.status(), "none")
@@ -679,25 +559,6 @@ class ApprovalTest(GitRepositoryTestCase):
             self.assertIs(
                 selection.can_run_repository_code("code-test", linter), expected
             )
-
-    # The linters of a hook, with the ones really installed replaced
-    def hook_linters(self, files=None):
-        os.environ.update(
-            {
-                "MEGALINTER_NATIVE": "true",
-                "MEGALINTER_GIT_HOOK": "true",
-                "DEFAULT_WORKSPACE": self.workspace,
-                "REPORT_OUTPUT_FOLDER": os.path.join(self.state(), "reports"),
-            }
-        )
-        approval.apply_approval(self.home, self.workspace)
-        with mock.patch.object(MegaLinter, "NativeInstaller") as installer:
-            installer.return_value.status.return_value = ("installed", None)
-            installer.return_value.pinned_host_version.return_value = None
-            mega_linter = megalinter.Megalinter({"request_id": str(uuid.uuid1())})
-        self.addCleanup(config.delete, mega_linter.request_id)
-        mega_linter.files_to_lint = files
-        return mega_linter
 
     def test_hook_waits_for_the_approval_to_run_code_of_the_repository(self):
         self.write(

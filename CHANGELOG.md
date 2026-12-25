@@ -39,6 +39,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Git hooks without the pre-commit framework** (native mode, beta): `npx mega-linter-runner@beta --install-hooks` checks each commit with your `NATIVE_LINTERS`, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
     - Only the **staged content** is checked, fixes are added to the commit, and your unstaged changes are kept as they are. A `pre-push` hook is available too
     - **Secure by default**: until you approve a repository with `--approve-repo`, the hooks skip the linters able to run its code (eslint, pylint...). The approval ends when its configuration changes
+    - **Nothing leaves your machine**: the hooks only write to the console and to report files, whatever the reporters of the repository
     - `--approve-repo` also allows the `PRE_COMMANDS` / `POST_COMMANDS` of the repository in native mode, for your own checks
     - The `megalinter-native-*` hooks for [pre-commit](https://megalinter.io/latest/install-native/#pre-commit-hook) are still available
   - New **`NATIVE_VERSION`** variable, to run the same version of MegaLinter on the machines of all contributors, see [Pin the version](https://megalinter.io/latest/install-native/#pin-the-version)
@@ -208,6 +209,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Fixes
 
   - **Native mode and server**: the `PRE_COMMANDS` and `POST_COMMANDS` of a repository you did not trust are now **always skipped**, whatever they contain. Update MegaLinter if you use native mode or the server
+  - **Native mode and server**: a repository you did not trust can no longer choose linter configuration files **outside of its own folder**. To share rules between repositories, set `LINTER_RULES_PATH` in the environment
+  - **Native mode**: file names starting with `-` or `@` are no longer read as options by the linters
   - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
     - To accept the errors you have today without failing, set it to that number plus one
     - The schema description now says so too, and no existing configuration changes meaning
@@ -501,6 +504,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - `test-native.yml` tests the git hooks on Linux, macOS and Windows with real commits, pushes, interruptions and repositories trying to run code (`.automation/test_native_hooks.sh`), and native mode on a pinned copy of [megalinter-demo](https://github.com/oxsecurity/megalinter-demo), which must report the same errors as Docker (`.automation/test_native_demo.sh`)
   - **Renovate** reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait. The build keeps the Alpine branch in sync with the base image
   - **Build & Deploy - BETA Flavors** builds the flavors **per platform**, like BETA/Linters:
     - Each platform image is pushed by digest, then a **BETA/Flavors Merge** job publishes the `beta` manifest list of each flavor once every build is done

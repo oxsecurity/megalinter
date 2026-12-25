@@ -14,10 +14,12 @@ import logging
 import os
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import time
 
+from megalinter import linter_processes
 from megalinter.native.context import NativeError
 
 HOOK_NAMES = ("pre-commit", "pre-push")
@@ -26,6 +28,8 @@ HOOK_MARKER = "# Installed by MegaLinter"
 BACKUP_SUFFIX = ".megalinter-backup"
 REINSTALL_COMMAND = "npx mega-linter-runner@beta --install-hooks"
 FILE_MODES = (b"100644", b"100755")
+# Git LFS uploads the files from its own pre-push hook: without it, the pushed files are lost
+GIT_LFS_CALLS = (b"git lfs", b"git-lfs")
 # Variables git defines for its hooks: MegaLinter and the linters must not inherit them
 GIT_LOCAL_VARIABLES = (
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
@@ -88,7 +92,26 @@ def shell_path(path):
     return shlex.quote(os.path.abspath(path).replace("\\", "/"))
 
 
-def build_hook_script(hook, home, python=None):
+def is_git_lfs_hook(path):
+    if "pre-push" not in os.path.basename(path) or not os.path.isfile(path):
+        return False
+    with open(path, "rb") as file:
+        content = file.read()
+    return any(call in content for call in GIT_LFS_CALLS)
+
+
+# next_hook: hook that must still run, with the same arguments and input, after the linters
+def build_hook_script(hook, home, python=None, next_hook=None):
+    call = f'"$python" -I -m megalinter.cli hook {hook}'
+    run = f"exec {call}"
+    if next_hook is not None:
+        run = "\n".join(
+            [
+                'input="$(cat)"',
+                f"printf '%s\\n' \"$input\" | {call} || exit $?",
+                f'printf \'%s\\n\' "$input" | {shell_path(next_hook)} "$@"',
+            ]
+        )
     return f"""#!/bin/sh
 {HOOK_MARKER} (mega-linter-runner --install-hooks). Remove it with --uninstall-hooks
 python={shell_path(python or sys.executable)}
@@ -99,7 +122,7 @@ if [ ! -x "$python" ]; then
   echo "Run: {REINSTALL_COMMAND} (or use git with --no-verify to skip the hook)" >&2
   exit 1
 fi
-exec "$python" -I -m megalinter.cli hook {hook}
+{run}
 """
 
 
@@ -121,8 +144,12 @@ def install_hooks(workspace, home, names, force=False):
         if force is not True:
             raise NativeError(
                 f"A {name} hook already exists: {path}. It was not changed. Add --force to "
-                f"replace it (it is kept in {name}{BACKUP_SUFFIX}, and --uninstall-hooks puts "
-                "it back)"
+                + (
+                    "run it after the linters"
+                    if is_git_lfs_hook(path)
+                    else f"replace it (it is kept in {name}{BACKUP_SUFFIX})"
+                )
+                + ". --uninstall-hooks puts it back"
             )
         if os.path.lexists(path + BACKUP_SUFFIX):
             raise NativeError(f"{path}{BACKUP_SUFFIX} already exists: move it first")
@@ -130,16 +157,29 @@ def install_hooks(workspace, home, names, force=False):
     for name, path in paths.items():
         if os.path.lexists(path) and not is_megalinter_hook(path):
             os.replace(path, path + BACKUP_SUFFIX)
+        kept_hook = path + BACKUP_SUFFIX
+        script = build_hook_script(
+            name, home, next_hook=kept_hook if is_git_lfs_hook(kept_hook) else None
+        )
         temp_path = path + ".megalinter-tmp"
         with open(temp_path, "w", encoding="utf-8", newline="\n") as file:
-            file.write(build_hook_script(name, home))
+            file.write(script)
         os.chmod(temp_path, 0o755)
         os.replace(temp_path, path)
     return list(paths.values())
 
 
-def uninstall_hooks(workspace):
+# Hooks of MegaLinter already in the repository: the ones an upgrade renews
+def installed_hooks(workspace):
+    folder = hooks_folder(workspace)
+    return [
+        name for name in HOOK_NAMES if is_megalinter_hook(os.path.join(folder, name))
+    ]
+
+
+def uninstall_hooks(workspace, home):
     check_repository_root(workspace)
+    recover(workspace, home)
     folder = hooks_folder(workspace)
     removed = []
     for name in HOOK_NAMES:
@@ -156,6 +196,13 @@ def uninstall_hooks(workspace):
 # ---- Staged files ----
 
 
+def is_merging(workspace, env):
+    head = run_git(
+        workspace, ["rev-parse", "-q", "--verify", "MERGE_HEAD"], env, check=False
+    )
+    return head.strip() != b""
+
+
 # Regular files added or modified by the commit: no deletion, symbolic link or submodule
 def list_staged_files(workspace, env):
     output = run_git(
@@ -169,18 +216,30 @@ def list_staged_files(workspace, env):
     for metadata, name in zip(fields[0::2], fields[1::2]):
         if metadata.split(b" ")[1] in FILE_MODES:
             files.append(os.fsdecode(name))
+    if len(files) > 0 and is_merging(workspace, env):
+        # The files taken as they are from the merged branch are not the work of the user
+        merged = diff_names(workspace, env, "--cached", "MERGE_HEAD")
+        files = [name for name in files if name in merged]
     return files
 
 
-def list_unstaged_files(workspace, env):
-    return split_names(
-        run_git(
-            workspace,
-            ["diff", "--name-only", "-z", "--no-renames", "--no-ext-diff"]
-            + ["--ignore-submodules=all"],
-            env,
+def diff_names(workspace, env, *arguments):
+    return set(
+        split_names(
+            run_git(
+                workspace,
+                ["-c", "diff.autoRefreshIndex=true", "diff", "--name-only", "-z"]
+                + ["--no-renames", "--no-ext-diff", "--ignore-submodules=all"]
+                + list(arguments),
+                env,
+            )
         )
     )
+
+
+# Compared by git: a difference of line endings only (core.autocrlf) is not a change
+def list_unstaged_files(workspace, env):
+    return diff_names(workspace, env)
 
 
 def file_digest(path):
@@ -286,16 +345,14 @@ class UnstagedBackup:
             entry["staged"] = file_digest(self.path(entry))
         self.write_manifest()
 
-    # Put the unstaged content back. Returns the files that were modified meanwhile (fixed by a
-    # linter, or saved in an editor): that version is kept in the changed folder
+    # Put the unstaged content back. A version written meanwhile (fixed by a linter, or saved
+    # in an editor) is kept in the changed folder
     def restore(self):
-        modified = []
         failed = []
         for entry in self.entries:
             # A file that can not be written must not prevent putting back the other ones
             try:
-                if self.restore_entry(entry):
-                    modified.append(entry["name"])
+                self.restore_entry(entry)
             except OSError as e:
                 failed.append(f"- {entry['name']}: {e}")
         if len(failed) > 0:
@@ -304,8 +361,7 @@ class UnstagedBackup:
                 + "\n".join(failed)
                 + f"\nThey are safe in these copies:\n{self.describe_copies()}"
             )
-        shutil.rmtree(self.folder)
-        return modified
+        remove_folder(self.folder)
 
     def restore_entry(self, entry):
         path = self.path(entry)
@@ -315,9 +371,8 @@ class UnstagedBackup:
             # Same content, but the unstaged change can be the executable bit
             if stored is not None:
                 shutil.copystat(stored, path)
-            return False
-        modified = current is not None and current != entry["staged"]
-        if modified:
+            return
+        if current is not None and current != entry["staged"]:
             changed = os.path.join(self.changed_folder(), entry["name"])
             os.makedirs(os.path.dirname(changed), exist_ok=True)
             shutil.copy2(path, changed)
@@ -326,7 +381,6 @@ class UnstagedBackup:
             shutil.copy2(stored, path)
         elif current is not None:
             os.remove(path)
-        return modified
 
     def describe_copies(self):
         return "\n".join(
@@ -374,6 +428,29 @@ def check_plain_path(workspace, name):
         )
 
 
+def remove_folder(folder):
+    # Copies of read-only files are read-only, which prevents their deletion on Windows
+    for root, _folders, names in os.walk(folder):
+        for name in names:
+            os.chmod(os.path.join(root, name), stat.S_IREAD | stat.S_IWRITE)
+    shutil.rmtree(folder)
+
+
+# Put back what a killed run left aside
+def recover(workspace, home):
+    state = state_folder(home, workspace)
+    with exclusive_lock(state):
+        log_recovered(recover_interrupted_run(workspace, state))
+
+
+def log_recovered(names):
+    if len(names) > 0:
+        logging.warning(
+            "[hook] Unstaged changes of an interrupted run put back: "
+            + ", ".join(names)
+        )
+
+
 def recover_interrupted_run(workspace, state):
     recovered = []
     for name in sorted(os.listdir(state)):
@@ -410,60 +487,59 @@ def stage_files(workspace, env, names):
 
 
 class StagedRunResult:
-    def __init__(self, return_code, staged_fixes, not_staged_fixes, discarded, changed):
+    def __init__(self, return_code):
         self.return_code = return_code
-        self.staged_fixes = staged_fixes
-        self.not_staged_fixes = not_staged_fixes
-        self.discarded = discarded
-        self.changed_folder = changed
+        self.staged_fixes = []
+        self.not_staged_fixes = []
+        self.edited = []  # Changed during the run, but not by a linter
+        self.discarded = []  # Need a fix, and have unstaged changes
+        self.changed_folder = None
+        self.is_empty = False
 
 
-# Call lint(files) on the content of the commit. git_env: environment git gave to the hook
+# Call lint(files) on the content of the commit: it returns the return code, and the files
+# checked by linters applying their fixes. git_env: environment git gave to the hook
 def lint_staged_files(workspace, home, git_env, lint):
     state = state_folder(home, workspace)
     with exclusive_lock(state):
-        recovered = recover_interrupted_run(workspace, state)
-        if len(recovered) > 0:
-            logging.warning(
-                "[hook] Unstaged changes of an interrupted run put back: "
-                + ", ".join(recovered)
-            )
+        log_recovered(recover_interrupted_run(workspace, state))
         files = list_staged_files(workspace, git_env)
         if len(files) == 0:
             return None
-        unstaged = set(list_unstaged_files(workspace, git_env))
+        unstaged = list_unstaged_files(workspace, git_env)
         partial = [name for name in files if name in unstaged]
-        complete = [name for name in files if name not in unstaged]
-        before = {name: file_digest(os.path.join(workspace, name)) for name in complete}
         backup = None
-        discarded = []
         try:
             if len(partial) > 0:
                 backup = UnstagedBackup.create(workspace, state, partial)
                 backup.checkout_staged(git_env)
-            return_code = lint(files)
+            return_code, fixable = lint(files)
+            changed = list_unstaged_files(workspace, git_env)
         finally:
-            if backup is not None:
-                discarded = backup.restore()
-        fixed = [
-            name
-            for name in complete
-            if file_digest(os.path.join(workspace, name)) != before[name]
-        ]
-        partial_commit = is_partial_commit(git_env)
-        if partial_commit is False:
+            with linter_processes.interruptions_ignored():
+                if backup is not None:
+                    backup.restore()
+        result = StagedRunResult(return_code)
+        result.discarded = [name for name in partial if name in changed]
+        if backup is not None and os.path.isdir(backup.changed_folder()):
+            result.changed_folder = backup.changed_folder()
+        complete = [name for name in files if name not in unstaged and name in changed]
+        # Only the fixes: the user can have saved unfinished work in an editor meanwhile
+        fixed = [name for name in complete if name in fixable]
+        result.edited = [name for name in complete if name not in fixable]
+        if is_partial_commit(git_env):
+            result.not_staged_fixes = fixed
+        elif len(fixed) > 0:
             stage_files(workspace, git_env, fixed)
-        return StagedRunResult(
-            return_code,
-            [] if partial_commit else fixed,
-            fixed if partial_commit else [],
-            discarded,
-            backup.changed_folder() if discarded else None,
-        )
+            result.staged_fixes = fixed
+            result.is_empty = not is_merging(workspace, git_env) and not diff_names(
+                workspace, git_env, "--cached"
+            )
+        return result
 
 
-# pre-push receives "<local ref> <local sha> <remote ref> <remote sha>" lines: nothing to lint
-# when branches are only deleted
-def is_only_deleting(push_lines):
+# pre-push receives "<local ref> <local sha> <remote ref> <remote sha>" lines: there is
+# nothing to lint without any line, or when branches are only deleted
+def has_pushed_commits(push_lines):
     shas = [line.split()[1] for line in push_lines if len(line.split()) == 4]
-    return len(shas) > 0 and all(set(sha) == {"0"} for sha in shas)
+    return any(set(sha) != {"0"} for sha in shas)

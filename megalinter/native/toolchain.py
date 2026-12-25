@@ -10,7 +10,7 @@ from megalinter.native.host_env import (
 from megalinter.native.lock import compute_spec_hash
 from megalinter.native.resolve import platform_native_install
 from megalinter.native.runtimes import resolve_requirements
-from megalinter.native.state import read_state
+from megalinter.native.state import install_key, read_state
 
 
 class Toolchain:
@@ -48,10 +48,14 @@ def filter_environment(env, request_id, unsecured_variables=None):
 
 
 def installed_toolchain(home, key, resolved_native_install, policy="never"):
-    entry = read_state(home)["linters"].get(key)
+    state = read_state(home)
+    spec_hash = compute_spec_hash(resolved_native_install)
+    entry = state["installs"].get(install_key(key, spec_hash)) or state["linters"].get(
+        key
+    )
     if (
         not entry
-        or entry.get("spec_hash") != compute_spec_hash(resolved_native_install)
+        or entry.get("spec_hash") != spec_hash
         or entry.get("platform") != current_platform()
         or not os.path.isdir(entry["dir"])
     ):
@@ -91,7 +95,10 @@ def installed_toolchain(home, key, resolved_native_install, policy="never"):
     )
 
 
-def build_subprocess_env(base_env, toolchain, request_id, unsecured_variables=None):
+# isolated: the linter runs in the git hooks of a repository that is not approved
+def build_subprocess_env(
+    base_env, toolchain, request_id, unsecured_variables=None, isolated=False
+):
     env = filter_environment(base_env, request_id, unsecured_variables)
     host_path = next(
         (value for name, value in base_env.items() if name.upper() == PATH_NAME), ""
@@ -106,4 +113,8 @@ def build_subprocess_env(base_env, toolchain, request_id, unsecured_variables=No
         env["PYTHONUTF8"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
     env.update(toolchain.env)
+    if isolated is True:
+        # Python would otherwise import modules from the current folder (python -c, worker
+        # processes): the analyzed repository could provide them
+        env["PYTHONSAFEPATH"] = "1"
     return env

@@ -1022,8 +1022,9 @@ class Megalinter:
                         )
                         continue
                     if missing_policy == "fail":
+                        command = f"npx mega-linter-runner@beta --install-{'hooks' if utils.is_git_hook() else 'linters'}"
                         raise NativeError(
-                            f"{linter.name} is not installed: run `megalinter install-linters`"
+                            f"{linter.name} is not installed: run {command}"
                         )
                     installer.install(spec)
                 linter.native_toolchain = installer.toolchain(spec)
@@ -1046,10 +1047,7 @@ class Megalinter:
     # The git hooks run by themselves, also after checking out the branch of someone else: the
     # linters able to run code of the repository wait for the approval of the user
     def skip_unapproved_linters(self, selection):
-        if (
-            os.environ.get("MEGALINTER_GIT_HOOK", "false") != "true"
-            or config.repository_commands_allowed()
-        ):
+        if utils.is_git_hook() is False or config.repository_commands_allowed():
             return
         skipped = [
             linter

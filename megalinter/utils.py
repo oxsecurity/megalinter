@@ -169,8 +169,12 @@ def get_excluded_directories(request_id):
         request_id, "EXCLUDED_DIRECTORIES", list(DEFAULT_EXCLUDED_DIRECTORIES)
     )
     excluded_dirs += config.get_list(request_id, "ADDITIONAL_EXCLUDED_DIRECTORIES", [])
-    # Always excluded, even when EXCLUDED_DIRECTORIES is overridden
-    excluded_dirs += [get_report_output_folder_name(request_id)]
+    # Always excluded, even when EXCLUDED_DIRECTORIES is overridden. The git hooks have their
+    # own report folder: the reports of the other runs are not files to lint
+    excluded_dirs += [
+        get_report_output_folder_name(request_id),
+        *os.environ.get("MEGALINTER_REPOSITORY_REPORT_FOLDERS", "").split(","),
+    ]
     result = set(excluded_dirs)
     _excluded_directories_cache[cache_key] = result
     return result
@@ -735,6 +739,10 @@ def format_hyphens(str_in):
     return "{s:{c}^{n}}".format(s=str_in, n=100, c="-")
 
 
+def is_git_hook():
+    return os.environ.get("MEGALINTER_GIT_HOOK", "false") == "true"
+
+
 def list_active_reporters_for_scope(scope, reporter_init_params):
     reporters = []
     # List associated reporters
@@ -750,6 +758,8 @@ def list_active_reporters_for_scope(scope, reporter_init_params):
             ".reporters." + reporter_class_nm, package=__package__
         )
         reporter_class = getattr(reporter_module, reporter_class_nm)
+        if reporter_class.is_local is False and is_git_hook():
+            continue
         if reporter_class.scope == scope:
             reporter = reporter_class(reporter_init_params)
             scope_reporters += [reporter]

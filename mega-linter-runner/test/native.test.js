@@ -377,6 +377,20 @@ describe("mega-linter-runner native mode", () => {
       }
     });
 
+    it("never ignores a pinned version it can not read", () => {
+      const runner = makeRunner(async () => {});
+      const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "ml-pin-"));
+      const configFile = path.join(workspace, ".mega-linter.yml");
+      const duplicated = "APPLY_FIXES: all\nAPPLY_FIXES: none\n";
+      fs.writeFileSync(configFile, `NATIVE_VERSION: "10.3.0"\n${duplicated}`);
+      assert.throws(
+        () => runner.readPinnedVersion(workspace),
+        /Unable to read NATIVE_VERSION/,
+      );
+      fs.writeFileSync(configFile, duplicated);
+      assert.strictEqual(runner.readPinnedVersion(workspace), null);
+    });
+
     it("refuses a repository pinning an engine without protections", async () => {
       for (const library of [["Lib"], ["lib", "python3.14"]]) {
         const started = [];

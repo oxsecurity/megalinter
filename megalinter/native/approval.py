@@ -13,17 +13,23 @@ import tomllib
 
 import yaml
 from megalinter import config
+from megalinter.constants import DEFAULT_REPORT_FOLDER_NAME
+from megalinter.native.catalog import load_native_specs
 from megalinter.native.config_writer import find_config_file
 from megalinter.native.context import NativeError
 
+MAX_APPROVALS_BY_REPOSITORY = 20
 APPROVALS_FILE_NAME = "approved-repositories.json"
 # Set for this process only, from the approvals of the user: never read from .mega-linter.yml
 APPROVED_VARIABLE = "NATIVE_REPO_APPROVED"
 COMMAND_VARIABLE_REGEX = re.compile(r"(^|_)(PRE|POST)_COMMANDS$")
 # Name of the configuration file of a linter, chosen by the repository
 CONFIG_FILE_VARIABLE_REGEX = re.compile(r"_(CONFIG_FILE|FILE_NAME)$")
-# Configuration files (any folder of the repository) that can execute code, or load code
-# from other files
+# Names only selecting files or indentation, declared by linters able to run code
+DATA_ONLY_NAME_REGEX = re.compile(r"^\.(editorconfig|[a-z]+ignore)$")
+# Configuration files that can execute code, or load code from other files, and that no
+# descriptor declares. The declared ones are read from the descriptors: see
+# list_declared_config_names
 CODE_CONFIG_FILE_REGEX = re.compile(
     r"^("
     r"\.?(eslint|prettier|stylelint|markdownlint|markdownlint-cli2|jsonlint|textlint"
@@ -77,17 +83,25 @@ def write_approvals(home, approvals):
     temp_path = approvals_path(home) + ".tmp"
     handle = os.open(temp_path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
     with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
-        json.dump(approvals, file, indent=2, sort_keys=True)
+        json.dump(approvals, file, indent=2)
     os.replace(temp_path, approvals_path(home))
 
 
+# Each approved configuration is remembered: going back to another branch does not ask again
 def approve(home, workspace, fingerprint):
     approvals = read_approvals(home)
-    approvals[repository_key(workspace)] = {
-        "fingerprint": fingerprint,
-        "approved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    }
+    fingerprints = approved_fingerprints(approvals, workspace)
+    fingerprints.pop(fingerprint, None)
+    fingerprints[fingerprint] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    approvals[repository_key(workspace)] = dict(
+        list(fingerprints.items())[-MAX_APPROVALS_BY_REPOSITORY:]
+    )
     write_approvals(home, approvals)
+
+
+def approved_fingerprints(approvals, workspace):
+    entry = approvals.get(repository_key(workspace))
+    return dict(entry) if isinstance(entry, dict) else {}
 
 
 def revoke(home, workspace):
@@ -100,14 +114,14 @@ def revoke(home, workspace):
 
 # approved | changed (the configuration is not the approved one anymore) | none
 def approval_status(home, workspace):
-    entry = read_approvals(home).get(repository_key(workspace))
-    if not isinstance(entry, dict):
+    fingerprints = approved_fingerprints(read_approvals(home), workspace)
+    if len(fingerprints) == 0:
         return "none"
     try:
         current = compute_fingerprint(workspace)
     except NativeError:
         return "changed"
-    return "approved" if entry.get("fingerprint") == current else "changed"
+    return "approved" if current in fingerprints else "changed"
 
 
 # Tell the rest of MegaLinter whether the repository is approved. Always set, so that a value
@@ -149,34 +163,85 @@ def read_yaml(path):
     return content if isinstance(content, dict) else {}
 
 
-# Tracked and untracked files, without the ignored ones
-def list_repository_files(workspace):
+# Default report folder, and the one chosen by the repository
+def list_report_folders(workspace):
+    chosen = [
+        str(read_yaml(path).get("REPORT_OUTPUT_FOLDER", ""))
+        for path in list_megalinter_config_files(workspace)
+    ]
+    names = {name.replace("\\", "/").removeprefix("./").strip("/") for name in chosen}
+    return sorted(
+        {DEFAULT_REPORT_FOLDER_NAME}
+        | {
+            name
+            for name in names
+            if re.match(r"^\w[\w./-]*$", name) and ".." not in name
+        }
+    )
+
+
+# Tracked and untracked files, without the ignored ones, nor the untracked reports. The files
+# of the submodules, and of the repositories cloned inside this one, are included
+def list_repository_files(workspace, excluded=()):
     result = subprocess.run(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+        + [f"--exclude=/{folder}/" for folder in excluded],
         cwd=workspace,
         capture_output=True,
         check=False,
     )
     if result.returncode != 0:
         raise NativeError(f"{workspace} is not in a git repository")
-    return sorted({os.fsdecode(name) for name in result.stdout.split(b"\0") if name})
+    files = set()
+    for name in {os.fsdecode(name) for name in result.stdout.split(b"\0") if name}:
+        folder = os.path.join(workspace, name)
+        if not os.path.isdir(folder) or os.path.islink(folder.rstrip("/")):
+            files.add(name)
+        elif os.path.lexists(os.path.join(folder, ".git")):
+            nested = list_repository_files(folder)
+            files.update(f"{name.rstrip('/')}/{nested_name}" for nested_name in nested)
+    return sorted(files)
+
+
+# Configuration files of the linters able to run code: a new linter is watched as soon as it
+# has a descriptor
+def list_declared_config_names():
+    names = set()
+    for spec in load_native_specs():
+        linter = spec.linter
+        if linter.get("can_run_repository_code") is False:
+            continue
+        names.add(linter.get("config_file_name"))
+        names.update(linter.get("config_file_names") or [])
+        cache = linter.get("native_results_cache") or {}
+        names.update(cache.get("config_files") or [])
+    return {
+        str(name).lower()
+        for name in names - {None, "LINTER_DEFAULT"}
+        if DATA_ONLY_NAME_REGEX.match(name) is None
+    }
 
 
 def list_watched_files(workspace):
     # Absolute paths: MEGALINTER_CONFIG can name a file outside of the repository
     config_files = list_megalinter_config_files(workspace)
     watched = set(config_files)
+    declared_names = list_declared_config_names()
+    # Some names have a folder: .clj-kondo/config.edn
+    declared_paths = tuple(f"/{name}" for name in declared_names if "/" in name)
     chosen_names = {
         str(value).replace("\\", "/").rsplit("/", 1)[-1].lower()
         for path in config_files
         for name, value in read_yaml(path).items()
         if CONFIG_FILE_VARIABLE_REGEX.search(str(name)) is not None
     }
-    for name in list_repository_files(workspace):
+    for name in list_repository_files(workspace, list_report_folders(workspace)):
         base_name = name.rsplit("/", 1)[-1].lower()
         if (
             base_name in ("package.json", PYPROJECT_NAME)
             or base_name in chosen_names
+            or base_name in declared_names
+            or f"/{name.lower()}".endswith(declared_paths)
             or CARGO_CONFIG_REGEX.search(name.lower()) is not None
             or CODE_CONFIG_FILE_REGEX.match(base_name) is not None
         ):
@@ -219,12 +284,14 @@ def watched_content(path):
 
 
 def compute_fingerprint(workspace):
+    # Git starts the hooks in the real folder, whatever the path the user typed
+    workspace = os.path.realpath(workspace)
     digest = hashlib.sha256()
     for path in list_watched_files(workspace):
         content = watched_content(path)
         if content is None:
             continue
-        digest.update(os.fsencode(path) + b"\0")
+        digest.update(os.fsencode(os.path.normcase(path)) + b"\0")
         digest.update(hashlib.sha256(content).digest())
     return digest.hexdigest()
 

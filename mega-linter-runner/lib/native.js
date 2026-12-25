@@ -323,10 +323,16 @@ export class NativeRunner {
     if (!configFile) {
       return null;
     }
+    const text = fs.readFileSync(configFile, "utf8");
     let content;
     try {
-      content = yamlLoad(fs.readFileSync(configFile, "utf8"));
-    } catch {
+      content = yamlLoad(text);
+    } catch (error) {
+      if (/^\s*["']?NATIVE_VERSION\b/m.test(text)) {
+        throw new Error(
+          `Unable to read NATIVE_VERSION in ${configFile}: ${error.message}`,
+        );
+      }
       return null; // Reported by the engine
     }
     const version = content?.NATIVE_VERSION;

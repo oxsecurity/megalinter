@@ -485,7 +485,7 @@ def command_doctor(arguments):
 
 
 def command_install_hooks(arguments):
-    names = list(dict.fromkeys(arguments.hooks)) or list(hooks.DEFAULT_HOOKS)
+    names = list(dict.fromkeys(arguments.hooks))
     unknown = [name for name in names if name not in hooks.HOOK_NAMES]
     if len(unknown) > 0:
         raise NativeError(
@@ -495,6 +495,12 @@ def command_install_hooks(arguments):
     workspace = prepare_environment(arguments)
     home = megalinter_home()
     hooks.check_repository_root(workspace)
+    # A hook keeps its version of MegaLinter: installing one again renews all of them
+    present = hooks.installed_hooks(workspace)
+    names += [name for name in present if name not in names]
+    names = names or list(hooks.DEFAULT_HOOKS)
+    # Not in the repository, where the hooks would lint them
+    use_hook_report_folder(home, workspace)
     if len(native_selection.configured_native_linters(None)) == 0 and not any(
         approval.read_yaml(path).get("NATIVE_LINTERS")
         for path in approval.list_megalinter_config_files(workspace)
@@ -522,7 +528,7 @@ def command_install_hooks(arguments):
 
 def command_uninstall_hooks(arguments):
     workspace = prepare_environment(arguments)
-    removed = hooks.uninstall_hooks(workspace)
+    removed = hooks.uninstall_hooks(workspace, megalinter_home())
     logging.info(
         f"Git hooks removed: {', '.join(removed)}"
         if removed
@@ -540,6 +546,8 @@ def show_all_messages():
 def command_approve_repo(arguments, optional=False):
     show_all_messages()
     workspace = prepare_environment(arguments)
+    # The hooks and --native look for the approval of the repository, not of a subfolder
+    hooks.check_repository_root(workspace)
     home = megalinter_home()
     # Computed before the question: a change made meanwhile is not approved
     fingerprint = approval.compute_fingerprint(workspace)
@@ -592,7 +600,9 @@ def prepare_hook_environment(hook):
     os.environ["NATIVE_MISSING_LINTERS"] = "fail"
     os.environ["NATIVE_INSTALL_RUNTIMES"] = "never"
     os.environ["NATIVE_OFFLINE"] = "true"
-    os.environ["UPDATED_SOURCES_REPORTER"] = "false"
+    # The fixes are added to the commit: they are not a reason to refuse it
+    os.environ["FAIL_IF_UPDATED_SOURCES"] = "false"
+    os.environ["LLM_ADVISOR_ENABLED"] = "false"
     os.environ.setdefault("LOG_LEVEL", "WARNING")
     os.environ.setdefault("PRINT_ALPACA", "false")
     if hook == "pre-commit":
@@ -601,6 +611,17 @@ def prepare_hook_environment(hook):
     else:
         # Commits are already made: their files must not change
         os.environ["APPLY_FIXES"] = "none"
+
+
+# The reports of the hooks stay in MEGALINTER_HOME: they would otherwise be files to commit
+def use_hook_report_folder(home, workspace):
+    # The ones of the other runs are not linted either
+    os.environ["MEGALINTER_REPOSITORY_REPORT_FOLDERS"] = ",".join(
+        approval.list_report_folders(workspace)
+    )
+    os.environ["REPORT_OUTPUT_FOLDER"] = os.path.join(
+        hooks.state_folder(home, workspace), "reports"
+    )
 
 
 def warn_version_mismatch(config_file):
@@ -616,8 +637,11 @@ def warn_version_mismatch(config_file):
         )
 
 
-# Lint, and return the exit code instead of leaving: the unstaged changes must be put back
+# Lint, and return the exit code instead of leaving: the unstaged changes must be put back.
+# Also returns the files checked by the linters that apply their fixes
 def run_hook_linters(files=None):
+    mega_linter = None
+    return_code = 0
     try:
         mega_linter = megalinter.Megalinter(
             {"cli": True, "request_id": str(uuid.uuid1())}
@@ -625,16 +649,27 @@ def run_hook_linters(files=None):
         mega_linter.files_to_lint = files
         mega_linter.run()
     except SystemExit as e:
-        return e.code if isinstance(e.code, int) else 1
+        return_code = e.code if isinstance(e.code, int) else 1
     except KeyboardInterrupt:
         # They run in their own session: still running, they would write their fixes over the
         # unstaged changes put back after this
         linter_processes.stop_all()
         raise
-    return 0
+    linters = mega_linter.linters if mega_linter is not None else []
+    failed = sorted(linter.name for linter in linters if linter.return_code != 0)
+    if len(failed) > 0:
+        logging.error(f"[hook] Errors found by: {', '.join(failed)}")
+    return return_code, {
+        os.path.normpath(file).replace(os.sep, "/")
+        for linter in linters
+        if linter.apply_fixes is True
+        for file in linter.files
+    }
 
 
+# Only once: another signal must not stop the clean up
 def stop_on_signal(_signal_number, _frame):
+    linter_processes.ignore_interruptions()
     raise KeyboardInterrupt
 
 
@@ -648,23 +683,23 @@ def command_hook(arguments):
 
 def run_hook(arguments):
     git_env = dict(os.environ)
-    if arguments.hook == "pre-push" and hooks.is_only_deleting(sys.stdin.readlines()):
+    if arguments.hook == "pre-push" and not hooks.has_pushed_commits(
+        sys.stdin.readlines()
+    ):
         return 0
     for name in hooks.GIT_LOCAL_VARIABLES:
         os.environ.pop(name, None)
     prepare_hook_environment(arguments.hook)
     workspace = prepare_environment(arguments)
     home = megalinter_home()
-    os.environ["REPORT_OUTPUT_FOLDER"] = os.path.join(
-        hooks.state_folder(home, workspace), "reports"
-    )
+    use_hook_report_folder(home, workspace)
     warn_version_mismatch(config_writer.find_config_file(workspace))
-    for name in ("SIGTERM", "SIGHUP"):
-        if hasattr(signal, name):
-            signal.signal(getattr(signal, name), stop_on_signal)
+    for name in linter_processes.INTERRUPTION_SIGNALS:
+        signal.signal(name, stop_on_signal)
     if arguments.hook == "pre-push":
+        hooks.recover(workspace, home)
         approval.apply_approval(home, workspace)
-        return run_hook_linters()
+        return run_hook_linters()[0]
     if "APPLY_FIXES" not in os.environ and not has_fixes_setting(workspace):
         os.environ["APPLY_FIXES"] = "all"
 
@@ -702,14 +737,22 @@ def report_staged_run(result):
             + "\n".join(f"- {name}" for name in result.not_staged_fixes)
         )
         return_code = return_code or 1
+    if len(result.edited) > 0:
+        logging.warning(
+            "[hook] Changed while the hook was running, and not by a linter: these changes are "
+            "not in the commit:\n" + "\n".join(f"- {name}" for name in result.edited)
+        )
     if len(result.discarded) > 0:
         logging.error(
             "[hook] These files need fixes, but they also have unstaged changes, that were "
             "kept as they are. Stage these files completely (or stash the changes), then "
-            "commit again:\n"
-            + "\n".join(f"- {name}" for name in result.discarded)
-            + f"\nTheir fixed version is in {result.changed_folder}"
+            "commit again:\n" + "\n".join(f"- {name}" for name in result.discarded)
         )
+        if result.changed_folder is not None:
+            logging.error(f"Their fixed version is in {result.changed_folder}")
+        return_code = return_code or 1
+    if result.is_empty:
+        logging.error("[hook] The fixes cancel the staged changes: nothing to commit")
         return_code = return_code or 1
     return return_code
 

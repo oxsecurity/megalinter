@@ -190,6 +190,7 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 ## Security model
 
 - Commands declared by the analyzed repository (`PRE_COMMANDS`, `POST_COMMANDS`), `PLUGINS`, remote `EXTENDS`, remote `LINTER_RULES_PATH` / `<LINTER>_RULES_PATH`, `<LINTER>_CLI_EXECUTABLE` and the servers it declares (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`... see [remote configuration fetches](config-variables-security.md#remote-configuration-fetches)) are **ignored** in native mode, because they would run on your machine with your privileges. Use `--trust-repo-commands` (or `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, never in `.mega-linter.yml`) only for a repository you fully trust. To allow only its commands, until its configuration changes, [approve it](#approve-a-repository). It is not available with `--native-setup`: set up native mode first, then run `--native --trust-repo-commands`.
+- Linter configuration and ignore files **outside of the repository** are ignored when the repository chooses them (`<LINTER>_CONFIG_FILE`, `LINTER_RULES_PATH`, symbolic links). Set `LINTER_RULES_PATH` in the environment to use yours.
 - Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`, in the environment.
 - The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
@@ -249,20 +250,22 @@ npx mega-linter-runner@beta --install-hooks   # once by clone
 
 Choose them with `--install-hooks pre-commit pre-push`.
 
-- **What you commit is what is checked**: when a file has other changes that are not staged, its staged content is linted, then your changes are put back. If the hook is killed, the next one puts them back
+- **What you commit is what is checked**: when a file has other changes that are not staged, its staged content is linted, then your changes are put back. If the hook is killed, the next one (or `--uninstall-hooks`) puts them back
+- In a merge, only the files that differ from the merged branch are checked
 - **Your unstaged changes are never fixed**: when such a file needs a fix, the commit stops, and the fixed version is kept next to it in `~/.megalinter`
-- Fixes follow `APPLY_FIXES` of your configuration (`all` when it is not defined)
+- Fixes follow `APPLY_FIXES` of your configuration (`all` when it is not defined). Only the files fixed by a linter are added to the commit, not what you save in your editor meanwhile
 - `git commit <files>` stops when a file is fixed: check it, then commit again
 - Skip a linter once with `DISABLE_LINTERS=PYTHON_BLACK git commit`, or the hook with `git commit --no-verify`
 - Run the hook without committing with `git hook run pre-commit`
-- Upgrade: run `--install-hooks` again. A hook keeps the version it was installed with, and tells when `NATIVE_VERSION` is different
-- An existing hook is never replaced, unless you add `--force`: it is then kept, and `--uninstall-hooks` puts it back. When `core.hooksPath` is defined (husky...), nothing is installed
+- Upgrade: run `--install-hooks` again, it renews all the MegaLinter hooks of the repository. A hook keeps the version it was installed with, and tells when `NATIVE_VERSION` is different
+- An existing hook is never replaced, unless you add `--force`: it is then kept, and `--uninstall-hooks` puts it back. The `pre-push` hook of Git LFS still runs, after the linters. When `core.hooksPath` is defined (husky...), nothing is installed
 
 ### Security of the hooks
 
 A hook runs by itself, also on the branch of someone else that you just checked out. So:
 
 - It calls the verified MegaLinter install by its absolute path: nothing is resolved from the repository, and `npx` is not used
+- Nothing is sent outside of your machine by MegaLinter: only the console and the report files are used, not the other reporters (API, email, pull request comments...) nor the LLM advisor
 - It never installs a linter or a runtime: the commit stops when one is missing. `--install-hooks` installs them
 - Until you **approve the repository**, it only runs the linters that no configuration can make run code (black, ruff, yamllint, hadolint, shellcheck, shfmt, editorconfig-checker, typos, dotenv-linter), when the repository does not define their `ARGUMENTS`. The other ones (eslint, prettier, pylint...) are skipped, and named in a warning
 
@@ -284,7 +287,7 @@ PRE_COMMANDS:
     continue_if_failed: false
 ```
 
-The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes: you are told to review it and to approve it again. Remove it with `--revoke-repo`.
+The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes, also in a submodule: you are told to review it and to approve it again. Going back to a configuration that you already approved does not ask again. Remove it with `--revoke-repo`.
 
 The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the [security model](#security-model) stay active (servers, executables, remote configuration, plugins).
 

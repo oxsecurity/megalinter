@@ -86,7 +86,9 @@ repos:
           - push
 ```
 
-To lint without Docker, use the `megalinter-native-incremental` and `megalinter-native-full` hooks instead: see [Pre-commit hook in native mode](https://megalinter.io/latest/install-native/#pre-commit-hook).
+To check your commits without Docker and without the pre-commit framework, run `mega-linter-runner --install-hooks`: see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks).
+
+To lint without Docker with pre-commit, use the `megalinter-native-incremental` and `megalinter-native-full` hooks instead: see [Pre-commit hook in native mode](https://megalinter.io/latest/install-native/#pre-commit-hook).
 
 See [`.pre-commit-hooks.yaml`](https://github.com/oxsecurity/megalinter/blob/main/.pre-commit-hooks.yaml) for more details.
 

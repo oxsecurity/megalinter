@@ -12,6 +12,7 @@ on:
     paths:
       - "megalinter/**"
       - ".automation/native*"
+      - ".automation/test_native*"
       - ".automation/test/**"
       - ".github/workflows/test-native.yml"
       - "pyproject.toml"
@@ -20,6 +21,7 @@ on:
     paths:
       - "megalinter/**"
       - ".automation/native*"
+      - ".automation/test_native*"
       - ".automation/test/**"
       - ".github/workflows/test-native.yml"
       - "pyproject.toml"
@@ -136,6 +138,10 @@ jobs:
           python -m pip install .
       - name: Commit with the hook
         run: env -u GITHUB_WORKSPACE bash .automation/test_native_hooks.sh "${RUNNER_TEMP}/hooks"
+      # A real repository: same errors as with Docker, commits, approval and push
+      - name: Use the demo repository
+        if: ${{ !cancelled() }}
+        run: env -u GITHUB_WORKSPACE bash .automation/test_native_demo.sh "${RUNNER_TEMP}/demo"
 
   matrix:
     name: Compute the install matrix
