@@ -451,6 +451,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - New **`/e2e`** contributor skill: end to end tests of the published `beta` in a throwaway GitHub repository, compared with the last release
+    - Covers the generated workflow in a real pull request, the features, flavors, linter images, native mode, git hooks, reporters and custom flavors
+    - Reports the **regressions**, slower runs and bigger images, and keeps the results of each run in `.claude/skills/e2e/history`
   - **Secrets masking** in linter outputs uses the betterleaks 2 rules (`BETTERLEAKS_RULESET_VERSION`). `vendor_betterleaks_ruleset.py` simplifies the regexes that are too slow with Python, keeps the betterleaks 1 rules that betterleaks 2 removed or narrowed, and computes the `literals` used to skip the rules that can not match
   - New `megalinter check-plugin` command (`megalinter/cli.py`), called by `mega-linter-runner --check-plugin`, built on `megalinter/plugin_audit.py`. `jsonschema` is now a dependency of the `megalinter` package
   - The **`/implement`** contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs `/code-review high --fix`, tests again, then hands off to `/pr-watch-fix`. Contributor skills and agents no longer run linters locally unless the user asks for it (`/test` in Docker, `/test native` without): CI runs the linter tests

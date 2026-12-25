@@ -272,6 +272,7 @@
       description: 'Update plain version constants in constants.py file',
       managerFilePatterns: [
         '/(^|/).*megalinter(\\\\|/)constants\\.py$/',
+        '/^\\.claude/skills/e2e/ci/e2e/.*\\.py$/',
       ],
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+[A-Z0-9_]+_VERSION\\s*=\\s*["\'](?<currentValue>[^"\']+)["\']',
@@ -331,6 +332,12 @@
     '.automation/test/repository_syft/good/good/**',
     '.automation/test/plugin_audit/**',
   ],
+  // Workflow copied in the test repositories of the e2e skill
+  'github-actions': {
+    managerFilePatterns: [
+      '/^\\.claude/skills/e2e/ci/e2e-scenario\\.yml$/',
+    ],
+  },
   dockerfile: {
     managerFilePatterns: [
       '/^\\.automation/test/Dockerfile-megalinter-custom$/'

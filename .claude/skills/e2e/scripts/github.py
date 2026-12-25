@@ -1,0 +1,62 @@
+# Calls of the gh command line
+import json
+import subprocess
+import time
+
+# Answers of GitHub worth another try
+TRANSIENT = ("HTTP 5", "timeout", "timed out", "connection", "EOF", "TLS")
+
+
+def run(command, cwd=None, check=True, retries=4, input_text=None):
+    for attempt in range(retries):
+        result = subprocess.run(
+            command,
+            cwd=cwd,
+            input=input_text,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if result.returncode == 0:
+            return result.stdout
+        if not any(text in result.stderr for text in TRANSIENT):
+            break
+        time.sleep(10 * (attempt + 1))
+    if check:
+        raise RuntimeError(f"{' '.join(command[:4])}: {result.stderr.strip()[:500]}")
+    return ""
+
+
+def gh(*args, **options):
+    return run(["gh", *args], **options)
+
+
+def api(path, *args, **options):
+    output = gh("api", path, *args, **options)
+    return json.loads(output) if output.strip() else None
+
+
+def git(folder, *args, **options):
+    return run(["git", *args], cwd=folder, **options)
+
+
+# Waits for the runs matching a condition, and returns the first one once completed
+def wait_run(repository, query, matches, timeout, appear_timeout=300):
+    started = time.time()
+    found = None
+    while time.time() - started < timeout:
+        answer = api(f"repos/{repository}/actions/runs?per_page=50{query}", check=False)
+        runs = [item for item in (answer or {}).get("workflow_runs", []) if matches(item)]
+        if runs:
+            found = runs[0]
+            if found["status"] == "completed":
+                return found
+        elif time.time() - started > appear_timeout:
+            return None
+        time.sleep(20)
+    return found
+
+
+def download_artifacts(repository, run_id, folder):
+    gh("run", "download", str(run_id), "-R", repository, "-D", folder)
