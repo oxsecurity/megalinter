@@ -134,12 +134,16 @@ def worst_status(counts):
     return present[0] if present else SKIP
 
 
+# Aligned like the Markdown formatter of the repository does
 def table(headers, rows):
-    def line(cells):
-        return "| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |"
-
-    separator = "|" + "|".join("---" for _header in headers) + "|"
-    return "\n".join([line(headers), separator, *(line(row) for row in rows)])
+    lines = [[str(c).replace("|", "\\|") for c in line] for line in [headers, *rows]]
+    widths = [max(map(len, column)) for column in zip(*lines)]
+    text = [
+        "| " + " | ".join(c.ljust(w) for c, w in zip(line, widths)) + " |"
+        for line in lines
+    ]
+    text.insert(1, "|" + "|".join("-" * (width + 2) for width in widths) + "|")
+    return "\n".join(text)
 
 
 def change(value, baseline):
