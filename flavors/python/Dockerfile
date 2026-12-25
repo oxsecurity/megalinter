@@ -155,7 +155,7 @@ ARG NPM_MARKDOWN_TABLE_FORMATTER_VERSION=2.1.0
 # renovate: datasource=pypi depName=rumdl
 ARG PIP_RUMDL_VERSION=0.3.11
 # renovate: datasource=pypi depName=pylint
-ARG PIP_PYLINT_VERSION=4.1.5
+ARG PIP_PYLINT_VERSION=4.2.0
 # renovate: datasource=pypi depName=typing-extensions
 ARG PIP_TYPING_EXTENSIONS_VERSION=4.16.0
 # renovate: datasource=pypi depName=black
