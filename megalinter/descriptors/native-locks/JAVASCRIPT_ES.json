@@ -8,7 +8,7 @@
         "eslint": "10.16.0",
         "eslint-config-prettier": "10.2.0",
         "eslint-plugin-import-x": "4.19.1",
-        "eslint-plugin-jest": "29.17.4",
+        "eslint-plugin-jest": "29.17.5",
         "eslint-plugin-n": "18.6.0",
         "eslint-plugin-prettier": "5.5.7",
         "eslint-plugin-promise": "7.3.0",
@@ -31,7 +31,7 @@
             "eslint": "10.16.0",
             "eslint-config-prettier": "10.2.0",
             "eslint-plugin-import-x": "4.19.1",
-            "eslint-plugin-jest": "29.17.4",
+            "eslint-plugin-jest": "29.17.5",
             "eslint-plugin-n": "18.6.0",
             "eslint-plugin-prettier": "5.5.7",
             "eslint-plugin-promise": "7.3.0",
@@ -2145,7 +2145,7 @@
           "engines": {
             "node": "^20.12.0 || ^22.0.0 || >=24.0.0"
           },
-          "integrity": "sha512-YJvE+vVvAux1GrWY+vJUAeTBeuxpknYMBUDalrSn8FSzNsVof5lJeJqpT4IwTZu6fmC+DvSnOWKlZ3M/TWZ9iw==",
+          "integrity": "sha512-OLUne2sUHLATr5pCOf8JqlKFD0g17A1V8YF6UgfIzxq9ZAHgOq4kfhwHbDUxoWhNe4N1hEsLv/bbyJEzOu2H8Q==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript-eslint/eslint-plugin": "^8.0.0",
@@ -2164,8 +2164,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-jest/-/eslint-plugin-jest-29.17.4.tgz",
-          "version": "29.17.4"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-jest/-/eslint-plugin-jest-29.17.5.tgz",
+          "version": "29.17.5"
         },
         "node_modules/eslint-plugin-n": {
           "dependencies": {
@@ -3589,5 +3589,5 @@
   "generator": 2,
   "linter": "JAVASCRIPT_ES",
   "method": "npm",
-  "spec_hash": "2c6cccee1a9978c1df6fcf86d178ece92db31e1e0cdc2ce3345b687a6f3f1539"
+  "spec_hash": "a7554465ffef5019dd64229d2158b49413f7082f4de227a46231ea3695ce2a9d"
 }
