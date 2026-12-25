@@ -102,12 +102,12 @@ Run `/code-review` **exactly once** per `/implement` call. Never call it again o
 
 ## Phase 5 — Push the fixes and watch CI
 
-1. If the review changed files, commit them and push. Before pushing, fetch the branch: a bot may have pushed on it (MegaLinter fixes, native locks), see step 7 of `/pr-watch-fix`.
+1. If the review changed files, commit them and push. Before pushing, fetch the branch: a bot may have pushed on it (MegaLinter fixes, native locks), see step 7 of `/pr-watch-fix`. Then update the title and description of the pull request so they cover its full scope.
 2. Invoke the `/pr-watch-fix` skill, even when the review changed nothing. It waits for CI, fixes the failures, and stops when the pull request is green or when it needs the user.
 
 ## Final report
 
-Pull request URL, CI state, what the review changed, and what could not be tested.
+Check a last time that the pull request description covers its full scope, CI fixes included. Then report: pull request URL, CI state, what the review changed, and what could not be tested.
 
 ## Important
 

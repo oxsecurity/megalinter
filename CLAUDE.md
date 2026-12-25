@@ -136,6 +136,7 @@ These rules apply to **every** skill, agent, and direct action that produces a c
 - **Never push to `main`/`master`.** If the current branch is the default branch, create a new branch first.
 - **Never `--force`, `--no-verify`, or rewrite published history.** `--force-with-lease` is allowed only in the documented MegaLinter-bot rebase case in `/pr-watch-fix`.
 - **Stage by path.** Never `git add -A` / `git add .`.
+- **Keep the PR title and description up to date.** After every push to an open PR, check that they still cover its full scope (`git diff origin/main...HEAD`), and update them when they do not. `gh pr edit` can fail on the Projects (classic) deprecation without changing anything: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<number> -f title="..." -F body=@<file>`.
 
 ## Claude Code Agents
 
