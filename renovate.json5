@@ -219,13 +219,12 @@
       ],
     },
     {
-      // Keep the betterleaks linter and the secret-masking ruleset pin
-      // (megalinter/constants.py) in the same PR so they never drift apart
-      groupName: 'betterleaks',
+      // The secret-masking ruleset (megalinter/constants.py) stays on betterleaks v1:
+      // Python can not safely run many regexes of the v2 rules
       matchPackageNames: [
-        'ghcr.io/betterleaks/betterleaks',
         'betterleaks/betterleaks',
       ],
+      allowedVersions: '<2',
     },
   ],
   customManagers: [
