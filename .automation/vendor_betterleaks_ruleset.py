@@ -60,8 +60,8 @@ BOUNDED_EMAIL_LOCAL_PART_REGEX = "[a-z0-9_+%.-]{1,64}@"
 # between them (2 seconds for "<password>" and 500 spaces), unless they are possessive
 SPACES_REGEX = r"[ \t]*(?:\r?\n[ \t]*)?"
 POSSESSIVE_SPACES_REGEX = r"[ \t]*+(?:\r?\n[ \t]*+)?"
-# First argument of calls like login("user", "password"). Its leading spaces are already
-# in the characters allowed after them: 26 seconds for "login(" and 6000 tabs
+# First argument of the calls to a login function. Its leading spaces are already in the
+# characters allowed after them: 26 seconds for 6000 tabs after the parenthesis
 LOGIN_ARGUMENT_REGEX = r"\([ \t]*[^,()\r\n]{1,250}"
 SIMPLE_LOGIN_ARGUMENT_REGEX = r"\([^,()\r\n]{1,250}"
 
