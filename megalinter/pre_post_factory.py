@@ -94,7 +94,7 @@ def run_commands(all_commands, log_key, mega_linter, linter=None):
     if all_commands is None:
         logging.debug(f"{log_key} No commands declared in user configuration")
         return pre_commands_results
-    if config.native_repo_untrusted():
+    if config.repository_commands_allowed() is False:
         # Commands added by MegaLinter linter classes (tflint --init...) are not repository content
         repository_commands = [
             command_info
@@ -107,9 +107,9 @@ def run_commands(all_commands, log_key, mega_linter, linter=None):
         if len(repository_commands) > 0:
             logging.warning(
                 f"{log_key} Skipped {len(repository_commands)} command(s) declared in the "
-                "repository configuration (native mode): trust the repository with "
-                "--trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the environment) "
-                "to run them on this machine"
+                "repository configuration (native mode): approve the repository with "
+                "--approve-repo, or trust it for this run with --trust-repo-commands (or "
+                "NATIVE_TRUST_REPO_COMMANDS=true in the environment), to run them on this machine"
             )
         all_commands = [
             command_info

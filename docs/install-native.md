@@ -54,7 +54,7 @@ To do it by hand instead:
     npx mega-linter-runner@beta --native
     ```
 
-While native mode is in beta, use the beta of `mega-linter-runner` (`@beta`): released versions older than native mode do not know these options. Native mode uses the latest beta of MegaLinter by default: pass `--release <version>` only to pin an exact version.
+While native mode is in beta, use the beta of `mega-linter-runner` (`@beta`): released versions older than native mode do not know these options. Native mode uses the latest beta of MegaLinter by default: define `NATIVE_VERSION` in `.mega-linter.yml` to [pin an exact version](#pin-the-version), or pass `--release <version>`.
 
 The linter keys are the ones used everywhere else in MegaLinter (`ENABLE_LINTERS`, `DISABLE_LINTERS`...). Each [linter page](supported-linters.md) has a "native mode" section with its key and the platforms it supports.
 
@@ -189,7 +189,7 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 
 ## Security model
 
-- Commands declared by the analyzed repository (`PRE_COMMANDS`, `POST_COMMANDS`), `PLUGINS`, remote `EXTENDS`, remote `LINTER_RULES_PATH` / `<LINTER>_RULES_PATH`, `<LINTER>_CLI_EXECUTABLE` and the servers it declares (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`... see [remote configuration fetches](config-variables-security.md#remote-configuration-fetches)) are **ignored** in native mode, because they would run on your machine with your privileges. Use `--trust-repo-commands` (or `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, never in `.mega-linter.yml`) only for a repository you fully trust. It is not available with `--native-setup`: set up native mode first, then run `--native --trust-repo-commands`.
+- Commands declared by the analyzed repository (`PRE_COMMANDS`, `POST_COMMANDS`), `PLUGINS`, remote `EXTENDS`, remote `LINTER_RULES_PATH` / `<LINTER>_RULES_PATH`, `<LINTER>_CLI_EXECUTABLE` and the servers it declares (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`... see [remote configuration fetches](config-variables-security.md#remote-configuration-fetches)) are **ignored** in native mode, because they would run on your machine with your privileges. Use `--trust-repo-commands` (or `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, never in `.mega-linter.yml`) only for a repository you fully trust. To allow only its commands, until its configuration changes, [approve it](#approve-a-repository). It is not available with `--native-setup`: set up native mode first, then run `--native --trust-repo-commands`.
 - Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`, in the environment.
 - The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
@@ -207,6 +207,8 @@ Run everything through `mega-linter-runner`, which calls the `megalinter` engine
 | `mega-linter-runner --install-linters [KEY...]` | Install the given linters, or the ones of `NATIVE_LINTERS`                                      |
 | `mega-linter-runner --uninstall-linters KEY...` | Remove installed linters                                                                        |
 | `mega-linter-runner --list-linters [--json]`    | Show the native status of every linter                                                          |
+| `mega-linter-runner --install-hooks [HOOK...]`  | Install the [git hooks](#git-hooks) (`--uninstall-hooks` removes them)                          |
+| `mega-linter-runner --approve-repo`             | [Approve the repository](#approve-a-repository) (`--revoke-repo` removes the approval)          |
 | `mega-linter-runner --doctor`                   | Check Git Bash, uv, runtimes and the install folder                                             |
 | `mega-linter-runner --prune-cache`              | Empty the download and linter caches                                                            |
 
@@ -231,9 +233,74 @@ With `--release beta`, the runner looks for a new beta on PyPI at most once an h
 
 MegaLinter runs the linters in parallel **threads**: they start instantly, where a worker process loaded MegaLinter again (about a second on Windows and macOS). Each linter still runs in its own process, so the linters use all your cores.
 
+## Git hooks
+
+Native mode is fast enough to check each commit. MegaLinter installs its git hooks itself, so you do not need another tool:
+
+```shell
+npx mega-linter-runner@beta --native-setup    # once by repository: choose the linters
+npx mega-linter-runner@beta --install-hooks   # once by clone
+```
+
+| Hook                   | What it checks                                                                                                             |
+|:-----------------------|:---------------------------------------------------------------------------------------------------------------------------|
+| `pre-commit` (default) | The **staged files**, with the linters of `NATIVE_LINTERS`, except the ones running in project mode. Their fixes are added to the commit |
+| `pre-push`             | The whole repository, with all the linters of `NATIVE_LINTERS`. Nothing is fixed                                           |
+
+Choose them with `--install-hooks pre-commit pre-push`.
+
+- **What you commit is what is checked**: when a file has other changes that are not staged, its staged content is linted, then your changes are put back. If the hook is killed, the next one puts them back
+- **Your unstaged changes are never fixed**: when such a file needs a fix, the commit stops, and the fixed version is kept next to it in `~/.megalinter`
+- Fixes follow `APPLY_FIXES` of your configuration (`all` when it is not defined)
+- `git commit <files>` stops when a file is fixed: check it, then commit again
+- Skip a linter once with `DISABLE_LINTERS=PYTHON_BLACK git commit`, or the hook with `git commit --no-verify`
+- Run the hook without committing with `git hook run pre-commit`
+- Upgrade: run `--install-hooks` again. A hook keeps the version it was installed with, and tells when `NATIVE_VERSION` is different
+- An existing hook is never replaced, unless you add `--force`: it is then kept, and `--uninstall-hooks` puts it back. When `core.hooksPath` is defined (husky...), nothing is installed
+
+### Security of the hooks
+
+A hook runs by itself, also on the branch of someone else that you just checked out. So:
+
+- It calls the verified MegaLinter install by its absolute path: nothing is resolved from the repository, and `npx` is not used
+- It never installs a linter or a runtime: the commit stops when one is missing. `--install-hooks` installs them
+- Until you **approve the repository**, it only runs the linters that no configuration can make run code (black, ruff, yamllint, hadolint, shellcheck, shfmt, editorconfig-checker, typos, rumdl, dotenv-linter), when the repository does not define their `ARGUMENTS`. The other ones (eslint, prettier, pylint...) are skipped, and named in a warning
+
+### Approve a repository
+
+```shell
+npx mega-linter-runner@beta --approve-repo
+```
+
+It shows what you allow, then asks for a confirmation, in a terminal only. On this machine, for this folder:
+
+- The git hooks run all the linters of `NATIVE_LINTERS`
+- The `PRE_COMMANDS` and `POST_COMMANDS` of the repository run, in the hooks and with `--native`. In the `pre-commit` hook, `MEGALINTER_STAGED_FILES` is the path of a text file listing the staged files, one by line. Set `continue_if_failed: false` to stop the commit when a command fails
+
+```yaml
+PRE_COMMANDS:
+  - command: ./scripts/check-licenses.sh
+    cwd: workspace
+    continue_if_failed: false
+```
+
+The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes: you are told to review it and to approve it again. Remove it with `--revoke-repo`.
+
+The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the [security model](#security-model) stay active (servers, executables, remote configuration, plugins).
+
+## Pin the version
+
+Define `NATIVE_VERSION` in `.mega-linter.yml`, so that all the contributors run the same version of MegaLinter and of its linters:
+
+```yaml
+NATIVE_VERSION: "X.Y.Z"
+```
+
+Only an exact version is accepted. The versions older than the protections described in the [security model](#security-model) are refused. `--release` has priority over it.
+
 ## Pre-commit hook
 
-Native mode makes MegaLinter fast enough to run on each commit with [pre-commit](https://pre-commit.com/):
+MegaLinter also works as a hook of [pre-commit](https://pre-commit.com/), if you already use this framework. Use it instead of `--install-hooks`, not with it:
 
 ```yaml
 repos:
@@ -260,6 +327,7 @@ repos:
 | Variable                      | Default         | Description                                                              |
 |:------------------------------|:----------------|:-------------------------------------------------------------------------|
 | `NATIVE_LINTERS`              | empty           | Linters allowed to run natively (keys, or `all`)                         |
+| `NATIVE_VERSION`              | latest beta     | Exact version of MegaLinter to run, see [Pin the version](#pin-the-version) |
 | `NATIVE_INSTALL_RUNTIMES`     | `ask`           | `ask`, `auto` or `never`                                                 |
 | `NATIVE_MISSING_LINTERS`      | `install`       | `install`, `skip` or `fail` for a listed linter that is not installed    |
 | `NATIVE_ENV_ALLOWLIST`        | empty           | Extra environment variables given to the linters                         |

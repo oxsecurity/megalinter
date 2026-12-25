@@ -200,9 +200,14 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
    - **On commit and push**: `megalinter-native-incremental`, plus `megalinter-native-full` on push
    - **No hooks**: skip the rest of this step
 
-   Say before they answer that the hooks run `NATIVE_LINTERS`, **apply fixes** to the committed files, block the commit or push on an error, and that each teammate has to run `pre-commit install` once.
+   Say before they answer that the hooks run `NATIVE_LINTERS`, **apply fixes** to the committed files, block the commit or push on an error, and that each teammate has to install them once.
 
-   If they accept:
+   When the repository has no `.pre-commit-config.yaml` and `<runner> --help` lists `--install-hooks`, use the git hooks of MegaLinter, without the pre-commit framework, then stop here:
+
+   - Run `<runner> --install-hooks` (`<runner> --install-hooks pre-commit pre-push` for the commit and push choice). Each teammate runs it once. When it says that a hook already exists, ask the user before adding `--force`
+   - The hooks skip the linters able to run code of the repository until the user approves it. **Never approve it yourself**: ask the user to review the configuration, then to run `<runner> --approve-repo` in their own terminal
+
+   With an existing `.pre-commit-config.yaml` (or an older runner), use pre-commit:
 
    1. Take the newest `vX.Y.Z` tag, and check that it ships the native hooks:
 

@@ -293,6 +293,108 @@ describe("mega-linter-runner native mode", () => {
       });
     });
 
+    it("builds the git hooks and approval commands", () => {
+      const runner = makeRunner(async () => {});
+      const input = ["--input", path.resolve("/work")];
+      const hooks = {
+        installHooks: true,
+        force: true,
+        _: ["pre-commit", "pre-push"],
+        path: "/work",
+      };
+      assert.deepStrictEqual(runner.buildArguments(hooks), [
+        "install-hooks",
+        "pre-commit",
+        "pre-push",
+        "--force",
+        ...input,
+      ]);
+      assert.strictEqual(
+        runner.buildEnvironment(hooks).MEGALINTER_FILES_TO_LINT,
+        undefined,
+      );
+      for (const [flag, command] of [
+        ["--uninstall-hooks", "uninstall-hooks"],
+        ["--approve-repo", "approve-repo"],
+        ["--revoke-repo", "revoke-repo"],
+      ]) {
+        const options = optionsDefinition.parse([
+          "node",
+          "mega-linter-runner",
+          flag,
+          "--path",
+          "/work",
+        ]);
+        runner.assertSupportedOptions(options);
+        assert.deepStrictEqual(runner.buildArguments(options), [
+          command,
+          ...input,
+        ]);
+      }
+    });
+
+    it("reads the version pinned by the repository", () => {
+      const runner = makeRunner(async () => {});
+      const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "ml-pin-"));
+      const configFile = path.join(workspace, ".mega-linter.yml");
+      assert.strictEqual(runner.readPinnedVersion(workspace), null);
+      fs.writeFileSync(configFile, "MEGALINTER_VERSION: v10\n");
+      assert.strictEqual(runner.readPinnedVersion(workspace), null);
+      for (const version of ["10.3.0", "10.3.0.post0.dev20270101000000"]) {
+        fs.writeFileSync(configFile, `NATIVE_VERSION: "${version}"\n`);
+        assert.strictEqual(runner.readPinnedVersion(workspace), version);
+      }
+      for (const version of ["beta", "10.3", "../../evil", "[1]"]) {
+        fs.writeFileSync(configFile, `NATIVE_VERSION: ${version}\n`);
+        assert.throws(
+          () => runner.readPinnedVersion(workspace),
+          /Invalid NATIVE_VERSION/,
+        );
+      }
+    });
+
+    it("refuses a repository pinning an engine without protections", async () => {
+      for (const library of [["Lib"], ["lib", "python3.14"]]) {
+        const started = [];
+        const runner = makeRunner(async () => {}, {
+          whichFn: async () => "uv",
+          platform: "linux",
+          arch: "x64",
+          spawnSyncFn: (command, args) => {
+            started.push(args);
+            return { status: 0 };
+          },
+        });
+        const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "ml-pin-"));
+        fs.writeFileSync(
+          path.join(workspace, ".mega-linter.yml"),
+          'NATIVE_VERSION: "10.2.0"\n',
+        );
+        const core = path.join(runner.home, "core", "10.2.0");
+        const folder = path.join(
+          core,
+          "venv",
+          ...library,
+          "site-packages",
+          "megalinter",
+          "native",
+        );
+        fs.mkdirSync(folder, { recursive: true });
+        fs.writeFileSync(path.join(core, ".ok"), "");
+        await assert.rejects(
+          runner.run({ native: true, path: workspace }),
+          /too old/,
+        );
+        assert.strictEqual(started.length, 0);
+        // The user can still choose it
+        await runner.run({ native: true, path: workspace, release: "10.2.0" });
+        assert.strictEqual(started.length, 1);
+        fs.writeFileSync(path.join(folder, "host_env.py"), "");
+        await runner.run({ native: true, path: workspace });
+        assert.strictEqual(started.length, 2);
+      }
+    });
+
     it("builds the native-setup command, with or without linter keys", () => {
       const runner = makeRunner(async () => {});
       assert.deepStrictEqual(

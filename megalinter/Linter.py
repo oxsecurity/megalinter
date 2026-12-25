@@ -184,6 +184,8 @@ class Linter:
         # Native mode: the files linted without any problem are not linted again while
         # unchanged ({config_files: [...]}: files the linter finds by itself)
         self.native_results_cache = None
+        # False only when no configuration of the repository can make the linter run code
+        self.can_run_repository_code = True
         # Native mode: True when this run is the first one of the installed linter, which
         # is much slower than the next ones (fresh install being scanned and compiled)
         self.native_first_run = None

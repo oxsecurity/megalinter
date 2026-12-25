@@ -99,6 +99,9 @@ class Megalinter:
         self.tips = []
         self.skipped_linters_details = []
 
+        # Files of the commit, given by the native git hooks
+        self.files_to_lint: list | None = None
+
         # megalinter_exec cli variables
         self.cli = params["cli"] if "cli" in params else False
         self.arg_input = None
@@ -995,6 +998,7 @@ class Megalinter:
                 "Skipped linters (not listed in NATIVE_LINTERS): "
                 + ", ".join(sorted(linter.name for linter in selection.not_listed))
             )
+        self.skip_unapproved_linters(selection)
         installer = NativeInstaller(self.request_id)
         missing_policy = config.get(
             self.request_id, "NATIVE_MISSING_LINTERS", "install"
@@ -1039,6 +1043,33 @@ class Megalinter:
             raise NativeError("\n".join(errors))
         self.linters = ready_linters
 
+    # The git hooks run by themselves, also after checking out the branch of someone else: the
+    # linters able to run code of the repository wait for the approval of the user
+    def skip_unapproved_linters(self, selection):
+        if (
+            os.environ.get("MEGALINTER_GIT_HOOK", "false") != "true"
+            or config.repository_commands_allowed()
+        ):
+            return
+        skipped = [
+            linter
+            for linter in selection.selected
+            if native_selection.can_run_repository_code(self.request_id, linter)
+        ]
+        if len(skipped) == 0:
+            return
+        selection.selected = [
+            linter for linter in selection.selected if linter not in skipped
+        ]
+        for linter in skipped:
+            self.skipped_linters_details.append(
+                {"key": linter.name, "reason": "repository not approved"}
+            )
+        logging.warning(
+            native_selection.NOT_APPROVED_MESSAGE
+            + ", ".join(sorted(linter.name for linter in skipped))
+        )
+
     # A tool taken from the host can differ from the one of the Docker image used in CI
     def check_host_linter_version(self, linter, pinned_version):
         if pinned_version is None:
@@ -1082,7 +1113,18 @@ class Megalinter:
     def collect_files(self):
         # Collect not filtered list of files
         files_to_lint = config.get_list(self.request_id, "MEGALINTER_FILES_TO_LINT", [])
-        if len(files_to_lint) > 0:
+        if self.files_to_lint is not None:
+            excluded_directories = self._normalize_excluded_directories(
+                utils.get_excluded_directories(self.request_id)
+            )
+            files_to_lint = all_files = [
+                file_to_lint
+                for file_to_lint in self.files_to_lint
+                if not self._is_in_excluded_directory(
+                    file_to_lint, excluded_directories
+                )
+            ]
+        elif len(files_to_lint) > 0:
             # Files sent as input parameter
             all_files = list()
             for file_to_lint in files_to_lint:

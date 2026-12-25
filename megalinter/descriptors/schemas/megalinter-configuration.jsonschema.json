@@ -20759,6 +20759,18 @@
       "x-order": 700115,
       "x-section": "OUTPUT"
     },
+    "NATIVE_VERSION": {
+      "description": "Native mode: exact version of MegaLinter to use (PyPI package), so that all the contributors of the repository run the same one. --release of mega-linter-runner has priority",
+      "examples": [
+        "10.3.0"
+      ],
+      "pattern": "^\\d+\\.\\d+\\.\\d+(\\.post\\d+\\.dev\\d+)?$",
+      "title": "Native mode version",
+      "type": "string",
+      "x-category": "GENERAL",
+      "x-order": 910100,
+      "x-section": "MISC"
+    },
     "OLLAMA_BASE_URL": {
       "default": "http://localhost:11434",
       "description": "Base URL to connect to Ollama server, with or without the /api segment. /api/generate is appended to it",

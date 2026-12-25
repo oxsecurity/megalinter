@@ -33,6 +33,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Core
 
+  - **Git hooks without the pre-commit framework** (native mode, beta): `npx mega-linter-runner@beta --install-hooks` checks each commit with your `NATIVE_LINTERS`, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
+    - Only the **staged content** is checked, fixes are added to the commit, and your unstaged changes are kept as they are. A `pre-push` hook is available too
+    - **Secure by default**: until you approve a repository with `--approve-repo`, the hooks skip the linters able to run its code (eslint, pylint...). The approval ends when its configuration changes
+    - `--approve-repo` also allows the `PRE_COMMANDS` / `POST_COMMANDS` of the repository in native mode, for your own checks
+    - The `megalinter-native-*` hooks for [pre-commit](https://megalinter.io/latest/install-native/#pre-commit-hook) are still available
+  - New **`NATIVE_VERSION`** variable, to run the same version of MegaLinter on the machines of all contributors, see [Pin the version](https://megalinter.io/latest/install-native/#pin-the-version)
   - **Faster repeated runs in native mode**, see [Faster repeated runs](https://megalinter.io/latest/install-native/#faster-repeated-runs):
     - New **results cache**: the files that black, flake8, yamllint, markdownlint, jsonlint or prettier found without any problem are **not linted again** while they and the configuration stay the same, even when the run found problems in other files. Disable it with **`NATIVE_RESULTS_CACHE: false`**, or for one linter with `<LINTER_KEY>_NATIVE_RESULTS_CACHE: false`
     - **eslint, prettier, stylelint and cspell keep their own cache** between runs, in `~/.megalinter/cache/linters`, and analyze again only the files that changed (not for eslint configurations enabling type-aware rules, whose results depend on other files). Disable it with **`NATIVE_LINTER_CACHE: false`**, or for one linter with `<LINTER_KEY>_NATIVE_CACHE: false`
@@ -363,6 +369,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - mega-linter-runner
 
+  - New options **`--install-hooks`**, `--uninstall-hooks`, **`--approve-repo`** and `--revoke-repo`, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
   - **`--custom-flavor-setup --no-prompt`** now asks nothing: the linters come from `--custom-flavor-linters`, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts
   - **Starts about 1.2 s faster** on every command other than `--install`, `--upgrade` and `--custom-flavor-setup`, which are the only ones that need the generators
 
@@ -384,6 +391,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Agent Skills
 
+  - **megalinter-setup** now proposes the git hooks of MegaLinter, without the pre-commit framework, when the repository does not use it
   - **megalinter-fix** is installed again by `npx skills add oxsecurity/megalinter/skills`: its description was not valid YAML, so the command installed only three of the four skills
   - **megalinter-check** no longer force-pushes: after MegaLinter pushed its own fix commit, it pulls it and **pushes an empty commit** to re-run the checks. Coding agents in an automatic permission mode refused the force-push, and the pull request stayed without checks
   - **megalinter-setup** now excludes generated and vendored folders with a **plain regular expression** such as `(web/dist/|web/vendor/)`, or `ADDITIONAL_EXCLUDED_DIRECTORIES`: MegaLinter forwards those folders to the scanners that read the whole repository, instead of a regex with backslash alternatives for Windows that MegaLinter can not read, and an extra exclusion in each scanner's own config

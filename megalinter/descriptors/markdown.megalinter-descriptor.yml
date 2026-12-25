@@ -183,6 +183,7 @@ linters:
           url: https://github.com/darkriszty/MarkdownTablePrettify-VSCodeExt
   # rumdl
   - linter_name: rumdl
+    can_run_repository_code: false
     can_output_sarif: true
     is_formatter: true
     activation_rules:

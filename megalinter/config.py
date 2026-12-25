@@ -259,6 +259,16 @@ def native_repo_untrusted():
     ) and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
 
 
+# Commands of the repository (PRE_COMMANDS, POST_COMMANDS): also allowed when the user of
+# this machine approved the repository (mega-linter-runner --approve-repo). The variable is
+# set by the command line of native mode, from the approvals stored in MEGALINTER_HOME
+def repository_commands_allowed():
+    return not native_repo_untrusted() or (
+        os.environ.get("MEGALINTER_NATIVE", "false") == "true"
+        and os.environ.get("NATIVE_REPO_APPROVED", "false") == "true"
+    )
+
+
 # Only the environment can allow remote configuration on private addresses:
 # .mega-linter.yml belongs to the analyzed repository, which must not be able to
 # allow it for itself
