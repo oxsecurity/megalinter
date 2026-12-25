@@ -44,8 +44,8 @@
   },
   packageRules: [
     {
-      // Alpine packages installed with apk. Change the branch here together with the
-      // Alpine version of the base images.
+      // Alpine packages installed with apk. .automation/build.py sets the branch from the
+      // Alpine version of the base image (Dockerfile).
       // No minimumReleaseAge: Alpine deletes a build when it publishes the next one, so
       // waiting breaks the build of the images.
       matchManagers: [

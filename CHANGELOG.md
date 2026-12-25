@@ -480,7 +480,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
-  - **Renovate** reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait
+  - **Renovate** reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait. The build keeps the Alpine branch in sync with the base image
   - **Build & Deploy - BETA Flavors** builds the flavors **per platform**, like BETA/Linters:
     - Each platform image is pushed by digest, then a **BETA/Flavors Merge** job publishes the `beta` manifest list of each flavor once every build is done
     - When one platform of a flavor uploaded no digest, the merge job fails for that flavor and its previous `beta` image stays in place: a `beta` image never misses a platform, and the other flavors are still published
