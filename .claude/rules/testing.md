@@ -29,7 +29,7 @@ globs: ["megalinter/tests/**/*.py", ".automation/test/**"]
 - Poisons may be vacuous for tools that natively skip the directory (dot-folder-skipping globs, verified-only secret scanners): they never false-fail, so that is acceptable
 
 ## Running Tests
-- Linter tests require Docker because the actual linter tools are not installed locally
+- Linter tests need the linter images, because the actual linter tools are not installed locally: CI runs them. Never run Docker containers locally, unless the user explicitly asks for it
 - Use the `TEST_KEYWORDS` environment variable to filter tests (e.g., `TEST_KEYWORDS=python_ruff_test`)
 - pytest is used with `pytest-xdist` for parallel execution, `pytest-timeout` (300s), and `pytest-rerunfailures`
 

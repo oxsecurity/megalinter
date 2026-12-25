@@ -129,7 +129,9 @@ Run `make megalinter-build` to auto-generate Dockerfiles, test classes, schemas.
 
 **Do NOT run `make megalinter-build-with-doc`** — documentation is handled by auto-update workflows and generating it in PRs causes merge conflicts.
 
-## Step 6 — Validate in Docker
+## Step 6 — Validate in CI
+
+CI runs the linter tests: push with `TEST_KEYWORDS=<linter>_test` in the commit message body. **Docker only on explicit request**: see `CLAUDE.md` → **Testing**. Only when the user asked for it:
 
 ```bash
 LINTER="<descriptor_id_lowercase>_<linter_name>"

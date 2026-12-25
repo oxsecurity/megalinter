@@ -412,7 +412,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
-  - The **`/implement`** contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs `/code-review high --fix`, tests again, then hands off to `/pr-watch-fix`
+  - The **`/implement`** contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs `/code-review high --fix`, tests again, then hands off to `/pr-watch-fix`. Contributor skills and agents no longer run Docker containers locally unless the user asks for it (`/test`): CI runs the linter tests
   - Server: uploaded file names and `fileUploadId` values are sanitized by the new `server/uploads.py`, shared by the API and the worker
   - Server: the worker treats the submitted workspace as untrusted, like native mode (`config.native_repo_untrusted()` is also true when `MEGALINTER_SERVER=true`), and `config.drop_repository_executables()` drops the `<LINTER>_CLI_EXECUTABLE` coming from the repository configuration
   - **chktex** (`LATEX_CHKTEX`): the `ghcr.io/assignuser/chktex-alpine` image is pinned to a versioned tag (`LATEX_CHKTEX_IMAGE_VERSION`, updated by Renovate) instead of `latest`

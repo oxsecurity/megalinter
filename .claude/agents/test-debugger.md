@@ -1,6 +1,6 @@
 ---
 name: test-debugger
-description: Debug failing MegaLinter linter tests. Use when tests fail, test fixtures need fixing, or Docker-based test execution needs troubleshooting.
+description: Debug failing MegaLinter linter tests. Use when tests fail, or test fixtures need fixing.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: high
@@ -45,9 +45,11 @@ Then run `make megalinter-build` to regenerate the test file.
    - Linter behavior differs between host OS and Docker container (Linux Alpine)
    - Config file in `.automation/test/` overriding expected behavior
 
-## Reproducing in Docker (Required)
+## Reproducing
 
-Linters are NOT installed locally. Always test inside Docker:
+Linters are NOT installed locally: diagnose from the CI logs, and let CI verify the fix.
+
+**Docker only on explicit request**: see `CLAUDE.md` → **Testing**. Run these commands only when your prompt says that the user asked for it:
 
 ```bash
 LINTER="<descriptor_id_lowercase>_<linter_name>"

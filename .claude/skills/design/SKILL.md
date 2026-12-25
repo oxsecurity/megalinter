@@ -41,7 +41,7 @@ Your goal is to design a solution and produce a technical specification. Respect
    - **Descriptor property table** — every property to set, with values.
    - **Dependencies** — packages, versions, datasources.
    - **Platforms** — amd64/arm64 plan and any install overrides.
-   - **Testing approach** — fixtures and the Docker command that will validate.
+   - **Testing approach** — fixtures, local checks without Docker, and the `TEST_KEYWORDS` that CI will run.
    - **Documentation** — descriptor metadata that drives auto-generated docs (`linter_text`, `linter_rules_url`, `ide`, `examples`). Do not plan to run `make megalinter-build-with-doc`.
    - **CHANGELOG** — proposed entry under `## [beta] (master)`, or "skip" with reason (routine version bump / CVE-ignore / internal-only).
    - **Risks & trade-offs** — performance, breaking changes, flavor membership impact.

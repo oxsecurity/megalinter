@@ -38,7 +38,7 @@ Steps:
      - A parse-error-only fixture reporting a different error count per OS: prefer fixtures with real lint findings
      - Host-provided tools (`runtime_provided`) run the runner's version and their tests are non-blocking
    - Add the `native-full-matrix` label to a PR to run all 5 platforms (pull requests run Linux x86-64 only); never install linters natively on your machine to reproduce, CI does it
-7. Reproduce in Docker (required — linters are not installed locally):
+7. Diagnose from the CI logs, and let CI verify the fix (linters are not installed locally). **Docker only on explicit request**: see `CLAUDE.md` → **Testing**. Only when the user asked to reproduce locally:
    ```bash
    LINTER="<descriptor_id_lowercase>_<linter_name>"
    docker buildx build --platform linux/amd64 --file linters/$LINTER/Dockerfile --tag $LINTER .

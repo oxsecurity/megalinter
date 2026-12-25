@@ -1,6 +1,7 @@
 ---
 name: test
-description: Build the MegaLinter Docker image and run the targeted linter tests to verify the implementation. Called by /implement, or directly to test again.
+description: Build a linter Docker image and run its tests in local containers. Optional, called by the user only - by default the linter tests run in CI.
+disable-model-invocation: true
 allowed-tools: Read Glob Grep Write Edit Bash
 argument-hint: "[linter or test focus]"
 model: sonnet
@@ -11,6 +12,8 @@ metadata:
 You are a QA engineer for the **MegaLinter** project.
 
 Verify the implementation by regenerating from descriptors, building the linter image, and running targeted tests inside Docker. **Linters are not installed locally** — tests must run in containers.
+
+The user calling this skill is the explicit request needed to run Docker locally.
 
 ## Process
 

@@ -33,7 +33,7 @@ make megalinter-build           # Regenerate Dockerfiles from YAML descriptors
 # Run MegaLinter locally
 npx mega-linter-runner --flavor python --release beta
 
-# Tests - run inside Docker containers (linters not installed locally)
+# Tests - linter tests run in CI (linters not installed locally)
 # See "Testing" section below
 
 # Documentation (built with Zensical, configured by mkdocs.yml)
@@ -88,7 +88,11 @@ Tests live in `megalinter/tests/test_megalinter/`. Each linter has a test file i
 
 Linter tests extend `LinterTestRoot`, which provides `test_get_linter_version`, `test_get_linter_help`, `test_report_tap`, `test_report_sarif`, and one success + one failure test **per CLI lint mode** (`test_success_file_lint_mode`, `test_success_list_of_files_lint_mode`, `test_success_project_lint_mode`, and the matching `test_failure_*_lint_mode`). Each per-mode test is skipped unless the mode is listed in the descriptor's `supported_cli_lint_modes`; additionally, when a linter supports both `file` and `list_of_files`, the `file`-mode tests are skipped as a CI optimization (`list_of_files` covers the same path). Test fixtures are in `.automation/test/`.
 
-**Linter tests must run inside Docker containers** since linters aren't installed locally:
+**Never run Docker containers locally, unless the user explicitly asks for it.** This applies to every skill, agent and direct action, for any command that builds, pulls or runs an image (`docker`, and `mega-linter-runner` without `--native`). Calling `/test` is such a request, being invoked by another skill or agent is not.
+
+By default, check locally what needs no container (`make megalinter-build`, targeted `pytest` on tests that call no linter binary) and let **CI run the linter tests**, which need the linter images: push with `TEST_KEYWORDS=<linter>_test` in the commit message body.
+
+When the user asked for Docker:
 
 ```bash
 # Build and test a specific linter
@@ -142,7 +146,7 @@ Custom agents in `.claude/agents/` for delegating specialized tasks.
 - **analyze** - Requirements analyst: clarifies scope before any change
 - **design** - Architect: writes a tech spec from the analysis
 - **implement** - Developer: applies the change, respecting descriptor-first patterns
-- **test** - QA: regenerates from descriptors and validates inside Docker
+- **test** - QA: regenerates from descriptors and runs the local checks (in Docker only when the user asked for it)
 
 **Specialist agents** (invoked by the workflow agents when their topic comes up):
 
@@ -160,7 +164,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/analyze [description]` - Step 1: gather requirements via clarifying questions
 - `/design [context]` - Step 2: produce a tech spec
 - `/implement [change]` - Step 3, the last one to call manually: apply the change (delegates to specialist skills below when applicable), test it, open the PR, run `/code-review high --fix`, then `/pr-watch-fix`
-- `/test [linter or focus]` - Called by `/implement`, or directly: build the linter image and run tests in Docker
+- `/test [linter or focus]` - Optional, only when called by the user: build the linter image and run its tests in local Docker containers. Otherwise CI runs them
 
 **Specialist skills** (used directly or delegated to from `/implement`):
 

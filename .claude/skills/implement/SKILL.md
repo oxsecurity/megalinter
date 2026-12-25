@@ -75,11 +75,13 @@ Continue iterating until the change is complete. Do not stop to ask whether to c
 
 ## Phase 2 — Test
 
-Invoke the `/test` skill on the linters and modules you changed, and fix what fails until it passes.
+Never run Docker containers, unless the user explicitly asked for it. Run every check that needs none:
 
-When Docker can not be used on this machine, run every check that does not need it (build, targeted pytest, native or `npx` runs of the tool on the fixtures) and leave the linter tests to CI. Say so in the final report.
+- `make megalinter-build` succeeds, and regenerates only the files expected from the change
+- Python changes: targeted `pytest` on the tests that call no linter binary
+- Other changes: the matching local check (`npm test` in `mega-linter-runner/`, validation of a configuration file...)
 
-Do not go further while a test fails because of the change.
+Fix what fails, and do not go further while a check fails because of the change. CI runs the linter tests in Phase 5.
 
 ## Phase 3 — Commit, push and create the pull request
 
@@ -110,6 +112,6 @@ Pull request URL, CI state, what the review changed, and what could not be teste
 - Do not add abstractions, fallbacks, feature flags, or backwards-compatibility shims the change doesn't need.
 - Do not leave half-finished implementations or `// removed` placeholder comments.
 - Default to no comments — add one only when the WHY is non-obvious.
-- Linters are NOT installed locally: they are validated inside Docker, by `/test` or by CI.
+- Linters are NOT installed locally: CI validates them.
 
 $ARGUMENTS

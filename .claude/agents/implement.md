@@ -76,4 +76,4 @@ Continue iterating until all changes are implemented. Do not stop to ask whether
 - Do not introduce abstractions, fallbacks, feature flags, or backwards-compatibility shims that the change doesn't actually need.
 - Do not leave half-finished implementations or `// removed` placeholder comments.
 - Default to writing no comments — only add a comment when the WHY is non-obvious.
-- Linters are NOT installed locally. Final validation must happen inside Docker (the `test` agent / `/test` skill handles that).
+- Linters are NOT installed locally. CI validates them. Never run Docker containers, unless your prompt says that the user asked for it.
