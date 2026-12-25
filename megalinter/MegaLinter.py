@@ -1594,6 +1594,7 @@ class Megalinter:
         # Don't initialize reports if report folder is none or false
         if not utils.can_write_report_files(self):
             return
+        self.check_report_folder_links()
         # Initialize output dir
         os.makedirs(self.report_folder, exist_ok=True)
         # Clear report folder if requested
@@ -1603,6 +1604,19 @@ class Megalinter:
             )
             shutil.rmtree(self.report_folder, ignore_errors=True)
             os.makedirs(self.report_folder, exist_ok=True)
+
+    # A link of an untrusted repository must not make reports overwrite files of the machine
+    def check_report_folder_links(self):
+        if not config.native_repo_untrusted():
+            return
+        for repository in (self.workspace, self.github_workspace):
+            link = config.find_report_folder_link(self.report_folder, repository)
+            if link is not None:
+                raise NativeError(
+                    f"{link} is a symbolic link leaving the report folder: refusing to "
+                    "write reports through it. Remove it, or set REPORT_OUTPUT_FOLDER in "
+                    "the environment to a folder outside of the repository"
+                )
 
     def check_results(self):
         get_ci_provider(self.request_id).set_output(

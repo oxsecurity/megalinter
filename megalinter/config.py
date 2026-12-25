@@ -26,10 +26,16 @@ EXECUTABLE_VARIABLE_REGEX = re.compile(r"_CLI_EXECUTABLE$")
 # from, which secrets the linters receive, which folders are used
 HOST_VARIABLES = frozenset(
     [
+        # Branch the updated sources reporter commits and pushes the fixes to
+        "BITBUCKET_BRANCH",
+        "SYSTEM_PULLREQUEST_SOURCEBRANCH",
         "DEFAULT_WORKSPACE",
         "GITHUB_OUTPUT",
         "GITHUB_STEP_SUMMARY",
         "GITHUB_WORKSPACE",
+        # Installed in the certificates of the machine by the GitLab comment reporter
+        "GITLAB_CERTIFICATE_PATH",
+        "GITLAB_CUSTOM_CERTIFICATE",
         "MEGALINTER_HOME",
         "MEGALINTER_NATIVE",
         "NATIVE_ENV_ALLOWLIST",
@@ -340,7 +346,8 @@ def is_host_setting(key, value, workspace):
     return False
 
 
-# Strictly inside the workspace, symbolic links resolved, and not in its .git folder
+# Strictly inside the workspace, symbolic links resolved, and not in a .git folder (its
+# own one, or the one of a repository cloned in a subfolder)
 def is_safe_report_folder(value, workspace):
     if str(value).lower() in ("none", "false"):
         return True
@@ -352,8 +359,8 @@ def is_safe_report_folder(value, workspace):
         relative = os.path.relpath(folder, root)
     except ValueError:  # Another drive on Windows
         return False
-    first_part = relative.replace("\\", "/").split("/")[0]
-    return first_part.lower() not in (".", "..", ".git")
+    parts = relative.replace("\\", "/").lower().split("/")
+    return parts[0] not in (".", "..") and ".git" not in parts
 
 
 def is_relative_inside(value):
@@ -361,8 +368,35 @@ def is_relative_inside(value):
     return (
         not path.startswith("/")
         and re.match(r"^[A-Za-z]:", path) is None
-        and ".." not in path.split("/")
+        and not {"..", ".git"} & {*path.lower().split("/")}
     )
+
+
+# Symbolic link committed in the analyzed repository that would make the reports written
+# outside of the report folder, None when there is none. A report folder outside of the
+# repository was chosen in the environment: its links belong to the user
+def find_report_folder_link(report_folder, repository):
+    folder = os.path.abspath(report_folder)
+    path = os.path.abspath(repository)
+    try:
+        parts = os.path.relpath(folder, path).split(os.sep)
+    except ValueError:  # Another drive on Windows
+        return None
+    if parts[0] in (os.curdir, os.pardir):
+        return None
+    for part in parts:
+        path = os.path.join(path, part)
+        if os.path.islink(path) and not is_safe_report_folder(folder, repository):
+            return path
+    real_folder = os.path.realpath(folder)
+    for parent, directories, files in os.walk(folder):
+        for name in directories + files:
+            path = os.path.join(parent, name)
+            if os.path.islink(path) and not os.path.realpath(path).startswith(
+                real_folder + os.sep
+            ):
+                return path
+    return None
 
 
 # parent_url: URL the config was downloaded from, None for a local config

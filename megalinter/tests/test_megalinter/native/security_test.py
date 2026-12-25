@@ -165,10 +165,14 @@ class RepositoryHostSettingsTest(unittest.TestCase):
 
     def test_host_settings_are_dropped_when_untrusted(self):
         settings = {
+            "BITBUCKET_BRANCH": "main",
+            "SYSTEM_PULLREQUEST_SOURCEBRANCH": "main",
             "DEFAULT_WORKSPACE": self.outside,
             "GITHUB_OUTPUT": "file",
             "GITHUB_STEP_SUMMARY": "file",
             "GITHUB_WORKSPACE": self.outside,
+            "GITLAB_CERTIFICATE_PATH": "ca.crt",
+            "GITLAB_CUSTOM_CERTIFICATE": "certificate",
             "MEGALINTER_HOME": self.outside,
             "NATIVE_ENV_ALLOWLIST": ["MY_SECRET"],
             "NATIVE_INSTALL_RUNTIMES": "auto",
@@ -196,6 +200,18 @@ class RepositoryHostSettingsTest(unittest.TestCase):
         for name in names:
             with self.subTest(name=name):
                 self.assertNotEqual(config.get(request_id, name), self.outside)
+
+    # The server gives the whole configuration to the linters, without an allowlist
+    def test_code_loading_variables_do_not_reach_linters_of_the_server(self):
+        names = ["LD_PRELOAD", "DYLD_INSERT_LIBRARIES", "NODE_OPTIONS", "BASH_ENV"]
+        names += ["PYTHONPATH", "JAVA_TOOL_OPTIONS", "GIT_CONFIG_COUNT"]
+        request_id = self.load(
+            {name: "planted" for name in names}, mode="MEGALINTER_SERVER"
+        )
+        env = config.build_env(request_id)
+        for name in names:
+            with self.subTest(name=name):
+                self.assertNotIn(name, env)
 
     def test_repository_can_not_change_the_environment_of_linters(self):
         request_id = self.load(
@@ -247,6 +263,7 @@ class RepositoryHostSettingsTest(unittest.TestCase):
             (False, True),
             (self.workspace, False),
             (os.path.join(self.workspace, ".git", "hooks"), False),
+            (os.path.join(self.workspace, "sub", ".git", "hooks"), False),
             (os.path.join(self.workspace, "a", "..", ".."), False),
             (self.outside, False),
         ]:
@@ -263,6 +280,23 @@ class RepositoryHostSettingsTest(unittest.TestCase):
         request_id = self.load({"REPORT_OUTPUT_FOLDER": os.path.join(link, "reports")})
         self.assertFalse(config.exists(request_id, "REPORT_OUTPUT_FOLDER"))
 
+    @unittest.skipUnless(os.name == "posix", "Symbolic links need rights on Windows")
+    def test_links_leaving_the_report_folder_are_found(self):
+        reports = os.path.join(self.workspace, "megalinter-reports")
+        os.symlink(self.outside, reports)
+        self.assertEqual(
+            config.find_report_folder_link(reports, self.workspace), reports
+        )
+        os.remove(reports)
+        os.makedirs(os.path.join(reports, "logs"))
+        os.symlink("logs", os.path.join(reports, "inside"))
+        self.assertIsNone(config.find_report_folder_link(reports, self.workspace))
+        link = os.path.join(reports, "logs", "megalinter.log")
+        os.symlink(os.path.join(self.outside, ".bashrc"), link)
+        self.assertEqual(config.find_report_folder_link(reports, self.workspace), link)
+        # Folder chosen by the user, outside of the repository
+        self.assertIsNone(config.find_report_folder_link(reports, self.outside))
+
     def test_report_files_stay_in_the_report_folder(self):
         for name in (
             "LOG_FILE",
@@ -274,6 +308,9 @@ class RepositoryHostSettingsTest(unittest.TestCase):
                 ("reports/file.log", True),
                 ("none", True),
                 ("../file.log", False),
+                (".git/hooks/pre-commit", False),
+                ("sub/.GIT/hooks/pre-commit", False),
+                ("sub/.github/file.log", True),
                 ("a\\..\\..\\file.log", False),
                 ("/etc/file.log", False),
                 ("C:/file.log", False),

@@ -125,9 +125,14 @@ For the same reason, native mode ignores these settings when they come from the 
 - `MEGALINTER_HOME` and `NATIVE_INSTALL_RUNTIMES`: where linters are installed, and whether runtimes are installed without asking
 - `NATIVE_ENV_ALLOWLIST`, `<LINTER>_UNSECURED_ENV_VARIABLES`, `TERRAFORM_TFLINT_SECURED_ENV` and `SECURED_ENV_VARIABLES_DEFAULT`: which variables of your environment the linters receive (`SECURED_ENV_VARIABLES`, which only hides more of them, is still used)
 - System variables: `PATH`, `HOME`, `JAVA_HOME`, `PERL5LIB`, `HTTPS_PROXY`, `SSL_CERT_FILE`...
+- Variables making programs load other code: `LD_PRELOAD`, `NODE_OPTIONS`, `PYTHONPATH`, `BASH_ENV`, `JAVA_TOOL_OPTIONS`...
+- `GITLAB_CUSTOM_CERTIFICATE` and `GITLAB_CERTIFICATE_PATH`
 - `DEFAULT_WORKSPACE`, `GITHUB_WORKSPACE`, `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY`
-- `REPORT_OUTPUT_FOLDER`, when it is not a subfolder of the workspace
-- `LOG_FILE` and the file names and subfolders of the reporters, when they leave the report folder
+- `BITBUCKET_BRANCH` and `SYSTEM_PULLREQUEST_SOURCEBRANCH`: the branch where the fixes are pushed
+- `REPORT_OUTPUT_FOLDER`, when it is not a subfolder of the workspace, or is in a `.git` folder
+- `LOG_FILE` and the file names and subfolders of the reporters, when they leave the report folder or name a `.git` folder
+
+MegaLinter also stops when the report folder is inside the repository and contains (or is) a symbolic link leading outside of it.
 
 !!! warning
 

@@ -79,14 +79,47 @@ MACHINE_ENV_PREFIXES = ("LC_", "XDG_")
 ALLOWED_ENV_PREFIXES = MACHINE_ENV_PREFIXES + ("MEGALINTER_", "MEGALINTER")
 PATH_NAME = "PATH"
 
+# Variables making a program load code or options chosen by their value. Native mode does not
+# give them to the linters by default, but the server gives every variable of the configuration
+CODE_LOADING_ENV_NAMES = {
+    "BASH_ENV",
+    "CLASSPATH",
+    "DOTNET_STARTUP_HOOKS",
+    "GIT_EXTERNAL_DIFF",
+    "GIT_SSH",
+    "GIT_SSH_COMMAND",
+    "JAVA_TOOL_OPTIONS",
+    "JDK_JAVA_OPTIONS",
+    "_JAVA_OPTIONS",
+    "LUA_INIT",
+    "NODE_OPTIONS",
+    "NODE_PATH",
+    "PERL5DB",
+    "PERL5OPT",
+    "PHPRC",
+    "PHP_INI_SCAN_DIR",
+    "PYTHONHOME",
+    "PYTHONPATH",
+    "PYTHONSTARTUP",
+    "RUBYLIB",
+    "RUBYOPT",
+    "R_ENVIRON",
+    "R_ENVIRON_USER",
+    "R_LIBS",
+    "R_PROFILE",
+    "R_PROFILE_USER",
+}
+CODE_LOADING_ENV_PREFIXES = ("BASH_FUNC_", "DYLD_", "GIT_CONFIG", "LD_")
+
 
 # Variables of the machine that an analyzed repository must not define: they choose the
-# programs and libraries that are run (PATH, PERL5LIB, JAVA_HOME...) or where the downloads
+# programs and libraries that are run (PATH, LD_PRELOAD, JAVA_HOME...) or where the downloads
 # come from (proxies, certificates). Any case: "Path" is PATH on Windows
 def is_machine_env_name(name):
     upper = name.upper()
     return (
         upper == PATH_NAME
         or upper in ALLOWED_ENV_NAMES
-        or upper.startswith(MACHINE_ENV_PREFIXES)
+        or upper in CODE_LOADING_ENV_NAMES
+        or upper.startswith(MACHINE_ENV_PREFIXES + CODE_LOADING_ENV_PREFIXES)
     )
