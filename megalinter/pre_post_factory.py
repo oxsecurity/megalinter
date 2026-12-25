@@ -10,6 +10,12 @@ from megalinter import config, utils
 from megalinter.native.context import find_git_bash
 
 
+# Command added by a linter class of MegaLinter (tflint --init...). A configuration file can not
+# create this type: a key in the command could be written by the analyzed repository
+class InternalCommand(dict):
+    pass
+
+
 # User defined commands to run before running linters
 def run_pre_commands(mega_linter, tag="default"):
     return run_pre_post_commands("PRE_COMMANDS", "[Pre]", mega_linter, tag)
@@ -95,27 +101,20 @@ def run_commands(all_commands, log_key, mega_linter, linter=None):
         logging.debug(f"{log_key} No commands declared in user configuration")
         return pre_commands_results
     if config.native_repo_untrusted():
-        # Commands added by MegaLinter linter classes (tflint --init...) are not repository content
-        repository_commands = [
+        internal_commands = [
             command_info
             for command_info in all_commands
-            if not (
-                isinstance(command_info, dict)
-                and command_info.get("megalinter_internal") is True
-            )
+            if isinstance(command_info, InternalCommand)
         ]
-        if len(repository_commands) > 0:
+        skipped_number = len(all_commands) - len(internal_commands)
+        if skipped_number > 0:
             logging.warning(
-                f"{log_key} Skipped {len(repository_commands)} command(s) declared in the "
+                f"{log_key} Skipped {skipped_number} command(s) declared in the "
                 "repository configuration (native mode): trust the repository with "
                 "--trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the environment) "
                 "to run them on this machine"
             )
-        all_commands = [
-            command_info
-            for command_info in all_commands
-            if command_info not in repository_commands
-        ]
+        all_commands = internal_commands
     for command_info in all_commands:
         pre_command_result = run_command(command_info, log_key, mega_linter, linter)
         pre_commands_results += [pre_command_result]
