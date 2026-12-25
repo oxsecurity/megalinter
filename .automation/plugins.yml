@@ -124,6 +124,7 @@ plugins:
     author: "[Sonu Kapoor](https://github.com/sonukapoor)"
   # DocFlags documentation CLI verification
   - name: docflags
+    category: code_quality
     description: Checks CLI flags in documentation against versioned help catalogs without executing examples (DOCFLAGS_DOCFLAGS)
     docUrl: https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags
     pluginUrl: https://raw.githubusercontent.com/KronossAi/docflags/main/mega-linter-plugin-docflags/docflags.megalinter-descriptor.yml
