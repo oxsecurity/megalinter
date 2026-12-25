@@ -42,19 +42,23 @@
   'github-actions': {
     enabled: false,
   },
-  hostRules: [
-    {
-      // repology.org is slow/flaky and frequently times out from the hosted runner.
-      // Without this, a repology ETIMEDOUT raises an ExternalHostError that aborts the
-      // whole repository run (Repository result: external-host-error), silently dropping
-      // all updates and Dependency Dashboard checkbox requests. Treat repology failures
-      // as a normal lookup miss instead of aborting the run.
-      matchHost: 'repology.org',
-      abortOnError: false,
-      timeout: 60000,
-    },
-  ],
   packageRules: [
+    {
+      // Alpine packages installed with apk. Change the branch here together with the
+      // Alpine version of the base images.
+      // No minimumReleaseAge: Alpine deletes a build when it publishes the next one, so
+      // waiting leaves the images unbuildable.
+      matchManagers: [
+        'custom.regex',
+      ],
+      matchDatasources: [
+        'apk',
+      ],
+      registryUrls: [
+        'https://dl-cdn.alpinelinux.org/alpine?branch=v3.24&components=main,community&arch=x86_64',
+      ],
+      minimumReleaseAge: null,
+    },
     {
       // js-yaml v5+ is ESM-only (dropped CommonJS). yeoman-environment loads the
       // mega-linter-runner custom-flavor generator via require(), which cannot
@@ -221,22 +225,6 @@
       matchPackageNames: [
         'ghcr.io/betterleaks/betterleaks',
         'betterleaks/betterleaks',
-      ],
-    },
-    {
-      // npm-package-json-lint-config-default majors require the matching
-      // npm-package-json-lint major (config-default v10 needs linter v11), so
-      // separate PRs can never be merged on their own: group them together.
-      groupName: 'npm-package-json-lint',
-      matchPackageNames: [
-        'npm-package-json-lint',
-        'npm-package-json-lint-config-default',
-      ],
-      matchUpdateTypes: [
-        'digest',
-        'patch',
-        'minor',
-        'major',
       ],
     },
   ],

@@ -65,7 +65,7 @@ RUN python -c 'import sys; assert sys.version_info >= (3, 14, 7), "Python 3.14.7
 #ARG__START
 ARG TARGETPLATFORM
 ARG TARGETARCH
-# renovate: datasource=repology depName=alpine_3_24/go versioning=loose
+# renovate: datasource=apk depName=go
 ARG GO_ALPINE_VERSION=1.26.12-r0
 # renovate: datasource=github-tags depName=golangci/golangci-lint
 ARG GO_GOLANGCI_LINT_VERSION=2.16.0

@@ -791,7 +791,7 @@ linters:
     install:
       dockerfile:
         - |-
-          # renovate: datasource=repology depName=alpine_3_24/osv-scanner versioning=loose
+          # renovate: datasource=apk depName=osv-scanner
           ARG REPOSITORY_OSV_SCANNER_VERSION=2.3.8-r3
         - |-
           RUN apk add --no-cache \
@@ -918,14 +918,10 @@ linters:
           # renovate: datasource=npm depName=secretlint
           ARG NPM_SECRETLINT_VERSION=14.1.0
         - |-
-          # renovate: datasource=npm depName=@secretlint/secretlint-rule-preset-recommend
-          ARG NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION=13.1.0
-        - |-
           # renovate: datasource=npm depName=@secretlint/secretlint-formatter-sarif
           ARG NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION=14.1.0
       npm:
         - secretlint@${NPM_SECRETLINT_VERSION}
-        - "@secretlint/secretlint-rule-preset-recommend@${NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION}"
         - "@secretlint/secretlint-formatter-sarif@${NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION}"
     native_install:
       method: npm
