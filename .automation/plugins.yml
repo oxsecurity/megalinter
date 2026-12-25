@@ -136,3 +136,10 @@ plugins:
     docUrl: https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md
     pluginUrl: https://raw.githubusercontent.com/michaelcgood/raivana/main/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml
     author: "[Michael Good](https://github.com/michaelcgood)"
+  # minutelint
+  - name: minutelint
+    category: infrastructure
+    description: Finds the GitHub Actions minutes your workflows waste (ACTION_MINUTELINT)
+    docUrl: https://github.com/kundan121/minutelint#install
+    pluginUrl: https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml
+    author: "[Kundan Singh Sorout](https://github.com/kundan121)"

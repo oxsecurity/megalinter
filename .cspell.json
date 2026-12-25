@@ -2020,6 +2020,9 @@
         "rbundler",
         "rmegalinter",
         "RUBYLIB",
-        "RUBYOPT"
+        "RUBYOPT",
+        "minutelint",
+        "Kundan",
+        "Sorout"
     ]
 }

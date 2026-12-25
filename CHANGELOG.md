@@ -386,6 +386,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Add the [DocFlags plugin](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
   - Add the [raivana plugin](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) (`REPOSITORY_RAIVANA`) to the external plugins catalog: checks the MCP server configs committed to a repository for servers that together give an AI agent the lethal trifecta for prompt injection.
+  - Add the [minutelint plugin](https://github.com/kundan121/minutelint#install) (`ACTION_MINUTELINT`) to the external plugins catalog: finds the GitHub Actions minutes your workflows waste.
 
 - mega-linter-runner
 
