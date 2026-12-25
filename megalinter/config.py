@@ -11,6 +11,7 @@ from urllib.parse import urljoin, urlsplit
 
 import yaml
 from megalinter import remote_fetch
+from megalinter.native.host_env import is_machine_env_name
 
 RUN_CONFIGS = {}  # type: ignore[var-annotated]
 SKIP_DELETE_CONFIG = False
@@ -21,6 +22,27 @@ PRIVATE_HOSTS_VARIABLE = "REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS"
 # OPENAI_API_BASE is the legacy name of OPENAI_BASE_URL)
 ENDPOINT_VARIABLE_REGEX = re.compile(r"(_URL|URI|_HOST|_SITE|_ENDPOINT|_API_BASE)$")
 EXECUTABLE_VARIABLE_REGEX = re.compile(r"_CLI_EXECUTABLE$")
+# Variables acting on the machine that runs MegaLinter: where the installed linters are read
+# from, which secrets the linters receive, which folders are used
+HOST_VARIABLES = frozenset(
+    [
+        "DEFAULT_WORKSPACE",
+        "GITHUB_OUTPUT",
+        "GITHUB_STEP_SUMMARY",
+        "GITHUB_WORKSPACE",
+        "MEGALINTER_HOME",
+        "MEGALINTER_NATIVE",
+        "NATIVE_ENV_ALLOWLIST",
+        "NATIVE_INSTALL_RUNTIMES",
+        "SECURED_ENV_VARIABLES_DEFAULT",
+    ]
+)
+HOST_VARIABLE_REGEX = re.compile(r"(_UNSECURED_ENV_VARIABLES|_SECURED_ENV)$")
+REPORT_FOLDER_VARIABLES = ("REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER")
+# Files and folders written inside the report folder
+REPORT_PATH_VARIABLE_REGEX = re.compile(
+    r"^LOG_FILE$|_REPORTER_(SUB_FOLDER|FILE_NAME|DIR)$"
+)
 DEFAULT_SECURED_ENV_VARIABLES = (
     "(^|_)(PAT)($|_)",
     "SYSTEM_ACCESSTOKEN",
@@ -212,6 +234,9 @@ def init_config(request_id, workspace=None, params=None):
     if native_repo_untrusted():
         runtime_config = drop_repository_endpoints(runtime_config, env_plus_params)
         runtime_config = drop_repository_executables(runtime_config, env_plus_params)
+        runtime_config = drop_repository_host_settings(
+            runtime_config, env_plus_params, workspace
+        )
     # Print & set config in cache
     print(f"[config] {RUN_CONFIGS[request_id]['CONFIG_SOURCE']}")
     set_config(request_id, runtime_config)
@@ -280,6 +305,64 @@ def drop_repository_executables(runtime_config, trusted_values):
             "them in the environment"
         )
     return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+# The analyzed repository could otherwise choose the folder the installed linters are run
+# from, change the PATH of the linters, give them the secrets of the environment, or have
+# reports written (and CLEAR_REPORT_FOLDER applied) anywhere on the machine
+def drop_repository_host_settings(runtime_config, trusted_values, workspace):
+    dropped = sorted(
+        key
+        for key, value in runtime_config.items()
+        if key not in trusted_values and is_host_setting(key, value, workspace)
+    )
+    if len(dropped) > 0:
+        logging.warning(
+            f"[native] {', '.join(dropped)} ignored: settings of the repository "
+            "configuration acting on this machine are used only when you trust it with "
+            "--trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the environment). "
+            "You can also set them in the environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+def is_host_setting(key, value, workspace):
+    if (
+        key.upper() in HOST_VARIABLES
+        or HOST_VARIABLE_REGEX.search(key)
+        or is_machine_env_name(key)
+    ):
+        return True
+    if key in REPORT_FOLDER_VARIABLES:
+        return not is_safe_report_folder(value, workspace)
+    if REPORT_PATH_VARIABLE_REGEX.search(key):
+        return not is_relative_inside(value)
+    return False
+
+
+# Strictly inside the workspace, symbolic links resolved, and not in its .git folder
+def is_safe_report_folder(value, workspace):
+    if str(value).lower() in ("none", "false"):
+        return True
+    if workspace is None:
+        return False
+    root = os.path.realpath(workspace)
+    folder = os.path.realpath(str(value))
+    try:
+        relative = os.path.relpath(folder, root)
+    except ValueError:  # Another drive on Windows
+        return False
+    first_part = relative.replace("\\", "/").split("/")[0]
+    return first_part.lower() not in (".", "..", ".git")
+
+
+def is_relative_inside(value):
+    path = str(value).replace("\\", "/")
+    return (
+        not path.startswith("/")
+        and re.match(r"^[A-Za-z]:", path) is None
+        and ".." not in path.split("/")
+    )
 
 
 # parent_url: URL the config was downloaded from, None for a local config

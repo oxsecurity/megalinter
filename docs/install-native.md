@@ -190,7 +190,8 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 ## Security model
 
 - Commands declared by the analyzed repository (`PRE_COMMANDS`, `POST_COMMANDS`), `PLUGINS`, remote `EXTENDS`, remote `LINTER_RULES_PATH` / `<LINTER>_RULES_PATH`, `<LINTER>_CLI_EXECUTABLE` and the servers it declares (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`... see [remote configuration fetches](config-variables-security.md#remote-configuration-fetches)) are **ignored** in native mode, because they would run on your machine with your privileges. Use `--trust-repo-commands` (or `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, never in `.mega-linter.yml`) only for a repository you fully trust. It is not available with `--native-setup`: set up native mode first, then run `--native --trust-repo-commands`.
-- Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`.
+- Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`, in the environment.
+- The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
 - The `megalinter` Python package is installed by `mega-linter-runner` after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.
 
@@ -253,6 +254,8 @@ repos:
 - `megalinter-incremental` and `megalinter-full` are the same hooks with Docker
 
 ## Configuration
+
+`MEGALINTER_HOME`, `NATIVE_ENV_ALLOWLIST` and `NATIVE_INSTALL_RUNTIMES` are read only from the environment: they are ignored in `.mega-linter.yml`, unless you [trust the repository](#security-model).
 
 | Variable                      | Default         | Description                                                              |
 |:------------------------------|:----------------|:-------------------------------------------------------------------------|

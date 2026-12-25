@@ -118,6 +118,17 @@ In [native mode](install-native.md), the analyzed repository is not trusted unle
 - The servers it declares in its configuration (variables ending with `_URL`, `URI`, `_HOST`, `_SITE`, `_ENDPOINT` or `_API_BASE`, such as `OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL` or `SYSTEM_COLLECTIONURI`) are ignored, so that it can not send the credentials of your environment to a server of its choice. Set them in the environment instead
 - The `<LINTER>_CLI_EXECUTABLE` it declares are ignored, so that it can not replace a linter by another program. Set them in the environment instead
 
+### Settings acting on your machine
+
+For the same reason, native mode ignores these settings when they come from the configuration of the analyzed repository, and displays a warning naming them. Set them in the environment instead:
+
+- `MEGALINTER_HOME` and `NATIVE_INSTALL_RUNTIMES`: where linters are installed, and whether runtimes are installed without asking
+- `NATIVE_ENV_ALLOWLIST`, `<LINTER>_UNSECURED_ENV_VARIABLES`, `TERRAFORM_TFLINT_SECURED_ENV` and `SECURED_ENV_VARIABLES_DEFAULT`: which variables of your environment the linters receive (`SECURED_ENV_VARIABLES`, which only hides more of them, is still used)
+- System variables: `PATH`, `HOME`, `JAVA_HOME`, `PERL5LIB`, `HTTPS_PROXY`, `SSL_CERT_FILE`...
+- `DEFAULT_WORKSPACE`, `GITHUB_WORKSPACE`, `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY`
+- `REPORT_OUTPUT_FOLDER`, when it is not a subfolder of the workspace
+- `LOG_FILE` and the file names and subfolders of the reporters, when they leave the report folder
+
 !!! warning
 
     `.mega-linter.yml` is **trusted input** when MegaLinter runs in Docker: it can run commands (`PRE_COMMANDS`), load plugins and extend remote configurations. If you lint pull requests from untrusted authors, do not give the job secrets or access to an internal network.
@@ -132,5 +143,7 @@ Variable names in this list won't be hidden from the linter commands.
 TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES:
   - GITHUB_TOKEN # Can contain string only, not regex
 ```
+
+In [native mode](install-native.md), define it in the environment: it is [ignored in `.mega-linter.yml`](#settings-acting-on-your-machine) unless you trust the repository.
 
 

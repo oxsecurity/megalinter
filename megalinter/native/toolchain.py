@@ -2,87 +2,15 @@ import os
 
 from megalinter import config
 from megalinter.native.context import NativeError, current_platform
+from megalinter.native.host_env import (
+    ALLOWED_ENV_NAMES,
+    ALLOWED_ENV_PREFIXES,
+    PATH_NAME,
+)
 from megalinter.native.lock import compute_spec_hash
 from megalinter.native.resolve import platform_native_install
 from megalinter.native.runtimes import resolve_requirements
 from megalinter.native.state import read_state
-
-ALLOWED_ENV_NAMES = {
-    "HOME",
-    "USERPROFILE",
-    "USER",
-    "USERNAME",
-    "LOGNAME",
-    "TEMP",
-    "TMP",
-    "TMPDIR",
-    "SYSTEMROOT",
-    # Windows expands system folders (ProgramData...) with these: ruby's rubygems fails without them
-    "SYSTEMDRIVE",
-    "ALLUSERSPROFILE",
-    "HOMEDRIVE",
-    "HOMEPATH",
-    "PUBLIC",
-    "WINDIR",
-    "COMSPEC",
-    "PATHEXT",
-    "APPDATA",
-    "LOCALAPPDATA",
-    "PROGRAMDATA",
-    "PROGRAMFILES",
-    "PROGRAMFILES(X86)",
-    "PROGRAMW6432",
-    "COMMONPROGRAMFILES",
-    "OS",
-    "PROCESSOR_ARCHITECTURE",
-    "NUMBER_OF_PROCESSORS",
-    "LANG",
-    "LANGUAGE",
-    "TERM",
-    "TZ",
-    "SHELL",
-    "HTTP_PROXY",
-    "HTTPS_PROXY",
-    "NO_PROXY",
-    "ALL_PROXY",
-    "SSL_CERT_FILE",
-    "SSL_CERT_DIR",
-    "REQUESTS_CA_BUNDLE",
-    "CURL_CA_BUNDLE",
-    "NODE_EXTRA_CA_CERTS",
-    "GIT_SSL_CAINFO",
-    # Trust settings of the package managers behind proxies inspecting HTTPS (not secrets)
-    "UV_NATIVE_TLS",
-    "UV_SYSTEM_CERTS",
-    "PIP_CERT",
-    "NPM_CONFIG_CAFILE",
-    "NODE_USE_SYSTEM_CA",
-    "FORCE_COLOR",
-    "NO_COLOR",
-    "CI",
-    # Toolchain locations (not secrets): linters launched by a runtime need them
-    "JAVA_HOME",
-    "DOTNET_ROOT",
-    "DOTNET_ROOT_X64",
-    "DOTNET_CLI_HOME",
-    "NUGET_PACKAGES",
-    "GOROOT",
-    "GOPATH",
-    "GOMODCACHE",
-    "CARGO_HOME",
-    "RUSTUP_HOME",
-    "RUSTUP_TOOLCHAIN",
-    "GEM_HOME",
-    "GEM_PATH",
-    "R_HOME",
-    "R_LIBS_USER",
-    "PERL5LIB",
-    "PERL_LOCAL_LIB_ROOT",
-    "COMPOSER_HOME",
-    "PSMODULEPATH",
-}
-ALLOWED_ENV_PREFIXES = ("LC_", "XDG_", "MEGALINTER_", "MEGALINTER")
-PATH_NAME = "PATH"
 
 
 class Toolchain:
