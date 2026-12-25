@@ -60,6 +60,10 @@ BOUNDED_EMAIL_LOCAL_PART_REGEX = "[a-z0-9_+%.-]{1,64}@"
 # between them (2 seconds for "<password>" and 500 spaces), unless they are possessive
 SPACES_REGEX = r"[ \t]*(?:\r?\n[ \t]*)?"
 POSSESSIVE_SPACES_REGEX = r"[ \t]*+(?:\r?\n[ \t]*+)?"
+# First argument of calls like login("user", "password"). Its leading spaces are already
+# in the characters allowed after them: 26 seconds for "login(" and 6000 tabs
+LOGIN_ARGUMENT_REGEX = r"\([ \t]*[^,()\r\n]{1,250}"
+SIMPLE_LOGIN_ARGUMENT_REGEX = r"\([^,()\r\n]{1,250}"
 
 # Rules of betterleaks v1 whose secrets are not all found by the rules of v2
 V1_RULE_IDS = [
@@ -112,6 +116,7 @@ def simplify_regex(regex) -> str:
         remove_constructor_alternative(regex)
         .replace(EMAIL_LOCAL_PART_REGEX, BOUNDED_EMAIL_LOCAL_PART_REGEX)
         .replace(SPACES_REGEX, POSSESSIVE_SPACES_REGEX)
+        .replace(LOGIN_ARGUMENT_REGEX, SIMPLE_LOGIN_ARGUMENT_REGEX)
     )
 
 

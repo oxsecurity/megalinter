@@ -157,10 +157,10 @@ class utils_test(unittest.TestCase):
 
     # Took minutes when Python tried all the ways to share the spaces
     def test_sanitize_string_password_and_many_spaces(self):
-        text = "<password>" + " " * 2000 + "\n"
-        start = time.perf_counter()
-        self.assertEqual(text, sanitize_string(text))
-        self.assertLess(time.perf_counter() - start, 5)
+        for text in ["<password>" + " " * 2000 + "\n", "login(" + "\t" * 6000 + "\n"]:
+            start = time.perf_counter()
+            self.assertEqual(text, sanitize_string(text))
+            self.assertLess(time.perf_counter() - start, 5)
 
     def test_keep_only_valid_regex_patterns_nested_quantifiers(self):
         optional_group = r"a(?:[ \t]+b[^\n]*)?c"
