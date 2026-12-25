@@ -1,7 +1,6 @@
 ---
 name: test
-description: Build the MegaLinter Docker image and run the targeted linter tests to verify the implementation. Fourth step of the contribution workflow, use after /implement.
-disable-model-invocation: true
+description: Build the MegaLinter Docker image and run the targeted linter tests to verify the implementation. Called by /implement, or directly to test again.
 allowed-tools: Read Glob Grep Write Edit Bash
 argument-hint: "[linter or test focus]"
 model: sonnet

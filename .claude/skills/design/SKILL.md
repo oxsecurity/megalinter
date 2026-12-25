@@ -52,6 +52,8 @@ Your goal is to design a solution and produce a technical specification. Respect
    - Python review → `code-reviewer` agent.
    - Relevant specialist skill: `/add-linter`, `/add-flavor`, `/add-reporter`, `/update-linter-version`, `/fix-security-issue`, `/review-descriptor`.
 
+End by telling the user to run `/implement` once the specification suits them: it is the last manual step, and goes up to a green pull request (tests, commit, review, CI).
+
 ## Important
 
 - Do NOT implement anything. Produce only the design document for user review.

@@ -159,8 +159,8 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 
 - `/analyze [description]` - Step 1: gather requirements via clarifying questions
 - `/design [context]` - Step 2: produce a tech spec
-- `/implement [change]` - Step 3: apply the change (delegates to specialist skills below when applicable)
-- `/test [linter or focus]` - Step 4: build the linter image and run tests in Docker
+- `/implement [change]` - Step 3, the last one to call manually: apply the change (delegates to specialist skills below when applicable), test it, open the PR, run `/code-review high --fix`, then `/pr-watch-fix`
+- `/test [linter or focus]` - Called by `/implement`, or directly: build the linter image and run tests in Docker
 
 **Specialist skills** (used directly or delegated to from `/implement`):
 
