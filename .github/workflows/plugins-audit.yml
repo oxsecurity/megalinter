@@ -10,6 +10,7 @@ on:
       - ".automation/plugins.yml"
       - ".automation/plugins_audit.py"
       - "megalinter/plugin_audit.py"
+      - "megalinter/plugin_trust.py"
       - ".github/workflows/plugins-audit.yml"
 
 permissions: {}
@@ -40,4 +41,6 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "${BASE_REF}"
       - name: Check plugins
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Rate limit of the GitHub API
         run: python .automation/plugins_audit.py --check-added FETCH_HEAD

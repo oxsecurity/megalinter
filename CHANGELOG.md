@@ -183,6 +183,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Each page also shows whether the plugin supports **native mode** and **SARIF**, and which required or recommended properties are missing. MegaLinter checks the plugins every day
     - Plugins are maintained by their **community authors**, not by the MegaLinter team: **using a plugin means trusting its author**. The catalog, each plugin page and the logs of every run loading a plugin now say so
     - Plugin authors: see [Requirements checked by MegaLinter](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter)
+  - **Community plugins: know what you run before using one**. A plugin can run any command and access your repository: read the [risks of community plugins](https://megalinter.io/beta/plugins/#risks-of-community-plugins)
+    - The [plugins catalog](https://megalinter.io/beta/plugins/) is now sorted **by category**, is also in the README, and shows the **age and the GitHub stars** of each plugin repository
+    - **Points to check** are listed for each plugin: new repository or owner, inactive or archived repository, no license, unverified install commands, descriptor that can change at any time
+    - Each plugin page gives a **URL pinned to a commit** to use in `PLUGINS`, so that the descriptor can not change without you knowing it
+    - The log now warns when the URL of a plugin is **not pinned**, and before running its install commands
+    - Plugin authors: **`category`** is now required to add a plugin to the catalog
 
 - Fixes
 
@@ -211,6 +217,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **MegaLinter now warns when the file named in `<LINTER_KEY>_CONFIG_FILE` is not found**, instead of silently running the linter with its own defaults
     - Example: `PYTHON_RUFF_CONFIG_FILE: .ruff-ci.toml` with no `.ruff-ci.toml` in the repository root, `.github/linters` or `.config`
     - The warning appears in the linter's section of the log: commit the file or fix the value
+  - **E-mail Reporter** now shows **`EMAIL_REPORTER_SENDER`** as the sender of the message: the `From` header was always `mega-linter@gmail.com`, which SMTP servers can refuse or mark as spam
   - **`JSON_REPORTER: true` no longer crashes** with the full MegaLinter image when it suggests a flavor: the run ended without writing `mega-linter-report.json`
   - **More secrets hidden** from `LOG_LEVEL: DEBUG` logs and from linter processes, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables)
     - **`CI_REPOSITORY_URL`**, where GitLab embeds the job token
@@ -729,6 +736,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [hadolint](https://github.com/hadolint/hadolint) from 2.15.1 to **2.16.1** on 2026-12-24
   - [ktlint](https://ktlint.github.io) from 1.8.0 to **2.0.0** on 2026-12-24
   - [kingfisher](https://github.com/mongodb/kingfisher) from 2.21.0 to **2.22.0** on 2026-12-24
+  - [clj-kondo](https://github.com/clj-kondo/clj-kondo) from 2026.12.01 to **2026.12.07** on 2026-12-24
+  - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.61.0 to **1.62.0** on 2026-12-24
+  - [djlint](https://djlint.com/) from 1.54.5 to **1.54.8** on 2026-12-24
+  - [ruff-format](https://github.com/astral-sh/ruff) from 0.17.6 to **0.17.7** on 2026-12-24
+  - [ruff](https://github.com/astral-sh/ruff) from 0.17.6 to **0.17.7** on 2026-12-24
+  - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.5.0 to **9.5.1** on 2026-12-24
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

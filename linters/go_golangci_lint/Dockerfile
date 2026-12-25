@@ -68,7 +68,7 @@ ARG TARGETARCH
 # renovate: datasource=repology depName=alpine_3_24/go versioning=loose
 ARG GO_ALPINE_VERSION=1.26.12-r0
 # renovate: datasource=github-tags depName=golangci/golangci-lint
-ARG GO_GOLANGCI_LINT_VERSION=2.15.0
+ARG GO_GOLANGCI_LINT_VERSION=2.16.0
 #ARG__END
 
 ####################
