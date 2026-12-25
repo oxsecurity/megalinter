@@ -246,7 +246,7 @@ ENV PATH="$JAVA_HOME/bin:${PATH}"
 # renovate: datasource=github-tags depName=pinterest/ktlint
 ARG KTLINT_VERSION=2.0.0
 
-RUN curl --retry 5 --retry-delay 5 -sSLO https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint && \
+RUN curl --retry 5 --retry-delay 5 -fsSLO https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint && \
     chmod a+x ktlint && \
     mv "ktlint" /usr/bin/
 

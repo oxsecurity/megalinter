@@ -39,7 +39,7 @@ syft also runs [without Docker](https://megalinter.io/beta/install-native/), but
 
 ## syft documentation
 
-- Version in MegaLinter: **1.58.0**
+- Version in MegaLinter: **1.57.2**
 - Visit [Official Web Site](https://github.com/anchore/syft#readme){target=_blank}
 - MegaLinter uses `.syft.yaml` when found in the workspace or in its rules directories, otherwise the first of `.syft.yml` found there
 
@@ -196,7 +196,10 @@ Use "syft [command] --help" for more information about a command.
 ```dockerfile
 # renovate: datasource=github-tags depName=anchore/syft
 ARG REPOSITORY_SYFT_VERSION=1.57.2
-RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh | sh -s -- -b /usr/local/bin
+RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-syft.sh https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh \
+    && sh /tmp/install-syft.sh -b /usr/local/bin "v${REPOSITORY_SYFT_VERSION}" \
+    && rm /tmp/install-syft.sh
+
 ```
 
 

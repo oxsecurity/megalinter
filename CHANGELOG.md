@@ -805,6 +805,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [rumdl](https://github.com/rvben/rumdl) from 0.4.1 to **0.4.2** on 2026-12-25
   - [betterleaks](https://github.com/betterleaks/betterleaks) from 1.10.1 to **2.0.3** on 2026-12-25
   - [vale](https://vale.sh/) from 3.30.0 to **3.31.0** on 2026-12-25
+  - [eslint](https://eslint.org) from 10.16.0 to **10.17.0** on 2026-12-25
+  - [grype](https://github.com/anchore/grype) from 0.124.0 to **0.122.1** on 2026-12-25
+  - [syft](https://github.com/anchore/syft) from 1.58.0 to **1.57.2** on 2026-12-25
+  - [tofu-fmt](https://opentofu.org/docs/cli/commands/fmt/) from 1.13.2 to **1.13.13** on 2026-12-25
+  - [tofu-validate](https://opentofu.org/docs/cli/commands/validate/) from 1.13.2 to **1.13.13** on 2026-12-25
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
