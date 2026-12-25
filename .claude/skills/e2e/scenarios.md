@@ -55,6 +55,10 @@ Each measure is compared with the reference version when the same job ran both, 
 - The images of single linters are not rebuilt on `beta` when the repository variable `BETA_LINTERS_ENABLED` is `false`: with `--release beta`, `--linter` runs the images of the last release, and a fix is visible there only after the next one
 - Native mode has no stable release yet: nothing to compare with in the same job, only with the past runs
 - GitHub refuses a push holding a secret, even a fake one: the fixtures are fetched by the jobs from `oxsecurity/megalinter`, and the scripts build fake tokens from parts
+- `PR-FIX-COMMIT-WITH-ERRORS` warns since the first run: the steps of the generated workflow that commit the fixes are skipped when MegaLinter fails, so the fixes are lost as long as another error remains
+- Native shellcheck gives no structured findings: its SARIF converter is not installed in native mode (`WITHOUT_FINDINGS` in `ci/e2e/native_mode.py`)
+- A linter in both `ENABLE_LINTERS` and `DISABLE_LINTERS` stays enabled, unless `ENABLE_DISABLE_LINTERS_PRIORITY` is `DISABLE`
+- The folder of a `--linter` report is in lowercase: `megalinter-reports/python_ruff`
 - The commit of the fixes is pushed with the token of the workflow: GitHub starts no run for it
 - On a pull request, `GITHUB_SHA` is the merge commit: MegaLinter posts its statuses there
 - Docker writes files owned by root: `Context.own` takes them back before the next step

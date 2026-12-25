@@ -195,6 +195,7 @@ def github_context(context):
     context.secrets.append(token) if token else None
     return {
         "GITHUB_ACTIONS": "true",
+        "GITHUB_EVENT_NAME": "pull_request",
         "GITHUB_TOKEN": token,
         "GITHUB_REPOSITORY": os.environ["GITHUB_REPOSITORY"],
         "GITHUB_REF": f"refs/pull/{context.args['pull_request']}/merge",
