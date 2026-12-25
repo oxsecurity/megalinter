@@ -56,7 +56,7 @@ osv-scanner also runs [without Docker](https://megalinter.io/beta/install-native
 | REPOSITORY_OSV_SCANNER_CONFIG_FILE                  | osv-scanner configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                  | `osv-scanner.toml`                              |
 | REPOSITORY_OSV_SCANNER_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | REPOSITORY_OSV_SCANNER_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| REPOSITORY_OSV_SCANNER_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| REPOSITORY_OSV_SCANNER_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | REPOSITORY_OSV_SCANNER_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | REPOSITORY_OSV_SCANNER_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['osv-scanner']`                               |
 
@@ -159,7 +159,7 @@ GLOBAL OPTIONS:
 
 - Dockerfile commands :
 ```dockerfile
-# renovate: datasource=repology depName=alpine_3_24/osv-scanner versioning=loose
+# renovate: datasource=apk depName=osv-scanner
 ARG REPOSITORY_OSV_SCANNER_VERSION=2.3.8-r3
 RUN apk add --no-cache \
     osv-scanner=${REPOSITORY_OSV_SCANNER_VERSION}

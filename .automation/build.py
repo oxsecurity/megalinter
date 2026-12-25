@@ -243,11 +243,13 @@ USED_BY_STATS_ROW_REGEX = re.compile(
 )
 USED_BY_TOTAL_REGEX = re.compile(r"label=Used%20by&message=(?P<total>\d+)")
 # The docker pulls count of this badge is updated by .automation/docker_stats.py
-DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.5M-blue"
+DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.6M-blue"
 
 DESCRIPTORS_FOR_BUILD_CACHE = None
 
 MAIN_DOCKERFILE = f"{REPO_HOME}/Dockerfile"
+
+RENOVATE_CONFIG_FILE = f"{REPO_HOME}/renovate.json5"
 
 ALPINE_VERSION = ""
 
@@ -267,6 +269,24 @@ with open(MAIN_DOCKERFILE, "r", encoding="utf-8") as main_dockerfile_file:
 
     for match in matches:
         MAIN_DOCKERFILE_ARGS_MAP[match.group(1)] = match.group(2)
+
+
+# Renovate must look up the pinned apk packages in the Alpine branch of the base image
+def update_renovate_alpine_branch():
+    alpine_branch = ".".join(ALPINE_VERSION.split(".")[:2])
+    with open(RENOVATE_CONFIG_FILE, "r", encoding="utf-8", newline="") as file:
+        content = file.read()
+    updated_content, replacements = re.subn(
+        r"(dl-cdn\.alpinelinux\.org/alpine\?branch=v)\d+\.\d+",
+        rf"\g<1>{alpine_branch}",
+        content,
+    )
+    if replacements == 0:
+        raise ValueError(f"No Alpine repository URL found in {RENOVATE_CONFIG_FILE}")
+    if updated_content != content:
+        with open(RENOVATE_CONFIG_FILE, "w", encoding="utf-8", newline="") as file:
+            file.write(updated_content)
+        logging.info(f"Updated Alpine branch to v{alpine_branch} in renovate.json5")
 
 
 # Generate one Dockerfile by MegaLinter flavor
@@ -5639,6 +5659,7 @@ if __name__ == "__main__":
                 update_dependents_info()
             elif dependents_info_is_fresh() is False:
                 update_dependents_info()
+        update_renovate_alpine_branch()
         generate_all_flavors()
         generate_linter_dockerfiles()
         generate_linters_ci_map()

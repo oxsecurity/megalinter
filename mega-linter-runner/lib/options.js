@@ -266,6 +266,14 @@ export const optionsDefinition = optionator.default({
         "[beta] Check the prerequisites of native mode (--native): Git Bash on Windows, uv, language runtimes and the ~/.megalinter folder.",
     },
     {
+      option: "check-plugin",
+      type: "Boolean",
+      description:
+        "Check the descriptors of MegaLinter plugins, given as paths or https URLs, against the requirements of the plugins catalog: " +
+        "schema, native install, SARIF output, unique linter keys... Runs without Docker, requires uv. Fails when a requirement is missing. Add --json for a machine-readable result.",
+      example: ["mega-linter-plugin-example/example.megalinter-descriptor.yml"],
+    },
+    {
       option: "prune-cache",
       type: "Boolean",
       description:

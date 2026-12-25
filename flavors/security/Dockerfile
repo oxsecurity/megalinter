@@ -25,9 +25,9 @@ ARG REPOSITORY_BETTERLEAKS_VERSION=v1.10.1
 # renovate: datasource=docker depName=trufflesecurity/trufflehog
 ARG REPOSITORY_TRUFFLEHOG_VERSION=3.100.1
 # renovate: datasource=github-tags depName=mongodb/kingfisher
-ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
+ARG REPOSITORY_KINGFISHER_VERSION=2.25.0
 # renovate: datasource=docker depName=ghcr.io/terraform-linters/tflint
-ARG TERRAFORM_TFLINT_VERSION=0.65.0
+ARG TERRAFORM_TFLINT_VERSION=0.66.0
 # renovate: datasource=docker depName=alpine/terragrunt
 ARG TERRAFORM_TERRAGRUNT_VERSION=1.17.1
 #ARGTOP__END
@@ -99,7 +99,7 @@ ARG TARGETARCH
 # renovate: datasource=pypi depName=ansible-lint
 ARG PIP_ANSIBLE_LINT_VERSION=26.11.1
 # renovate: datasource=pypi depName=cfn-lint
-ARG PIP_CFN_LINT_VERSION=1.61.0
+ARG PIP_CFN_LINT_VERSION=1.63.0
 # renovate: datasource=github-releases depName=kubescape/kubescape extractVersion=^v(?<version>.+)$
 ARG KUBERNETES_KUBESCAPE_VERSION=4.0.21
 # renovate: datasource=pypi depName=bandit
@@ -112,16 +112,14 @@ ARG PIP_CHECKOV_VERSION=3.4.14
 ARG REPOSITORY_DEVSKIM_VERSION=1.0.103
 # renovate: datasource=github-tags depName=anchore/grype
 ARG REPOSITORY_GRYPE_VERSION=0.122.1
-# renovate: datasource=repology depName=alpine_3_24/osv-scanner versioning=loose
+# renovate: datasource=apk depName=osv-scanner
 ARG REPOSITORY_OSV_SCANNER_VERSION=2.3.8-r3
 # renovate: datasource=npm depName=secretlint
 ARG NPM_SECRETLINT_VERSION=14.1.0
-# renovate: datasource=npm depName=@secretlint/secretlint-rule-preset-recommend
-ARG NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION=13.1.0
 # renovate: datasource=npm depName=@secretlint/secretlint-formatter-sarif
 ARG NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION=14.1.0
 # renovate: datasource=pypi depName=semgrep
-ARG PIP_SEMGREP_VERSION=1.188.0
+ARG PIP_SEMGREP_VERSION=1.189.0
 # renovate: datasource=github-tags depName=anchore/syft
 ARG REPOSITORY_SYFT_VERSION=1.57.2
 # renovate: datasource=github-tags depName=aquasecurity/trivy
@@ -132,7 +130,7 @@ ARG REPOSITORY_TRIVY_SBOM_VERSION=0.77.0
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.16.0
+ARG PIP_VIRTUALENV_VERSION=21.17.3
 
 ARG CARGO_SHELLCHECK_SARIF_VERSION
 ARG BASH_SHELLCHECK_VERSION
@@ -272,7 +270,6 @@ WORKDIR /node-deps
 RUN npm config set prefix /usr/local \
     && npm --no-cache install --ignore-scripts --omit=dev \
                 secretlint@${NPM_SECRETLINT_VERSION} \
-                @secretlint/secretlint-rule-preset-recommend@${NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION} \
                 @secretlint/secretlint-formatter-sarif@${NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION} && \
     echo "Cleaning npm cache…" \
     && (npm cache clean --force || true) \

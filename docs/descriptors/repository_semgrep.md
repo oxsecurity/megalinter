@@ -39,7 +39,7 @@ semgrep also runs [without Docker](https://megalinter.io/beta/install-native/), 
 
 ## semgrep documentation
 
-- Version in MegaLinter: **1.188.0**
+- Version in MegaLinter: **1.189.0**
 - Visit [Official Web Site](https://semgrep.dev/){target=_blank}
 - See [How to configure semgrep rules](https://semgrep.dev/docs/running-rules/){target=_blank}
 - See [How to disable semgrep rules in files](https://semgrep.dev/docs/ignoring-findings/#inline-comments){target=_blank}
@@ -68,7 +68,7 @@ semgrep also runs [without Docker](https://megalinter.io/beta/install-native/), 
 | REPOSITORY_SEMGREP_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None            |
 | REPOSITORY_SEMGREP_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling REPOSITORY_SEMGREP and its pre/post commands                                                                                                                                                               | None            |
 | REPOSITORY_SEMGREP_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`         |
-| REPOSITORY_SEMGREP_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`             |
+| REPOSITORY_SEMGREP_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`             |
 | REPOSITORY_SEMGREP_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`           |
 | REPOSITORY_SEMGREP_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['semgrep']`   |
 
@@ -790,7 +790,7 @@ BUGS
 THIRD-PARTY LICENSES
        Semgrep includes open source software. The licenses and notices for
        these dependencies are listed at
-       https://semgrep.dev/cli-credits?version=1.188.0
+       https://semgrep.dev/cli-credits?version=1.189.0
 
 ```
 
@@ -799,7 +799,7 @@ THIRD-PARTY LICENSES
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=semgrep
-ARG PIP_SEMGREP_VERSION=1.188.0
+ARG PIP_SEMGREP_VERSION=1.189.0
 # semgrep pins mcp==1.29.0 (CVE-2026-115563, fixed in 1.30.0): upgrade it in the
 # semgrep venv. Remove once semgrep depends on mcp >= 1.30.0.
 RUN VIRTUAL_ENV="/venvs/semgrep" uv pip install --no-cache "mcp>=1.30.0,<2"
@@ -813,7 +813,7 @@ RUN mv /venvs/semgrep/bin/semgrep /venvs/semgrep/bin/semgrep-bin \
 ```
 
 - PIP packages (Python):
-  - [semgrep==1.188.0](https://pypi.org/project/semgrep/1.188.0)
+  - [semgrep==1.189.0](https://pypi.org/project/semgrep/1.189.0)
 
 ### Installation without Docker (native mode)
 
@@ -839,7 +839,7 @@ NATIVE_LINTERS: [REPOSITORY_SEMGREP]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_SEMGREP"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "semgrep==1.188.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "semgrep==1.189.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -848,7 +848,7 @@ NATIVE_LINTERS: [REPOSITORY_SEMGREP]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_SEMGREP"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "semgrep==1.188.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "semgrep==1.189.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

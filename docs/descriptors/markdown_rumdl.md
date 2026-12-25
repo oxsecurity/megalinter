@@ -33,7 +33,7 @@ rumdl runs [without Docker](https://megalinter.io/beta/install-native/): add `MA
 
 ## rumdl documentation
 
-- Version in MegaLinter: **0.3.11**
+- Version in MegaLinter: **0.4.1**
 - Visit [Official Web Site](https://github.com/rvben/rumdl#readme){target=_blank}
 - See [How to configure rumdl rules](https://github.com/rvben/rumdl/blob/main/docs/global-settings.md){target=_blank}
 - MegaLinter uses `.rumdl.toml` when found in the workspace or in its rules directories, otherwise the first of `rumdl.toml` found there
@@ -66,7 +66,7 @@ rumdl runs [without Docker](https://megalinter.io/beta/install-native/): add `MA
 | MARKDOWN_RUMDL_CONFIG_FILE                  | rumdl configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                        | `.rumdl.toml`, then `rumdl.toml`                |
 | MARKDOWN_RUMDL_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | MARKDOWN_RUMDL_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `true`                                          |
-| MARKDOWN_RUMDL_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| MARKDOWN_RUMDL_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | MARKDOWN_RUMDL_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | MARKDOWN_RUMDL_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['rumdl']`                                     |
 
@@ -170,11 +170,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=rumdl
-ARG PIP_RUMDL_VERSION=0.3.11
+ARG PIP_RUMDL_VERSION=0.4.1
 ```
 
 - PIP packages (Python):
-  - [rumdl==0.3.11](https://pypi.org/project/rumdl/0.3.11)
+  - [rumdl==0.4.1](https://pypi.org/project/rumdl/0.4.1)
 
 ### Installation without Docker (native mode)
 
@@ -200,7 +200,7 @@ NATIVE_LINTERS: [MARKDOWN_RUMDL]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/MARKDOWN_RUMDL"
     uv venv "$INSTALL_DIR" --python ">=3.9"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "rumdl==0.3.11"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "rumdl==0.4.1"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -209,7 +209,7 @@ NATIVE_LINTERS: [MARKDOWN_RUMDL]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/MARKDOWN_RUMDL"
     uv venv "$INSTALL_DIR" --python ">=3.9"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "rumdl==0.3.11"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "rumdl==0.4.1"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

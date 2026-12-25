@@ -64,7 +64,7 @@ npm-package-json-lint also runs [without Docker](https://megalinter.io/beta/inst
 | JSON_NPM_PACKAGE_JSON_LINT_CONFIG_FILE                  | npm-package-json-lint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                        | `.npmpackagejsonlintrc.json`, then `.npmpackagejsonlintrc`, `.npmpackagejsonlintrc.yaml`, `.npmpackagejsonlintrc.yml`, `.npmpackagejsonlintrc.js`, `.npmpackagejsonlintrc.cjs`, `npmpackagejsonlint.config.js`, `npmpackagejsonlint.config.cjs` |
 | JSON_NPM_PACKAGE_JSON_LINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                                                                                                                                                                                                 |
 | JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                                                                                                                                                                                                         |
-| JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                                                                                                                                                                                                             |
+| JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                                                                                                                                                                                                             |
 | JSON_NPM_PACKAGE_JSON_LINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                                                                                                                                                                                                           |
 | JSON_NPM_PACKAGE_JSON_LINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['npmPkgJsonLint']`                                                                                                                                                                                                                            |
 
@@ -147,13 +147,10 @@ npmPkgJsonLint --configFile .npmpackagejsonlintrc.json .
 ```dockerfile
 # renovate: datasource=npm depName=npm-package-json-lint
 ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
-# renovate: datasource=npm depName=npm-package-json-lint-config-default
-ARG NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION=10.0.0
 ```
 
 - NPM packages (node.js):
   - [npm-package-json-lint@11.4.0](https://www.npmjs.com/package/npm-package-json-lint/v/11.4.0)
-  - [npm-package-json-lint-config-default@10.0.0](https://www.npmjs.com/package/npm-package-json-lint-config-default/v/10.0.0)
 
 ### Installation without Docker (native mode)
 
@@ -178,8 +175,29 @@ NATIVE_LINTERS: [JSON_NPM_PACKAGE_JSON_LINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JSON_NPM_PACKAGE_JSON_LINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "npm-package-json-lint@11.4.0" "npm-package-json-lint-config-default@10.0.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "npm-package-json-lint@11.4.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
+
+
+## Known errors and resolutions
+
+When this linter fails for a known non-lint reason (remote service unavailable, malformed config, missing credentials, etc.), MegaLinter detects the pattern below in the linter output and surfaces the matching guidance.
+
+### JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED
+
+**Detection pattern (regex):**
+
+```text
+Cannot find module 'npm-package-json-lint-config-default'
+```
+
+**Resolution guidance:**
+
+```text
+The deprecated `npm-package-json-lint-config-default` package is no longer bundled with MegaLinter.
+Resolution: in your `.npmpackagejsonlintrc.json`, replace the `extends` property by the rules of the
+MegaLinter default configuration: https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json
+```
 

@@ -53,6 +53,7 @@ const NATIVE_COMMAND_OPTIONS = [
   ["uninstallLinters", "--uninstall-linters"],
   ["listLinters", "--list-linters"],
   ["doctor", "--doctor"],
+  ["checkPlugin", "--check-plugin"],
   ["pruneCache", "--prune-cache"],
 ];
 const UV_INSTALL_HELP = {
@@ -150,6 +151,11 @@ export class NativeRunner {
         "--uninstall-linters needs the keys of the linters to remove (example: --uninstall-linters PYTHON_BLACK)",
       );
     }
+    if (options.checkPlugin === true && (options._ || []).length === 0) {
+      throw new Error(
+        "--check-plugin needs the path or the https URL of a plugin descriptor (example: --check-plugin mega-linter-plugin-example/example.megalinter-descriptor.yml)",
+      );
+    }
     if (options.nativeSetup === true && options.trustRepoCommands === true) {
       throw new Error(
         "--trust-repo-commands is not available with --native-setup: set up native mode, then run `--native --trust-repo-commands`",
@@ -197,6 +203,7 @@ export class NativeRunner {
     // Files given as arguments (pre-commit hooks), relative to the workspace
     if (
       !this.isLinterManagement(options) &&
+      options.checkPlugin !== true &&
       options.prerun !== true &&
       (options._ || []).length > 0
     ) {
@@ -230,6 +237,13 @@ export class NativeRunner {
     }
     if (options.doctor === true) {
       return ["doctor"];
+    }
+    if (options.checkPlugin === true) {
+      return [
+        "check-plugin",
+        ...keys,
+        ...(options.json === true ? ["--json"] : []),
+      ];
     }
     if (options.pruneCache === true) {
       return ["cache", "prune"];

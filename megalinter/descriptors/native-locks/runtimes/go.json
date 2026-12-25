@@ -6,78 +6,78 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "2b799377704ef12db39bd254995d5c348c9cc8d86562ca817724390e56c38f43",
-          "size": 71756705,
+          "sha256": "830cfc7aa9cac957f03908131bee2a0e0e5d5b22f1596e2b5dcdd8740e1ee597",
+          "size": 71849432,
           "strip_components": 1,
-          "url": "https://dl.google.com/go/go1.27.4.darwin-amd64.tar.gz",
+          "url": "https://dl.google.com/go/go1.27.5.darwin-amd64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "1.27.4"
+      "version": "1.27.5"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4",
-          "size": 68231011,
+          "sha256": "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
+          "size": 68324942,
           "strip_components": 1,
-          "url": "https://dl.google.com/go/go1.27.4.darwin-arm64.tar.gz",
+          "url": "https://dl.google.com/go/go1.27.5.darwin-arm64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "1.27.4"
+      "version": "1.27.5"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
-          "size": 70680823,
+          "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+          "size": 70771336,
           "strip_components": 1,
-          "url": "https://dl.google.com/go/go1.27.4.linux-amd64.tar.gz",
+          "url": "https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "1.27.4"
+      "version": "1.27.5"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
-          "size": 67129258,
+          "sha256": "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb",
+          "size": 67208130,
           "strip_components": 1,
-          "url": "https://dl.google.com/go/go1.27.4.linux-arm64.tar.gz",
+          "url": "https://dl.google.com/go/go1.27.5.linux-arm64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "1.27.4"
+      "version": "1.27.5"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e",
-          "size": 79077744,
+          "sha256": "d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847",
+          "size": 79174232,
           "strip_components": 1,
-          "url": "https://dl.google.com/go/go1.27.4.windows-amd64.zip",
+          "url": "https://dl.google.com/go/go1.27.5.windows-amd64.zip",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "1.27.4"
+      "version": "1.27.5"
     }
   },
   "runtime": "go",
-  "spec_hash": "51a5771e930980d70fd1de1f459f8cdf70d1d881991c9302ff813b9ad1867324"
+  "spec_hash": "e8051e858b818e115ac785464a5ea88e99d3bee6acc255fb83eab07607517fd3"
 }
