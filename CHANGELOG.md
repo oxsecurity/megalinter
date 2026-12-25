@@ -797,6 +797,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [ty](https://docs.astral.sh/ty/) from 1.2.0 to **1.4.0** on 2026-12-25
   - [kingfisher](https://github.com/mongodb/kingfisher) from 2.22.0 to **2.25.0** on 2026-12-25
   - [kingfisher](https://github.com/mongodb/kingfisher) from 2.25.0 to **2.22.0** on 2026-12-25
+  - [rumdl](https://github.com/rvben/rumdl) from 0.4.1 to **0.4.2** on 2026-12-25
+  - [betterleaks](https://github.com/betterleaks/betterleaks) from 1.10.1 to **2.0.3** on 2026-12-25
+  - [vale](https://vale.sh/) from 3.30.0 to **3.31.0** on 2026-12-25
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

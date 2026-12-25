@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2940,
+    "variable_count": 2941,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -55,7 +55,7 @@
       "ENV": 4,
       "ENV_DOTENV_LINTER": 15,
       "FILEIO_REPORTER": 2,
-      "GENERAL": 68,
+      "GENERAL": 69,
       "GHERKIN": 4,
       "GHERKIN_GHERKIN_LINT": 17,
       "GITHUB_COMMENT_REPORTER": 5,
@@ -18114,7 +18114,7 @@
       "name": "MEGALINTER_HOME",
       "type": "string",
       "title": "Native mode home folder",
-      "description": "Native mode (MegaLinter without Docker): folder where linters, language runtimes and downloads are installed. Defaults to ~/.megalinter",
+      "description": "Native mode (MegaLinter without Docker): folder where linters, language runtimes and downloads are installed. Defaults to ~/.megalinter. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "category": "GENERAL",
       "section": "MISC"
     },
@@ -18157,7 +18157,7 @@
       "name": "NATIVE_ENV_ALLOWLIST",
       "type": "array",
       "title": "Native mode environment allowlist",
-      "description": "Native mode: additional host environment variables given to the linters. By default linters only receive an allowlist of system variables, so that secrets of the host do not leak to them",
+      "description": "Native mode: additional host environment variables given to the linters. By default linters only receive an allowlist of system variables, so that secrets of the host do not leak to them. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "category": "GENERAL",
       "section": "MISC",
       "items_type": "string"
@@ -18175,7 +18175,7 @@
       "name": "NATIVE_INSTALL_RUNTIMES",
       "type": "string",
       "title": "Native mode runtimes installation",
-      "description": "Native mode: what to do when a language runtime required by a linter is missing. ask: propose to install it in MEGALINTER_HOME (interactive terminals only), auto: install it without asking, never: only print how to install it",
+      "description": "Native mode: what to do when a language runtime required by a linter is missing. ask: propose to install it in MEGALINTER_HOME (interactive terminals only), auto: install it without asking, never: only print how to install it. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "default": "ask",
       "enum": [
         "ask",
@@ -18252,6 +18252,17 @@
       "default": true,
       "category": "GENERAL",
       "section": "OUTPUT"
+    },
+    "NATIVE_VERSION": {
+      "name": "NATIVE_VERSION",
+      "type": "string",
+      "title": "Native mode version",
+      "description": "Native mode: exact version of MegaLinter to use (PyPI package), so that all the contributors of the repository run the same one. --release of mega-linter-runner has priority",
+      "examples": [
+        "10.3.0"
+      ],
+      "category": "GENERAL",
+      "section": "MISC"
     },
     "OLLAMA_BASE_URL": {
       "name": "OLLAMA_BASE_URL",
