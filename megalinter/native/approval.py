@@ -20,6 +20,8 @@ APPROVALS_FILE_NAME = "approved-repositories.json"
 # Set for this process only, from the approvals of the user: never read from .mega-linter.yml
 APPROVED_VARIABLE = "NATIVE_REPO_APPROVED"
 COMMAND_VARIABLE_REGEX = re.compile(r"(^|_)(PRE|POST)_COMMANDS$")
+# Name of the configuration file of a linter, chosen by the repository
+CONFIG_FILE_VARIABLE_REGEX = re.compile(r"_(CONFIG_FILE|FILE_NAME)$")
 # Configuration files (any folder of the repository) that can execute code, or load code
 # from other files
 CODE_CONFIG_FILE_REGEX = re.compile(
@@ -27,16 +29,26 @@ CODE_CONFIG_FILE_REGEX = re.compile(
     r"\.?(eslint|prettier|stylelint|markdownlint|markdownlint-cli2|jsonlint|textlint"
     r"|secretlint|cspell|npmpackagejsonlint)(rc|\.config)?(\.[a-z0-9]+)?"
     r"|.+\.config\.[cm]?[jt]s"
-    r"|\.?(pylintrc|flake8|mypy\.ini|bandit|isort\.cfg|sqlfluff|lintr|luacheckrc)"
+    r"|\.?(pylintrc(\.toml)?|flake8|mypy\.ini|bandit|isort\.cfg|sqlfluff|lintr|luacheckrc)"
     r"|setup\.cfg|tox\.ini|ansible\.cfg|\.perlcriticrc|\.tflint\.hcl|\.npmrc"
-    r"|\.ansible-lint(\.ya?ml)?|\.rubocop.*\.yml|\.checkov\.ya?ml|\.golangci\..+"
-    r"|\.?(phpcs|psalm)\.xml(\.dist)?|phpstan\..*neon(\.dist)?|phpstan\.neon"
+    r"|\.?ansible-lint(\.ya?ml)?|\.rubocop(.*\.yml)?|\.checkov\.ya?ml|\.golangci\..+"
+    r"|\.?(phpcs|psalm)\.xml(\.dist)?|\.?phpstan\..*neon(\.dist)?|\.?phpstan\.neon"
     r"|\.php-cs-fixer.*\.php|directory\.build\.(props|targets)|nuget\.config"
-    r"|build\.rs"
+    r"|build\.rs|\.?rumdl\.toml|\.cfnlintrc(\.ya?ml)?|\.?robocop(\.toml)?|\.rprofile"
+    r"|\.spectral\.[a-z]+|\.scalafix\.conf|.*(analyzer|formatter).*\.psd1|code-analyzer.*\.ya?ml"
+    r"|analysis_options\.yaml|terragrunt\.hcl"
     r")$"
 )
+CARGO_CONFIG_REGEX = re.compile(r"(^|/)\.cargo/config(\.toml)?$")
 # Files also holding many settings unrelated to the linters: only these keys are watched
-PACKAGE_JSON_KEYS = ("eslintConfig", "prettier", "stylelint", "cspell", "secretlint")
+PACKAGE_JSON_KEYS = (
+    "eslintConfig",
+    "prettier",
+    "stylelint",
+    "cspell",
+    "secretlint",
+    "npmPackageJsonLintConfig",
+)
 PYPROJECT_NAME = "pyproject.toml"
 PACKAGE_MANAGER_TOOLS = ("hatch", "pdm", "poetry", "setuptools", "uv")
 
@@ -107,7 +119,8 @@ def apply_approval(home, workspace):
     return status
 
 
-# Local configuration files of MegaLinter: the main one, and the ones it extends
+# Local configuration files of MegaLinter: the main one, and the ones it extends. Their
+# paths are built like in megalinter.config: "/base.yml" is a file of the workspace
 def list_megalinter_config_files(workspace):
     pending = [find_config_file(workspace)]
     files = []
@@ -120,9 +133,9 @@ def list_megalinter_config_files(workspace):
         if isinstance(extends, str):
             extends = extends.split(",")
         pending += [
-            os.path.join(workspace, str(item).strip())
+            workspace + os.path.sep + str(item)
             for item in extends or []
-            if not str(item).strip().startswith("http")
+            if not str(item).startswith("http")
         ]
     return files
 
@@ -151,11 +164,20 @@ def list_repository_files(workspace):
 
 def list_watched_files(workspace):
     # Absolute paths: MEGALINTER_CONFIG can name a file outside of the repository
-    watched = set(list_megalinter_config_files(workspace))
+    config_files = list_megalinter_config_files(workspace)
+    watched = set(config_files)
+    chosen_names = {
+        str(value).replace("\\", "/").rsplit("/", 1)[-1].lower()
+        for path in config_files
+        for name, value in read_yaml(path).items()
+        if CONFIG_FILE_VARIABLE_REGEX.search(str(name)) is not None
+    }
     for name in list_repository_files(workspace):
         base_name = name.rsplit("/", 1)[-1].lower()
         if (
             base_name in ("package.json", PYPROJECT_NAME)
+            or base_name in chosen_names
+            or CARGO_CONFIG_REGEX.search(name.lower()) is not None
             or CODE_CONFIG_FILE_REGEX.match(base_name) is not None
         ):
             watched.add(os.path.normpath(os.path.join(workspace, name)))
@@ -218,3 +240,16 @@ def list_repository_commands(workspace):
                 command = item.get("command") if isinstance(item, dict) else item
                 commands.append(f"{name}: {command}")
     return commands
+
+
+# Text of the repository shown before the approval: terminal control sequences could hide a
+# part of it, or display something else
+def printable(text):
+    return "".join(
+        (
+            char
+            if char.isprintable() or char in "\n\t"
+            else char.encode("unicode_escape").decode("ascii")
+        )
+        for char in str(text)
+    )

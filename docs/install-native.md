@@ -264,7 +264,7 @@ A hook runs by itself, also on the branch of someone else that you just checked 
 
 - It calls the verified MegaLinter install by its absolute path: nothing is resolved from the repository, and `npx` is not used
 - It never installs a linter or a runtime: the commit stops when one is missing. `--install-hooks` installs them
-- Until you **approve the repository**, it only runs the linters that no configuration can make run code (black, ruff, yamllint, hadolint, shellcheck, shfmt, editorconfig-checker, typos, rumdl, dotenv-linter), when the repository does not define their `ARGUMENTS`. The other ones (eslint, prettier, pylint...) are skipped, and named in a warning
+- Until you **approve the repository**, it only runs the linters that no configuration can make run code (black, ruff, yamllint, hadolint, shellcheck, shfmt, editorconfig-checker, typos, dotenv-linter), when the repository does not define their `ARGUMENTS`. The other ones (eslint, prettier, pylint...) are skipped, and named in a warning
 
 ### Approve a repository
 

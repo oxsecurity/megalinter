@@ -205,6 +205,7 @@ class RepositoryHostSettingsTest(unittest.TestCase):
     def test_code_loading_variables_do_not_reach_linters_of_the_server(self):
         names = ["LD_PRELOAD", "DYLD_INSERT_LIBRARIES", "NODE_OPTIONS", "BASH_ENV"]
         names += ["PYTHONPATH", "JAVA_TOOL_OPTIONS", "GIT_CONFIG_COUNT"]
+        names += ["PMD_JAVA_OPTS", "JAVA_OPTS", "GIT_EXEC_PATH", "RUSTC_WRAPPER"]
         request_id = self.load(
             {name: "planted" for name in names}, mode="MEGALINTER_SERVER"
         )

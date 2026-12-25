@@ -20,6 +20,8 @@ ALLOWED_ENV_NAMES = {
     "WINDIR",
     "COMSPEC",
     "PATHEXT",
+    # Set by native mode on Windows: commands are not searched in the current folder
+    "NODEFAULTCURRENTDIRECTORYINEXEPATH",
     "APPDATA",
     "LOCALAPPDATA",
     "PROGRAMDATA",
@@ -85,6 +87,8 @@ CODE_LOADING_ENV_NAMES = {
     "BASH_ENV",
     "CLASSPATH",
     "DOTNET_STARTUP_HOOKS",
+    "GIT_ASKPASS",
+    "GIT_EXEC_PATH",
     "GIT_EXTERNAL_DIFF",
     "GIT_SSH",
     "GIT_SSH_COMMAND",
@@ -101,6 +105,7 @@ CODE_LOADING_ENV_NAMES = {
     "PYTHONHOME",
     "PYTHONPATH",
     "PYTHONSTARTUP",
+    "PYTHONUSERBASE",
     "RUBYLIB",
     "RUBYOPT",
     "R_ENVIRON",
@@ -108,8 +113,11 @@ CODE_LOADING_ENV_NAMES = {
     "R_LIBS",
     "R_PROFILE",
     "R_PROFILE_USER",
+    "RUSTC",
 }
 CODE_LOADING_ENV_PREFIXES = ("BASH_FUNC_", "DYLD_", "GIT_CONFIG", "LD_")
+# JAVA_OPTS, PMD_JAVA_OPTS, DETEKT_CLI_OPTS...: added to the java command by the start scripts
+CODE_LOADING_ENV_SUFFIXES = ("JAVA_OPTS", "_CLI_OPTS", "RUSTC_WRAPPER", "_RUSTC")
 
 
 # Variables of the machine that an analyzed repository must not define: they choose the
@@ -122,4 +130,5 @@ def is_machine_env_name(name):
         or upper in ALLOWED_ENV_NAMES
         or upper in CODE_LOADING_ENV_NAMES
         or upper.startswith(MACHINE_ENV_PREFIXES + CODE_LOADING_ENV_PREFIXES)
+        or upper.endswith(CODE_LOADING_ENV_SUFFIXES)
     )

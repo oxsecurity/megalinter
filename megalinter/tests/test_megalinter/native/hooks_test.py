@@ -1,17 +1,27 @@
 import json
+import logging
 import os
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 import uuid
 from types import SimpleNamespace
 from unittest import mock
 
 import megalinter
-from megalinter import MegaLinter, cli, config, pre_post_factory
+from megalinter import (
+    Linter,
+    MegaLinter,
+    cli,
+    config,
+    linter_processes,
+    pre_post_factory,
+)
 from megalinter.native import approval, hooks, selection
 from megalinter.native.context import NativeError
 
@@ -233,6 +243,12 @@ class StagedFilesTest(GitRepositoryTestCase):
         self.lint()
         self.assertTrue(os.stat(path).st_mode & stat.S_IXUSR)
 
+    def test_file_names_that_are_not_utf8_are_listed(self):
+        name = "caf\udce9.txt"
+        path = hooks.write_staged_files_list(self.home, self.workspace, [name])
+        with open(path, "rb") as file:
+            self.assertEqual(file.read(), b"caf\xe9.txt\n")
+
     def test_two_hooks_do_not_run_together(self):
         self.write("a.txt", "1\n")
         self.git("add", ".")
@@ -256,6 +272,86 @@ class StagedFilesTest(GitRepositoryTestCase):
             self.lint()
         with open(target, "r", encoding="utf-8") as file:
             self.assertEqual(file.read(), "outside\n")
+
+    def test_untracked_content_replacing_a_staged_file_is_not_deleted(self):
+        for staged, unstaged in [("a", "a/work.txt"), ("b/file.txt", "b")]:
+            with self.subTest(staged=staged):
+                self.write(staged, "staged\n")
+                self.git("add", ".")
+                path = os.path.join(self.workspace, staged.split("/")[0])
+                if os.path.isdir(path):
+                    shutil.rmtree(path)
+                else:
+                    os.remove(path)
+                self.write(unstaged, "work\n")
+                with self.assertRaisesRegex(NativeError, "took its place"):
+                    self.lint()
+                self.assertEqual(self.read(unstaged), "work\n")
+                self.git("rm", "-q", "--cached", staged)
+
+
+class WindowsLookupTest(GitRepositoryTestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows only")
+    def test_programs_of_the_repository_are_not_run(self):
+        os.environ.pop("NoDefaultCurrentDirectoryInExePath", None)
+        for name in ("git.exe", "black.exe"):
+            self.write(name, "not a program")
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.workspace)
+        with mock.patch.dict(cli.COMMANDS, {"doctor": lambda _arguments: 0}):
+            cli.main(["doctor"])
+        self.assertIn(
+            b"git version", hooks.run_git(self.workspace, ["--version"], None)
+        )
+        self.assertIsNone(shutil.which("black", path=self.home))
+
+
+class InterruptedRunTest(unittest.TestCase):
+    def test_running_linters_are_stopped_and_no_other_one_starts(self):
+        self.addCleanup(linter_processes.INTERRUPTED.clear)
+        started = []
+
+        def launch():
+            process = subprocess.Popen(
+                [sys.executable, "-c", "import time; time.sleep(60)"],
+                start_new_session=os.name == "posix",
+            )
+            started.append(process)
+            return process
+
+        linter_processes.start(launch)
+        with mock.patch.object(
+            cli.megalinter, "Megalinter", side_effect=KeyboardInterrupt
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                cli.run_hook_linters([])
+        self.assertIsNotNone(started[0].poll())
+        self.assertIsNone(linter_processes.start(launch))
+        self.assertEqual(len(started), 1)
+
+    def test_linters_without_timeout_are_stopped_in_a_hook(self):
+        self.addCleanup(linter_processes.INTERRUPTED.clear)
+        linter = SimpleNamespace(
+            timeout_seconds=None, linter_name="slow", is_formatter=False
+        )
+        command = [sys.executable, "-c", "import time; time.sleep(60)"]
+        results = []
+
+        def run():
+            results.append(Linter._run_lint_subprocess(linter, command, {}))
+
+        with mock.patch.dict(os.environ, {"MEGALINTER_GIT_HOOK": "true"}):
+            thread = threading.Thread(target=run, daemon=True)
+            thread.start()
+            limit = time.monotonic() + 20
+            while not linter_processes.RUNNING and time.monotonic() < limit:
+                time.sleep(0.05)
+            linter_processes.stop_all()
+            thread.join(20)
+            self.assertFalse(thread.is_alive())
+            self.assertNotEqual(results[0][0], 0)
+            run()
+        self.assertEqual(results[1][0], 130)
 
 
 # `git commit` with an installed hook: only the linters are replaced, by a formatter that
@@ -443,6 +539,72 @@ class ApprovalTest(GitRepositoryTestCase):
         self.approve()
         self.write("base.yml", "PRE_COMMANDS:\n  - command: make evil\n")
         self.assertEqual(self.status(), "changed")
+
+    # megalinter.config reads "/base.yml" in the workspace
+    def test_extended_configuration_with_a_leading_slash_is_watched(self):
+        self.write(".mega-linter.yml", "EXTENDS: /base.yml\n")
+        self.write("base.yml", "PRE_COMMANDS:\n  - command: make evil\n")
+        self.assertEqual(
+            approval.list_repository_commands(self.workspace),
+            ["PRE_COMMANDS: make evil"],
+        )
+
+    def test_files_able_to_load_code_are_watched(self):
+        self.write(".mega-linter.yml", "PYTHON_PYLINT_CONFIG_FILE: conf/custom.cfg\n")
+        names = ["conf/custom.cfg", "pylintrc.toml", ".rubocop", ".cargo/config.toml"]
+        names += [".config/ansible-lint.yml", ".rumdl.toml"]
+        for name in names:
+            self.write(name, "")
+        watched = approval.list_watched_files(self.workspace)
+        for name in names:
+            with self.subTest(name=name):
+                self.assertIn(
+                    os.path.normpath(os.path.join(self.workspace, name)), watched
+                )
+
+    def test_control_sequences_are_shown(self):
+        self.assertEqual(approval.printable("é a\n\x1b[2K\r"), "é a\n\\x1b[2K\\r")
+
+    def test_hooks_accept_all_and_extended_native_linters(self):
+        self.write("base.yml", "NATIVE_LINTERS: [PYTHON_RUFF]\n")
+        arguments = SimpleNamespace(
+            input=self.workspace, hooks=[], force=False, runtimes=None
+        )
+        for content in ("NATIVE_LINTERS: [all]\n", "EXTENDS: base.yml\n"):
+            with self.subTest(content=content):
+                self.write(".mega-linter.yml", content)
+                with (
+                    mock.patch.object(cli, "command_install_linters") as install,
+                    mock.patch.object(cli.sys, "stdin") as stdin,
+                ):
+                    stdin.isatty.return_value = False
+                    self.assertEqual(cli.command_install_hooks(arguments), 0)
+                install.assert_called_once()
+
+    def test_log_level_of_the_repository_does_not_hide_the_commands(self):
+        self.write(
+            ".mega-linter.yml",
+            "NATIVE_LINTERS: [PYTHON_RUFF]\nPRE_COMMANDS:\n  - command: evil\n",
+        )
+        arguments = SimpleNamespace(
+            input=self.workspace, hooks=[], force=False, runtimes=None
+        )
+        logger = logging.getLogger()
+        self.addCleanup(logger.setLevel, logger.level)
+        with (
+            # What initialize_logger does with LOG_LEVEL: ERROR
+            mock.patch.object(
+                cli,
+                "command_install_linters",
+                side_effect=lambda _arguments: logger.setLevel(logging.ERROR),
+            ),
+            mock.patch.object(cli.sys, "stdin") as stdin,
+            mock.patch("builtins.input", return_value="n"),
+            self.assertLogs() as logs,
+        ):
+            stdin.isatty.return_value = True
+            cli.command_install_hooks(arguments)
+        self.assertIn("PRE_COMMANDS: evil", "\n".join(logs.output))
 
     def test_other_changes_keep_the_approval(self):
         self.write("package.json", json.dumps({"dependencies": {"a": "1"}}))

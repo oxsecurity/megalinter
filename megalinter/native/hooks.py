@@ -201,7 +201,10 @@ def state_folder(home, workspace):
 # For the PRE_COMMANDS / POST_COMMANDS of an approved repository: one file by line
 def write_staged_files_list(home, workspace, files):
     path = os.path.join(state_folder(home, workspace), "staged-files.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as file:
+    # surrogateescape: a file name of Linux can be any bytes, written back as they are
+    with open(
+        path, "w", encoding="utf-8", errors="surrogateescape", newline="\n"
+    ) as file:
         file.write("".join(f"{name}\n" for name in files))
     return path
 
@@ -344,7 +347,9 @@ class UnstagedBackup:
         )
 
 
-# Git reports a file reached through a link as deleted: writing it would follow the link
+# Git reports a file reached through a link as deleted: writing it would follow the link.
+# When a folder took the place of the file (or a file the place of its folder), git
+# checkout-index would delete it, with its untracked content
 def check_plain_path(workspace, name):
     path = os.path.join(workspace, name)
     parent = os.path.dirname(name)
@@ -355,6 +360,17 @@ def check_plain_path(workspace, name):
         raise NativeError(
             f"{name} is staged as a file, but is now a symbolic link (or in one): stage or "
             "revert this change, then commit again"
+        )
+    blocking = path if os.path.isdir(path) else None
+    while blocking is None and parent != "":
+        folder = os.path.join(workspace, parent)
+        if os.path.lexists(folder) and not os.path.isdir(folder):
+            blocking = folder
+        parent = os.path.dirname(parent)
+    if blocking is not None:
+        raise NativeError(
+            f"{name} is staged as a file, but {blocking} took its place: stage or revert "
+            "this change, then commit again"
         )
 
 

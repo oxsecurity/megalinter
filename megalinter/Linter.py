@@ -38,6 +38,7 @@ from time import perf_counter
 import yaml
 from megalinter import (
     config,
+    linter_processes,
     pre_post_factory,
     remote_fetch,
     sarif_builder,
@@ -1780,7 +1781,10 @@ class Linter:
     # convention) on timeout, with whatever partial output is available
     def _run_lint_subprocess(self, command, subprocess_kwargs):
         timeout_seconds = self.timeout_seconds
-        if timeout_seconds is None:
+        # The git hooks must be able to stop every linter, also without timeout: an
+        # interrupted run puts the unstaged changes of the user back
+        in_git_hook = os.environ.get("MEGALINTER_GIT_HOOK", "false") == "true"
+        if timeout_seconds is None and not in_git_hook:
             # No timeout configured (default): keep the historical
             # subprocess.run call, with no behavior change
             process = subprocess.run(
@@ -1795,16 +1799,22 @@ class Linter:
         use_process_group = os.name == "posix"
         if use_process_group:
             subprocess_kwargs = {**subprocess_kwargs, "start_new_session": True}
-        process = subprocess.Popen(
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            **subprocess_kwargs,
+        process = linter_processes.start(
+            lambda: subprocess.Popen(
+                command,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                **subprocess_kwargs,
+            )
         )
+        if process is None:
+            return 130, f"[{self.linter_name}] Not run: MegaLinter was interrupted"
         try:
             stdout, _ = process.communicate(timeout=timeout_seconds)
+            linter_processes.forget(process)
             return process.returncode, utils.clean_string(stdout, not self.is_formatter)
         except subprocess.TimeoutExpired:
+            linter_processes.forget(process)
             if use_process_group:
                 try:
                     # The process group id is the pid of the group leader:

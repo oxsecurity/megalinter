@@ -8,7 +8,7 @@ import sys
 import uuid
 
 import megalinter
-from megalinter import config
+from megalinter import config, linter_processes
 from megalinter.__about__ import __version__
 from megalinter.native import approval, config_writer, hooks
 from megalinter.native import selection as native_selection
@@ -484,8 +484,9 @@ def command_install_hooks(arguments):
     workspace = prepare_environment(arguments)
     home = megalinter_home()
     hooks.check_repository_root(workspace)
-    if len(native_selection.configured_native_linters(None)) == 0 and not (
-        config_writer.read_configured_linters(config_writer.find_config_file(workspace))
+    if len(native_selection.configured_native_linters(None)) == 0 and not any(
+        approval.read_yaml(path).get("NATIVE_LINTERS")
+        for path in approval.list_megalinter_config_files(workspace)
     ):
         raise NativeError(
             "NATIVE_LINTERS is not defined: choose the linters first with "
@@ -497,6 +498,7 @@ def command_install_hooks(arguments):
             linters=[], all=False, input=workspace, runtimes=arguments.runtimes
         )
     )
+    show_all_messages()
     for path in hooks.install_hooks(workspace, home, names, arguments.force):
         logging.info(f"Git hook installed: {path}")
     status = approval.approval_status(home, workspace)
@@ -518,7 +520,14 @@ def command_uninstall_hooks(arguments):
     return 0
 
 
+# Loading MegaLinter applies the LOG_LEVEL of the repository, which must not hide what the
+# user is asked to approve
+def show_all_messages():
+    logging.getLogger().setLevel(logging.INFO)
+
+
 def command_approve_repo(arguments, optional=False):
+    show_all_messages()
     workspace = prepare_environment(arguments)
     home = megalinter_home()
     # Computed before the question: a change made meanwhile is not approved
@@ -529,12 +538,17 @@ def command_approve_repo(arguments, optional=False):
         "with your rights. An approval is asked again when one of these files changes:"
     )
     logging.info(
-        "\n".join(f"- {path}" for path in approval.list_watched_files(workspace))
+        "\n".join(
+            f"- {approval.printable(path)}"
+            for path in approval.list_watched_files(workspace)
+        )
     )
     commands = approval.list_repository_commands(workspace)
     if len(commands) > 0:
         logging.info("These commands will also run, in the hooks and with --native:")
-        logging.info("\n".join(f"- {command}" for command in commands))
+        logging.info(
+            "\n".join(f"- {approval.printable(command)}" for command in commands)
+        )
     logging.info(
         "The other files these commands and configurations call are not watched: approve "
         "only a repository whose contributors you trust."
@@ -602,8 +616,10 @@ def run_hook_linters(files=None):
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 1
     except KeyboardInterrupt:
-        logging.error("[hook] Interrupted")
-        return 130
+        # They run in their own session: still running, they would write their fixes over the
+        # unstaged changes put back after this
+        linter_processes.stop_all()
+        raise
     return 0
 
 
@@ -612,6 +628,14 @@ def stop_on_signal(_signal_number, _frame):
 
 
 def command_hook(arguments):
+    try:
+        return run_hook(arguments)
+    except KeyboardInterrupt:
+        logging.error("[hook] Interrupted")
+        return 130
+
+
+def run_hook(arguments):
     git_env = dict(os.environ)
     if arguments.hook == "pre-push" and hooks.is_only_deleting(sys.stdin.readlines()):
         return 0
@@ -711,6 +735,10 @@ def main(argv=None):
         if hasattr(stream, "reconfigure") and not stream.isatty():
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
+    # Windows searches a command in the current folder before PATH: a git.exe or black.exe
+    # committed in the analyzed repository would be run
+    if os.name == "nt":
+        os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
     arguments = build_parser().parse_args(argv)
     try:
         return COMMANDS[arguments.command](arguments)
