@@ -1682,7 +1682,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
-          ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
+          ARG REPOSITORY_KINGFISHER_VERSION=2.25.0
         - FROM ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION} AS kingfisher
         - COPY --link --from=kingfisher /usr/local/bin/kingfisher /usr/local/bin/
     native_install:
