@@ -10113,6 +10113,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Usage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gitlab-security-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GitLab security reports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12790,6 +12807,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Usage">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gitlab-security-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GitLab security reports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12852,6 +12886,41 @@
 </code></pre></div>
 <p>The job needs the <code>security-events: write</code> permission.</p>
 <p>The report holds one SARIF run, named <strong>MegaLinter</strong>, with the findings of every linter: each rule id starts with the linter key (<code>PYTHON_BANDIT/B311</code>). GitHub code scanning accepts at most 25 runs in one upload, fewer than the linters of most MegaLinter runs. Set <code>SARIF_REPORTER_MERGE_RUNS: false</code> to get one run per linter, for tools that need it: the report of each linter is also in <code>megalinter-reports/sarif/</code>.</p>
+<h3 id="gitlab-security-reports">GitLab security reports</h3>
+<p>GitLab can read the SARIF report directly and show its findings in the pipeline <strong>Security</strong> tab, the merge request security widget and the vulnerability report. This needs <strong>GitLab 19.2 or later</strong> and the <strong>Ultimate</strong> tier, see the <a href="https://docs.gitlab.com/user/application_security/detect/sarif/">GitLab documentation</a>.</p>
+<p>GitLab reads the findings only when the job succeeds, so use a separate job for this report. Your main MegaLinter job can then still fail on errors. Add this job to <code>.gitlab-ci.yml</code>, next to the <a href="../../install-gitlab/">main one</a>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">mega-linter-security-report</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
+<span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ghcr.io/oxsecurity/megalinter:v10</span>
+<span class="w">  </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="w"> </span><span class="s">"true"</span><span class="w"> </span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">variables</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">DEFAULT_WORKSPACE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$CI_PROJECT_DIR</span>
+<span class="w">    </span><span class="c1"># Run only security linters in this job</span>
+<span class="w">    </span><span class="nt">ENABLE_LINTERS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">REPOSITORY_TRIVY,REPOSITORY_OSV_SCANNER,REPOSITORY_SEMGREP,PYTHON_BANDIT</span>
+<span class="w">    </span><span class="c1"># Semgrep runs in the full image only when rulesets are defined</span>
+<span class="w">    </span><span class="nt">REPOSITORY_SEMGREP_RULESETS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">p/security-audit,p/owasp-top-ten</span>
+<span class="w">    </span><span class="nt">SARIF_REPORTER</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
+<span class="w">    </span><span class="c1"># Send only the findings of security linters to GitLab</span>
+<span class="w">    </span><span class="nt">SARIF_REPORTER_LINTERS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">REPOSITORY_TRIVY,REPOSITORY_OSV_SCANNER,REPOSITORY_SEMGREP,PYTHON_BANDIT</span>
+<span class="w">    </span><span class="c1"># Keep the original rule ids, so GitLab recognizes the CVE ones</span>
+<span class="w">    </span><span class="nt">SARIF_REPORTER_MERGE_RUNS</span><span class="p">:</span><span class="w"> </span><span class="s">"false"</span>
+<span class="w">    </span><span class="c1"># GitLab ignores the findings of a failed job</span>
+<span class="w">    </span><span class="nt">DISABLE_ERRORS</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
+<span class="w">    </span><span class="c1"># The main job already comments on merge requests</span>
+<span class="w">    </span><span class="nt">GITLAB_COMMENT_REPORTER</span><span class="p">:</span><span class="w"> </span><span class="s">"false"</span>
+<span class="w">  </span><span class="nt">artifacts</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">always</span>
+<span class="w">    </span><span class="nt">paths</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">megalinter-reports</span>
+<span class="w">    </span><span class="nt">reports</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">sarif</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">megalinter-reports/megalinter-report.sarif</span>
+</code></pre></div>
+<ul>
+<li><strong><code>DISABLE_ERRORS: "true"</code></strong>: GitLab reads the findings only when the job succeeds, and <code>allow_failure: true</code> is not enough. With this setting, linter errors no longer fail this job, so do not set it in <code>.mega-linter.yml</code>, which the main job also reads.</li>
+<li><strong><code>ENABLE_LINTERS</code></strong> and <strong><code>SARIF_REPORTER_LINTERS</code></strong>: use the same list in both, adapted to the linters you use. The second one is needed if your <code>.mega-linter.yml</code> defines <code>ENABLE</code>, because the linters of these descriptors also run in this job: without it, their findings, including code style ones, are reported as vulnerabilities.</li>
+<li><strong><code>REPOSITORY_SEMGREP_RULESETS</code></strong>: without it, Semgrep does not run in the full image. Choose the <a href="https://semgrep.dev/r">rulesets</a> that match your project, or remove Semgrep from both lists.</li>
+<li><strong><code>SARIF_REPORTER_MERGE_RUNS: "false"</code></strong>: GitLab classifies a finding as dependency scanning when its rule id is a CVE. In the merged report, rule ids start with the linter key (<code>REPOSITORY_TRIVY/CVE-2026-0001</code>), so GitLab may show these findings as SAST. GitLab reads at most 20 runs per file: if you list more than 20 linters, keep the default value.</li>
+</ul>
 <h2 id="readable-output-in-the-logs">Readable output in the logs</h2>
 <p>When a linter writes SARIF, MegaLinter prints its findings as readable text in the console and in the text reports, in two styles chosen with <code>SARIF_TO_HUMAN_STYLE</code>.</p>
 <p><code>compact</code> (default) prints one line per finding:</p>
