@@ -131,6 +131,7 @@ plugins:
     author: "[Michael Good](https://github.com/michaelcgood)"
   # minutelint
   - name: minutelint
+    category: infrastructure
     description: Finds the GitHub Actions minutes your workflows waste (ACTION_MINUTELINT)
     docUrl: https://github.com/kundan121/minutelint#install
     pluginUrl: https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml
