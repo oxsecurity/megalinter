@@ -158,6 +158,10 @@ export class MegaLinterRunner {
       options.installLinters === true ||
       options.nativeSetup === true ||
       options.uninstallLinters === true ||
+      options.installHooks === true ||
+      options.uninstallHooks === true ||
+      options.approveRepo === true ||
+      options.revokeRepo === true ||
       options.listLinters === true ||
       options.doctor === true ||
       options.checkPlugin === true ||

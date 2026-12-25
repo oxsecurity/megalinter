@@ -14,6 +14,7 @@ class TextReporter(Reporter):
     name = "TEXT"
     report_type = "detailed"
     scope = "linter"
+    is_local = True
 
     def __init__(self, params=None):
         # report_type is simple by default

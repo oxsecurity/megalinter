@@ -99,6 +99,9 @@ class Megalinter:
         self.tips = []
         self.skipped_linters_details = []
 
+        # Files of the commit, given by the native git hooks
+        self.files_to_lint: list | None = None
+
         # megalinter_exec cli variables
         self.cli = params["cli"] if "cli" in params else False
         self.arg_input = None
@@ -995,6 +998,7 @@ class Megalinter:
                 "Skipped linters (not listed in NATIVE_LINTERS): "
                 + ", ".join(sorted(linter.name for linter in selection.not_listed))
             )
+        self.skip_unapproved_linters(selection)
         installer = NativeInstaller(self.request_id)
         missing_policy = config.get(
             self.request_id, "NATIVE_MISSING_LINTERS", "install"
@@ -1018,8 +1022,10 @@ class Megalinter:
                         )
                         continue
                     if missing_policy == "fail":
+                        target = "hooks" if utils.is_git_hook() else "linters"
+                        command = f"npx mega-linter-runner@beta --install-{target}"
                         raise NativeError(
-                            f"{linter.name} is not installed: run `megalinter install-linters`"
+                            f"{linter.name} is not installed: run {command}"
                         )
                     installer.install(spec)
                 linter.native_toolchain = installer.toolchain(spec)
@@ -1038,6 +1044,30 @@ class Megalinter:
         if len(errors) > 0:
             raise NativeError("\n".join(errors))
         self.linters = ready_linters
+
+    # The git hooks run by themselves, also after checking out the branch of someone else: the
+    # linters able to run code of the repository wait for the approval of the user
+    def skip_unapproved_linters(self, selection):
+        if utils.is_git_hook() is False or config.repository_commands_allowed():
+            return
+        skipped = [
+            linter
+            for linter in selection.selected
+            if native_selection.can_run_repository_code(self.request_id, linter)
+        ]
+        if len(skipped) == 0:
+            return
+        selection.selected = [
+            linter for linter in selection.selected if linter not in skipped
+        ]
+        for linter in skipped:
+            self.skipped_linters_details.append(
+                {"key": linter.name, "reason": "repository not approved"}
+            )
+        logging.warning(
+            native_selection.NOT_APPROVED_MESSAGE
+            + ", ".join(sorted(linter.name for linter in skipped))
+        )
 
     # A tool taken from the host can differ from the one of the Docker image used in CI
     def check_host_linter_version(self, linter, pinned_version):
@@ -1082,7 +1112,18 @@ class Megalinter:
     def collect_files(self):
         # Collect not filtered list of files
         files_to_lint = config.get_list(self.request_id, "MEGALINTER_FILES_TO_LINT", [])
-        if len(files_to_lint) > 0:
+        if self.files_to_lint is not None:
+            excluded_directories = self._normalize_excluded_directories(
+                utils.get_excluded_directories(self.request_id)
+            )
+            files_to_lint = all_files = [
+                file_to_lint
+                for file_to_lint in self.files_to_lint
+                if not self._is_in_excluded_directory(
+                    file_to_lint, excluded_directories
+                )
+            ]
+        elif len(files_to_lint) > 0:
             # Files sent as input parameter
             all_files = list()
             for file_to_lint in files_to_lint:
@@ -1594,6 +1635,7 @@ class Megalinter:
         # Don't initialize reports if report folder is none or false
         if not utils.can_write_report_files(self):
             return
+        self.check_report_folder_links()
         # Initialize output dir
         os.makedirs(self.report_folder, exist_ok=True)
         # Clear report folder if requested
@@ -1603,6 +1645,19 @@ class Megalinter:
             )
             shutil.rmtree(self.report_folder, ignore_errors=True)
             os.makedirs(self.report_folder, exist_ok=True)
+
+    # A link of an untrusted repository must not make reports overwrite files of the machine
+    def check_report_folder_links(self):
+        if not config.native_repo_untrusted():
+            return
+        for repository in (self.workspace, self.github_workspace):
+            link = config.find_report_folder_link(self.report_folder, repository)
+            if link is not None:
+                raise NativeError(
+                    f"{link} is a symbolic link leaving the report folder: refusing to "
+                    "write reports through it. Remove it, or set REPORT_OUTPUT_FOLDER in "
+                    "the environment to a folder outside of the repository"
+                )
 
     def check_results(self):
         get_ci_provider(self.request_id).set_output(

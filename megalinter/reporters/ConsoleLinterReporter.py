@@ -17,6 +17,7 @@ from megalinter.utils_reporter import (
 class ConsoleLinterReporter(Reporter):
     name = "CONSOLE"
     scope = "linter"
+    is_local = True
     print_all_files = False
 
     def __init__(self, params=None):

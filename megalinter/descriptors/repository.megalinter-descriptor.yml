@@ -293,9 +293,9 @@ linters:
     linter_megalinter_ref_url: https://github.com/betterleaks/betterleaks/pull/287
     linter_speed: 4
     linter_spdx_license: MIT
-    linter_rules_configuration_url: https://github.com/betterleaks/betterleaks#configuration
-    linter_rules_ignore_config_url: https://github.com/betterleaks/betterleaks#betterleaksignore
-    linter_rules_inline_disable_url: https://github.com/betterleaks/betterleaks#betterleaksallow
+    linter_rules_configuration_url: https://github.com/betterleaks/betterleaks/blob/main/docs/config.md
+    linter_rules_ignore_config_url: https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#ignore-exact-secret-values
+    linter_rules_inline_disable_url: https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#allow-signatures
     linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/betterleaks.png
     linter_text: |
       **betterleaks** is a next-generation SAST tool for detecting and preventing secrets like passwords, API keys, and tokens in git repositories and filesystems. Created by the author of gitleaks, betterleaks delivers significantly higher recall (98.6% vs 70.4% on the CredData benchmark), lower false-positive rates, and 4–5× faster scanning.
@@ -304,13 +304,11 @@ linters:
 
       - **BPE-based detection** using cl100k_base tokenization instead of Shannon entropy, dramatically reducing false positives on UUIDs, Base64 strings, and hashes
       - **Full git history scanning** including all branches and commits, plus filesystem-only mode
-      - **Live secret validation** via CEL-based async HTTP requests per rule
-      - **Custom rule support** using CEL (Common Expression Language) filter expressions
+      - **Live secret validation** (opt-in): `--validate` sends the secrets found to their providers to check if they still work
+      - **Custom rule support** using [Expr](https://expr-lang.org/) filter expressions
       - **Automatic encoding handling** — recursively decodes base64, hex, unicode, and nested archives
-      - **Multiple output formats** including JSON, SARIF, and custom Go templates. SARIF support is partial: findings are always reported at `warning` level rather than `error`, inherited from the same gitleaks behavior ([gitleaks/gitleaks#1858](https://github.com/gitleaks/gitleaks/issues/1858))
-      - **Backward compatible** — reads existing `.gitleaks.toml` and `.gitleaksignore` files
       - **Pre-commit hook integration** to prevent secrets from being committed
-      - **Baseline support** to ignore known secrets while catching new ones
+      - **Ignore known secrets by fingerprint**, wherever they appear, while catching new ones
       - **Pure Go** — no CGO or Hyperscan dependency, runs on any modern OS/arch
 
       ## Scan only Pull Request commits
@@ -341,7 +339,7 @@ linters:
 
       If the Pull Request commit range can not be determined (unsupported platform, shallow checkout, missing variables), betterleaks logs a warning and analyzes the whole repository instead.
 
-      The PR commits scan, when applicable, overrides the `--log-opts` argument if you set it in `REPOSITORY_BETTERLEAKS_ARGUMENTS`.
+      The PR commits scan, when applicable, overrides the `--revision` and `--commit-list-file` arguments if you set them in `REPOSITORY_BETTERLEAKS_ARGUMENTS`.
 
       ### Repository checkout on Pull Requests
 
@@ -387,9 +385,42 @@ linters:
           ghcr.io/oxsecurity/megalinter:v10
       ```
 
-      ## Migration from gitleaks
+      ## Migration from betterleaks v1 or gitleaks
 
-      `REPOSITORY_GITLEAKS` was removed in MegaLinter v10. betterleaks reads your existing `.gitleaks.toml` configuration and `.gitleaksignore` files unchanged, so no configuration changes are needed to migrate.
+      betterleaks v2 does not read the configuration written for betterleaks v1 or gitleaks. If you have no `.betterleaks.toml`, `.gitleaks.toml` nor ignore file, you have nothing to do.
+
+      - **Configuration file**: rename `.gitleaks.toml` to `.betterleaks.toml` (and the `GITLEAKS_CONFIG` variables to `BETTERLEAKS_CONFIG`), then replace the removed properties. Any unknown property makes betterleaks fail.
+
+      | Before                                | After                                                     |
+      |---------------------------------------|-----------------------------------------------------------|
+      | `paths` or `commits` of `[allowlist]` | `prefilter` expression                                    |
+      | Other properties of `[allowlist]`     | `filter` expression                                       |
+      | `entropy = 3.5` in a rule             | `filter = 'entropy(finding.secret) <= 3.5'`               |
+      | `secretGroup` in a rule               | `valueGroup`                                              |
+      | Rule redefining a few properties      | Complete rule: it replaces the default one, without merge |
+
+      For example, this configuration ignores a folder and a placeholder value:
+
+      ```toml
+      prefilter = '''
+      matchesAny(attributes["path"], [
+        `(^|/)tests/fixtures/`,
+      ])
+      '''
+
+      filter = '''
+      finding["secret"] in ["my-placeholder"]
+      '''
+
+      [extend]
+      useDefault = true
+      ```
+
+      - **Ignore file**: `.betterleaksignore` now contains one fingerprint of a secret per line, and `.gitleaksignore` is not read anymore. Entries like `file:rule:line` are ignored with a warning. Create the new ones with `printf '%s' "$SECRET" | betterleaks fingerprint`.
+      - **Arguments**: remove `--verbose` (findings are always displayed), `--baseline-path` (use `.betterleaksignore`), `--report-format` and `--report-template` from `REPOSITORY_BETTERLEAKS_ARGUMENTS`, and replace `--log-opts` by `--revision=A..B`.
+      - **Beware of `-v`**: it does not mean verbose anymore, but sends the secrets found to their providers to validate them.
+
+      `betterleaks:allow` and `gitleaks:allow` comments still work. See the [betterleaks v2 migration guide](https://github.com/betterleaks/betterleaks/blob/main/docs/v2_migration.md){target=_blank} for all the changes.
     config_file_name: .betterleaks.toml
     cli_config_arg_name: "-c"
     cli_lint_mode: project
@@ -398,32 +429,49 @@ linters:
       - list_of_files
       - project
     cli_lint_extra_args_after:
-      - dir
+      - fs
     cli_lint_mode_project_extra_args_after:
       - "."
     cli_lint_extra_args:
       - --redact
-      - --verbose
+      - --no-banner
+    # betterleaks can not output SARIF: BetterleaksLinter converts this report
     cli_sarif_args:
-      - --report-format
-      - sarif
-      - --report-path
-      - "{{SARIF_OUTPUT_FILE}}"
+      - --output
+      - "{{SARIF_OUTPUT_FILE}}.jsonl"
+    sarif_whole_output: true
     cli_help_arg_name: --help
     cli_version_arg_name: version
     ignore_file_name: .betterleaksignore
+    cli_lint_ignore_arg_name: --ignore-file
     cli_lint_errors_count: regex_sum
     cli_lint_errors_regex: "leaks found: ([0-9]+)"
+    common_linter_errors:
+      - identifier: REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG
+        regex: "unknown configuration fields: "
+        message: |-
+          The betterleaks configuration uses properties that do not exist in betterleaks v2, like the `allowlist` of betterleaks v1 and gitleaks.
+          Resolution: replace them by `prefilter` and `filter` expressions, see https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks
+      - identifier: REPOSITORY_BETTERLEAKS_ERROR_V1_ARGUMENT
+        regex: "unknown flag --(verbose|log-opts|report-|baseline-path|no-git|enable-rule|validation|gitleaks-ignore-path|ignore-gitleaks-allow|timeout)"
+        message: |-
+          REPOSITORY_BETTERLEAKS_ARGUMENTS contains an argument that does not exist in betterleaks v2.
+          Resolution: remove or replace it, see https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks
+      - identifier: REPOSITORY_BETTERLEAKS_ERROR_V1_IGNORE_FILE
+        regex: "warning: .*:[0-9]+: .*; entry ignored"
+        message: |-
+          Some entries of the betterleaks ignore file are not valid: betterleaks v2 only accepts fingerprints of secrets, not `file:rule:line` entries.
+          Resolution: create the new entries with `printf '%s' "$SECRET" | betterleaks fingerprint`
     test_folder: betterleaks
     examples:
-      - "betterleaks dir ."
+      - "betterleaks fs ."
       - "betterleaks git ."
-      - "betterleaks dir -c .betterleaks.toml --redact ."
+      - "betterleaks fs -c .betterleaks.toml --redact ."
     install:
       dockerfile:
         - |-
           # renovate: datasource=docker depName=ghcr.io/betterleaks/betterleaks
-          ARG REPOSITORY_BETTERLEAKS_VERSION=v1.10.1
+          ARG REPOSITORY_BETTERLEAKS_VERSION=v2.0.3
         - FROM ghcr.io/betterleaks/betterleaks:${REPOSITORY_BETTERLEAKS_VERSION} AS betterleaks
         - COPY --link --from=betterleaks /usr/bin/betterleaks /usr/bin/
     native_install:

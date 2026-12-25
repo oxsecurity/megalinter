@@ -20602,7 +20602,7 @@
       "x-section": "GENERAL"
     },
     "MEGALINTER_HOME": {
-      "description": "Native mode (MegaLinter without Docker): folder where linters, language runtimes and downloads are installed. Defaults to ~/.megalinter",
+      "description": "Native mode (MegaLinter without Docker): folder where linters, language runtimes and downloads are installed. Defaults to ~/.megalinter. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "title": "Native mode home folder",
       "type": "string",
       "x-category": "GENERAL",
@@ -20646,7 +20646,7 @@
       "x-section": "OUTPUT"
     },
     "NATIVE_ENV_ALLOWLIST": {
-      "description": "Native mode: additional host environment variables given to the linters. By default linters only receive an allowlist of system variables, so that secrets of the host do not leak to them",
+      "description": "Native mode: additional host environment variables given to the linters. By default linters only receive an allowlist of system variables, so that secrets of the host do not leak to them. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "items": {
         "type": "string"
       },
@@ -20667,7 +20667,7 @@
     },
     "NATIVE_INSTALL_RUNTIMES": {
       "default": "ask",
-      "description": "Native mode: what to do when a language runtime required by a linter is missing. ask: propose to install it in MEGALINTER_HOME (interactive terminals only), auto: install it without asking, never: only print how to install it",
+      "description": "Native mode: what to do when a language runtime required by a linter is missing. ask: propose to install it in MEGALINTER_HOME (interactive terminals only), auto: install it without asking, never: only print how to install it. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "enum": [
         "ask",
         "auto",
@@ -20758,6 +20758,18 @@
       "x-category": "GENERAL",
       "x-order": 700115,
       "x-section": "OUTPUT"
+    },
+    "NATIVE_VERSION": {
+      "description": "Native mode: exact version of MegaLinter to use (PyPI package), so that all the contributors of the repository run the same one. --release of mega-linter-runner has priority",
+      "examples": [
+        "10.3.0"
+      ],
+      "pattern": "^\\d+\\.\\d+\\.\\d+(\\.post\\d+\\.dev\\d+)?$",
+      "title": "Native mode version",
+      "type": "string",
+      "x-category": "GENERAL",
+      "x-order": 910100,
+      "x-section": "MISC"
     },
     "OLLAMA_BASE_URL": {
       "default": "http://localhost:11434",

@@ -16,6 +16,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Remote configuration only reaches public addresses**: MegaLinter no longer downloads `LINTER_RULES_PATH`, `<LINTER>_RULES_PATH`, `EXTENDS` or `PLUGINS` from loopback, private or link-local addresses (cloud metadata services included), see [Remote configuration fetches](https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches)
     - To keep using configuration hosted on an internal server, set **`REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true`** in the environment of the job (it is ignored in `.mega-linter.yml`)
     - In [native mode](https://megalinter.io/latest/install-native/), without `--trust-repo-commands`, a remote `LINTER_RULES_PATH` declared by the analyzed repository is ignored, and so are the **servers it declares** (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`...) and its **`<LINTER>_CLI_EXECUTABLE`**: set them in the environment instead
+  - **Native mode ignores more settings of the analyzed repository**, unless you pass `--trust-repo-commands`: the ones acting on your machine are read only from the environment, see [Security model](https://megalinter.io/latest/install-native/#security-model). If your `.mega-linter.yml` defines one of them, a warning names it: move it to the environment
+    - `MEGALINTER_HOME`, `NATIVE_ENV_ALLOWLIST`, `NATIVE_INSTALL_RUNTIMES`, `<LINTER>_UNSECURED_ENV_VARIABLES` and `SECURED_ENV_VARIABLES_DEFAULT`
+    - System variables such as `PATH`, `JAVA_HOME` or `HTTPS_PROXY`, and the ones loading code in programs, such as `LD_PRELOAD` or `NODE_OPTIONS`
+    - `GITLAB_CUSTOM_CERTIFICATE` and `GITLAB_CERTIFICATE_PATH`
+    - `BITBUCKET_BRANCH` and `SYSTEM_PULLREQUEST_SOURCEBRANCH`, the branch where fixes are pushed
+    - `REPORT_OUTPUT_FOLDER` when it is outside of the workspace, and report file names leaving the report folder. The run stops when a **symbolic link** of the repository would make reports written elsewhere
+    - The same applies to the MegaLinter server
   - **Relative `EXTENDS` in a remote configuration** is now resolved against the URL of that configuration, instead of being read from your workspace: a shared config can extend another file of its own repository, at any level, also when it is the remote `MEGALINTER_CONFIG`. See [Extend another configuration file](https://megalinter.io/latest/config-file/#extend-another-configuration-file). Fixes [#2371](https://github.com/oxsecurity/megalinter/issues/2371)
     - If your remote config relied on reading a file of the analyzed repository, the run now stops with `Unable to retrieve EXTENDS config file`: list this file in the `EXTENDS` of the repository's `.mega-linter.yml`, or set `EXTENDS` in the environment of the job when you use a remote `MEGALINTER_CONFIG`
     - Relative paths in a local config, or in the `EXTENDS` environment variable, are still read from the workspace
@@ -26,9 +33,23 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Rules now **enabled by default**: `kdoc`, `when-entry-bracing`, `mixed-condition-operators`, `square-brackets-spacing`, `blank-line-between-when-conditions` and `then-spacing`. Disable one in `.editorconfig`, for example `ktlint_standard_kdoc = disabled`
     - **Renamed rules**: `no-semi` is now `semicolon`, and `context-receiver-list-wrapping` is now `context-parameter-list-wrapping`. Update their names in your `.editorconfig` and `@Suppress` annotations
     - In [native mode](https://megalinter.io/latest/install-native/), ktlint needs **Java 17 or later**. When your machine has no suitable version, MegaLinter can install its own Java 21 (`NATIVE_INSTALL_RUNTIMES`)
+  - **betterleaks 2** (`REPOSITORY_BETTERLEAKS`) does not read configuration written for betterleaks 1 or gitleaks. See the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)
+    - Without a betterleaks or gitleaks configuration, nothing to do, but **new rules** can report more secrets
+    - **`.gitleaks.toml`** is ignored, and `allowlist` makes betterleaks fail: convert them to `prefilter` and `filter` expressions in `.betterleaks.toml`
+    - **`.betterleaksignore`** now lists fingerprints of secrets instead of `file:rule:line` entries, and `.gitleaksignore` is ignored
+    - Remove `--verbose` and `--baseline-path` from `REPOSITORY_BETTERLEAKS_ARGUMENTS`, and replace `--log-opts` by `--revision`
+    - Remove **`-v`** too: it now **sends the secrets found to their providers** to check if they are valid
+    - Secrets are reported as **errors** in SARIF, instead of warnings
 
 - Core
 
+  - **Git hooks without the pre-commit framework** (native mode, beta): `npx mega-linter-runner@beta --install-hooks` checks each commit with your `NATIVE_LINTERS`, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
+    - Only the **staged content** is checked, fixes are added to the commit, and your unstaged changes are kept as they are. A `pre-push` hook is available too
+    - **Secure by default**: until you approve a repository with `--approve-repo`, the hooks skip the linters able to run its code (eslint, pylint...). The approval ends when its configuration changes
+    - **Nothing leaves your machine**: the hooks only write to the console and to report files, whatever the reporters of the repository
+    - `--approve-repo` also allows the `PRE_COMMANDS` / `POST_COMMANDS` of the repository in native mode, for your own checks
+    - The `megalinter-native-*` hooks for [pre-commit](https://megalinter.io/latest/install-native/#pre-commit-hook) are still available
+  - New **`NATIVE_VERSION`** variable, to run the same version of MegaLinter on the machines of all contributors, see [Pin the version](https://megalinter.io/latest/install-native/#pin-the-version)
   - **Faster repeated runs in native mode**, see [Faster repeated runs](https://megalinter.io/latest/install-native/#faster-repeated-runs):
     - New **results cache**: the files that black, flake8, yamllint, markdownlint, jsonlint or prettier found without any problem are **not linted again** while they and the configuration stay the same, even when the run found problems in other files. Disable it with **`NATIVE_RESULTS_CACHE: false`**, or for one linter with `<LINTER_KEY>_NATIVE_RESULTS_CACHE: false`
     - **eslint, prettier, stylelint and cspell keep their own cache** between runs, in `~/.megalinter/cache/linters`, and analyze again only the files that changed (not for eslint configurations enabling type-aware rules, whose results depend on other files). Disable it with **`NATIVE_LINTER_CACHE: false`**, or for one linter with `<LINTER_KEY>_NATIVE_CACHE: false`
@@ -194,6 +215,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
+    - When several secrets follow each other, all of them are hidden: before, one out of two could stay readable
+    - Hiding them is faster, mostly in outputs that contain many secrets
+  - **Native mode and server**: the `PRE_COMMANDS` and `POST_COMMANDS` of a repository you did not trust are now **always skipped**, whatever they contain. Update MegaLinter if you use native mode or the server
+  - **Native mode and server**: a repository you did not trust can no longer choose linter configuration files **outside of its own folder**. To share rules between repositories, set `LINTER_RULES_PATH` in the environment
+  - **Native mode**: file names starting with `-` or `@` are no longer read as options by the linters
   - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
     - To accept the errors you have today without failing, set it to that number plus one
     - The schema description now says so too, and no existing configuration changes meaning
@@ -360,6 +387,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - mega-linter-runner
 
+  - New options **`--install-hooks`**, `--uninstall-hooks`, **`--approve-repo`** and `--revoke-repo`, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
   - New **`--check-plugin`**: plugin authors can check their descriptor, local or online, against the [requirements of the plugins catalog](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter) before publishing it, without Docker. It also reports the install instructions that do not work in a plugin
   - **`--custom-flavor-setup --no-prompt`** now asks nothing: the linters come from `--custom-flavor-linters`, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts
   - **Starts about 1.2 s faster** on every command other than `--install`, `--upgrade` and `--custom-flavor-setup`, which are the only ones that need the generators
@@ -382,6 +410,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Agent Skills
 
+  - **megalinter-setup** now proposes the git hooks of MegaLinter, without the pre-commit framework, when the repository does not use it
   - **megalinter-setup** can now **create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin)** for a tool MegaLinter does not embed, or for the rules of your own project: ask your agent to "create a MegaLinter plugin"
     - It writes the descriptor, checks it with `--check-plugin`, **tests it on good and bad files**, and enables it in your repository
     - If you want, it publishes the plugin and proposes it for the plugins catalog, asking before each push or pull request
@@ -417,6 +446,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - **Secrets masking** in linter outputs uses the betterleaks 2 rules (`BETTERLEAKS_RULESET_VERSION`). `vendor_betterleaks_ruleset.py` simplifies the regexes that are too slow with Python, keeps the betterleaks 1 rules that betterleaks 2 removed or narrowed, and computes the `literals` used to skip the rules that can not match
   - New `megalinter check-plugin` command (`megalinter/cli.py`), called by `mega-linter-runner --check-plugin`, built on `megalinter/plugin_audit.py`. `jsonschema` is now a dependency of the `megalinter` package
   - The **`/implement`** contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs `/code-review high --fix`, tests again, then hands off to `/pr-watch-fix`. Contributor skills and agents no longer run linters locally unless the user asks for it (`/test` in Docker, `/test native` without): CI runs the linter tests
   - Server: uploaded file names and `fileUploadId` values are sanitized by the new `server/uploads.py`, shared by the API and the worker
@@ -486,6 +516,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - `test-native.yml` tests the git hooks on Linux, macOS and Windows with real commits, pushes, interruptions and repositories trying to run code (`.automation/test_native_hooks.sh`), and native mode on a pinned copy of [megalinter-demo](https://github.com/oxsecurity/megalinter-demo), which must report the same errors as Docker (`.automation/test_native_demo.sh`)
   - **Renovate** reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait. The build keeps the Alpine branch in sync with the base image
   - **Build & Deploy - BETA Flavors** builds the flavors **per platform**, like BETA/Linters:
     - Each platform image is pushed by digest, then a **BETA/Flavors Merge** job publishes the `beta` manifest list of each flavor once every build is done
@@ -759,6 +790,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [pylint](https://pylint.readthedocs.io) from 4.1.5 to **4.2.0** on 2026-12-25
   - [semgrep](https://semgrep.dev/) from 1.188.0 to **1.189.0** on 2026-12-25
   - [tflint](https://github.com/terraform-linters/tflint) from 0.65.0 to **0.66.0** on 2026-12-25
+  - [ty](https://docs.astral.sh/ty/) from 1.2.0 to **1.4.0** on 2026-12-25
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.22.0 to **2.25.0** on 2026-12-25
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.25.0 to **2.22.0** on 2026-12-25
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

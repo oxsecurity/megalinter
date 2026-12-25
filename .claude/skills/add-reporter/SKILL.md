@@ -17,6 +17,7 @@ Steps:
    - `manage_activation()` — check env var like `<NAME>_REPORTER=true` to enable/disable
    - `produce_report()` — generate the report output
    - Optionally: `initialize()`, `add_report_item()`
+   - `is_local = True` only when the report stays on the machine: the native git hooks do not use the other reporters
 3. **Register the reporter** — check how existing reporters are discovered and loaded in `megalinter/MegaLinter.py`
 4. **Reference patterns** from existing reporters:
    - Simple output: `ConsoleReporter.py`, `TapReporter.py`

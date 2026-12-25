@@ -58,7 +58,11 @@ if (isMainThread && argumentsFile) {
 """
 
 # Starts the console script of a Python tool with the arguments of the file
-PYTHON_BOOTSTRAP = r"""import importlib.metadata, sys
+# "" is the current folder (python -c), also written in full for an empty part of PYTHONPATH:
+# the repository could provide the imported modules
+PYTHON_BOOTSTRAP = r"""import os, sys
+sys.path[:] = [folder for folder in sys.path if folder not in ("", os.getcwd())]
+import importlib.metadata
 name, program, arguments_file = sys.argv[1:4]
 with open(arguments_file, encoding="utf-8", newline="") as file:
     arguments = file.read().split("\0")[:-1]
