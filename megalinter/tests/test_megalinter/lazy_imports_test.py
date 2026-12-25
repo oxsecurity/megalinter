@@ -10,6 +10,7 @@ LAZY_LIBRARIES = [
     "github",
     "gitlab",
     "jsonpickle",
+    "jsonschema",
     "pytablewriter",
     "redis",
     "requests",

@@ -9,72 +9,72 @@
       "assets": [
         {
           "archive": "zip",
-          "sha256": "27696ea23ed77c1918945147ebfe6485a74f58560b9557ccecc77379205702c5",
-          "size": 17958122,
-          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_darwin_amd64.zip",
+          "sha256": "e2d98b60adb2602a252ee9efb036e237edf13c8fda91f4d513d3357e1a01a889",
+          "size": 18395825,
+          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_amd64.zip",
           "verification": [
-            "github_release_attestation:terraform-linters/tflint@v0.65.0"
+            "github_release_attestation:terraform-linters/tflint@v0.66.0"
           ]
         }
       ],
-      "version": "0.65.0"
+      "version": "0.66.0"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "5a71c63481ba56760864298011fdb7317a9ae80a0bbaeceefa35883c7f62ac71",
-          "size": 16717106,
-          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_darwin_arm64.zip",
+          "sha256": "859b26af07ead7e65cee7eec9d050b2e2571dc28395b7a39191cae088cd67803",
+          "size": 17084097,
+          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_arm64.zip",
           "verification": [
-            "github_release_attestation:terraform-linters/tflint@v0.65.0"
+            "github_release_attestation:terraform-linters/tflint@v0.66.0"
           ]
         }
       ],
-      "version": "0.65.0"
+      "version": "0.66.0"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "d4c545ed2e29d6338604b586f34f544f380f70f243aa72f7b484713835eaec61",
-          "size": 17516399,
-          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_linux_amd64.zip",
+          "sha256": "22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e",
+          "size": 17918510,
+          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip",
           "verification": [
-            "github_release_attestation:terraform-linters/tflint@v0.65.0"
+            "github_release_attestation:terraform-linters/tflint@v0.66.0"
           ]
         }
       ],
-      "version": "0.65.0"
+      "version": "0.66.0"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "843017c47a98be1de4d88fa038daa293770fe25cd01656c4f08b2e30d1d3b3a0",
-          "size": 15856442,
-          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_linux_arm64.zip",
+          "sha256": "1105a0a5ddee7cdac7957a3475571a946b839192ea1bc0c722c6c4686001067e",
+          "size": 16191975,
+          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_arm64.zip",
           "verification": [
-            "github_release_attestation:terraform-linters/tflint@v0.65.0"
+            "github_release_attestation:terraform-linters/tflint@v0.66.0"
           ]
         }
       ],
-      "version": "0.65.0"
+      "version": "0.66.0"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "292e760adf0e9c7e0f10ddeb0f6add67fd6d2c68b5449fdf766ff6ffddce465c",
-          "size": 17970795,
-          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_windows_amd64.zip",
+          "sha256": "e3acd1d89c735ce6e09108c9277f26076ebeb385c1f77a73c1cbf1826ed626a7",
+          "size": 18384871,
+          "url": "https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_windows_amd64.zip",
           "verification": [
-            "github_release_attestation:terraform-linters/tflint@v0.65.0"
+            "github_release_attestation:terraform-linters/tflint@v0.66.0"
           ]
         }
       ],
-      "version": "0.65.0"
+      "version": "0.66.0"
     }
   },
-  "spec_hash": "47bacc92390c5aef963a62286dff32435335bcbb8188b55ef13492aee31bb837"
+  "spec_hash": "8fc2b47eeac26a7ec86b3fde9ad4518dcdc789419f21f30d95110bed34cb79a4"
 }
