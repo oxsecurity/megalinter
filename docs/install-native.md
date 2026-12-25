@@ -242,10 +242,10 @@ npx mega-linter-runner@beta --native-setup    # once by repository: choose the l
 npx mega-linter-runner@beta --install-hooks   # once by clone
 ```
 
-| Hook                   | What it checks                                                                                                             |
-|:-----------------------|:---------------------------------------------------------------------------------------------------------------------------|
+| Hook                   | What it checks                                                                                                                           |
+|:-----------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
 | `pre-commit` (default) | The **staged files**, with the linters of `NATIVE_LINTERS`, except the ones running in project mode. Their fixes are added to the commit |
-| `pre-push`             | The whole repository, with all the linters of `NATIVE_LINTERS`. Nothing is fixed                                           |
+| `pre-push`             | The whole repository, with all the linters of `NATIVE_LINTERS`. Nothing is fixed                                                         |
 
 Choose them with `--install-hooks pre-commit pre-push`.
 
@@ -324,18 +324,18 @@ repos:
 
 `MEGALINTER_HOME`, `NATIVE_ENV_ALLOWLIST` and `NATIVE_INSTALL_RUNTIMES` are read only from the environment: they are ignored in `.mega-linter.yml`, unless you [trust the repository](#security-model).
 
-| Variable                      | Default         | Description                                                              |
-|:------------------------------|:----------------|:-------------------------------------------------------------------------|
-| `NATIVE_LINTERS`              | empty           | Linters allowed to run natively (keys, or `all`)                         |
+| Variable                      | Default         | Description                                                                 |
+|:------------------------------|:----------------|:----------------------------------------------------------------------------|
+| `NATIVE_LINTERS`              | empty           | Linters allowed to run natively (keys, or `all`)                            |
 | `NATIVE_VERSION`              | latest beta     | Exact version of MegaLinter to run, see [Pin the version](#pin-the-version) |
-| `NATIVE_INSTALL_RUNTIMES`     | `ask`           | `ask`, `auto` or `never`                                                 |
-| `NATIVE_MISSING_LINTERS`      | `install`       | `install`, `skip` or `fail` for a listed linter that is not installed    |
-| `NATIVE_ENV_ALLOWLIST`        | empty           | Extra environment variables given to the linters                         |
-| `NATIVE_IGNORE_HOST_RUNTIMES` | `false`         | Ignore the runtimes installed on the host                                |
-| `NATIVE_OFFLINE`              | `false`         | Install only from the local download cache                               |
-| `NATIVE_LINTER_CACHE`         | `true`          | Let eslint, prettier, stylelint and cspell keep their cache between runs |
-| `NATIVE_RESULTS_CACHE`        | `true`          | Do not lint again the unchanged files linted without any problem         |
-| `MEGALINTER_HOME`             | `~/.megalinter` | Where linters, runtimes and downloads are stored                         |
+| `NATIVE_INSTALL_RUNTIMES`     | `ask`           | `ask`, `auto` or `never`                                                    |
+| `NATIVE_MISSING_LINTERS`      | `install`       | `install`, `skip` or `fail` for a listed linter that is not installed       |
+| `NATIVE_ENV_ALLOWLIST`        | empty           | Extra environment variables given to the linters                            |
+| `NATIVE_IGNORE_HOST_RUNTIMES` | `false`         | Ignore the runtimes installed on the host                                   |
+| `NATIVE_OFFLINE`              | `false`         | Install only from the local download cache                                  |
+| `NATIVE_LINTER_CACHE`         | `true`          | Let eslint, prettier, stylelint and cspell keep their cache between runs    |
+| `NATIVE_RESULTS_CACHE`        | `true`          | Do not lint again the unchanged files linted without any problem            |
+| `MEGALINTER_HOME`             | `~/.megalinter` | Where linters, runtimes and downloads are stored                            |
 
 When MegaLinter runs in Docker and your `.mega-linter.yml` has no `NATIVE_LINTERS`, its reports suggest trying native mode. Define `NATIVE_SUGGESTIONS: false` to hide this suggestion.
 
