@@ -187,7 +187,9 @@ def command_sync(arguments):
         configure_git(folder)
         gh_cli.git(folder, "add", "e2e", ".github/workflows/e2e-scenario.yml")
         if gh_cli.git(folder, "diff", "--cached", "--name-only").strip():
-            gh_cli.git(folder, "commit", "-q", "--no-verify", "-m", "Update the scripts")
+            gh_cli.git(
+                folder, "commit", "-q", "--no-verify", "-m", "Update the scripts"
+            )
             gh_cli.git(folder, "push", "-q", "origin", "main")
     log("Scripts of the test repository up to date")
 
@@ -286,9 +288,7 @@ def build_jobs(scenario, state):
     if scenario == "standalone":
         if level != "full":
             return [job("standalone", free_disk=True, linters=MAIN_LINTERS)]
-        linters = [
-            name.upper() for name in folders_of("linters", state["megalinter"])
-        ]
+        linters = [name.upper() for name in folders_of("linters", state["megalinter"])]
         return [
             job(f"standalone-{index + 1}", free_disk=True, linters=shard)
             for index, shard in enumerate(shards(linters, STANDALONE_SHARDS))
@@ -310,7 +310,9 @@ def run_in_actions(scenario, state, output_dir):
         "runner": state["runner"],
         "reference": state["reference"],
     }
-    options = [item for key, value in fields.items() for item in ("-f", f"{key}={value}")]
+    options = [
+        item for key, value in fields.items() for item in ("-f", f"{key}={value}")
+    ]
     command = ["workflow", "run", "e2e-scenario.yml", "-R", repository, "--ref", "main"]
     for attempt in range(6):
         try:
@@ -407,7 +409,9 @@ def run_images(state, output_dir):
         }
 
     checks = [
-        check("IMAGES-PUBLISHED", missing, results.FAIL, f"{len(names)} images, missing"),
+        check(
+            "IMAGES-PUBLISHED", missing, results.FAIL, f"{len(names)} images, missing"
+        ),
         check(
             "IMAGES-NEW-LINTERS",
             unreleased,
@@ -422,15 +426,24 @@ def run_images(state, output_dir):
             results.SKIP,
             f"{len(old_linters)} linter images not rebuilt since the last release, examples",
         ),
-        check("IMAGES-ABANDONED", [], results.OK, f"ignored, of disabled linters: {abandoned or 'none'}, other"),
-        check("IMAGES-NEW", [], results.OK, f"not in {reference}: {new or 'none'}, other"),
+        check(
+            "IMAGES-ABANDONED",
+            [],
+            results.OK,
+            f"ignored, of disabled linters: {abandoned or 'none'}, other",
+        ),
+        check(
+            "IMAGES-NEW", [], results.OK, f"not in {reference}: {new or 'none'}, other"
+        ),
     ]
     write_results(output_dir, "images", checks, metrics)
 
 
 def latest_attempt(state, scenario):
     folder = os.path.join(run_dir(state["run"]), "results", scenario)
-    numbers = [int(name) for name in os.listdir(folder)] if os.path.isdir(folder) else []
+    numbers = (
+        [int(name) for name in os.listdir(folder)] if os.path.isdir(folder) else []
+    )
     return os.path.join(folder, str(max(numbers))) if numbers else None
 
 
@@ -461,7 +474,9 @@ def run_local_native(state, output_dir):
     )
     script = os.path.join(CI_DIR, "e2e", "run.py")
     os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, "console.log"), "w", encoding="utf-8") as console:
+    with open(
+        os.path.join(output_dir, "console.log"), "w", encoding="utf-8"
+    ) as console:
         subprocess.run(
             [sys.executable, "-B", script, "native", "--output", output_dir],
             env=environment,
@@ -519,11 +534,15 @@ def summarize(scenario, state):
     log(f"{scenario}: {text}")
     for item in findings:
         if item["status"] in (results.FAIL, results.WARN):
-            log(f"  [{item['status']}] {item['job']} {item['id']}: {item['detail'][:300]}")
+            log(
+                f"  [{item['status']}] {item['job']} {item['id']}: {item['detail'][:300]}"
+            )
     for item in measures:
         if item["status"] != results.OK:
             reference = item.get("reference")
-            log(f"  [{item['status']}] {item['name']}: {item['value']} (reference {reference}, past {item['past']})")
+            log(
+                f"  [{item['status']}] {item['name']}: {item['value']} (reference {reference}, past {item['past']})"
+            )
 
 
 def command_run(arguments):

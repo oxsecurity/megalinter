@@ -255,7 +255,7 @@ def commands(context):
     secret = "ghp" + "_" + "k7Qm2Xv9Lz4Rb8Tn3Wc6Yd1Hf5Js0Pg2Ae4U"
     extra = (
         "PRE_COMMANDS:\n"
-        '  - command: echo pre > pre-command.txt\n    cwd: workspace\n'
+        "  - command: echo pre > pre-command.txt\n    cwd: workspace\n"
         f'  - command: printf "%s%s" "{secret[:4]}" "{secret[4:]}"\n    cwd: workspace\n'
         "POST_COMMANDS:\n"
         "  - command: test -f pre-command.txt && echo post > post-command.txt\n"
@@ -277,7 +277,9 @@ def commands(context):
 
 
 def extends(context):
-    files = dict(DEMO_FILES, **{"base.yml": "DISABLE_LINTERS: [YAML_YAMLLINT]\n" + DISABLE_FIRST})
+    files = dict(
+        DEMO_FILES, **{"base.yml": "DISABLE_LINTERS: [YAML_YAMLLINT]\n" + DISABLE_FIRST}
+    )
     _folder, _result, _report, linters = lint_demo(
         context, "extends-local", files=files, extra="EXTENDS: base.yml\n"
     )
@@ -358,9 +360,7 @@ def runner_options(context):
         linters and owners == {os.getuid()},
         f"owners of the files: {owners}, {len(linters)} linters",
     )
-    _folder, result, _report, _linters = lint_demo(
-        context, "timeout", "--timeout", "1"
-    )
+    _folder, result, _report, _linters = lint_demo(context, "timeout", "--timeout", "1")
     context.check("TIMEOUT", result.code == 124, f"exit code {result.code}")
     folder = context.workspace(
         "dotenv", dict(DEMO_FILES, **{".env": "ENABLE_LINTERS=PYTHON_RUFF\n"}), config()

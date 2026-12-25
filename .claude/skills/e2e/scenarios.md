@@ -2,20 +2,20 @@
 
 Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves. `SKIP` means that the check could not run, with the reason: it is never a success.
 
-| Scenario        | Script                                        | Runs on                         |
-|-----------------|-----------------------------------------------|---------------------------------|
-| `images`        | `scripts/registry.py`, `scripts/e2e.py`       | This computer, without Docker   |
-| `install`       | `ci/e2e/install.py`                           | Linux                           |
-| `pull-request`  | `scripts/pull_request.py`                     | GitHub Actions, checked by API  |
-| `features`      | `ci/e2e/features.py`                          | Linux                           |
-| `native`        | `ci/e2e/native_mode.py`                       | Linux, ARM, macOS, Windows      |
-| `reporters`     | `ci/e2e/reporters.py`                         | Linux                           |
-| `performance`   | `ci/e2e/performance.py`                       | Linux                           |
-| `hooks`         | `ci/e2e/precommit_hooks.py`                   | Linux, Windows                  |
-| `custom-flavor` | `ci/e2e/custom_flavor.py`                     | Linux                           |
-| `flavors`       | `ci/e2e/flavors.py`                           | Linux, one job by flavor        |
-| `standalone`    | `ci/e2e/standalone.py`                        | Linux                           |
-| `local-native`  | `ci/e2e/native_mode.py`                       | This computer                   |
+| Scenario        | Script                                  | Runs on                        |
+|-----------------|-----------------------------------------|--------------------------------|
+| `images`        | `scripts/registry.py`, `scripts/e2e.py` | This computer, without Docker  |
+| `install`       | `ci/e2e/install.py`                     | Linux                          |
+| `pull-request`  | `scripts/pull_request.py`               | GitHub Actions, checked by API |
+| `features`      | `ci/e2e/features.py`                    | Linux                          |
+| `native`        | `ci/e2e/native_mode.py`                 | Linux, ARM, macOS, Windows     |
+| `reporters`     | `ci/e2e/reporters.py`                   | Linux                          |
+| `performance`   | `ci/e2e/performance.py`                 | Linux                          |
+| `hooks`         | `ci/e2e/precommit_hooks.py`             | Linux, Windows                 |
+| `custom-flavor` | `ci/e2e/custom_flavor.py`               | Linux                          |
+| `flavors`       | `ci/e2e/flavors.py`                     | Linux, one job by flavor       |
+| `standalone`    | `ci/e2e/standalone.py`                  | Linux                          |
+| `local-native`  | `ci/e2e/native_mode.py`                 | This computer                  |
 
 ## What they prove
 
@@ -35,10 +35,10 @@ Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves.
 
 An increase counts when it exceeds both the percentage and the absolute value (`THRESHOLDS` in `scripts/results.py`):
 
-| Measure  | WARN              | FAIL              |
-|----------|-------------------|-------------------|
-| Size     | +5 % and +20 MB   | +10 % and +50 MB  |
-| Duration | +10 % and +1.5 s  | +25 % and +3 s    |
+| Measure  | WARN             | FAIL             |
+|----------|------------------|------------------|
+| Size     | +5 % and +20 MB  | +10 % and +50 MB |
+| Duration | +10 % and +1.5 s | +25 % and +3 s   |
 
 Each measure is compared with the reference version when the same job ran both, and with the median of the last 5 runs. Against past runs, a slower duration is only a warning: the runners are not equally fast every day. The same goes for pulls, installs and single runs.
 

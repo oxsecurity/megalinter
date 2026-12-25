@@ -68,7 +68,9 @@ class HttpHandler(http.server.BaseHTTPRequestHandler):
             message = {"role": "assistant", "content": "E2E-LLM-SUGGESTION"}
             self.answer(200, {"choices": [{"index": 0, "message": message}]})
         else:
-            self.answer(200, {"id": "1", "link": "https://file.io/e2e", "success": True})
+            self.answer(
+                200, {"id": "1", "link": "https://file.io/e2e", "success": True}
+            )
 
 
 class FileIoHandler(HttpHandler):
@@ -113,7 +115,9 @@ class RedisHandler(socketserver.StreamRequestHandler):
             command = []
             for _index in range(int(header[1:])):
                 size = int(self.rfile.readline()[1:])
-                command.append(self.rfile.read(size + 2)[:-2].decode("utf-8", "replace"))
+                command.append(
+                    self.rfile.read(size + 2)[:-2].decode("utf-8", "replace")
+                )
             name = command[0].upper()
             RECORDS.add("redis", name, " ".join(command[1:]))
             if name == "HELLO":
@@ -251,7 +255,9 @@ def check_received(context, folder, result):
         )
 
     contains("API-LOGS", bodies("http", "/loki/"), "PYTHON_RUFF", "(?i)api ?reporter")
-    contains("API-METRICS", bodies("http", "/metrics"), "linter_run", "(?i)api ?reporter")
+    contains(
+        "API-METRICS", bodies("http", "/metrics"), "linter_run", "(?i)api ?reporter"
+    )
     webhook = bodies("http", "/webhook")
     contains("WEBHOOK", webhook, "megalinterComplete", "(?i)web ?hook")
     contains("WEBHOOK-LINTER", webhook, "linterComplete", "(?i)web ?hook")
@@ -259,7 +265,9 @@ def check_received(context, folder, result):
     contains("EMAIL", bodies("smtp"), "MegaLinter report", "(?i)email")
     contains("FILEIO", bodies("fileio"), "mega-linter-report.zip", "(?i)file.io")
     contains("JIRA", bodies("http", f"/{JIRA_ISSUE}/comment"), "PYTHON", "(?i)jira")
-    contains("LLM-REQUEST", bodies("http", "/chat/completions"), "missing_name", "(?i)llm")
+    contains(
+        "LLM-REQUEST", bodies("http", "/chat/completions"), "missing_name", "(?i)llm"
+    )
     reports = os.path.join(folder, "megalinter-reports", "linters_logs")
     logs = os.listdir(reports) if os.path.isdir(reports) else []
     context.check(
@@ -268,11 +276,7 @@ def check_received(context, folder, result):
         or any("E2E-LLM-SUGGESTION" in read_file(reports, name) for name in logs),
         "the answer of the model is in the console or in the linter logs",
     )
-    leaked = [
-        secret
-        for secret in FAKE_VALUES
-        if secret in result.log
-    ]
+    leaked = [secret for secret in FAKE_VALUES if secret in result.log]
     context.check("NO-CREDENTIALS-IN-LOG", not leaked, f"in the console: {leaked}")
 
 

@@ -35,7 +35,9 @@ class PullRequest:
 
     def check(self, check_id, condition, detail="", otherwise=FAIL):
         status = OK if condition else otherwise
-        self.checks.append({"id": check_id, "status": status, "detail": str(detail)[:900]})
+        self.checks.append(
+            {"id": check_id, "status": status, "detail": str(detail)[:900]}
+        )
         print(f"[{status}] pull-request {check_id}: {str(detail)[:300]}", flush=True)
         self.save()
         return bool(condition)
@@ -74,7 +76,9 @@ class PullRequest:
         generated = os.path.join(self.install_dir, "generated")
         workflow = common.read_file(generated, WORKFLOW)
         config = common.read_file(generated, ".mega-linter.yml")
-        if not self.check("GENERATED-FILES", workflow and config, "from the install job"):
+        if not self.check(
+            "GENERATED-FILES", workflow and config, "from the install job"
+        ):
             return False
         version = self.state["megalinter"]
         workflow = re.sub(
@@ -121,7 +125,11 @@ class PullRequest:
 
     def comments(self):
         items = gh_cli.api(f"repos/{self.repository}/issues/{self.number}/comments")
-        return [item for item in items if "megalinter: github-comment-reporter" in item["body"]]
+        return [
+            item
+            for item in items
+            if "megalinter: github-comment-reporter" in item["body"]
+        ]
 
     def head(self):
         pull = gh_cli.api(f"repos/{self.repository}/pulls/{self.number}")
@@ -143,7 +151,16 @@ class PullRequest:
             *["--description", "Read by the Jira reporter"],
         )
         url = gh_cli.gh(
-            *["pr", "create", "-R", self.repository, "--base", "main", "--head", BRANCH],
+            *[
+                "pr",
+                "create",
+                "-R",
+                self.repository,
+                "--base",
+                "main",
+                "--head",
+                BRANCH,
+            ],
             *["--title", "Planted problems", "--label", LABEL],
             *["--body", "Opened by the MegaLinter e2e tests"],
         ).strip()
@@ -188,7 +205,9 @@ class PullRequest:
         statuses = []
         for candidate in (sha, self.merge_commit(run)):
             if candidate:
-                path = f"repos/{self.repository}/commits/{candidate}/statuses?per_page=100"
+                path = (
+                    f"repos/{self.repository}/commits/{candidate}/statuses?per_page=100"
+                )
                 statuses += gh_cli.api(path, check=False) or []
         contexts = sorted({item["context"] for item in statuses})
         self.check(
@@ -209,16 +228,22 @@ class PullRequest:
         title = commit["commit"]["message"].splitlines()[0]
         self.check(
             "PR-FIX-COMMIT",
-            head != sha and title.startswith(FIX_COMMIT) and "src/planted.py" in changed,
+            head != sha
+            and title.startswith(FIX_COMMIT)
+            and "src/planted.py" in changed,
             f"run {run['conclusion']}, last commit '{title}': {changed}",
         )
 
     def merge_commit(self, run):
         if run["id"] is None:
             return None
-        jobs = gh_cli.api(f"repos/{self.repository}/actions/runs/{run['id']}/jobs")["jobs"]
+        jobs = gh_cli.api(f"repos/{self.repository}/actions/runs/{run['id']}/jobs")[
+            "jobs"
+        ]
         log = gh_cli.gh(
-            "api", f"repos/{self.repository}/actions/jobs/{jobs[0]['id']}/logs", check=False
+            "api",
+            f"repos/{self.repository}/actions/jobs/{jobs[0]['id']}/logs",
+            check=False,
         )
         found = re.search(r"HEAD is now at ([0-9a-f]+) Merge", log)
         return found.group(1) if found else None
@@ -233,7 +258,9 @@ class PullRequest:
             f"no fix commit after a 'skip fix' message, run {run['conclusion']}",
         )
         comments = self.comments()
-        self.check("PR-COMMENT-UPDATED", len(comments) == 1, f"{len(comments)} comments")
+        self.check(
+            "PR-COMMENT-UPDATED", len(comments) == 1, f"{len(comments)} comments"
+        )
 
     def clean_run(self):
         files = {

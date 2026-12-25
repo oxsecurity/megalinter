@@ -37,7 +37,15 @@ def run(context):
     descriptors = os.path.join(sources, "megalinter", "descriptors")
     result = context.run(
         "descriptors",
-        ["uv", "run", "--no-project", "--with", f"pyyaml=={PYYAML_VERSION}", "python", "-c"]
+        [
+            "uv",
+            "run",
+            "--no-project",
+            "--with",
+            f"pyyaml=={PYYAML_VERSION}",
+            "python",
+            "-c",
+        ]
         + [READ_DESCRIPTORS, descriptors],
     )
     if "E2E-JSON" not in result.log:

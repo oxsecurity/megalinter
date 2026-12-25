@@ -47,7 +47,9 @@ def check_commands(context):
     context.check(
         "RUNNER-HELP", "--native" in result.log and "--linter" in result.log, "options"
     )
-    result = context.run_runner("runner-list-vars", folder, "--list-vars", "PYTHON_RUFF")
+    result = context.run_runner(
+        "runner-list-vars", folder, "--list-vars", "PYTHON_RUFF"
+    )
     context.check(
         "RUNNER-LIST-VARS", "PYTHON_RUFF_ARGUMENTS" in result.log, "PYTHON_RUFF filter"
     )
@@ -82,7 +84,8 @@ def check_install(context, ci_system, ci_file):
         used = re.search(r"uses: (oxsecurity/megalinter\S*)", workflow)
         context.check(
             "INSTALL-ACTION",
-            used is not None and used.group(1).startswith("oxsecurity/megalinter/flavors/python@"),
+            used is not None
+            and used.group(1).startswith("oxsecurity/megalinter/flavors/python@"),
             used.group(1) if used else "no MegaLinter action",
         )
 

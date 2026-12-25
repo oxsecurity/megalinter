@@ -70,7 +70,11 @@ def collect(run_dir, scenarios):
     for scenario in scenarios:
         folder = os.path.join(run_dir, "results", scenario)
         attempts = []
-        numbers = sorted(int(name) for name in os.listdir(folder)) if os.path.isdir(folder) else []
+        numbers = (
+            sorted(int(name) for name in os.listdir(folder))
+            if os.path.isdir(folder)
+            else []
+        )
         for number in numbers:
             jobs = []
             for root, _folders, files in os.walk(os.path.join(folder, str(number))):
@@ -172,7 +176,10 @@ def build_report(state, findings, measures, counts):
         "",
         table(
             ["Scenario", *ORDER],
-            [[name, *(count[status] for status in ORDER)] for name, count in counts.items()],
+            [
+                [name, *(count[status] for status in ORDER)]
+                for name, count in counts.items()
+            ],
         ),
         "",
         "## Failures, warnings and skipped checks",

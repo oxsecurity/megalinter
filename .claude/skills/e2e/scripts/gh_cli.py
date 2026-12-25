@@ -48,7 +48,9 @@ def wait_run(repository, query, matches, timeout, appear_timeout=300):
     found = None
     while time.time() - started < timeout:
         answer = api(f"repos/{repository}/actions/runs?per_page=50{query}", check=False)
-        runs = [item for item in (answer or {}).get("workflow_runs", []) if matches(item)]
+        runs = [
+            item for item in (answer or {}).get("workflow_runs", []) if matches(item)
+        ]
         if runs:
             found = runs[0]
             if found["status"] == "completed":

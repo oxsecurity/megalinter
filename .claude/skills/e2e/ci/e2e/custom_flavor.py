@@ -13,7 +13,9 @@ REPOSITORY = "megalinter-e2e/megalinter-custom-flavor-e2e"
 
 def run(context):
     folder = context.workspace("generator", {"README.md": "# Custom flavor\n"})
-    context.git(folder, "remote", "add", "origin", f"https://github.com/{REPOSITORY}.git")
+    context.git(
+        folder, "remote", "add", "origin", f"https://github.com/{REPOSITORY}.git"
+    )
     result = context.run_runner(
         "generator",
         folder,
@@ -28,7 +30,9 @@ def run(context):
     ]
     missing = [name for name in expected if read_file(folder, name) == ""]
     if not context.check(
-        "CUSTOM-FLAVOR-GENERATOR", result.code == 0 and not missing, f"missing: {missing}"
+        "CUSTOM-FLAVOR-GENERATOR",
+        result.code == 0 and not missing,
+        f"missing: {missing}",
     ):
         return
     workspace = os.path.join(context.work_dir, "builder")

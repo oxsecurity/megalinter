@@ -124,7 +124,9 @@ def lint(context, native):
 
 # The commands of a repository run on the machine only when the user trusts it
 def repository_commands(context, native):
-    extra = "PRE_COMMANDS:\n  - command: echo pre > pre-command.txt\n    cwd: workspace\n"
+    extra = (
+        "PRE_COMMANDS:\n  - command: echo pre > pre-command.txt\n    cwd: workspace\n"
+    )
     folder = context.workspace("commands", CLEAN_FILES, NATIVE_CONFIG + extra)
     native.run("commands-untrusted", folder, "--native")
     context.check(
@@ -180,9 +182,13 @@ def linters_management(context, native):
 
 def git_hooks(context, native):
     folder = context.workspace("hooks", CLEAN_FILES, NATIVE_CONFIG)
-    result = native.run("hooks-install", folder, "--install-hooks", "pre-commit", "pre-push")
+    result = native.run(
+        "hooks-install", folder, "--install-hooks", "pre-commit", "pre-push"
+    )
     hook = os.path.join(folder, ".git", "hooks", "pre-commit")
-    if not context.check("HOOKS-INSTALL", os.path.isfile(hook), result.excerpt(lines=3)):
+    if not context.check(
+        "HOOKS-INSTALL", os.path.isfile(hook), result.excerpt(lines=3)
+    ):
         return
 
     def commit(name, files, message, stage=None):
@@ -200,7 +206,8 @@ def git_hooks(context, native):
     result = commit("hook-block", {"src/totals.py": UNFIXABLE_PYTHON}, "Broken file")
     context.check(
         "HOOK-BLOCKS-COMMIT",
-        result.code != 0 and "Broken file" not in context.git(folder, "log", "--format=%s"),
+        result.code != 0
+        and "Broken file" not in context.git(folder, "log", "--format=%s"),
         f"exit code {result.code}, {result.excerpt('F821|totals', 2)}",
     )
     context.git(folder, "reset", "-q", "HEAD", "--", "src/totals.py")
@@ -226,7 +233,9 @@ def git_hooks(context, native):
     write_files(folder, {"src/totals.py": UNFIXABLE_PYTHON})
     context.git(folder, "add", "src/totals.py")
     context.git(folder, "commit", "-q", "--no-verify", "-m", "Broken file")
-    result = context.run("hook-push-broken", ["git", "push", "origin", "main"], cwd=folder)
+    result = context.run(
+        "hook-push-broken", ["git", "push", "origin", "main"], cwd=folder
+    )
     context.check("HOOK-PUSH-BLOCKED", result.code != 0, f"exit code {result.code}")
     result = native.run("hooks-uninstall", folder, "--uninstall-hooks")
     context.check(

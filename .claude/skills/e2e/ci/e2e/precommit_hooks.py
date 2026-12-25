@@ -30,9 +30,21 @@ def run(context):
         # As documented: a hook can not ask to install a missing runtime
         if hook == NATIVE_HOOKS[0]:
             context.run_runner(
-                "install-linters", folder, "--install-linters", "--release", release, env=env
+                "install-linters",
+                folder,
+                "--install-linters",
+                "--release",
+                release,
+                env=env,
             )
-        command = ["uvx", f"pre-commit=={PRE_COMMIT_VERSION}", "run", hook, "--verbose", "--files"]
+        command = [
+            "uvx",
+            f"pre-commit=={PRE_COMMIT_VERSION}",
+            "run",
+            hook,
+            "--verbose",
+            "--files",
+        ]
         result = context.run(
             hook, command + ["src/app.py", "src/totals.py"], cwd=folder, env=env
         )
@@ -41,7 +53,8 @@ def run(context):
             f"HOOK-{hook}",
             result.code != 0
             and read_file(folder, "src/app.py") == FIXED_PYTHON
-            and "missing_name" in result.log + read_file(folder, "megalinter-reports/megalinter.log"),
+            and "missing_name"
+            in result.log + read_file(folder, "megalinter-reports/megalinter.log"),
             f"exit code {result.code}, {result.excerpt(lines=3)}",
         )
         context.metric(f"hook-{hook}", result.seconds, "s")
