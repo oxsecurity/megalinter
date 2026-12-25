@@ -214,14 +214,16 @@ class WatchedFilesTest(GitRepositoryTestCase):
         names -= {None, "LINTER_DEFAULT"}
         for name in names:
             self.write(f"sub/{name}", "{}\n")
+        # cSpell.json and cspell.json are the same file on macOS and Windows
+        fold = str if sys.platform == "linux" else str.lower
         watched = {
-            os.path.normcase(path)
+            fold(os.path.normpath(path))
             for path in approval.list_watched_files(self.workspace)
         }
         for name in sorted(names):
             with self.subTest(name=name):
                 path = os.path.join(self.workspace, "sub", name)
-                self.assertIn(os.path.normcase(os.path.normpath(path)), watched)
+                self.assertIn(fold(os.path.normpath(path)), watched)
 
     def test_new_configuration_file_ends_the_approval(self):
         self.approve()

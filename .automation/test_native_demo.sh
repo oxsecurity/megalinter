@@ -21,7 +21,7 @@ check_errors() {
 import json, sys
 
 with open(sys.argv[1], encoding="utf-8") as file:
-    found = {x["name"]: x["number_errors"] for x in json.load(file)["linters"]}
+    found = {x["name"]: x["total_number_errors"] for x in json.load(file)["linters"]}
 expected = {k: int(v) for k, v in (x.split("=") for x in sys.argv[2:])}
 print("Found:", found)
 wrong = {k: (found.get(k), v) for k, v in expected.items() if found.get(k) != v}
@@ -36,6 +36,7 @@ run megalinter run --json || fail "the run should succeed"
 check_errors megalinter-reports/mega-linter-report.json DOCKERFILE_HADOLINT=0 \
   MARKDOWN_MARKDOWNLINT=0 PYTHON_BANDIT=0 PYTHON_RUFF=0 YAML_YAMLLINT=0
 
+# yamllint: the Docker job only checks the 2 changed files, without the warning of the workflow
 echo "== Branch with errors: the same ones as its Docker job"
 git checkout -q -b errors "${errors_commit}"
 run megalinter install-linters --runtimes auto || fail "the linters should be installed"
@@ -44,7 +45,7 @@ if APPLY_FIXES=none run megalinter run --json; then
 fi
 check_errors megalinter-reports/mega-linter-report.json BASH_SHELLCHECK=1 BASH_SHFMT=0 \
   DOCKERFILE_HADOLINT=1 MARKDOWN_MARKDOWNLINT=1 PYTHON_BANDIT=2 PYTHON_BLACK=1 \
-  PYTHON_ISORT=0 PYTHON_RUFF=1 REPOSITORY_BETTERLEAKS=0 YAML_YAMLLINT=2
+  PYTHON_ISORT=0 PYTHON_RUFF=1 REPOSITORY_BETTERLEAKS=0 YAML_YAMLLINT=3
 [ -z "$(git status --porcelain)" ] || fail "the sources should not be modified"
 
 echo "== Commit: the fixes are added, the other linters wait for the approval"
