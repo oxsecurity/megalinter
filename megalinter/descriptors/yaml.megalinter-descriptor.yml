@@ -50,6 +50,7 @@ linters:
       - "prettier --config .prettierrc.json --write myfile.yml" # format
   - class: YamllintLinter
     linter_name: yamllint
+    can_run_repository_code: false
     native_results_cache:
       failed_files_in_output: true
       config_files:

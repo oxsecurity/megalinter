@@ -12,6 +12,7 @@ test_folder: docker
 linters:
   # Hadolint
   - linter_name: hadolint
+    can_run_repository_code: false
     linter_text: |
       **Hadolint** is a smarter Dockerfile linter that helps you build best practice Docker images. The linter parses the Dockerfile into an AST and performs rules on top of the AST. It stands on the shoulders of **ShellCheck** to lint the Bash code inside `RUN` instructions.
 

@@ -28,6 +28,7 @@ from megalinter.utils_reporter import (
 class ConsoleReporter(Reporter):
     name = "CONSOLE"
     scope = "mega-linter"
+    is_local = True
     gh_url = ML_DOC_URL
     issues_root = ML_REPO_URL + "/issues"
 

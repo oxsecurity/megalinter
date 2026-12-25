@@ -93,6 +93,7 @@ linters:
   # Shellcheck
   - class: ShellcheckLinter
     linter_name: shellcheck
+    can_run_repository_code: false
     linter_text: |
       **ShellCheck** is a comprehensive static analysis tool for shell scripts that identifies bugs, security issues, and stylistic problems before they cause runtime failures. It serves as the gold standard for shell script quality assurance and reliability.
 
@@ -222,6 +223,7 @@ linters:
           url: https://marketplace.visualstudio.com/items?itemName=timonwong.shellcheck
   # SHFMT
   - linter_name: shfmt
+    can_run_repository_code: false
     linter_text: |
       **shfmt** is a powerful shell script formatter and parser that automatically standardizes shell script formatting to ensure consistent style across projects. It serves as both a formatter and validator for shell scripting best practices.
 

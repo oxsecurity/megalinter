@@ -39,9 +39,9 @@ BASH_FILTER_REGEX_EXCLUDE: "(lib)"
 # trailing space markdownlint --fix strips (MD038), corrupting the regex and
 # leaving the tree dirty on every run. They are generated, and already
 # excluded from cspell and lychee for the same reason.
-# docs/used-by-stats.md is generated too: markdownlint --fix changed its list
-# markers in every PR, and the auto-update workflow restored them.
-MARKDOWN_FILTER_REGEX_EXCLUDE: '(license\.md|docs/licenses|docs/used-by-stats|skills/megalinter-fix/linters)'
+# docs/used-by-stats.md and docs/descriptors are generated too: markdownlint
+# --fix rewrote them in every PR, and the auto-update workflow restored them.
+MARKDOWN_FILTER_REGEX_EXCLUDE: '(license\.md|docs/licenses|docs/used-by-stats|docs/descriptors|skills/megalinter-fix/linters)'
 SPELL_VALE_FILE_EXTENSIONS:
   - .md
 SPELL_FILTER_REGEX_EXCLUDE: (valestyles|\.github|docs/licenses)

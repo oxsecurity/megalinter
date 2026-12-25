@@ -314,7 +314,7 @@ This can happen on large Kotlin codebases.
 In the MegaLinter Docker images, ktlint starts Java with a 512 MB heap, that only the _JAVA_OPTIONS environment variable can raise.
 Set it in the environment of MegaLinter (CI job variable, or docker run -e), not in your .mega-linter.yml, for example:
 _JAVA_OPTIONS=-Xmx2g
-In native mode, also add _JAVA_OPTIONS to NATIVE_ENV_ALLOWLIST.
+In native mode, also add _JAVA_OPTIONS to NATIVE_ENV_ALLOWLIST, in the environment too.
 ```
 
 ### KOTLIN_KTLINT_ERROR_RULESET_NOT_FOUND

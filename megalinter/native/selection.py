@@ -1,4 +1,5 @@
 import logging
+import os
 
 from megalinter import config
 from megalinter.native.context import NativeError
@@ -17,6 +18,16 @@ EMPTY_MESSAGE = (
     "No linter is enabled for native mode: list the linters to run without Docker in "
     "NATIVE_LINTERS (example: NATIVE_LINTERS: [PYTHON_BLACK, JAVASCRIPT_ES]), "
     "or use NATIVE_LINTERS: [all] if you fully trust every linter matching your configuration."
+)
+APPROVAL_NEEDED_MESSAGE = (
+    "This repository is not approved on this machine: the hooks skip the linters able to run "
+    "its code. Review its configuration, then run, in a terminal: "
+    "npx mega-linter-runner@beta --approve-repo"
+)
+NOT_APPROVED_MESSAGE = (
+    "[hook] This repository, or its current linter configuration, is not approved on this "
+    "machine: the linters able to run its code were NOT run. Review the configuration, then "
+    "run: npx mega-linter-runner@beta --approve-repo\nNot run: "
 )
 
 
@@ -75,3 +86,17 @@ def select_native_linters(
     listed_not_active = [key for key in listed if key not in active_by_key]
     not_listed = [linter for linter in active_linters if linter.name not in listed]
     return NativeSelection(selected, not_listed, listed_not_active, False)
+
+
+# A linter whose configuration is only data can still be given dangerous arguments (write the
+# output in any file...) by the repository
+def can_run_repository_code(request_id, linter):
+    if linter.can_run_repository_code is not False:
+        return True
+    return any(
+        config.exists(request_id, name) and name not in os.environ
+        for name in (
+            f"{linter.name}_ARGUMENTS",
+            f"{linter.name}_COMMAND_REMOVE_ARGUMENTS",
+        )
+    )
