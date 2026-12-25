@@ -147,7 +147,7 @@ class BetterleaksLinterTest(unittest.TestCase):
             "infra/cdk.out/template.json",
         ]:
             self.assertTrue(is_excluded(path), path)
-        for path in ["src/a.js", "my_node_modules/a.js", ".github/a.yml", "xgit/a"]:
+        for path in ["src/a.js", "my_node_modules/a.js", ".github/a.yml", "src/_git/a"]:
             self.assertFalse(is_excluded(path), path)
 
     def test_exclusions_extend_the_resolved_config(self):

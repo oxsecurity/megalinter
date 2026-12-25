@@ -24,6 +24,10 @@ matchesAny(attributes["path"], [
 # Only this exact secret value is ignored.
 filter = '''
 finding["secret"] in ["changeme"]
+// To remove once the beta image contains betterleaks v2: with v1, these filters
+// replace the ones of the default config and of this file instead of being added
+|| containsAny(finding["secret"], ["abcdefghijklmnopqrstuvwxyz"])
+|| matchesAny(attributes["path"], [`additional/betterleaks-default\.toml$`])
 '''
 
 [extend]

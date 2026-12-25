@@ -409,7 +409,7 @@ linters:
       '''
 
       filter = '''
-      finding["secret"] in ["changeme"]
+      finding["secret"] in ["my-placeholder"]
       '''
 
       [extend]
