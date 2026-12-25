@@ -760,6 +760,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [tflint](https://github.com/terraform-linters/tflint) from 0.65.0 to **0.66.0** on 2026-12-25
   - [ty](https://docs.astral.sh/ty/) from 1.2.0 to **1.4.0** on 2026-12-25
   - [kingfisher](https://github.com/mongodb/kingfisher) from 2.22.0 to **2.25.0** on 2026-12-25
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.25.0 to **2.22.0** on 2026-12-25
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
