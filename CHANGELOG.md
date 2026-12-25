@@ -201,7 +201,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
-  - **Secrets hidden in logs and reports**: passwords inside URLs (`https://user:password@host`), GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
+  - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
   - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
     - To accept the errors you have today without failing, set it to that number plus one
     - The schema description now says so too, and no existing configuration changes meaning

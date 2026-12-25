@@ -114,11 +114,9 @@ def remove_constructor_alternative(regex) -> str:
     group_end = find_group_end(regex, start)
     if find_group_end(regex, first_alternative_end + 1) != group_end - 1:
         return regex
-    return (
-        regex[:start]
-        + regex[start + len("(?:") : first_alternative_end]
-        + regex[group_end + 1 :]
-    )
+    first_alternative = regex[start:first_alternative_end].removeprefix("(?:")
+    after_group = regex[group_end:].removeprefix(")")
+    return regex[:start] + first_alternative + after_group
 
 
 def fetch_rules(url):
