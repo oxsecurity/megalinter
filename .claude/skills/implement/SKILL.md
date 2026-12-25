@@ -92,11 +92,13 @@ Follow `CLAUDE.md` → **Git & PR Conventions**.
 3. Commit. When linters changed, add `TEST_KEYWORDS=<linter>_test` to the commit body, several ones joined with ` or `. CI reads the **last** commit of the push, so repeat this line in every later commit of the pull request.
 4. Push, then create the pull request with `gh pr create`, passing `--base` and `--head`. If the branch already has an open pull request, update that one instead.
 
-## Phase 4 — Review and fix
+## Phase 4 — Review and fix (once)
+
+Run `/code-review` **exactly once** per `/implement` call. Never call it again on its own fixes, after the second run of Phase 2, or after a CI fix of Phase 5: it would loop.
 
 1. Invoke the `/code-review` skill with the arguments `high --fix`. It reviews the diff of the branch and applies its fixes to the working tree.
 2. Read what it changed. Revert a fix that is wrong or out of scope, and never keep an edit of a generated file: change its source and rebuild.
-3. If files changed, run Phase 2 again.
+3. If files changed, run the checks of Phase 2 again, then go to Phase 5.
 
 ## Phase 5 — Push the fixes and watch CI
 
