@@ -17,6 +17,8 @@
   - `JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
   - `JSON_NPM_PACKAGE_JSON_LINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
   - `JSON_NPM_PACKAGE_JSON_LINT_ARGUMENTS`: additional CLI arguments for the linter
+- Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
+  - `JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED`
 <!-- generated-descriptor-info-end -->
 
 ## Fix instructions
