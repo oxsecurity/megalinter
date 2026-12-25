@@ -16857,6 +16857,10 @@
 <li>The oldest MegaLinter comment is now updated, and any duplicate MegaLinter comment is deleted (a deletion failure is logged as a warning)</li>
 </ul>
 </li>
+<li><strong>Bitbucket Comment Reporter now tells when Bitbucket refuses the comment</strong>: with a token without write access, the log said <code>PR comment summary added</code> although nothing was posted<ul>
+<li>It no longer posts a <strong>duplicate summary</strong> when the existing comments can not be read, or when the pull request has more than 100 comments</li>
+</ul>
+</li>
 <li><strong>osv-scanner</strong> (<code>REPOSITORY_OSV_SCANNER</code>) now skips <strong>nested excluded directories</strong> in project mode: only the ones at the root of the repository were skipped before (<a href="https://github.com/oxsecurity/megalinter/issues/9758">#9758</a>)</li>
 </ul>
 </li>
@@ -16923,8 +16927,10 @@
 </li>
 <li>Each <strong>linter page</strong> explains how to fix its errors with your coding agent, and whether it is fast enough to run in the agent loop without Docker</li>
 <li>Add the <a href="https://github.com/wesley-dean/mega-linter-plugin-gawk">GNU Awk (<code>gawk</code>) plugin</a> to the external plugins catalog.</li>
+<li>Add the <a href="https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags">DocFlags plugin</a> to the external plugins catalog.</li>
 <li>Mark the <code>repolinter</code> plugin as deprecated in the external plugins catalog.</li>
 <li>Add the <a href="https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md">raivana plugin</a> (<code>REPOSITORY_RAIVANA</code>) to the external plugins catalog: checks the MCP server configs committed to a repository for servers that together give an AI agent the lethal trifecta for prompt injection.</li>
+<li>Add the <a href="https://github.com/kundan121/minutelint#install">minutelint plugin</a> (<code>ACTION_MINUTELINT</code>) to the external plugins catalog: finds the GitHub Actions minutes your workflows waste.</li>
 </ul>
 </li>
 </ul>
