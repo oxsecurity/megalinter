@@ -42,7 +42,7 @@ ARG PROTOBUF_PROTOLINT_VERSION=0.59.1
 ARG REPOSITORY_BETTERLEAKS_VERSION=v2.0.3
 # renovate: datasource=docker depName=trufflesecurity/trufflehog
 ARG REPOSITORY_TRUFFLEHOG_VERSION=3.100.1
-# renovate: datasource=github-tags depName=mongodb/kingfisher
+# renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
 ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
 # renovate: datasource=docker depName=jdkato/vale
 ARG SPELL_VALE_VERSION=v3.30.0
