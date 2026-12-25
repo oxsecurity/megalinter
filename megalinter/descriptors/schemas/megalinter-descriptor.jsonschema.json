@@ -829,6 +829,12 @@
             "title": "Can output SARIF",
             "type": "boolean"
           },
+          "can_run_repository_code": {
+            "default": true,
+            "description": "Native mode only: false when no configuration file of the repository can make the linter run code (no plugin, no configuration written in a programming language, no command to call). The git hooks run only these linters in a repository that is not approved on the machine. When in doubt, do not define it",
+            "title": "Can run code of the repository",
+            "type": "boolean"
+          },
           "class": {
             "description": "If MegaLinter core is not enough, use a custom class inheriting from Linter class",
             "examples": [
@@ -1783,12 +1789,6 @@
           },
           "native_install": {
             "$ref": "#/definitions/native_install"
-          },
-          "can_run_repository_code": {
-            "default": true,
-            "description": "Native mode only: false when no configuration file of the repository can make the linter run code (no plugin, no configuration written in a programming language, no command to call). The git hooks run only these linters in a repository that is not approved on the machine. When in doubt, do not define it",
-            "title": "Can run code of the repository",
-            "type": "boolean"
           },
           "native_results_cache": {
             "additionalProperties": false,

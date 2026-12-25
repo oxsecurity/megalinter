@@ -8,9 +8,9 @@
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.betterleaks.toml` (custom path can be defined with `REPOSITORY_BETTERLEAKS_CONFIG_FILE`)
 - Ignore file: `.betterleaksignore`
-- Rules configuration: <https://github.com/betterleaks/betterleaks#configuration>
-- How to disable rules inline: <https://github.com/betterleaks/betterleaks#betterleaksallow>
-- How to ignore files and directories: <https://github.com/betterleaks/betterleaks#betterleaksignore>
+- Rules configuration: <https://github.com/betterleaks/betterleaks/blob/main/docs/config.md>
+- How to disable rules inline: <https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#allow-signatures>
+- How to ignore files and directories: <https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#ignore-exact-secret-values>
 - Error line format (regex): `leaks found: ([0-9]+)`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `REPOSITORY_BETTERLEAKS` to fully disable this linter
@@ -18,6 +18,10 @@
   - `REPOSITORY_BETTERLEAKS_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
   - `REPOSITORY_BETTERLEAKS_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
   - `REPOSITORY_BETTERLEAKS_ARGUMENTS`: additional CLI arguments for the linter
+- Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
+  - `REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG`
+  - `REPOSITORY_BETTERLEAKS_ERROR_V1_ARGUMENT`
+  - `REPOSITORY_BETTERLEAKS_ERROR_V1_IGNORE_FILE`
 <!-- generated-descriptor-info-end -->
 
 ## Fix instructions
