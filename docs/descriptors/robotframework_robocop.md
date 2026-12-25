@@ -34,7 +34,7 @@ robocop runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## robocop documentation
 
-- Version in MegaLinter: **9.5.0**
+- Version in MegaLinter: **9.5.1**
 - Visit [Official Web Site](https://github.com/MarketSquare/robotframework-robocop#readme){target=_blank}
 - See [How to configure robocop rules](https://robocop.dev/stable/configuration/){target=_blank}
 - See [How to disable robocop rules in files](https://robocop.dev/stable/configuration/disablers/){target=_blank}
@@ -65,7 +65,7 @@ robocop runs [without Docker](https://megalinter.io/beta/install-native/): add `
 | ROBOTFRAMEWORK_ROBOCOP_CONFIG_FILE                  | robocop configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                      | `robocop.toml`                                  |
 | ROBOTFRAMEWORK_ROBOCOP_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | ROBOTFRAMEWORK_ROBOCOP_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| ROBOTFRAMEWORK_ROBOCOP_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| ROBOTFRAMEWORK_ROBOCOP_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | ROBOTFRAMEWORK_ROBOCOP_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | ROBOTFRAMEWORK_ROBOCOP_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['robocop']`                                   |
 
@@ -143,11 +143,11 @@ robocop check myfile.robot
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=robotframework-robocop
-ARG PIP_ROBOT_FRAMEWORK_ROBOCOP_VERSION=9.5.0
+ARG PIP_ROBOT_FRAMEWORK_ROBOCOP_VERSION=9.5.1
 ```
 
 - PIP packages (Python):
-  - [robotframework-robocop==9.5.0](https://pypi.org/project/robotframework-robocop/9.5.0)
+  - [robotframework-robocop==9.5.1](https://pypi.org/project/robotframework-robocop/9.5.1)
 
 ### Installation without Docker (native mode)
 
@@ -173,7 +173,7 @@ NATIVE_LINTERS: [ROBOTFRAMEWORK_ROBOCOP]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/ROBOTFRAMEWORK_ROBOCOP"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "robotframework-robocop==9.5.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "robotframework-robocop==9.5.1"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -182,7 +182,7 @@ NATIVE_LINTERS: [ROBOTFRAMEWORK_ROBOCOP]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/ROBOTFRAMEWORK_ROBOCOP"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "robotframework-robocop==9.5.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "robotframework-robocop==9.5.1"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

@@ -39,7 +39,7 @@ djlint runs [without Docker](https://megalinter.io/beta/install-native/): add `H
 
 ## djlint documentation
 
-- Version in MegaLinter: **1.54.5**
+- Version in MegaLinter: **1.54.8**
 - Visit [Official Web Site](https://djlint.com/){target=_blank}
 - See [How to configure djlint rules](https://djlint.com/docs/configuration/){target=_blank}
 - See [How to disable djlint rules in files](https://djlint.com/docs/ignoring-code/){target=_blank}
@@ -66,7 +66,7 @@ djlint runs [without Docker](https://megalinter.io/beta/install-native/): add `H
 | HTML_DJLINT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                |
 | HTML_DJLINT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling HTML_DJLINT and its pre/post commands                                                                                                                                                                      | None                |
 | HTML_DJLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`             |
-| HTML_DJLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                 |
+| HTML_DJLINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                 |
 | HTML_DJLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`               |
 | HTML_DJLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['djlint']`        |
 
@@ -290,11 +290,11 @@ Other:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=djlint
-ARG PIP_DJLINT_VERSION=1.54.5
+ARG PIP_DJLINT_VERSION=1.54.8
 ```
 
 - PIP packages (Python):
-  - [djlint==1.54.5](https://pypi.org/project/djlint/1.54.5)
+  - [djlint==1.54.8](https://pypi.org/project/djlint/1.54.8)
 
 ### Installation without Docker (native mode)
 
@@ -320,7 +320,7 @@ NATIVE_LINTERS: [HTML_DJLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/HTML_DJLINT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "djlint==1.54.5"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "djlint==1.54.8"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -329,7 +329,7 @@ NATIVE_LINTERS: [HTML_DJLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/HTML_DJLINT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "djlint==1.54.5"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "djlint==1.54.8"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

@@ -72,7 +72,7 @@ Initialization writes a `.terraform` directory in every analyzed module director
 
 **Fix tofu-validate errors with your coding agent**
 
-Ask your agent to *"fix the tofu-validate errors"*. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [tofu-validate fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tofu_validate.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the tofu-validate errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [tofu-validate fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tofu_validate.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
 tofu-validate runs [without Docker](https://megalinter.io/beta/install-native/): add `TERRAFORM_TOFU_VALIDATE` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
@@ -106,7 +106,7 @@ tofu-validate runs [without Docker](https://megalinter.io/beta/install-native/):
 | TERRAFORM_TOFU_VALIDATE_POST_COMMANDS               | List of bash commands to run after the linter                                                                                                                                                                       | None                                    |
 | TERRAFORM_TOFU_VALIDATE_UNSECURED_ENV_VARIABLES     | List of env variables explicitly not filtered before calling TERRAFORM_TOFU_VALIDATE and its pre/post commands                                                                                                      | None                                    |
 | TERRAFORM_TOFU_VALIDATE_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                                 |
-| TERRAFORM_TOFU_VALIDATE_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                     |
+| TERRAFORM_TOFU_VALIDATE_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                                     |
 | TERRAFORM_TOFU_VALIDATE_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                   |
 | TERRAFORM_TOFU_VALIDATE_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['tofu']`                              |
 

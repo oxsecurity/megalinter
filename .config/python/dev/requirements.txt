@@ -3,7 +3,7 @@ aiofiles==25.1.0
 aiohttp==3.14.5
 atlassian-python-api==5.0.7
 beautifulsoup4==4.15.0
-fastapi==0.166.0
+fastapi==0.167.0
 gitpython==3.2.1
 giturlparse==0.17.0
 json-schema-for-humans==1.5.1
@@ -30,5 +30,5 @@ webpreview==1.7.2
 yq==4.4.5
 zensical==0.1.6
 pyjwt==2.15.1
-idna==3.21
+idna==3.22
 pillow==13.0.0
