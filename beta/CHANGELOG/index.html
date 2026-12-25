@@ -16155,6 +16155,11 @@
 <li>
 <p>Breaking changes</p>
 <ul>
+<li><strong>npm-package-json-lint-config-default</strong> is no longer bundled in the MegaLinter images, as it is deprecated<ul>
+<li>If your <code>.npmpackagejsonlintrc.json</code> <code>extends</code> it, copy the rules of the <a href="https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json">MegaLinter default configuration</a> instead</li>
+<li>Without a configuration file of your own, nothing changes</li>
+</ul>
+</li>
 <li><strong>Remote configuration only reaches public addresses</strong>: MegaLinter no longer downloads <code>LINTER_RULES_PATH</code>, <code>&lt;LINTER&gt;_RULES_PATH</code>, <code>EXTENDS</code> or <code>PLUGINS</code> from loopback, private or link-local addresses (cloud metadata services included), see <a href="https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches">Remote configuration fetches</a><ul>
 <li>To keep using configuration hosted on an internal server, set <strong><code>REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true</code></strong> in the environment of the job (it is ignored in <code>.mega-linter.yml</code>)</li>
 <li>In <a href="https://megalinter.io/latest/install-native/">native mode</a>, without <code>--trust-repo-commands</code>, a remote <code>LINTER_RULES_PATH</code> declared by the analyzed repository is ignored, and so are the <strong>servers it declares</strong> (<code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code>...) and its <strong><code>&lt;LINTER&gt;_CLI_EXECUTABLE</code></strong>: set them in the environment instead</li>
@@ -16982,6 +16987,7 @@
 <li>
 <p>Dev</p>
 <ul>
+<li>The <strong><code>/implement</code></strong> contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs <code>/code-review high --fix</code>, tests again, then hands off to <code>/pr-watch-fix</code>. Contributor skills and agents no longer run linters locally unless the user asks for it (<code>/test</code> in Docker, <code>/test native</code> without): CI runs the linter tests</li>
 <li>Server: uploaded file names and <code>fileUploadId</code> values are sanitized by the new <code>server/uploads.py</code>, shared by the API and the worker</li>
 <li>Server: the worker treats the submitted workspace as untrusted, like native mode (<code>config.native_repo_untrusted()</code> is also true when <code>MEGALINTER_SERVER=true</code>), and <code>config.drop_repository_executables()</code> drops the <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code> coming from the repository configuration</li>
 <li><strong>chktex</strong> (<code>LATEX_CHKTEX</code>): the <code>ghcr.io/assignuser/chktex-alpine</code> image is pinned to a versioned tag (<code>LATEX_CHKTEX_IMAGE_VERSION</code>, updated by Renovate) instead of <code>latest</code></li>
@@ -17065,6 +17071,7 @@
 <li>
 <p>CI</p>
 <ul>
+<li><strong>Renovate</strong> reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait. The build keeps the Alpine branch in sync with the base image</li>
 <li><strong>Build &amp; Deploy - BETA Flavors</strong> builds the flavors <strong>per platform</strong>, like BETA/Linters:<ul>
 <li>Each platform image is pushed by digest, then a <strong>BETA/Flavors Merge</strong> job publishes the <code>beta</code> manifest list of each flavor once every build is done</li>
 <li>When one platform of a flavor uploaded no digest, the merge job fails for that flavor and its previous <code>beta</code> image stays in place: a <code>beta</code> image never misses a platform, and the other flavors are still published</li>
