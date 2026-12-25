@@ -945,7 +945,7 @@
       "status": "incomplete"
     },
     "j2lint": {
-      "changed_at": "2026-12-24",
+      "changed_at": "2026-12-25",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors",
@@ -1006,7 +1006,7 @@
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-24",
+      "last_success_at": "2026-12-25",
       "linters": {
         "PYTHON_J2LINT": {
           "linter_name": "j2lint",
@@ -1047,7 +1047,7 @@
         "name": "wesley-dean/mega-linter-plugin-j2lint",
         "owner_created_at": "2014-11-11",
         "owner_type": "User",
-        "scorecard": true
+        "scorecard": false
       },
       "required_missing": [],
       "status": "incomplete"
