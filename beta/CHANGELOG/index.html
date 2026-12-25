@@ -16554,6 +16554,7 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>Native mode and server</strong>: the <code>PRE_COMMANDS</code> and <code>POST_COMMANDS</code> of a repository you did not trust are now <strong>always skipped</strong>, whatever they contain. Update MegaLinter if you use native mode or the server</li>
 <li><strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code> now says what it does</strong>: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is <em>below</em> the value, so the value itself already fails the run<ul>
 <li>To accept the errors you have today without failing, set it to that number plus one</li>
 <li>The schema description now says so too, and no existing configuration changes meaning</li>
@@ -17459,6 +17460,7 @@
 <li><a href="https://github.com/terraform-linters/tflint">tflint</a> from 0.65.0 to <strong>0.66.0</strong> on 2026-12-25</li>
 <li><a href="https://docs.astral.sh/ty/">ty</a> from 1.2.0 to <strong>1.4.0</strong> on 2026-12-25</li>
 <li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.22.0 to <strong>2.25.0</strong> on 2026-12-25</li>
+<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.25.0 to <strong>2.22.0</strong> on 2026-12-25</li>
 </ul>
 </li>
 </ul>
