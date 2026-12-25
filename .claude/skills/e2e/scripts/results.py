@@ -1,6 +1,7 @@
 # Comparison of the measures, history of the runs, and report
 import json
 import os
+import re
 import statistics
 
 OK, WARN, FAIL, SKIP = "OK", "WARN", "FAIL", "SKIP"
@@ -10,9 +11,13 @@ THRESHOLDS = {
     "MB": {WARN: (0.05, 20), FAIL: (0.10, 50)},
     "s": {WARN: (0.10, 1.5), FAIL: (0.25, 3)},
 }
-# The network, or a single run on a shared machine: a slower measure is only a warning
+# The network, or a single run on a shared machine: a slower measure is only a warning.
+# Durations only: the names of the images contain "lint"
 NOISY_METRICS = ("pull", "install", "setup", "build", "lint", "hook-")
 HISTORY_RUNS = 5
+REPOSITORY_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), *[os.pardir] * 4)
+)
 
 
 def compare(value, baseline, unit):
@@ -24,15 +29,16 @@ def compare(value, baseline, unit):
     return OK
 
 
-def is_noisy(name):
-    return any(word in name for word in NOISY_METRICS)
+def is_noisy(name, unit):
+    return unit == "s" and any(word in name for word in NOISY_METRICS)
 
 
 def metric_status(name, metric, past):
     statuses = []
     if metric.get("reference") is not None:
         status = compare(metric["value"], metric["reference"], metric["unit"])
-        statuses.append(WARN if status == FAIL and is_noisy(name) else status)
+        noisy = is_noisy(name, metric["unit"])
+        statuses.append(WARN if status == FAIL and noisy else status)
     if past is not None:
         status = compare(metric["value"], past, metric["unit"])
         # The runners are not equally fast every day
@@ -91,7 +97,8 @@ def analyze(collected, history, megalinter):
     findings, measures, counts = [], [], {}
     for scenario, attempts in collected.items():
         counts[scenario] = dict.fromkeys(ORDER, 0)
-        if not attempts:
+        # No attempt, or one without any result: never a success
+        if not attempts or not attempts[-1]:
             counts[scenario][SKIP] += 1
             continue
         for job in attempts[-1]:
@@ -139,6 +146,18 @@ def change(value, baseline):
     return f"{baseline:g} ({(value - baseline) / baseline:+.0%})"
 
 
+# The report is committed in a public repository: no folder of this computer, nor its user name
+def hide_local_paths(text):
+    folders = {REPOSITORY_ROOT: "(repository)", os.path.expanduser("~"): "~"}
+    for folder, name in folders.items():
+        if folder == os.path.dirname(folder):
+            continue
+        # As is, escaped (repr, JSON), and with the separators of Git Bash
+        for path in (folder.replace("\\", "\\\\"), folder, folder.replace("\\", "/")):
+            text = re.sub(re.escape(path), name, text, flags=re.IGNORECASE)
+    return text
+
+
 def build_report(state, findings, measures, counts):
     megalinter = state["megalinter"]
     lines = [
@@ -180,7 +199,7 @@ def build_report(state, findings, measures, counts):
     others = [item for item in measures if item["status"] == OK]
     if others:
         lines += ["", "## Other measures", "", table(headers, measure_rows(others))]
-    return "\n".join(lines) + "\n"
+    return hide_local_paths("\n".join(lines) + "\n")
 
 
 def measure_rows(measures):

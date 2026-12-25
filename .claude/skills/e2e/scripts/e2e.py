@@ -23,7 +23,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-import github
+import gh_cli
 import registry
 import results
 from pull_request import PullRequest, common
@@ -145,7 +145,7 @@ def command_start(arguments):
         if registry.image_info("megalinter", tag) is None:
             raise SystemExit(f"ghcr.io/oxsecurity/megalinter:{tag} is not published")
     runner = resolve_runner(arguments.runner or arguments.megalinter)
-    owner = arguments.owner or github.gh("api", "user", "--jq", ".login").strip()
+    owner = arguments.owner or gh_cli.gh("api", "user", "--jq", ".login").strip()
     run = f"{datetime.now():%Y%m%d-%H%M}"
     state = {
         "run": run,
@@ -182,22 +182,22 @@ def command_sync(arguments):
     state = load_state(arguments.run)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         url = f"https://github.com/{state['repository']}.git"
-        github.git(folder, "clone", "-q", "--depth", "1", url, ".")
+        gh_cli.git(folder, "clone", "-q", "--depth", "1", url, ".")
         copy_scripts(folder)
         configure_git(folder)
-        github.git(folder, "add", "e2e", ".github/workflows/e2e-scenario.yml")
-        if github.git(folder, "diff", "--cached", "--name-only").strip():
-            github.git(folder, "commit", "-q", "--no-verify", "-m", "Update the scripts")
-            github.git(folder, "push", "-q", "origin", "main")
+        gh_cli.git(folder, "add", "e2e", ".github/workflows/e2e-scenario.yml")
+        if gh_cli.git(folder, "diff", "--cached", "--name-only").strip():
+            gh_cli.git(folder, "commit", "-q", "--no-verify", "-m", "Update the scripts")
+            gh_cli.git(folder, "push", "-q", "origin", "main")
     log("Scripts of the test repository up to date")
 
 
 # The repository is public: not the identity of the user
 def configure_git(clone):
-    github.git(clone, "config", "user.name", "MegaLinter e2e")
-    github.git(clone, "config", "user.email", "e2e@example.com")
-    github.git(clone, "config", "commit.gpgsign", "false")
-    github.git(clone, "config", "core.autocrlf", "false")
+    gh_cli.git(clone, "config", "user.name", "MegaLinter e2e")
+    gh_cli.git(clone, "config", "user.email", "e2e@example.com")
+    gh_cli.git(clone, "config", "commit.gpgsign", "false")
+    gh_cli.git(clone, "config", "core.autocrlf", "false")
 
 
 def create_repository(state):
@@ -210,20 +210,20 @@ def create_repository(state):
             f"[MegaLinter](https://github.com/{MEGALINTER_REPO}). "
             "Its sources have planted problems.\n"
         )
-    github.git(clone, "init", "-q", "-b", "main")
+    gh_cli.git(clone, "init", "-q", "-b", "main")
     configure_git(clone)
-    github.git(clone, "add", ".")
-    github.git(clone, "commit", "-q", "--no-verify", "-m", "MegaLinter e2e scenarios")
-    github.gh(
+    gh_cli.git(clone, "add", ".")
+    gh_cli.git(clone, "commit", "-q", "--no-verify", "-m", "MegaLinter e2e scenarios")
+    gh_cli.gh(
         *["repo", "create", state["repository"], "--public", "--disable-wiki"],
         *["--description", "Throwaway repository of the MegaLinter e2e tests"],
     )
     url = f"https://github.com/{state['repository']}.git"
-    github.git(clone, "remote", "add", "origin", url)
-    github.git(clone, "push", "-q", "-u", "origin", "main")
+    gh_cli.git(clone, "remote", "add", "origin", url)
+    gh_cli.git(clone, "push", "-q", "-u", "origin", "main")
     services = user_services()
     if services:
-        github.gh(
+        gh_cli.gh(
             *["secret", "set", SERVICES_SECRET, "-R", state["repository"]],
             input_text=json.dumps(services),
         )
@@ -232,7 +232,7 @@ def create_repository(state):
 
 # E2E_SERVICE_JIRA_URL=... in the .env file of the main checkout gives JIRA_URL to MegaLinter
 def user_services():
-    common_dir = github.git(
+    common_dir = gh_cli.git(
         SKILL_DIR, "rev-parse", "--path-format=absolute", "--git-common-dir"
     ).strip()
     path = os.path.join(os.path.dirname(common_dir), ".env")
@@ -257,7 +257,7 @@ def job(name, os_name=LINUX, free_disk=False, **args):
 
 def folders_of(path, version):
     ref = common.SOURCE_REFS.get(version, version)
-    items = github.api(f"repos/{MEGALINTER_REPO}/contents/{path}?ref={ref}")
+    items = gh_cli.api(f"repos/{MEGALINTER_REPO}/contents/{path}?ref={ref}")
     return sorted(item["name"] for item in items if item["type"] == "dir")
 
 
@@ -314,14 +314,14 @@ def run_in_actions(scenario, state, output_dir):
     command = ["workflow", "run", "e2e-scenario.yml", "-R", repository, "--ref", "main"]
     for attempt in range(6):
         try:
-            github.gh(*command, *options)
+            gh_cli.gh(*command, *options)
             break
         except RuntimeError:
             # A workflow pushed a moment ago can be unknown for a while
             if attempt == 5:
                 raise
             threading.Event().wait(10)
-    run = github.wait_run(
+    run = gh_cli.wait_run(
         repository,
         "&event=workflow_dispatch",
         lambda item: token in item["display_title"],
@@ -330,7 +330,7 @@ def run_in_actions(scenario, state, output_dir):
     if run is None or run["status"] != "completed":
         raise RuntimeError(f"No completed workflow run for {scenario}")
     log(f"{scenario}: {run['conclusion']} {run['html_url']}")
-    github.download_artifacts(repository, run["id"], output_dir)
+    gh_cli.download_artifacts(repository, run["id"], output_dir)
     missing = [
         item["name"]
         for item in jobs
@@ -382,7 +382,8 @@ def run_images(state, output_dir):
     stale, old_linters, unreleased = [], [], []
     for name in sorted(names):
         candidate, old = infos[(name, megalinter)], infos[(name, reference)]
-        if is_abandoned(old, infos[("megalinter", reference)]):
+        # A flavor is never abandoned: an old image means that its release failed
+        if "-only-" in name and is_abandoned(old, infos[("megalinter", reference)]):
             abandoned.append(name)
             continue
         if candidate is None:
@@ -407,10 +408,20 @@ def run_images(state, output_dir):
 
     checks = [
         check("IMAGES-PUBLISHED", missing, results.FAIL, f"{len(names)} images, missing"),
-        check("IMAGES-NEW-LINTERS", unreleased, results.WARN, "new linters without image yet, --linter can not run them"),
+        check(
+            "IMAGES-NEW-LINTERS",
+            unreleased,
+            results.WARN,
+            "new linters without image yet, --linter can not run them",
+        ),
         check("IMAGES-RECENT", stale, results.WARN, "beta images not rebuilt recently"),
         # The repository variable BETA_LINTERS_ENABLED turns their beta builds off
-        check("IMAGES-LINTERS-RECENT", old_linters[:3], results.SKIP, f"{len(old_linters)} linter images not rebuilt since the last release, examples"),
+        check(
+            "IMAGES-LINTERS-RECENT",
+            old_linters[:3],
+            results.SKIP,
+            f"{len(old_linters)} linter images not rebuilt since the last release, examples",
+        ),
         check("IMAGES-ABANDONED", [], results.OK, f"ignored, of disabled linters: {abandoned or 'none'}, other"),
         check("IMAGES-NEW", [], results.OK, f"not in {reference}: {new or 'none'}, other"),
     ]
@@ -431,8 +442,11 @@ def run_pull_request(state, output_dir):
         )
     clone = os.path.join(run_dir(state["run"]), "clone")
     install_dir = os.path.join(latest_attempt(state, "install"), "e2e-install")
-    PullRequest(state, clone, install_dir, output_dir).run()
-    save_state(state)
+    try:
+        PullRequest(state, clone, install_dir, output_dir).run()
+    finally:
+        # Its number, even after an error: the reporters scenario needs it
+        save_state(state)
 
 
 # Native mode on this computer, in a temporary folder. Docker is never used
@@ -455,6 +469,8 @@ def run_local_native(state, output_dir):
             stderr=subprocess.STDOUT,
             check=False,
         )
+    if not os.path.isfile(os.path.join(output_dir, "results.json")):
+        raise RuntimeError(f"No result from local-native: see {output_dir}")
 
 
 def run_scenario(scenario, state, done):
@@ -554,10 +570,14 @@ def command_report(arguments):
 # ---- Close ----
 
 
-# Only the repositories created by this driver: never another one of the account
+# Only the repositories created by this driver: never another one of the account. The name is
+# kept when a previous close renamed the repository, then failed to archive it
 def archived_name(repository, today):
     name = repository.split("/")[1]
-    if not re.fullmatch(re.escape(REPOSITORY_PREFIX) + r"\d{8}-\d{4}", name):
+    created = re.escape(REPOSITORY_PREFIX) + r"\d{8}-\d{4}"
+    if re.fullmatch(created + re.escape(ARCHIVED_SUFFIX) + r"\d{4}", name):
+        return name
+    if not re.fullmatch(created, name):
         raise SystemExit(f"{repository} is not a test repository of this skill")
     return f"{name}{ARCHIVED_SUFFIX}{today:%m%d}"
 
@@ -574,13 +594,14 @@ def command_close(arguments):
     repository = state["repository"]
     new_name = archived_name(repository, datetime.now())
     # Before the archive, that makes everything read-only
-    secrets = github.api(f"repos/{repository}/actions/secrets")["secrets"]
+    secrets = gh_cli.api(f"repos/{repository}/actions/secrets")["secrets"]
     for secret in secrets:
-        github.gh("secret", "delete", secret["name"], "-R", repository)
-    github.gh("repo", "rename", new_name, "-R", repository, "--yes")
-    state["repository"] = f"{repository.split('/')[0]}/{new_name}"
-    save_state(state)
-    github.gh("repo", "archive", state["repository"], "--yes")
+        gh_cli.gh("secret", "delete", secret["name"], "-R", repository)
+    if new_name != repository.split("/")[1]:
+        gh_cli.gh("repo", "rename", new_name, "-R", repository, "--yes")
+        state["repository"] = f"{repository.split('/')[0]}/{new_name}"
+        save_state(state)
+    gh_cli.gh("repo", "archive", state["repository"], "--yes")
     state["status"] = "archived"
     save_state(state)
     log(f"Renamed and archived: https://github.com/{state['repository']}")

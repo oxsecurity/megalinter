@@ -16,6 +16,8 @@ from demo import DEMO_FILES, config
 HTTP_PORT, SMTP_PORT, REDIS_PORT, FILEIO_PORT = 18080, 18465, 16379, 443
 HOST = "mock.e2e.test"
 JIRA_ISSUE = "E2E-1"
+# Given to the fake endpoints, and must not be in the logs
+FAKE_VALUES = [f"e2e-fake-{service}" for service in ("smtp", "jira", "llm")]
 CERTIFICATES = "/etc/ssl/certs/ca-certificates.crt"
 
 
@@ -218,14 +220,14 @@ def run(context):
         "EMAIL_REPORTER_EMAIL": "e2e@example.com",
         "EMAIL_REPORTER_SMTP_HOST": HOST,
         "EMAIL_REPORTER_SMTP_PORT": str(SMTP_PORT),
-        "EMAIL_REPORTER_SMTP_PASSWORD": "e2e-password",
+        "EMAIL_REPORTER_SMTP_PASSWORD": FAKE_VALUES[0],
         "FILEIO_REPORTER": "true",
         "JIRA_URL": base,
         "JIRA_USERNAME": "e2e@example.com",
-        "JIRA_API_TOKEN": "e2e-token",
+        "JIRA_API_TOKEN": FAKE_VALUES[1],
         "LLM_ADVISOR_ENABLED": "true",
         "LLM_PROVIDER": "openai",
-        "OPENAI_API_KEY": "e2e-key",
+        "OPENAI_API_KEY": FAKE_VALUES[2],
         "OPENAI_BASE_URL": f"{base}/v1",
     }
     folder, result = docker_lint(context, "mocks", variables, bundle)
@@ -268,7 +270,7 @@ def check_received(context, folder, result):
     )
     leaked = [
         secret
-        for secret in ("e2e-password", "e2e-token", "e2e-key")
+        for secret in FAKE_VALUES
         if secret in result.log
     ]
     context.check("NO-CREDENTIALS-IN-LOG", not leaked, f"in the console: {leaked}")

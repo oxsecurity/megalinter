@@ -6,7 +6,7 @@ import re
 import shutil
 import sys
 
-import github
+import gh_cli
 from results import FAIL, OK, WARN
 
 sys.path.insert(
@@ -60,15 +60,15 @@ class PullRequest:
     def commit(self, files, message, branch):
         if self.number:
             # The commits of the fixes
-            github.git(self.clone, "pull", "-q", "--ff-only", "origin", branch)
+            gh_cli.git(self.clone, "pull", "-q", "--ff-only", "origin", branch)
         common.write_files(self.clone, files)
-        github.git(self.clone, "add", "--", *files)
-        github.git(self.clone, "commit", "-q", "--no-verify", "-m", message)
+        gh_cli.git(self.clone, "add", "--", *files)
+        gh_cli.git(self.clone, "commit", "-q", "--no-verify", "-m", message)
         if branch == "main":
             # The scripts of the repository can be updated during the run
-            github.git(self.clone, "pull", "-q", "--rebase", "origin", branch)
-        github.git(self.clone, "push", "-q", "origin", branch)
-        return github.git(self.clone, "rev-parse", "HEAD").strip()
+            gh_cli.git(self.clone, "pull", "-q", "--rebase", "origin", branch)
+        gh_cli.git(self.clone, "push", "-q", "origin", branch)
+        return gh_cli.git(self.clone, "rev-parse", "HEAD").strip()
 
     def install(self):
         generated = os.path.join(self.install_dir, "generated")
@@ -99,7 +99,7 @@ class PullRequest:
     # ---- Runs ----
 
     def wait(self, sha, event):
-        run = github.wait_run(
+        run = gh_cli.wait_run(
             self.repository,
             f"&head_sha={sha}&event={event}",
             lambda item: item["path"] == WORKFLOW,
@@ -110,7 +110,7 @@ class PullRequest:
     def reports(self, run, name):
         folder = os.path.join(self.output_dir, name)
         shutil.rmtree(folder, ignore_errors=True)
-        github.gh(
+        gh_cli.gh(
             *["run", "download", str(run["id"]), "-R", self.repository, "-D", folder],
             check=False,
         )
@@ -120,11 +120,11 @@ class PullRequest:
         return folder, {}
 
     def comments(self):
-        items = github.api(f"repos/{self.repository}/issues/{self.number}/comments")
+        items = gh_cli.api(f"repos/{self.repository}/issues/{self.number}/comments")
         return [item for item in items if "megalinter: github-comment-reporter" in item["body"]]
 
     def head(self):
-        pull = github.api(f"repos/{self.repository}/pulls/{self.number}")
+        pull = gh_cli.api(f"repos/{self.repository}/pulls/{self.number}")
         return pull["head"]["sha"]
 
     # ---- Steps ----
@@ -132,17 +132,17 @@ class PullRequest:
     def run(self):
         if not self.install():
             return
-        github.git(self.clone, "checkout", "-q", "-B", BRANCH)
+        gh_cli.git(self.clone, "checkout", "-q", "-B", BRANCH)
         planted = {
             "src/planted.py": demo.FIXABLE_PYTHON,
             "src/broken.py": demo.UNFIXABLE_PYTHON,
         }
         sha = self.commit(planted, "Planted problems", BRANCH)
-        github.gh(
+        gh_cli.gh(
             *["label", "create", LABEL, "-R", self.repository, "--force"],
             *["--description", "Read by the Jira reporter"],
         )
-        url = github.gh(
+        url = gh_cli.gh(
             *["pr", "create", "-R", self.repository, "--base", "main", "--head", BRANCH],
             *["--title", "Planted problems", "--label", LABEL],
             *["--body", "Opened by the MegaLinter e2e tests"],
@@ -181,7 +181,7 @@ class PullRequest:
         self.check(
             "PR-FIX-COMMIT-WITH-ERRORS",
             self.head() != sha,
-            "the fixes are committed even when other errors remain",
+            "other errors remain: is there a commit of the fixes?",
             WARN,
         )
         # On a pull request, the statuses are posted on the merge commit that was linted
@@ -189,18 +189,22 @@ class PullRequest:
         for candidate in (sha, self.merge_commit(run)):
             if candidate:
                 path = f"repos/{self.repository}/commits/{candidate}/statuses?per_page=100"
-                statuses += github.api(path, check=False) or []
+                statuses += gh_cli.api(path, check=False) or []
         contexts = sorted({item["context"] for item in statuses})
         self.check(
             "PR-STATUSES", any("ruff" in item for item in contexts), contexts, WARN
         )
 
     def fix_run(self):
-        files = {"src/broken.py": "def total(values):\n    return sum(values)\n"}
+        # Planted again: the first run can already have committed its fix
+        files = {
+            "src/broken.py": "def total(values):\n    return sum(values)\n",
+            "src/planted.py": demo.FIXABLE_PYTHON,
+        }
         sha = self.commit(files, "Only fixable problems", BRANCH)
         run = self.wait(sha, "pull_request")
         head = self.head()
-        commit = github.api(f"repos/{self.repository}/commits/{head}")
+        commit = gh_cli.api(f"repos/{self.repository}/commits/{head}")
         changed = [item["filename"] for item in commit["files"]]
         title = commit["commit"]["message"].splitlines()[0]
         self.check(
@@ -210,8 +214,10 @@ class PullRequest:
         )
 
     def merge_commit(self, run):
-        jobs = github.api(f"repos/{self.repository}/actions/runs/{run['id']}/jobs")["jobs"]
-        log = github.gh(
+        if run["id"] is None:
+            return None
+        jobs = gh_cli.api(f"repos/{self.repository}/actions/runs/{run['id']}/jobs")["jobs"]
+        log = gh_cli.gh(
             "api", f"repos/{self.repository}/actions/jobs/{jobs[0]['id']}/logs", check=False
         )
         found = re.search(r"HEAD is now at ([0-9a-f]+) Merge", log)

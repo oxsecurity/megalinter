@@ -20,7 +20,10 @@ CI_FILES = {
 }
 OLD_FILES = {
     ".mega-linter.yml": "---\nMEGALINTER_VERSION: v8.4.2\nAPPLY_FIXES: none\n",
-    ".github/workflows/mega-linter.yml": "---\nname: MegaLinter\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: oxsecurity/megalinter/flavors/python@v6\n",
+    ".github/workflows/mega-linter.yml": (
+        "---\nname: MegaLinter\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n"
+        "    steps:\n      - uses: oxsecurity/megalinter/flavors/python@v6\n"
+    ),
 }
 
 

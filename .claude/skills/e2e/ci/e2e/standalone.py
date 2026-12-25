@@ -1,12 +1,15 @@
 # The image of single linters, each on the test fixtures of its linter
 import json
 import os
+import re
 import shutil
 
 from common import FAIL, IMAGE_ROOT, WARN, read_report
 
 # renovate: datasource=pypi depName=pyyaml
 PYYAML_VERSION = "6.0.3"
+# Applied by mega-linter-runner, which also stops the container
+LINT_TIMEOUT = 1200
 
 # The descriptors are read with PyYAML, in an environment of its own
 READ_DESCRIPTORS = """
@@ -41,6 +44,9 @@ def run(context):
         context.record("DESCRIPTORS", FAIL, result.excerpt())
         return
     folders = json.loads(result.log.split("E2E-JSON")[1])
+    if not folders:
+        context.record("DESCRIPTORS", FAIL, "descriptors not found: nothing was tested")
+        return
     for linter in context.args["linters"]:
         check_linter(context, sources, linter, folders.get(linter))
 
@@ -50,6 +56,12 @@ def check_linter(context, sources, linter, test_folder):
     if not os.path.isdir(fixtures):
         context.record(linter, WARN, f"no test folder {test_folder}")
         return
+    image = f"{IMAGE_ROOT}-only-{linter.lower()}:{context.megalinter}"
+    pull = context.run(f"{linter}-pull", ["docker", "pull", "--quiet", image])
+    # A linter added since the last release. The images scenario fails for the other ones
+    if pull.code != 0 and re.search("(?i)denied|manifest unknown|not found", pull.log):
+        context.record(linter, WARN, f"image not published: {pull.excerpt(lines=1)}")
+        return
     folder = context.workspace(linter, {}, commit=False)
     shutil.copytree(fixtures, folder, dirs_exist_ok=True)
     context.git(folder, "add", "-f", ".")
@@ -58,7 +70,8 @@ def check_linter(context, sources, linter, test_folder):
         linter,
         folder,
         *["--linter", linter, "--release", context.megalinter, "--json"],
-        timeout=1200,
+        *["--timeout", str(LINT_TIMEOUT)],
+        timeout=LINT_TIMEOUT + 600,
     )
     context.own(folder)
     _report, linters = read_report(folder, f"megalinter-reports/{linter.lower()}")
@@ -73,5 +86,4 @@ def check_linter(context, sources, linter, test_folder):
             f"{found or 0} problems in {lint.get('elapsed_time_s')} s, exit code {result.code}",
             otherwise=WARN,
         )
-    image = f"{IMAGE_ROOT}-only-{linter.lower()}:{context.megalinter}"
     context.run(f"{linter}-clean", ["docker", "image", "rm", "-f", image])

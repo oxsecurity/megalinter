@@ -94,7 +94,8 @@ class Context:
 
     # The logs are public artifacts of a public repository
     def redact(self, text):
-        for secret in self.secrets:
+        # The longest first: a short value inside another one would leave the rest of it readable
+        for secret in sorted(self.secrets, key=len, reverse=True):
             text = text.replace(secret, "***")
         return text
 
@@ -165,17 +166,18 @@ class Context:
         self.own(workspace)
         return result
 
-    def pull(self, name, version, flavor="python"):
+    def pull(self, name, version, flavor="python", otherwise=FAIL):
         image = f"{IMAGE_ROOT}{'' if flavor == 'all' else '-' + flavor}:{version}"
         result = self.run(name, ["docker", "pull", "--quiet", image])
         if result.code != 0:
-            self.record(name.upper(), FAIL, result.excerpt())
+            self.record(name.upper(), otherwise, result.excerpt())
         return result
 
     def own(self, folder):
         if sys.platform == "linux" and shutil.which("sudo"):
             owner = f"{os.getuid()}:{os.getgid()}"
-            subprocess.run(["sudo", "chown", "-R", owner, folder], check=False)
+            # -n: on the computer of the user, never wait for a password
+            subprocess.run(["sudo", "-n", "chown", "-R", owner, folder], check=False)
 
     # ---- Workspaces ----
 

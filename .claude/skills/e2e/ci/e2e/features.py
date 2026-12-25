@@ -20,7 +20,10 @@ from demo import (
     yaml_list,
 )
 
-PLUGIN_URL = "https://raw.githubusercontent.com/oxsecurity/megalinter/main/.automation/test/mega-linter-plugin-test/test.megalinter-descriptor.yml"
+PLUGIN_URL = (
+    "https://raw.githubusercontent.com/oxsecurity/megalinter/main/.automation/test/"
+    "mega-linter-plugin-test/test.megalinter-descriptor.yml"
+)
 
 # By default, a linter in both lists stays enabled
 DISABLE_FIRST = "ENABLE_DISABLE_LINTERS_PRIORITY: DISABLE\n"

@@ -2,6 +2,8 @@
 # everything is installed in a temporary MEGALINTER_HOME
 import json
 import os
+import re
+import shutil
 import statistics
 
 from common import FAIL, SKIP, WARN, failing, read_file, read_report, write_files
@@ -30,6 +32,8 @@ class Native:
         self.env = {"MEGALINTER_HOME": os.path.join(context.work_dir, "home")}
 
     def run(self, name, folder, *args):
+        # A run that crashes must not be judged on the report of the previous one
+        shutil.rmtree(os.path.join(folder, "megalinter-reports"), ignore_errors=True)
         return self.context.run_runner(
             name, folder, *args, "--release", self.release, env=self.env
         )
@@ -82,15 +86,16 @@ def setup(context, native):
 
 def lint(context, native):
     folder = context.workspace("lint", DEMO_FILES, NATIVE_CONFIG)
-    seconds = []
+    seconds, codes = [], []
     for index in range(WARM_RUNS + 1):
         result = native.run(f"lint-{index}", folder, "--native", "--sarif")
         seconds.append(result.seconds)
+        codes.append(result.code)
     _report, linters = read_report(folder)
     context.check(
         "NATIVE-LINT",
-        result.code == 1 and failing(linters) == FILE_LINTERS,
-        f"exit code {result.code}, problems in {failing(linters)}",
+        set(codes) == {1} and failing(linters) == FILE_LINTERS,
+        f"exit codes {codes}, problems in {failing(linters)}",
     )
     without_findings = [
         name
@@ -138,21 +143,29 @@ def repository_commands(context, native):
 def linters_management(context, native):
     folder = context.workspace("manage", CLEAN_FILES, NATIVE_CONFIG)
 
-    def states(name):
+    # Every linter is listed, installed or not: only its status tells
+    def black_status(name):
         result = native.run(name, folder, "--list-linters", "--json")
-        start = result.log.find("[") if "[" in result.log else 0
-        return result, result.log[start:]
+        listing = re.search(r"\[\s*\{.*\}\s*\]", result.log, re.DOTALL)
+        rows = json.loads(listing.group()) if listing else []
+        return {row["linter"]: row["status"] for row in rows}.get("PYTHON_BLACK")
 
-    result, listing = states("list-before")
-    context.check(
-        "LIST-LINTERS",
-        result.code == 0 and "PYTHON_BLACK" in listing,
-        result.excerpt(lines=1),
-    )
+    status = black_status("list-before")
+    context.check("LIST-LINTERS", status == "installed", f"PYTHON_BLACK: {status}")
     result = native.run("uninstall", folder, "--uninstall-linters", "PYTHON_BLACK")
-    context.check("UNINSTALL-LINTER", result.code == 0, result.excerpt(lines=1))
+    status = black_status("list-uninstalled")
+    context.check(
+        "UNINSTALL-LINTER",
+        result.code == 0 and status == "not installed",
+        f"PYTHON_BLACK: {status}, {result.excerpt(lines=1)}",
+    )
     result = native.run("install", folder, "--install-linters", "PYTHON_BLACK")
-    context.check("INSTALL-LINTER", result.code == 0, result.excerpt(lines=1))
+    status = black_status("list-installed")
+    context.check(
+        "INSTALL-LINTER",
+        result.code == 0 and status == "installed",
+        f"PYTHON_BLACK: {status}, {result.excerpt(lines=1)}",
+    )
     result = native.run("prune", folder, "--prune-cache")
     context.check("PRUNE-CACHE", result.code == 0, result.excerpt(lines=1))
     total = sum(

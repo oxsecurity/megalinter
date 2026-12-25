@@ -19,7 +19,8 @@ FIXED_PYTHON = "import sys\n\n\ndef first(values):\n    return values[0]\n\n\npr
 UNFIXABLE_PYTHON = "def total(values):\n    return sum(values) + missing_name\n"
 
 DEMO_FILES = {
-    "README.md": "# Demo project\n\nSources of the MegaLinter e2e scenarios.\n\n### Usage\n\nSee https://megalinter.io and run `python src/app.py`.\n",
+    "README.md": "# Demo project\n\nSources of the MegaLinter e2e scenarios.\n\n"
+    "### Usage\n\nSee https://megalinter.io and run `python src/app.py`.\n",
     "config/settings.yml": "---\nserver:\n    host: localhost   \n    port: 8080\n    port: 8081\n",
     "scripts/deploy.sh": "#!/usr/bin/env bash\ntarget=$1\ncp build/* $target\n",
     "src/app.py": FIXABLE_PYTHON,

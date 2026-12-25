@@ -1,4 +1,5 @@
-# Calls of the gh command line
+# Calls of the gh command line. Not named github: this folder is in the path of the unit tests,
+# where it would replace PyGithub
 import json
 import subprocess
 import time

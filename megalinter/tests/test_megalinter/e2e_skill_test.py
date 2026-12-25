@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from datetime import datetime
+from unittest import mock
 
 from megalinter import utilstest
 
@@ -39,6 +40,36 @@ class E2eSkillTest(unittest.TestCase):
         metric["reference"] = 10
         self.assertEqual("FAIL", self.results.metric_status("docker-run", metric, None))
         self.assertEqual("WARN", self.results.metric_status("pull", metric, None))
+
+    def test_image_size_regression_fails(self):
+        metric = {"value": 1200, "reference": 1000, "unit": "MB"}
+        status = self.results.metric_status("megalinter-python", metric, None)
+        self.assertEqual("FAIL", status)
+
+    def test_attempt_without_result_is_not_a_success(self):
+        _findings, _measures, counts = self.results.analyze(
+            {"local-native": [[]]}, [], "beta"
+        )
+        self.assertEqual("SKIP", self.results.worst_status(counts))
+
+    def test_report_has_no_local_path(self):
+        home = os.path.expanduser("~")
+        for path in (home, home.replace("\\", "\\\\"), home.replace("\\", "/")):
+            self.assertEqual(
+                "File ~/x", self.results.hide_local_paths(f"File {path}/x")
+            )
+        self.assertEqual(
+            "(repository)/x",
+            self.results.hide_local_paths(f"{self.results.REPOSITORY_ROOT}/x"),
+        )
+
+    def test_a_short_secret_does_not_reveal_a_longer_one(self):
+        context = mock.Mock(secrets=["1", "tok1en-secret"])
+        redact = self.e2e.common.Context.redact
+        self.assertEqual("key ***", redact(context, "key tok1en-secret"))
+
+    def test_scripts_do_not_replace_pygithub(self):
+        self.assertFalse(os.path.exists(os.path.join(SCRIPTS_DIR, "github.py")))
 
     def test_past_value_is_the_median_of_the_same_version(self):
         history = [
@@ -125,6 +156,9 @@ class E2eSkillTest(unittest.TestCase):
             "megalinter-e2e-20261224-1010-old-1225",
             self.e2e.archived_name("owner/megalinter-e2e-20261224-1010", today),
         )
+        # Renamed by a close that failed before the archive
+        renamed = "megalinter-e2e-20261224-1010-old-1224"
+        self.assertEqual(renamed, self.e2e.archived_name(f"owner/{renamed}", today))
         for name in ("megalinter", "sfdx-hardis-promo-e2e-1", "megalinter-e2e-old"):
             with self.assertRaises(SystemExit):
                 self.e2e.archived_name(f"owner/{name}", today)

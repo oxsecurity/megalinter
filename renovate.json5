@@ -295,11 +295,12 @@
       // outside .github/workflows and a markdown page. The github-releases datasource
       // dates the releases, so minimumReleaseAge applies to them (github-tags would
       // also propose tags without release).
-      description: 'Update the SHA-pinned GitHub Actions of the workflows given to the users: installer template, TEMPLATES and documentation',
+      description: 'Update the SHA-pinned GitHub Actions of the workflows given to the users (installer template, TEMPLATES and documentation), and of the workflow of the e2e skill',
       managerFilePatterns: [
         '/^mega-linter-runner/generators/mega-linter/templates/mega-linter\\.yml$/',
         '/^TEMPLATES/mega-linter\\.yml$/',
         '/^docs/install-github\\.md$/',
+        '/^\\.claude/skills/e2e/ci/e2e-scenario\\.yml$/',
       ],
       matchStrings: [
         'uses: (?<depName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)',
@@ -332,12 +333,6 @@
     '.automation/test/repository_syft/good/good/**',
     '.automation/test/plugin_audit/**',
   ],
-  // Workflow copied in the test repositories of the e2e skill
-  'github-actions': {
-    managerFilePatterns: [
-      '/^\\.claude/skills/e2e/ci/e2e-scenario\\.yml$/',
-    ],
-  },
   dockerfile: {
     managerFilePatterns: [
       '/^\\.automation/test/Dockerfile-megalinter-custom$/'
