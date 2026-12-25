@@ -1334,7 +1334,7 @@ POSIX_CHARACTER_CLASSES = {
 def fix_regex_pattern(pattern):
     # 1. Fix global flags not at the start of the expression
     if "(?i)" in pattern:
-        if pattern.find("(?i)") > 0:
+        if pattern.rfind("(?i)") > 0:
             parts = pattern.split("(?i)")
             pattern = "(?i)" + "".join(parts[0:])
     # 2. Replace invalid escape sequences like `\z` with `$`
@@ -1347,8 +1347,9 @@ def fix_regex_pattern(pattern):
 
 def keep_only_valid_regex_patterns(patterns, fail=False):
     fixed_patterns = []
-    # Heuristic regex to detect nested quantifiers (potential ReDoS risk)
-    nested_quantifier_regex = re.compile(r"\((?:[^()]*[+*][^()]*){2,}\)[+*?]")
+    # Heuristic regex to detect nested quantifiers (potential ReDoS risk).
+    # An optional group "(...)?" is not one: it is matched at most once
+    nested_quantifier_regex = re.compile(r"\((?:[^()]*[+*][^()]*){2,}\)[+*]")
     for pattern in patterns:
         # First, attempt to fix the pattern
         fixed_pattern = fix_regex_pattern(pattern)

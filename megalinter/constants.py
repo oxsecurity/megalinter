@@ -43,13 +43,13 @@ DEFAULT_RELEASE = "v10"
 
 # Ruleset used to mask secrets in linter outputs. Vendored from the pinned tag
 # by .automation/vendor_betterleaks_ruleset.py during documentation builds.
-# Stays on v1, unlike the linter: Python can not safely run about 130 regexes of the
-# v2 rules (rejected by keep_only_valid_regex_patterns), so their secrets would not
-# be masked anymore.
+# The script adapts the v2 regexes, written for the linear-time engine of Go, to Python.
 BETTERLEAKS_RULESET_FILE_NAME = "betterleaks-default.toml"
 BETTERLEAKS_RULESET_REPO = "betterleaks/betterleaks"
 # renovate: datasource=github-tags depName=betterleaks/betterleaks
-BETTERLEAKS_RULESET_VERSION = "v1.10.1"
+BETTERLEAKS_RULESET_VERSION = "v2.0.3"
+# Last v1 ruleset: source of the rules that v2 removed or narrowed, still masked
+BETTERLEAKS_V1_RULESET_VERSION = "v1.10.1"
 
 DEFAULT_DOCKERFILE_ARGS: list[str] = [
     "ARG TARGETPLATFORM",

@@ -38,6 +38,8 @@ class BetterleaksLinterTest(unittest.TestCase):
         linter.log_lines_pre = []
         linter.cli_lint_user_args = []
         linter.ignore_file = None
+        linter.config_file = None
+        linter.cli_lint_mode = "project"
         linter.pr_commits_scan = "false"
         self.linter = linter
 
@@ -99,8 +101,17 @@ class BetterleaksLinterTest(unittest.TestCase):
         )
 
     def test_default_scan_stays_in_filesystem_mode(self):
-        cmd = ["betterleaks", "--redact", "fs", "."]
+        self.linter.cli_lint_mode = "list_of_files"
+        cmd = ["betterleaks", "--redact", "fs", "a.txt"]
         self.assertEqual(cmd, self.build_command(cmd))
+
+    # betterleaks v2 analyzes .git/config, that can contain the token of the CI job
+    def test_git_directory_is_excluded_without_forwarding(self):
+        cmd = self.build_command(["betterleaks", "--redact", "fs", "."])
+        generated = self.read_generated_config(cmd)
+        self.assertEqual({"useDefault": True}, generated["extend"])
+        self.assertIn("git/", generated["prefilter"])
+        self.assertNotIn("EXCLUDED_DIRECTORIES", "\n".join(self.linter.log_lines_pre))
 
     # Notices about what betterleaks v2 does not read anymore
 
@@ -112,10 +123,22 @@ class BetterleaksLinterTest(unittest.TestCase):
         self.assertIn(".gitleaks.toml ignored", notices)
         self.assertIn(".gitleaksignore ignored", notices)
 
+    # Linter.build_lint_command adds the generated configuration to the command
+    def test_ignored_gitleaks_files_are_notified_with_a_generated_config(self):
+        self.write_workspace_file(".gitleaks.toml", "")
+        self.build_command(["betterleaks", "fs", "-c", "generated.toml", "."])
+        self.assertIn(".gitleaks.toml ignored", "\n".join(self.linter.log_lines_pre))
+
+    def test_ignored_betterleaks_config_is_notified(self):
+        self.write_workspace_file(".betterleaks.toml", "")
+        self.build_command(["betterleaks", "fs", "."])
+        self.assertIn(".betterleaks.toml ignored", "\n".join(self.linter.log_lines_pre))
+
     def test_no_notice_with_a_betterleaks_configuration(self):
         self.write_workspace_file(".gitleaks.toml", "")
+        self.linter.config_file = ".betterleaks.toml"
         self.build_command(["betterleaks", "-c", ".betterleaks.toml", "fs", "."])
-        self.assertEqual([], self.linter.log_lines_pre)
+        self.assertNotIn("ignored", "\n".join(self.linter.log_lines_pre))
 
     def test_user_validation_shorthand_is_notified(self):
         self.linter.cli_lint_user_args = ["-v"]
@@ -160,6 +183,14 @@ class BetterleaksLinterTest(unittest.TestCase):
             {"path": user_config.replace("\\", "/")},
             self.read_generated_config(cmd)["extend"],
         )
+
+    def test_exclusions_extend_the_user_config_argument(self):
+        self.write_workspace_file("my.toml", "")
+        cmd = self.forward_exclusions(["betterleaks", "--config=my.toml", "fs", "."])
+        self.assertEqual(1, len([arg for arg in cmd if arg.startswith("--config")]))
+        self.assertNotIn("-c", cmd)
+        with open(cmd[cmd.index("--config") + 1], "rb") as file:
+            self.assertEqual({"path": "my.toml"}, tomllib.load(file)["extend"])
 
     def test_exclusions_extend_the_environment_config(self):
         self.write_workspace_file("env.toml", "")
@@ -218,6 +249,14 @@ class BetterleaksLinterTest(unittest.TestCase):
             {"startLine": 3, "startColumn": 5, "endLine": 3, "endColumn": 17},
             physical_location["region"],
         )
+
+    # Go does not escape U+0085, that str.splitlines() takes for the end of a line
+    def test_unicode_line_separator_does_not_hide_a_finding(self):
+        finding = {"rule_id": "r", "match": {"full": "key\u0085=REDACTED"}}
+        sarif = betterleaks_jsonl_to_sarif(
+            json.dumps({"finding": finding}, ensure_ascii=False) + "\n"
+        )
+        self.assertEqual(1, len(sarif.build_sarif_output()["runs"][0]["results"]))
 
     def test_report_without_finding_gives_no_result(self):
         sarif = betterleaks_jsonl_to_sarif('{"scan": {"num_findings": 0}}\n')

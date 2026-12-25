@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import tempfile
+import tomllib
 import unittest
 import uuid
 import warnings
@@ -15,11 +16,16 @@ from unittest.mock import MagicMock, patch
 
 import git
 from megalinter import config
-from megalinter.logger import fetch_betterleaks_regexes, sanitize_string
+from megalinter.logger import (
+    BETTERLEAKS_RULESET_PATH,
+    fetch_betterleaks_regexes,
+    sanitize_string,
+)
 from megalinter.utils import (
     check_updated_file,
     fix_regex_pattern,
     get_excluded_directories,
+    keep_only_valid_regex_patterns,
     list_updated_files,
 )
 
@@ -65,6 +71,57 @@ class utils_test(unittest.TestCase):
         regexes = fetch_betterleaks_regexes()
         self.assertIsInstance(regexes, list, "Regexes should be a list")
         self.assertGreater(len(regexes), 0, "Regexes list should not be empty")
+
+    # A rule rejected here has its secrets displayed in the logs
+    def test_betterleaks_rules_are_accepted(self):
+        with open(BETTERLEAKS_RULESET_PATH, "rb") as file:
+            rules = tomllib.load(file)["rules"]
+        rejected = [
+            rule["id"]
+            for rule in rules
+            if keep_only_valid_regex_patterns([rule["regex"]]) == []
+        ]
+        # Nested quantifiers that make Python hang
+        self.assertEqual(
+            ["github-legacy-oauth-client-id", "github-legacy-oauth-client-secret"],
+            rejected,
+        )
+
+    # Such a regex takes seconds on a long line without spaces, like minified code
+    def test_betterleaks_rules_bound_email_local_part(self):
+        with open(BETTERLEAKS_RULESET_PATH, "rb") as file:
+            rules = tomllib.load(file)["rules"]
+        self.assertEqual(
+            [], [rule["id"] for rule in rules if "[a-z0-9_+%.-]+@" in rule["regex"]]
+        )
+
+    # Regexes that betterleaks v2 changed in a way Python did not accept, or
+    # narrowed. The secrets are built at runtime to not be reported by the linters
+    def test_sanitize_string_betterleaks_v2_rules(self):
+        hex_32 = "0123456789abcdef" * 2
+        for prefix, secret in [
+            ("asana_client_secret = ", hex_32),
+            ('password: "', "Zk4x" + 'Vq9tLm2",'),
+            ("url: https://user:", "Zk4x" + "Vq9tLm2@example.com/path"),
+            ("gocardless_token = ", "live_" + "aB3dE" * 8),
+            ("adobe_id = ", hex_32),
+            ("tailscale: ", "tskey-api-" + "aB3dE" * 5),
+        ]:
+            sanitized = sanitize_string(f"before {prefix}{secret} after")
+            self.assertNotIn(secret, sanitized, prefix)
+            self.assertIn("HIDDEN_BY_MEGALINTER", sanitized, prefix)
+            self.assertTrue(sanitized.startswith("before "), sanitized)
+            self.assertTrue(sanitized.endswith("after"), sanitized)
+
+    def test_keep_only_valid_regex_patterns_nested_quantifiers(self):
+        optional_group = r"a(?:[ \t]+b[^\n]*)?c"
+        self.assertEqual(
+            [optional_group],
+            keep_only_valid_regex_patterns([optional_group, r"(?:a+[_-]+)*b"]),
+        )
+
+    def test_fix_regex_pattern_repeated_global_flag(self):
+        self.assertEqual("(?i)ab(c)", fix_regex_pattern("(?i)ab((?i)c)"))
 
     def test_fix_regex_pattern_posix_character_classes(self):
         fixed = fix_regex_pattern(r"\b(pat[[:alnum:]]{14}\.[a-f0-9]{64})\b")
