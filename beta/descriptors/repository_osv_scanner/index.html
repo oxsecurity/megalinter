@@ -13350,7 +13350,7 @@ GLOBAL<span class="w"> </span>OPTIONS:
 <h3 id="installation-on-mega-linter-docker-image">Installation on mega-linter Docker image</h3>
 <ul>
 <li>Dockerfile commands :
-<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=repology depName=alpine_3_24/osv-scanner versioning=loose</span>
+<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=apk depName=osv-scanner</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">REPOSITORY_OSV_SCANNER_VERSION</span><span class="o">=</span><span class="m">2</span>.3.8-r3
 <span class="k">RUN</span><span class="w"> </span>apk<span class="w"> </span>add<span class="w"> </span>--no-cache<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>osv-scanner<span class="o">=</span><span class="si">${</span><span class="nv">REPOSITORY_OSV_SCANNER_VERSION</span><span class="si">}</span>

@@ -12984,7 +12984,7 @@ The default configuration enables all supported languages and rules, which may n
 </div>
 <h2 id="tflint-documentation">tflint documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>0.65.0</strong></li>
+<li>Version in MegaLinter: <strong>0.66.0</strong></li>
 <li>Visit <a href="https://github.com/terraform-linters/tflint#readme" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://github.com/terraform-linters/tflint/blob/master/docs/user-guide/config.md" target="_blank">How to configure tflint rules</a></li>
 <li>MegaLinter uses <code>.tflint.hcl</code> when found in the workspace or in its rules directories, otherwise the first of <code>.tflint.json</code> found there<ul>
@@ -13249,7 +13249,7 @@ Help<span class="w"> </span>Options:
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=ghcr.io/terraform-linters/tflint</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">TERRAFORM_TFLINT_VERSION</span><span class="o">=</span><span class="m">0</span>.65.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">TERRAFORM_TFLINT_VERSION</span><span class="o">=</span><span class="m">0</span>.66.0
 <span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/terraform-linters/tflint:v${TERRAFORM_TFLINT_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">tflint</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>tflint<span class="w"> </span>/usr/local/bin/tflint<span class="w"> </span>/usr/bin/
 </code></pre></div></li>
@@ -13296,7 +13296,7 @@ Help<span class="w"> </span>Options:
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/TERRAFORM_TFLINT"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_linux_amd64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_linux_amd64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_linux_amd64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_linux_amd64.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_linux_amd64.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
@@ -13306,7 +13306,7 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/TERRAFORM_TFLINT"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_linux_arm64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_linux_arm64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_linux_arm64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_arm64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_linux_arm64.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_linux_arm64.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
@@ -13316,7 +13316,7 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/TERRAFORM_TFLINT"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_darwin_amd64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_darwin_amd64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_darwin_amd64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_amd64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_darwin_amd64.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_darwin_amd64.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
@@ -13326,7 +13326,7 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/TERRAFORM_TFLINT"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_darwin_arm64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_darwin_arm64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_darwin_arm64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_arm64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_darwin_arm64.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_darwin_arm64.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
@@ -13336,7 +13336,7 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/TERRAFORM_TFLINT"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_windows_amd64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_windows_amd64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_windows_amd64.zip"</span><span class="w"> </span>https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_windows_amd64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_windows_amd64.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/tflint_windows_amd64.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>

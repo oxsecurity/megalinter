@@ -6376,6 +6376,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#known-errors-and-resolutions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Known errors and resolutions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Known errors and resolutions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#json_npm_package_json_lint_error_config_default_removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -12930,6 +12958,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#known-errors-and-resolutions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Known errors and resolutions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Known errors and resolutions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#json_npm_package_json_lint_error_config_default_removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13190,14 +13246,11 @@
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=npm depName=npm-package-json-lint</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_PACKAGE_JSON_LINT_VERSION</span><span class="o">=</span><span class="m">11</span>.4.0
-<span class="c"># renovate: datasource=npm depName=npm-package-json-lint-config-default</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION</span><span class="o">=</span><span class="m">10</span>.0.0
 </code></pre></div></li>
 </ul>
 <ul>
 <li>NPM packages (node.js):<ul>
 <li><a href="https://www.npmjs.com/package/npm-package-json-lint/v/11.4.0">npm-package-json-lint@11.4.0</a></li>
-<li><a href="https://www.npmjs.com/package/npm-package-json-lint-config-default/v/10.0.0">npm-package-json-lint-config-default@10.0.0</a></li>
 </ul>
 </li>
 </ul>
@@ -13243,13 +13296,24 @@
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/JSON_NPM_PACKAGE_JSON_LINT"</span>
-npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"npm-package-json-lint@11.4.0"</span><span class="w"> </span><span class="s2">"npm-package-json-lint-config-default@10.0.0"</span>
+npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"npm-package-json-lint@11.4.0"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules/.bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">NODE_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules"</span>
 </code></pre></div>
 </div>
 </div>
 </div>
+<h2 id="known-errors-and-resolutions">Known errors and resolutions</h2>
+<p>When this linter fails for a known non-lint reason (remote service unavailable, malformed config, missing credentials, etc.), MegaLinter detects the pattern below in the linter output and surfaces the matching guidance.</p>
+<h3 id="json_npm_package_json_lint_error_config_default_removed">JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED</h3>
+<p><strong>Detection pattern (regex):</strong></p>
+<div class="highlight"><pre><span></span><code>Cannot find module 'npm-package-json-lint-config-default'
+</code></pre></div>
+<p><strong>Resolution guidance:</strong></p>
+<div class="highlight"><pre><span></span><code>The deprecated `npm-package-json-lint-config-default` package is no longer bundled with MegaLinter.
+Resolution: in your `.npmpackagejsonlintrc.json`, replace the `extends` property by the rules of the
+MegaLinter default configuration: https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json
+</code></pre></div>
 
 
 
