@@ -16181,6 +16181,15 @@
 <li>In <a href="https://megalinter.io/latest/install-native/">native mode</a>, ktlint needs <strong>Java 17 or later</strong>. When your machine has no suitable version, MegaLinter can install its own Java 21 (<code>NATIVE_INSTALL_RUNTIMES</code>)</li>
 </ul>
 </li>
+<li><strong>betterleaks 2</strong> (<code>REPOSITORY_BETTERLEAKS</code>) does not read configuration written for betterleaks 1 or gitleaks. See the <a href="https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks">migration guide</a><ul>
+<li>Without a betterleaks or gitleaks configuration, nothing to do, but <strong>new rules</strong> can report more secrets</li>
+<li><strong><code>.gitleaks.toml</code></strong> is ignored, and <code>allowlist</code> makes betterleaks fail: convert them to <code>prefilter</code> and <code>filter</code> expressions in <code>.betterleaks.toml</code></li>
+<li><strong><code>.betterleaksignore</code></strong> now lists fingerprints of secrets instead of <code>file:rule:line</code> entries, and <code>.gitleaksignore</code> is ignored</li>
+<li>Remove <code>--verbose</code> and <code>--baseline-path</code> from <code>REPOSITORY_BETTERLEAKS_ARGUMENTS</code>, and replace <code>--log-opts</code> by <code>--revision</code></li>
+<li>Remove <strong><code>-v</code></strong> too: it now <strong>sends the secrets found to their providers</strong> to check if they are valid</li>
+<li>Secrets are reported as <strong>errors</strong> in SARIF, instead of warnings</li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -16554,6 +16563,11 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>Secrets hidden in logs and reports</strong>: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by <code>HIDDEN_BY_MEGALINTER</code> too, as well as the new kinds of secrets known by betterleaks 2<ul>
+<li>When several secrets follow each other, all of them are hidden: before, one out of two could stay readable</li>
+<li>Hiding them is faster, mostly in outputs that contain many secrets</li>
+</ul>
+</li>
 <li><strong>Native mode and server</strong>: the <code>PRE_COMMANDS</code> and <code>POST_COMMANDS</code> of a repository you did not trust are now <strong>always skipped</strong>, whatever they contain. Update MegaLinter if you use native mode or the server</li>
 <li><strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code> now says what it does</strong>: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is <em>below</em> the value, so the value itself already fails the run<ul>
 <li>To accept the errors you have today without failing, set it to that number plus one</li>
@@ -16994,6 +17008,7 @@
 <li>
 <p>Dev</p>
 <ul>
+<li><strong>Secrets masking</strong> in linter outputs uses the betterleaks 2 rules (<code>BETTERLEAKS_RULESET_VERSION</code>). <code>vendor_betterleaks_ruleset.py</code> simplifies the regexes that are too slow with Python, keeps the betterleaks 1 rules that betterleaks 2 removed or narrowed, and computes the <code>literals</code> used to skip the rules that can not match</li>
 <li>New <code>megalinter check-plugin</code> command (<code>megalinter/cli.py</code>), called by <code>mega-linter-runner --check-plugin</code>, built on <code>megalinter/plugin_audit.py</code>. <code>jsonschema</code> is now a dependency of the <code>megalinter</code> package</li>
 <li>The <strong><code>/implement</code></strong> contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs <code>/code-review high --fix</code>, tests again, then hands off to <code>/pr-watch-fix</code>. Contributor skills and agents no longer run linters locally unless the user asks for it (<code>/test</code> in Docker, <code>/test native</code> without): CI runs the linter tests</li>
 <li>Server: uploaded file names and <code>fileUploadId</code> values are sanitized by the new <code>server/uploads.py</code>, shared by the API and the worker</li>
