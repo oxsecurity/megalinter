@@ -49,7 +49,7 @@ Then run `make megalinter-build` to regenerate the test file.
 
 Linters are NOT installed locally: diagnose from the CI logs, and let CI verify the fix.
 
-**Docker only on explicit request**: see `CLAUDE.md` → **Testing**. Run these commands only when your prompt says that the user asked for it:
+**Docker and native mode only on explicit user request**: see `CLAUDE.md` → **Testing**. Run these commands only when your prompt says that the user asked for Docker:
 
 ```bash
 LINTER="<descriptor_id_lowercase>_<linter_name>"

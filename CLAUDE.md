@@ -88,11 +88,11 @@ Tests live in `megalinter/tests/test_megalinter/`. Each linter has a test file i
 
 Linter tests extend `LinterTestRoot`, which provides `test_get_linter_version`, `test_get_linter_help`, `test_report_tap`, `test_report_sarif`, and one success + one failure test **per CLI lint mode** (`test_success_file_lint_mode`, `test_success_list_of_files_lint_mode`, `test_success_project_lint_mode`, and the matching `test_failure_*_lint_mode`). Each per-mode test is skipped unless the mode is listed in the descriptor's `supported_cli_lint_modes`; additionally, when a linter supports both `file` and `list_of_files`, the `file`-mode tests are skipped as a CI optimization (`list_of_files` covers the same path). Test fixtures are in `.automation/test/`.
 
-**Never run Docker containers locally, unless the user explicitly asks for it.** This applies to every skill, agent and direct action, for any command that builds, pulls or runs an image (`docker`, and `mega-linter-runner` without `--native`). Calling `/test` is such a request, being invoked by another skill or agent is not.
+**Never run linters locally, in Docker containers or in native mode, unless the user explicitly asks for it.** Both download and run third-party tools on the user's machine, which is riskier than a disposable CI job in case of a supply chain attack. This applies to every skill, agent and direct action: `docker`, `mega-linter-runner`, `megalinter install-linters`, `megalinter run`. Calling `/test` is such a request, being invoked by another skill or agent is not.
 
-By default, check locally what needs no container (`make megalinter-build`, targeted `pytest` on tests that call no linter binary) and let **CI run the linter tests**, which need the linter images: push with `TEST_KEYWORDS=<linter>_test` in the commit message body.
+By default, check locally what needs no linter (`make megalinter-build`, targeted `pytest` on tests that call no linter binary) and let **CI run the linter tests**, in Docker and in native mode: push with `TEST_KEYWORDS=<linter>_test` in the commit message body.
 
-When the user asked for Docker:
+When the user asked for Docker (for native mode, see the `/test` skill):
 
 ```bash
 # Build and test a specific linter
@@ -146,7 +146,7 @@ Custom agents in `.claude/agents/` for delegating specialized tasks.
 - **analyze** - Requirements analyst: clarifies scope before any change
 - **design** - Architect: writes a tech spec from the analysis
 - **implement** - Developer: applies the change, respecting descriptor-first patterns
-- **test** - QA: regenerates from descriptors and runs the local checks (in Docker only when the user asked for it)
+- **test** - QA: regenerates from descriptors and runs the local checks (linter tests in Docker or native mode only when the user asked for it)
 
 **Specialist agents** (invoked by the workflow agents when their topic comes up):
 
@@ -164,7 +164,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/analyze [description]` - Step 1: gather requirements via clarifying questions
 - `/design [context]` - Step 2: produce a tech spec
 - `/implement [change]` - Step 3, the last one to call manually: apply the change (delegates to specialist skills below when applicable), test it, open the PR, run `/code-review high --fix`, then `/pr-watch-fix`
-- `/test [linter or focus]` - Optional, only when called by the user: build the linter image and run its tests in local Docker containers. Otherwise CI runs them
+- `/test [native] [linter or focus]` - Optional, only when called by the user: run the linter tests locally, in Docker containers or in native mode. Useful for a new linter, or to reproduce an issue. Otherwise CI runs them
 
 **Specialist skills** (used directly or delegated to from `/implement`):
 

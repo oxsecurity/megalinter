@@ -75,7 +75,7 @@ Continue iterating until the change is complete. Do not stop to ask whether to c
 
 ## Phase 2 — Test
 
-Never run Docker containers, unless the user explicitly asked for it. Run every check that needs none:
+Never run linters locally, in Docker or in native mode, unless the user explicitly asked for it. Run every check that needs no linter:
 
 - `make megalinter-build` succeeds, and regenerates only the files expected from the change
 - Python changes: targeted `pytest` on the tests that call no linter binary

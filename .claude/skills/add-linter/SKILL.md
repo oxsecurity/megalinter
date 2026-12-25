@@ -131,7 +131,7 @@ Run `make megalinter-build` to auto-generate Dockerfiles, test classes, schemas.
 
 ## Step 6 — Validate in CI
 
-CI runs the linter tests: push with `TEST_KEYWORDS=<linter>_test` in the commit message body. **Docker only on explicit request**: see `CLAUDE.md` → **Testing**. Only when the user asked for it:
+CI runs the linter tests: push with `TEST_KEYWORDS=<linter>_test` in the commit message body. **Docker and native mode only on explicit user request**: see `CLAUDE.md` → **Testing**. The user can call `/test native <linter>` for a quick local check before the push. When the user asked for Docker:
 
 ```bash
 LINTER="<descriptor_id_lowercase>_<linter_name>"

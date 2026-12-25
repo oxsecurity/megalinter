@@ -47,7 +47,7 @@
       // Alpine packages installed with apk. Change the branch here together with the
       // Alpine version of the base images.
       // No minimumReleaseAge: Alpine deletes a build when it publishes the next one, so
-      // waiting leaves the images unbuildable.
+      // waiting breaks the build of the images.
       matchManagers: [
         'custom.regex',
       ],
