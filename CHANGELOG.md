@@ -383,6 +383,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - What agents slip in (secrets, vulnerable dependencies, insecure infrastructure and code, copy-pastes), and the linters catching it
   - Each **linter page** explains how to fix its errors with your coding agent, and whether it is fast enough to run in the agent loop without Docker
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
+  - Add the [DocFlags plugin](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
   - Add the [raivana plugin](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) (`REPOSITORY_RAIVANA`) to the external plugins catalog: checks the MCP server configs committed to a repository for servers that together give an AI agent the lethal trifecta for prompt injection.
 

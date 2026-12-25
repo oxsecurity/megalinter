@@ -27,6 +27,8 @@
         ".lycheeignore"
     ],
     "ignoreWords": [
+        "docflags",
+        "Kronoss",
         "djlintrc",
         "Lmsux",
         "myignore",
