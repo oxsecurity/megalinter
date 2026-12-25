@@ -32,7 +32,7 @@ kingfisher also runs [without Docker](https://megalinter.io/beta/install-native/
 
 ## kingfisher documentation
 
-- Version in MegaLinter: **2.22.0**
+- Version in MegaLinter: **2.25.0**
 - Visit [Official Web Site](https://github.com/mongodb/kingfisher#readme){target=_blank}
 - See [How to disable kingfisher rules in files](https://mongodb.github.io/kingfisher/usage/advanced/?h=inline#inline-ignore-directives){target=_blank}
 - See [Index of problems detected by kingfisher](https://mongodb.github.io/kingfisher/rules/builtin-rules){target=_blank}
@@ -105,6 +105,7 @@ Commands:
   revoke        Directly revoke a known secret against a rule's revocation config
   blast-radius  Map a credential's identity, permissions, and blast radius, including risk and coverage [alias: access-map]
   view          View JSON, JSONL, and SARIF reports in a local web UI
+  diff          Compare two saved Kingfisher reports offline and track changes over time
   config        Generate a reusable `kingfisher.yaml` project config
   update        Update the Kingfisher binary
   help          Print this message or the help of the given subcommand(s)
