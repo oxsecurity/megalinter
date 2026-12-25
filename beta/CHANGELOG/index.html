@@ -17263,6 +17263,7 @@
 <li>The release date comes from the GitHub release, the pinned commit or the image creation date (the most recent one counts)</li>
 <li>A daily run re-runs the failed checks whose cooldown is over, so they turn green</li>
 <li>Security updates are not delayed, and maintainers can accept an update earlier with the <code>skip-release-cooldown</code> label</li>
+<li><strong>kingfisher</strong> is tracked under a single name: Renovate updated only its generated Dockerfiles, which the next build reverted, and the check did not see it</li>
 <li>The <strong>uv</strong> image is no longer part of the weekly <strong>test fixtures</strong> pull request, which stayed blocked by its frequent releases</li>
 </ul>
 </li>
