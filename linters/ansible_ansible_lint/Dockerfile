@@ -70,7 +70,7 @@ ARG PIP_ANSIBLE_LINT_VERSION=26.11.1
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.17.3
+ARG PIP_VIRTUALENV_VERSION=21.17.4
 #ARG__END
 
 ####################
