@@ -331,6 +331,7 @@ export class NativeRunner {
       if (/^\s*["']?NATIVE_VERSION\b/m.test(text)) {
         throw new Error(
           `Unable to read NATIVE_VERSION in ${configFile}: ${error.message}`,
+          { cause: error },
         );
       }
       return null; // Reported by the engine

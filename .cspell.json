@@ -35,6 +35,7 @@
         "jsonlite",
         "dataviz",
         "gridlines",
+        "libexec",
         "linecap",
         "linejoin",
         "Segoe",

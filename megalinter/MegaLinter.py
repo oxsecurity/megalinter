@@ -1022,7 +1022,8 @@ class Megalinter:
                         )
                         continue
                     if missing_policy == "fail":
-                        command = f"npx mega-linter-runner@beta --install-{'hooks' if utils.is_git_hook() else 'linters'}"
+                        target = "hooks" if utils.is_git_hook() else "linters"
+                        command = f"npx mega-linter-runner@beta --install-{target}"
                         raise NativeError(
                             f"{linter.name} is not installed: run {command}"
                         )
