@@ -21,6 +21,7 @@ from megalinter import (
     config,
     linter_processes,
     pre_post_factory,
+    utils,
 )
 from megalinter.native import approval, hooks, selection
 from megalinter.native.context import NativeError
@@ -304,6 +305,15 @@ class WindowsLookupTest(GitRepositoryTestCase):
             b"git version", hooks.run_git(self.workspace, ["--version"], None)
         )
         self.assertIsNone(shutil.which("black", path=self.home))
+
+
+class DefaultRulesTest(unittest.TestCase):
+    def test_repository_on_another_drive_than_megalinter(self):
+        # os.path.relpath between two drives of Windows
+        with mock.patch.object(utils.os.path, "relpath", side_effect=ValueError):
+            location = utils.get_default_rules_location()
+        self.assertTrue(os.path.isabs(location))
+        self.assertTrue(os.path.isfile(os.path.join(location, "mega-linter.yml")))
 
 
 class InterruptedRunTest(unittest.TestCase):

@@ -22,7 +22,7 @@ git init -q
 git config user.name "Test"
 git config user.email "test@example.com"
 git config core.autocrlf false
-printf 'NATIVE_LINTERS: [PYTHON_BLACK, PYTHON_PYLINT]\nENABLE_LINTERS: [PYTHON_BLACK, PYTHON_PYLINT]\n' >.mega-linter.yml
+printf 'NATIVE_LINTERS: [PYTHON_BLACK, PYTHON_RUFF, PYTHON_PYLINT]\nENABLE_LINTERS: [PYTHON_BLACK, PYTHON_RUFF, PYTHON_PYLINT]\n' >.mega-linter.yml
 megalinter install-hooks --runtimes auto </dev/null
 
 echo "== The fix of black is in the commit, pylint waits for the approval"
@@ -41,6 +41,7 @@ git commit -m "second" >../output.txt 2>&1 || fail "only the staged content shou
 [ "$(git show HEAD:a.py)" = "x = 2" ] || fail "the commit should contain the staged content"
 [ "$(cat a.py)" = "$(printf 'x = 2\ny=3')" ] || fail "the unstaged change should be kept"
 
+# Found by ruff: the errors of a formatter (black) do not block by default
 echo "== An error stops the commit"
 printf 'def broken(:\n' >a.py
 git add .

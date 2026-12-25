@@ -832,9 +832,13 @@ def get_default_rules_location() -> str:
     )
     if os.path.isdir(bundled_templates):
         return bundled_templates
-    return os.path.relpath(
-        os.path.relpath(os.path.dirname(os.path.abspath(__file__)) + "/../TEMPLATES")
+    templates = os.path.abspath(
+        os.path.dirname(os.path.abspath(__file__)) + "/../TEMPLATES"
     )
+    try:
+        return os.path.relpath(templates)
+    except ValueError:  # Another drive on Windows
+        return templates
 
 
 def clean_string(stdout, sanitize=True) -> str:

@@ -130,7 +130,10 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install MegaLinter
-        run: python -m pip install .
+        # Same content as the published package, see deploy-megalinter-pypi.yml
+        run: |
+          cp -R TEMPLATES megalinter/_templates
+          python -m pip install .
       - name: Commit with the hook
         run: env -u GITHUB_WORKSPACE bash .automation/test_native_hooks.sh "${RUNNER_TEMP}/hooks"
 
