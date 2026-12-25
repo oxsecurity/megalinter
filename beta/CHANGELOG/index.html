@@ -16897,6 +16897,7 @@
 <li>
 <p>mega-linter-runner</p>
 <ul>
+<li>New <strong><code>--check-plugin</code></strong>: plugin authors can check their descriptor, local or online, against the <a href="https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter">requirements of the plugins catalog</a> before publishing it, without Docker. It also reports the install instructions that do not work in a plugin</li>
 <li><strong><code>--custom-flavor-setup --no-prompt</code></strong> now asks nothing: the linters come from <code>--custom-flavor-linters</code>, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts</li>
 <li>
 <p><strong>Starts about 1.2 s faster</strong> on every command other than <code>--install</code>, <code>--upgrade</code> and <code>--custom-flavor-setup</code>, which are the only ones that need the generators</p>
@@ -16943,6 +16944,11 @@
 <li>
 <p>Agent Skills</p>
 <ul>
+<li><strong>megalinter-setup</strong> can now <strong>create a <a href="https://megalinter.io/latest/plugins/#create-your-own-plugin">MegaLinter plugin</a></strong> for a tool MegaLinter does not embed, or for the rules of your own project: ask your agent to "create a MegaLinter plugin"<ul>
+<li>It writes the descriptor, checks it with <code>--check-plugin</code>, <strong>tests it on good and bad files</strong>, and enables it in your repository</li>
+<li>If you want, it publishes the plugin and proposes it for the plugins catalog, asking before each push or pull request</li>
+</ul>
+</li>
 <li><strong>megalinter-fix</strong> is installed again by <code>npx skills add oxsecurity/megalinter/skills</code>: its description was not valid YAML, so the command installed only three of the four skills</li>
 <li><strong>megalinter-check</strong> no longer force-pushes: after MegaLinter pushed its own fix commit, it pulls it and <strong>pushes an empty commit</strong> to re-run the checks. Coding agents in an automatic permission mode refused the force-push, and the pull request stayed without checks</li>
 <li><strong>megalinter-setup</strong> now excludes generated and vendored folders with a <strong>plain regular expression</strong> such as <code>(web/dist/|web/vendor/)</code>, or <code>ADDITIONAL_EXCLUDED_DIRECTORIES</code>: MegaLinter forwards those folders to the scanners that read the whole repository, instead of a regex with backslash alternatives for Windows that MegaLinter can not read, and an extra exclusion in each scanner's own config</li>
@@ -16987,6 +16993,7 @@
 <li>
 <p>Dev</p>
 <ul>
+<li>New <code>megalinter check-plugin</code> command (<code>megalinter/cli.py</code>), called by <code>mega-linter-runner --check-plugin</code>, built on <code>megalinter/plugin_audit.py</code>. <code>jsonschema</code> is now a dependency of the <code>megalinter</code> package</li>
 <li>The <strong><code>/implement</code></strong> contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs <code>/code-review high --fix</code>, tests again, then hands off to <code>/pr-watch-fix</code>. Contributor skills and agents no longer run linters locally unless the user asks for it (<code>/test</code> in Docker, <code>/test native</code> without): CI runs the linter tests</li>
 <li>Server: uploaded file names and <code>fileUploadId</code> values are sanitized by the new <code>server/uploads.py</code>, shared by the API and the worker</li>
 <li>Server: the worker treats the submitted workspace as untrusted, like native mode (<code>config.native_repo_untrusted()</code> is also true when <code>MEGALINTER_SERVER=true</code>), and <code>config.drop_repository_executables()</code> drops the <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code> coming from the repository configuration</li>

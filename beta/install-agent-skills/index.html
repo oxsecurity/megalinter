@@ -12677,7 +12677,7 @@
 </code></pre></div>
 <p>Then just ask your agent to <em>"setup megalinter"</em> or <em>"run megalinter and fix the errors"</em>. The skills handle:</p>
 <ul>
-<li><strong>megalinter-setup</strong>: install or upgrade MegaLinter on the repository (non-interactive <code>npx mega-linter-runner --install</code>)</li>
+<li><strong>megalinter-setup</strong>: install or upgrade MegaLinter on the repository (non-interactive <code>npx mega-linter-runner --install</code>), or create a <a href="../custom-flavors/">custom flavor</a> or a <a href="../plugins/#create-your-own-plugin">plugin</a> on request</li>
 <li><strong>megalinter-check</strong>: watch MegaLinter CI jobs (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or run locally with Docker</li>
 <li><strong>megalinter-fix</strong>: apply fixes guided by per-linter fix guides, with user confirmation before any exception or push, or, during the setup only, accept today's remaining errors as debt with per-linter thresholds (<a href="../coding-agents/#accept-todays-errors-pay-them-back-later">details</a>)</li>
 <li><strong>megalinter</strong>: orchestrate the whole check → fix → re-check loop</li>

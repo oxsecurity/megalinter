@@ -13427,6 +13427,7 @@
 </code></pre></div>
 <h2 id="create-your-own-plugin">Create your own plugin</h2>
 <p>You can implement your own descriptors and load them as plugins during MegaLinter runtime.</p>
+<p>With a coding agent, install the <a href="../install-agent-skills/">MegaLinter skills</a> and ask it to <em>"create a MegaLinter plugin for <code>&lt;tool&gt;</code>"</em>: it writes the descriptor, tests it and helps you publish it.</p>
 <ul>
 <li>Descriptor format is exactly the same as <a href="https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors">MegaLinter embedded ones</a> (<a href="https://megalinter.io/json-schemas/descriptor.html">see JSON schema documentation</a>)</li>
 <li>Plugin descriptor files must be named <strong>**.megalinter-descriptor.yml</strong> and conform to the <a href="https://github.com/oxsecurity/megalinter/blob/main/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json">MegaLinter JSON Schema</a></li>
@@ -13435,6 +13436,9 @@
 </ul>
 <h3 id="requirements-checked-by-megalinter">Requirements checked by MegaLinter</h3>
 <p>MegaLinter checks every plugin of the catalog each day, and shows the results on the page of the plugin.</p>
+<p>Run the same checks on your plugin before publishing it (without Docker, requires <a href="https://docs.astral.sh/uv/">uv</a>), with the path or the URL of its descriptor:</p>
+<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--check-plugin<span class="w"> </span>mega-linter-plugin-example/example.megalinter-descriptor.yml
+</code></pre></div>
 <p>Required:</p>
 <ul>
 <li>The descriptor URL follows the rules above</li>
@@ -13447,7 +13451,7 @@
 <p>Recommended: the documentation URLs of the rules (<code>linter_rules_url</code>, <code>linter_rules_configuration_url</code>, <code>linter_rules_inline_disable_url</code>, <code>linter_rules_ignore_config_url</code>), <code>linter_spdx_license</code>, <code>linter_speed</code>, <code>linter_icon_png_url</code>, <code>ide</code>, <code>supported_cli_lint_modes</code>, <code>cli_lint_errors_count</code> with <code>cli_lint_errors_regex</code>, <code>config_file_name</code> and <code>test_folder</code>.</p>
 <h3 id="limitations">Limitations</h3>
 <ul>
-<li>In Docker, the only <code>install</code> attributes managed are <code>dockerfile</code> instructions starting by <code>RUN</code></li>
+<li>In Docker, the only <code>install</code> attributes managed are <code>dockerfile</code> instructions starting by <code>RUN</code> (an <code>ARG</code> instruction stops the run: write the versions in the commands)</li>
 <li>Native mode never runs the <code>install</code> commands of plugins</li>
 </ul>
 <h2 id="community-tools">Community Tools</h2>
