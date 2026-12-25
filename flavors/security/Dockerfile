@@ -24,7 +24,7 @@ ARG KUBERNETES_KUBECONFORM_VERSION=v0.8.0-alpine
 ARG REPOSITORY_BETTERLEAKS_VERSION=v1.10.1
 # renovate: datasource=docker depName=trufflesecurity/trufflehog
 ARG REPOSITORY_TRUFFLEHOG_VERSION=3.100.1
-# renovate: datasource=github-tags depName=mongodb/kingfisher
+# renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
 ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
 # renovate: datasource=docker depName=ghcr.io/terraform-linters/tflint
 ARG TERRAFORM_TFLINT_VERSION=0.66.0
