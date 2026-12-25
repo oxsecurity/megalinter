@@ -26,6 +26,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Rules now **enabled by default**: `kdoc`, `when-entry-bracing`, `mixed-condition-operators`, `square-brackets-spacing`, `blank-line-between-when-conditions` and `then-spacing`. Disable one in `.editorconfig`, for example `ktlint_standard_kdoc = disabled`
     - **Renamed rules**: `no-semi` is now `semicolon`, and `context-receiver-list-wrapping` is now `context-parameter-list-wrapping`. Update their names in your `.editorconfig` and `@Suppress` annotations
     - In [native mode](https://megalinter.io/latest/install-native/), ktlint needs **Java 17 or later**. When your machine has no suitable version, MegaLinter can install its own Java 21 (`NATIVE_INSTALL_RUNTIMES`)
+  - **betterleaks 2** (`REPOSITORY_BETTERLEAKS`) does not read configuration written for betterleaks 1 or gitleaks. See the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)
+    - Without a betterleaks or gitleaks configuration, nothing to do, but **new rules** can report more secrets
+    - **`.gitleaks.toml`** is ignored, and `allowlist` makes betterleaks fail: convert them to `prefilter` and `filter` expressions in `.betterleaks.toml`
+    - **`.betterleaksignore`** now lists fingerprints of secrets instead of `file:rule:line` entries, and `.gitleaksignore` is ignored
+    - Remove `--verbose` and `--baseline-path` from `REPOSITORY_BETTERLEAKS_ARGUMENTS`, and replace `--log-opts` by `--revision`
+    - Remove **`-v`** too: it now **sends the secrets found to their providers** to check if they are valid
+    - Secrets are reported as **errors** in SARIF, instead of warnings
 
 - Core
 
@@ -194,6 +201,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
+    - When several secrets follow each other, all of them are hidden: before, one out of two could stay readable
+    - Hiding them is faster, mostly in outputs that contain many secrets
   - **Native mode and server**: the `PRE_COMMANDS` and `POST_COMMANDS` of a repository you did not trust are now **always skipped**, whatever they contain. Update MegaLinter if you use native mode or the server
   - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
     - To accept the errors you have today without failing, set it to that number plus one
@@ -417,6 +427,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - **Secrets masking** in linter outputs uses the betterleaks 2 rules (`BETTERLEAKS_RULESET_VERSION`). `vendor_betterleaks_ruleset.py` simplifies the regexes that are too slow with Python, keeps the betterleaks 1 rules that betterleaks 2 removed or narrowed, and computes the `literals` used to skip the rules that can not match
   - New `megalinter check-plugin` command (`megalinter/cli.py`), called by `mega-linter-runner --check-plugin`, built on `megalinter/plugin_audit.py`. `jsonschema` is now a dependency of the `megalinter` package
   - The **`/implement`** contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs `/code-review high --fix`, tests again, then hands off to `/pr-watch-fix`. Contributor skills and agents no longer run linters locally unless the user asks for it (`/test` in Docker, `/test native` without): CI runs the linter tests
   - Server: uploaded file names and `fileUploadId` values are sanitized by the new `server/uploads.py`, shared by the API and the worker
