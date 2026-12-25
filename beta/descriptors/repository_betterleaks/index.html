@@ -9153,10 +9153,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#migration-from-gitleaks" class="md-nav__link">
+  <a href="#migration-from-betterleaks-v1-or-gitleaks" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Migration from gitleaks
+        Migration from betterleaks v1 or gitleaks
       </span>
     </span>
   </a>
@@ -9268,6 +9268,56 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Installation without Docker (native mode)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-errors-and-resolutions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Known errors and resolutions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Known errors and resolutions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#repository_betterleaks_error_v1_config" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repository_betterleaks_error_v1_argument" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        REPOSITORY_BETTERLEAKS_ERROR_V1_ARGUMENT
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repository_betterleaks_error_v1_ignore_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        REPOSITORY_BETTERLEAKS_ERROR_V1_IGNORE_FILE
       </span>
     </span>
   </a>
@@ -11950,6 +12000,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../plugins/docflags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  docflags
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../plugins/gawk/" class="md-nav__link">
         
   
@@ -12284,6 +12361,33 @@
     
   
   docker-compose-linter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/minutelint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  minutelint
 
     
   </span>
@@ -13004,10 +13108,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#migration-from-gitleaks" class="md-nav__link">
+  <a href="#migration-from-betterleaks-v1-or-gitleaks" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Migration from gitleaks
+        Migration from betterleaks v1 or gitleaks
       </span>
     </span>
   </a>
@@ -13130,6 +13234,56 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#known-errors-and-resolutions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Known errors and resolutions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Known errors and resolutions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#repository_betterleaks_error_v1_config" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repository_betterleaks_error_v1_argument" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        REPOSITORY_BETTERLEAKS_ERROR_V1_ARGUMENT
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#repository_betterleaks_error_v1_ignore_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        REPOSITORY_BETTERLEAKS_ERROR_V1_IGNORE_FILE
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13159,13 +13313,11 @@
 <ul>
 <li><strong>BPE-based detection</strong> using cl100k_base tokenization instead of Shannon entropy, dramatically reducing false positives on UUIDs, Base64 strings, and hashes</li>
 <li><strong>Full git history scanning</strong> including all branches and commits, plus filesystem-only mode</li>
-<li><strong>Live secret validation</strong> via CEL-based async HTTP requests per rule</li>
-<li><strong>Custom rule support</strong> using CEL (Common Expression Language) filter expressions</li>
+<li><strong>Live secret validation</strong> (opt-in): <code>--validate</code> sends the secrets found to their providers to check if they still work</li>
+<li><strong>Custom rule support</strong> using <a href="https://expr-lang.org/">Expr</a> filter expressions</li>
 <li><strong>Automatic encoding handling</strong> — recursively decodes base64, hex, unicode, and nested archives</li>
-<li><strong>Multiple output formats</strong> including JSON, SARIF, and custom Go templates. SARIF support is partial: findings are always reported at <code>warning</code> level rather than <code>error</code>, inherited from the same gitleaks behavior (<a href="https://github.com/gitleaks/gitleaks/issues/1858">gitleaks/gitleaks#1858</a>)</li>
-<li><strong>Backward compatible</strong> — reads existing <code>.gitleaks.toml</code> and <code>.gitleaksignore</code> files</li>
 <li><strong>Pre-commit hook integration</strong> to prevent secrets from being committed</li>
-<li><strong>Baseline support</strong> to ignore known secrets while catching new ones</li>
+<li><strong>Ignore known secrets by fingerprint</strong>, wherever they appear, while catching new ones</li>
 <li><strong>Pure Go</strong> — no CGO or Hyperscan dependency, runs on any modern OS/arch</li>
 </ul>
 <h2 id="scan-only-pull-request-commits">Scan only Pull Request commits</h2>
@@ -13190,7 +13342,7 @@ git<span class="w"> </span>rev-parse<span class="w"> </span>refs/remotes/origin/
 </code></pre></div>
 <p><strong>Note:</strong> for GitLab, only self-managed and SaaS Premium/Ultimate are supported (a GitLab-specific limitation), and the <a href="https://docs.gitlab.com/ee/ci/pipelines/merged_results_pipelines.html#enable-merged-results-pipelines" target="_blank">merged results pipelines</a> feature has to be enabled.</p>
 <p>If the Pull Request commit range can not be determined (unsupported platform, shallow checkout, missing variables), betterleaks logs a warning and analyzes the whole repository instead.</p>
-<p>The PR commits scan, when applicable, overrides the <code>--log-opts</code> argument if you set it in <code>REPOSITORY_BETTERLEAKS_ARGUMENTS</code>.</p>
+<p>The PR commits scan, when applicable, overrides the <code>--revision</code> and <code>--commit-list-file</code> arguments if you set them in <code>REPOSITORY_BETTERLEAKS_ARGUMENTS</code>.</p>
 <h3 id="repository-checkout-on-pull-requests">Repository checkout on Pull Requests</h3>
 <p>To scan only PR commits, the <a href="https://git-scm.com/docs/git-fetch#Documentation/git-fetch.txt---depthltdepthgt" target="_blank">shallow fetch</a> for a repository checkout has to be 0, so the target branch commit is present locally.</p>
 <h4 id="github-actions">GitHub Actions</h4>
@@ -13217,8 +13369,61 @@ git<span class="w"> </span>rev-parse<span class="w"> </span>refs/remotes/origin/
 <span class="w">    </span>-e<span class="w"> </span><span class="nv">BUILD_REASON</span><span class="o">=</span><span class="k">$(</span>Build.Reason<span class="k">)</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>ghcr.io/oxsecurity/megalinter:v10
 </code></pre></div>
-<h2 id="migration-from-gitleaks">Migration from gitleaks</h2>
-<p><code>REPOSITORY_GITLEAKS</code> was removed in MegaLinter v10. betterleaks reads your existing <code>.gitleaks.toml</code> configuration and <code>.gitleaksignore</code> files unchanged, so no configuration changes are needed to migrate.</p>
+<h2 id="migration-from-betterleaks-v1-or-gitleaks">Migration from betterleaks v1 or gitleaks</h2>
+<p>betterleaks v2 does not read the configuration written for betterleaks v1 or gitleaks. If you have no <code>.betterleaks.toml</code>, <code>.gitleaks.toml</code> nor ignore file, you have nothing to do.</p>
+<ul>
+<li><strong>Configuration file</strong>: rename <code>.gitleaks.toml</code> to <code>.betterleaks.toml</code> (and the <code>GITLEAKS_CONFIG</code> variables to <code>BETTERLEAKS_CONFIG</code>), then replace the removed properties. Any unknown property makes betterleaks fail.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>paths</code> or <code>commits</code> of <code>[allowlist]</code></td>
+<td><code>prefilter</code> expression</td>
+</tr>
+<tr>
+<td>Other properties of <code>[allowlist]</code></td>
+<td><code>filter</code> expression</td>
+</tr>
+<tr>
+<td><code>entropy = 3.5</code> in a rule</td>
+<td><code>filter = 'entropy(finding.secret) &lt;= 3.5'</code></td>
+</tr>
+<tr>
+<td><code>secretGroup</code> in a rule</td>
+<td><code>valueGroup</code></td>
+</tr>
+<tr>
+<td>Rule redefining a few properties</td>
+<td>Complete rule: it replaces the default one, without merge</td>
+</tr>
+</tbody>
+</table>
+<p>For example, this configuration ignores a folder and a placeholder value:</p>
+<div class="highlight"><pre><span></span><code><span class="n">prefilter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'''</span>
+<span class="s1">matchesAny(attributes["path"], [</span>
+<span class="s1">  `(^|/)tests/fixtures/`,</span>
+<span class="s1">])</span>
+<span class="s1">'''</span>
+
+<span class="n">filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'''</span>
+<span class="s1">finding["secret"] in ["my-placeholder"]</span>
+<span class="s1">'''</span>
+
+<span class="k">[extend]</span>
+<span class="n">useDefault</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<ul>
+<li><strong>Ignore file</strong>: <code>.betterleaksignore</code> now contains one fingerprint of a secret per line, and <code>.gitleaksignore</code> is not read anymore. Entries like <code>file:rule:line</code> are ignored with a warning. Create the new ones with <code>printf '%s' "$SECRET" | betterleaks fingerprint</code>.</li>
+<li><strong>Arguments</strong>: remove <code>--verbose</code> (findings are always displayed), <code>--baseline-path</code> (use <code>.betterleaksignore</code>), <code>--report-format</code> and <code>--report-template</code> from <code>REPOSITORY_BETTERLEAKS_ARGUMENTS</code>, and replace <code>--log-opts</code> by <code>--revision=A..B</code>.</li>
+<li><strong>Beware of <code>-v</code></strong>: it does not mean verbose anymore, but sends the secrets found to their providers to validate them.</li>
+</ul>
+<p><code>betterleaks:allow</code> and <code>gitleaks:allow</code> comments still work. See the <a href="https://github.com/betterleaks/betterleaks/blob/main/docs/v2_migration.md" target="_blank">betterleaks v2 migration guide</a> for all the changes.</p>
 <div class="ml-agent-fix">
 <p><strong>Fix betterleaks errors with your coding agent</strong></p>
 <p>Ask your agent to <em>"fix the betterleaks errors"</em>. With the <a href="https://megalinter.io/beta/agent-plugins/">MegaLinter plugin</a>, it follows the <a href="https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/repository_betterleaks.md" target="_blank">betterleaks fix guide</a>: it fixes the errors from the rules documentation, and it asks you before disabling a rule.</p>
@@ -13226,11 +13431,11 @@ git<span class="w"> </span>rev-parse<span class="w"> </span>refs/remotes/origin/
 </div>
 <h2 id="betterleaks-documentation">betterleaks documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>1.10.1</strong></li>
+<li>Version in MegaLinter: <strong>2.0.3</strong></li>
 <li>Visit <a href="https://github.com/betterleaks/betterleaks#readme" target="_blank">Official Web Site</a></li>
-<li>See <a href="https://github.com/betterleaks/betterleaks#configuration" target="_blank">How to configure betterleaks rules</a></li>
-<li>See <a href="https://github.com/betterleaks/betterleaks#betterleaksallow" target="_blank">How to disable betterleaks rules in files</a></li>
-<li>See <a href="https://github.com/betterleaks/betterleaks#betterleaksignore" target="_blank">How to ignore files and directories with betterleaks</a><ul>
+<li>See <a href="https://github.com/betterleaks/betterleaks/blob/main/docs/config.md" target="_blank">How to configure betterleaks rules</a></li>
+<li>See <a href="https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#allow-signatures" target="_blank">How to disable betterleaks rules in files</a></li>
+<li>See <a href="https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#ignore-exact-secret-values" target="_blank">How to ignore files and directories with betterleaks</a><ul>
 <li>You can define a <code>.betterleaksignore</code> file to ignore files and folders</li>
 </ul>
 </li>
@@ -13478,87 +13683,140 @@ git<span class="w"> </span>rev-parse<span class="w"> </span>refs/remotes/origin/
 <li><code>VALIDATE_ALL_CODEBASE: false</code> doesn't make betterleaks analyze only updated files</li>
 </ul>
 <h3 id="example-calls">Example calls</h3>
-<div class="highlight"><pre><span></span><code>betterleaks<span class="w"> </span>dir<span class="w"> </span>.
+<div class="highlight"><pre><span></span><code>betterleaks<span class="w"> </span>fs<span class="w"> </span>.
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>betterleaks<span class="w"> </span>git<span class="w"> </span>.
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>betterleaks<span class="w"> </span>dir<span class="w"> </span>-c<span class="w"> </span>.betterleaks.toml<span class="w"> </span>--redact<span class="w"> </span>.
+<div class="highlight"><pre><span></span><code>betterleaks<span class="w"> </span>fs<span class="w"> </span>-c<span class="w"> </span>.betterleaks.toml<span class="w"> </span>--redact<span class="w"> </span>.
 </code></pre></div>
 <h3 id="help-content">Help content</h3>
-<div class="highlight"><pre><span></span><code>Betterleaks<span class="w"> </span>scans<span class="w"> </span>code,<span class="w"> </span>past<span class="w"> </span>or<span class="w"> </span>present,<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets
+<div class="highlight"><pre><span></span><code>Usage:<span class="w"> </span>betterleaks<span class="w"> </span>&lt;command&gt;<span class="w"> </span><span class="o">[</span>flags<span class="o">]</span>
 
-Usage:
-<span class="w">  </span>betterleaks<span class="w"> </span><span class="o">[</span>command<span class="o">]</span>
+Betterleaks<span class="w"> </span>scans<span class="w"> </span>code,<span class="w"> </span>past<span class="w"> </span>or<span class="w"> </span>present,<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets
 
-Available<span class="w"> </span>Commands:
-<span class="w">  </span>completion<span class="w">  </span>Generate<span class="w"> </span>the<span class="w"> </span>autocompletion<span class="w"> </span>script<span class="w"> </span><span class="k">for</span><span class="w"> </span>the<span class="w"> </span>specified<span class="w"> </span>shell
-<span class="w">  </span>config<span class="w">      </span>validate<span class="w"> </span>and<span class="w"> </span>inspect<span class="w"> </span>betterleaks<span class="w"> </span>configs
-<span class="w">  </span>dir<span class="w">         </span>scan<span class="w"> </span>directories<span class="w"> </span>or<span class="w"> </span>files<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets
-<span class="w">  </span>git<span class="w">         </span>scan<span class="w"> </span>git<span class="w"> </span>repositories<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets
-<span class="w">  </span>github<span class="w">      </span>scan<span class="w"> </span>GitHub<span class="w"> </span>repositories<span class="w"> </span>and<span class="w"> </span>resources<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets
-<span class="w">  </span>gitlab<span class="w">      </span>scan<span class="w"> </span>GitLab<span class="w"> </span>projects<span class="w"> </span>and<span class="w"> </span>resources<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets
-<span class="w">  </span><span class="nb">help</span><span class="w">        </span>Help<span class="w"> </span>about<span class="w"> </span>any<span class="w"> </span><span class="nb">command</span>
-<span class="w">  </span>huggingface<span class="w"> </span>scan<span class="w"> </span>Hugging<span class="w"> </span>Face<span class="w"> </span>repositories<span class="w"> </span>and<span class="w"> </span>community<span class="w"> </span>resources<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets
-<span class="w">  </span>s3<span class="w">          </span>scan<span class="w"> </span>an<span class="w"> </span>S3<span class="w"> </span><span class="o">(</span>or<span class="w"> </span>S3-compatible<span class="o">)</span><span class="w"> </span>bucket<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets
-<span class="w">  </span>stdin<span class="w">       </span>detect<span class="w"> </span>secrets<span class="w"> </span>from<span class="w"> </span>stdin
-<span class="w">  </span>validate<span class="w">    </span>validate<span class="w"> </span>a<span class="w"> </span>known<span class="w"> </span>secret<span class="w"> </span>without<span class="w"> </span>running<span class="w"> </span>detection
-<span class="w">  </span>version<span class="w">     </span>display<span class="w"> </span>betterleaks<span class="w"> </span>version
+Scan<span class="w"> </span>a<span class="w"> </span>target<span class="w"> </span>directly<span class="w"> </span>with<span class="w"> </span>betterleaks<span class="w"> </span>&lt;path-or-url&gt;,<span class="w"> </span>or<span class="w"> </span>choose<span class="w"> </span>a<span class="w"> </span><span class="nb">command</span>
+below.
 
-Flags:
-<span class="w">  </span>-b,<span class="w"> </span>--baseline-path<span class="w"> </span>string<span class="w">          </span>path<span class="w"> </span>to<span class="w"> </span>baseline<span class="w"> </span>with<span class="w"> </span>issues<span class="w"> </span>that<span class="w"> </span>can<span class="w"> </span>be<span class="w"> </span>ignored
-<span class="w">      </span>--confidence<span class="w"> </span>string<span class="w">             </span>minimum<span class="w"> </span>confidence<span class="w"> </span>to<span class="w"> </span>include<span class="w"> </span><span class="o">(</span>low,<span class="w"> </span>medium,<span class="w"> </span>high<span class="o">)</span>
-<span class="w">  </span>-c,<span class="w"> </span>--config<span class="w"> </span>string<span class="w">                 </span>config<span class="w"> </span>file<span class="w"> </span>path
-<span class="w">                                      </span>order<span class="w"> </span>of<span class="w"> </span>precedence:
-<span class="w">                                      </span><span class="m">1</span>.<span class="w"> </span>--config/-c
-<span class="w">                                      </span><span class="m">2</span>.<span class="w"> </span>env<span class="w"> </span>var<span class="w"> </span>BETTERLEAKS_CONFIG<span class="w"> </span>or<span class="w"> </span>GITLEAKS_CONFIG
-<span class="w">                                      </span><span class="m">3</span>.<span class="w"> </span>env<span class="w"> </span>var<span class="w"> </span>BETTERLEAKS_CONFIG_TOML<span class="w"> </span>or<span class="w"> </span>GITLEAKS_CONFIG_TOML<span class="w"> </span>with<span class="w"> </span>the<span class="w"> </span>file<span class="w"> </span>content
-<span class="w">                                      </span><span class="m">4</span>.<span class="w"> </span><span class="o">(</span>target<span class="w"> </span>path<span class="o">)</span>/.betterleaks.toml<span class="w"> </span>or<span class="w"> </span>.gitleaks.toml<span class="w"> </span><span class="o">(</span>only<span class="w"> </span>with<span class="w"> </span>--unsafe-auto-load-config<span class="o">)</span>
-<span class="w">                                      </span>If<span class="w"> </span>none<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>four<span class="w"> </span>options<span class="w"> </span>are<span class="w"> </span>used,<span class="w"> </span><span class="k">then</span><span class="w"> </span>the<span class="w"> </span>default<span class="w"> </span>config<span class="w"> </span>will<span class="w"> </span>be<span class="w"> </span>used
-<span class="w">      </span>--diagnostics<span class="w"> </span>string<span class="w">            </span><span class="nb">enable</span><span class="w"> </span>diagnostics<span class="w"> </span><span class="o">(</span>http<span class="w"> </span>OR<span class="w"> </span>comma-separated<span class="w"> </span>list:<span class="w"> </span>cpu,mem,trace,rules,rules-csv<span class="o">)</span>.<span class="w"> </span><span class="nv">cpu</span><span class="o">=</span>CPU<span class="w"> </span>prof,<span class="w"> </span><span class="nv">mem</span><span class="o">=</span>memory<span class="w"> </span>prof,<span class="w"> </span><span class="nv">trace</span><span class="o">=</span><span class="nb">exec</span><span class="w"> </span>tracing,<span class="w"> </span><span class="nv">rules</span><span class="o">=</span>rule<span class="w"> </span>timings<span class="w"> </span>text,<span class="w"> </span>rules-csv<span class="o">=</span>rule<span class="w"> </span>timings<span class="w"> </span>CSV,<span class="w"> </span><span class="nv">http</span><span class="o">=</span>serve<span class="w"> </span>via<span class="w"> </span>net/http/pprof
-<span class="w">      </span>--diagnostics-dir<span class="w"> </span>string<span class="w">        </span>directory<span class="w"> </span>to<span class="w"> </span>store<span class="w"> </span>diagnostics<span class="w"> </span>output<span class="w"> </span>files<span class="w"> </span>when<span class="w"> </span>not<span class="w"> </span>using<span class="w"> </span>http<span class="w"> </span>mode<span class="w"> </span><span class="o">(</span>defaults<span class="w"> </span>to<span class="w"> </span>./diagnostics<span class="o">)</span>
-<span class="w">      </span>--disable-rule<span class="w"> </span>strings<span class="w">          </span>disable<span class="w"> </span>specific<span class="w"> </span>rules<span class="w"> </span>by<span class="w"> </span>id<span class="w"> </span><span class="o">(</span>repeatable<span class="p">;</span><span class="w"> </span>shorthand:<span class="w"> </span>-dr<span class="o">)</span>
-<span class="w">      </span>--enable-rule<span class="w"> </span>strings<span class="w">           </span>only<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>specific<span class="w"> </span>rules<span class="w"> </span>by<span class="w"> </span>id
-<span class="w">      </span>--exit-code<span class="w"> </span>int<span class="w">                 </span><span class="nb">exit</span><span class="w"> </span>code<span class="w"> </span>when<span class="w"> </span>leaks<span class="w"> </span>have<span class="w"> </span>been<span class="w"> </span>encountered<span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="m">1</span><span class="o">)</span>
-<span class="w">      </span>--experiments<span class="w"> </span>string<span class="w">            </span>comma-separated<span class="w"> </span>list<span class="w"> </span>of<span class="w"> </span>experimental<span class="w"> </span>features<span class="w"> </span>to<span class="w"> </span><span class="nb">enable</span>
-<span class="w">  </span>-i,<span class="w"> </span>--gitleaks-ignore-path<span class="w"> </span>string<span class="w">   </span>path<span class="w"> </span>to<span class="w"> </span>.betterleaksignore<span class="w"> </span>or<span class="w"> </span>.gitleaksignore<span class="w"> </span>file<span class="w"> </span>or<span class="w"> </span>folder<span class="w"> </span>containing<span class="w"> </span>one<span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="s2">"."</span><span class="o">)</span>
-<span class="w">  </span>-h,<span class="w"> </span>--help<span class="w">                          </span><span class="nb">help</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>betterleaks
-<span class="w">      </span>--ignore-gitleaks-allow<span class="w">         </span>ignore<span class="w"> </span>gitleaks:allow<span class="w"> </span>and<span class="w"> </span>betterleaks:allow<span class="w"> </span>comments
-<span class="w">      </span>--isolate-rule<span class="w"> </span>strings<span class="w">          </span>only<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>specific<span class="w"> </span>rules<span class="w"> </span>by<span class="w"> </span>id<span class="w"> </span><span class="o">(</span>repeatable<span class="p">;</span><span class="w"> </span>shorthand:<span class="w"> </span>-ir<span class="o">)</span>
-<span class="w">      </span>--legacy-print<span class="w">                  </span>use<span class="w"> </span>legacy<span class="w"> </span>key/value<span class="w"> </span>verbose<span class="w"> </span>finding<span class="w"> </span>format<span class="w"> </span><span class="o">(</span>requires<span class="w"> </span>--verbose<span class="o">)</span>
-<span class="w">  </span>-l,<span class="w"> </span>--log-level<span class="w"> </span>string<span class="w">              </span>log<span class="w"> </span>level<span class="w"> </span><span class="o">(</span>trace,<span class="w"> </span>debug,<span class="w"> </span>info,<span class="w"> </span>warn,<span class="w"> </span>error,<span class="w"> </span>fatal<span class="o">)</span><span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="s2">"info"</span><span class="o">)</span>
-<span class="w">      </span>--match-context<span class="w"> </span>string<span class="w">          </span>context<span class="w"> </span>around<span class="w"> </span>match:<span class="w"> </span>L<span class="w"> </span><span class="o">(</span>lines<span class="o">)</span>,<span class="w"> </span>C<span class="w"> </span><span class="o">(</span>columns/characters<span class="o">)</span>.<span class="w"> </span>e.g.<span class="w"> </span>10L,<span class="w"> </span>100C,<span class="w"> </span>-2C,+4C
-<span class="w">      </span>--max-archive-depth<span class="w"> </span>int<span class="w">         </span>allow<span class="w"> </span>scanning<span class="w"> </span>into<span class="w"> </span>nested<span class="w"> </span>archives<span class="w"> </span>up<span class="w"> </span>to<span class="w"> </span>this<span class="w"> </span>depth<span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="m">8</span><span class="o">)</span>
-<span class="w">      </span>--max-decode-depth<span class="w"> </span>int<span class="w">          </span>allow<span class="w"> </span>recursive<span class="w"> </span>decoding<span class="w"> </span>up<span class="w"> </span>to<span class="w"> </span>this<span class="w"> </span>depth<span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="m">5</span><span class="o">)</span>
-<span class="w">      </span>--max-target-megabytes<span class="w"> </span>int<span class="w">      </span>files<span class="w"> </span>larger<span class="w"> </span>than<span class="w"> </span>this<span class="w"> </span>will<span class="w"> </span>be<span class="w"> </span>skipped
-<span class="w">      </span>--no-banner<span class="w">                     </span>suppress<span class="w"> </span>banner
-<span class="w">      </span>--no-color<span class="w">                      </span>turn<span class="w"> </span>off<span class="w"> </span>color<span class="w"> </span><span class="k">in</span><span class="w"> </span>terminal<span class="w"> </span>output
-<span class="w">      </span>--redact<span class="w"> </span>uint<span class="o">[=</span><span class="m">100</span><span class="o">]</span><span class="w">             </span>redact<span class="w"> </span>secrets<span class="w"> </span>from<span class="w"> </span>logs<span class="w"> </span>and<span class="w"> </span>stdout.<span class="w"> </span>To<span class="w"> </span>redact<span class="w"> </span>only<span class="w"> </span>parts<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>secret<span class="w"> </span>just<span class="w"> </span>apply<span class="w"> </span>a<span class="w"> </span>percent<span class="w"> </span>value<span class="w"> </span>from<span class="w"> </span><span class="m">0</span>..100.<span class="w"> </span>For<span class="w"> </span>example<span class="w"> </span>--redact<span class="o">=</span><span class="m">20</span><span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="m">100</span>%<span class="o">)</span>
-<span class="w">      </span>--regex-engine<span class="w"> </span>string<span class="w">           </span>regex<span class="w"> </span>engine<span class="w"> </span><span class="o">(</span>stdlib,<span class="w"> </span>re2<span class="o">)</span><span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="s2">"re2"</span><span class="o">)</span>
-<span class="w">  </span>-f,<span class="w"> </span>--report-format<span class="w"> </span>string<span class="w">          </span>output<span class="w"> </span>format<span class="w"> </span><span class="o">(</span>json,<span class="w"> </span>csv,<span class="w"> </span>junit,<span class="w"> </span>sarif,<span class="w"> </span>template<span class="p">;</span><span class="w"> </span>validate<span class="w"> </span>supports<span class="w"> </span>pretty<span class="w"> </span>or<span class="w"> </span>jsonl<span class="o">)</span>
-<span class="w">  </span>-r,<span class="w"> </span>--report-path<span class="w"> </span>string<span class="w">            </span>report<span class="w"> </span>file<span class="w"> </span><span class="o">(</span>use<span class="w"> </span><span class="s2">"-"</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>stdout<span class="o">)</span>
-<span class="w">      </span>--report-template<span class="w"> </span>string<span class="w">        </span>template<span class="w"> </span>file<span class="w"> </span>used<span class="w"> </span>to<span class="w"> </span>generate<span class="w"> </span>the<span class="w"> </span>report<span class="w"> </span><span class="o">(</span>implies<span class="w"> </span>--report-format<span class="o">=</span>template<span class="o">)</span>
-<span class="w">      </span>--timeout<span class="w"> </span>int<span class="w">                   </span><span class="nb">set</span><span class="w"> </span>a<span class="w"> </span>timeout<span class="w"> </span><span class="k">for</span><span class="w"> </span>gitleaks<span class="w"> </span>commands<span class="w"> </span><span class="k">in</span><span class="w"> </span>seconds<span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="s2">"0"</span>,<span class="w"> </span>no<span class="w"> </span>timeout<span class="w"> </span>is<span class="w"> </span><span class="nb">set</span><span class="o">)</span>
-<span class="w">      </span>--unsafe-auto-load-config<span class="w">       </span>automatically<span class="w"> </span>load<span class="w"> </span>.betterleaks.toml<span class="w"> </span>or<span class="w"> </span>.gitleaks.toml<span class="w"> </span>from<span class="w"> </span>the<span class="w"> </span>target<span class="w"> </span>directory<span class="w"> </span><span class="o">(</span>unsafe<span class="w"> </span><span class="k">for</span><span class="w"> </span>untrusted<span class="w"> </span>targets<span class="o">)</span>
-<span class="w">      </span>--validation<span class="w">                    </span><span class="nb">enable</span><span class="w"> </span>validation<span class="w"> </span>of<span class="w"> </span>findings<span class="w"> </span>against<span class="w"> </span>live<span class="w"> </span>APIs
-<span class="w">      </span>--validation-debug<span class="w">              </span>include<span class="w"> </span>validation<span class="w"> </span>HTTP<span class="w"> </span>debug<span class="w"> </span>metadata<span class="w"> </span><span class="k">in</span><span class="w"> </span>output
-<span class="w">      </span>--validation-env-vars<span class="w"> </span>strings<span class="w">   </span>comma-separated<span class="w"> </span>env<span class="w"> </span>var<span class="w"> </span>names<span class="w"> </span>the<span class="w"> </span>validation<span class="w"> </span>env<span class="o">(</span>...<span class="o">)</span><span class="w"> </span>binding<span class="w"> </span>may<span class="w"> </span><span class="nb">read</span><span class="w"> </span><span class="o">(</span>repeat<span class="w"> </span>flag<span class="w"> </span>to<span class="w"> </span>add<span class="w"> </span>more<span class="o">)</span><span class="p">;</span><span class="w"> </span><span class="nb">unset</span><span class="w"> </span>means<span class="w"> </span>env<span class="o">()</span><span class="w"> </span>is<span class="w"> </span>disabled
-<span class="w">      </span>--validation-extract-empty<span class="w">      </span>include<span class="w"> </span>empty<span class="w"> </span>values<span class="w"> </span>from<span class="w"> </span>extractors<span class="w"> </span><span class="k">in</span><span class="w"> </span>output
-<span class="w">      </span>--validation-max-requests<span class="w"> </span>int<span class="w">   </span>maximum<span class="w"> </span>validation<span class="w"> </span>requests<span class="w"> </span>sent<span class="w"> </span>to<span class="w"> </span>each<span class="w"> </span>provider<span class="w"> </span>target<span class="w"> </span><span class="o">(</span><span class="nv">0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>unlimited<span class="o">)</span>
-<span class="w">      </span>--validation-rps<span class="w"> </span>float<span class="w">          </span>global<span class="w"> </span>validation<span class="w"> </span>requests<span class="w"> </span>per<span class="w"> </span>second<span class="w"> </span><span class="o">(</span><span class="nv">0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>unlimited<span class="o">)</span>
-<span class="w">      </span>--validation-rps-rule<span class="w"> </span>strings<span class="w">   </span>rule-specific<span class="w"> </span>validation<span class="w"> </span>request<span class="w"> </span>rate<span class="w"> </span>as<span class="w"> </span><span class="nv">RULE</span><span class="o">=</span>RPS<span class="w"> </span><span class="o">(</span>repeatable<span class="o">)</span>
-<span class="w">      </span>--validation-status<span class="w"> </span>string<span class="w">      </span>comma-separated<span class="w"> </span>list<span class="w"> </span>of<span class="w"> </span>validation<span class="w"> </span>statuses<span class="w"> </span>to<span class="w"> </span>include:<span class="w"> </span>valid,<span class="w"> </span>needs_validation,<span class="w"> </span>invalid,<span class="w"> </span>revoked,<span class="w"> </span>error,<span class="w"> </span>unknown,<span class="w"> </span>none<span class="w"> </span><span class="o">(</span><span class="nv">none</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>rules<span class="w"> </span>without<span class="w"> </span>validation<span class="o">)</span>
-<span class="w">      </span>--validation-timeout<span class="w"> </span>duration<span class="w">   </span>per-request<span class="w"> </span>timeout<span class="w"> </span><span class="k">for</span><span class="w"> </span>validation<span class="w"> </span><span class="o">(</span>default<span class="w"> </span>10s<span class="o">)</span>
-<span class="w">      </span>--validation-workers<span class="w"> </span>int<span class="w">        </span>number<span class="w"> </span>of<span class="w"> </span>concurrent<span class="w"> </span>validation<span class="w"> </span>workers<span class="w"> </span><span class="o">(</span>default<span class="w"> </span><span class="m">10</span><span class="o">)</span>
-<span class="w">  </span>-v,<span class="w"> </span>--verbose<span class="w">                       </span>show<span class="w"> </span>verbose<span class="w"> </span>output<span class="w"> </span>from<span class="w"> </span>scan
-<span class="w">      </span>--version<span class="w">                       </span>version<span class="w"> </span><span class="k">for</span><span class="w"> </span>betterleaks
+Options:
+<span class="w">  </span>-h,<span class="w"> </span>--help<span class="w">                  </span>Show<span class="w"> </span>context-sensitive<span class="w"> </span>help.
+<span class="w">  </span>-c,<span class="w"> </span>--config<span class="o">=</span>STRING<span class="w">         </span>config<span class="w"> </span>file<span class="w"> </span>path<span class="w"> </span>order<span class="w"> </span>of<span class="w"> </span>precedence:<span class="w"> </span><span class="m">1</span>.
+<span class="w">                              </span>--config/-c<span class="w"> </span><span class="m">2</span>.<span class="w"> </span>env<span class="w"> </span>var<span class="w"> </span>BETTERLEAKS_CONFIG<span class="w"> </span><span class="m">3</span>.
+<span class="w">                              </span>env<span class="w"> </span>var<span class="w"> </span>BETTERLEAKS_CONFIG_TOML<span class="w"> </span>with<span class="w"> </span>the<span class="w"> </span>file
+<span class="w">                              </span>content<span class="w"> </span>If<span class="w"> </span>none<span class="w"> </span>of<span class="w"> </span>these<span class="w"> </span>options<span class="w"> </span>are<span class="w"> </span>used,
+<span class="w">                              </span>the<span class="w"> </span>embedded<span class="w"> </span>default<span class="w"> </span>config<span class="w"> </span>is<span class="w"> </span>used.<span class="w"> </span>Config<span class="w"> </span>files
+<span class="w">                              </span><span class="k">in</span><span class="w"> </span>scan<span class="w"> </span>targets<span class="w"> </span>or<span class="w"> </span>the<span class="w"> </span>current<span class="w"> </span>directory<span class="w"> </span>are<span class="w"> </span>not
+<span class="w">                              </span>loaded<span class="w"> </span>automatically.
+<span class="w">  </span>-l,<span class="w"> </span>--log-level<span class="o">=</span><span class="s2">"info"</span><span class="w">      </span>Log<span class="w"> </span>level:<span class="w"> </span>trace,<span class="w"> </span>debug,<span class="w"> </span>info,<span class="w"> </span>warn,<span class="w"> </span>error,<span class="w"> </span>fatal.
+<span class="w">      </span>--no-color<span class="w">              </span>Turn<span class="w"> </span>off<span class="w"> </span>color<span class="w"> </span><span class="k">in</span><span class="w"> </span>terminal<span class="w"> </span>output.
+<span class="w">      </span>--regex-engine<span class="o">=</span><span class="s2">"re2"</span><span class="w">    </span>Regex<span class="w"> </span>engine:<span class="w"> </span>stdlib<span class="w"> </span>or<span class="w"> </span>re2.
+<span class="w">  </span>-V,<span class="w"> </span>--version<span class="w">               </span>Print<span class="w"> </span>version<span class="w"> </span>information<span class="w"> </span>and<span class="w"> </span>quit.
 
-Use<span class="w"> </span><span class="s2">"betterleaks [command] --help"</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>more<span class="w"> </span>information<span class="w"> </span>about<span class="w"> </span>a<span class="w"> </span>command.
+Scanning<span class="w"> </span>Options:
+<span class="w">      </span>--hmac-key<span class="o">=</span>KEY<span class="w">           </span>HMAC<span class="w"> </span>fingerprint<span class="w"> </span>key<span class="p">;</span><span class="w"> </span>overrides
+<span class="w">                               </span>BETTERLEAKS_FINGERPRINT_HMAC_KEY.
+<span class="w">  </span>-j,<span class="w"> </span>--jobs<span class="o">=</span>INT<span class="w">               </span>Detection<span class="w"> </span>concurrency<span class="w"> </span><span class="o">(</span><span class="nv">0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">4</span><span class="w"> </span>*<span class="w"> </span>GOMAXPROCS<span class="o">)</span>.
+<span class="w">      </span>--max-decode-depth<span class="o">=</span><span class="m">5</span><span class="w">     </span>Allow<span class="w"> </span>recursive<span class="w"> </span>decoding<span class="w"> </span>up<span class="w"> </span>to<span class="w"> </span>this<span class="w"> </span>depth.
+<span class="w">      </span>--disable-rule<span class="o">=</span>DISABLE-RULE,...
+<span class="w">                               </span>Disable<span class="w"> </span>specific<span class="w"> </span>rules<span class="w"> </span>by<span class="w"> </span>id<span class="w"> </span><span class="o">(</span>repeatable<span class="p">;</span>
+<span class="w">                               </span>shorthand:<span class="w"> </span>-dr<span class="o">)</span>.
+<span class="w">      </span>--isolate-rule<span class="o">=</span>ISOLATE-RULE,...
+<span class="w">                               </span>Only<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>specific<span class="w"> </span>rules<span class="w"> </span>by<span class="w"> </span>id<span class="w"> </span><span class="o">(</span>repeatable<span class="p">;</span>
+<span class="w">                               </span>shorthand:<span class="w"> </span>-ir<span class="o">)</span>.
+<span class="w">      </span>--ignore-file<span class="o">=</span>PATH<span class="w">       </span>Read<span class="w"> </span>value<span class="w"> </span>fingerprints<span class="w"> </span>from<span class="w"> </span>PATH<span class="w"> </span><span class="o">(</span>never
+<span class="w">                               </span>auto-loaded<span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="nv">$BETTERLEAKS_IGNORE_FILE</span><span class="o">)</span>.
+<span class="w">      </span>--allow-signature<span class="o">=</span>ALLOW-SIGNATURE
+<span class="w">                               </span>Allow<span class="w"> </span>marker<span class="w"> </span>matched<span class="w"> </span>literally<span class="w"> </span>on<span class="w"> </span>finding<span class="w"> </span>lines
+<span class="w">                               </span><span class="o">(</span>repeatable<span class="p">;</span><span class="w"> </span>replaces<span class="w"> </span>default<span class="w"> </span>markers<span class="o">)</span>.
+<span class="w">      </span>--no-allow-signatures<span class="w">    </span>Disable<span class="w"> </span>all<span class="w"> </span>allow<span class="w"> </span>markers.
+<span class="w">      </span>--max-archive-depth<span class="o">=</span><span class="m">8</span><span class="w">    </span>Allow<span class="w"> </span>scanning<span class="w"> </span>into<span class="w"> </span>nested<span class="w"> </span>archives<span class="w"> </span>up<span class="w"> </span>to<span class="w"> </span>this
+<span class="w">                               </span>depth.
+<span class="w">      </span>--max-target-megabytes<span class="o">=</span>INT
+<span class="w">                               </span>Files<span class="w"> </span>larger<span class="w"> </span>than<span class="w"> </span>this<span class="w"> </span>will<span class="w"> </span>be<span class="w"> </span>skipped.
+<span class="w">      </span>--follow-symlinks<span class="w">        </span>Follow<span class="w"> </span>symlinks<span class="w"> </span>when<span class="w"> </span>scanning<span class="w"> </span><span class="nb">local</span><span class="w"> </span>paths.
+
+Output<span class="w"> </span>Options:
+<span class="w">  </span>-o,<span class="w"> </span>--output<span class="o">=</span>PATH<span class="w">             </span>Write<span class="w"> </span>findings<span class="w"> </span>to<span class="w"> </span>PATH<span class="w"> </span><span class="o">(</span>.json<span class="w"> </span>or<span class="w"> </span>.jsonl<span class="p">;</span><span class="w"> </span>use<span class="w"> </span><span class="s1">'-'</span>
+<span class="w">                                </span><span class="k">for</span><span class="w"> </span>stdout<span class="o">)</span>.
+<span class="w">      </span>--jsonl<span class="w">                   </span>Print<span class="w"> </span>findings<span class="w"> </span>as<span class="w"> </span>JSONL.
+<span class="w">  </span>-s,<span class="w"> </span>--silent<span class="w">                  </span>Suppress<span class="w"> </span>terminal<span class="w"> </span>findings<span class="w"> </span>and<span class="w"> </span>the<span class="w"> </span>banner.
+<span class="w">      </span>--no-banner<span class="w">               </span>Suppress<span class="w"> </span>banner.
+<span class="w">      </span>--confidence<span class="o">=</span>STRING<span class="w">       </span>Minimum<span class="w"> </span>confidence<span class="w"> </span>to<span class="w"> </span>include<span class="w"> </span><span class="o">(</span>low,<span class="w"> </span>medium,
+<span class="w">                                </span>high<span class="o">)</span>.
+<span class="w">      </span>--redact<span class="w">                  </span>Redact<span class="w"> </span>secrets<span class="w"> </span><span class="k">in</span><span class="w"> </span>findings,<span class="w"> </span>including<span class="w"> </span>report
+<span class="w">                                </span>files.<span class="w"> </span>With<span class="w"> </span>no<span class="w"> </span>value,<span class="w"> </span>redact<span class="w"> </span><span class="m">100</span>%<span class="p">;</span><span class="w"> </span>otherwise
+<span class="w">                                </span>specify<span class="w"> </span><span class="m">0</span>..100.
+<span class="w">      </span>--match-context<span class="o">=</span>STRING<span class="w">    </span>Context<span class="w"> </span>around<span class="w"> </span>match:<span class="w"> </span>L<span class="w"> </span><span class="o">(</span>lines<span class="o">)</span>,
+<span class="w">                                </span>C<span class="w"> </span><span class="o">(</span>columns/characters<span class="o">)</span>,<span class="w"> </span>e.g.<span class="w"> </span>10L,<span class="w"> </span>100C,<span class="w"> </span>-2C,+4C.
+<span class="w">      </span>--exit-code<span class="o">=</span><span class="m">1</span><span class="w">             </span>Exit<span class="w"> </span>code<span class="w"> </span>when<span class="w"> </span>leaks<span class="w"> </span>have<span class="w"> </span>been<span class="w"> </span>encountered.
+
+Validation<span class="w"> </span><span class="p">&amp;</span><span class="w"> </span>Analysis<span class="w"> </span>Options:
+<span class="w">  </span>-v,<span class="w"> </span>--validate<span class="w">                 </span>Validate<span class="w"> </span>detected<span class="w"> </span>credentials<span class="w"> </span>against<span class="w"> </span>provider
+<span class="w">                                 </span>APIs<span class="w"> </span><span class="o">(</span><span class="nv">$BETTERLEAKS_VALIDATE</span><span class="o">)</span>.
+<span class="w">  </span>-a,<span class="w"> </span>--analyze<span class="w">                  </span>Analyze<span class="w"> </span>credential<span class="w"> </span>identity<span class="w"> </span>and<span class="w"> </span>permissions<span class="p">;</span>
+<span class="w">                                 </span>implies<span class="w"> </span>--validate<span class="w"> </span><span class="o">(</span><span class="nv">$BETTERLEAKS_ANALYZE</span><span class="o">)</span>.
+<span class="w">      </span>--status<span class="o">=</span>STRING<span class="w">            </span>Comma-separated<span class="w"> </span>validation<span class="w"> </span>statuses<span class="w"> </span>to<span class="w"> </span>include:
+<span class="w">                                 </span>valid,<span class="w"> </span>needs_validation,<span class="w"> </span>invalid,<span class="w"> </span>revoked,
+<span class="w">                                 </span>error,<span class="w"> </span>unknown,<span class="w"> </span>none<span class="w"> </span><span class="o">(</span>requires<span class="w"> </span>--validate<span class="w"> </span>or
+<span class="w">                                 </span>--analyze<span class="o">)</span>.
+<span class="w">      </span>--provider-workers<span class="o">=</span><span class="m">10</span><span class="w">      </span>Concurrent<span class="w"> </span>credential<span class="w"> </span>validation/analysis
+<span class="w">                                 </span>workers,<span class="w"> </span>independent<span class="w"> </span>of<span class="w"> </span>--jobs<span class="w"> </span><span class="o">(</span><span class="nv">0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>default<span class="o">)</span>.
+<span class="w">      </span>--provider-debug<span class="w">           </span>Include<span class="w"> </span>provider<span class="w"> </span>HTTP<span class="w"> </span>debug<span class="w"> </span>metadata<span class="w"> </span><span class="k">in</span><span class="w"> </span>output.
+<span class="w">      </span>--provider-timeout<span class="o">=</span>10s<span class="w">     </span>Per-request<span class="w"> </span>timeout<span class="w"> </span><span class="k">for</span><span class="w"> </span>provider<span class="w"> </span>checks.
+<span class="w">      </span>--provider-max-requests<span class="o">=</span>INT
+<span class="w">                                 </span>Maximum<span class="w"> </span>requests<span class="w"> </span>sent<span class="w"> </span>to<span class="w"> </span>each<span class="w"> </span>provider<span class="w"> </span>target
+<span class="w">                                 </span><span class="o">(</span><span class="nv">0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>unlimited<span class="o">)</span>.
+<span class="w">      </span>--provider-rps<span class="o">=</span>FLOAT-64<span class="w">    </span>Global<span class="w"> </span>provider<span class="w"> </span>requests<span class="w"> </span>per<span class="w"> </span>second<span class="w"> </span><span class="o">(</span><span class="nv">0</span><span class="w"> </span><span class="o">=</span>
+<span class="w">                                 </span>unlimited<span class="o">)</span>.
+<span class="w">      </span>--provider-rps-rule<span class="o">=</span>PROVIDER-RPS-RULE,...
+<span class="w">                                 </span>Rule-specific<span class="w"> </span>provider<span class="w"> </span>request<span class="w"> </span>rate<span class="w"> </span>as<span class="w"> </span><span class="nv">RULE</span><span class="o">=</span>RPS
+<span class="w">                                 </span><span class="o">(</span>repeatable<span class="o">)</span>.
+<span class="w">      </span>--provider-env-vars<span class="o">=</span>PROVIDER-ENV-VARS,...
+<span class="w">                                 </span>Environment<span class="w"> </span>variable<span class="w"> </span>names<span class="w"> </span>provider<span class="w"> </span>Expr
+<span class="w">                                 </span>programs<span class="w"> </span>may<span class="w"> </span><span class="nb">read</span><span class="w"> </span><span class="o">(</span>repeatable<span class="o">)</span>.
+
+Diagnostics<span class="w"> </span>Options:
+<span class="w">  </span>--diagnostics<span class="o">=</span>STRING<span class="w">        </span>Enable<span class="w"> </span>diagnostics:<span class="w"> </span>http<span class="w"> </span>or<span class="w"> </span>a<span class="w"> </span>comma-separated<span class="w"> </span>list
+<span class="w">                              </span>of<span class="w"> </span>cpu,mem,trace,rules.
+<span class="w">  </span>--diagnostics-dir<span class="o">=</span>STRING<span class="w">    </span>Directory<span class="w"> </span><span class="k">for</span><span class="w"> </span>diagnostics<span class="w"> </span>output<span class="w"> </span><span class="o">(</span>default:
+<span class="w">                              </span>./diagnostics<span class="o">)</span>.
+
+Commands:
+<span class="w">  </span>auto<span class="w">                  </span>Detect<span class="w"> </span>and<span class="w"> </span>scan<span class="w"> </span>a<span class="w"> </span><span class="nb">local</span><span class="w"> </span>path<span class="w"> </span>or<span class="w"> </span>remote<span class="w"> </span>URL<span class="w"> </span><span class="o">(</span>auto<span class="w"> </span>may<span class="w"> </span>be
+<span class="w">                        </span>omitted<span class="o">)</span>.
+<span class="w">  </span>filesystem<span class="w"> </span><span class="o">(</span>fs<span class="o">)</span><span class="w">       </span>Scan<span class="w"> </span>files<span class="w"> </span>and<span class="w"> </span>directories.
+<span class="w">  </span>url<span class="w">                   </span>Download<span class="w"> </span>and<span class="w"> </span>scan<span class="w"> </span>one<span class="w"> </span>HTTP<span class="o">(</span>S<span class="o">)</span><span class="w"> </span>URL<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets.
+<span class="w">  </span>git<span class="w">                   </span>Scan<span class="w"> </span>Git<span class="w"> </span>repositories<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets.
+<span class="w">  </span>github<span class="w">                </span>Scan<span class="w"> </span>GitHub<span class="w"> </span>repositories<span class="w"> </span>and<span class="w"> </span>resources<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets.
+<span class="w">  </span>gitlab<span class="w">                </span>Scan<span class="w"> </span>GitLab<span class="w"> </span>projects<span class="w"> </span>and<span class="w"> </span>resources<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets.
+<span class="w">  </span>huggingface<span class="w"> </span><span class="o">(</span>hf<span class="o">)</span><span class="w">      </span>Scan<span class="w"> </span>Hugging<span class="w"> </span>Face<span class="w"> </span>repositories<span class="w"> </span>and<span class="w"> </span>community<span class="w"> </span>resources
+<span class="w">                        </span><span class="k">for</span><span class="w"> </span>secrets.
+<span class="w">  </span>s3<span class="w">                    </span>Scan<span class="w"> </span>an<span class="w"> </span>S3<span class="w"> </span>or<span class="w"> </span>S3-compatible<span class="w"> </span>bucket<span class="w"> </span><span class="k">for</span><span class="w"> </span>secrets.
+<span class="w">  </span>container<span class="w"> </span><span class="o">(</span>docker<span class="o">)</span><span class="w">    </span>Scan<span class="w"> </span>container<span class="w"> </span>images,<span class="w"> </span>every<span class="w"> </span>platform,<span class="w"> </span>historical
+<span class="w">                        </span>layers,<span class="w"> </span>and<span class="w"> </span>metadata.
+<span class="w">  </span>redact<span class="w">                </span>Redact<span class="w"> </span>detected<span class="w"> </span>secrets<span class="w"> </span>from<span class="w"> </span>a<span class="w"> </span>file<span class="w"> </span>or<span class="w"> </span>stdin.
+<span class="w">  </span>stdin<span class="w">                 </span>Detect<span class="w"> </span>secrets<span class="w"> </span>from<span class="w"> </span>stdin.
+<span class="w">  </span>fingerprint<span class="w">           </span>Generate<span class="w"> </span>a<span class="w"> </span>value<span class="w"> </span>fingerprint<span class="w"> </span>from<span class="w"> </span>stdin<span class="w"> </span><span class="o">(</span>SHA-256,
+<span class="w">                        </span>or<span class="w"> </span>HMAC-SHA-256<span class="w"> </span>with<span class="w"> </span>a<span class="w"> </span>key<span class="o">)</span>.
+<span class="w">  </span>validate<span class="w">              </span>Validate<span class="w"> </span>a<span class="w"> </span>known<span class="w"> </span>secret<span class="w"> </span>without<span class="w"> </span>running<span class="w"> </span>detection.
+<span class="w">  </span>analyze<span class="w">               </span>Check<span class="w"> </span>credential<span class="w"> </span>validity,<span class="w"> </span>identity,<span class="w"> </span>permissions,
+<span class="w">                        </span>and<span class="w"> </span>severity.
+<span class="w">  </span>revoke<span class="w">                </span>Revoke<span class="w"> </span>a<span class="w"> </span>known<span class="w"> </span>credential<span class="w"> </span>using<span class="w"> </span>its<span class="w"> </span>rule<span class="err">'</span>s<span class="w"> </span>revoke
+<span class="w">                        </span>expression.
+<span class="w">  </span>config<span class="w"> </span>check<span class="w">          </span>Validate<span class="w"> </span>configs<span class="w"> </span>and<span class="w"> </span>run<span class="w"> </span>embedded<span class="w"> </span>rule<span class="w"> </span>tests.
+<span class="w">  </span>config<span class="w"> </span>show<span class="w"> </span>toml<span class="w">      </span>Print<span class="w"> </span>the<span class="w"> </span>resolved<span class="w"> </span>config<span class="w"> </span>as<span class="w"> </span>TOML<span class="w"> </span><span class="o">(</span>toml<span class="w"> </span>may<span class="w"> </span>be<span class="w"> </span>omitted
+<span class="w">                        </span>before<span class="w"> </span>a<span class="w"> </span>path<span class="o">)</span>.
+<span class="w">  </span>config<span class="w"> </span>show<span class="w"> </span>ids<span class="w">       </span>List<span class="w"> </span>rule<span class="w"> </span>IDs<span class="w"> </span>from<span class="w"> </span>the<span class="w"> </span>resolved<span class="w"> </span>config.
+<span class="w">  </span>config<span class="w"> </span>path<span class="w">           </span>Print<span class="w"> </span>the<span class="w"> </span>selected<span class="w"> </span>config<span class="w"> </span>source.
+<span class="w">  </span>config<span class="w"> </span><span class="nb">hash</span><span class="w">           </span>Print<span class="w"> </span>the<span class="w"> </span><span class="nb">hash</span><span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>resolved<span class="w"> </span>config<span class="w"> </span>or<span class="w"> </span>one<span class="w"> </span>rule.
+<span class="w">  </span>version<span class="w">               </span>Display<span class="w"> </span>betterleaks<span class="w"> </span>version.
+
+Run<span class="w"> </span><span class="s2">"betterleaks &lt;command&gt; --help"</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>more<span class="w"> </span>information<span class="w"> </span>on<span class="w"> </span>a<span class="w"> </span>command.
 </code></pre></div>
 <h3 id="installation-on-mega-linter-docker-image">Installation on mega-linter Docker image</h3>
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=ghcr.io/betterleaks/betterleaks</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">REPOSITORY_BETTERLEAKS_VERSION</span><span class="o">=</span>v1.10.1
+<span class="k">ARG</span><span class="w"> </span><span class="nv">REPOSITORY_BETTERLEAKS_VERSION</span><span class="o">=</span>v2.0.3
 <span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/betterleaks/betterleaks:${REPOSITORY_BETTERLEAKS_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">betterleaks</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>betterleaks<span class="w"> </span>/usr/bin/betterleaks<span class="w"> </span>/usr/bin/
 </code></pre></div></li>
@@ -13605,50 +13863,76 @@ Use<span class="w"> </span><span class="s2">"betterleaks [command] --help"</span
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_BETTERLEAKS"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_linux_x64.tar.gz"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_x64.tar.gz<span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_linux_x64.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_linux_x64.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_linux_x64.tar.gz"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_x64.tar.gz<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_linux_x64.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_linux_x64.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_BETTERLEAKS"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_linux_arm64.tar.gz"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_arm64.tar.gz<span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_linux_arm64.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_linux_arm64.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_linux_arm64.tar.gz"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_arm64.tar.gz<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_linux_arm64.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_linux_arm64.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_BETTERLEAKS"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_darwin_x64.tar.gz"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_darwin_x64.tar.gz<span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_darwin_x64.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_darwin_x64.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_darwin_x64.tar.gz"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_darwin_x64.tar.gz<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_darwin_x64.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_darwin_x64.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_BETTERLEAKS"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_darwin_arm64.tar.gz"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_darwin_arm64.tar.gz<span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_darwin_arm64.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_darwin_arm64.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_darwin_arm64.tar.gz"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_darwin_arm64.tar.gz<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>tar<span class="w"> </span>-xzf<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_darwin_arm64.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_darwin_arm64.tar.gz"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/REPOSITORY_BETTERLEAKS"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_windows_x64.zip"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_windows_x64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_windows_x64.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
-<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_1.10.1_windows_x64.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_windows_x64.zip"</span><span class="w"> </span>https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_windows_x64.zip<span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_windows_x64.zip"</span><span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">  </span>rm<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/betterleaks_2.0.3_windows_x64.zip"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
 </div>
 </div>
+<h2 id="known-errors-and-resolutions">Known errors and resolutions</h2>
+<p>When this linter fails for a known non-lint reason (remote service unavailable, malformed config, missing credentials, etc.), MegaLinter detects the pattern below in the linter output and surfaces the matching guidance.</p>
+<h3 id="repository_betterleaks_error_v1_config">REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG</h3>
+<p><strong>Detection pattern (regex):</strong></p>
+<div class="highlight"><pre><span></span><code>unknown configuration fields: 
+</code></pre></div>
+<p><strong>Resolution guidance:</strong></p>
+<div class="highlight"><pre><span></span><code>The betterleaks configuration uses properties that do not exist in betterleaks v2, like the `allowlist` of betterleaks v1 and gitleaks.
+Resolution: replace them by `prefilter` and `filter` expressions, see https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks
+</code></pre></div>
+<h3 id="repository_betterleaks_error_v1_argument">REPOSITORY_BETTERLEAKS_ERROR_V1_ARGUMENT</h3>
+<p><strong>Detection pattern (regex):</strong></p>
+<div class="highlight"><pre><span></span><code>unknown flag --(verbose|log-opts|report-|baseline-path|no-git|enable-rule|validation|gitleaks-ignore-path|ignore-gitleaks-allow|timeout)
+</code></pre></div>
+<p><strong>Resolution guidance:</strong></p>
+<div class="highlight"><pre><span></span><code>REPOSITORY_BETTERLEAKS_ARGUMENTS contains an argument that does not exist in betterleaks v2.
+Resolution: remove or replace it, see https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks
+</code></pre></div>
+<h3 id="repository_betterleaks_error_v1_ignore_file">REPOSITORY_BETTERLEAKS_ERROR_V1_IGNORE_FILE</h3>
+<p><strong>Detection pattern (regex):</strong></p>
+<div class="highlight"><pre><span></span><code>warning: .*:[0-9]+: .*; entry ignored
+</code></pre></div>
+<p><strong>Resolution guidance:</strong></p>
+<div class="highlight"><pre><span></span><code>Some entries of the betterleaks ignore file are not valid: betterleaks v2 only accepts fingerprints of secrets, not `file:rule:line` entries.
+Resolution: create the new entries with `printf '%s' "$SECRET" | betterleaks fingerprint`
+</code></pre></div>
 
 
 

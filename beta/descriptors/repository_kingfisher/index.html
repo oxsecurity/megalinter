@@ -11900,6 +11900,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../plugins/docflags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  docflags
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../plugins/gawk/" class="md-nav__link">
         
   
@@ -12234,6 +12261,33 @@
     
   
   docker-compose-linter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/minutelint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  minutelint
 
     
   </span>
@@ -13240,7 +13294,7 @@ Global<span class="w"> </span>Options:
 <h3 id="installation-on-mega-linter-docker-image">Installation on mega-linter Docker image</h3>
 <ul>
 <li>Dockerfile commands :
-<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=github-tags depName=mongodb/kingfisher</span>
+<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">REPOSITORY_KINGFISHER_VERSION</span><span class="o">=</span><span class="m">2</span>.22.0
 <span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">kingfisher</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>kingfisher<span class="w"> </span>/usr/local/bin/kingfisher<span class="w"> </span>/usr/local/bin/

@@ -11896,6 +11896,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../plugins/docflags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  docflags
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../plugins/gawk/" class="md-nav__link">
         
   
@@ -12230,6 +12257,33 @@
     
   
   docker-compose-linter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plugins/minutelint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  minutelint
 
     
   </span>
@@ -13517,7 +13571,7 @@ This can happen on large Kotlin codebases.
 In the MegaLinter Docker images, ktlint starts Java with a 512 MB heap, that only the _JAVA_OPTIONS environment variable can raise.
 Set it in the environment of MegaLinter (CI job variable, or docker run -e), not in your .mega-linter.yml, for example:
 _JAVA_OPTIONS=-Xmx2g
-In native mode, also add _JAVA_OPTIONS to NATIVE_ENV_ALLOWLIST.
+In native mode, also add _JAVA_OPTIONS to NATIVE_ENV_ALLOWLIST, in the environment too.
 </code></pre></div>
 <h3 id="kotlin_ktlint_error_ruleset_not_found">KOTLIN_KTLINT_ERROR_RULESET_NOT_FOUND</h3>
 <p><strong>Detection pattern (regex):</strong></p>
