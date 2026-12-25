@@ -28,7 +28,7 @@ runtimes:
       version_command: ["{{EXECUTABLE}}", "--version"]
       version_regex: 'Python (\d+(?:\.\d+)*)'
     suggest:
-      windows: "winget install --id Python.Python.3.13 -e"
+      windows: "winget install --id Python.Python.3.14 -e"
       darwin: "brew install python"
       linux: "Install Python 3 from your distribution (example: sudo apt install python3 python3-venv)"
     provision:
