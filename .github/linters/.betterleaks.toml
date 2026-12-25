@@ -10,6 +10,8 @@ matchesAny(attributes["path"], [
   `docs`,
   `node_modules`,
   `\.mypy_cache`,
+  // Vulnerability database that grype can download during the analysis
+  `\.megalinter-cache`,
   `(gitleaks|betterleaks)\.toml$`,
   // Vendored betterleaks ruleset used to mask secrets in linter outputs: it is
   // made of secret detection regexes, so it matches its own rules by design

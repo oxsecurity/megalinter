@@ -336,7 +336,9 @@ RUN dotnet tool install --allow-roll-forward --tool-path /usr/local/dotnet-tools
 # betterleaks installation
 # Managed with COPY --link --from=betterleaks /usr/bin/betterleaks /usr/bin/
 # grype installation
-    && curl -sSfL https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh | sh -s -- -b /usr/local/bin \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
+    && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
+    && rm /tmp/install-grype.sh \
 # osv-scanner installation
     && apk add --no-cache \
     osv-scanner=${REPOSITORY_OSV_SCANNER_VERSION}
@@ -353,9 +355,13 @@ RUN mv /venvs/semgrep/bin/semgrep /venvs/semgrep/bin/semgrep-bin \
     && printf '#!/bin/sh\ncase "$(ulimit -s)" in unlimited) ulimit -s 65536 ;; esac\nexec /venvs/semgrep/bin/semgrep-bin "$@"\n' > /venvs/semgrep/bin/semgrep \
     && chmod +x /venvs/semgrep/bin/semgrep
 # syft installation
-RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh | sh -s -- -b /usr/local/bin \
+RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-syft.sh https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh \
+    && sh /tmp/install-syft.sh -b /usr/local/bin "v${REPOSITORY_SYFT_VERSION}" \
+    && rm /tmp/install-syft.sh \
 # trivy installation
-    && wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_VERSION}" \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-trivy.sh https://raw.githubusercontent.com/aquasecurity/trivy/refs/tags/v${REPOSITORY_TRIVY_VERSION}/contrib/install.sh \
+    && sh /tmp/install-trivy.sh -b /usr/local/bin "v${REPOSITORY_TRIVY_VERSION}" \
+    && rm /tmp/install-trivy.sh \
     && for attempt in 1 2 3 4 5; do \
          for db_repository in $(echo "${TRIVY_DB_REPOSITORY}" | tr ',' ' '); do \
            trivy image --download-db-only --no-progress --db-repository "${db_repository}" && break 2; \
@@ -364,7 +370,9 @@ RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOS
        done \
     && test -f "${HOME}/.cache/trivy/db/trivy.db" \
 # trivy-sbom installation
-    && wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-trivy.sh https://raw.githubusercontent.com/aquasecurity/trivy/refs/tags/v${REPOSITORY_TRIVY_SBOM_VERSION}/contrib/install.sh \
+    && sh /tmp/install-trivy.sh -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
+    && rm /tmp/install-trivy.sh \
     && for attempt in 1 2 3 4 5; do \
          for db_repository in $(echo "${TRIVY_DB_REPOSITORY}" | tr ',' ' '); do \
            trivy image --download-db-only --no-progress --db-repository "${db_repository}" && break 2; \

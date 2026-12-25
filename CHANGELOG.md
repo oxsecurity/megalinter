@@ -216,6 +216,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **grype** and **syft**: the Docker images contain the version pinned by MegaLinter, the same as in native mode, instead of the latest one available on the day of the build. They can go back to a slightly older version until the next upgrade
   - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
     - When several secrets follow each other, all of them are hidden: before, one out of two could stay readable
     - Hiding them is faster, mostly in outputs that contain many secrets
@@ -521,6 +522,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - **Docker builds** stop at the first failed download of grype, syft, trivy, golangci-lint, clj-kondo, arm-ttk, PMD, ktlint and detekt, after 5 tries. Before, an error page could be run as an install script, and PMD could be missing from an image without failing its build
+    - The install scripts of trivy and golangci-lint come from the tag of the pinned version, instead of a moving address
   - `test-native.yml` tests the git hooks on Linux, macOS and Windows with real commits, pushes, interruptions and repositories trying to run code (`.automation/test_native_hooks.sh`), and native mode on a pinned copy of [megalinter-demo](https://github.com/oxsecurity/megalinter-demo), which must report the same errors as Docker (`.automation/test_native_demo.sh`)
   - **Renovate** reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait. The build keeps the Alpine branch in sync with the base image
   - **Build & Deploy - BETA Flavors** builds the flavors **per platform**, like BETA/Linters:
