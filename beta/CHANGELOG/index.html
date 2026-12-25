@@ -16460,6 +16460,7 @@
 </tbody>
 </table>
 <p>Before: published beta, 6 linters chosen by the agent. After: 5 linters proposed, the one scanning the whole repository is left to CI. Measured once per flow, with an antivirus active.
+  - Docker images now run on <strong>Python 3.14.11</strong>, which fixes several CVEs of the Python standard library. It is the same version everywhere: flavors, linter images, server, CI and local development
   - The native <strong>results cache</strong> now also works when the <strong>SARIF</strong> report is enabled: the files without any finding are still not linted again
   - <strong>Lighter Docker images</strong>: the main image download shrinks by <strong>21%</strong>, with the same linters and the same behavior (#9497)
 - The Rust toolchain used by <code>RUST_CLIPPY</code> is now installed once instead of twice
