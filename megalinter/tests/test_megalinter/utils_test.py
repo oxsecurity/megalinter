@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 import tomllib
 import unittest
 import uuid
@@ -18,7 +19,7 @@ import git
 from megalinter import config
 from megalinter.logger import (
     BETTERLEAKS_RULESET_PATH,
-    fetch_betterleaks_regexes,
+    fetch_betterleaks_rules,
     sanitize_string,
 )
 from megalinter.utils import (
@@ -66,11 +67,11 @@ class utils_test(unittest.TestCase):
             "There should be exactly 2 HIDDEN_BY_MEGALINTER in the output",
         )
 
-    def test_fetch_betterleaks_regexes(self):
-        # Test loading betterleaks regexes from the vendored ruleset
-        regexes = fetch_betterleaks_regexes()
-        self.assertIsInstance(regexes, list, "Regexes should be a list")
-        self.assertGreater(len(regexes), 0, "Regexes list should not be empty")
+    def test_fetch_betterleaks_rules(self):
+        # Test loading betterleaks rules from the vendored ruleset
+        rules = fetch_betterleaks_rules()
+        self.assertIsInstance(rules, list, "Rules should be a list")
+        self.assertGreater(len(rules), 0, "Rules list should not be empty")
 
     # A rule rejected here has its secrets displayed in the logs
     def test_betterleaks_rules_are_accepted(self):
@@ -106,12 +107,60 @@ class utils_test(unittest.TestCase):
             ("gocardless_token = ", "live_" + "aB3dE" * 8),
             ("adobe_id = ", hex_32),
             ("tailscale: ", "tskey-api-" + "aB3dE" * 5),
+            ("MailchimpSDK.initialize: ", hex_32 + "-us12"),
         ]:
             sanitized = sanitize_string(f"before {prefix}{secret} after")
             self.assertNotIn(secret, sanitized, prefix)
             self.assertIn("HIDDEN_BY_MEGALINTER", sanitized, prefix)
             self.assertTrue(sanitized.startswith("before "), sanitized)
             self.assertTrue(sanitized.endswith("after"), sanitized)
+
+    # A masked secret must not prevent the next ones from being found
+    def test_sanitize_string_consecutive_secrets(self):
+        jwt = "eyJhbGciOiJIUzI1NiJ9." + "eyJzdWIiOiIxMjM0NTY3ODkwIn0." + "aB3dE" * 8
+        github_token = "ghp_" + "aB3dE6" * 6
+        for separator in ["\n", " ", '","', "\\n"]:
+            text = separator.join(["", jwt, jwt, github_token, github_token, ""])
+            hidden = separator.join([""] + ["HIDDEN_BY_MEGALINTER"] * 4 + [""])
+            self.assertEqual(hidden, sanitize_string(text))
+
+    # Another rule finds a password that starts at the end of the private key
+    def test_sanitize_string_private_key_followed_by_secret(self):
+        key_body = "aB3dE6gH" * 16
+        text = (
+            "-----BEGIN PRIVATE "
+            + f"KEY-----\n{key_body}\n-----END PRIVATE "
+            + f"KEY----- = {'0123456789abcdef' * 2}\nend"
+        )
+        sanitized = sanitize_string(text)
+        self.assertNotIn(key_body, sanitized)
+        self.assertTrue(sanitized.endswith("\nend"), sanitized)
+
+    # The re module only caches 512 regexes: compiling the rules again at each call
+    # made it 50 times slower
+    def test_sanitize_string_compiles_regexes_once(self):
+        text = "password: " + "'Zk4x" + "Vq9tLm2'"
+        sanitized = sanitize_string(text)
+        with patch("megalinter.utils.keep_only_valid_regex_patterns") as compile_mock:
+            self.assertEqual(sanitized, sanitize_string(text))
+        compile_mock.assert_not_called()
+
+    # They are searched in the output in lower case: another case would skip the rule
+    def test_betterleaks_literals_are_in_lower_case(self):
+        rules = fetch_betterleaks_rules()
+        with_literals = [rule for rule in rules if rule["literals"]]
+        self.assertGreater(len(with_literals), len(rules) * 0.9)
+        for rule in with_literals:
+            for literal in rule["literals"]:
+                self.assertEqual(literal.lower(), literal, rule["id"])
+                self.assertGreaterEqual(len(literal), 3, rule["id"])
+
+    # Took minutes when Python tried all the ways to share the spaces
+    def test_sanitize_string_password_and_many_spaces(self):
+        text = "<password>" + " " * 2000 + "\n"
+        start = time.perf_counter()
+        self.assertEqual(text, sanitize_string(text))
+        self.assertLess(time.perf_counter() - start, 5)
 
     def test_keep_only_valid_regex_patterns_nested_quantifiers(self):
         optional_group = r"a(?:[ \t]+b[^\n]*)?c"
@@ -131,7 +180,9 @@ class utils_test(unittest.TestCase):
         self.assertIsNotNone(re.search(fixed, f"token: {token} used"))
 
     def test_betterleaks_regexes_compile_without_warnings(self):
-        regexes = fetch_betterleaks_regexes()
+        regexes = keep_only_valid_regex_patterns(
+            [rule["regex"] for rule in fetch_betterleaks_rules()]
+        )
         re.purge()  # Clear the compile cache so warnings are re-emitted
         with warnings.catch_warnings():
             warnings.simplefilter("error", FutureWarning)

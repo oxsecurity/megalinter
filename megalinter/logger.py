@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import functools
 import logging
 import os
 import re
@@ -180,7 +181,7 @@ def display_header(mega_linter):
     logging.info("")
 
 
-BETTERLEAKS_REGEXES = None
+BETTERLEAKS_RULES = None
 
 # Resolved from the package directory, not from get_descriptor_dir(): the
 # ruleset ships with the python code, while get_descriptor_dir() returns the
@@ -193,45 +194,91 @@ BETTERLEAKS_RULESET_PATH = os.path.join(
 )
 
 
-def fetch_betterleaks_regexes():
-    global BETTERLEAKS_REGEXES
-    if BETTERLEAKS_REGEXES is not None:
-        return BETTERLEAKS_REGEXES
+# Separators around a secret that its regex can include in the match
+SECRET_SEPARATORS_REGEX = re.compile(
+    r"""([\s'"`;,()]?).*?((?:\\[nr]|[\s'"`;,()])?)""", re.DOTALL
+)
 
-    with open(BETTERLEAKS_RULESET_PATH, "r", encoding="utf-8") as file:
-        config_data = file.read()
+# Escaped newlines and tabs, in the JSON output of a linter. The last character glued to
+# a secret (\\nghp_...) prevents the regexes starting with a word boundary to find it
+ESCAPED_SPACES_REGEX = re.compile(r"\\[nrt]")
 
-    config = tomllib.loads(config_data)
-    regex_patterns = []
-    for rule in config.get("rules", []):
-        rule_id = rule.get("id")
-        if rule_id == "generic-api-key":
+# A replacement can only reveal a few more matches: safety net against endless loops
+MAX_SANITIZE_PASSES = 10
+
+
+def fetch_betterleaks_rules():
+    global BETTERLEAKS_RULES
+    if BETTERLEAKS_RULES is None:
+        with open(BETTERLEAKS_RULESET_PATH, "r", encoding="utf-8") as file:
+            rules = tomllib.loads(file.read()).get("rules", [])
+        BETTERLEAKS_RULES = [
+            rule
+            for rule in rules
+            if rule.get("regex") and rule.get("id") != "generic-api-key"
+        ]
+    return BETTERLEAKS_RULES
+
+
+# There are more rules than entries in the cache of the re module (512): without this
+# one, each call of sanitize_string would compile all of them again
+@functools.cache
+def compile_betterleaks_regex(pattern):
+    valid_patterns = utils.keep_only_valid_regex_patterns([pattern])
+    return re.compile(valid_patterns[0]) if len(valid_patterns) > 0 else None
+
+
+# Returns the positions of the secrets, and the rules that found them
+def find_secrets(text, rules):
+    lower_text = text.lower()
+    secrets = []
+    matching_rules = []
+    for rule in rules:
+        # Texts without which the regex can not match (see vendor_betterleaks_ruleset.py)
+        literals = rule.get("literals", [])
+        if literals and not any(literal in lower_text for literal in literals):
             continue
-        pattern = rule.get("regex")
-        if pattern:
-            regex_patterns.append(pattern)
-    regex_patterns = utils.keep_only_valid_regex_patterns(regex_patterns)
-    BETTERLEAKS_REGEXES = regex_patterns
-    return regex_patterns
+        regex = compile_betterleaks_regex(rule["regex"])
+        if regex is None:
+            continue
+        count = len(secrets)
+        for match in regex.finditer(text):
+            # The separators stay displayed: gluing HIDDEN_BY_MEGALINTER to the next
+            # secret would prevent the regexes starting with a word boundary to find it
+            before, after = SECRET_SEPARATORS_REGEX.fullmatch(match.group()).groups()
+            start, end = match.start() + len(before), match.end() - len(after)
+            if start < end:
+                secrets.append((start, end))
+        if len(secrets) > count:
+            matching_rules.append(rule)
+    return secrets, matching_rules
 
 
+# All the rules search the same text before anything is replaced: a rule must not hide
+# the context that another one needs, like the end of a private key
 def sanitize_string(input_string):
     if os.environ.get("SKIP_LINTER_OUTPUT_SANITIZATION", "") == "true":
         # Don't sanitize in test mode
         return input_string
-    regex_patterns = fetch_betterleaks_regexes()
     sanitized_string = input_string
-    for pattern in regex_patterns:
-        while True:
-            match = re.search(pattern, sanitized_string)
-            if not match:
-                break
-            if sanitized_string[match.end() - 1] == '"':
-                sanitized_string = re.sub(
-                    pattern, 'HIDDEN_BY_MEGALINTER"', sanitized_string, count=1
-                )
-            else:
-                sanitized_string = re.sub(
-                    pattern, "HIDDEN_BY_MEGALINTER", sanitized_string, count=1
-                )
+    rules = fetch_betterleaks_rules()
+    for _ in range(MAX_SANITIZE_PASSES):
+        secrets, matching_rules = find_secrets(sanitized_string, rules)
+        # Same length, so that the positions of the secrets are the same
+        unescaped_string = ESCAPED_SPACES_REGEX.sub("  ", sanitized_string)
+        if unescaped_string != sanitized_string:
+            more_secrets, more_rules = find_secrets(unescaped_string, rules)
+            secrets += more_secrets
+            matching_rules += [r for r in more_rules if r not in matching_rules]
+        if len(secrets) == 0:
+            break
+        parts = []
+        position = 0
+        for start, end in sorted(secrets):
+            if start >= position:
+                parts += [sanitized_string[position:start], "HIDDEN_BY_MEGALINTER"]
+            position = max(position, end)
+        sanitized_string = "".join(parts) + sanitized_string[position:]
+        # Overlapping secrets of a rule need another pass, the other rules do not
+        rules = matching_rules
     return sanitized_string

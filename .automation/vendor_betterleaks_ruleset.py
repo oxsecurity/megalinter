@@ -10,10 +10,13 @@ from build.py during documentation builds, or standalone to refresh the file
 locally.
 """
 
+import json
 import logging
 import os
 import sys
 import tomllib
+from re import _constants as re_constants  # type: ignore[attr-defined]
+from re import _parser as re_parser  # type: ignore[attr-defined]
 
 import requests
 from megalinter.constants import (
@@ -38,6 +41,12 @@ V1_SOURCE_URL = SOURCE_URL_TEMPLATE.format(version=BETTERLEAKS_V1_RULESET_VERSIO
 # or restructured file: keeping the previous ruleset is safer than shipping a
 # ruleset that would silently stop masking most secrets.
 MIN_EXPECTED_RULES = 300
+MIN_LITERAL_LENGTH = 3
+REPEAT_OPERATORS = (
+    re_constants.MAX_REPEAT,
+    re_constants.MIN_REPEAT,
+    re_constants.POSSESSIVE_REPEAT,
+)
 # Rules that Python can not safely run even once simplified (nested quantifiers)
 MAX_REJECTED_RULES = 5
 
@@ -52,6 +61,10 @@ CONSTRUCTOR_REGEX_MARKER = "(?:new|create|make|init|configure|setup|async)?"
 # to 64 characters, the maximum length of the local part of an email
 EMAIL_LOCAL_PART_REGEX = "[a-z0-9_+%.-]+@"
 BOUNDED_EMAIL_LOCAL_PART_REGEX = "[a-z0-9_+%.-]{1,64}@"
+# Several of them can follow each other: Python tries all the ways to share the spaces
+# between them (2 seconds for "<password>" and 500 spaces), unless they are possessive
+SPACES_REGEX = r"[ \t]*(?:\r?\n[ \t]*)?"
+POSSESSIVE_SPACES_REGEX = r"[ \t]*+(?:\r?\n[ \t]*+)?"
 
 # Rules of betterleaks v1 whose secrets are not all found by the rules of v2
 V1_RULE_IDS = [
@@ -63,6 +76,7 @@ V1_RULE_IDS = [
     "endorlabs-api-secret",
     "flutterwave-public-key",
     "lob-pub-api-key",
+    "mailchimp-api-key",
     "mapbox-api-token",
     "pinecone-api-key.1",
     "plaid-client-id",
@@ -99,8 +113,10 @@ def find_group_end(regex, start) -> int:
 
 
 def simplify_regex(regex) -> str:
-    return remove_constructor_alternative(regex).replace(
-        EMAIL_LOCAL_PART_REGEX, BOUNDED_EMAIL_LOCAL_PART_REGEX
+    return (
+        remove_constructor_alternative(regex)
+        .replace(EMAIL_LOCAL_PART_REGEX, BOUNDED_EMAIL_LOCAL_PART_REGEX)
+        .replace(SPACES_REGEX, POSSESSIVE_SPACES_REGEX)
     )
 
 
@@ -117,6 +133,43 @@ def remove_constructor_alternative(regex) -> str:
     first_alternative = regex[start:first_alternative_end].removeprefix("(?:")
     after_group = regex[group_end:].removeprefix(")")
     return regex[:start] + first_alternative + after_group
+
+
+# Texts, in lower case, of which at least one is in any match of the regex: a rule can
+# be skipped when the output contains none of them, which is much faster than running
+# its regex. An empty list means that the regex must always be run
+def find_required_literals(regex) -> list[str]:
+    valid_patterns = keep_only_valid_regex_patterns([regex])
+    if len(valid_patterns) == 0:
+        return []
+    return sorted(find_sequence_literals(re_parser.parse(valid_patterns[0])))
+
+
+def find_sequence_literals(sequence) -> set[str]:
+    candidates = []
+    text = ""
+    for operator, argument in sequence:
+        if operator is re_constants.LITERAL:
+            text += chr(argument).lower()
+            continue
+        candidates += [{text}]
+        text = ""
+        if operator is re_constants.SUBPATTERN:
+            candidates += [find_sequence_literals(argument[3])]
+        elif operator is re_constants.BRANCH:
+            branches = [find_sequence_literals(branch) for branch in argument[1]]
+            if all(branches):
+                candidates += [set().union(*branches)]
+        elif operator in REPEAT_OPERATORS and argument[0] > 0:
+            candidates += [find_sequence_literals(argument[2])]
+    candidates += [{text}]
+    # The longest texts are the least likely to be in an output by chance
+    candidates = [
+        candidate
+        for candidate in candidates
+        if candidate and min(map(len, candidate)) >= MIN_LITERAL_LENGTH
+    ]
+    return max(candidates, key=lambda c: min(map(len, c)), default=set())
 
 
 def fetch_rules(url):
@@ -160,6 +213,7 @@ def render_ruleset(rules) -> str:
             "[[rules]]",
             f'id = "{rule["id"]}"',
             f"regex = '''{rule['regex']}'''",
+            f"literals = {json.dumps(find_required_literals(rule['regex']))}",
             "",
         ]
     return "\n".join(lines)
