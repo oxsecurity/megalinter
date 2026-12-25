@@ -10,6 +10,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Breaking changes
 
+  - **Pylint** (`PYTHON_PYLINT`) now reports **warnings, conventions and refactoring messages**, not only errors, when you have no `.pylintrc` of your own ([#9762](https://github.com/oxsecurity/megalinter/issues/9762))
+    - To keep the previous behavior, add `--errors-only` to `PYTHON_PYLINT_ARGUMENTS`
   - **npm-package-json-lint-config-default** is no longer bundled in the MegaLinter images, as it is deprecated
     - If your `.npmpackagejsonlintrc.json` `extends` it, copy the rules of the [MegaLinter default configuration](https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json) instead
     - Without a configuration file of your own, nothing changes
