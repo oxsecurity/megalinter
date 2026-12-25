@@ -35,7 +35,7 @@ description: golangci-lint, revive are available to analyze GO files in MegaLint
 
 - Dockerfile commands :
 ```dockerfile
-# renovate: datasource=repology depName=alpine_3_24/go versioning=loose
+# renovate: datasource=apk depName=go
 ARG GO_ALPINE_VERSION=1.26.12-r0
 RUN apk add --no-cache \
     go=${GO_ALPINE_VERSION}

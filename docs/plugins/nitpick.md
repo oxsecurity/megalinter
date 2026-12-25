@@ -7,15 +7,54 @@ description: "Command-line tool and flake8 plugin to enforce the same settings a
 # nitpick
 ![autofix](https://shields.io/badge/-autofix-green)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [W. Augusto Andreoli](https://github.com/andreoliwa): report its problems on [its repository](https://github.com/andreoliwa/nitpick/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [W. Augusto Andreoli](https://github.com/andreoliwa).
 
 Command-line tool and flake8 plugin to enforce the same settings across multiple language-independent projects
 
 - Documentation: [https://github.com/andreoliwa/nitpick#run-as-a-megalinter-plugin](https://github.com/andreoliwa/nitpick#run-as-a-megalinter-plugin)
 - Descriptor: [https://raw.githubusercontent.com/andreoliwa/nitpick/master/mega-linter-plugin-nitpick/nitpick.megalinter-descriptor.yml](https://raw.githubusercontent.com/andreoliwa/nitpick/master/mega-linter-plugin-nitpick/nitpick.megalinter-descriptor.yml)
 - Maintainer: [W. Augusto Andreoli](https://github.com/andreoliwa)
+- Problems: report them on [its repository](https://github.com/andreoliwa/nitpick/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository         | [andreoliwa/nitpick](https://github.com/andreoliwa/nitpick)                                                                                                                                                                                                                                                                                                                                                                                      |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created            | 2018-03-23                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Owner              | [andreoliwa](https://github.com/andreoliwa) (User, on GitHub since 2011-12-12)                                                                                                                                                                                                                                                                                                                                                                   |
+| License            | MIT                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Activity           | [![GitHub last commit](https://img.shields.io/github/last-commit/andreoliwa/nitpick?cacheSeconds=3600)](https://github.com/andreoliwa/nitpick/commits)                                                                                                                                                                                                                                                                                           |
+| Popularity         | [![GitHub stars](https://img.shields.io/github/stars/andreoliwa/nitpick?cacheSeconds=3600)](https://github.com/andreoliwa/nitpick) [![GitHub forks](https://img.shields.io/github/forks/andreoliwa/nitpick?cacheSeconds=3600)](https://github.com/andreoliwa/nitpick/forks) [![GitHub contributors](https://img.shields.io/github/contributors/andreoliwa/nitpick?cacheSeconds=3600)](https://github.com/andreoliwa/nitpick/graphs/contributors) |
+| Security practices | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/andreoliwa/nitpick/badge)](https://scorecard.dev/viewer/?uri=github.com/andreoliwa/nitpick)                                                                                                                                                                                                                                                                                  |
+
+### Points to check
+
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/andreoliwa/nitpick/3ba97e5d57882cca6ef1eccaae683753c8a26630/mega-linter-plugin-nitpick/nitpick.megalinter-descriptor.yml
+```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/andreoliwa/nitpick/master/mega-linter-plugin-nitpick/nitpick.megalinter-descriptor.yml](https://raw.githubusercontent.com/andreoliwa/nitpick/master/mega-linter-plugin-nitpick/nitpick.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## nitpick documentation
 
@@ -23,7 +62,7 @@ Command-line tool and flake8 plugin to enforce the same settings across multiple
 
 ## Configuration in MegaLinter
 
-- Enable nitpick by adding `NITPICK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `NITPICK` to `ENABLE_LINTERS` if needed.
 - Disable nitpick by adding `NITPICK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 - Enable **autofixes** by adding `NITPICK` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
@@ -41,18 +80,9 @@ Command-line tool and flake8 plugin to enforce the same settings across multiple
 | NITPICK_POST_COMMANDS               | List of bash commands to run after the linter                                                                                                                                                                       | None               |
 | NITPICK_UNSECURED_ENV_VARIABLES     | List of env variables explicitly not filtered before calling NITPICK and its pre/post commands                                                                                                                      | None               |
 | NITPICK_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`            |
-| NITPICK_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                |
+| NITPICK_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                |
 | NITPICK_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`              |
 | NITPICK_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['nitpick']`      |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/andreoliwa/nitpick/master/mega-linter-plugin-nitpick/nitpick.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -94,7 +124,7 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

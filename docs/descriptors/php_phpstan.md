@@ -32,7 +32,7 @@ phpstan runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## phpstan documentation
 
-- Version in MegaLinter: **2.3.7**
+- Version in MegaLinter: **2.4.0**
 - Visit [Official Web Site](https://phpstan.org/){target=_blank}
 - See [How to configure phpstan rules](https://phpstan.org/config-reference#neon-format){target=_blank}
 - MegaLinter uses `phpstan.neon.dist` when found in the workspace or in its rules directories, otherwise the first of `.phpstan.neon`, `phpstan.neon`, `.phpstan.neon.dist`, `.phpstan.dist.neon`, `phpstan.dist.neon` found there
@@ -62,7 +62,7 @@ phpstan runs [without Docker](https://megalinter.io/beta/install-native/): add `
 | PHP_PHPSTAN_CONFIG_FILE                  | phpstan configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                      | `phpstan.neon.dist`, then `.phpstan.neon`, `phpstan.neon`, `.phpstan.neon.dist`, `.phpstan.dist.neon`, `phpstan.dist.neon` |
 | PHP_PHPSTAN_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                                                                            |
 | PHP_PHPSTAN_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                                                                                    |
-| PHP_PHPSTAN_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                                                                                        |
+| PHP_PHPSTAN_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                                                                                        |
 | PHP_PHPSTAN_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                                                                                      |
 | PHP_PHPSTAN_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['phpstan']`                                                                                                              |
 
@@ -70,11 +70,11 @@ phpstan runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |
 
 ## Behind the scenes
 
@@ -139,7 +139,7 @@ Options:
       --fix                                    Fix auto-fixable errors (experimental)
       --fix-ignored                            Fix auto-fixable ignored errors, can be combined with --fix (experimental)
       --fix-round                              (Internal) Run one round of --fix and print its counts as JSON
-      --fixed-ignored-in=FIXED-IGNORED-IN      (Internal) Files changed by the previous rounds of --fix-ignored (multiple values allowed)
+      --fixed-files=FIXED-FILES                (Internal) JSON file with the list of the files changed by the previous rounds of --fix
       --watch                                  Launch PHPStan Pro
       --pro                                    Launch PHPStan Pro
       --fail-without-result-cache              Return non-zero exit code when result cache is not used
@@ -162,11 +162,11 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=phpstan/phpstan
-ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.3.7
+ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.4.0
 # renovate: datasource=packagist depName=phpstan/extension-installer
-ARG PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION=1.4.3
+ARG PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION=1.4.4
 # renovate: datasource=packagist depName=bartlett/sarif-php-converters
-ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.8.2
+ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.9.0
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer config --global allow-plugins.phpstan/extension-installer true && composer global require phpstan/phpstan:${PHP_PHPSTAN_PHPSTAN_VERSION} phpstan/extension-installer:${PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION} bartlett/sarif-php-converters:${PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION}
 ```
 
@@ -195,7 +195,7 @@ NATIVE_LINTERS: [PHP_PHPSTAN]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPSTAN"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar &&
       chmod +x "$INSTALL_DIR/phpstan.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # phpstan: run php "$INSTALL_DIR/phpstan.phar"
@@ -206,7 +206,7 @@ NATIVE_LINTERS: [PHP_PHPSTAN]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPSTAN"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar &&
+    curl -fsSL -o "$INSTALL_DIR/phpstan.phar" https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # phpstan: run php "$INSTALL_DIR/phpstan.phar"
     ```

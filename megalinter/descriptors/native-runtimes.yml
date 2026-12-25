@@ -44,7 +44,7 @@ runtimes:
       linux: "Install Node.js LTS from https://nodejs.org/en/download or your distribution"
     provision:
       # renovate: datasource=node-version depName=node
-      version: "26.13.1"
+      version: "26.15.0"
       assets:
         linux/amd64:
           url: "https://nodejs.org/dist/v{{VERSION}}/node-v{{VERSION}}-linux-x64.tar.xz"
@@ -136,7 +136,7 @@ runtimes:
     provision:
       # .NET SDK (.NET 9 reached end of support on 2026-11-10)
       # renovate: datasource=dotnet-version depName=dotnet-sdk
-      version: "11.0.100"
+      version: "11.0.101"
       assets:
         linux/amd64:
           url: "https://builds.dotnet.microsoft.com/dotnet/Sdk/{{VERSION}}/dotnet-sdk-{{VERSION}}-linux-x64.tar.gz"
@@ -175,7 +175,7 @@ runtimes:
       linux: "Install Go from https://go.dev/doc/install or your distribution"
     provision:
       # renovate: datasource=golang-version depName=go
-      version: "1.27.4"
+      version: "1.27.5"
       assets:
         linux/amd64:
           url: "https://dl.google.com/go/go{{VERSION}}.linux-amd64.tar.gz"
@@ -293,13 +293,14 @@ runtimes:
     provision:
       # Windows only (windows.php.net publishes no other platform): Linux and macOS use the distribution or Homebrew PHP.
       # Package names carry the Visual Studio toolchain of the release (vs17 for PHP 8.5, vs18 for PHP 8.6): update the URL together with the version.
-      # windows.php.net moves superseded builds to /releases/archives/
       # renovate: datasource=github-tags depName=php/php-src extractVersion=^php-(?<version>\d+\.\d+\.\d+)$
       version: "8.6.0"
       assets:
         windows/amd64:
           url: "https://windows.php.net/downloads/releases/php-{{VERSION}}-nts-Win32-vs18-x64.zip"
           archive: zip
+      # windows.php.net moves a build there as soon as the next one is released
+      archives_url: "https://windows.php.net/downloads/releases/archives/{{ASSET_NAME}}"
       provenance:
         checksums_url: "https://windows.php.net/downloads/releases/sha256sum.txt"
         checksums_format: sha256sum

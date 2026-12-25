@@ -32,7 +32,7 @@ kingfisher also runs [without Docker](https://megalinter.io/beta/install-native/
 
 ## kingfisher documentation
 
-- Version in MegaLinter: **2.20.0**
+- Version in MegaLinter: **2.22.0**
 - Visit [Official Web Site](https://github.com/mongodb/kingfisher#readme){target=_blank}
 - See [How to disable kingfisher rules in files](https://mongodb.github.io/kingfisher/usage/advanced/?h=inline#inline-ignore-directives){target=_blank}
 - See [Index of problems detected by kingfisher](https://mongodb.github.io/kingfisher/rules/builtin-rules){target=_blank}
@@ -56,7 +56,7 @@ kingfisher also runs [without Docker](https://megalinter.io/beta/install-native/
 | REPOSITORY_KINGFISHER_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None             |
 | REPOSITORY_KINGFISHER_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling REPOSITORY_KINGFISHER and its pre/post commands                                                                                                                                                            | None             |
 | REPOSITORY_KINGFISHER_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`          |
-| REPOSITORY_KINGFISHER_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`              |
+| REPOSITORY_KINGFISHER_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`              |
 | REPOSITORY_KINGFISHER_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`            |
 | REPOSITORY_KINGFISHER_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['kingfisher']` |
 
@@ -64,10 +64,10 @@ kingfisher also runs [without Docker](https://megalinter.io/beta/install-native/
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                   | Description               | Embedded linters |                                                                                                                                                                                         Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)     | Default MegaLinter Flavor |       129        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/) | Optimized for security    |        23        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)     | Default MegaLinter Flavor |       129        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/) | Optimized for security    |        23        |
 
 ## Behind the scenes
 
@@ -134,9 +134,9 @@ Global Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-tags depName=mongodb/kingfisher
-ARG REPOSITORY_KINGFISHER_VERSION=2.20.0
-RUN curl --silent --location https://raw.githubusercontent.com/mongodb/kingfisher/main/scripts/install-kingfisher.sh | bash -s -- /usr/local/bin --tag "v${REPOSITORY_KINGFISHER_VERSION}"
-
+ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
+FROM ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION} AS kingfisher
+COPY --link --from=kingfisher /usr/local/bin/kingfisher /usr/local/bin/
 ```
 
 
@@ -163,7 +163,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-linux-x64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-linux-x64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-linux-x64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-linux-x64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -174,7 +174,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-linux-arm64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-linux-arm64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-linux-arm64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-linux-arm64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -185,7 +185,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-darwin-x64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-darwin-x64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-darwin-x64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-darwin-x64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -196,7 +196,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-darwin-arm64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-darwin-arm64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -207,7 +207,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-windows-x64.zip" https://github.com/mongodb/kingfisher/releases/download/v2.20.0/kingfisher-windows-x64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-windows-x64.zip" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-windows-x64.zip &&
       unzip -q "$INSTALL_DIR/kingfisher-windows-x64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-windows-x64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"

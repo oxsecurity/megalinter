@@ -121,7 +121,7 @@ eslint runs [without Docker](https://megalinter.io/beta/install-native/): add `T
 | TSX_ESLINT_CONFIG_FILE                  | eslint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                       | `eslint.config.cjs`, then `eslint.config.js`, `eslint.config.mjs` |
 | TSX_ESLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                   |
 | TSX_ESLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                           |
-| TSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                               |
+| TSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                               |
 | TSX_ESLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                             |
 | TSX_ESLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['eslint']`                                                      |
 
@@ -144,12 +144,12 @@ Use eslint in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |                                                                                                                                                                                             Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       129        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages          |        97        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/) | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        67        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-javascript/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-javascript) |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages          |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/) | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        67        |
 
 ## Behind the scenes
 
@@ -267,21 +267,21 @@ ARG NPM_TYPESCRIPT_VERSION=6.0.3
 # renovate: datasource=npm depName=eslint
 ARG NPM_ESLINT_VERSION=10.16.0
 # renovate: datasource=npm depName=eslint-config-prettier
-ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.1.9
+ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.2.0
 # renovate: datasource=npm depName=eslint-plugin-jest
-ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.2
+ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.4
 # renovate: datasource=npm depName=eslint-plugin-prettier
 ARG NPM_ESLINT_PLUGIN_PRETTIER_VERSION=5.5.7
 # renovate: datasource=npm depName=@eslint-react/eslint-plugin
 ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.8
 # renovate: datasource=npm depName=prettier
-ARG NPM_PRETTIER_VERSION=3.10.1
+ARG NPM_PRETTIER_VERSION=3.10.2
 # renovate: datasource=npm depName=prettyjson
 ARG NPM_PRETTYJSON_VERSION=1.2.5
 # renovate: datasource=npm depName=@typescript-eslint/eslint-plugin
-ARG NPM_TYPESCRIPT_ESLINT_ESLINT_PLUGIN_VERSION=8.74.0
+ARG NPM_TYPESCRIPT_ESLINT_ESLINT_PLUGIN_VERSION=8.75.0
 # renovate: datasource=npm depName=@typescript-eslint/parser
-ARG NPM_TYPESCRIPT_ESLINT_PARSER_VERSION=8.74.0
+ARG NPM_TYPESCRIPT_ESLINT_PARSER_VERSION=8.75.0
 # renovate: datasource=npm depName=@microsoft/eslint-formatter-sarif
 ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
 ```
@@ -289,14 +289,14 @@ ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
 - NPM packages (node.js):
   - [typescript@6.0.3](https://www.npmjs.com/package/typescript/v/6.0.3)
   - [eslint@10.16.0](https://www.npmjs.com/package/eslint/v/10.16.0)
-  - [eslint-config-prettier@10.1.9](https://www.npmjs.com/package/eslint-config-prettier/v/10.1.9)
-  - [eslint-plugin-jest@29.17.2](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.2)
+  - [eslint-config-prettier@10.2.0](https://www.npmjs.com/package/eslint-config-prettier/v/10.2.0)
+  - [eslint-plugin-jest@29.17.4](https://www.npmjs.com/package/eslint-plugin-jest/v/29.17.4)
   - [eslint-plugin-prettier@5.5.7](https://www.npmjs.com/package/eslint-plugin-prettier/v/5.5.7)
   - [@eslint-react/eslint-plugin@5.30.8](https://www.npmjs.com/package/@eslint-react/eslint-plugin/v/5.30.8)
-  - [prettier@3.10.1](https://www.npmjs.com/package/prettier/v/3.10.1)
+  - [prettier@3.10.2](https://www.npmjs.com/package/prettier/v/3.10.2)
   - [prettyjson@1.2.5](https://www.npmjs.com/package/prettyjson/v/1.2.5)
-  - [@typescript-eslint/eslint-plugin@8.74.0](https://www.npmjs.com/package/@typescript-eslint/eslint-plugin/v/8.74.0)
-  - [@typescript-eslint/parser@8.74.0](https://www.npmjs.com/package/@typescript-eslint/parser/v/8.74.0)
+  - [@typescript-eslint/eslint-plugin@8.75.0](https://www.npmjs.com/package/@typescript-eslint/eslint-plugin/v/8.75.0)
+  - [@typescript-eslint/parser@8.75.0](https://www.npmjs.com/package/@typescript-eslint/parser/v/8.75.0)
   - [@microsoft/eslint-formatter-sarif@3.1.0](https://www.npmjs.com/package/@microsoft/eslint-formatter-sarif/v/3.1.0)
 
 ### Installation without Docker (native mode)
@@ -322,7 +322,7 @@ NATIVE_LINTERS: [TSX_ESLINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TSX_ESLINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "typescript@6.0.3" "eslint@10.16.0" "eslint-config-prettier@10.1.9" "eslint-plugin-jest@29.17.2" "eslint-plugin-prettier@5.5.7" "@eslint-react/eslint-plugin@5.30.8" "prettier@3.10.1" "prettyjson@1.2.5" "@typescript-eslint/eslint-plugin@8.74.0" "@typescript-eslint/parser@8.74.0" "@microsoft/eslint-formatter-sarif@3.1.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "typescript@6.0.3" "eslint@10.16.0" "eslint-config-prettier@10.2.0" "eslint-plugin-jest@29.17.4" "eslint-plugin-prettier@5.5.7" "@eslint-react/eslint-plugin@5.30.8" "prettier@3.10.2" "prettyjson@1.2.5" "@typescript-eslint/eslint-plugin@8.75.0" "@typescript-eslint/parser@8.75.0" "@microsoft/eslint-formatter-sarif@3.1.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

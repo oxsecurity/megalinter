@@ -35,7 +35,7 @@ php-cs-fixer also runs [without Docker](https://megalinter.io/beta/install-nativ
 
 ## php-cs-fixer documentation
 
-- Version in MegaLinter: **3.95.32**
+- Version in MegaLinter: **3.95.33**
 - Visit [Official Web Site](https://cs.symfony.com/){target=_blank}
 - See [How to configure php-cs-fixer rules](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/config.rst){target=_blank}
 - MegaLinter uses `.php-cs-fixer.dist.php` when found in the workspace or in its rules directories, otherwise the first of `.php-cs-fixer.php` found there
@@ -66,7 +66,7 @@ php-cs-fixer also runs [without Docker](https://megalinter.io/beta/install-nativ
 | PHP_PHPCSFIXER_CONFIG_FILE                  | php-cs-fixer configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                 | `.php-cs-fixer.dist.php`, then `.php-cs-fixer.php` |
 | PHP_PHPCSFIXER_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules    |
 | PHP_PHPCSFIXER_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                            |
-| PHP_PHPCSFIXER_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                |
+| PHP_PHPCSFIXER_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                |
 | PHP_PHPCSFIXER_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                              |
 | PHP_PHPCSFIXER_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['php-cs-fixer']`                                 |
 
@@ -86,11 +86,11 @@ Use php-cs-fixer in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |
 
 ## Behind the scenes
 
@@ -175,7 +175,7 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=friendsofphp/php-cs-fixer
-ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.32
+ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.33
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require friendsofphp/php-cs-fixer:${PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION} --with-all-dependencies
 
 ```
@@ -205,7 +205,7 @@ NATIVE_LINTERS: [PHP_PHPCSFIXER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPCSFIXER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/php-cs-fixer.phar" https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v3.95.32/php-cs-fixer.phar &&
+    curl -fsSL -o "$INSTALL_DIR/php-cs-fixer.phar" https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v3.95.33/php-cs-fixer.phar &&
       chmod +x "$INSTALL_DIR/php-cs-fixer.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # php-cs-fixer: run php "$INSTALL_DIR/php-cs-fixer.phar"
@@ -216,7 +216,7 @@ NATIVE_LINTERS: [PHP_PHPCSFIXER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PHPCSFIXER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/php-cs-fixer.phar" https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v3.95.32/php-cs-fixer.phar &&
+    curl -fsSL -o "$INSTALL_DIR/php-cs-fixer.phar" https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/releases/download/v3.95.33/php-cs-fixer.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # php-cs-fixer: run php "$INSTALL_DIR/php-cs-fixer.phar"
     ```

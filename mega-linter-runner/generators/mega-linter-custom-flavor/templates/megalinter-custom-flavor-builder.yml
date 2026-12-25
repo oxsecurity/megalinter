@@ -12,8 +12,8 @@
 #
 # Required repository secrets:
 #   - GITHUB_TOKEN: Provided by GitHub Actions (for ghcr.io push)
-#   - DOCKERHUB_USERNAME: (optional) Docker Hub username for push
-#   - DOCKERHUB_PASSWORD: (optional) Docker Hub password/token for push
+#   - DOCKERHUB_USERNAME (optional): Docker Hub username for push
+#   - DOCKERHUB_PASSWORD (optional): Docker Hub password/token for push
 #
 # Optional repository variables:
 #   - DOCKERHUB_REPO: Docker Hub repository name (e.g. nvuillam)

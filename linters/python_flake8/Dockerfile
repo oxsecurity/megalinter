@@ -68,9 +68,9 @@ ARG TARGETARCH
 # renovate: datasource=pypi depName=flake8
 ARG PIP_FLAKE8_VERSION=7.5.0
 # renovate: datasource=pypi depName=pip
-ARG PIP_PIP_VERSION=26.3
+ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.15.14
+ARG PIP_VIRTUALENV_VERSION=21.17.3
 #ARG__END
 
 ####################

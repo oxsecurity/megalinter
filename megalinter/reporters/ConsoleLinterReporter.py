@@ -17,6 +17,7 @@ from megalinter.utils_reporter import (
 class ConsoleLinterReporter(Reporter):
     name = "CONSOLE"
     scope = "linter"
+    is_local = True
     print_all_files = False
 
     def __init__(self, params=None):
@@ -57,7 +58,7 @@ class ConsoleLinterReporter(Reporter):
         # (emojis and colors) still indicate warning/error statuses.
         status_icon = get_linter_status_icon(self.master)
         max_errors_suffix = (
-            f" (max {self.master.disable_errors_if_less_than} allowed)"
+            f" (fewer than {self.master.disable_errors_if_less_than} allowed)"
             if self.master.disable_errors_if_less_than is not None
             else ""
         )

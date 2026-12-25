@@ -42,7 +42,7 @@ clj-kondo runs [without Docker](https://megalinter.io/beta/install-native/): add
 
 ## clj-kondo documentation
 
-- Version in MegaLinter: **2026.12.01**
+- Version in MegaLinter: **2026.12.07**
 - Visit [Official Web Site](https://github.com/clj-kondo/clj-kondo#readme){target=_blank}
 - See [How to configure clj-kondo rules](https://github.com/clj-kondo/clj-kondo/blob/master/doc/config.md#configuration){target=_blank}
   - If custom `.clj-kondo/config.edn` config file isn't found, [.clj-kondo/config.edn](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.clj-kondo/config.edn){target=_blank} will be used
@@ -73,7 +73,7 @@ clj-kondo runs [without Docker](https://megalinter.io/beta/install-native/): add
 | CLOJURE_CLJ_KONDO_CONFIG_FILE                  | clj-kondo configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                    | `.clj-kondo/config.edn`                         |
 | CLOJURE_CLJ_KONDO_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | CLOJURE_CLJ_KONDO_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| CLOJURE_CLJ_KONDO_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| CLOJURE_CLJ_KONDO_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | CLOJURE_CLJ_KONDO_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | CLOJURE_CLJ_KONDO_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['clj-kondo']`                                 |
 
@@ -95,11 +95,11 @@ Use clj-kondo in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)       | Optimized for JAVA based projects               |        55        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-java/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-java) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)       | Optimized for JAVA based projects               |        55        |
 
 ## Behind the scenes
 
@@ -134,7 +134,7 @@ clj-kondo --config .clj-kondo/config.edn --lint myfile.clj
 ### Help content
 
 ```shell
-clj-kondo v2026.12.01
+clj-kondo v2026.12.07
 
 Options:
 
@@ -187,7 +187,7 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-tags depName=clj-kondo/clj-kondo extractVersion=^v(?<version>.+)$
-ARG CLJ_KONDO_VERSION=2026.12.01
+ARG CLJ_KONDO_VERSION=2026.12.07
 
 RUN case "$TARGETPLATFORM" in \
       linux/arm64) \
@@ -229,9 +229,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-linux-static-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-linux-static-amd64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-linux-static-amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.12.01-linux-static-amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.07-linux-static-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-linux-static-amd64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.07-linux-static-amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.07-linux-static-amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -240,9 +240,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-linux-aarch64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-linux-aarch64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-linux-aarch64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.12.01-linux-aarch64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.07-linux-aarch64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-linux-aarch64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.07-linux-aarch64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.07-linux-aarch64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -251,9 +251,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-macos-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-macos-amd64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-macos-amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.12.01-macos-amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.07-macos-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-macos-amd64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.07-macos-amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.07-macos-amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -262,9 +262,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-macos-aarch64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-macos-aarch64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-macos-aarch64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.12.01-macos-aarch64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.07-macos-aarch64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-macos-aarch64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.07-macos-aarch64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.07-macos-aarch64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -273,9 +273,9 @@ NATIVE_LINTERS: [CLOJURE_CLJ_KONDO]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOJURE_CLJ_KONDO"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.01-windows-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-windows-amd64.zip &&
-      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.01-windows-amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/clj-kondo-2026.12.01-windows-amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/clj-kondo-2026.12.07-windows-amd64.zip" https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-windows-amd64.zip &&
+      unzip -q "$INSTALL_DIR/clj-kondo-2026.12.07-windows-amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/clj-kondo-2026.12.07-windows-amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

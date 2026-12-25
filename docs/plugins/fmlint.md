@@ -7,15 +7,56 @@ description: "Plugin to lint YAML frontmatter in Markdown documents"
 # fmlint
 [![GitHub stars](https://img.shields.io/github/stars/wesley-dean/mega-linter-plugin-fmlint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-fmlint) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/wesley-dean/mega-linter-plugin-fmlint?sort=semver)](https://github.com/wesley-dean/mega-linter-plugin-fmlint/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/wesley-dean/mega-linter-plugin-fmlint)](https://github.com/wesley-dean/mega-linter-plugin-fmlint/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/wesley-dean/mega-linter-plugin-fmlint)](https://github.com/wesley-dean/mega-linter-plugin-fmlint/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/wesley-dean/mega-linter-plugin-fmlint)](https://github.com/wesley-dean/mega-linter-plugin-fmlint/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Wesley Dean](https://github.com/wesley-dean): report its problems on [its repository](https://github.com/wesley-dean/mega-linter-plugin-fmlint/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Wesley Dean](https://github.com/wesley-dean).
 
 Plugin to lint YAML frontmatter in Markdown documents
 
 - Documentation: [https://github.com/wesley-dean/mega-linter-plugin-fmlint/blob/main/README.md](https://github.com/wesley-dean/mega-linter-plugin-fmlint/blob/main/README.md)
 - Descriptor: [https://github.com/wesley-dean/mega-linter-plugin-fmlint/blob/main/mega-linter-plugin-fmlint/fmlint.megalinter-descriptor.yml](https://github.com/wesley-dean/mega-linter-plugin-fmlint/blob/main/mega-linter-plugin-fmlint/fmlint.megalinter-descriptor.yml)
 - Maintainer: [Wesley Dean](https://github.com/wesley-dean)
+- Problems: report them on [its repository](https://github.com/wesley-dean/mega-linter-plugin-fmlint/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository         | [wesley-dean/mega-linter-plugin-fmlint](https://github.com/wesley-dean/mega-linter-plugin-fmlint)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created            | 2025-04-11                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Owner              | [wesley-dean](https://github.com/wesley-dean) (User, on GitHub since 2014-11-11)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| License            | CC0-1.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Activity           | [![GitHub last commit](https://img.shields.io/github/last-commit/wesley-dean/mega-linter-plugin-fmlint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-fmlint/commits)                                                                                                                                                                                                                                                                                                                                                                       |
+| Popularity         | [![GitHub stars](https://img.shields.io/github/stars/wesley-dean/mega-linter-plugin-fmlint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-fmlint) [![GitHub forks](https://img.shields.io/github/forks/wesley-dean/mega-linter-plugin-fmlint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-fmlint/forks) [![GitHub contributors](https://img.shields.io/github/contributors/wesley-dean/mega-linter-plugin-fmlint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-fmlint/graphs/contributors) |
+| Security practices | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/wesley-dean/mega-linter-plugin-fmlint/badge)](https://scorecard.dev/viewer/?uri=github.com/wesley-dean/mega-linter-plugin-fmlint)                                                                                                                                                                                                                                                                                                                                                              |
+
+### Points to check
+
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+- **🔓 Unverified install**: The install commands get software without a pinned version or without checking what they download
+  - A file is downloaded without verifying its checksum or signature
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-fmlint/617910df9aafbe88ad176a785b9c1eab7709ba6b/mega-linter-plugin-fmlint/fmlint.megalinter-descriptor.yml
+```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-fmlint/main/mega-linter-plugin-fmlint/fmlint.megalinter-descriptor.yml](https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-fmlint/main/mega-linter-plugin-fmlint/fmlint.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## fmlint documentation
 
@@ -27,7 +68,7 @@ Plugin to lint YAML frontmatter in Markdown documents
 
 ## Configuration in MegaLinter
 
-- Enable fmlint by adding `MARKDOWN_FMLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `MARKDOWN_FMLINT` to `ENABLE_LINTERS` if needed.
 - Disable fmlint by adding `MARKDOWN_FMLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                    | Description                                                                                                                                                                                                         | Default value      |
@@ -45,18 +86,9 @@ Plugin to lint YAML frontmatter in Markdown documents
 | MARKDOWN_FMLINT_CONFIG_FILE                 | fmlint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                   | `.fmlint.yml`      |
 | MARKDOWN_FMLINT_RULES_PATH                  | Path where to find linter configuration file                                                                                                                                                                        | Workspace folder   |
 | MARKDOWN_FMLINT_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`            |
-| MARKDOWN_FMLINT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                |
+| MARKDOWN_FMLINT_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                |
 | MARKDOWN_FMLINT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`              |
 | MARKDOWN_FMLINT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['fmlint']`       |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-fmlint/main/mega-linter-plugin-fmlint/fmlint.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -99,7 +131,7 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

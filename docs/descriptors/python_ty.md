@@ -29,7 +29,7 @@ ty runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHO
 
 ## ty documentation
 
-- Version in MegaLinter: **0.0.115**
+- Version in MegaLinter: **1.4.0**
 - Visit [Official Web Site](https://docs.astral.sh/ty/){target=_blank}
 - See [How to configure ty rules](https://docs.astral.sh/ty/configuration/){target=_blank}
 - See [How to disable ty rules in files](https://docs.astral.sh/ty/configuration/#suppression){target=_blank}
@@ -61,7 +61,7 @@ ty runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHO
 | PYTHON_TY_CONFIG_FILE                  | ty configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                           | `ty.toml`                                       |
 | PYTHON_TY_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | PYTHON_TY_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| PYTHON_TY_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| PYTHON_TY_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | PYTHON_TY_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | PYTHON_TY_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['ty']`                                        |
 
@@ -77,11 +77,11 @@ Use ty in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        69        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        69        |
 
 ## Behind the scenes
 
@@ -133,11 +133,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=ty
-ARG PIP_TY_VERSION=0.0.115
+ARG PIP_TY_VERSION=1.4.0
 ```
 
 - PIP packages (Python):
-  - [ty==0.0.115](https://pypi.org/project/ty/0.0.115)
+  - [ty==1.4.0](https://pypi.org/project/ty/1.4.0)
 
 ### Installation without Docker (native mode)
 
@@ -163,7 +163,7 @@ NATIVE_LINTERS: [PYTHON_TY]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_TY"
     uv venv "$INSTALL_DIR" --python ">=3.8"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ty==0.0.115"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ty==1.4.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -172,7 +172,7 @@ NATIVE_LINTERS: [PYTHON_TY]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_TY"
     uv venv "$INSTALL_DIR" --python ">=3.8"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ty==0.0.115"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ty==1.4.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

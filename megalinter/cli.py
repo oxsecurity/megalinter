@@ -3,12 +3,14 @@ import json
 import logging
 import os
 import shutil
+import signal
 import sys
 import uuid
 
 import megalinter
-from megalinter import config
-from megalinter.native import config_writer
+from megalinter import config, linter_processes
+from megalinter.__about__ import __version__
+from megalinter.native import approval, config_writer, hooks
 from megalinter.native import selection as native_selection
 from megalinter.native import suggest as native_suggest
 from megalinter.native.catalog import load_native_specs
@@ -155,11 +157,70 @@ def build_parser():
     )
     listing.add_argument("--json", action="store_true")
 
+    install_hooks = commands.add_parser(
+        "install-hooks",
+        help=(
+            "Install git hooks running the linters of NATIVE_LINTERS on each commit "
+            "(without the pre-commit framework)"
+        ),
+    )
+    install_hooks.add_argument(
+        "hooks",
+        nargs="*",
+        help="pre-commit (default: staged files), pre-push (whole repository)",
+    )
+    install_hooks.add_argument(
+        "--force",
+        action="store_true",
+        help="Replace existing hooks, kept to be put back by uninstall-hooks",
+    )
+    add_folder_argument(install_hooks)
+    install_hooks.add_argument("--runtimes", choices=POLICIES, default=None)
+
+    add_folder_argument(
+        commands.add_parser(
+            "uninstall-hooks", help="Remove the git hooks installed by MegaLinter"
+        )
+    )
+    add_folder_argument(
+        commands.add_parser(
+            "approve-repo",
+            help=(
+                "Allow, on this machine, the commands of this repository and the linters "
+                "able to run its code, until its configuration changes"
+            ),
+        )
+    )
+    add_folder_argument(
+        commands.add_parser(
+            "revoke-repo", help="Remove the approval given with approve-repo"
+        )
+    )
+    hook = commands.add_parser("hook", help="Called by the installed git hooks")
+    hook.add_argument("hook", choices=hooks.HOOK_NAMES)
+
     commands.add_parser("doctor", help="Check the native mode prerequisites")
+
+    check_plugin = commands.add_parser(
+        "check-plugin",
+        help="Check plugin descriptors against the requirements of the plugins catalog",
+    )
+    check_plugin.add_argument(
+        "descriptors",
+        nargs="+",
+        help="Path or https URL of a <name>.megalinter-descriptor.yml file",
+    )
+    check_plugin.add_argument("--json", action="store_true")
 
     cache = commands.add_parser("cache", help="Manage the download and linter caches")
     cache.add_argument("action", choices=["prune"])
     return parser
+
+
+def add_folder_argument(parser):
+    parser.add_argument(
+        "--input", default=None, help="Root of the repository (default: current folder)"
+    )
 
 
 def add_report_arguments(parser):
@@ -194,7 +255,8 @@ def prepare_environment(arguments):
 
 
 def command_run(arguments):
-    prepare_environment(arguments)
+    workspace = prepare_environment(arguments)
+    approval.apply_approval(megalinter_home(), workspace)
     logging.info(
         "MegaLinter native mode is in beta: please report problems at "
         "https://github.com/oxsecurity/megalinter/issues"
@@ -422,6 +484,327 @@ def command_doctor(arguments):
     return 1 if problems else 0
 
 
+def command_install_hooks(arguments):
+    names = list(dict.fromkeys(arguments.hooks))
+    unknown = [name for name in names if name not in hooks.HOOK_NAMES]
+    if len(unknown) > 0:
+        raise NativeError(
+            f"Unknown hook(s): {', '.join(unknown)}. "
+            f"Available: {', '.join(hooks.HOOK_NAMES)}"
+        )
+    workspace = prepare_environment(arguments)
+    home = megalinter_home()
+    hooks.check_repository_root(workspace)
+    # A hook keeps its version of MegaLinter: installing one again renews all of them
+    present = hooks.installed_hooks(workspace)
+    names += [name for name in present if name not in names]
+    names = names or list(hooks.DEFAULT_HOOKS)
+    # Not in the repository, where the hooks would lint them
+    use_hook_report_folder(home, workspace)
+    if len(native_selection.configured_native_linters(None)) == 0 and not any(
+        approval.read_yaml(path).get("NATIVE_LINTERS")
+        for path in approval.list_megalinter_config_files(workspace)
+    ):
+        raise NativeError(
+            "NATIVE_LINTERS is not defined: choose the linters first with "
+            "npx mega-linter-runner@beta --native-setup"
+        )
+    # The hooks never download anything: the linters are installed now
+    command_install_linters(
+        argparse.Namespace(
+            linters=[], all=False, input=workspace, runtimes=arguments.runtimes
+        )
+    )
+    show_all_messages()
+    for path in hooks.install_hooks(workspace, home, names, arguments.force):
+        logging.info(f"Git hook installed: {path}")
+    status = approval.approval_status(home, workspace)
+    if status != "approved":
+        if sys.stdin.isatty():
+            return command_approve_repo(arguments, optional=True)
+        logging.warning(native_selection.APPROVAL_NEEDED_MESSAGE)
+    return 0
+
+
+def command_uninstall_hooks(arguments):
+    workspace = prepare_environment(arguments)
+    removed = hooks.uninstall_hooks(workspace, megalinter_home())
+    logging.info(
+        f"Git hooks removed: {', '.join(removed)}"
+        if removed
+        else "No git hook of MegaLinter in this repository"
+    )
+    return 0
+
+
+# Loading MegaLinter applies the LOG_LEVEL of the repository, which must not hide what the
+# user is asked to approve
+def show_all_messages():
+    logging.getLogger().setLevel(logging.INFO)
+
+
+def command_approve_repo(arguments, optional=False):
+    show_all_messages()
+    workspace = prepare_environment(arguments)
+    # The hooks and --native look for the approval of the repository, not of a subfolder
+    hooks.check_repository_root(workspace)
+    home = megalinter_home()
+    # Computed before the question: a change made meanwhile is not approved
+    fingerprint = approval.compute_fingerprint(workspace)
+    logging.info(f"Approve {workspace} on this machine?")
+    logging.info(
+        "The linters able to run its code (eslint, pylint...) will run in the git hooks, "
+        "with your rights. An approval is asked again when one of these files changes:"
+    )
+    logging.info(
+        "\n".join(
+            f"- {approval.printable(path)}"
+            for path in approval.list_watched_files(workspace)
+        )
+    )
+    commands = approval.list_repository_commands(workspace)
+    if len(commands) > 0:
+        logging.info("These commands will also run, in the hooks and with --native:")
+        logging.info(
+            "\n".join(f"- {approval.printable(command)}" for command in commands)
+        )
+    logging.info(
+        "The other files these commands and configurations call are not watched: approve "
+        "only a repository whose contributors you trust."
+    )
+    # Never from a script or a coding agent: the decision belongs to the user
+    if not sys.stdin.isatty():
+        raise NativeError("Run this command in an interactive terminal to approve")
+    try:
+        answer = input("Approve? [y/N] ").strip().lower()
+    except EOFError:
+        answer = ""
+    if answer not in ("y", "yes"):
+        logging.info("Not approved")
+        return 0 if optional else 1
+    approval.approve(home, workspace, fingerprint)
+    logging.info("Approved. Remove the approval with --revoke-repo")
+    return 0
+
+
+def command_revoke_repo(arguments):
+    workspace = prepare_environment(arguments)
+    revoked = approval.revoke(megalinter_home(), workspace)
+    logging.info("Approval removed" if revoked else "This repository was not approved")
+    return 0
+
+
+def prepare_hook_environment(hook):
+    os.environ["MEGALINTER_GIT_HOOK"] = "true"
+    # A commit never waits for a download or a question
+    os.environ["NATIVE_MISSING_LINTERS"] = "fail"
+    os.environ["NATIVE_INSTALL_RUNTIMES"] = "never"
+    os.environ["NATIVE_OFFLINE"] = "true"
+    # The fixes are added to the commit: they are not a reason to refuse it
+    os.environ["FAIL_IF_UPDATED_SOURCES"] = "false"
+    os.environ["LLM_ADVISOR_ENABLED"] = "false"
+    os.environ.setdefault("LOG_LEVEL", "WARNING")
+    os.environ.setdefault("PRINT_ALPACA", "false")
+    if hook == "pre-commit":
+        # Linters in project mode do not check the files of the commit only
+        os.environ["SKIP_CLI_LINT_MODES"] = "project"
+    else:
+        # Commits are already made: their files must not change
+        os.environ["APPLY_FIXES"] = "none"
+
+
+# The reports of the hooks stay in MEGALINTER_HOME: they would otherwise be files to commit
+def use_hook_report_folder(home, workspace):
+    # The ones of the other runs are not linted either
+    os.environ["MEGALINTER_REPOSITORY_REPORT_FOLDERS"] = ",".join(
+        approval.list_report_folders(workspace)
+    )
+    os.environ["REPORT_OUTPUT_FOLDER"] = os.path.join(
+        hooks.state_folder(home, workspace), "reports"
+    )
+
+
+def warn_version_mismatch(config_file):
+    pinned = (
+        approval.read_yaml(config_file).get("NATIVE_VERSION")
+        if os.path.isfile(config_file)
+        else None
+    )
+    if pinned is not None and str(pinned) != __version__:
+        logging.warning(
+            f"[hook] This hook runs MegaLinter {__version__}, but NATIVE_VERSION is {pinned}: "
+            f"run {hooks.REINSTALL_COMMAND}"
+        )
+
+
+# Lint, and return the exit code instead of leaving: the unstaged changes must be put back.
+# Also returns the files checked by the linters that apply their fixes
+def run_hook_linters(files=None):
+    mega_linter = None
+    return_code = 0
+    try:
+        mega_linter = megalinter.Megalinter(
+            {"cli": True, "request_id": str(uuid.uuid1())}
+        )
+        mega_linter.files_to_lint = files
+        mega_linter.run()
+    except SystemExit as e:
+        return_code = e.code if isinstance(e.code, int) else 1
+    except KeyboardInterrupt:
+        # They run in their own session: still running, they would write their fixes over the
+        # unstaged changes put back after this
+        linter_processes.stop_all()
+        raise
+    linters = mega_linter.linters if mega_linter is not None else []
+    failed = sorted(linter.name for linter in linters if linter.return_code != 0)
+    if len(failed) > 0:
+        logging.error(f"[hook] Errors found by: {', '.join(failed)}")
+    return return_code, {
+        os.path.normpath(file).replace(os.sep, "/")
+        for linter in linters
+        if linter.apply_fixes is True
+        for file in linter.files
+    }
+
+
+# Only once: another signal must not stop the clean up
+def stop_on_signal(_signal_number, _frame):
+    linter_processes.ignore_interruptions()
+    raise KeyboardInterrupt
+
+
+def command_hook(arguments):
+    try:
+        return run_hook(arguments)
+    except KeyboardInterrupt:
+        logging.error("[hook] Interrupted")
+        return 130
+
+
+def run_hook(arguments):
+    git_env = dict(os.environ)
+    if arguments.hook == "pre-push" and not hooks.has_pushed_commits(
+        sys.stdin.readlines()
+    ):
+        return 0
+    for name in hooks.GIT_LOCAL_VARIABLES:
+        os.environ.pop(name, None)
+    prepare_hook_environment(arguments.hook)
+    workspace = prepare_environment(arguments)
+    home = megalinter_home()
+    use_hook_report_folder(home, workspace)
+    warn_version_mismatch(config_writer.find_config_file(workspace))
+    for name in linter_processes.INTERRUPTION_SIGNALS:
+        signal.signal(name, stop_on_signal)
+    if arguments.hook == "pre-push":
+        hooks.recover(workspace, home)
+        approval.apply_approval(home, workspace)
+        return run_hook_linters()[0]
+    if "APPLY_FIXES" not in os.environ and not has_fixes_setting(workspace):
+        os.environ["APPLY_FIXES"] = "all"
+
+    def lint(files):
+        # On the staged configuration: the one that is used by the linters
+        approval.apply_approval(home, workspace)
+        os.environ["MEGALINTER_STAGED_FILES"] = hooks.write_staged_files_list(
+            home, workspace, files
+        )
+        config.refresh_env_snapshot()
+        return run_hook_linters(files)
+
+    return report_staged_run(hooks.lint_staged_files(workspace, home, git_env, lint))
+
+
+def has_fixes_setting(workspace):
+    return any(
+        "APPLY_FIXES" in approval.read_yaml(path)
+        for path in approval.list_megalinter_config_files(workspace)
+    )
+
+
+def report_staged_run(result):
+    if result is None:
+        return 0
+    if len(result.staged_fixes) > 0:
+        logging.warning(
+            "[hook] Fixed by the linters, and added to the commit:\n"
+            + "\n".join(f"- {name}" for name in result.staged_fixes)
+        )
+    return_code = result.return_code
+    if len(result.not_staged_fixes) > 0:
+        logging.error(
+            "[hook] Fixed by the linters: check these files, then commit again:\n"
+            + "\n".join(f"- {name}" for name in result.not_staged_fixes)
+        )
+        return_code = return_code or 1
+    if len(result.edited) > 0:
+        logging.warning(
+            "[hook] Changed while the hook was running, and not by a linter: these changes are "
+            "not in the commit:\n" + "\n".join(f"- {name}" for name in result.edited)
+        )
+    if len(result.discarded) > 0:
+        logging.error(
+            "[hook] These files need fixes, but they also have unstaged changes, that were "
+            "kept as they are. Stage these files completely (or stash the changes), then "
+            "commit again:\n" + "\n".join(f"- {name}" for name in result.discarded)
+        )
+        if result.changed_folder is not None:
+            logging.error(f"Their fixed version is in {result.changed_folder}")
+        return_code = return_code or 1
+    if result.is_empty:
+        logging.error("[hook] The fixes cancel the staged changes: nothing to commit")
+        return_code = return_code or 1
+    return return_code
+
+
+def command_check_plugin(arguments):
+    # Imported on use: loading this library at startup slows down every run
+    from megalinter import plugin_audit, plugin_trust
+
+    results = []
+    for descriptor in arguments.descriptors:
+        if descriptor.startswith("https://"):
+            result = plugin_audit.audit_plugin(
+                {"name": descriptor, "pluginUrl": descriptor}
+            )
+        else:
+            result = plugin_audit.audit_local_plugin(descriptor)
+        plugin_descriptor = result.get("descriptor") or {}
+        result["install_findings"] = plugin_trust.install_findings(plugin_descriptor)
+        result["install_errors"] = plugin_audit.docker_install_errors(plugin_descriptor)
+        if result["install_errors"]:
+            result["status"] = "invalid"
+        results.append(result)
+    if arguments.json:
+        logging.info(json.dumps(results, indent=2))
+    else:
+        for result in results:
+            log_plugin_check(result)
+    return 0 if all(result["status"] == "ok" for result in results) else 1
+
+
+def log_plugin_check(result):
+    from megalinter import plugin_audit, plugin_trust
+
+    logging.info(f"{result['name']}: {result['status']}")
+    if result.get("fetch_error"):
+        logging.error(f"  [error] {result['fetch_error']}")
+    for error in result["errors"] + result["install_errors"]:
+        logging.error(f"  [error] {error}")
+    for scope, item in plugin_audit.missing_requirements(result):
+        prefix = f"{scope}: " if scope else ""
+        check = plugin_audit.REQUIRED_CHECKS[item]
+        logging.error(f"  [required] {prefix}{check['label']}. {check['fix']}")
+    for key, linter in result["linters"].items():
+        for error in linter["native"]["errors"]:
+            logging.error(f"  [error] {key}: {error.removeprefix(key + ': ')}")
+    for finding in result["install_findings"]:
+        logging.warning(f"  [install] {plugin_trust.INSTALL_FINDINGS[finding]}")
+    for scope, item in plugin_audit.missing_recommendations(result):
+        prefix = f"{scope}: " if scope else ""
+        logging.info(f"  [recommended] {prefix}{plugin_audit.requirement_label(item)}")
+
+
 def command_cache(arguments):
     folder = cache_dir(megalinter_home())
     if os.path.isdir(folder):
@@ -437,7 +820,13 @@ COMMANDS = {
     "install-linters": command_install_linters,
     "uninstall-linters": command_uninstall_linters,
     "list-linters": command_list_linters,
+    "install-hooks": command_install_hooks,
+    "uninstall-hooks": command_uninstall_hooks,
+    "approve-repo": command_approve_repo,
+    "revoke-repo": command_revoke_repo,
+    "hook": command_hook,
     "doctor": command_doctor,
+    "check-plugin": command_check_plugin,
     "cache": command_cache,
 }
 
@@ -449,6 +838,10 @@ def main(argv=None):
         if hasattr(stream, "reconfigure") and not stream.isatty():
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
+    # Windows searches a command in the current folder before PATH: a git.exe or black.exe
+    # committed in the analyzed repository would be run
+    if os.name == "nt":
+        os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
     arguments = build_parser().parse_args(argv)
     try:
         return COMMANDS[arguments.command](arguments)

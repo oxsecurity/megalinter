@@ -260,10 +260,49 @@ export const optionsDefinition = optionator.default({
         "[beta] Show the native status of every linter (installed, available, unsupported on this platform...). Add --json for a machine-readable list.",
     },
     {
+      option: "install-hooks",
+      type: "Boolean",
+      description:
+        "[beta] Install git hooks running the linters of NATIVE_LINTERS without Docker, and without the pre-commit framework: " +
+        "pre-commit (default, checks the staged files) and pre-push (whole repository), given as arguments.",
+      example: ["pre-commit pre-push"],
+    },
+    {
+      option: "uninstall-hooks",
+      type: "Boolean",
+      description: "[beta] Remove the git hooks installed by --install-hooks.",
+    },
+    {
+      option: "force",
+      type: "Boolean",
+      description:
+        "[--install-hooks] Replace the existing git hooks. They are kept, and --uninstall-hooks puts them back.",
+    },
+    {
+      option: "approve-repo",
+      type: "Boolean",
+      description:
+        "[beta] Approve the current repository on this machine, after showing what it allows: the PRE_COMMANDS / POST_COMMANDS of the repository run in native mode, " +
+        "and the git hooks run the linters able to execute its code. Asked again when its configuration changes. Interactive terminals only.",
+    },
+    {
+      option: "revoke-repo",
+      type: "Boolean",
+      description: "[beta] Remove the approval given with --approve-repo.",
+    },
+    {
       option: "doctor",
       type: "Boolean",
       description:
         "[beta] Check the prerequisites of native mode (--native): Git Bash on Windows, uv, language runtimes and the ~/.megalinter folder.",
+    },
+    {
+      option: "check-plugin",
+      type: "Boolean",
+      description:
+        "Check the descriptors of MegaLinter plugins, given as paths or https URLs, against the requirements of the plugins catalog: " +
+        "schema, native install, SARIF output, unique linter keys... Runs without Docker, requires uv. Fails when a requirement is missing. Add --json for a machine-readable result.",
+      example: ["mega-linter-plugin-example/example.megalinter-descriptor.yml"],
     },
     {
       option: "prune-cache",

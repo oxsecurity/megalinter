@@ -30,15 +30,15 @@ For each reported leak:
 
 1. Treat the secret as compromised: revoke or rotate it in the issuing service.
 2. Remove it from the code and load it at runtime instead (environment variable, CI secret store, vault).
-3. Deleting the line is not enough if the secret was ever committed — it stays in git history, which betterleaks also scans. Rotate it regardless, then ignore the historical finding by fingerprint (see below).
+3. Deleting the line is not enough if the secret was ever committed — it stays in git history. Rotate it regardless, then ignore the historical finding by fingerprint if betterleaks reports it (see below).
 4. For fake placeholder values in tests or docs, use an inline allow comment or a fingerprint entry rather than weakening detection rules.
 
-To accept all current findings and fail only on new ones, generate a JSON report and reuse it as baseline:
+Never add `-v`, `--validate` or `--analyze` to the arguments without the user's agreement: they send the
+secrets found to their providers.
 
-```bash
-betterleaks dir . --report-path findings.json --report-format json
-betterleaks dir . --baseline-path findings.json
-```
+If the output contains `unknown configuration fields`, the configuration was written for betterleaks v1 or
+gitleaks: convert it with the
+[migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks).
 
 ## Inline disable
 
@@ -51,12 +51,11 @@ api_key: 'example-key-for-documentation' # betterleaks:allow
 
 ## Ignore via configuration
 
-In the ignore file, list one finding fingerprint per line, exactly as printed in the scan output.
-The format is `commit:file:rule-id:start-line` for git scans, or `file:rule-id:start-line` for
-directory scans:
+In the ignore file, list one fingerprint per line. It is the SHA-256 of the exact secret value, which is
+then ignored in all files and commits. Generate it without trailing newline:
 
-```text
-2a9f3c1d8b7e6f5a4c3b2a1d9e8f7c6b5a4d3e2f:config/settings.py:generic-api-key:12
+```bash
+printf '%s' "$SECRET" | betterleaks fingerprint
 ```
 
 In the configuration file, skip files globally with a `prefilter` Expr expression, or discard
@@ -64,7 +63,7 @@ matches of a single rule with a rule-level `filter`:
 
 ```toml
 prefilter = '''
-filter.matchesAny(get(attributes, "path", ""), [
+matchesAny(attributes["path"], [
   `(?:^|/)node_modules(?:/.*)?$`
 ])
 '''
@@ -75,10 +74,13 @@ description = "GitHub Fine-Grained Personal Access Token"
 regex = '''github_pat_\w{82}'''
 keywords = ["github_pat_"]
 filter = '''finding["secret"] contains "TESTING"'''
+
+[extend]
+useDefault = true
 ```
 
-If no betterleaks configuration is present, a `.gitleaks.toml` in the scanned path is used as
-fallback before the built-in default config.
+A rule with the id of a default rule replaces it completely: copy its other properties, like its default
+`filter`. `.gitleaks.toml` files are not read.
 
 ## When disabling is legitimate
 

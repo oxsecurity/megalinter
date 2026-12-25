@@ -7,19 +7,58 @@ description: "Static security linter for GitLab CI/CD configuration files (GITLA
 # glsec
 [![GitHub stars](https://img.shields.io/github/stars/glsec/glsec?cacheSeconds=3600)](https://github.com/glsec/glsec) ![sarif](https://shields.io/badge/-SARIF-orange) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/glsec/glsec?sort=semver)](https://github.com/glsec/glsec/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/glsec/glsec)](https://github.com/glsec/glsec/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/glsec/glsec)](https://github.com/glsec/glsec/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/glsec/glsec)](https://github.com/glsec/glsec/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Nicolai Ehrhardt](https://github.com/predictor2718): report its problems on [its repository](https://github.com/glsec/glsec/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Nicolai Ehrhardt](https://github.com/predictor2718).
 
 Static security linter for GitLab CI/CD configuration files (GITLAB_GLSEC)
 
 - Documentation: [https://github.com/glsec/glsec#megalinter](https://github.com/glsec/glsec#megalinter)
 - Descriptor: [https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml](https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml)
 - Maintainer: [Nicolai Ehrhardt](https://github.com/predictor2718)
+- Problems: report them on [its repository](https://github.com/glsec/glsec/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode): see [MegaLinter checks](#megalinter-checks).
 
 **glsec** is a static security linter for GitLab CI/CD configuration. It finds script injection through user-controlled CI variables, unpinned images, includes and CI/CD Catalog components, leaked secrets, and other pipeline misconfigurations. Findings map to the OWASP Top 10 CI/CD Security Risks and CWE.
 
 It runs offline and needs no GitLab API token.
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository         | [glsec/glsec](https://github.com/glsec/glsec)                                                                                                                                                                                                                                                                                                                                                          |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created            | 2026-05-14                                                                                                                                                                                                                                                                                                                                                                                             |
+| Owner              | [glsec](https://github.com/glsec) (Organization, on GitHub since 2026-05-14)                                                                                                                                                                                                                                                                                                                           |
+| License            | Apache-2.0                                                                                                                                                                                                                                                                                                                                                                                             |
+| Activity           | [![GitHub last commit](https://img.shields.io/github/last-commit/glsec/glsec?cacheSeconds=3600)](https://github.com/glsec/glsec/commits)                                                                                                                                                                                                                                                               |
+| Popularity         | [![GitHub stars](https://img.shields.io/github/stars/glsec/glsec?cacheSeconds=3600)](https://github.com/glsec/glsec) [![GitHub forks](https://img.shields.io/github/forks/glsec/glsec?cacheSeconds=3600)](https://github.com/glsec/glsec/forks) [![GitHub contributors](https://img.shields.io/github/contributors/glsec/glsec?cacheSeconds=3600)](https://github.com/glsec/glsec/graphs/contributors) |
+| Security practices | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/glsec/glsec/badge)](https://scorecard.dev/viewer/?uri=github.com/glsec/glsec)                                                                                                                                                                                                                                                      |
+
+### Points to check
+
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/glsec/glsec/02df033a4406824e9f37ab0ce1f2bded99dc5ca6/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml
+```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml](https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## glsec documentation
 
@@ -32,7 +71,7 @@ It runs offline and needs no GitLab API token.
 
 ## Configuration in MegaLinter
 
-- Enable glsec by adding `GITLAB_GLSEC` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `GITLAB_GLSEC` to `ENABLE_LINTERS` if needed.
 - Disable glsec by adding `GITLAB_GLSEC` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                         | Default value                                        |
@@ -48,18 +87,9 @@ It runs offline and needs no GitLab API token.
 | GITLAB_GLSEC_POST_COMMANDS               | List of bash commands to run after the linter                                                                                                                                                                       | None                                                 |
 | GITLAB_GLSEC_UNSECURED_ENV_VARIABLES     | List of env variables explicitly not filtered before calling GITLAB_GLSEC and its pre/post commands                                                                                                                 | None                                                 |
 | GITLAB_GLSEC_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                                              |
-| GITLAB_GLSEC_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                                  |
+| GITLAB_GLSEC_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                                                  |
 | GITLAB_GLSEC_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                                |
 | GITLAB_GLSEC_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['glsec']`                                          |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -112,7 +142,7 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-12, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
