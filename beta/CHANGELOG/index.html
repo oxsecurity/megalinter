@@ -16636,6 +16636,7 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>grype</strong> and <strong>syft</strong>: the Docker images contain the version pinned by MegaLinter, the same as in native mode, instead of the latest one available on the day of the build. They can go back to a slightly older version until the next upgrade</li>
 <li><strong>Secrets hidden in logs and reports</strong>: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by <code>HIDDEN_BY_MEGALINTER</code> too, as well as the new kinds of secrets known by betterleaks 2<ul>
 <li>When several secrets follow each other, all of them are hidden: before, one out of two could stay readable</li>
 <li>Hiding them is faster, mostly in outputs that contain many secrets</li>
@@ -17178,6 +17179,10 @@
 <li>
 <p>CI</p>
 <ul>
+<li><strong>Docker builds</strong> stop at the first failed download of grype, syft, trivy, golangci-lint, clj-kondo, arm-ttk, PMD, ktlint and detekt, after 5 tries. Before, an error page could be run as an install script, and PMD could be missing from an image without failing its build<ul>
+<li>The install scripts of trivy and golangci-lint come from the tag of the pinned version, instead of a moving address</li>
+</ul>
+</li>
 <li><code>test-native.yml</code> tests the git hooks on Linux, macOS and Windows with real commits, pushes, interruptions and repositories trying to run code (<code>.automation/test_native_hooks.sh</code>), and native mode on a pinned copy of <a href="https://github.com/oxsecurity/megalinter-demo">megalinter-demo</a>, which must report the same errors as Docker (<code>.automation/test_native_demo.sh</code>)</li>
 <li><strong>Renovate</strong> reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait. The build keeps the Alpine branch in sync with the base image</li>
 <li><strong>Build &amp; Deploy - BETA Flavors</strong> builds the flavors <strong>per platform</strong>, like BETA/Linters:<ul>
