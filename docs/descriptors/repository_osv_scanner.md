@@ -159,7 +159,7 @@ GLOBAL OPTIONS:
 
 - Dockerfile commands :
 ```dockerfile
-# renovate: datasource=repology depName=alpine_3_24/osv-scanner versioning=loose
+# renovate: datasource=apk depName=osv-scanner
 ARG REPOSITORY_OSV_SCANNER_VERSION=2.3.8-r3
 RUN apk add --no-cache \
     osv-scanner=${REPOSITORY_OSV_SCANNER_VERSION}

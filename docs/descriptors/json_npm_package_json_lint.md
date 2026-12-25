@@ -147,13 +147,10 @@ npmPkgJsonLint --configFile .npmpackagejsonlintrc.json .
 ```dockerfile
 # renovate: datasource=npm depName=npm-package-json-lint
 ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
-# renovate: datasource=npm depName=npm-package-json-lint-config-default
-ARG NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION=10.0.0
 ```
 
 - NPM packages (node.js):
   - [npm-package-json-lint@11.4.0](https://www.npmjs.com/package/npm-package-json-lint/v/11.4.0)
-  - [npm-package-json-lint-config-default@10.0.0](https://www.npmjs.com/package/npm-package-json-lint-config-default/v/10.0.0)
 
 ### Installation without Docker (native mode)
 
@@ -178,8 +175,29 @@ NATIVE_LINTERS: [JSON_NPM_PACKAGE_JSON_LINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JSON_NPM_PACKAGE_JSON_LINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "npm-package-json-lint@11.4.0" "npm-package-json-lint-config-default@10.0.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "npm-package-json-lint@11.4.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
+
+
+## Known errors and resolutions
+
+When this linter fails for a known non-lint reason (remote service unavailable, malformed config, missing credentials, etc.), MegaLinter detects the pattern below in the linter output and surfaces the matching guidance.
+
+### JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED
+
+**Detection pattern (regex):**
+
+```text
+Cannot find module 'npm-package-json-lint-config-default'
+```
+
+**Resolution guidance:**
+
+```text
+The deprecated `npm-package-json-lint-config-default` package is no longer bundled with MegaLinter.
+Resolution: in your `.npmpackagejsonlintrc.json`, replace the `extends` property by the rules of the
+MegaLinter default configuration: https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json
+```
 

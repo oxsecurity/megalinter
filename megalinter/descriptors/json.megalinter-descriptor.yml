@@ -207,6 +207,13 @@ linters:
     cli_lint_mode_project_extra_args_after:
       - .
     cli_help_arg_name: --help
+    common_linter_errors:
+      - identifier: JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED
+        regex: "Cannot find module 'npm-package-json-lint-config-default'"
+        message: |-
+          The deprecated `npm-package-json-lint-config-default` package is no longer bundled with MegaLinter.
+          Resolution: in your `.npmpackagejsonlintrc.json`, replace the `extends` property by the rules of the
+          MegaLinter default configuration: https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json
     test_folder: npm_package_json_lint
     examples:
       - "npmPkgJsonLint ."
@@ -216,12 +223,8 @@ linters:
         - |-
           # renovate: datasource=npm depName=npm-package-json-lint
           ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
-        - |-
-          # renovate: datasource=npm depName=npm-package-json-lint-config-default
-          ARG NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION=10.0.0
       npm:
         - "npm-package-json-lint@${NPM_PACKAGE_JSON_LINT_VERSION}"
-        - "npm-package-json-lint-config-default@${NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION}"
     supported_platforms:
       platform:
         - linux/amd64

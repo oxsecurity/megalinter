@@ -51,7 +51,7 @@ pylint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 ## pylint documentation
 
-- Version in MegaLinter: **4.1.5**
+- Version in MegaLinter: **4.2.0**
 - Visit [Official Web Site](https://pylint.readthedocs.io){target=_blank}
 - See [How to configure pylint rules](https://pylint.readthedocs.io/en/stable/user_guide/configuration/index.html){target=_blank}
 - MegaLinter uses `.pylintrc` when found in the workspace or in its rules directories, otherwise the first of `pylintrc`, `pylintrc.toml`, `.pylintrc.toml` found there
@@ -286,6 +286,7 @@ Reports:
 
   --output-format, -f <format>
                         Set the output format. Available formats are: 'text',
+                        'no-header' (text without module headers),
                         'parseable', 'colorized', 'json2' (improved json
                         format), 'json' (old json format), 'msvs' (visual
                         studio), 'github' (GitHub actions) and 'junit' (JUnit
@@ -546,9 +547,9 @@ Logging:
                         arguments are in logging function parameter format.
                         (default: ('logging',))
   --logging-format-style <old (%) or new ({)>
-                        The type of string formatting that logging methods do.
-                        `old` means using % formatting, `new` is for `{}`
-                        formatting. (default: old)
+                        The string formatting style Pylint expects in logging
+                        calls. `old` means using % formatting, `new` is for
+                        `{}` formatting. (default: old)
 
 Method_args:
   BaseChecker for method_args.
@@ -846,13 +847,13 @@ String:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=pylint
-ARG PIP_PYLINT_VERSION=4.1.5
+ARG PIP_PYLINT_VERSION=4.2.0
 # renovate: datasource=pypi depName=typing-extensions
 ARG PIP_TYPING_EXTENSIONS_VERSION=4.16.0
 ```
 
 - PIP packages (Python):
-  - [pylint==4.1.5](https://pypi.org/project/pylint/4.1.5)
+  - [pylint==4.2.0](https://pypi.org/project/pylint/4.2.0)
   - [typing-extensions==4.16.0](https://pypi.org/project/typing-extensions/4.16.0)
 
 ### Installation without Docker (native mode)
@@ -879,7 +880,7 @@ NATIVE_LINTERS: [PYTHON_PYLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_PYLINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "pylint==4.1.5" "typing-extensions==4.16.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "pylint==4.2.0" "typing-extensions==4.16.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -888,7 +889,7 @@ NATIVE_LINTERS: [PYTHON_PYLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_PYLINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "pylint==4.1.5" "typing-extensions==4.16.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "pylint==4.2.0" "typing-extensions==4.16.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
