@@ -15,6 +15,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { spawnSync } from "child_process";
+import { load as yamlLoad } from "js-yaml";
 import { fileURLToPath } from "url";
 import { expandEnvEntries } from "./env-parser.js";
 import { which } from "./which.js";
@@ -33,6 +34,24 @@ const NATIVE_DEFAULT_RELEASE = "beta";
 // do not download the list of all the releases of the project from PyPI each time
 const LATEST_BETA_CHECK_FILE = ".latest-beta.json";
 const LATEST_BETA_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+const CONFIG_FILE_NAMES = [
+  ".mega-linter.yml",
+  ".megalinter.yml",
+  ".mega-linter.yaml",
+  ".megalinter.yaml",
+  ".config/mega-linter.yml",
+  ".config/megalinter.yml",
+  ".config/mega-linter.yaml",
+  ".config/megalinter.yaml",
+  ".config/.mega-linter.yml",
+  ".config/.megalinter.yml",
+  ".config/.mega-linter.yaml",
+  ".config/.megalinter.yaml",
+];
+const PINNED_VERSION_REGEX = /^\d+\.\d+\.\d+(\.post\d+\.dev\d+)?$/;
+// File of the engine since it ignores the settings of a repository acting on the machine:
+// a repository must not be able to pin an older version
+const GUARDED_ENGINE_FILE = ["megalinter", "native", "host_env.py"];
 const RUNTIME_POLICIES = ["ask", "auto", "never"];
 // Options that only make sense with a container
 const DOCKER_ONLY_OPTIONS = [
@@ -51,8 +70,13 @@ const NATIVE_COMMAND_OPTIONS = [
   ["nativeSetup", "--native-setup"],
   ["installLinters", "--install-linters"],
   ["uninstallLinters", "--uninstall-linters"],
+  ["installHooks", "--install-hooks"],
+  ["uninstallHooks", "--uninstall-hooks"],
+  ["approveRepo", "--approve-repo"],
+  ["revokeRepo", "--revoke-repo"],
   ["listLinters", "--list-linters"],
   ["doctor", "--doctor"],
+  ["checkPlugin", "--check-plugin"],
   ["pruneCache", "--prune-cache"],
 ];
 const UV_INSTALL_HELP = {
@@ -61,6 +85,13 @@ const UV_INSTALL_HELP = {
   linux:
     "pipx install uv (or see https://docs.astral.sh/uv/getting-started/installation/)",
 };
+
+const CERTIFICATE_ERROR_REGEX =
+  /UnknownIssuer|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_GET_ISSUER_CERT_LOCALLY|UNABLE_TO_VERIFY_LEAF_SIGNATURE/;
+const CERTIFICATE_ERROR_HELP =
+  "The certificate of the server is not trusted, probably because your network or antivirus inspects HTTPS connections. " +
+  "Set UV_NATIVE_TLS=1 (uv), and NODE_USE_SYSTEM_CA=1 or NODE_EXTRA_CA_CERTS=<certificates file> (npm), then run the same command again. " +
+  "See https://megalinter.io/latest/install-native/#corporate-proxies";
 
 // Timestamp of a beta version (X.Y.Z.post0.devYYYYMMDDHHMMSS), comparable as a string
 function devTimestamp(version) {
@@ -143,6 +174,11 @@ export class NativeRunner {
         "--uninstall-linters needs the keys of the linters to remove (example: --uninstall-linters PYTHON_BLACK)",
       );
     }
+    if (options.checkPlugin === true && (options._ || []).length === 0) {
+      throw new Error(
+        "--check-plugin needs the path or the https URL of a plugin descriptor (example: --check-plugin mega-linter-plugin-example/example.megalinter-descriptor.yml)",
+      );
+    }
     if (options.nativeSetup === true && options.trustRepoCommands === true) {
       throw new Error(
         "--trust-repo-commands is not available with --native-setup: set up native mode, then run `--native --trust-repo-commands`",
@@ -155,12 +191,13 @@ export class NativeRunner {
     }
   }
 
-  // The positional arguments of these commands are linter keys, not files to lint
+  // The positional arguments of these commands are linter keys or hooks, not files to lint
   isLinterManagement(options) {
     return (
       options.installLinters === true ||
       options.nativeSetup === true ||
-      options.uninstallLinters === true
+      options.uninstallLinters === true ||
+      options.installHooks === true
     );
   }
 
@@ -190,6 +227,7 @@ export class NativeRunner {
     // Files given as arguments (pre-commit hooks), relative to the workspace
     if (
       !this.isLinterManagement(options) &&
+      options.checkPlugin !== true &&
       options.prerun !== true &&
       (options._ || []).length > 0
     ) {
@@ -224,8 +262,32 @@ export class NativeRunner {
     if (options.doctor === true) {
       return ["doctor"];
     }
+    if (options.checkPlugin === true) {
+      return [
+        "check-plugin",
+        ...keys,
+        ...(options.json === true ? ["--json"] : []),
+      ];
+    }
     if (options.pruneCache === true) {
       return ["cache", "prune"];
+    }
+    if (options.installHooks === true) {
+      return [
+        "install-hooks",
+        ...keys,
+        ...(options.force === true ? ["--force"] : []),
+        ...common,
+      ];
+    }
+    for (const [key, command] of [
+      ["uninstallHooks", "uninstall-hooks"],
+      ["approveRepo", "approve-repo"],
+      ["revokeRepo", "revoke-repo"],
+    ]) {
+      if (options[key] === true) {
+        return [command, "--input", workspace];
+      }
     }
     if (options.installLinters === true) {
       return [
@@ -250,6 +312,62 @@ export class NativeRunner {
       ...common,
       ...(options.trustRepoCommands === true ? ["--trust-repo-commands"] : []),
     ];
+  }
+
+  // NATIVE_VERSION of the repository: an exact version, so that all its contributors run the
+  // same one
+  readPinnedVersion(workspace) {
+    const configFile = CONFIG_FILE_NAMES.map((name) =>
+      path.join(workspace, name),
+    ).find((file) => fs.existsSync(file));
+    if (!configFile) {
+      return null;
+    }
+    const text = fs.readFileSync(configFile, "utf8");
+    let content;
+    try {
+      content = yamlLoad(text);
+    } catch (error) {
+      if (/^\s*["']?NATIVE_VERSION\b/m.test(text)) {
+        throw new Error(
+          `Unable to read NATIVE_VERSION in ${configFile}: ${error.message}`,
+          { cause: error },
+        );
+      }
+      return null; // Reported by the engine
+    }
+    const version = content?.NATIVE_VERSION;
+    if (version === undefined || version === null) {
+      return null;
+    }
+    if (typeof version !== "string" || !PINNED_VERSION_REGEX.test(version)) {
+      throw new Error(
+        `Invalid NATIVE_VERSION in ${configFile}: ${version}. Use an exact version, for example NATIVE_VERSION: "10.3.0"`,
+      );
+    }
+    return version;
+  }
+
+  // Checked before the engine is started: installing it runs none of its code
+  assertGuardedEngine(version) {
+    const venv = path.join(this.home, "core", version, "venv");
+    const libraries = [path.join(venv, "Lib")];
+    const posixLibraries = path.join(venv, "lib");
+    if (fs.existsSync(posixLibraries)) {
+      for (const name of fs.readdirSync(posixLibraries)) {
+        libraries.push(path.join(posixLibraries, name));
+      }
+    }
+    const guarded = libraries.some((library) =>
+      fs.existsSync(
+        path.join(library, "site-packages", ...GUARDED_ENGINE_FILE),
+      ),
+    );
+    if (!guarded) {
+      throw new Error(
+        `NATIVE_VERSION ${version} of this repository is too old: it does not protect your machine from the configuration of a repository. Update it, or pass --release ${version} if you trust this repository`,
+      );
+    }
   }
 
   async fetchJson(url) {
@@ -300,8 +418,12 @@ export class NativeRunner {
       ...options,
     });
     if (result.status !== 0) {
+      const output = `${result.stdout || ""}${result.stderr || ""}`;
+      const help = CERTIFICATE_ERROR_REGEX.test(output)
+        ? `\n${CERTIFICATE_ERROR_HELP}`
+        : "";
       throw new Error(
-        `${command} ${args.join(" ")} failed (${result.status}):\n${result.stdout || ""}${result.stderr || ""}`,
+        `${command} ${args.join(" ")} failed (${result.status}):\n${output}${help}`,
       );
     }
     return result;
@@ -560,8 +682,14 @@ export class NativeRunner {
   async run(options) {
     this.assertSupportedOptions(options);
     this.assertSupportedPlatform();
+    const pinned = options.release
+      ? null
+      : this.readPinnedVersion(path.resolve(options.path || "."));
     const uv = await this.findUv();
-    const binDir = await this.ensureCore(options.release, uv);
+    const binDir = await this.ensureCore(options.release || pinned, uv);
+    if (pinned) {
+      this.assertGuardedEngine(pinned);
+    }
     const executable = path.join(
       binDir,
       process.platform === "win32" ? "megalinter.exe" : "megalinter",

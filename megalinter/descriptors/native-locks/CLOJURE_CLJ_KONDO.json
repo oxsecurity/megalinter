@@ -9,72 +9,72 @@
       "assets": [
         {
           "archive": "zip",
-          "sha256": "3cb27b6d66875bbfc24bf9084164c370ce7beefa74d1543f100efb1f250cb759",
-          "size": 18614383,
-          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-macos-amd64.zip",
+          "sha256": "a41f41b643cde453c683da6700353b04a517e298e126d48cd1c205149ff6db41",
+          "size": 18643520,
+          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-macos-amd64.zip",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2026.12.01"
+      "version": "2026.12.07"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "986c670fc79808fe0611a0d37002d9fe3ad9745fe336f5762a27f011297af6b4",
-          "size": 18972409,
-          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-macos-aarch64.zip",
+          "sha256": "96f87a5a4f335a5b4b6127a7849292ad6499dcd149854682c76a770f67b9d2c8",
+          "size": 19018215,
+          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-macos-aarch64.zip",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2026.12.01"
+      "version": "2026.12.07"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "c7649e7093a919ed793136dfee367cd295c55a9c93f6d4ee6ddc76be0ef65e50",
-          "size": 18744143,
-          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-linux-static-amd64.zip",
+          "sha256": "cdfbfac3e03661aaf6d6c8a052109430371d571bb41ef2ec12d3c529242bd46e",
+          "size": 18768243,
+          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-linux-static-amd64.zip",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2026.12.01"
+      "version": "2026.12.07"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "9be8bcf0d5f9ee21816ecab372bedd9850b5b022b5612fc997bcf78030cf91c5",
-          "size": 20343866,
-          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-linux-aarch64.zip",
+          "sha256": "a7f3b2572906740bc6522d7b9fb3ec39880c7d1ecf2497611d2fec3c7d0384dd",
+          "size": 20332410,
+          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-linux-aarch64.zip",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2026.12.01"
+      "version": "2026.12.07"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "a3476a3d83e5d184b537f25a28ca42edab903602d9472d8953c94c370c3c6cf9",
-          "size": 19042953,
-          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.01/clj-kondo-2026.12.01-windows-amd64.zip",
+          "sha256": "97244cbdd7ccc92fd82fe45819b7a6cb1dded1716843147dd11381d291366933",
+          "size": 19031500,
+          "url": "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.12.07/clj-kondo-2026.12.07-windows-amd64.zip",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2026.12.01"
+      "version": "2026.12.07"
     }
   },
-  "spec_hash": "40c7dcdb93965955b03ef95f487d22d7fc57cc97bf2cebe5168b10a0e7270a0f"
+  "spec_hash": "3a03bad3fcaa6ae0c7c390c7e70ce20273ec4f282a83327927bf954878f431dd"
 }

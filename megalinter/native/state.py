@@ -40,12 +40,19 @@ def state_lock(home):
 def read_state(home):
     path = state_path(home)
     if not os.path.isfile(path):
-        return {"linters": {}, "runtimes": {}}
+        return {"linters": {}, "installs": {}, "runtimes": {}}
     with open(path, "r", encoding="utf-8") as f:
         state = json.load(f)
     state.setdefault("linters", {})
+    state.setdefault("installs", {})
     state.setdefault("runtimes", {})
     return state
+
+
+# Several versions of MegaLinter share this folder (a git hook keeps the version it was
+# installed with): "installs" has every install, "linters" only the last one of each linter
+def install_key(key, spec_hash):
+    return f"{key}/{spec_hash}"
 
 
 def update_state(home, section, key, value):

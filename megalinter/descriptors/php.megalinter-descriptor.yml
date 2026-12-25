@@ -377,7 +377,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=packagist depName=vimeo/psalm
-          ARG PHP_VIMEO_PSALM_VERSION=7.31.0
+          ARG PHP_VIMEO_PSALM_VERSION=7.36.0
         - |
           RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require vimeo/psalm:${PHP_VIMEO_PSALM_VERSION}
     supported_platforms:
@@ -440,7 +440,11 @@ linters:
       - "phplint mydir -vvv"
     native_install:
       method: binary
-      version: "${PHP_OVERTRUE_PHPLINT_VERSION}"
+      # Not the Docker version: phplint 9.8.4 crashes with "APCu is not enabled" when PHP has no APCu extension,
+      # which is the case of most PHP installs on macOS and Windows (https://github.com/overtrue/phplint/issues/269).
+      # Use "${PHP_OVERTRUE_PHPLINT_VERSION}" again once the version after 9.8.4 is released
+      # renovate: datasource=github-releases depName=overtrue/phplint
+      version: "9.8.3"
       requires:
         - runtime: php
           version: ">=8.2"

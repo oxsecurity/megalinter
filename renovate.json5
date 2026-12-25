@@ -37,22 +37,28 @@
   // forever, while Dependabot applies its 14-day cooldown on the tag release.
   // Lock file maintenance is not enabled for the same reason: a lock file
   // refresh has no release timestamp, so it could never pass minimumReleaseAge.
+  // Exception: the workflows given to the users (installer template, TEMPLATES,
+  // docs) are out of reach of Dependabot, a custom manager below updates them.
   'github-actions': {
     enabled: false,
   },
-  hostRules: [
-    {
-      // repology.org is slow/flaky and frequently times out from the hosted runner.
-      // Without this, a repology ETIMEDOUT raises an ExternalHostError that aborts the
-      // whole repository run (Repository result: external-host-error), silently dropping
-      // all updates and Dependency Dashboard checkbox requests. Treat repology failures
-      // as a normal lookup miss instead of aborting the run.
-      matchHost: 'repology.org',
-      abortOnError: false,
-      timeout: 60000,
-    },
-  ],
   packageRules: [
+    {
+      // Alpine packages installed with apk. .automation/build.py sets the branch from the
+      // Alpine version of the base image (Dockerfile).
+      // No minimumReleaseAge: Alpine deletes a build when it publishes the next one, so
+      // waiting breaks the build of the images.
+      matchManagers: [
+        'custom.regex',
+      ],
+      matchDatasources: [
+        'apk',
+      ],
+      registryUrls: [
+        'https://dl-cdn.alpinelinux.org/alpine?branch=v3.24&components=main,community&arch=x86_64',
+      ],
+      minimumReleaseAge: null,
+    },
     {
       // js-yaml v5+ is ESM-only (dropped CommonJS). yeoman-environment loads the
       // mega-linter-runner custom-flavor generator via require(), which cannot
@@ -75,11 +81,29 @@
       allowedVersions: '<7',
     },
     {
+      // Native mode only (Docker uses the packagist datasource): the phar of phplint
+      // 9.8.4 crashes with "APCu is not enabled" when PHP has no APCu extension
+      // (https://github.com/overtrue/phplint/issues/269). Skip it, take the next one.
+      matchDatasources: [
+        'github-releases',
+      ],
+      matchPackageNames: [
+        'overtrue/phplint',
+      ],
+      allowedVersions: '!/^9\\.8\\.4$/',
+    },
+    {
       // Test fixtures under .automation/test (except the frozen bad/ and .wireit/
       // ones, see ignorePaths) only need to stay current: one weekly grouped PR
       // instead of one PR per fixture dependency.
+      // The uv image is left out: it is released several times a week, so the
+      // "Renovate release cooldown" check would keep the whole group red. The fixtures
+      // get it from the pull request that updates uv in the other Dockerfiles.
       matchFileNames: [
         '.automation/test/**',
+      ],
+      matchPackageNames: [
+        '!ghcr.io/astral-sh/uv',
       ],
       groupName: 'test fixtures',
       schedule: [
@@ -203,22 +227,6 @@
         'betterleaks/betterleaks',
       ],
     },
-    {
-      // npm-package-json-lint-config-default majors require the matching
-      // npm-package-json-lint major (config-default v10 needs linter v11), so
-      // separate PRs can never be merged on their own: group them together.
-      groupName: 'npm-package-json-lint',
-      matchPackageNames: [
-        'npm-package-json-lint',
-        'npm-package-json-lint-config-default',
-      ],
-      matchUpdateTypes: [
-        'digest',
-        'patch',
-        'minor',
-        'major',
-      ],
-    },
   ],
   customManagers: [
     {
@@ -278,6 +286,23 @@
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?) branch=(?<currentValue>[^\\s]+?)\\s+["\']?[A-Za-z0-9_.-]+ @ git\\+[^@\\s]+@(?<currentDigest>[0-9a-f]{40})',
       ],
+    },
+    {
+      customType: 'regex',
+      // Dependabot can not read these files: a template with <%= %> tags, a workflow
+      // outside .github/workflows and a markdown page. The github-releases datasource
+      // dates the releases, so minimumReleaseAge applies to them (github-tags would
+      // also propose tags without release).
+      description: 'Update the SHA-pinned GitHub Actions of the workflows given to the users: installer template, TEMPLATES and documentation',
+      managerFilePatterns: [
+        '/^mega-linter-runner/generators/mega-linter/templates/mega-linter\\.yml$/',
+        '/^TEMPLATES/mega-linter\\.yml$/',
+        '/^docs/install-github\\.md$/',
+      ],
+      matchStrings: [
+        'uses: (?<depName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)',
+      ],
+      datasourceTemplate: 'github-releases',
     },
     {
       customType: 'regex',

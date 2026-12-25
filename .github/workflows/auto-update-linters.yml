@@ -24,8 +24,8 @@ concurrency:
 jobs:
 
   # Audits the community plugins of .automation/plugins.yml: build_help_versions generates their
-  # documentation pages from the results. Read-only and without secrets: it only downloads the
-  # public plugin descriptors. When it fails, the committed results are used
+  # documentation pages from the results. Read-only: it only downloads the public plugin
+  # descriptors and the public data of their repositories. When it fails, the committed results are used
   plugins_audit:
     name: Audit community plugins
     runs-on: ubuntu-latest
@@ -45,6 +45,8 @@ jobs:
       - name: Install MegaLinter
         run: python -m pip install -e . jsonschema
       - name: Audit plugins
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Rate limit of the GitHub API
         run: python .automation/plugins_audit.py
       - name: Upload audit results
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7

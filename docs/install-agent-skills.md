@@ -24,7 +24,7 @@ npx skills add oxsecurity/megalinter/skills -s '*' -y --copy
 
 Then just ask your agent to _"setup megalinter"_ or _"run megalinter and fix the errors"_. The skills handle:
 
-- **megalinter-setup**: install or upgrade MegaLinter on the repository (non-interactive `npx mega-linter-runner --install`)
+- **megalinter-setup**: install or upgrade MegaLinter on the repository (non-interactive `npx mega-linter-runner --install`), or create a [custom flavor](custom-flavors.md) or a [plugin](plugins.md#create-your-own-plugin) on request
 - **megalinter-check**: watch MegaLinter CI jobs (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or run locally with Docker
 - **megalinter-fix**: apply fixes guided by per-linter fix guides, with user confirmation before any exception or push, or, during the setup only, accept today's remaining errors as debt with per-linter thresholds ([details](coding-agents.md#accept-todays-errors-pay-them-back-later))
 - **megalinter**: orchestrate the whole check → fix → re-check loop

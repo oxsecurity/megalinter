@@ -89,7 +89,7 @@ linters:
       dockerfile:
         - |
           # renovate: datasource=github-tags depName=clj-kondo/clj-kondo extractVersion=^v(?<version>.+)$
-          ARG CLJ_KONDO_VERSION=2026.12.01
+          ARG CLJ_KONDO_VERSION=2026.12.07
         - |
           RUN case "$TARGETPLATFORM" in \
                 linux/arm64) \

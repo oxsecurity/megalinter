@@ -13,6 +13,7 @@ from megalinter import Reporter, config, utils
 class TapReporter(Reporter):
     name = "TAP"
     scope = "linter"
+    is_local = True
 
     def __init__(self, params=None):
         # report_type is tap by default

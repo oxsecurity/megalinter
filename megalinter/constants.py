@@ -17,8 +17,9 @@ ML_DOC_URL_DESCRIPTORS_ROOT = f"{ML_DOC_URL}/descriptors"
 
 # Shown everywhere a plugin is listed, loaded or documented
 PLUGIN_TRUST_DISCLAIMER = (
-    "Plugins are maintained by their community authors, not by the MegaLinter team. "
-    "Using a plugin means trusting its author."
+    "Plugins are maintained by their community authors, not by the MegaLinter team, which does "
+    "not review them. A plugin can run any command, read and change your repository, and use the "
+    "credentials it can reach. Using a plugin means trusting its author."
 )
 
 
@@ -42,10 +43,13 @@ DEFAULT_RELEASE = "v10"
 
 # Ruleset used to mask secrets in linter outputs. Vendored from the pinned tag
 # by .automation/vendor_betterleaks_ruleset.py during documentation builds.
+# The script adapts the v2 regexes, written for the linear-time engine of Go, to Python.
 BETTERLEAKS_RULESET_FILE_NAME = "betterleaks-default.toml"
 BETTERLEAKS_RULESET_REPO = "betterleaks/betterleaks"
 # renovate: datasource=github-tags depName=betterleaks/betterleaks
-BETTERLEAKS_RULESET_VERSION = "v1.10.1"
+BETTERLEAKS_RULESET_VERSION = "v2.0.3"
+# Last v1 ruleset: source of the rules that v2 removed or narrowed, still masked
+BETTERLEAKS_V1_RULESET_VERSION = "v1.10.1"
 
 DEFAULT_DOCKERFILE_ARGS: list[str] = [
     "ARG TARGETPLATFORM",
@@ -105,11 +109,11 @@ DEFAULT_DOCKERFILE_GEM_APK_PACKAGES = [
 ]
 
 DEFAULT_DOCKERFILE_PIP_ARGS = [
-    "# renovate: datasource=pypi depName=pip\nARG PIP_PIP_VERSION=26.3",
+    "# renovate: datasource=pypi depName=pip\nARG PIP_PIP_VERSION=26.3.1",
 ]
 
 DEFAULT_DOCKERFILE_PIPENV_ARGS = [
-    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.16.0",
+    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.17.3",
 ]
 
 DEFAULT_DOCKERFILE_RUST_ARGS = [

@@ -24,7 +24,7 @@ from megalinter.native.resolve import (
     unsupported_reason,
 )
 from megalinter.native.runtimes import POLICIES, resolve_requirements
-from megalinter.native.state import read_state, update_state
+from megalinter.native.state import install_key, read_state, update_state
 from megalinter.native.toolchain import (
     Toolchain,
     build_subprocess_env,
@@ -178,31 +178,32 @@ class NativeInstaller:
         except Exception:
             shutil.rmtree(destination, ignore_errors=True)
             raise
-        update_state(
-            self.home,
-            "linters",
-            spec.key,
-            {
-                "dir": destination,
-                "spec_hash": compute_spec_hash(resolved),
-                "platform": self.platform,
-                "path_dirs": result.path_dirs,
-                # A host-provided tool keeps its own version: the pinned one is only compared with it
-                "version": (
-                    None
-                    if effective["method"] == "runtime_provided"
-                    else effective.get("version")
-                ),
-                "env": result.env,
-                "os": current_os_family(),
-            },
-        )
+        spec_hash = compute_spec_hash(resolved)
+        entry = {
+            "dir": destination,
+            "spec_hash": spec_hash,
+            "platform": self.platform,
+            "path_dirs": result.path_dirs,
+            # A host-provided tool keeps its own version: the pinned one is only compared with it
+            "version": (
+                None
+                if effective["method"] == "runtime_provided"
+                else effective.get("version")
+            ),
+            "env": result.env,
+            "os": current_os_family(),
+        }
+        update_state(self.home, "installs", install_key(spec.key, spec_hash), entry)
+        update_state(self.home, "linters", spec.key, entry)
 
     def uninstall(self, spec):
         entry = read_state(self.home)["linters"].get(spec.key)
         if entry is None:
             return False
         shutil.rmtree(os.path.dirname(entry["dir"]), ignore_errors=True)
+        for name in read_state(self.home)["installs"]:
+            if name.startswith(f"{spec.key}/"):
+                update_state(self.home, "installs", name, None)
         update_state(self.home, "linters", spec.key, None)
         return True
 

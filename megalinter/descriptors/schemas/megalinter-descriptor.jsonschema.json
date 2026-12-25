@@ -1784,6 +1784,12 @@
           "native_install": {
             "$ref": "#/definitions/native_install"
           },
+          "can_run_repository_code": {
+            "default": true,
+            "description": "Native mode only: false when no configuration file of the repository can make the linter run code (no plugin, no configuration written in a programming language, no command to call). The git hooks run only these linters in a repository that is not approved on the machine. When in doubt, do not define it",
+            "title": "Can run code of the repository",
+            "type": "boolean"
+          },
           "native_results_cache": {
             "additionalProperties": false,
             "description": "Native mode only: the files the linter found without any problem are not linted again by the next runs while they, the linter, its arguments, its variables and its configuration files stay the same. Declare it only for linters whose result on a file depends only on its content and on the configuration (never on the other files of the repository). config_files lists the configuration files the linter finds by itself, in the folder of a linted file or in one of its parents. Not used in project lint mode, nor when NATIVE_RESULTS_CACHE (or <LINTER_KEY>_NATIVE_RESULTS_CACHE) is false",

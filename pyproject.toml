@@ -22,6 +22,7 @@ dependencies = [
   "atlassian-python-api",
   "gitpython",
   "jsonpickle",
+  "jsonschema",
   "pygithub",
   "pyjwt>=2.12.0",
   "pytablewriter",
@@ -67,7 +68,7 @@ installer = "uv"
 
 [tool.hatch.envs.docs]
 dependencies = [
-  "zensical==0.1.5",
+  "zensical==0.1.6",
   "markdown",
   # Zensical-compatible fork of mike; GitHub-only, not published on PyPI.
   # Kept in sync with .config/python/dev/requirements.txt.

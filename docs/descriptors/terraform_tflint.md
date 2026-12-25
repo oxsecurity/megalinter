@@ -48,7 +48,7 @@ tflint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 ## tflint documentation
 
-- Version in MegaLinter: **0.65.0**
+- Version in MegaLinter: **0.66.0**
 - Visit [Official Web Site](https://github.com/terraform-linters/tflint#readme){target=_blank}
 - See [How to configure tflint rules](https://github.com/terraform-linters/tflint/blob/master/docs/user-guide/config.md){target=_blank}
 - MegaLinter uses `.tflint.hcl` when found in the workspace or in its rules directories, otherwise the first of `.tflint.json` found there
@@ -81,7 +81,7 @@ tflint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 | TERRAFORM_TFLINT_CONFIG_FILE                  | tflint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                                  | `.tflint.hcl`, then `.tflint.json`              |
 | TERRAFORM_TFLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                                       | Workspace folder, then MegaLinter default rules |
 | TERRAFORM_TFLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                                         | `false`                                         |
-| TERRAFORM_TFLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                                   | `0`                                             |
+| TERRAFORM_TFLINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                                         | `0`                                             |
 | TERRAFORM_TFLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                                | `300`                                           |
 | TERRAFORM_TFLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                            | `['tflint']`                                    |
 
@@ -89,12 +89,12 @@ tflint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |                                                                                                                                                                                           Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       129        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)   | Optimized for security                          |        23        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
+|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)   | Optimized for security                          |        23        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        |
 
 ## Behind the scenes
 
@@ -214,7 +214,7 @@ Help Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=ghcr.io/terraform-linters/tflint
-ARG TERRAFORM_TFLINT_VERSION=0.65.0
+ARG TERRAFORM_TFLINT_VERSION=0.66.0
 FROM ghcr.io/terraform-linters/tflint:v${TERRAFORM_TFLINT_VERSION} AS tflint
 COPY --link --from=tflint /usr/local/bin/tflint /usr/bin/
 ```
@@ -243,7 +243,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_linux_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_linux_amd64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_linux_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip &&
       unzip -q "$INSTALL_DIR/tflint_linux_amd64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_linux_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -255,7 +255,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_linux_arm64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_linux_arm64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_linux_arm64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_arm64.zip &&
       unzip -q "$INSTALL_DIR/tflint_linux_arm64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_linux_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -267,7 +267,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_darwin_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_darwin_amd64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_darwin_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_amd64.zip &&
       unzip -q "$INSTALL_DIR/tflint_darwin_amd64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_darwin_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -279,7 +279,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_darwin_arm64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_darwin_arm64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_darwin_arm64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_arm64.zip &&
       unzip -q "$INSTALL_DIR/tflint_darwin_arm64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_darwin_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -291,7 +291,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_windows_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_windows_amd64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_windows_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_windows_amd64.zip &&
       unzip -q "$INSTALL_DIR/tflint_windows_amd64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_windows_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"

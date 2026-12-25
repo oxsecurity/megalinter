@@ -51,7 +51,7 @@ pylint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 ## pylint documentation
 
-- Version in MegaLinter: **4.1.5**
+- Version in MegaLinter: **4.2.0**
 - Visit [Official Web Site](https://pylint.readthedocs.io){target=_blank}
 - See [How to configure pylint rules](https://pylint.readthedocs.io/en/stable/user_guide/configuration/index.html){target=_blank}
 - MegaLinter uses `.pylintrc` when found in the workspace or in its rules directories, otherwise the first of `pylintrc`, `pylintrc.toml`, `.pylintrc.toml` found there
@@ -82,7 +82,7 @@ pylint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 | PYTHON_PYLINT_CONFIG_FILE                  | pylint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                       | `.pylintrc`, then `pylintrc`, `pylintrc.toml`, `.pylintrc.toml` |
 | PYTHON_PYLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                 |
 | PYTHON_PYLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                         |
-| PYTHON_PYLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                             |
+| PYTHON_PYLINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                             |
 | PYTHON_PYLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                           |
 | PYTHON_PYLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['pylint']`                                                    |
 
@@ -101,11 +101,11 @@ Use pylint in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        69        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        69        |
 
 ## Behind the scenes
 
@@ -286,6 +286,7 @@ Reports:
 
   --output-format, -f <format>
                         Set the output format. Available formats are: 'text',
+                        'no-header' (text without module headers),
                         'parseable', 'colorized', 'json2' (improved json
                         format), 'json' (old json format), 'msvs' (visual
                         studio), 'github' (GitHub actions) and 'junit' (JUnit
@@ -546,9 +547,9 @@ Logging:
                         arguments are in logging function parameter format.
                         (default: ('logging',))
   --logging-format-style <old (%) or new ({)>
-                        The type of string formatting that logging methods do.
-                        `old` means using % formatting, `new` is for `{}`
-                        formatting. (default: old)
+                        The string formatting style Pylint expects in logging
+                        calls. `old` means using % formatting, `new` is for
+                        `{}` formatting. (default: old)
 
 Method_args:
   BaseChecker for method_args.
@@ -846,13 +847,13 @@ String:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=pylint
-ARG PIP_PYLINT_VERSION=4.1.5
+ARG PIP_PYLINT_VERSION=4.2.0
 # renovate: datasource=pypi depName=typing-extensions
 ARG PIP_TYPING_EXTENSIONS_VERSION=4.16.0
 ```
 
 - PIP packages (Python):
-  - [pylint==4.1.5](https://pypi.org/project/pylint/4.1.5)
+  - [pylint==4.2.0](https://pypi.org/project/pylint/4.2.0)
   - [typing-extensions==4.16.0](https://pypi.org/project/typing-extensions/4.16.0)
 
 ### Installation without Docker (native mode)
@@ -879,7 +880,7 @@ NATIVE_LINTERS: [PYTHON_PYLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_PYLINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "pylint==4.1.5" "typing-extensions==4.16.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "pylint==4.2.0" "typing-extensions==4.16.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -888,7 +889,7 @@ NATIVE_LINTERS: [PYTHON_PYLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_PYLINT"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "pylint==4.1.5" "typing-extensions==4.16.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "pylint==4.2.0" "typing-extensions==4.16.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

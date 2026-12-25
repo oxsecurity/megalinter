@@ -9,7 +9,7 @@ file_extensions:
 install:
   dockerfile:
     - |-
-      # renovate: datasource=repology depName=alpine_3_24/go versioning=loose
+      # renovate: datasource=apk depName=go
       ARG GO_ALPINE_VERSION=1.26.12-r0
     - |-
       RUN apk add --no-cache \
@@ -139,7 +139,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-tags depName=golangci/golangci-lint
-          ARG GO_GOLANGCI_LINT_VERSION=2.15.0
+          ARG GO_GOLANGCI_LINT_VERSION=2.16.0
         - |
           RUN wget -O- -nv https://golangci-lint.run/install.sh | sh -s "v${GO_GOLANGCI_LINT_VERSION}" \
               && golangci-lint --version
