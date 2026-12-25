@@ -171,7 +171,9 @@ ENV PATH="/node-deps/node_modules/.bin:${PATH}" \
 RUN apk add --no-cache \
     go=${GO_ALPINE_VERSION} \
 # golangci-lint installation
-    && wget -O- -nv https://golangci-lint.run/install.sh | sh -s "v${GO_GOLANGCI_LINT_VERSION}" \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-golangci-lint.sh https://raw.githubusercontent.com/golangci/golangci-lint/refs/tags/v${GO_GOLANGCI_LINT_VERSION}/install.sh \
+    && sh /tmp/install-golangci-lint.sh -b /usr/local/bin "v${GO_GOLANGCI_LINT_VERSION}" \
+    && rm /tmp/install-golangci-lint.sh \
     && golangci-lint --version
 
 #OTHER__END
