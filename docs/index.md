@@ -69,7 +69,7 @@ npx mega-linter-runner --install
 <div class="ml-stats" markdown="0">
 <div class="ml-stat"><strong>129</strong><span>linters, and your own with plugins</span></div>
 <div class="ml-stat"><strong>66</strong><span>languages, and 42 file formats</span></div>
-<div class="ml-stat"><strong>30.5M</strong><span>Docker pulls</span></div>
+<div class="ml-stat"><strong>30.6M</strong><span>Docker pulls</span></div>
 <div class="ml-stat"><strong>6,541</strong><span>repositories use it</span></div>
 </div>
 <!-- home-stats-end -->

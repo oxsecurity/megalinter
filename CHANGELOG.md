@@ -751,6 +751,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [ruff-format](https://github.com/astral-sh/ruff) from 0.17.6 to **0.17.7** on 2026-12-24
   - [ruff](https://github.com/astral-sh/ruff) from 0.17.6 to **0.17.7** on 2026-12-24
   - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.5.0 to **9.5.1** on 2026-12-24
+  - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.62.0 to **1.63.0** on 2026-12-25
+  - [golangci-lint](https://golangci-lint.run/) from 2.15.0 to **2.16.0** on 2026-12-25
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.11 to **0.4.1** on 2026-12-25
+  - [psalm](https://psalm.dev) from Psalm.7.31.0@ to **Psalm.7.36.0@** on 2026-12-25
+  - [pylint](https://pylint.readthedocs.io) from 4.1.5 to **4.2.0** on 2026-12-25
+  - [semgrep](https://semgrep.dev/) from 1.188.0 to **1.189.0** on 2026-12-25
+  - [tflint](https://github.com/terraform-linters/tflint) from 0.65.0 to **0.66.0** on 2026-12-25
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

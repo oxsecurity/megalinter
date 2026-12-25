@@ -205,15 +205,12 @@ Exit Status
 ```dockerfile
 # renovate: datasource=npm depName=secretlint
 ARG NPM_SECRETLINT_VERSION=14.1.0
-# renovate: datasource=npm depName=@secretlint/secretlint-rule-preset-recommend
-ARG NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION=13.1.0
 # renovate: datasource=npm depName=@secretlint/secretlint-formatter-sarif
 ARG NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION=14.1.0
 ```
 
 - NPM packages (node.js):
   - [secretlint@14.1.0](https://www.npmjs.com/package/secretlint/v/14.1.0)
-  - [@secretlint/secretlint-rule-preset-recommend@13.1.0](https://www.npmjs.com/package/@secretlint/secretlint-rule-preset-recommend/v/13.1.0)
   - [@secretlint/secretlint-formatter-sarif@14.1.0](https://www.npmjs.com/package/@secretlint/secretlint-formatter-sarif/v/14.1.0)
 
 ### Installation without Docker (native mode)
@@ -239,7 +236,7 @@ NATIVE_LINTERS: [REPOSITORY_SECRETLINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_SECRETLINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "secretlint@14.1.0" "@secretlint/secretlint-rule-preset-recommend@13.1.0" "@secretlint/secretlint-formatter-sarif@14.1.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "secretlint@14.1.0" "@secretlint/secretlint-formatter-sarif@14.1.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

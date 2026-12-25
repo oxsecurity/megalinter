@@ -48,7 +48,7 @@ tflint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 ## tflint documentation
 
-- Version in MegaLinter: **0.65.0**
+- Version in MegaLinter: **0.66.0**
 - Visit [Official Web Site](https://github.com/terraform-linters/tflint#readme){target=_blank}
 - See [How to configure tflint rules](https://github.com/terraform-linters/tflint/blob/master/docs/user-guide/config.md){target=_blank}
 - MegaLinter uses `.tflint.hcl` when found in the workspace or in its rules directories, otherwise the first of `.tflint.json` found there
@@ -214,7 +214,7 @@ Help Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=ghcr.io/terraform-linters/tflint
-ARG TERRAFORM_TFLINT_VERSION=0.65.0
+ARG TERRAFORM_TFLINT_VERSION=0.66.0
 FROM ghcr.io/terraform-linters/tflint:v${TERRAFORM_TFLINT_VERSION} AS tflint
 COPY --link --from=tflint /usr/local/bin/tflint /usr/bin/
 ```
@@ -243,7 +243,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_linux_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_linux_amd64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_linux_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip &&
       unzip -q "$INSTALL_DIR/tflint_linux_amd64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_linux_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -255,7 +255,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_linux_arm64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_linux_arm64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_linux_arm64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_arm64.zip &&
       unzip -q "$INSTALL_DIR/tflint_linux_arm64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_linux_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -267,7 +267,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_darwin_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_darwin_amd64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_darwin_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_amd64.zip &&
       unzip -q "$INSTALL_DIR/tflint_darwin_amd64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_darwin_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -279,7 +279,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_darwin_arm64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_darwin_arm64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_darwin_arm64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_darwin_arm64.zip &&
       unzip -q "$INSTALL_DIR/tflint_darwin_arm64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_darwin_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -291,7 +291,7 @@ NATIVE_LINTERS: [TERRAFORM_TFLINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TFLINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tflint_windows_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.65.0/tflint_windows_amd64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/tflint_windows_amd64.zip" https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_windows_amd64.zip &&
       unzip -q "$INSTALL_DIR/tflint_windows_amd64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/tflint_windows_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
