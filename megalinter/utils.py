@@ -171,10 +171,10 @@ def get_excluded_directories(request_id):
     excluded_dirs += config.get_list(request_id, "ADDITIONAL_EXCLUDED_DIRECTORIES", [])
     # Always excluded, even when EXCLUDED_DIRECTORIES is overridden. The git hooks have their
     # own report folder: the reports of the other runs are not files to lint
-    excluded_dirs += [
-        get_report_output_folder_name(request_id),
-        *os.environ.get("MEGALINTER_REPOSITORY_REPORT_FOLDERS", "").split(","),
-    ]
+    excluded_dirs += [get_report_output_folder_name(request_id)]
+    hook_exclusions = os.environ.get("MEGALINTER_REPOSITORY_REPORT_FOLDERS", "")
+    if hook_exclusions != "":
+        excluded_dirs += hook_exclusions.split(",")
     result = set(excluded_dirs)
     _excluded_directories_cache[cache_key] = result
     return result

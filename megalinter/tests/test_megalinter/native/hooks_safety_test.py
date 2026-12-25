@@ -10,7 +10,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from megalinter import Linter, cli, config, linter_processes
+from megalinter import Linter, cli, config, linter_processes, utils
 from megalinter.native import approval, context, hooks, long_command
 from megalinter.native.catalog import load_native_specs
 from megalinter.native.context import NativeError, current_platform
@@ -559,6 +559,14 @@ class InstallTest(GitRepositoryTestCase):
 
 
 class HookRunTest(unittest.TestCase):
+    def test_other_runs_exclude_the_same_folders_as_before(self):
+        config.set_config("exclusions-test", {"EXCLUDED_DIRECTORIES": ["x"]})
+        self.addCleanup(config.delete, "exclusions-test")
+        self.assertEqual(
+            utils.get_excluded_directories("exclusions-test"),
+            {"x", utils.get_report_output_folder_name("exclusions-test")},
+        )
+
     def test_failed_linters_are_named(self):
         linters = [
             SimpleNamespace(name="A", return_code=1, apply_fixes=False, files=["a"]),
