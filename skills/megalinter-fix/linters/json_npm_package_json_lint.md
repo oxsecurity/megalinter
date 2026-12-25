@@ -53,7 +53,7 @@ Set a rule severity to `"off"` (or `"warning"` to keep it non-blocking) in the c
 }
 ```
 
-Shared configurations can be reused with `"extends": "npm-package-json-lint-config-default"`.
+Shared configurations can be reused with `"extends": "<package-name>"`, when the package is installed (for example with `JSON_NPM_PACKAGE_JSON_LINT_PRE_COMMANDS`).
 
 To skip whole files, list gitignore-style patterns in the ignore file at the project root (one pattern per line, e.g. `fixtures/**/package.json`), or point the CLI to another location with `--ignorePath`.
 

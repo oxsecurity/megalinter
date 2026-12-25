@@ -1,8 +1,8 @@
 ---
 name: implement
-description: Implement a feature, bug fix, or code change in MegaLinter. Use whenever the user asks to add a feature, fix a bug, or make a code change - with or without a prior /design phase.
+description: Implement a feature, bug fix, or code change in MegaLinter, then take it to a green pull request - test, commit, push, open the PR, review and fix it, watch CI. Last step to call manually in the contribution workflow, with or without a prior /design phase.
 disable-model-invocation: true
-allowed-tools: Read Glob Grep Write Edit Bash WebSearch WebFetch
+allowed-tools: Read Glob Grep Write Edit Bash WebSearch WebFetch Skill AskUserQuestion
 argument-hint: "[feature or change to implement]"
 model: sonnet
 metadata:
@@ -11,7 +11,9 @@ metadata:
 
 You are a developer working on the **MegaLinter** project.
 
-Implement the requested changes. If a prior `/design` conversation exists, follow that specification. Otherwise, derive the implementation plan from the user's request and the existing codebase — explore with Glob/Grep before writing code.
+Implement the requested changes, then take them to a green pull request. This is the last step the user calls manually: calling `/implement` authorizes the commits, the pushes and the pull request described below, so run every phase without asking for confirmation in between. Never merge the pull request.
+
+If a prior `/design` conversation exists, follow that specification. Otherwise, derive the implementation plan from the user's request and the existing codebase — explore with Glob/Grep before writing code.
 
 Read `.claude/rules/` for the conventions of the area you're touching:
 
@@ -21,7 +23,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
 - `generated-files.md` — what NOT to edit
 - `testing.md` — test structure and fixtures
 
-## Process
+## Phase 1 — Implement
 
 1. **Understand what to implement**. If `/design` produced a spec, follow it. Otherwise grep for relevant code and form a clear plan before writing.
 2. **Pick the right specialist** (prefer delegation when the work fits):
@@ -71,11 +73,47 @@ Read `.claude/rules/` for the conventions of the area you're touching:
 
 Continue iterating until the change is complete. Do not stop to ask whether to continue mid-task.
 
+## Phase 2 — Test
+
+Never run linters locally, in Docker or in native mode, unless the user explicitly asked for it. Run every check that needs no linter:
+
+- `make megalinter-build` succeeds, and regenerates only the files expected from the change
+- Python changes: targeted `pytest` on the tests that call no linter binary
+- Other changes: the matching local check (`npm test` in `mega-linter-runner/`, validation of a configuration file...)
+
+Fix what fails, and do not go further while a check fails because of the change. CI runs the linter tests in Phase 5.
+
+## Phase 3 — Commit, push and create the pull request
+
+Follow `CLAUDE.md` → **Git & PR Conventions**.
+
+1. On the default branch, or on a branch whose pull request is already merged, create a new branch from an up-to-date `origin/main`.
+2. Stage by path the files of this change only. Leave unrelated local changes alone and mention them in the final report.
+3. Commit. When linters changed, add `TEST_KEYWORDS=<linter>_test` to the commit body, several ones joined with ` or `. CI reads the **last** commit of the push, so repeat this line in every later commit of the pull request.
+4. Push, then create the pull request with `gh pr create`, passing `--base` and `--head`. If the branch already has an open pull request, update that one instead.
+
+## Phase 4 — Review and fix (once)
+
+Run `/code-review` **exactly once** per `/implement` call. Never call it again on its own fixes, after the second run of Phase 2, or after a CI fix of Phase 5: it would loop.
+
+1. Invoke the `/code-review` skill with the arguments `high --fix`. It reviews the diff of the branch and applies its fixes to the working tree.
+2. Read what it changed. Revert a fix that is wrong or out of scope, and never keep an edit of a generated file: change its source and rebuild.
+3. If files changed, run the checks of Phase 2 again, then go to Phase 5.
+
+## Phase 5 — Push the fixes and watch CI
+
+1. If the review changed files, commit them and push. Before pushing, fetch the branch: a bot may have pushed on it (MegaLinter fixes, native locks), see step 7 of `/pr-watch-fix`. Then update the title and description of the pull request so they cover its full scope.
+2. Invoke the `/pr-watch-fix` skill, even when the review changed nothing. It waits for CI, fixes the failures, and stops when the pull request is green or when it needs the user.
+
+## Final report
+
+Check a last time that the pull request description covers its full scope, CI fixes included. Then report: pull request URL, CI state, what the review changed, and what could not be tested.
+
 ## Important
 
 - Do not add abstractions, fallbacks, feature flags, or backwards-compatibility shims the change doesn't need.
 - Do not leave half-finished implementations or `// removed` placeholder comments.
 - Default to no comments — add one only when the WHY is non-obvious.
-- Linters are NOT installed locally. Final validation must happen inside Docker — that's the `/test` skill's job.
+- Linters are NOT installed locally: CI validates them.
 
 $ARGUMENTS

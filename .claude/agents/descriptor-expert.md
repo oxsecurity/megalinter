@@ -258,4 +258,4 @@ Every linter MUST have two test files in `.automation/test/<test_folder>/`:
 1. Run `make megalinter-build` to regenerate Dockerfiles, test classes, schemas
 2. **Do NOT run `make megalinter-build-with-doc`** — documentation is handled by auto-update workflows and generating it in PRs causes merge conflicts
 3. Update `CHANGELOG.md` in the **repository root**
-4. Test inside Docker (linters are not installed locally)
+4. Let CI run the linter tests (linters are not installed locally, and run in Docker or in native mode only on explicit user request)
