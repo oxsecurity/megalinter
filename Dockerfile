@@ -43,7 +43,7 @@ ARG REPOSITORY_BETTERLEAKS_VERSION=v1.10.1
 # renovate: datasource=docker depName=trufflesecurity/trufflehog
 ARG REPOSITORY_TRUFFLEHOG_VERSION=3.100.1
 # renovate: datasource=github-tags depName=mongodb/kingfisher
-ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
+ARG REPOSITORY_KINGFISHER_VERSION=2.25.0
 # renovate: datasource=docker depName=jdkato/vale
 ARG SPELL_VALE_VERSION=v3.30.0
 # renovate: datasource=docker depName=lycheeverse/lychee
@@ -316,7 +316,7 @@ ARG NPM_PYRIGHT_VERSION=1.1.414
 # renovate: datasource=pypi depName=ruff
 ARG PIP_RUFF_VERSION=0.17.7
 # renovate: datasource=pypi depName=ty
-ARG PIP_TY_VERSION=1.2.0
+ARG PIP_TY_VERSION=1.4.0
 # renovate: datasource=github-tags depName=nxadm/rakudo-pkg extractVersion=^v(?<version>.+)$
 ARG RAKU_RAKU_VERSION=2026.11
 ARG RAKU_RAKU_ALPINE_VERSION=3.23
