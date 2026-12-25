@@ -1270,6 +1270,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Remote configuration fetches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings-acting-on-your-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Settings acting on your machine
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12813,6 +12830,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Remote configuration fetches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings-acting-on-your-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Settings acting on your machine
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -12941,9 +12975,24 @@
 <p>In <a href="../install-native/">native mode</a>, the analyzed repository is not trusted unless you pass <code>--trust-repo-commands</code>:</p>
 <ul>
 <li>Its remote <code>LINTER_RULES_PATH</code>, <code>EXTENDS</code> and <code>PLUGINS</code> are ignored (a <code>LINTER_RULES_PATH</code> set in the environment is used)</li>
+<li>The linter configuration and ignore files it chooses outside of the repository are ignored</li>
 <li>The servers it declares in its configuration (variables ending with <code>_URL</code>, <code>URI</code>, <code>_HOST</code>, <code>_SITE</code>, <code>_ENDPOINT</code> or <code>_API_BASE</code>, such as <code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code> or <code>SYSTEM_COLLECTIONURI</code>) are ignored, so that it can not send the credentials of your environment to a server of its choice. Set them in the environment instead</li>
 <li>The <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code> it declares are ignored, so that it can not replace a linter by another program. Set them in the environment instead</li>
 </ul>
+<h3 id="settings-acting-on-your-machine">Settings acting on your machine</h3>
+<p>For the same reason, native mode ignores these settings when they come from the configuration of the analyzed repository, and displays a warning naming them. Set them in the environment instead:</p>
+<ul>
+<li><code>MEGALINTER_HOME</code> and <code>NATIVE_INSTALL_RUNTIMES</code>: where linters are installed, and whether runtimes are installed without asking</li>
+<li><code>NATIVE_ENV_ALLOWLIST</code>, <code>&lt;LINTER&gt;_UNSECURED_ENV_VARIABLES</code>, <code>TERRAFORM_TFLINT_SECURED_ENV</code> and <code>SECURED_ENV_VARIABLES_DEFAULT</code>: which variables of your environment the linters receive (<code>SECURED_ENV_VARIABLES</code>, which only hides more of them, is still used)</li>
+<li>System variables: <code>PATH</code>, <code>HOME</code>, <code>JAVA_HOME</code>, <code>PERL5LIB</code>, <code>HTTPS_PROXY</code>, <code>SSL_CERT_FILE</code>...</li>
+<li>Variables making programs load other code: <code>LD_PRELOAD</code>, <code>NODE_OPTIONS</code>, <code>PYTHONPATH</code>, <code>BASH_ENV</code>, <code>JAVA_TOOL_OPTIONS</code>...</li>
+<li><code>GITLAB_CUSTOM_CERTIFICATE</code> and <code>GITLAB_CERTIFICATE_PATH</code></li>
+<li><code>DEFAULT_WORKSPACE</code>, <code>GITHUB_WORKSPACE</code>, <code>GITHUB_OUTPUT</code> and <code>GITHUB_STEP_SUMMARY</code></li>
+<li><code>BITBUCKET_BRANCH</code> and <code>SYSTEM_PULLREQUEST_SOURCEBRANCH</code>: the branch where the fixes are pushed</li>
+<li><code>REPORT_OUTPUT_FOLDER</code>, when it is not a subfolder of the workspace, or is in a <code>.git</code> folder</li>
+<li><code>LOG_FILE</code> and the file names and subfolders of the reporters, when they leave the report folder or name a <code>.git</code> folder</li>
+</ul>
+<p>MegaLinter also stops when the report folder is inside the repository and contains (or is) a symbolic link leading outside of it.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p><code>.mega-linter.yml</code> is <strong>trusted input</strong> when MegaLinter runs in Docker: it can run commands (<code>PRE_COMMANDS</code>), load plugins and extend remote configurations. If you lint pull requests from untrusted authors, do not give the job secrets or access to an internal network.</p>
@@ -12954,6 +13003,7 @@
 <div class="highlight"><pre><span></span><code><span class="nt">TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITHUB_TOKEN</span><span class="w"> </span><span class="c1"># Can contain string only, not regex</span>
 </code></pre></div>
+<p>In <a href="../install-native/">native mode</a>, define it in the environment: it is <a href="#settings-acting-on-your-machine">ignored in <code>.mega-linter.yml</code></a> unless you trust the repository.</p>
 
 
 

@@ -12986,7 +12986,8 @@
 <span class="w">        </span><span class="nt">stages</span><span class="p">:</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">push</span>
 </code></pre></div>
-<p>To lint without Docker, use the <code>megalinter-native-incremental</code> and <code>megalinter-native-full</code> hooks instead: see <a href="https://megalinter.io/latest/install-native/#pre-commit-hook">Pre-commit hook in native mode</a>.</p>
+<p>To check your commits without Docker and without the pre-commit framework, run <code>mega-linter-runner --install-hooks</code>: see <a href="https://megalinter.io/latest/install-native/#git-hooks">Git hooks</a>.</p>
+<p>To lint without Docker with pre-commit, use the <code>megalinter-native-incremental</code> and <code>megalinter-native-full</code> hooks instead: see <a href="https://megalinter.io/latest/install-native/#pre-commit-hook">Pre-commit hook in native mode</a>.</p>
 <p>See <a href="https://github.com/oxsecurity/megalinter/blob/main/.pre-commit-hooks.yaml"><code>.pre-commit-hooks.yaml</code></a> for more details.</p>
 <h2 id="usage">Usage</h2>
 <div class="highlight"><pre><span></span><code>mega-linter-runner<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span><span class="o">[</span>FILES<span class="o">]</span>
@@ -13058,7 +13059,7 @@
 </tr>
 <tr>
 <td><code>-r</code> <br/> <code>--release</code></td>
-<td>Docker: image tag to use (if not set, the <code>MEGALINTER_VERSION</code> property of <code>.mega-linter.yml</code> is used when defined). Native: version of the <code>megalinter</code> PyPI package, <code>beta</code> or an exact version (<code>MEGALINTER_VERSION</code> is not read)</td>
+<td>Docker: image tag to use (if not set, the <code>MEGALINTER_VERSION</code> property of <code>.mega-linter.yml</code> is used when defined). Native: version of the <code>megalinter</code> PyPI package, <code>beta</code> or an exact version (default: <code>NATIVE_VERSION</code> of <code>.mega-linter.yml</code>)</td>
 <td>Docker: <code>latest</code>, native: <code>beta</code></td>
 </tr>
 <tr>
@@ -13129,6 +13130,31 @@
 <tr>
 <td><code>--list-linters</code></td>
 <td>[beta] Show the native status of every linter (installed, available, unsupported on this platform...)</td>
+<td><!-- --></td>
+</tr>
+<tr>
+<td><code>--install-hooks</code></td>
+<td>[beta] Install git hooks running the linters of <code>NATIVE_LINTERS</code>, <strong>without the pre-commit framework</strong>: <code>pre-commit</code> (default, checks the staged files) and <code>pre-push</code> (whole repository), given as arguments. See <a href="https://megalinter.io/latest/install-native/#git-hooks">Git hooks</a></td>
+<td><!-- --></td>
+</tr>
+<tr>
+<td><code>--uninstall-hooks</code></td>
+<td>[beta] Remove the git hooks installed by <code>--install-hooks</code></td>
+<td><!-- --></td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>With <code>--install-hooks</code>: replace the existing git hooks. They are kept, and <code>--uninstall-hooks</code> puts them back</td>
+<td><!-- --></td>
+</tr>
+<tr>
+<td><code>--approve-repo</code></td>
+<td>[beta] Approve the current repository on this machine: its <code>PRE_COMMANDS</code> / <code>POST_COMMANDS</code> run in native mode, and the git hooks run the linters able to execute its code. Asked again when its configuration changes</td>
+<td><!-- --></td>
+</tr>
+<tr>
+<td><code>--revoke-repo</code></td>
+<td>[beta] Remove the approval given with <code>--approve-repo</code></td>
 <td><!-- --></td>
 </tr>
 <tr>

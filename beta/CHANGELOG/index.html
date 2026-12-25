@@ -16165,6 +16165,15 @@
 <li>In <a href="https://megalinter.io/latest/install-native/">native mode</a>, without <code>--trust-repo-commands</code>, a remote <code>LINTER_RULES_PATH</code> declared by the analyzed repository is ignored, and so are the <strong>servers it declares</strong> (<code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code>...) and its <strong><code>&lt;LINTER&gt;_CLI_EXECUTABLE</code></strong>: set them in the environment instead</li>
 </ul>
 </li>
+<li><strong>Native mode ignores more settings of the analyzed repository</strong>, unless you pass <code>--trust-repo-commands</code>: the ones acting on your machine are read only from the environment, see <a href="https://megalinter.io/latest/install-native/#security-model">Security model</a>. If your <code>.mega-linter.yml</code> defines one of them, a warning names it: move it to the environment<ul>
+<li><code>MEGALINTER_HOME</code>, <code>NATIVE_ENV_ALLOWLIST</code>, <code>NATIVE_INSTALL_RUNTIMES</code>, <code>&lt;LINTER&gt;_UNSECURED_ENV_VARIABLES</code> and <code>SECURED_ENV_VARIABLES_DEFAULT</code></li>
+<li>System variables such as <code>PATH</code>, <code>JAVA_HOME</code> or <code>HTTPS_PROXY</code>, and the ones loading code in programs, such as <code>LD_PRELOAD</code> or <code>NODE_OPTIONS</code></li>
+<li><code>GITLAB_CUSTOM_CERTIFICATE</code> and <code>GITLAB_CERTIFICATE_PATH</code></li>
+<li><code>BITBUCKET_BRANCH</code> and <code>SYSTEM_PULLREQUEST_SOURCEBRANCH</code>, the branch where fixes are pushed</li>
+<li><code>REPORT_OUTPUT_FOLDER</code> when it is outside of the workspace, and report file names leaving the report folder. The run stops when a <strong>symbolic link</strong> of the repository would make reports written elsewhere</li>
+<li>The same applies to the MegaLinter server</li>
+</ul>
+</li>
 <li><strong>Relative <code>EXTENDS</code> in a remote configuration</strong> is now resolved against the URL of that configuration, instead of being read from your workspace: a shared config can extend another file of its own repository, at any level, also when it is the remote <code>MEGALINTER_CONFIG</code>. See <a href="https://megalinter.io/latest/config-file/#extend-another-configuration-file">Extend another configuration file</a>. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/2371">#2371</a><ul>
 <li>If your remote config relied on reading a file of the analyzed repository, the run now stops with <code>Unable to retrieve EXTENDS config file</code>: list this file in the <code>EXTENDS</code> of the repository's <code>.mega-linter.yml</code>, or set <code>EXTENDS</code> in the environment of the job when you use a remote <code>MEGALINTER_CONFIG</code></li>
 <li>Relative paths in a local config, or in the <code>EXTENDS</code> environment variable, are still read from the workspace</li>
@@ -16197,6 +16206,15 @@
 <li>
 <p>Core</p>
 <ul>
+<li><strong>Git hooks without the pre-commit framework</strong> (native mode, beta): <code>npx mega-linter-runner@beta --install-hooks</code> checks each commit with your <code>NATIVE_LINTERS</code>, see <a href="https://megalinter.io/latest/install-native/#git-hooks">Git hooks</a><ul>
+<li>Only the <strong>staged content</strong> is checked, fixes are added to the commit, and your unstaged changes are kept as they are. A <code>pre-push</code> hook is available too</li>
+<li><strong>Secure by default</strong>: until you approve a repository with <code>--approve-repo</code>, the hooks skip the linters able to run its code (eslint, pylint...). The approval ends when its configuration changes</li>
+<li><strong>Nothing leaves your machine</strong>: the hooks only write to the console and to report files, whatever the reporters of the repository</li>
+<li><code>--approve-repo</code> also allows the <code>PRE_COMMANDS</code> / <code>POST_COMMANDS</code> of the repository in native mode, for your own checks</li>
+<li>The <code>megalinter-native-*</code> hooks for <a href="https://megalinter.io/latest/install-native/#pre-commit-hook">pre-commit</a> are still available</li>
+</ul>
+</li>
+<li>New <strong><code>NATIVE_VERSION</code></strong> variable, to run the same version of MegaLinter on the machines of all contributors, see <a href="https://megalinter.io/latest/install-native/#pin-the-version">Pin the version</a></li>
 <li>
 <p><strong>Faster repeated runs in native mode</strong>, see <a href="https://megalinter.io/latest/install-native/#faster-repeated-runs">Faster repeated runs</a>:</p>
 <ul>
@@ -16569,6 +16587,8 @@
 </ul>
 </li>
 <li><strong>Native mode and server</strong>: the <code>PRE_COMMANDS</code> and <code>POST_COMMANDS</code> of a repository you did not trust are now <strong>always skipped</strong>, whatever they contain. Update MegaLinter if you use native mode or the server</li>
+<li><strong>Native mode and server</strong>: a repository you did not trust can no longer choose linter configuration files <strong>outside of its own folder</strong>. To share rules between repositories, set <code>LINTER_RULES_PATH</code> in the environment</li>
+<li><strong>Native mode</strong>: file names starting with <code>-</code> or <code>@</code> are no longer read as options by the linters</li>
 <li><strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code> now says what it does</strong>: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is <em>below</em> the value, so the value itself already fails the run<ul>
 <li>To accept the errors you have today without failing, set it to that number plus one</li>
 <li>The schema description now says so too, and no existing configuration changes meaning</li>
@@ -16912,6 +16932,7 @@
 <li>
 <p>mega-linter-runner</p>
 <ul>
+<li>New options <strong><code>--install-hooks</code></strong>, <code>--uninstall-hooks</code>, <strong><code>--approve-repo</code></strong> and <code>--revoke-repo</code>, see <a href="https://megalinter.io/latest/install-native/#git-hooks">Git hooks</a></li>
 <li>New <strong><code>--check-plugin</code></strong>: plugin authors can check their descriptor, local or online, against the <a href="https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter">requirements of the plugins catalog</a> before publishing it, without Docker. It also reports the install instructions that do not work in a plugin</li>
 <li><strong><code>--custom-flavor-setup --no-prompt</code></strong> now asks nothing: the linters come from <code>--custom-flavor-linters</code>, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts</li>
 <li>
@@ -16959,6 +16980,7 @@
 <li>
 <p>Agent Skills</p>
 <ul>
+<li><strong>megalinter-setup</strong> now proposes the git hooks of MegaLinter, without the pre-commit framework, when the repository does not use it</li>
 <li><strong>megalinter-setup</strong> can now <strong>create a <a href="https://megalinter.io/latest/plugins/#create-your-own-plugin">MegaLinter plugin</a></strong> for a tool MegaLinter does not embed, or for the rules of your own project: ask your agent to "create a MegaLinter plugin"<ul>
 <li>It writes the descriptor, checks it with <code>--check-plugin</code>, <strong>tests it on good and bad files</strong>, and enables it in your repository</li>
 <li>If you want, it publishes the plugin and proposes it for the plugins catalog, asking before each push or pull request</li>
@@ -17094,6 +17116,7 @@
 <li>
 <p>CI</p>
 <ul>
+<li><code>test-native.yml</code> tests the git hooks on Linux, macOS and Windows with real commits, pushes, interruptions and repositories trying to run code (<code>.automation/test_native_hooks.sh</code>), and native mode on a pinned copy of <a href="https://github.com/oxsecurity/megalinter-demo">megalinter-demo</a>, which must report the same errors as Docker (<code>.automation/test_native_demo.sh</code>)</li>
 <li><strong>Renovate</strong> reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait. The build keeps the Alpine branch in sync with the base image</li>
 <li><strong>Build &amp; Deploy - BETA Flavors</strong> builds the flavors <strong>per platform</strong>, like BETA/Linters:<ul>
 <li>Each platform image is pushed by digest, then a <strong>BETA/Flavors Merge</strong> job publishes the <code>beta</code> manifest list of each flavor once every build is done</li>

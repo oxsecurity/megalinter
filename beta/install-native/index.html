@@ -1033,6 +1033,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#git-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Git hooks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Git hooks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#security-of-the-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Security of the hooks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#approve-a-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Approve a repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pin-the-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pin the version
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pre-commit-hook" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13071,6 +13121,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#git-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Git hooks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Git hooks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#security-of-the-hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Security of the hooks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#approve-a-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Approve a repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pin-the-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pin the version
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pre-commit-hook" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13174,7 +13274,7 @@ npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--nati
 </code></pre></div>
 </li>
 </ol>
-<p>While native mode is in beta, use the beta of <code>mega-linter-runner</code> (<code>@beta</code>): released versions older than native mode do not know these options. Native mode uses the latest beta of MegaLinter by default: pass <code>--release &lt;version&gt;</code> only to pin an exact version.</p>
+<p>While native mode is in beta, use the beta of <code>mega-linter-runner</code> (<code>@beta</code>): released versions older than native mode do not know these options. Native mode uses the latest beta of MegaLinter by default: define <code>NATIVE_VERSION</code> in <code>.mega-linter.yml</code> to <a href="#pin-the-version">pin an exact version</a>, or pass <code>--release &lt;version&gt;</code>.</p>
 <p>The linter keys are the ones used everywhere else in MegaLinter (<code>ENABLE_LINTERS</code>, <code>DISABLE_LINTERS</code>...). Each <a href="../supported-linters/">linter page</a> has a "native mode" section with its key and the platforms it supports.</p>
 <h2 id="how-the-runner-and-megalinter-fit-together">How the runner and megalinter fit together</h2>
 <p>Two programs, one job each:</p>
@@ -13323,8 +13423,10 @@ git<span class="w"> </span>reset<span class="w"> </span>--hard
 <p>Each teammate on Windows does the same once, after pulling the commit. <code>git ls-files --eol</code> shows the line endings of each file: <code>w/lf</code> is what you want.</p>
 <h2 id="security-model">Security model</h2>
 <ul>
-<li>Commands declared by the analyzed repository (<code>PRE_COMMANDS</code>, <code>POST_COMMANDS</code>), <code>PLUGINS</code>, remote <code>EXTENDS</code>, remote <code>LINTER_RULES_PATH</code> / <code>&lt;LINTER&gt;_RULES_PATH</code>, <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code> and the servers it declares (<code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code>... see <a href="../config-variables-security/#remote-configuration-fetches">remote configuration fetches</a>) are <strong>ignored</strong> in native mode, because they would run on your machine with your privileges. Use <code>--trust-repo-commands</code> (or <code>NATIVE_TRUST_REPO_COMMANDS=true</code> in the environment, never in <code>.mega-linter.yml</code>) only for a repository you fully trust. It is not available with <code>--native-setup</code>: set up native mode first, then run <code>--native --trust-repo-commands</code>.</li>
-<li>Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with <code>NATIVE_ENV_ALLOWLIST</code>.</li>
+<li>Commands declared by the analyzed repository (<code>PRE_COMMANDS</code>, <code>POST_COMMANDS</code>), <code>PLUGINS</code>, remote <code>EXTENDS</code>, remote <code>LINTER_RULES_PATH</code> / <code>&lt;LINTER&gt;_RULES_PATH</code>, <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code> and the servers it declares (<code>OPENAI_BASE_URL</code>, <code>API_REPORTER_URL</code>, <code>JIRA_URL</code>... see <a href="../config-variables-security/#remote-configuration-fetches">remote configuration fetches</a>) are <strong>ignored</strong> in native mode, because they would run on your machine with your privileges. Use <code>--trust-repo-commands</code> (or <code>NATIVE_TRUST_REPO_COMMANDS=true</code> in the environment, never in <code>.mega-linter.yml</code>) only for a repository you fully trust. To allow only its commands, until its configuration changes, <a href="#approve-a-repository">approve it</a>. It is not available with <code>--native-setup</code>: set up native mode first, then run <code>--native --trust-repo-commands</code>.</li>
+<li>Linter configuration and ignore files <strong>outside of the repository</strong> are ignored when the repository chooses them (<code>&lt;LINTER&gt;_CONFIG_FILE</code>, <code>LINTER_RULES_PATH</code>, symbolic links). Set <code>LINTER_RULES_PATH</code> in the environment to use yours.</li>
+<li>Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with <code>NATIVE_ENV_ALLOWLIST</code>, in the environment.</li>
+<li>The settings of <code>.mega-linter.yml</code> acting on your machine are <strong>ignored</strong> too, with a warning: set them in the environment (<code>export NATIVE_ENV_ALLOWLIST=MY_VAR</code>, or <code>--env</code> of <code>mega-linter-runner</code>), or trust the repository. See <a href="../config-variables-security/#settings-acting-on-your-machine">the complete list</a>.</li>
 <li>Native mode refuses to run when <code>MEGALINTER_HOME</code> belongs to another user or is writable by others.</li>
 <li>The <code>megalinter</code> Python package is installed by <code>mega-linter-runner</code> after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.</li>
 </ul>
@@ -13363,6 +13465,14 @@ git<span class="w"> </span>reset<span class="w"> </span>--hard
 <td style="text-align: left;">Show the native status of every linter</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>mega-linter-runner --install-hooks [HOOK...]</code></td>
+<td style="text-align: left;">Install the <a href="#git-hooks">git hooks</a> (<code>--uninstall-hooks</code> removes them)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>mega-linter-runner --approve-repo</code></td>
+<td style="text-align: left;"><a href="#approve-a-repository">Approve the repository</a> (<code>--revoke-repo</code> removes the approval)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>mega-linter-runner --doctor</code></td>
 <td style="text-align: left;">Check Git Bash, uv, runtimes and the install folder</td>
 </tr>
@@ -13383,8 +13493,71 @@ mega-linter-runner<span class="w"> </span>--native<span class="w"> </span>--rele
 <p>Upgrade it with the same <code>npm install -g</code> command.</p>
 <p>With <code>--release beta</code>, the runner looks for a new beta on PyPI at most once an hour: the runs in between start the installed beta without downloading the list of releases. Pass an exact version to <code>--release</code> to never contact PyPI once it is installed.</p>
 <p>MegaLinter runs the linters in parallel <strong>threads</strong>: they start instantly, where a worker process loaded MegaLinter again (about a second on Windows and macOS). Each linter still runs in its own process, so the linters use all your cores.</p>
+<h2 id="git-hooks">Git hooks</h2>
+<p>Native mode is fast enough to check each commit. MegaLinter installs its git hooks itself, so you do not need another tool:</p>
+<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--native-setup<span class="w">    </span><span class="c1"># once by repository: choose the linters</span>
+npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--install-hooks<span class="w">   </span><span class="c1"># once by clone</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Hook</th>
+<th style="text-align: left;">What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>pre-commit</code> (default)</td>
+<td style="text-align: left;">The <strong>staged files</strong>, with the linters of <code>NATIVE_LINTERS</code>, except the ones running in project mode. Their fixes are added to the commit</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pre-push</code></td>
+<td style="text-align: left;">The whole repository, with all the linters of <code>NATIVE_LINTERS</code>. Nothing is fixed</td>
+</tr>
+</tbody>
+</table>
+<p>Choose them with <code>--install-hooks pre-commit pre-push</code>.</p>
+<ul>
+<li><strong>What you commit is what is checked</strong>: when a file has other changes that are not staged, its staged content is linted, then your changes are put back. If the hook is killed, the next one (or <code>--uninstall-hooks</code>) puts them back</li>
+<li>In a merge, only the files that differ from the merged branch are checked</li>
+<li><strong>Your unstaged changes are never fixed</strong>: when such a file needs a fix, the commit stops, and the fixed version is kept next to it in <code>~/.megalinter</code></li>
+<li>Fixes follow <code>APPLY_FIXES</code> of your configuration (<code>all</code> when it is not defined). Only the files fixed by a linter are added to the commit, not what you save in your editor meanwhile</li>
+<li><code>git commit &lt;files&gt;</code> stops when a file is fixed: check it, then commit again</li>
+<li>Skip a linter once with <code>DISABLE_LINTERS=PYTHON_BLACK git commit</code>, or the hook with <code>git commit --no-verify</code></li>
+<li>Run the hook without committing with <code>git hook run pre-commit</code></li>
+<li>Upgrade: run <code>--install-hooks</code> again, it renews all the MegaLinter hooks of the repository. A hook keeps the version it was installed with, and tells when <code>NATIVE_VERSION</code> is different</li>
+<li>An existing hook is never replaced, unless you add <code>--force</code>: it is then kept, and <code>--uninstall-hooks</code> puts it back. The <code>pre-push</code> hook of Git LFS still runs, after the linters. When <code>core.hooksPath</code> is defined (husky...), nothing is installed</li>
+</ul>
+<h3 id="security-of-the-hooks">Security of the hooks</h3>
+<p>A hook runs by itself, also on the branch of someone else that you just checked out. So:</p>
+<ul>
+<li>It calls the verified MegaLinter install by its absolute path: nothing is resolved from the repository, and <code>npx</code> is not used</li>
+<li>Nothing is sent outside of your machine by MegaLinter: only the console and the report files are used, not the other reporters (API, email, pull request comments...) nor the LLM advisor</li>
+<li>It never installs a linter or a runtime: the commit stops when one is missing. <code>--install-hooks</code> installs them</li>
+<li>Until you <strong>approve the repository</strong>, it only runs the linters that no configuration can make run code (black, ruff, yamllint, hadolint, shellcheck, shfmt, editorconfig-checker, typos, dotenv-linter), when the repository does not define their <code>ARGUMENTS</code>. The other ones (eslint, prettier, pylint...) are skipped, and named in a warning</li>
+</ul>
+<h3 id="approve-a-repository">Approve a repository</h3>
+<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--approve-repo
+</code></pre></div>
+<p>It shows what you allow, then asks for a confirmation, in a terminal only. On this machine, for this folder:</p>
+<ul>
+<li>The git hooks run all the linters of <code>NATIVE_LINTERS</code></li>
+<li>The <code>PRE_COMMANDS</code> and <code>POST_COMMANDS</code> of the repository run, in the hooks and with <code>--native</code>. In the <code>pre-commit</code> hook, <code>MEGALINTER_STAGED_FILES</code> is the path of a text file listing the staged files, one by line. Set <code>continue_if_failed: false</code> to stop the commit when a command fails</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="nt">PRE_COMMANDS</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./scripts/check-licenses.sh</span>
+<span class="w">    </span><span class="nt">cwd</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">workspace</span>
+<span class="w">    </span><span class="nt">continue_if_failed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
+<p>The approval ends when the MegaLinter configuration, or a linter configuration able to load code (<code>eslint.config.js</code>, <code>.pylintrc</code>, <code>[tool]</code> tables of <code>pyproject.toml</code>...), changes, also in a submodule: you are told to review it and to approve it again. Going back to a configuration that you already approved does not ask again. Remove it with <code>--revoke-repo</code>.</p>
+<p>The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the <a href="#security-model">security model</a> stay active (servers, executables, remote configuration, plugins).</p>
+<h2 id="pin-the-version">Pin the version</h2>
+<p>Define <code>NATIVE_VERSION</code> in <code>.mega-linter.yml</code>, so that all the contributors run the same version of MegaLinter and of its linters:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">NATIVE_VERSION</span><span class="p">:</span><span class="w"> </span><span class="s">"X.Y.Z"</span>
+</code></pre></div>
+<p>Only an exact version is accepted. The versions older than the protections described in the <a href="#security-model">security model</a> are refused. <code>--release</code> has priority over it.</p>
 <h2 id="pre-commit-hook">Pre-commit hook</h2>
-<p>Native mode makes MegaLinter fast enough to run on each commit with <a href="https://pre-commit.com/">pre-commit</a>:</p>
+<p>MegaLinter also works as a hook of <a href="https://pre-commit.com/">pre-commit</a>, if you already use this framework. Use it instead of <code>--install-hooks</code>, not with it:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">repos</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/oxsecurity/megalinter</span>
 <span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vX.Y.Z</span><span class="w"> </span><span class="c1"># Git tag of a MegaLinter version that includes native mode</span>
@@ -13403,6 +13576,7 @@ mega-linter-runner<span class="w"> </span>--native<span class="w"> </span>--rele
 <li><code>megalinter-incremental</code> and <code>megalinter-full</code> are the same hooks with Docker</li>
 </ul>
 <h2 id="configuration">Configuration</h2>
+<p><code>MEGALINTER_HOME</code>, <code>NATIVE_ENV_ALLOWLIST</code> and <code>NATIVE_INSTALL_RUNTIMES</code> are read only from the environment: they are ignored in <code>.mega-linter.yml</code>, unless you <a href="#security-model">trust the repository</a>.</p>
 <table>
 <thead>
 <tr>
@@ -13416,6 +13590,11 @@ mega-linter-runner<span class="w"> </span>--native<span class="w"> </span>--rele
 <td style="text-align: left;"><code>NATIVE_LINTERS</code></td>
 <td style="text-align: left;">empty</td>
 <td style="text-align: left;">Linters allowed to run natively (keys, or <code>all</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>NATIVE_VERSION</code></td>
+<td style="text-align: left;">latest beta</td>
+<td style="text-align: left;">Exact version of MegaLinter to run, see <a href="#pin-the-version">Pin the version</a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>NATIVE_INSTALL_RUNTIMES</code></td>
