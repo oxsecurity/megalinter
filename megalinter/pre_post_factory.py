@@ -100,7 +100,7 @@ def run_commands(all_commands, log_key, mega_linter, linter=None):
     if all_commands is None:
         logging.debug(f"{log_key} No commands declared in user configuration")
         return pre_commands_results
-    if config.native_repo_untrusted():
+    if config.repository_commands_allowed() is False:
         internal_commands = [
             command_info
             for command_info in all_commands
@@ -110,9 +110,9 @@ def run_commands(all_commands, log_key, mega_linter, linter=None):
         if skipped_number > 0:
             logging.warning(
                 f"{log_key} Skipped {skipped_number} command(s) declared in the "
-                "repository configuration (native mode): trust the repository with "
-                "--trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the environment) "
-                "to run them on this machine"
+                "repository configuration (native mode): approve the repository with "
+                "--approve-repo, or trust it for this run with --trust-repo-commands (or "
+                "NATIVE_TRUST_REPO_COMMANDS=true in the environment), to run them on this machine"
             )
         all_commands = internal_commands
     for command_info in all_commands:
