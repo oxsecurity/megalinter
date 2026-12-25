@@ -164,6 +164,7 @@ export class MegaLinterRunner {
       options.revokeRepo === true ||
       options.listLinters === true ||
       options.doctor === true ||
+      options.checkPlugin === true ||
       options.pruneCache === true
     ) {
       return await new NativeRunner().run(options);

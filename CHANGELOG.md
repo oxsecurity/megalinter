@@ -10,6 +10,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Breaking changes
 
+  - **npm-package-json-lint-config-default** is no longer bundled in the MegaLinter images, as it is deprecated
+    - If your `.npmpackagejsonlintrc.json` `extends` it, copy the rules of the [MegaLinter default configuration](https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json) instead
+    - Without a configuration file of your own, nothing changes
   - **Remote configuration only reaches public addresses**: MegaLinter no longer downloads `LINTER_RULES_PATH`, `<LINTER>_RULES_PATH`, `EXTENDS` or `PLUGINS` from loopback, private or link-local addresses (cloud metadata services included), see [Remote configuration fetches](https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches)
     - To keep using configuration hosted on an internal server, set **`REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true`** in the environment of the job (it is ignored in `.mega-linter.yml`)
     - In [native mode](https://megalinter.io/latest/install-native/), without `--trust-repo-commands`, a remote `LINTER_RULES_PATH` declared by the analyzed repository is ignored, and so are the **servers it declares** (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`...) and its **`<LINTER>_CLI_EXECUTABLE`**: set them in the environment instead
@@ -370,6 +373,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - mega-linter-runner
 
   - New options **`--install-hooks`**, `--uninstall-hooks`, **`--approve-repo`** and `--revoke-repo`, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
+  - New **`--check-plugin`**: plugin authors can check their descriptor, local or online, against the [requirements of the plugins catalog](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter) before publishing it, without Docker. It also reports the install instructions that do not work in a plugin
   - **`--custom-flavor-setup --no-prompt`** now asks nothing: the linters come from `--custom-flavor-linters`, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts
   - **Starts about 1.2 s faster** on every command other than `--install`, `--upgrade` and `--custom-flavor-setup`, which are the only ones that need the generators
 
@@ -392,6 +396,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Agent Skills
 
   - **megalinter-setup** now proposes the git hooks of MegaLinter, without the pre-commit framework, when the repository does not use it
+  - **megalinter-setup** can now **create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin)** for a tool MegaLinter does not embed, or for the rules of your own project: ask your agent to "create a MegaLinter plugin"
+    - It writes the descriptor, checks it with `--check-plugin`, **tests it on good and bad files**, and enables it in your repository
+    - If you want, it publishes the plugin and proposes it for the plugins catalog, asking before each push or pull request
   - **megalinter-fix** is installed again by `npx skills add oxsecurity/megalinter/skills`: its description was not valid YAML, so the command installed only three of the four skills
   - **megalinter-check** no longer force-pushes: after MegaLinter pushed its own fix commit, it pulls it and **pushes an empty commit** to re-run the checks. Coding agents in an automatic permission mode refused the force-push, and the pull request stayed without checks
   - **megalinter-setup** now excludes generated and vendored folders with a **plain regular expression** such as `(web/dist/|web/vendor/)`, or `ADDITIONAL_EXCLUDED_DIRECTORIES`: MegaLinter forwards those folders to the scanners that read the whole repository, instead of a regex with backslash alternatives for Windows that MegaLinter can not read, and an extra exclusion in each scanner's own config
@@ -424,6 +431,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - New `megalinter check-plugin` command (`megalinter/cli.py`), called by `mega-linter-runner --check-plugin`, built on `megalinter/plugin_audit.py`. `jsonschema` is now a dependency of the `megalinter` package
+  - The **`/implement`** contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs `/code-review high --fix`, tests again, then hands off to `/pr-watch-fix`. Contributor skills and agents no longer run linters locally unless the user asks for it (`/test` in Docker, `/test native` without): CI runs the linter tests
   - Server: uploaded file names and `fileUploadId` values are sanitized by the new `server/uploads.py`, shared by the API and the worker
   - Server: the worker treats the submitted workspace as untrusted, like native mode (`config.native_repo_untrusted()` is also true when `MEGALINTER_SERVER=true`), and `config.drop_repository_executables()` drops the `<LINTER>_CLI_EXECUTABLE` coming from the repository configuration
   - **chktex** (`LATEX_CHKTEX`): the `ghcr.io/assignuser/chktex-alpine` image is pinned to a versioned tag (`LATEX_CHKTEX_IMAGE_VERSION`, updated by Renovate) instead of `latest`
@@ -491,6 +500,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - **Renovate** reads the Alpine package versions from the Alpine index instead of Repology, without the 14-day wait. The build keeps the Alpine branch in sync with the base image
   - **Build & Deploy - BETA Flavors** builds the flavors **per platform**, like BETA/Linters:
     - Each platform image is pushed by digest, then a **BETA/Flavors Merge** job publishes the `beta` manifest list of each flavor once every build is done
     - When one platform of a flavor uploaded no digest, the merge job fails for that flavor and its previous `beta` image stays in place: a `beta` image never misses a platform, and the other flavors are still published

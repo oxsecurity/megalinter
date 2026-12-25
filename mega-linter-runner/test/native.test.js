@@ -74,6 +74,7 @@ describe("mega-linter-runner native mode", () => {
         ["--install-linters", "--release", "beta"],
         ["--native", "--fix", "--filesonly", "src/app.py"],
         ["--doctor"],
+        ["--check-plugin", "a.megalinter-descriptor.yml", "--json"],
         ["--list-linters", "--json"],
         ["--prune-cache"],
         ["--uninstall-linters", "PYTHON_BLACK"],
@@ -262,6 +263,29 @@ describe("mega-linter-runner native mode", () => {
         _: ["PYTHON_BLACK"],
       });
       assert.strictEqual(env.MEGALINTER_FILES_TO_LINT, undefined);
+    });
+
+    it("builds the plugin check, whose arguments are descriptors", () => {
+      const runner = makeRunner(async () => {});
+      const descriptor =
+        "mega-linter-plugin-example/example.megalinter-descriptor.yml";
+      const options = { checkPlugin: true, _: [descriptor] };
+      assert.deepStrictEqual(runner.buildArguments(options), [
+        "check-plugin",
+        descriptor,
+      ]);
+      assert.deepStrictEqual(
+        runner.buildArguments({ ...options, json: true }),
+        ["check-plugin", descriptor, "--json"],
+      );
+      assert.strictEqual(
+        runner.buildEnvironment(options).MEGALINTER_FILES_TO_LINT,
+        undefined,
+      );
+      assert.throws(
+        () => runner.assertSupportedOptions({ checkPlugin: true }),
+        /needs the path/,
+      );
     });
 
     it("runs one native command at a time, and --uninstall-linters needs linter keys", () => {
