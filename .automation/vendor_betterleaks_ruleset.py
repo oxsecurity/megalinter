@@ -15,7 +15,6 @@ import logging
 import os
 import sys
 import tomllib
-from re import _constants as re_constants  # type: ignore[attr-defined]
 from re import _parser as re_parser  # type: ignore[attr-defined]
 
 import requests
@@ -42,11 +41,7 @@ V1_SOURCE_URL = SOURCE_URL_TEMPLATE.format(version=BETTERLEAKS_V1_RULESET_VERSIO
 # ruleset that would silently stop masking most secrets.
 MIN_EXPECTED_RULES = 300
 MIN_LITERAL_LENGTH = 3
-REPEAT_OPERATORS = (
-    re_constants.MAX_REPEAT,
-    re_constants.MIN_REPEAT,
-    re_constants.POSSESSIVE_REPEAT,
-)
+REPEAT_OPERATORS = ("MAX_REPEAT", "MIN_REPEAT", "POSSESSIVE_REPEAT")
 # Rules that Python can not safely run even once simplified (nested quantifiers)
 MAX_REJECTED_RULES = 5
 
@@ -148,15 +143,16 @@ def find_required_literals(regex) -> list[str]:
 def find_sequence_literals(sequence) -> set[str]:
     candidates = []
     text = ""
-    for operator, argument in sequence:
-        if operator is re_constants.LITERAL:
+    for operator_code, argument in sequence:
+        operator = str(operator_code)
+        if operator == "LITERAL":
             text += chr(argument).lower()
             continue
         candidates += [{text}]
         text = ""
-        if operator is re_constants.SUBPATTERN:
+        if operator == "SUBPATTERN":
             candidates += [find_sequence_literals(argument[3])]
-        elif operator is re_constants.BRANCH:
+        elif operator == "BRANCH":
             branches = [find_sequence_literals(branch) for branch in argument[1]]
             if all(branches):
                 candidates += [set().union(*branches)]

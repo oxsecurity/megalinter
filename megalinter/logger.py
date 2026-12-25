@@ -200,7 +200,7 @@ SECRET_SEPARATORS_REGEX = re.compile(
 )
 
 # Escaped newlines and tabs, in the JSON output of a linter. The last character glued to
-# a secret (\\nghp_...) prevents the regexes starting with a word boundary to find it
+# a secret prevents the regexes starting with a word boundary from finding it
 ESCAPED_SPACES_REGEX = re.compile(r"\\[nrt]")
 
 # A replacement can only reveal a few more matches: safety net against endless loops
@@ -244,7 +244,7 @@ def find_secrets(text, rules):
         count = len(secrets)
         for match in regex.finditer(text):
             # The separators stay displayed: gluing HIDDEN_BY_MEGALINTER to the next
-            # secret would prevent the regexes starting with a word boundary to find it
+            # secret would prevent the regexes starting with a word boundary from finding it
             before, after = SECRET_SEPARATORS_REGEX.fullmatch(match.group()).groups()
             start, end = match.start() + len(before), match.end() - len(after)
             if start < end:
