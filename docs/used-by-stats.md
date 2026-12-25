@@ -10,25 +10,25 @@ The package is integrated into numerous tools and ecosystems, with significant u
 
 Notable high-star dependent repositories include:
 
-*   nektos/act (73,006 stars)
+* nektos/act (73,006 stars)
 
-*   PRQL/prql (10,970 stars)
+* PRQL/prql (10,970 stars)
 
-*   ever-co/gauzy (8,978 stars)
+* ever-co/gauzy (8,978 stars)
 
-*   dorssel/usbipd-win (6,403 stars)
+* dorssel/usbipd-win (6,403 stars)
 
-*   IlanCosman/tide (4,326 stars)
+* IlanCosman/tide (4,326 stars)
 
-*   uxlfoundation/oneDNN (4,114 stars)
+* uxlfoundation/oneDNN (4,114 stars)
 
-*   stepancheg/rust-protobuf (2,970 stars)
+* stepancheg/rust-protobuf (2,970 stars)
 
-*   PowerDNS-Admin/PowerDNS-Admin (2,834 stars)
+* PowerDNS-Admin/PowerDNS-Admin (2,834 stars)
 
-*   Romanitho/Winget-AutoUpdate (2,071 stars)
+* Romanitho/Winget-AutoUpdate (2,071 stars)
 
-*   secureCodeBox/secureCodeBox (1,000 stars)
+* secureCodeBox/secureCodeBox (1,000 stars)
 
 <!-- gh-dependents-info-summary-end -->
 
