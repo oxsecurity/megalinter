@@ -180,6 +180,8 @@ class SafeLintersTest(GitRepositoryTestCase):
         with open(arguments, "w", encoding="utf-8") as file:
             file.write("a\0")
         env = {k: v for k, v in os.environ.items() if k != "PYTHONSAFEPATH"}
+        # An empty part is the current folder
+        env["PYTHONPATH"] = os.pathsep + self.home
         result = subprocess.run(
             [
                 sys.executable,
