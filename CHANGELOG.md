@@ -740,6 +740,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [hadolint](https://github.com/hadolint/hadolint) from 2.15.1 to **2.16.1** on 2026-12-24
   - [ktlint](https://ktlint.github.io) from 1.8.0 to **2.0.0** on 2026-12-24
   - [kingfisher](https://github.com/mongodb/kingfisher) from 2.21.0 to **2.22.0** on 2026-12-24
+  - [clj-kondo](https://github.com/clj-kondo/clj-kondo) from 2026.12.01 to **2026.12.07** on 2026-12-24
+  - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.61.0 to **1.62.0** on 2026-12-24
+  - [djlint](https://djlint.com/) from 1.54.5 to **1.54.8** on 2026-12-24
+  - [ruff-format](https://github.com/astral-sh/ruff) from 0.17.6 to **0.17.7** on 2026-12-24
+  - [ruff](https://github.com/astral-sh/ruff) from 0.17.6 to **0.17.7** on 2026-12-24
+  - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.5.0 to **9.5.1** on 2026-12-24
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

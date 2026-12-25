@@ -7,17 +7,46 @@ description: "Checks Salt State files (SLS) for best practices and behavior that
 # saltlint
 [![GitHub stars](https://img.shields.io/github/stars/warpnet/salt-lint?cacheSeconds=3600)](https://github.com/warpnet/salt-lint) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/warpnet/salt-lint?sort=semver)](https://github.com/warpnet/salt-lint/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/warpnet/salt-lint)](https://github.com/warpnet/salt-lint/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/warpnet/salt-lint)](https://github.com/warpnet/salt-lint/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/warpnet/salt-lint)](https://github.com/warpnet/salt-lint/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Joachim Grimm](https://github.com/grimmjo): report its problems on [its repository](https://github.com/ssc-services/mega-linter-plugin-salt/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Joachim Grimm](https://github.com/grimmjo).
 
 Checks Salt State files (SLS) for best practices and behavior that could potentially be improved.
 
 - Documentation: [https://github.com/ssc-services/mega-linter-plugin-salt](https://github.com/ssc-services/mega-linter-plugin-salt)
 - Descriptor: [https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/main/mega-linter-plugin-salt/salt.megalinter-descriptor.yml](https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/main/mega-linter-plugin-salt/salt.megalinter-descriptor.yml)
 - Maintainer: [Joachim Grimm](https://github.com/grimmjo)
+- Problems: report them on [its repository](https://github.com/ssc-services/mega-linter-plugin-salt/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
 
 &#x27;salt-lint&#x27; checks Salt State files (SLS) for best practices and behavior that could potentially be improved.
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository | [ssc-services/mega-linter-plugin-salt](https://github.com/ssc-services/mega-linter-plugin-salt)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|:-----------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created    | 2022-11-28                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Owner      | [ssc-services](https://github.com/ssc-services) (Organization, on GitHub since 2018-08-07)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| License    | None found                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Activity   | [![GitHub last commit](https://img.shields.io/github/last-commit/ssc-services/mega-linter-plugin-salt?cacheSeconds=3600)](https://github.com/ssc-services/mega-linter-plugin-salt/commits)                                                                                                                                                                                                                                                                                                                                                                   |
+| Popularity | [![GitHub stars](https://img.shields.io/github/stars/ssc-services/mega-linter-plugin-salt?cacheSeconds=3600)](https://github.com/ssc-services/mega-linter-plugin-salt) [![GitHub forks](https://img.shields.io/github/forks/ssc-services/mega-linter-plugin-salt?cacheSeconds=3600)](https://github.com/ssc-services/mega-linter-plugin-salt/forks) [![GitHub contributors](https://img.shields.io/github/contributors/ssc-services/mega-linter-plugin-salt?cacheSeconds=3600)](https://github.com/ssc-services/mega-linter-plugin-salt/graphs/contributors) |
+
+### Points to check
+
+- **💤 Inactive**: Nothing was pushed to the repository for more than 18 months
+- **📄 No license**: GitHub finds no license in the repository
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+- **🔓 Unverified install**: The install commands get software without a pinned version or without checking what they download
+  - A package is installed without an exact version
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
 
 ## Use this plugin
 
@@ -25,8 +54,12 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/main/mega-linter-plugin-salt/salt.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/318eb6bfa6cbd4945776ede321f954649603d703/mega-linter-plugin-salt/salt.megalinter-descriptor.yml
 ```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/main/mega-linter-plugin-salt/salt.megalinter-descriptor.yml](https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/main/mega-linter-plugin-salt/salt.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## saltlint documentation
 
@@ -54,7 +87,7 @@ PLUGINS:
 | SALT_SALTLINT_CONFIG_FILE                 | saltlint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                 | `.salt-lint`       |
 | SALT_SALTLINT_RULES_PATH                  | Path where to find linter configuration file                                                                                                                                                                        | Workspace folder   |
 | SALT_SALTLINT_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`            |
-| SALT_SALTLINT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                |
+| SALT_SALTLINT_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                |
 | SALT_SALTLINT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`              |
 | SALT_SALTLINT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['salt-lint']`    |
 
@@ -103,7 +136,7 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

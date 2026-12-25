@@ -141,7 +141,7 @@ ARG PIP_CPPLINT_VERSION=2.0.2
 ARG CLJ_KONDO_VERSION=2026.12.07
 
 # renovate: datasource=pypi depName=cfn-lint
-ARG PIP_CFN_LINT_VERSION=1.62.0
+ARG PIP_CFN_LINT_VERSION=1.63.0
 # renovate: datasource=npm depName=jscpd
 ARG NPM_JSCPD_VERSION=5.4.3
 # renovate: datasource=npm depName=stylelint
@@ -155,7 +155,7 @@ ARG NPM_BIOMEJS_BIOME_VERSION=2.6.10
 # renovate: datasource=github-releases depName=dotenv-linter/dotenv-linter extractVersion=^v(?<version>.+)$
 ARG DOTENV_LINTER_VERSION=4.0.0
 # renovate: datasource=github-tags depName=golangci/golangci-lint
-ARG GO_GOLANGCI_LINT_VERSION=2.15.0
+ARG GO_GOLANGCI_LINT_VERSION=2.16.0
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.2
 # renovate: datasource=pypi depName=djlint
@@ -172,7 +172,7 @@ ARG NPM_ESLINT_VERSION=10.16.0
 # renovate: datasource=npm depName=@eslint/js
 ARG NPM_ESLINT_JS_VERSION=10.0.1
 # renovate: datasource=npm depName=eslint-config-prettier
-ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.1.9
+ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.2.0
 # renovate: datasource=npm depName=eslint-plugin-import-x
 ARG NPM_ESLINT_PLUGIN_IMPORT_X_VERSION=4.19.1
 # renovate: datasource=npm depName=eslint-plugin-jest
@@ -230,7 +230,7 @@ ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.4
 # renovate: datasource=packagist depName=friendsofphp/php-cs-fixer
 ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.33
 # renovate: datasource=pypi depName=pylint
-ARG PIP_PYLINT_VERSION=4.1.5
+ARG PIP_PYLINT_VERSION=4.2.0
 # renovate: datasource=pypi depName=typing-extensions
 ARG PIP_TYPING_EXTENSIONS_VERSION=4.16.0
 # renovate: datasource=pypi depName=black
