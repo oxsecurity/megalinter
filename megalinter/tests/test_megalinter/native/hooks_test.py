@@ -622,7 +622,7 @@ class ApprovalTest(GitRepositoryTestCase):
             with self.assertRaisesRegex(NativeError, "interactive terminal"):
                 cli.command_approve_repo(arguments)
             stdin.isatty.return_value = True
-            for answer in ("", "n", "yess"):
+            for answer in ("", "n", "yes!"):
                 with mock.patch("builtins.input", return_value=answer):
                     self.assertEqual(cli.command_approve_repo(arguments), 1)
             self.assertEqual(self.status(), "none")
