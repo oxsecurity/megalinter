@@ -12,7 +12,7 @@
 #############################################################################################
 #ARGTOP__START
 # renovate: datasource=docker depName=ghcr.io/betterleaks/betterleaks
-ARG REPOSITORY_BETTERLEAKS_VERSION=v1.10.1
+ARG REPOSITORY_BETTERLEAKS_VERSION=v2.0.3
 #ARGTOP__END
 
 #############################################################################################

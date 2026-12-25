@@ -557,6 +557,7 @@ linters:
   # TYPOS
   - class: TyposLinter
     linter_name: typos
+    can_run_repository_code: false
     name: SPELL_TYPOS
     native_results_cache:
       failed_files_in_output: true

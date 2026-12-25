@@ -38,6 +38,7 @@ from time import perf_counter
 import yaml
 from megalinter import (
     config,
+    linter_processes,
     pre_post_factory,
     remote_fetch,
     sarif_builder,
@@ -184,6 +185,8 @@ class Linter:
         # Native mode: the files linted without any problem are not linted again while
         # unchanged ({config_files: [...]}: files the linter finds by itself)
         self.native_results_cache = None
+        # False only when no configuration of the repository can make the linter run code
+        self.can_run_repository_code = True
         # Native mode: True when this run is the first one of the installed linter, which
         # is much slower than the next ones (fresh install being scanned and compiled)
         self.native_first_run = None
@@ -511,6 +514,7 @@ class Linter:
             # Runtime items
             self.files = []
             self.try_fix = False
+            self.output_incomplete = False
             self.status = "success"
             self.stdout = None
             self.stdout_human = None
@@ -701,6 +705,30 @@ class Linter:
             )
         )
 
+    # An analyzed repository that is not trusted chooses only its own files: a linter shows, and
+    # the reports contain, a part of the configuration file it reads
+    def can_use_repository_file(self, path, option):
+        if (
+            config.repository_commands_allowed()
+            or config.is_inside_repository(path, self.workspace)
+            # Files of MegaLinter
+            or config.is_inside_folder(path, self.default_rules_location)
+            or (option is not None and option in os.environ)
+            or (
+                self.rules_path_from_environment()
+                and os.path.abspath(path).startswith(
+                    os.path.abspath(self.linter_rules_path) + os.path.sep
+                )
+            )
+        ):
+            return True
+        logging.warning(
+            f"[native] {self.name}: {path} ignored, as it is outside of the repository. Set "
+            "LINTER_RULES_PATH in the environment, or trust the repository with "
+            "--trust-repo-commands, to use it"
+        )
+        return False
+
     # Rules path as the user wrote it: relative to the repository when inside it
     def describe_rules_path(self):
         rules_path = os.path.abspath(self.linter_rules_path)
@@ -806,7 +834,13 @@ class Linter:
                 ),
             )
             self.config_file = next(
-                (path for path in config_candidates if os.path.isfile(path)), None
+                (
+                    path
+                    for path in config_candidates
+                    if os.path.isfile(path)
+                    and self.can_use_repository_file(path, config_name_option)
+                ),
+                None,
             )
             if self.config_file is None:
                 # The bundled configuration has a single name, with an
@@ -821,6 +855,11 @@ class Linter:
                     self.config_file = native_path
                 elif os.path.isfile(default_path):
                     self.config_file = default_path
+                # The name is chosen by the repository: it can contain "../"
+                if self.config_file is not None and not self.can_use_repository_file(
+                    self.config_file, config_name_option
+                ):
+                    self.config_file = None
             # A configuration file named by the user but found nowhere would be
             # silently ignored: the linter would run with its own defaults
             if (
@@ -915,6 +954,10 @@ class Linter:
                 self.ignore_file = (
                     self.default_rules_location + os.path.sep + self.ignore_file_name
                 )
+            if self.ignore_file is not None and not self.can_use_repository_file(
+                self.ignore_file, self.name + "_IGNORE_FILE"
+            ):
+                self.ignore_file = None
             # Set ignore file label if not set by remote rule
             if self.ignore_file is not None and self.ignore_file_label is None:
                 self.ignore_file_label = self.ignore_file.replace(
@@ -1193,7 +1236,8 @@ class Linter:
             if results_cache is not None:
                 if return_code == 0 and self.total_number_warnings == 0:
                     results_cache.record_successful_run(self.files, stdout)
-                else:
+                # A stopped linter did not check the files its output does not name
+                elif self.output_incomplete is False:
                     results_cache.record_files_absent_from_output(self.files, stdout)
             # Build result for list of files
             if self.cli_lint_mode == "list_of_files":
@@ -1424,6 +1468,10 @@ class Linter:
             lint_all_other_linters_files=self.lint_all_other_linters_files,
             workspace=self.workspace,
         )
+        # A file name must not be read as an option, or as a file of arguments
+        self.files = [
+            f"./{file}" if file.startswith(("-", "@")) else file for file in self.files
+        ]
         self.files_number = len(self.files)
         logging.debug(
             f"{self.name} linter kept {self.files_number} files after applying linter filters:"
@@ -1661,6 +1709,7 @@ class Linter:
                 self.native_toolchain,
                 self.request_id,
                 self.unsecured_env_variables,
+                isolated=self.can_run_repository_code is False,
             )
         # A token hidden by MegaLinter reaches the tool as "HIDDEN_BY_MEGALINTER": sent to
         # GitHub, it gets a 401 (zizmor online audits, tflint --init plugin downloads).
@@ -1778,7 +1827,9 @@ class Linter:
     # convention) on timeout, with whatever partial output is available
     def _run_lint_subprocess(self, command, subprocess_kwargs):
         timeout_seconds = self.timeout_seconds
-        if timeout_seconds is None:
+        # The git hooks must be able to stop every linter, also without timeout: an
+        # interrupted run puts the unstaged changes of the user back
+        if timeout_seconds is None and not utils.is_git_hook():
             # No timeout configured (default): keep the historical
             # subprocess.run call, with no behavior change
             process = subprocess.run(
@@ -1793,16 +1844,24 @@ class Linter:
         use_process_group = os.name == "posix"
         if use_process_group:
             subprocess_kwargs = {**subprocess_kwargs, "start_new_session": True}
-        process = subprocess.Popen(
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            **subprocess_kwargs,
+        process = linter_processes.start(
+            lambda: subprocess.Popen(
+                command,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                **subprocess_kwargs,
+            )
         )
+        if process is None:
+            return 130, f"[{self.linter_name}] Not run: MegaLinter was interrupted"
         try:
             stdout, _ = process.communicate(timeout=timeout_seconds)
+            linter_processes.forget(process)
+            self.output_incomplete = linter_processes.INTERRUPTED.is_set()
             return process.returncode, utils.clean_string(stdout, not self.is_formatter)
         except subprocess.TimeoutExpired:
+            linter_processes.forget(process)
+            self.output_incomplete = True
             if use_process_group:
                 try:
                     # The process group id is the pid of the group leader:

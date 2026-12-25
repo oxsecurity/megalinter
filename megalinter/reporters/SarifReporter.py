@@ -21,6 +21,7 @@ from megalinter.utils import normalize_log_string
 class SarifReporter(Reporter):
     name = "SARIF"
     scope = "mega-linter"
+    is_local = True
     report_type = "simple"
 
     def __init__(self, params=None):

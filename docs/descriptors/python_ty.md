@@ -29,7 +29,7 @@ ty runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHO
 
 ## ty documentation
 
-- Version in MegaLinter: **1.2.0**
+- Version in MegaLinter: **1.4.0**
 - Visit [Official Web Site](https://docs.astral.sh/ty/){target=_blank}
 - See [How to configure ty rules](https://docs.astral.sh/ty/configuration/){target=_blank}
 - See [How to disable ty rules in files](https://docs.astral.sh/ty/configuration/#suppression){target=_blank}
@@ -133,11 +133,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=ty
-ARG PIP_TY_VERSION=1.2.0
+ARG PIP_TY_VERSION=1.4.0
 ```
 
 - PIP packages (Python):
-  - [ty==1.2.0](https://pypi.org/project/ty/1.2.0)
+  - [ty==1.4.0](https://pypi.org/project/ty/1.4.0)
 
 ### Installation without Docker (native mode)
 
@@ -163,7 +163,7 @@ NATIVE_LINTERS: [PYTHON_TY]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_TY"
     uv venv "$INSTALL_DIR" --python ">=3.8"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ty==1.2.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ty==1.4.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -172,7 +172,7 @@ NATIVE_LINTERS: [PYTHON_TY]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_TY"
     uv venv "$INSTALL_DIR" --python ">=3.8"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ty==1.2.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ty==1.4.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

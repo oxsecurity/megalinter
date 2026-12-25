@@ -740,11 +740,9 @@ def test_linter_report_sarif(linter, test_self):
                 "REPOSITORY_SYFT",
             ]
         ):
-            # https://github.com/gitleaks/gitleaks/issues/1858
-            # betterleaks is a gitleaks fork and inherits the same SARIF
-            # behavior (findings are reported at "warning" level, not "error").
+            # The betterleaks fixture does not give several secrets.
             # osv-scanner and the Salesforce Code Analyzer eslint (aura) engine
-            # report all their SARIF findings at "warning" level too. jscpd
+            # report all their SARIF findings at "warning" level. jscpd
             # only reports its duplication-threshold breach as "error" (one
             # per run); individual clones are "warning". djlint reports "warning"
             # (codes not starting with E), rubocop reports "note" for its convention
