@@ -1,158 +1,125 @@
 ---
-title: Compare MegaLinter and SuperLinter
-description: Detailed differences between MegaLinter and SuperLinter (performances, reporters, architecture…)
+title: Compare MegaLinter and Super-Linter
+description: A fair comparison of MegaLinter and Super-Linter (linters, fixes, reports, image sizes, security, license) and how to switch from one to the other
 ---
 <!-- markdownlint-disable MD013 -->
 
 # MegaLinter vs Super-Linter
 
-The hard fork of Super-Linter to Python isn't just a language switch: Python's flexibility and libraries enabled many additional features described below.
+[Super-Linter](https://github.com/super-linter/super-linter) and MegaLinter are both open-source collections of linters and formatters that run in a container.
+
+MegaLinter started as a hard fork of Super-Linter, rewritten in Python. Both projects have evolved a lot since then, and Super-Linter is actively maintained.
+
+This page compares **Super-Linter v9.0.0** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+
+## What both do
+
+- Lint and format many languages with one container image, on the whole repository or on **changed files only**
+- Run linters **in parallel**, and give a linter several files at once when it allows it
+- **Fix** issues automatically when a linter can do it
+- Include or exclude files with regular expressions, and skip generated or git-ignored files
+- Use your own linter configuration files, or provide default ones
+- Report on GitHub with **pull request comments**, **status checks** and a **job summary**
+- Run on your computer with a container engine such as Docker
+
+## When to choose Super-Linter
+
+- You want a **smaller all-in-one image** than the main MegaLinter image
+- You prefer a **curated list of linters** that limits overlapping checks
+- You need a tool that MegaLinter does not embed: **commitlint**, **pre-commit** hooks, **google-java-format**, **Rustfmt**, **scalafmt**, **textlint**, **GoReleaser** check, **renovate-config-validator** or **ASL Validator**
+- You want **ESLint plugins for React and accessibility** ready to use in the image
+- You need the permissive **MIT license** (MegaLinter is under [AGPL-3.0](https://github.com/oxsecurity/megalinter/blob/main/LICENSE))
+- You prefer an **independent project**, not backed by a company (MegaLinter is backed by [OX Security](https://www.ox.security/))
+
+## When to choose MegaLinter
+
+- You want **more linters**: more languages, more infrastructure as code tools, spell checkers and [security scanners](supported-linters.md)
+- You want images **tailored to your project** ([flavors](flavors.md), [custom flavors](custom-flavors.md)) or **arm64** support
+- You want to lint **without Docker** ([native mode](install-native.md), beta)
+- You use **GitLab, Azure Pipelines or Bitbucket**, and want comments and fixes there
+- You need **SARIF** output
+- You want to **adopt linting progressively** on an existing project, with error thresholds
+
+## Linters
+
+Both embed the most common tools: ESLint, Prettier, Biome, Ruff, Pylint, Black, golangci-lint, ShellCheck, shfmt, RuboCop, Clippy, Checkstyle, Hadolint, mypy, actionlint, zizmor, TFLint, Trivy, Checkov, jscpd and many others.
+
+| Only in Super-Linter                                                                                                                                                                                                           | Only in MegaLinter (examples)                                                                                                                                                                                                                                                                                                                                    |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| commitlint, pre-commit, google-java-format, Rustfmt, scalafmt, textlint, GoReleaser check, renovate-config-validator, ASL Validator, Gitleaks ([replaced by Betterleaks](descriptors/repository_betterleaks.md) in MegaLinter) | **Languages**: Bicep, Robot Framework, Salesforce, Raku, reStructuredText, Swift, VB.NET<br/>**Tools**: PMD, detekt, Pyright, ty, Bandit, cppcheck, Roslynator, CSharpier<br/>**Security**: Semgrep, Grype, Syft, OSV-Scanner, TruffleHog, Kingfisher, Secretlint, DevSkim, Kubescape<br/>**Documentation**: CSpell, Typos, Vale, proselint, Lychee link checker |
+
+The full list is in [supported linters](supported-linters.md). More linters can be added with [plugins](plugins.md) in MegaLinter, and with pre-commit hooks in Super-Linter.
+
+## Image sizes
+
+More linters means bigger images. Compressed download size of the `linux/amd64` images:
+
+| Image                                               | Size   | Platforms    |
+|-----------------------------------------------------|--------|--------------|
+| Super-Linter `slim` (no Rust, .NET nor PowerShell)  | 1.4 GB | amd64        |
+| Super-Linter `standard`                             | 1.9 GB | amd64        |
+| MegaLinter main image (all linters)                 | 3.3 GB | amd64        |
+| MegaLinter `cupcake` flavor (most common languages) | 2.3 GB | amd64, arm64 |
+| MegaLinter `python` flavor (example)                | 1.4 GB | amd64, arm64 |
+| MegaLinter `ci_light` flavor                        | 0.7 GB | amd64, arm64 |
+
+A [flavor](flavors.md) matching your repository is usually the best choice with MegaLinter. You can also build a [custom flavor](custom-flavors.md) with only the linters you use.
+
+We do not publish a run duration benchmark between the two tools, as it depends on your files and on the linters you enable.
+
+## Fixes
+
+| Feature                    | Super-Linter                                           | MegaLinter                                                                        |
+|----------------------------|--------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Activation                 | One `FIX_<LANGUAGE>` variable per linter               | One [`APPLY_FIXES`](config-apply-fixes.md) variable, for all or a list of linters |
+| Commit and push            | With your own workflow step (documented in its README) | Included in the generated workflows, can also open a pull request                 |
+| Azure Pipelines, Bitbucket | With your own step                                     | [Updated sources reporter](reporters/UpdatedSourcesReporter.md)                   |
+
+## Reports and CI platforms
+
+| Feature               | Super-Linter                                                | MegaLinter                                                                                                                                                                                   |
+|-----------------------|-------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| CI platforms          | GitHub Actions, GitLab documented, any runner of containers | [GitHub](install-github.md), [GitLab](install-gitlab.md), [Azure](install-azure.md), [Bitbucket](install-bitbucket.md), [Jenkins](install-jenkins.md) and [others](install-assisted.md)      |
+| Pull request comments | GitHub                                                      | [GitHub](reporters/GitHubCommentReporter.md), [GitLab](reporters/GitlabCommentReporter.md), [Azure](reporters/AzureCommentReporter.md), [Bitbucket](reporters/BitbucketCommentReporter.md)   |
+| Report files          | Markdown summary, linter outputs and JSON                   | [Text](reporters/TextReporter.md), [JSON](reporters/JsonReporter.md), [SARIF](reporters/SarifReporter.md), [TAP](reporters/TapReporter.md), [Markdown](reporters/MarkdownSummaryReporter.md) |
+| Other destinations    | None                                                        | [Email](reporters/EmailReporter.md), [API and webhooks](reporters/ApiReporter.md) (with observability dashboards), [Jira](reporters/JiraReporter.md)                                         |
+| Error counting        | Status per linter                                           | Number of errors and warnings per linter                                                                                                                                                     |
+
+## Configuration
+
+- **Super-Linter** is configured with environment variables, that you can share in an `.env` file
+- **MegaLinter** reads a [`.mega-linter.yml`](config-file.md) file with a JSON schema, which can [extend a shared remote configuration](config-file.md), and also accepts environment variables
+  - Arguments, file filters and [blocking or non-blocking errors](config-linters.md) can be set per language or linter
+  - `DISABLE_ERRORS_IF_LESS_THAN` accepts existing errors without accepting new ones
+  - The [assisted installation](install-assisted.md) generates the configuration and the workflow
 
 ## Security
 
-MegaLinter [hides many environment variables](config-variables-security.md) when calling the linters.
+- Both pin the versions of the tools they embed
+- **MegaLinter** [hides secret environment variables](config-variables-security.md) from the linters it calls, so you do not need to trust all of them with your CI secrets
+- **Super-Linter** does not document such a filtering. It only has an `EXPORT_GITHUB_TOKEN` option about the GitHub token
+- **Super-Linter** publishes immutable releases, and attaches the list of the linter versions to each of them
 
-That way you need to trust only MegaLinter core code with your secrets, not the 100+ embedded linters !
+## Working with coding agents
 
-## Performance
+MegaLinter provides [agent skills](coding-agents.md) to set it up, run it and fix its errors, an [LLM advisor](llm-advisor.md) that suggests fixes, and fix guidance on linter pages. Super-Linter has no equivalent.
 
-- [MegaLinter flavors](flavors.md) allow using smaller Docker images, reducing pull time.
-- Thanks to Python multiprocessing, linters are run in parallel, which is much faster than Super-Linter's Bash script that runs all linters sequentially.
-- When the linter allows it, call it once with N files, instead of calling it N times with one file.
+## Switch from Super-Linter
 
-## More languages and formats linted
+Run the [assisted installation](install-assisted.md): it generates the workflow and the configuration file.
 
-- **C**, **C++**, **Copy-Paste detection**, **Credentials**, **GraphQL**, **JSON & YAML with JSON schemas**, **Markdown tables formatting**, **Puppet**, **reStructuredText**, **Rust**, **Scala**, **Spell checker**, **Swift**, **Visual Basic .NET** …
+```bash
+npx mega-linter-runner --install
+```
 
-## Automatically apply formatting and fixes
+<!-- MAJOR-RELEASE-IMPACTED -->
+You can also replace `super-linter/super-linter@v9` by `oxsecurity/megalinter@v10` in your workflow, then check your variables:
 
-MegaLinter can [automatically apply fixes performed by linters](config-apply-fixes.md) and push them to the same branch, or create a Pull Request that you can validate.
+| Super-Linter                                                                     | MegaLinter                                                                                                                        |
+|----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| `VALIDATE_ALL_CODEBASE`, `DEFAULT_BRANCH`, `FILTER_REGEX_*`, `LINTER_RULES_PATH` | Same names                                                                                                                        |
+| `VALIDATE_<LANGUAGE>`                                                            | Still read when the name is the same (ex: `VALIDATE_PYTHON_RUFF`). [`ENABLE` and `DISABLE`](config-activation.md) are recommended |
+| `VALIDATE_GITHUB_ACTIONS`, `VALIDATE_SHELL_SHFMT` and other keys that differ     | Use the [MegaLinter linter keys](supported-linters.md) (ex: `ACTION_ACTIONLINT`, `BASH_SHFMT`)                                    |
+| `FIX_<LANGUAGE>`                                                                 | Not read: use [`APPLY_FIXES`](config-apply-fixes.md)                                                                              |
 
-This is pretty handy, especially for linter errors related to formatting (in that case, you don't have any manual update to perform)
-
-## Run locally
-
-MegaLinter can be run locally thanks to [mega-linter-runner](https://megalinter.io/mega-linter-runner/).
-
-## Reports
-
-### Capabilities
-
-- Accuracy: Count the total number of errors, not only the number of files in error.
-- Show linter version and applied filters for each linter processed.
-- Reports stored as artifacts on GitHub Actions runs or other remote files
-  - General log
-  - One report file by linter
-
-### Additional Reporters
-
-- [Console](reporters/ConsoleReporter.md)
-
-![Screenshot](https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/ConsoleReporter.jpg?raw=true)
-
-- [Text files](reporters/TextReporter.md)
-- [GitHub Pull Request comments](reporters/GitHubCommentReporter.md)
-
-![Screenshot](https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/GitHubCommentReporter.jpg?raw=true)
-
-- [Gitlab Merge Request comments](reporters/GitlabCommentReporter.md)
-
-![Screenshot](https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/GitlabCommentReporter.jpg?raw=true)
-
-- [Bitbucket Pull Request comments](docs/reporters/BitbucketCommentReporter.md)
-
-![Screenshot](docs/assets/images/BitbucketCommentReporter.png)
-
-- [Azure Pull Request comments](reporters/AzureCommentReporter.md)
-
-![Screenshot](https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/AzureCommentReporter.jpg?raw=true)
-
-- [Markdown Summary](docs/reporters/MarkdownSummaryReporter.md)
-
-![Screenshot](docs/assets/images/MarkdownSummaryReporter_2.png)
-
-- [Updated sources](reporters/UpdatedSourcesReporter.md)
-- [Email](reporters/EmailReporter.md)
-- [File.io](reporters/FileIoReporter.md)
-
-## Enhanced configuration
-
-- Assisted installation and configuration using a Yeoman generator and JSON schemas for the configuration file
-
-![Runner Install](https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/mega-linter-runner-generator.gif?raw=true)
-
-![Assisted configuration](https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/assisted-configuration.gif)
-
-- Configure include and exclude regexes for a single language or linter: e.g., `JAVASCRIPT_FILTER_REGEX_INCLUDE (src)`
-- Configure additional CLI arguments for a linter: e.g., `JAVASCRIPT_ES_ARGUMENTS "--debug --env-info"`
-- Configure non-blocking errors for a single language or linter: e.g., `JAVASCRIPT_DISABLE_ERRORS`
-- Simplified languages and linters variables
-  - ENABLE = list of languages and formats to apply lint on codebase (default: all)
-  - ENABLE_LINTERS = list of linters to apply lint on codebase (default: all)
-  - DISABLE = list of languages and formats to skip (default: none)
-  - DISABLE_LINTERS = list of linters to skip (default: none)
-  - Variables VALIDATE_XXX are still taken in account (but should not be used in association with ENABLE and DISABLE variables)
-
-## Enhanced documentation
-
-- [HTML documentation](https://megalinter.io/)
-
-![HTML doc home](https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_home.jpg)
-
-- One page per linter documentation:
-  - **All variables** that can be used with this linter
-  - List of **file extensions, names and filters** applied by the linter
-  - Link to MegaLinter default linter configuration
-  - Link to linter website
-  - Link to official page explaining **how to customize the linter rules**
-  - Link to official page explaining **how to disable rules from source comments**
-  - **Examples** of linter command line calls behind the hood
-  - Help command text
-  - Installation commands
-
-![HTML doc linter](https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_linter.jpg)
-
-- Installation links for related IDEs
-
-![HTML doc IDE](https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_ide.jpg)
-
-- README
-  - Separate languages, formats, and tooling formats in the linters table
-  - Add logos for each descriptor
-
-## Plugin management
-
-For less commonly used linters, MegaLinter offers a plugin architecture so anyone can publish plugins.
-
-## Simplify architecture and evolutionary maintenance
-
-- Refactoring runtime in Python, for easier handling than Bash thanks to [classes](https://github.com/oxsecurity/megalinter/tree/main/megalinter) and Python modules
-- Everything related to each linter is in a [single descriptor YAML file](https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors)
-  - Easier ongoing maintenance
-  - Fewer conflicts to manage between PRs
-  - A few special cases require a [Python linter class](https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors))
-- [Default behaviors for all linters](https://github.com/oxsecurity/megalinter/blob/main/megalinter/Linter.py), with the possibility to override parts of them for special cases
-- Hierarchical architecture: Apply fixes and new behaviors to all linters with a single code update
-- Documentation as code
-  - Generate linters tables (ordered by type: language, format, and tooling format) and include them in the README. [(see result)](https://megalinter.io/supported-linters/)
-  - Generate one markdown file per linter, containing all configuration variables, information, and examples [(see examples)](https://megalinter.io/descriptors/javascript_eslint/)
-- Automatic generation of Dockerfiles using YAML descriptors, always using the linter's latest version
-  - Dockerfile commands (FROM, ARG, ENV, COPY, RUN)
-  - APK packages (Linux)
-  - NPM packages (Node.js)
-  - PIP packages (Python)
-  - GEM packages (Ruby)
-  - Phive packages (PHP)
-- Have a centralized exclude list (node_modules, .rbenv, etc.)
-
-## Improve robustness & stability
-
-- Test classes for each capability
-- Test classes for each linter: automatic generation of test classes using [.automation/build.py](https://github.com/oxsecurity/megalinter/blob/main/.automation/build.py)
-- Set up code coverage [![codecov](https://codecov.io/gh/oxsecurity/megalinter/branch/main/graph/badge.svg)](https://codecov.io/gh/oxsecurity/megalinter)
-- Development CI/CD
-  - Validate multi-status on PR inside each PR (posted from step "Run against all code base")
-  - Run test classes and code coverage with pytest during validation GitHub Action
-  - Validate descriptor YML files with json schema during build
-  - Automated job to upgrade linters to their latest stable version
-
+Expect different results on the first run: linters, default rules and configuration file names are not all the same.

@@ -468,7 +468,7 @@ Projects need clean code to **avoid technical debt**, which makes maintenance ha
 
 MegaLinter runs them all at **each pull request**, on **all the languages of your repository**. Developers **learn best practices** from its reports, and each linter page lists the **IDE extensions** to use. It **works out of the box** after a [quick setup](quick-start.md), runs [in any CI](install-assisted.md) or [on your machine](mega-linter-runner.md), and **your code never leaves your tooling ecosystem**.
 
-Already using Super-Linter? MegaLinter is a hard fork of it: [switch and keep your configuration](mega-linter-vs-super-linter.md).
+Using Super-Linter? MegaLinter started as a hard fork of it: [see how they compare and how to switch](mega-linter-vs-super-linter.md).
 
 <div class="ml-cta" markdown>
 <div markdown>

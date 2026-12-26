@@ -199,6 +199,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - New **`--sarif`** option, and **`--check-plugin`** for plugin authors
   - **`--install`** now writes files that pass MegaLinter on the first run, with third-party actions pinned to a commit SHA ([#9760](https://github.com/oxsecurity/megalinter/issues/9760))
   - **`--custom-flavor-setup --no-prompt`** no longer asks anything
+  - **License**: the npm package now declares **AGPL-3.0**, the license of the MegaLinter repository, instead of MIT by mistake
   - **Starts about 1.2 s faster** on most commands
 
     | `mega-linter-runner --version` (Windows laptop) | Before |  After | Delta |
