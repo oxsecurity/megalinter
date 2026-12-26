@@ -251,6 +251,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Renovate**: 14-day release cooldown (security fixes excepted, `skip-release-cooldown` to bypass), no more automerge, and Alpine versions read from the Alpine index
   - **Docker builds** stop at the first failed tool download, and retry the scalafix install
   - **Publish jobs** wait until the version can be downloaded from npm and PyPI
+  - **Native locks** apply the same 14-day cooldown to the npm, pip and gem dependencies of the linters (`accept_recent` to take a security fix earlier)
   - **Auto-Update Linters** also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly
   - Pull requests changing `plugins.yml` fail on an unreachable or invalid plugin descriptor
   - MegaLinter's own workflows pass **zizmor 1.33.1**
