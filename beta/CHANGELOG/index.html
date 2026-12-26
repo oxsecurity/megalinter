@@ -16553,6 +16553,7 @@
 <li>
 <p>Reporters</p>
 <ul>
+<li>Lighter <strong>OX Security banner</strong> at the bottom of pull request comments and job summaries</li>
 <li>New <strong>Jira reporter</strong>: comments the lint summary on the tickets referenced by pull request labels, see <a href="https://megalinter.io/latest/reporters/JiraReporter/">Jira Reporter</a></li>
 <li><strong>SARIF report</strong> uploads to GitHub Security again: it now holds a single <strong>MegaLinter</strong> run, as GitHub accepts at most 25<ul>
 <li>Rule ids start with the linter key (<code>PYTHON_BANDIT/B311</code>). Set <code>SARIF_REPORTER_MERGE_RUNS: false</code> for one run per linter</li>
@@ -16632,6 +16633,7 @@
 <ul>
 <li><strong>megalinter-setup</strong> now asks where MegaLinter should run (CI, your machine or both), proposes the native linters and offers git or pre-commit hooks</li>
 <li><strong>megalinter-setup</strong> can create a <a href="https://megalinter.io/latest/plugins/#create-your-own-plugin">MegaLinter plugin</a> for your own tool or rules, and tests it</li>
+<li><strong>megalinter-setup</strong> upgrades to the <strong>latest</strong> MegaLinter even with an older runner on your machine, applies the <strong>breaking changes</strong> that concern your repository, and updates <code>NATIVE_VERSION</code> and the native hooks</li>
 <li><strong>megalinter-fix</strong> can make MegaLinter <strong>pass today and pay the errors back later</strong>, during setup only, never for security linters (<a href="https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later">details</a>)</li>
 <li><strong>megalinter-check</strong> lints natively when <code>NATIVE_LINTERS</code> is set, re-checks fixes in one fast run, and tells you when an error threshold can go down</li>
 <li><strong>megalinter-check</strong> no longer force-pushes after a MegaLinter fix commit</li>
@@ -16757,6 +16759,7 @@
 <li><strong>Renovate</strong>: 14-day release cooldown (security fixes excepted, <code>skip-release-cooldown</code> to bypass), no more automerge, and Alpine versions read from the Alpine index</li>
 <li><strong>Docker builds</strong> stop at the first failed tool download, and retry the scalafix install</li>
 <li><strong>Publish jobs</strong> wait until the version can be downloaded from npm and PyPI</li>
+<li><strong>Native locks</strong> apply the same 14-day cooldown to the npm, pip and gem dependencies of the linters (<code>accept_recent</code> to take a security fix earlier)</li>
 <li><strong>Auto-Update Linters</strong> also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly</li>
 <li>Pull requests changing <code>plugins.yml</code> fail on an unreachable or invalid plugin descriptor</li>
 <li>MegaLinter's own workflows pass <strong>zizmor 1.33.1</strong></li>
