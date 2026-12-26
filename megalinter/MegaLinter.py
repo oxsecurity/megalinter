@@ -1223,6 +1223,7 @@ class Megalinter:
             ignore_generated_files=self.ignore_generated_files,
             workspace=self.workspace,
         )
+        filtered_files = self.remove_broken_links(filtered_files)
 
         logging.info(
             "Kept ["
@@ -1332,6 +1333,27 @@ class Megalinter:
         # workspace-relative path) is shared with the project lint mode
         # exclusions forwarding: it lives in utils
         return utils.is_excluded_dir(rel_dir_path, excluded_directories)
+
+    # A link to a file that does not exist: linters fail on it, and some of them then do not
+    # check the other files
+    def remove_broken_links(self, files):
+        broken_links = [
+            file
+            for file in files
+            if os.path.islink(os.path.join(self.workspace, file))
+            and not os.path.exists(os.path.join(self.workspace, file))
+        ]
+        if not broken_links:
+            return files
+        logging.info(
+            f"- Excluding broken symbolic links [{len(broken_links)}]: "
+            + ", ".join(broken_links[0:10])
+            + (",…(full list in DEBUG)" if len(broken_links) > 10 else "")
+        )
+        logging.debug("Broken symbolic links:" + utils.format_bullet_list(broken_links))
+        # A repository can hold thousands of them (git-annex)
+        broken_links_set = frozenset(broken_links)
+        return [file for file in files if file not in broken_links_set]
 
     def _is_in_excluded_directory(self, rel_file, excluded_directories):
         # Return True when any ancestor directory of rel_file is excluded.
