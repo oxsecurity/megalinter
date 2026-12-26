@@ -100,7 +100,7 @@ export class MegaLinterRunner {
         // keep a backup of pre-existing ones so customizations can be merged back
         this.backupExistingSetupTargets(process.cwd());
       }
-      env.run(generatorPath, {
+      await env.run(generatorPath, {
         promptAnswers: this.buildSetupAnswers(options),
         noPrompt: options.prompt === false,
         // Also skip yeoman's interactive overwrite-conflict prompts in no-prompt mode
@@ -123,7 +123,7 @@ export class MegaLinterRunner {
         path.join(__dirname, "..", "generators", "mega-linter-custom-flavor"),
       );
       console.log("Yeoman generator used: " + generatorPath);
-      env.run(generatorPath, {
+      await env.run(generatorPath, {
         noPrompt: options.prompt === false,
         force: options.prompt === false,
       });
@@ -180,6 +180,7 @@ export class MegaLinterRunner {
         `Invalid container engine: ${this.containerEngine}. Supported engines are ${KNOWN_CONTAINER_ENGINES.join(", ")}.`,
       );
     }
+    const timeoutSeconds = this.resolveTimeoutSeconds(options);
     // Flavor & version resolution: CLI args > .mega-linter.yml (MEGALINTER_FLAVOR / MEGALINTER_VERSION) > defaults
     const localConfig = this.readLocalConfig(path.resolve(options.path || "."));
     const { dockerImage, release } = this.resolveDockerImage(
@@ -359,13 +360,11 @@ export class MegaLinterRunner {
     }
     const commandArgs = ["run", "--platform", imagePlatform];
     // --no-remove-container is parsed as removeContainer: false
-    if (
-      options.removeContainer !== false &&
-      options.noRemoveContainer !== true
-    ) {
+    const removeContainer =
+      options.removeContainer !== false && options.noRemoveContainer !== true;
+    if (removeContainer) {
       commandArgs.push("--rm");
     }
-    const timeoutSeconds = this.resolveTimeoutSeconds(options);
     let containerName = options["containerName"] || null;
     if (timeoutSeconds !== null && !containerName) {
       // A known container name is required to stop and remove the exact container
@@ -374,7 +373,7 @@ export class MegaLinterRunner {
       // emulation in particular), which leaves orphan containers running
       containerName = `megalinter-runner-${Math.random().toString(36).slice(2, 10)}`;
       console.info(
-        `--timeout: the container will be named ${containerName} so it can be stopped and removed if the time limit is reached`,
+        `--timeout: the container will be named ${containerName} so it can be stopped if the time limit is reached`,
       );
     }
     if (containerName) {
@@ -479,7 +478,11 @@ export class MegaLinterRunner {
       spawnOptions,
     );
     if (spawnRes.error && spawnRes.error.code === "ETIMEDOUT") {
-      const errorMsg = this.handleRunTimeout(containerName, timeoutSeconds);
+      const errorMsg = this.handleRunTimeout(
+        containerName,
+        timeoutSeconds,
+        removeContainer,
+      );
       // 124 is the conventional "command timed out" exit code (GNU timeout)
       return { status: 124, errorMsg, timedOut: true };
     }
@@ -520,7 +523,14 @@ export class MegaLinterRunner {
   // Docker creates a missing folder, owned by root, then lints it: nothing is wrong in it
   assertLintFolder(options) {
     const lintPath = path.resolve(options.path || ".");
-    if (!fs.statSync(lintPath, { throwIfNoEntry: false })?.isDirectory()) {
+    if (fs.statSync(lintPath, { throwIfNoEntry: false })?.isDirectory()) {
+      return;
+    }
+    // In a container using the engine of its host, the path can exist only on the host
+    const inContainer = ["/.dockerenv", "/run/.containerenv"].some((file) =>
+      fs.existsSync(file),
+    );
+    if (!inContainer || options.native === true) {
       throw new Error(`--path must be an existing folder: ${lintPath}`);
     }
   }
@@ -528,8 +538,8 @@ export class MegaLinterRunner {
   // The run exceeded --timeout: the CLI child process has been killed, but the
   // container can survive it (notably on Windows, where signal emulation does
   // not propagate to docker/podman children), so print its last log lines for
-  // diagnosis then stop and remove it explicitly by name
-  handleRunTimeout(containerName, timeoutSeconds) {
+  // diagnosis then stop it explicitly by name, and remove it unless the user keeps it
+  handleRunTimeout(containerName, timeoutSeconds, removeContainer = true) {
     const errorMsg = `MegaLinter run exceeded the --timeout of ${timeoutSeconds}s and was stopped.`;
     console.error(
       c.red(
@@ -563,9 +573,23 @@ export class MegaLinterRunner {
       ["stop", containerName],
       { encoding: "utf8", windowsHide: true },
     );
-    // With --rm (the default), stopping the container also removes it: the rm
-    // fallback covers --no-remove-container and cases where --rm did not fire
-    // because the run was hard-killed
+    if (!removeContainer) {
+      if (stopRes.status === 0) {
+        console.error(
+          `Container ${containerName} has been stopped and kept (--no-remove-container).`,
+        );
+      } else {
+        console.error(
+          c.yellow(
+            `[WARNING] Unable to stop container ${containerName}. ` +
+              `Stop it manually with: ${this.containerEngine} stop ${containerName}`,
+          ),
+        );
+      }
+      return errorMsg;
+    }
+    // With --rm, stopping the container also removes it: the rm fallback covers
+    // cases where --rm did not fire because the run was hard-killed
     const rmRes = this.spawnSyncFn(
       this.containerEngine,
       ["rm", "--force", containerName],

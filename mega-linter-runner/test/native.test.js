@@ -47,6 +47,9 @@ describe("mega-linter-runner native mode", () => {
         { nodockerpull: true },
         { flavor: "python" },
         { containerEngine: "podman" },
+        // Values given by the command line for --no-remove-container and --no-user-map
+        { removeContainer: false },
+        { userMap: false },
       ]) {
         assert.throws(() => runner.assertSupportedOptions(options), /Docker/);
       }
