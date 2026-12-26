@@ -67,6 +67,14 @@ class TrivyConfigTestCase(unittest.TestCase):
         )
         image_cache_patch.start()
         self.addCleanup(image_cache_patch.stop)
+        self.set_platform("linux")
+
+    def set_platform(self, platform):
+        platform_patch = mock.patch(
+            "megalinter.linters.TrivyLinter.sys", mock.Mock(platform=platform)
+        )
+        platform_patch.start()
+        self.addCleanup(platform_patch.stop)
 
     def tearDown(self):
         config.delete(self.request_id)
@@ -169,6 +177,67 @@ class TrivyLinterCacheTest(TrivyConfigTestCase):
             self.assertEqual(
                 linter.find_cached_db_dir(["trivy", "fs", "."]),
                 os.path.join(home_dir, ".cache", "trivy"),
+            )
+
+    # Folders of os.UserCacheDir (Go), used by trivy when no cache folder is configured
+    def assert_db_found_in_default_folder(self, platform, variables, folder):
+        self.set_platform(platform)
+        with tempfile.TemporaryDirectory() as root:
+            for name, path in variables.items():
+                config.set_value(self.request_id, name, os.path.join(root, *path))
+            cache_dir = cache_dir_with_db(os.path.join(root, *folder, "trivy"))
+            linter = make_linter(self.request_id)
+            command = ["trivy", "fs", "."]
+            self.assertEqual(linter.find_cached_db_dir(command), cache_dir)
+            # trivy already uses this folder by itself
+            self.assertNotIn(
+                "--cache-dir", linter.build_offline_command(command, cache_dir)
+            )
+
+    def test_default_cache_dir_on_windows(self):
+        self.assert_db_found_in_default_folder(
+            "win32",
+            {"LOCALAPPDATA": ["AppData", "Local"], "HOME": ["home"]},
+            ["AppData", "Local"],
+        )
+
+    def test_default_cache_dir_on_macos(self):
+        self.assert_db_found_in_default_folder(
+            "darwin",
+            {"HOME": ["home"], "XDG_CACHE_HOME": ["xdg"]},
+            ["home", "Library", "Caches"],
+        )
+
+    def test_default_cache_dir_on_linux(self):
+        self.assert_db_found_in_default_folder(
+            "linux", {"HOME": ["home"]}, ["home", ".cache"]
+        )
+
+    def test_default_cache_dir_on_linux_with_xdg_cache_home(self):
+        self.assert_db_found_in_default_folder(
+            "linux", {"HOME": ["home"], "XDG_CACHE_HOME": ["xdg"]}, ["xdg"]
+        )
+
+    def test_default_cache_dir_without_any_variable(self):
+        for platform in ("win32", "darwin", "linux"):
+            self.set_platform(platform)
+            self.assertEqual(
+                make_linter(self.request_id).get_default_cache_dir(),
+                os.path.join(tempfile.gettempdir(), "trivy"),
+            )
+
+    # Native mode does not give TRIVY_CACHE_DIR to trivy, unless it is allowed
+    def test_cache_dir_that_trivy_does_not_receive_is_given_as_argument(self):
+        with tempfile.TemporaryDirectory() as root:
+            cache_dir = cache_dir_with_db(os.path.join(root, "configured"))
+            config.set_value(self.request_id, "TRIVY_CACHE_DIR", cache_dir)
+            linter = make_linter(self.request_id)
+            linter._cached_subprocess_env = {"HOME": os.path.join(root, "home")}
+            command = ["trivy", "fs", "."]
+            self.assertEqual(linter.find_cached_db_dir(command), cache_dir)
+            self.assertEqual(
+                linter.build_offline_command(command, cache_dir)[-2:],
+                ["--cache-dir", cache_dir],
             )
 
     def test_no_cached_db_when_metadata_is_missing(self):

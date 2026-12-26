@@ -5,6 +5,8 @@ Use Trivy to check for vulnerabilities
 
 import logging
 import os
+import sys
+import tempfile
 import time
 
 import yaml
@@ -117,20 +119,44 @@ class TrivyLinter(Linter):
             node = node[key]
         return node
 
+    # Variable as trivy receives it: native mode only gives it the allowed variables
+    # (TRIVY_CACHE_DIR needs NATIVE_ENV_ALLOWLIST)
+    def get_trivy_env_value(self, name):
+        subprocess_env = getattr(self, "_cached_subprocess_env", None)
+        if subprocess_env is None:
+            return config.get(self.request_id, name, "")
+        return subprocess_env.get(name, "")
+
+    # Same folder as trivy: os.UserCacheDir of Go, or the temporary folder when the
+    # variables it needs are not defined
+    def get_default_cache_dir(self):
+        home_dir = self.get_trivy_env_value("HOME")
+        user_cache_dir = ""
+        if sys.platform == "win32":
+            user_cache_dir = self.get_trivy_env_value("LOCALAPPDATA")
+        elif sys.platform == "darwin":
+            if home_dir != "":
+                user_cache_dir = os.path.join(home_dir, "Library", "Caches")
+        else:
+            user_cache_dir = self.get_trivy_env_value("XDG_CACHE_HOME")
+            if user_cache_dir == "" and home_dir != "":
+                user_cache_dir = os.path.join(home_dir, ".cache")
+            elif not os.path.isabs(user_cache_dir):
+                user_cache_dir = ""
+        return os.path.join(user_cache_dir or tempfile.gettempdir(), "trivy")
+
     # Cache directories where a previously downloaded database can be found,
     # the first one being the directory trivy uses for this run
     def get_trivy_cache_dirs(self, command):
         candidates = []
         if isinstance(command, list) and "--cache-dir" in command:
             candidates.append(command[command.index("--cache-dir") + 1])
+        # trivy reads its variables before its configuration file
+        candidates.append(self.get_trivy_env_value("TRIVY_CACHE_DIR"))
         candidates.append(self.get_config_file_value("cache.dir"))
+        candidates.append(self.get_default_cache_dir())
+        # Folder set by the user, that native mode does not give to trivy
         candidates.append(config.get(self.request_id, "TRIVY_CACHE_DIR", ""))
-        xdg_cache_home = config.get(self.request_id, "XDG_CACHE_HOME", "")
-        if xdg_cache_home != "":
-            candidates.append(os.path.join(xdg_cache_home, "trivy"))
-        home_dir = config.get(self.request_id, "HOME", "")
-        if home_dir != "":
-            candidates.append(os.path.join(home_dir, ".cache", "trivy"))
         # Database shipped within the MegaLinter docker image
         candidates.append(IMAGE_CACHE_DIR)
         cache_dirs = []
