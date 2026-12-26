@@ -75,6 +75,19 @@ The scenarios run on published versions. A check of something that is not releas
 - `--approve-repo`: it needs an interactive terminal
 - The plugin in other coding agents than Claude Code, and its CI and Docker modes
 
+## Findings waiting for a published fix
+
+Once the fix is in the tested version, make the check strict and remove the line.
+
+| Finding                                                                                          | Fix    | Then                                                                                            |
+|--------------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
+| Hiding private keys removes results of the linters (devskim: 1 error instead of 189 on Superset) | #10107 | Compare `REPOSITORY_DEVSKIM` in the `heavy-full` job: its errors must come back                 |
+| A linter that passes keeps the findings of the previous run in the JSON report                   | #10108 | Add a check: fix a file, run again without deleting `megalinter-reports`, and expect no finding |
+| Native ruff lints only the files that fit in a Windows command line                              | #10109 | `HEAVY-NATIVE-*-TRUNCATED` fails instead of warning                                             |
+| yamllint reports the `.mega-linter.yml` created by `--native-setup`                              | #10110 | Lint the generated file in the `native` scenario                                                |
+| The generated workflow does not commit the fixes when another error remains                      | #10111 | `PR-FIX-COMMIT-WITH-ERRORS` fails instead of warning                                            |
+| Native shellcheck gives no findings                                                              | #10112 | Empty `WITHOUT_FINDINGS` in `ci/e2e/native_mode.py`                                             |
+
 ## Traps
 
 - The `beta` git tag and branch are from July 2025: only the images are up to date. The lists of flavors and linters, the fixtures and the `pre-commit` hooks of `beta` are read from `main` (`SOURCE_REFS` in `ci/e2e/common.py`)
