@@ -124,6 +124,9 @@ class ConfigSchemaDefaultsTest(unittest.TestCase):
                 documented = self.properties.get(name, {}).get("default")
                 if documented is None or value is None:
                     continue
+                # A list is a comma-separated text in the descriptor
+                if isinstance(documented, list):
+                    documented = ",".join(documented)
                 with self.subTest(name):
                     self.assertEqual(str(value).lower(), str(documented).lower())
 
