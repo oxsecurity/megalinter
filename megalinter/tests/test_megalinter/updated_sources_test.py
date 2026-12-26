@@ -213,13 +213,62 @@ class updated_sources_test(unittest.TestCase):
             with self.subTest(apply_fixes=apply_fixes):
                 self.assertEqual(
                     expect_push,
-                    self.are_fixes_pushed(
-                        apply_fixes,
-                        can_fix=False,
-                        updated_sources_baseline=None,
-                        updated_sources_files=[],
-                    ),
+                    self.are_fixes_pushed(apply_fixes, can_fix=False),
                 )
+
+    def test_files_updated_before_a_run_without_fixer_are_not_pushed(self):
+        # The workflows of GitHub commit when has_updated_sources is 1
+        for ci_variables, pushed_files, has_updated_sources in [
+            ({"BITBUCKET_BRANCH": "feature"}, ["post.txt"], 1),
+            ({"GITHUB_REPOSITORY": "owner/repo"}, [], 0),
+        ]:
+            with self.subTest(ci_variables=ci_variables):
+                self.assertEqual(
+                    (pushed_files, has_updated_sources),
+                    self.run_without_active_linter(ci_variables),
+                )
+
+    def run_without_active_linter(self, ci_variables):
+        files = ["before.txt", "post.txt"]
+        with tempfile.TemporaryDirectory() as root_dir:
+            remote = git.Repo.init(os.path.join(root_dir, "remote"), bare=True)
+            repo_dir = os.path.join(root_dir, "repo")
+            repo = git.Repo.init(repo_dir)
+            self.write_files(repo_dir, files, "initial")
+            repo.index.add(files)
+            repo.index.commit("init")
+            repo.create_remote("origin", remote.git_dir)
+            repo.git.push("origin", "HEAD:feature")
+            self.write_files(repo_dir, ["before.txt"], "changed")
+            config.set_config(
+                self.request_id,
+                {
+                    "CONFIG_SOURCE": "test",
+                    "APPLY_FIXES": "all",
+                    "DEFAULT_WORKSPACE": repo_dir,
+                    "GITHUB_WORKSPACE": repo_dir,
+                    "REPORT_OUTPUT_FOLDER": os.path.join(root_dir, "report"),
+                    "LOG_FILE": "none",
+                    # No Python file in the repository: no linter is active
+                    "ENABLE_LINTERS": "PYTHON_BLACK",
+                    "FLAVOR_SUGGESTIONS": "false",
+                    "POST_COMMANDS": [
+                        {"command": "echo changed> post.txt", "cwd": "workspace"}
+                    ],
+                    **ci_variables,
+                },
+            )
+            mega_linter = MegaLinter.Megalinter(
+                {"request_id": self.request_id, "workspace": repo_dir}
+            )
+            mega_linter.run()
+            pushed_files = remote.git.log(
+                "feature", "--name-only", "--format=", "--grep=MegaLinter"
+            ).splitlines()
+            repo.close()
+            remote.close()
+        self.assertEqual([], mega_linter.active_linters)
+        return pushed_files, mega_linter.has_updated_sources
 
     def test_fixes_are_kept_uncommitted_when_the_push_fails(self):
         run = self.run_reporter(
@@ -370,7 +419,6 @@ class updated_sources_test(unittest.TestCase):
                 github_workspace=repo_dir,
                 active_linters=[SimpleNamespace(apply_fixes=True)],
                 fail_if_updated_sources=False,
-                updated_sources_baseline={},
                 updated_sources_files=fixed_files,
             )
             with mock.patch.object(utils, "REPO_HOME_DEFAULT", repo_dir):
@@ -416,7 +464,6 @@ class updated_sources_test(unittest.TestCase):
         )
         attributes = {
             "fail_if_updated_sources": False,
-            "updated_sources_baseline": {},
             "updated_sources_files": ["a.txt"],
             **attributes,
         }

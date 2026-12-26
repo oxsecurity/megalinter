@@ -72,24 +72,15 @@ class UpdatedSourcesReporter(Reporter):
 
             if (
                 not config.exists(self.master.request_id, "GITHUB_REPOSITORY")
-                and self.are_fixes_requested()
+                and self.master.are_fixes_requested()
             ):
-                self.push_fixes(updated_files)
+                self.push_fixes()
         else:
             logging.info(
                 "[Updated Sources Reporter] No source file has been formatted or fixed"
             )
 
-    def are_fixes_requested(self):
-        # Each linter has already read APPLY_FIXES, whatever its format
-        if any(linter.apply_fixes is True for linter in self.master.active_linters):
-            return True
-        # With "all" or a list, files updated by something else than a fixer
-        # (ex: POST_COMMANDS) are pushed too
-        apply_fixes = config.get(self.master.request_id, "APPLY_FIXES", "none")
-        return isinstance(apply_fixes, list) or str(apply_fixes).lower() == "all"
-
-    def push_fixes(self, updated_files):
+    def push_fixes(self):
         if self.master.fail_if_updated_sources is True:
             logging.info(
                 "[Updated Sources Reporter] Fixes are not pushed, because "
@@ -106,12 +97,7 @@ class UpdatedSourcesReporter(Reporter):
                 )
             )
             return
-        # Without baseline, files updated before the run can not be recognized
-        files_to_push = (
-            self.master.updated_sources_files
-            if self.master.updated_sources_baseline is not None
-            else updated_files
-        )
+        files_to_push = self.master.updated_sources_files
         if len(files_to_push) == 0:
             logging.info(
                 "[Updated Sources Reporter] Nothing to push: the updated files were "
