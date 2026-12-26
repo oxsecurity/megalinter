@@ -240,14 +240,6 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **`SHOW_ELAPSED_TIME: false`** hides the elapsed time. It is displayed by default, as before
     - **`CONSOLE_REPORTER_SECTIONS: false`** also works in `.mega-linter.yml`, not only as an environment variable
     - **`LOG_LEVEL`** only changes the console: `megalinter.log` is always complete
-  - **Number of warnings**: findings are no longer counted twice, nor as warnings when they are errors
-    - **phpcs** displayed its number of errors as its number of warnings
-    - **YAML prettier** counted each line of a syntax error as an error, and the files to format as warnings
-    - With SARIF, a finding whose severity comes from its rule was counted both as an error and as a warning (kubescape, semgrep, lintr...)
-    - **black** and **ruff format** SARIF reports now locate the files with a syntax error
-  - **clippy** (`RUST_CLIPPY`) ignored the first argument it received:
-    - Its **SARIF report was always empty**: it now contains the problems, with their file and line
-    - All the arguments of `RUST_CLIPPY_ARGUMENTS` are now used. If you had added one more at the beginning to work around this, remove it
   - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
     - To accept the errors you have today without failing, set it to that number plus one
     - The schema description now says so too, and no existing configuration changes meaning
@@ -264,6 +256,14 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - zizmor runs its offline audits instead of failing on every workflow
     - TFLint downloads its plugins anonymously instead of not running at all
     - To give them the real token, add `GITHUB_TOKEN` to `ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES` or `TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES`
+  - **Number of warnings**: findings are no longer counted twice, nor as warnings when they are errors
+    - **phpcs** displayed its number of errors as its number of warnings
+    - **YAML prettier** counted each line of a syntax error as an error, and the files to format as warnings
+    - With SARIF, a finding whose severity comes from its rule was counted both as an error and as a warning (kubescape, semgrep, lintr...)
+    - **black** and **ruff format** SARIF reports now locate the files with a syntax error
+  - **clippy** (`RUST_CLIPPY`) ignored the first argument it received:
+    - Its **SARIF report was always empty**: it now contains the problems, with their file and line
+    - All the arguments of `RUST_CLIPPY_ARGUMENTS` are now used. If you had added one more at the beginning to work around this, remove it
   - **`FILTER_REGEX_EXCLUDE` no longer excludes too much from the scanners** that read the whole repository (jscpd, trivy, checkov, grype...): MegaLinter forwards a folder to them only when the regex excludes every file below it
     - `web/(dist|vendor)/` used to forward the whole `web` folder, so `web/src` was no longer scanned: it now forwards `web/dist` and `web/vendor`
     - `build/.*\.js` no longer forwards `build`
