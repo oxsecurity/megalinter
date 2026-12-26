@@ -4,6 +4,7 @@ import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { spawnSync } from "child_process";
 import { NativeRunner } from "../lib/native.js";
 import { optionsDefinition } from "../lib/options.js";
 
@@ -696,6 +697,53 @@ describe("mega-linter-runner native mode", () => {
         runner.ensureCore("beta", "uv"),
         /refusing to install/,
       );
+    });
+
+    // Terminals, an editor and a git hook can start native mode together the first time
+    it("installs a version once when several runs start together", async () => {
+      const bundles = [
+        {
+          publisher: {
+            kind: "GitHub",
+            repository: "oxsecurity/megalinter",
+            workflow: "deploy-megalinter-pypi.yml",
+          },
+          attestations: [{}],
+        },
+      ];
+      const fetchFn = fetchFor({ bundles });
+      let venvs = 0;
+      const spawnSyncFn = (_command, args) => {
+        if (args[0] === "venv") {
+          venvs++;
+          fs.mkdirSync(args[1], { recursive: true });
+        }
+        return noopSpawn();
+      };
+      const first = makeRunner(fetchFn, { spawnSyncFn });
+      const others = [1, 2].map(
+        () => new NativeRunner({ fetchFn, spawnSyncFn, home: first.home }),
+      );
+      const folders = await Promise.all(
+        [first, ...others].map((runner) => runner.ensureCore("beta", "uv")),
+      );
+      assert.strictEqual(new Set(folders).size, 1);
+      // The one of MegaLinter, and the one checking its attestation
+      assert.strictEqual(venvs, 2);
+      assert.ok(!fs.existsSync(path.join(first.home, "core-install.lock")));
+    });
+
+    it("does not wait for the lock of a stopped process", async () => {
+      const runner = makeRunner(async () => {});
+      const lockPath = path.join(runner.home, "core-install.lock");
+      const stopped = spawnSync(process.execPath, ["-e", ""]);
+      fs.writeFileSync(lockPath, String(stopped.pid));
+      assert.strictEqual(await runner.withInstallLock(() => "done"), "done");
+      fs.writeFileSync(lockPath, String(process.pid));
+      assert.strictEqual(runner.isStaleLock(lockPath), false);
+      const old = new Date(Date.now() - 60 * 60 * 1000);
+      fs.utimesSync(lockPath, old, old);
+      assert.strictEqual(runner.isStaleLock(lockPath), true);
     });
 
     it("refuses a non-HTTPS download", async () => {

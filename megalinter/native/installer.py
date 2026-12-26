@@ -24,7 +24,12 @@ from megalinter.native.resolve import (
     unsupported_reason,
 )
 from megalinter.native.runtimes import POLICIES, resolve_requirements
-from megalinter.native.state import install_key, read_state, update_state
+from megalinter.native.state import (
+    install_key,
+    install_lock,
+    read_state,
+    update_state,
+)
 from megalinter.native.toolchain import (
     Toolchain,
     build_subprocess_env,
@@ -117,6 +122,11 @@ class NativeInstaller:
         return toolchain
 
     def install(self, spec, force=False):
+        with install_lock(self.home):
+            self.install_locked(spec, force)
+
+    # The linter can have been installed by another run while this one waited for the lock
+    def install_locked(self, spec, force):
         resolved, effective = self.prepare(spec)
         lock = load_lock(spec.key)
         check_lock_fresh(spec.key, resolved, lock)
@@ -197,6 +207,10 @@ class NativeInstaller:
         update_state(self.home, "linters", spec.key, entry)
 
     def uninstall(self, spec):
+        with install_lock(self.home):
+            return self.uninstall_locked(spec)
+
+    def uninstall_locked(self, spec):
         entry = read_state(self.home)["linters"].get(spec.key)
         if entry is None:
             return False
