@@ -3,15 +3,20 @@
 import ast
 import glob
 import os
+import socket
 import sys
+import tempfile
 import unittest
 import uuid
 from unittest import mock
 
-from megalinter import config
-from megalinter.constants import NETWORK_TIMEOUT_SECONDS
+import requests
+from megalinter import config, utils_reporter
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS, NETWORK_UPLOAD_TIMEOUT_SECONDS
 from megalinter.MegaLinter import Megalinter
 from megalinter.reporters.AzureCommentReporter import AzureCommentReporter
+from megalinter.reporters.EmailReporter import EmailReporter
+from megalinter.reporters.FileIoReporter import FileIoReporter
 from megalinter.reporters.GitlabCommentReporter import GitlabCommentReporter
 
 MEGALINTER_DIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
@@ -42,6 +47,7 @@ class FakeMaster:
         self.status = "success"
         self.return_code = 0
         self.linters = []
+        self.has_updated_sources = 1
 
 
 class NetworkReportersTest(unittest.TestCase):
@@ -87,6 +93,47 @@ class NetworkReportersTest(unittest.TestCase):
         with self.assertLogs(level="ERROR") as logs:
             Megalinter.produce_reporter_report(reporter)
         self.assertIn("FAILING", logs.output[0])
+
+    def test_redis_timeout_is_not_retried(self):
+        reporter = mock.Mock(redis_method="STREAM", scope="mega-linter")
+        with socket.create_server(("127.0.0.1", 0)) as server:
+            reporter.redis_host, reporter.redis_port = server.getsockname()
+            with (
+                mock.patch.object(utils_reporter, "NETWORK_TIMEOUT_SECONDS", 0.2),
+                self.assertLogs(level="WARNING"),
+            ):
+                utils_reporter.send_redis_message(reporter, {})
+            server.settimeout(0.2)
+            server.accept()[0].close()
+            with self.assertRaises(TimeoutError):
+                server.accept()
+
+    # The timeout of a TLS socket limits the whole sendall() of the archive
+    def test_archives_have_time_to_be_sent(self):
+        values = {
+            "EMAIL_REPORTER_EMAIL": "team@example.com",
+            "EMAIL_REPORTER_SMTP_PASSWORD": "pwd",
+            "FILEIO_REPORTER": "true",
+        }
+        request_id = str(uuid.uuid1())
+        config.set_config(request_id, values)
+        self.addCleanup(config.delete, request_id)
+        with (
+            tempfile.TemporaryDirectory() as report_folder,
+            mock.patch("smtplib.SMTP_SSL") as smtp,
+            mock.patch.object(requests, "post") as post,
+        ):
+            post.return_value.status_code = 200
+            params = {"master": FakeMaster(request_id), "report_folder": report_folder}
+            EmailReporter(params).produce_report()
+            FileIoReporter(params).produce_report()
+        smtp.return_value.sock.settimeout.assert_called_once_with(
+            NETWORK_UPLOAD_TIMEOUT_SECONDS
+        )
+        smtp.return_value.sendmail.assert_called_once()
+        sent = post.call_args[1]
+        self.assertIn(b"mega-linter-report.zip", sent["data"].read())
+        self.assertIn("multipart/form-data; boundary=", sent["headers"]["Content-Type"])
 
     # A server accepting the connection and never answering would block the job for hours
     def test_every_network_call_has_a_timeout(self):

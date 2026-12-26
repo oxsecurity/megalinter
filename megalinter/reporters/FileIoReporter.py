@@ -3,6 +3,7 @@
 Send reports artifacts by email
 """
 
+import io
 import logging
 import os
 import tempfile
@@ -64,7 +65,15 @@ class FileIoReporter(Reporter):
         try:
             url = "https://file.io/?expires=1d"
             files = {"file": ("mega-linter-report.zip", zf.read())}
-            response = requests.post(url, files=files, timeout=NETWORK_TIMEOUT_SECONDS)
+            prepared = requests.Request("POST", url, files=files).prepare()
+            # A file object is sent block by block: the timeout applies to each block,
+            # not to the whole upload
+            response = requests.post(
+                url,
+                data=io.BytesIO(prepared.body),
+                headers={"Content-Type": prepared.headers["Content-Type"]},
+                timeout=NETWORK_TIMEOUT_SECONDS,
+            )
             if 200 <= response.status_code < 299:
                 json_data = response.json()
                 file_io_url = json_data["link"]

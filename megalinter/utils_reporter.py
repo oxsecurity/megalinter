@@ -629,6 +629,9 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
 def send_redis_message(reporter_self, message_data):
     # Imported on use: loading this library at startup slows down every run
     from redis import Redis
+    from redis.backoff import ExponentialWithJitterBackoff
+    from redis.exceptions import ConnectionError as RedisConnectionError
+    from redis.retry import Retry
 
     try:
         redis = Redis(
@@ -636,6 +639,12 @@ def send_redis_message(reporter_self, message_data):
             port=reporter_self.redis_port,
             db=0,
             socket_timeout=NETWORK_TIMEOUT_SECONDS,
+            # By default, redis also retries the timeouts, up to 10 times
+            retry=Retry(
+                ExponentialWithJitterBackoff(base=1, cap=10),
+                3,
+                supported_errors=(RedisConnectionError,),
+            ),
         )
         logging.debug("REDIS Connection: " + str(redis.info()))
         if reporter_self.redis_method == "STREAM":

@@ -14,7 +14,7 @@ from email.mime.multipart import MIMEMultipart
 from email.utils import formataddr, parseaddr
 
 from megalinter import Reporter, config
-from megalinter.constants import NETWORK_TIMEOUT_SECONDS
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS, NETWORK_UPLOAD_TIMEOUT_SECONDS
 
 
 class EmailReporter(Reporter):
@@ -122,6 +122,7 @@ class EmailReporter(Reporter):
                 smtp_username,
                 smtp_password,
             )
+            server.sock.settimeout(NETWORK_UPLOAD_TIMEOUT_SECONDS)
             server.sendmail(sender, recipients, the_msg)
             server.quit()
         except smtplib.SMTPAuthenticationError as e:
