@@ -561,7 +561,7 @@ File.open('/tmp/urls.txt', "w" ) do |file|
                               ^
 ruby/bad/ruby_bad_1.rb:14:5: W: Lint/UselessAssignment: Useless assignment.
 
-7 files inspected, 2 offenses detected, 1 offense autocorrectable
+7 files inspected, 2 offenses detected
 """,
     ),
     "RUST_CLIPPY": (
