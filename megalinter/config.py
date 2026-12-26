@@ -36,6 +36,11 @@ HOST_VARIABLES = frozenset(
         # Branch the updated sources reporter commits and pushes the fixes to
         "BITBUCKET_BRANCH",
         "SYSTEM_PULLREQUEST_SOURCEBRANCH",
+        # Commit of this branch the fixes are applied to
+        "BITBUCKET_COMMIT",
+        "SYSTEM_PULLREQUEST_SOURCECOMMITID",
+        # Prevents this push when the pull request comes from a fork
+        "SYSTEM_PULLREQUEST_ISFORK",
         "DEFAULT_WORKSPACE",
         "GITHUB_OUTPUT",
         # Where the GitHub reporters publish with the token of the environment

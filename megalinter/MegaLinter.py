@@ -335,7 +335,16 @@ class Megalinter:
         for active_descriptor_id in active_descriptor_ids:
             pre_post_factory.run_descriptor_pre_commands(self, active_descriptor_id)
 
-        if linters_do_fixes is True or self.fail_if_updated_sources is True:
+        # The push of the fixes needs the baseline even when no linter applies fixes.
+        # Not on GitHub, where the workflows commit when has_updated_sources is 1
+        if (
+            linters_do_fixes is True
+            or self.fail_if_updated_sources is True
+            or (
+                self.are_fixes_requested()
+                and not config.exists(self.request_id, "GITHUB_REPOSITORY")
+            )
+        ):
             self.updated_sources_baseline = utils.snapshot_updated_files(
                 self.github_workspace
             )
@@ -1781,6 +1790,15 @@ class Megalinter:
                 "(an empty CI variable overrides the value of .mega-linter.yml)"
             )
         return value == "true"
+
+    def are_fixes_requested(self):
+        # Each linter has already read APPLY_FIXES, whatever its format
+        if any(linter.apply_fixes is True for linter in self.active_linters):
+            return True
+        # With "all" or a list, files updated by something else than a fixer
+        # (ex: POST_COMMANDS) are pushed too
+        apply_fixes = config.get(self.request_id, "APPLY_FIXES", "none")
+        return isinstance(apply_fixes, list) or str(apply_fixes).lower() == "all"
 
     def manage_updated_sources(self):
         fixing_linters = [

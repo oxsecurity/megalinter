@@ -148,6 +148,14 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Pre-commands with `venv` and `cwd: workspace` run in your workspace
     - A comment or trailing comma in `package.json` no longer stops the run
     - Temporary server errors are retried when downloading remote plugins and rules ([#10122](https://github.com/oxsecurity/megalinter/issues/10122))
+  - **Azure Pipelines and Bitbucket**: fixes are now pushed when `APPLY_FIXES` is written as text (ex: `PYTHON_BLACK,PYTHON_ISORT`), no longer only with `all` or a list ([#10183](https://github.com/oxsecurity/megalinter/issues/10183))
+    - Only the files updated by the linters and by `POST_COMMANDS` are committed, no longer the ones already changed before, for example by `PRE_COMMANDS`
+    - In a pull request, the push no longer brings the changes of the **target branch** into your branch. Fixes of these changes are not pushed. In native mode, it requires git 2.40 or later
+    - Fixes are no longer pushed with **`FAIL_IF_UPDATED_SOURCES: true`**, nor on Azure Pipelines when the pull request comes from a fork
+    - When the push fails, the fixes stay as uncommitted changes, so a next step of your pipeline can commit them
+  - **Fixes are never pushed directly to your default branch**, nor to `main` or `master`: open a pull request to get them
+    - It applies to Azure Pipelines, Bitbucket and the GitHub Actions workflow
+    - In an existing GitHub workflow, apply the new condition of the steps "Prepare commit" and "Commit and push applied linter fixes", described in [GitHub Action installation](https://megalinter.io/latest/install-github/)
   - **`skip fix`** in a commit message now also stops fixes on pull requests
     - In an existing GitHub workflow, apply the change described in [GitHub Action installation](https://megalinter.io/latest/install-github/)
   - **Linters**

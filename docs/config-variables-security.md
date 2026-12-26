@@ -130,6 +130,8 @@ For the same reason, native mode ignores these settings when they come from the 
 - `GITLAB_CUSTOM_CERTIFICATE` and `GITLAB_CERTIFICATE_PATH`
 - `DEFAULT_WORKSPACE`, `GITHUB_WORKSPACE`, `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY`
 - `BITBUCKET_BRANCH` and `SYSTEM_PULLREQUEST_SOURCEBRANCH`: the branch where the fixes are pushed
+- `BITBUCKET_COMMIT` and `SYSTEM_PULLREQUEST_SOURCECOMMITID`: the commit the pushed fixes are applied to
+- `SYSTEM_PULLREQUEST_ISFORK`: fixes are not pushed when the pull request comes from a fork
 - `REPORT_OUTPUT_FOLDER`, when it is not a subfolder of the workspace, or is in a `.git` folder
 - `LOG_FILE` and the file names and subfolders of the reporters, when they leave the report folder or name a `.git` folder
 

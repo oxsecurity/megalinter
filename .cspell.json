@@ -89,6 +89,8 @@
         "SCSSLINT",
         "SOURCEBRANCHNAME",
         "SOURCEBRANCH",
+        "ISFORK",
+        "symref",
         "Francesco",
         "Sabiu",
         "CODENARC",
