@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 import locale
 import os
 import subprocess
@@ -7,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from megalinter import linter_processes
 from megalinter.Linter import Linter
 from megalinter.native import long_command
 
@@ -18,6 +20,7 @@ def build_linter(files):
     linter.cli_lint_mode = "list_of_files"
     linter.files = files
     linter.native_toolchain = None
+    linter.cli_arguments_file_prefix = None
     linter.tips = []
     linter.disable_errors = True
     linter.disable_errors_if_less_than = 5
@@ -92,14 +95,15 @@ class LongCommandRouteTest(unittest.TestCase):
             long_command.ROUTE_TOO_LONG,
         )
 
-    def test_ruff_reads_its_arguments_in_a_response_file(self):
-        executable = os.path.join(self.folder, "venv", "Scripts", "ruff.EXE")
+    def test_tool_reads_its_arguments_in_a_response_file(self):
+        executable = os.path.join(self.folder, "venv", "Scripts", "tool.EXE")
         files = [*many_files(2000), "caf\u00e9/a b.py"]
-        command = [executable, "check", "--config", "C:\\cfg\\ruff.toml", *files]
-        route = long_command.find_route(command)
+        command = [executable, "check", "--config", "C:\\cfg\\tool.toml", *files]
+        route = long_command.find_route(command, "@")
         self.assertEqual(route, long_command.ROUTE_RESPONSE_FILE)
+        self.assertEqual(long_command.find_route(command), long_command.ROUTE_TOO_LONG)
         launch, env = long_command.build_launch(
-            route, command, {"PATH": "x"}, self.folder, files
+            route, command, {"PATH": "x"}, self.folder, files, "@"
         )
         self.assertEqual(launch[0], executable)
         self.assertEqual(len(launch), 2)
@@ -108,7 +112,7 @@ class LongCommandRouteTest(unittest.TestCase):
             self.assertEqual(file.read().splitlines(), command[1:])
         self.assertEqual(env, {"PATH": "x"})
         self.assertEqual(
-            long_command.find_route([*command, "two\nlines"]),
+            long_command.find_route([*command, "two\nlines"], "@"),
             long_command.ROUTE_TOO_LONG,
         )
 
@@ -319,9 +323,15 @@ class LinterWindowsCommandLimitTest(unittest.TestCase):
         linter.request_id = "windows-limit-test"
         linter.report_folder = self.temp_dir.name
         linter.log_lines_pre = []
-        linter.lint_command_log = ["first command"]
+        linter.lint_command_log = []
         linter.sarif_output_file = None
+        linter.output_sarif = False
+        linter.output_incomplete = False
+        linter.merged_sarif = None
         linter.files_number = count
+        linter.status = "error"
+        linter.cli_lint_errors_count = "regex_number"
+        linter.cli_lint_errors_regex = r"Found (\d+) error"
         linter.build_lint_command = lambda _file=None: [
             "tool.exe",
             "--check",
@@ -329,69 +339,183 @@ class LinterWindowsCommandLimitTest(unittest.TestCase):
         ]
         return linter
 
-    def fit(self, linter, native=True, platform="win32"):
+    # Runs process_linter with a fake tool, that receives the files of each command
+    def process(self, linter, execute, platform="win32"):
+        commands = []
+
+        def execute_lint_command(command):
+            commands.append(command)
+            linter.lint_command_log.append("command")
+            return execute(command[2:])
+
         with (
             patch("megalinter.Linter.sys.platform", platform),
             patch("megalinter.Linter.shutil.which", return_value="C:\\tool.exe"),
-            patch("megalinter.Linter.is_native_mode", return_value=native),
+            patch.object(
+                linter, "execute_lint_command", side_effect=execute_lint_command
+            ),
         ):
-            return linter.fit_files_in_windows_limit(linter.build_lint_command())
+            result = linter.process_linter()
+        return result, commands
 
-    def test_native_mode_lints_the_files_that_fit(self):
+    def test_all_the_files_are_linted_with_several_commands(self):
         linter = self.linter(2000)
         all_files = list(linter.files)
-        command = self.fit(linter)
-        self.assertLessEqual(
-            len(subprocess.list2cmdline(["C:\\tool.exe", *command[1:]])),
-            long_command.WINDOWS_COMMAND_LINE_MAX_CHARS,
+        (return_code, output), commands = self.process(
+            linter,
+            lambda files: (
+                1 if all_files[0] in files else 0,
+                f"Found {len(files)} error",
+            ),
         )
-        self.assertEqual(command[2:], linter.files)
-        self.assertEqual(
-            linter.files + list(linter.windows_files_not_linted), all_files
-        )
-        self.assertEqual(linter.files_number, len(linter.files))
-        self.assertIn("NOT linted", linter.windows_truncation_message)
-        self.assertEqual(linter.tips[0]["category"], "windows_command_line")
-        self.assertIn(linter.windows_truncation_message, linter.log_lines_pre)
-        not_linted_file = os.path.join(
-            self.temp_dir.name, "MARKDOWN_MARKDOWNLINT-files-not-linted.txt"
-        )
-        with open(not_linted_file, encoding="utf-8") as file:
-            self.assertEqual(
-                file.read().splitlines(), list(linter.windows_files_not_linted)
+        self.assertGreater(len(commands), 1)
+        for command in commands:
+            self.assertLessEqual(
+                len(subprocess.list2cmdline(["C:\\tool.exe", *command[1:]])),
+                long_command.WINDOWS_COMMAND_LINE_MAX_CHARS,
             )
-        self.assertTrue(linter.disable_errors)
+        self.assertEqual([f for c in commands for f in c[2:]], all_files)
+        self.assertEqual(linter.files, all_files)
+        self.assertEqual(return_code, 1)
+        self.assertEqual(len(output.splitlines()), len(commands))
+        self.assertEqual(linter.tips, [])
+        self.assertIn(f"with {len(commands)} commands", linter.log_lines_pre[0])
+        # The errors of the failed commands are added up, the warnings of all of them
+        failed = linter.outputs_to_count(output, only_failed=True)
+        self.assertEqual(failed, [f"Found {len(commands[0]) - 2} error"])
+        self.assertEqual(
+            sum(linter.get_total_number_errors(o) for o in linter.outputs_to_count("")),
+            2000,
+        )
 
-    def test_without_native_mode_nothing_is_truncated(self):
+    def test_the_sarif_of_each_command_is_gathered(self):
         linter = self.linter(2000)
         all_files = list(linter.files)
-        self.fit(linter, native=False)
-        self.assertEqual(linter.files, all_files)
-        self.assertEqual(len(linter.windows_files_not_linted), 0)
-        self.assertFalse(linter.disable_errors)
+        linter.output_sarif = True
+        linter.sarif_output_file = os.path.join(self.temp_dir.name, "tool.sarif")
+
+        def execute(files):
+            self.assertFalse(os.path.isfile(linter.sarif_output_file))
+            results = [{"ruleId": "R1", "message": {"text": f}} for f in files]
+            run = {"tool": {"driver": {"name": "tool"}}, "results": results}
+            with open(linter.sarif_output_file, "w", encoding="utf-8") as file:
+                json.dump({"runs": [run]}, file)
+            linter.stdout_human = f"{len(files)} problems"
+            return 1, "raw sarif"
+
+        (_return_code, output), commands = self.process(linter, execute)
+        with open(linter.sarif_output_file, encoding="utf-8") as file:
+            runs = json.load(file)["runs"]
+        self.assertEqual(len(runs), 1)
+        self.assertEqual([r["message"]["text"] for r in runs[0]["results"]], all_files)
+        self.assertEqual(len(linter.stdout_human.splitlines()), len(commands))
+        self.assertEqual(linter.outputs_to_count(output), [output])
 
     def test_command_that_fits_is_unchanged(self):
         linter = self.linter(500)
         all_files = list(linter.files)
-        command = self.fit(linter)
-        self.assertEqual(command[2:], all_files)
-        self.assertEqual(linter.tips, [])
+        result, commands = self.process(linter, lambda files: (0, "ok"))
+        self.assertEqual(result, (0, "ok"))
+        self.assertEqual(commands, [["tool.exe", "--check", *all_files]])
+        self.assertEqual(linter.log_lines_pre, [])
+        self.assertEqual(linter.outputs_to_count("ok"), ["ok"])
 
     def test_other_platforms_are_unchanged(self):
         linter = self.linter(2000)
-        all_files = list(linter.files)
-        self.fit(linter, platform="linux")
-        self.assertEqual(linter.files, all_files)
+        _result, commands = self.process(linter, lambda files: (0, ""), "linux")
+        self.assertEqual(len(commands), 1)
         self.assertEqual(linter.tips, [])
 
     def test_command_that_ignores_the_files_fails_the_run(self):
         linter = self.linter(2000)
         all_files = list(linter.files)
-        fixed_command = ["tool.exe", *all_files]
-        linter.build_lint_command = lambda _file=None: list(fixed_command)
-        self.fit(linter)
+        linter.build_lint_command = lambda _file=None: ["tool.exe", *all_files]
+        (return_code, output), commands = self.process(linter, lambda files: (0, ""))
+        self.assertEqual(commands, [])
+        self.assertEqual(return_code, 1)
+        self.assertIn("exceed the Windows command line limit", output)
         self.assertEqual(linter.files, all_files)
-        self.assertEqual(len(linter.windows_files_not_linted), 0)
+        self.assertEqual(linter.tips[0]["category"], "windows_command_line")
+        self.assertFalse(linter.disable_errors)
+
+    # The next commands would last as long as the one that was stopped
+    def test_timeout_stops_the_next_commands(self):
+        linter = self.linter(2000)
+
+        def execute(_files):
+            linter.output_incomplete = True
+            return 124, "Timed out"
+
+        (return_code, _output), commands = self.process(linter, execute)
+        self.assertEqual(return_code, 124)
+        self.assertEqual(len(commands), 1)
+        self.assertTrue(linter.output_incomplete)
+        self.assertEqual(linter.log_lines_pre, [])
+
+    def test_interruption_between_two_commands_is_not_a_success(self):
+        linter = self.linter(2000)
+        self.addCleanup(linter_processes.INTERRUPTED.clear)
+
+        def execute(_files):
+            linter_processes.INTERRUPTED.set()
+            return 0, "ok"
+
+        (return_code, output), commands = self.process(linter, execute)
+        self.assertEqual(len(commands), 1)
+        self.assertEqual(return_code, 130)
+        self.assertIn("interrupted", output)
+        self.assertTrue(linter.output_incomplete)
+
+    def test_the_most_severe_return_code_is_kept(self):
+        linter = self.linter(2000)
+        first_file = linter.files[0]
+        (return_code, _output), _commands = self.process(
+            linter, lambda files: (1 if first_file in files else 2, "")
+        )
+        self.assertEqual(return_code, 2)
+
+    def test_the_raw_output_of_a_clean_command_is_not_added(self):
+        linter = self.linter(2000)
+        first_file = linter.files[0]
+
+        def execute(files):
+            linter.stdout_human = "a.md: error" if first_file in files else ""
+            return 0, '{"runs": []}'
+
+        self.process(linter, execute)
+        self.assertEqual(linter.stdout_human, "a.md: error")
+
+    # The tool starts, but not the program it wraps, which receives a longer command
+    def test_wrapped_program_that_can_not_start_gets_shorter_commands(self):
+        linter = self.linter(2000)
+        all_files = list(linter.files)
+        linted = []
+
+        def execute(files):
+            linter.windows_launch_failed = len(files) > 200
+            if linter.windows_launch_failed:
+                return 1, "ENAMETOOLONG"
+            linted.extend(files)
+            return 0, "ok"
+
+        (return_code, output), _commands = self.process(linter, execute)
+        self.assertEqual(return_code, 0)
+        self.assertEqual(linted, all_files)
+        self.assertNotIn("ENAMETOOLONG", output)
+        self.assertEqual(len(linter.lint_command_log), len(output.splitlines()))
+        self.assertFalse(linter.windows_launch_failed)
+
+    def test_wrapped_program_that_never_starts_fails_the_run(self):
+        linter = self.linter(2000)
+        all_files = list(linter.files)
+
+        def execute(_files):
+            linter.windows_launch_failed = True
+            return 1, "ENAMETOOLONG"
+
+        (return_code, _output), _commands = self.process(linter, execute)
+        self.assertEqual(return_code, 1)
+        self.assertEqual(linter.files, all_files)
         self.assertFalse(linter.disable_errors)
 
     def run_long_command(self, return_code, output):
@@ -427,68 +551,6 @@ class LinterWindowsCommandLimitTest(unittest.TestCase):
     def test_lint_errors_are_not_a_launch_failure(self):
         linter = self.run_long_command(1, "a.md:1 error MD025 Multiple headings")
         self.assertFalse(linter.windows_launch_failed)
-
-    def test_wrapped_program_is_retried_with_the_files_that_fit(self):
-        linter = self.linter(2000)
-        with (
-            patch("megalinter.Linter.shutil.which", return_value="C:\\tool.exe"),
-            patch("megalinter.Linter.is_native_mode", return_value=True),
-            patch.object(
-                linter, "execute_lint_command", return_value=(1, "a.md: error")
-            ) as execute,
-        ):
-            result = linter.retry_with_fewer_files(
-                linter.build_lint_command(), 1, "ENAMETOOLONG"
-            )
-        self.assertEqual(result, (1, "a.md: error"))
-        self.assertEqual(execute.call_args[0][0][2:], linter.files)
-        self.assertGreater(len(linter.windows_files_not_linted), 0)
-        self.assertEqual(linter.lint_command_log, [])
-
-    def test_wrapped_program_is_retried_until_it_starts(self):
-        linter = self.linter(2000)
-        attempts = []
-
-        def execute(command):
-            attempts.append(len(command))
-            linter.lint_command_log.append("retry")
-            linter.windows_launch_failed = len(attempts) < 3
-            return 1, "ENAMETOOLONG" if len(attempts) < 3 else "a.md: error"
-
-        with (
-            patch("megalinter.Linter.shutil.which", return_value="C:\\tool.exe"),
-            patch("megalinter.Linter.is_native_mode", return_value=True),
-            patch.object(linter, "execute_lint_command", side_effect=execute),
-        ):
-            result = linter.retry_with_fewer_files(
-                linter.build_lint_command(), 1, "ENAMETOOLONG"
-            )
-        self.assertEqual(result, (1, "a.md: error"))
-        self.assertEqual(len(attempts), 3)
-        self.assertGreater(attempts[0], attempts[1])
-        self.assertGreater(attempts[1], attempts[2])
-        self.assertEqual(len(linter.files) + len(linter.windows_files_not_linted), 2000)
-
-    def test_wrapped_program_that_never_starts_fails_the_run(self):
-        linter = self.linter(2000)
-        all_files = list(linter.files)
-
-        def execute(_command):
-            linter.lint_command_log.append("retry")
-            linter.windows_launch_failed = True
-            return 1, "ENAMETOOLONG"
-
-        with (
-            patch("megalinter.Linter.shutil.which", return_value="C:\\tool.exe"),
-            patch("megalinter.Linter.is_native_mode", return_value=True),
-            patch.object(linter, "execute_lint_command", side_effect=execute),
-        ):
-            linter.retry_with_fewer_files(
-                linter.build_lint_command(), 1, "ENAMETOOLONG"
-            )
-        self.assertEqual(linter.files, all_files)
-        self.assertEqual(len(linter.windows_files_not_linted), 0)
-        self.assertFalse(linter.disable_errors)
 
     def test_direct_launch_failure_is_detected(self):
         linter = self.linter(2000)

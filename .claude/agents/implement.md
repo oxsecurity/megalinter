@@ -43,6 +43,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
      ```
    - For new linters, **search the internet** to gather: official URL, repo, rules URL, configuration URL, inline-disable URL, ignore-file URL, SPDX license, IDE extensions, SARIF support, current version, supported platforms.
 4. **Python changes** (`megalinter/`):
+   - **No hardcoded linter information**: a behavior that depends on the linter is a descriptor property, read by the core and propagated by `.automation/build.py`, never a linter name or a list of linters in Python code, scripts, workflows or the runner (see `.claude/rules/descriptors.md`).
    - PEP 8 + type hints where possible.
    - **No docstrings** on classes or methods.
    - Imports at the top of files only — no inline, no conditional, no `try/except ImportError`.

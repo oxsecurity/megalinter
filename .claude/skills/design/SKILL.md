@@ -24,6 +24,7 @@ Your goal is to design a solution and produce a technical specification. Respect
    - Descriptor schema: `megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json`.
 3. **Design the solution**:
    - **Descriptor-first**: enumerate every property to set/change. Maximize coverage — see the full catalog in `.claude/agents/descriptor-expert.md` and `.claude/rules/descriptors.md`.
+   - **No hardcoded linter information**: when a behavior depends on the linter, design a new descriptor property named after the capability, read by the core and propagated by `.automation/build.py`, never a list of linter names in Python code, scripts, workflows or the runner (see `.claude/rules/descriptors.md`).
    - **Generated artifacts**: identify what `make megalinter-build` will regenerate (per-linter Dockerfiles in `linters/`, per-flavor Dockerfiles in `flavors/`, test classes in `megalinter/tests/test_megalinter/linters/`, schemas under `megalinter/descriptors/schemas/`). Do NOT design edits to those generated files — design the source change that produces them.
    - **Custom Python class**: only when YAML can't express it; minimal overrides (`build_lint_command`, `before_lint_files`, `complete_command_line`, `build_version_command`).
    - **Config**: every new option goes through `megalinter.config.get(request_id, "VAR", default)`. Document user-facing env vars in the descriptor's `variables` block.

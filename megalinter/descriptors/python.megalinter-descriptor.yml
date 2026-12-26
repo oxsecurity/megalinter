@@ -1008,6 +1008,7 @@ linters:
     linter_rules_configuration_url: https://docs.astral.sh/ruff/configuration/
     linter_rules_inline_disable_url: https://docs.astral.sh/ruff/linter/#error-suppression
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files
@@ -1117,6 +1118,7 @@ linters:
     linter_rules_inline_disable_url: https://docs.astral.sh/ruff/linter/#error-suppression
     cli_executable: ruff
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files
@@ -1200,6 +1202,7 @@ linters:
     linter_rules_inline_disable_url: https://docs.astral.sh/ty/configuration/#suppression
     linter_rules_ignore_config_url: https://docs.astral.sh/ty/configuration/#file-selection
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files

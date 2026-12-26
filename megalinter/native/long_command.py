@@ -27,10 +27,6 @@ ROUTE_GIT_BASH = "git_bash"
 ROUTE_RESPONSE_FILE = "response_file"
 ROUTE_TOO_LONG = "too_long"
 
-# Programs reading more arguments, one per line, from the file given as @file
-# ruff: https://docs.astral.sh/ruff/configuration/#argfile-support
-RESPONSE_FILE_PROGRAMS = ("ruff",)
-
 NODE_LAUNCHER_REGEX = re.compile(rb'exec\s+(?:"\$basedir/node"|node)\s')
 # A tool started through a file can still start another program with all its
 # arguments (ex: a npm package wrapping a native binary). These errors do not
@@ -165,9 +161,8 @@ def is_java_executable(executable):
 
 
 # A line break inside an argument would split it
-def can_use_response_file(command):
-    name = os.path.splitext(os.path.basename(command[0]))[0].lower()
-    return name in RESPONSE_FILE_PROGRAMS and not any(
+def can_use_response_file(command, arguments_file_prefix):
+    return bool(arguments_file_prefix) and not any(
         "\n" in argument or "\r" in argument for argument in command[1:]
     )
 
@@ -237,8 +232,9 @@ def max_chars_for(executable):
     return WINDOWS_COMMAND_LINE_MAX_CHARS
 
 
-# How to start this command on Windows, from the way the tool is launched
-def find_route(command):
+# How to start this command on Windows, from the way the tool is launched, and from the
+# cli_arguments_file_prefix of its descriptor
+def find_route(command, arguments_file_prefix=None):
     executable = command[0]
     command_chars = len(subprocess.list2cmdline(command))
     is_script = is_windows_script(executable)
@@ -251,7 +247,7 @@ def find_route(command):
         return ROUTE_DIRECT
     if is_node_launcher(executable):
         return ROUTE_NODE
-    if can_use_response_file(command):
+    if can_use_response_file(command, arguments_file_prefix):
         return ROUTE_RESPONSE_FILE
     if find_python_entry_point(executable) is not None:
         return ROUTE_PYTHON
@@ -278,7 +274,7 @@ def split_trailing_files(command, files):
     return [command[0]], command[1:]
 
 
-def build_launch(route, command, env, folder, files=None):
+def build_launch(route, command, env, folder, files=None, arguments_file_prefix=None):
     arguments_file = os.path.join(folder, "arguments")
     with open(arguments_file, "w", encoding="utf-8", newline="") as file:
         file.write("".join(f"{argument}\0" for argument in command[1:]))
@@ -287,7 +283,7 @@ def build_launch(route, command, env, folder, files=None):
         response_file = os.path.join(folder, "response-file.txt")
         with open(response_file, "w", encoding="utf-8", newline="\n") as file:
             file.write("".join(f"{argument}\n" for argument in command[1:]))
-        return [executable, f"@{response_file}"], env
+        return [executable, f"{arguments_file_prefix}{response_file}"], env
     if route == ROUTE_NODE:
         preload = os.path.join(folder, "arguments-preload.cjs")
         with open(preload, "w", encoding="utf-8", newline="\n") as file:

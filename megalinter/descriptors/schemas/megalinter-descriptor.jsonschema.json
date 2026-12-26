@@ -845,6 +845,14 @@
             "title": "Linter custom python class name",
             "type": "string"
           },
+          "cli_arguments_file_prefix": {
+            "description": "Prefix of the path of a file holding arguments, one per line, when the tool can read them from there. Native mode uses it on Windows when the list of files is longer than the command line limit. Without it, the files are split between several commands",
+            "examples": [
+              "@"
+            ],
+            "title": "CLI arguments file prefix",
+            "type": "string"
+          },
           "cli_config_arg_name": {
             "title": "CLI configuration file argument name if different from -c",
             "type": "string"

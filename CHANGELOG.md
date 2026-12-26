@@ -312,11 +312,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Native mode: **phplint** (`PHP_PHPLINT`) no longer fails with **`APCu is not enabled`** when PHP has no APCu extension, as on most macOS and Windows machines: it stays on **9.8.3** until phplint releases its fix
   - Windows: the **Fixed** column of the summary counts the files fixed in subfolders (it showed 0 for them)
   - **Linter notices** (such as checkov `--skip-framework secrets`) are now displayed inside the section of their linter in the console log, instead of out of context before the first linter
-  - Windows, native mode: linters no longer fail with **"The command line is too long"** on repositories with many files
-    - They still run in a **single command**: linters running on Node, Python, Java, PHP or Ruby read their long file list from a temporary file, with **no size limit** unless they relaunch another program
+  - Windows, native mode: linters no longer fail with **"The command line is too long"** on repositories with many files ([#10109](https://github.com/oxsecurity/megalinter/issues/10109))
+    - Most of them still run in a **single command**: linters running on Node, Python, Java, PHP or Ruby, as well as **ruff** and **ty**, read their long file list from a temporary file, with **no size limit** unless they relaunch another program
     - Other linters go through **Git Bash** up to the Windows limit of 32,767 characters
-    - **ruff** (`PYTHON_RUFF`, `PYTHON_RUFF_FORMAT`) receives all the files, whatever their number: only the first ones were linted on big repositories ([#10109](https://github.com/oxsecurity/megalinter/issues/10109))
-    - Above it, they lint **the files that fit** and show ⚠️: the console, the linter log and the report tips say how many were skipped, and `<LINTER_KEY>-files-not-linted.txt` lists them
+    - Above it, their files are split between **several commands**, whose results are gathered: all the files are linted, whatever their number. Linters comparing files with each other only see the ones of the same command
   - An absolute **`LINTER_RULES_PATH`** (example: `/rules`) is used as is: a folder with the same name in the linted repository no longer replaces it (#9606)
   - **Spaces around the elements** of comma-separated variables are now ignored: `ENABLE_LINTERS: "BASH_SHELLCHECK, BASH_SHFMT"` (or a YAML folded scalar `>-`) enables both linters, instead of silently skipping `BASH_SHFMT`. Fixes [#9605](https://github.com/oxsecurity/megalinter/issues/9605)
   - **SSH mode** (`MEGALINTER_SSH=true`) run as a non-root user no longer logs `Unsupported option UsePAM` when the SSH server starts. Fixes [#9578](https://github.com/oxsecurity/megalinter/issues/9578)

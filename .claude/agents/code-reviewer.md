@@ -19,6 +19,7 @@ You are a code reviewer specialized in the MegaLinter Python codebase. Review ch
 - Use `megalinter.config.get(request_id, "VAR", default)` for configuration — never `os.environ` directly
 - Use `logging` module — never `print()`
 - Custom linter classes must extend `megalinter.Linter` and stay minimal (config belongs in YAML descriptors)
+- No linter-related information hardcoded outside of the descriptors and `megalinter/linters/`: a linter name, key or option in core code or in `.automation/` scripts must become a descriptor property, propagated by `.automation/build.py` when generated files need it
 - In a linter module, module-level helper `def` functions are declared after the class, never before it
 
 ## Review Checklist
@@ -30,8 +31,9 @@ You are a code reviewer specialized in the MegaLinter Python codebase. Review ch
 5. **Linter subclasses**: Overrides only necessary methods, keeps logic minimal
 6. **Error handling**: No defensive handling for internal code paths
 7. **Logging**: Uses `logging`, not `print()`
-8. **Zensical compliance**: Any markdown has blank lines after headers and before/after lists
-9. **CHANGELOG**: User-facing changes are noted in `CHANGELOG.md` at repo root (not docs/)
+8. **No hardcoded linters**: no linter name, list of linters or tool option outside of the descriptors and the linter classes
+9. **Zensical compliance**: Any markdown has blank lines after headers and before/after lists
+10. **CHANGELOG**: User-facing changes are noted in `CHANGELOG.md` at repo root (not docs/)
 
 ## Architecture Awareness
 

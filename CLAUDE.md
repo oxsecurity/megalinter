@@ -120,6 +120,7 @@ In CI, filter tests via commit message body: `TEST_KEYWORDS=python_ruff_test`. U
 ## Coding Conventions
 
 - Python: PEP 8, use type hints, do NOT use docstrings for classes/methods
+- **Never hardcode linter-related information** (linter names or keys, their options, limits or special cases) in Python core code, in `.automation/` scripts, in workflows or in the runner. Declare a property in the descriptor schema, set it in the descriptors, and let the core read it, or `.automation/build.py` propagate it to the generated files. See `.claude/rules/descriptors.md`
 - Do not test if imports work - assume they are always available
 - Place imports at the top of files (one exception: heavy libraries used only by optional features, see `.claude/rules/python-style.md`)
 - Use `megalinter.config.get(request_id, "VAR", default)` for config access, never `os.environ` directly
