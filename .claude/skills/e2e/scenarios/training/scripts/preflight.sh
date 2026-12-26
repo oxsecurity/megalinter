@@ -21,7 +21,7 @@ if have gh; then
   if gh auth status >/dev/null 2>&1; then
     scopes="$(gh auth status 2>&1 | grep -i 'token scopes' | head -1)"
     ok "gh signed in ($(gh api user --jq .login 2>/dev/null))"
-    for scope in repo workflow delete_repo; do
+    for scope in repo workflow; do
       if echo "$scopes" | grep -q "$scope"; then ok "gh scope $scope"; else miss "gh scope $scope (gh auth refresh -s $scope)"; fi
     done
   else

@@ -93,7 +93,7 @@ A lab ends only when the three passes and the check are done. Record the result 
   `megalinter-training-cli` (3.2), `megalinter-custom-flavor-patchwork` (3.6) and
   `megalinter-training-legacy` (3.9). Right after the agent creates one, mark it as a throwaway with
   `gh repo edit <login>/<name> --description "megalinter-training e2e throwaway repository"`, so
-  `reset-fork.sh` can delete it before the next walk. A name already taken makes the lab's
+  `reset-fork.sh` can rename and archive it before the next walk. A name already taken makes the lab's
   `gh repo create` fail
 - Level 3 prompts are short on purpose: the Do step after a prompt lists the questions the MegaLinter
   skills ask and the answer to give. Send each answer in the same session (`E2E_RESUME`). A question the
@@ -156,8 +156,7 @@ Each fix is its own commit in its own branch and Pull Request. Never fix the env
 - A fork's workflows are disabled until the Actions banner is clicked; a run that "does nothing" is
   usually that
 - Pushes made with `GITHUB_TOKEN` trigger no workflow: the claim and stats workflows dispatch explicitly
-- `gh repo delete` needs the `delete_repo` scope, and a freshly created fork can refuse the first read:
-  retry once after a few seconds
+- A freshly created fork can refuse the first read: retry once after a few seconds
 - The native mode first run installs linters and is slow; later runs are fast. Time the second run
 - Windows: Git Bash only, and no agent may start a shell the labs do not mention
 

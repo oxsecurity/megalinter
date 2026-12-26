@@ -43,7 +43,8 @@ It prints OK, WARN or MISSING per item. A MISSING is something to **ask the user
 can not do it itself:
 
 - a **throwaway GitHub account** (or the user's own, with a clearly named throwaway fork), `gh` signed
-  in with the `repo`, `workflow` and `delete_repo` scopes
+  in with the `repo` and `workflow` scopes. Never ask for the permission to delete repositories: the
+  walk renames and archives them
 - the **coding agents** to walk with, installed and signed in. Claude Code walks every level; the
   others (`codex`, `gemini`, `copilot`) walk Level 1. Preflight reports which are present
 - a **Chrome signed in to GitHub**, started with `--remote-debugging-port=9222`, for the captures and
@@ -69,12 +70,11 @@ fork** first, which the answer should almost always be yes to.
    node scripts/build/site.mjs   # the Zensical site, served from site/ for the walk
    ```
    The seeded issues are checked by `seeds-check.yml` in CI (no local Docker): read its last run.
-3. **Reset the fork**: `bash scripts/reset-fork.sh --yes`. It deletes and re-forks the throwaway fork, so a
-   learner's very first state is tested, and clones the MegaLinter plugin as a learner installs it. Lab 1.2
-   has the agent clone the fork from the projects folder (`E2E_AGENT_CWD="$RUN"`): add `--clone` only when
-   the walk starts after Lab 1.2. It only deletes a fork it created itself (marked by its
-   description): GitHub allows one fork per account, so an account holding a real working fork of the
-   course needs that fork deleted by hand, or another account.
+3. **Reset the fork**: `bash scripts/reset-fork.sh --yes`. It sets the repositories of the last walk aside
+   and forks the course again, so a learner's very first state is tested, and clones the MegaLinter plugin
+   as a learner installs it. When it exits with code 3, **the user has one click to do**: see
+   [Starting again from a new fork](#starting-again-from-a-new-fork). Lab 1.2 has the agent clone the fork
+   from the projects folder (`E2E_AGENT_CWD="$RUN"`): add `--clone` only when the walk starts after Lab 1.2.
 4. **Walk each lab with the three passes** (runbook section 3), one lab at a time, in order:
    **read** the published page as a learner, **do** every step at the highest fidelity that can do it,
    **look** at every image with `review-lab.mjs` and the Read tool. Then the lab's own check
@@ -87,8 +87,31 @@ fork** first, which the answer should almost always be yes to.
 8. **Open one Pull Request per repository**, cross-linked, MegaLinter first, then the course, each with
    its own `CHANGELOG.md` entry (`## [Unreleased]` here, `## YYYY-MM-DD` in the course). Later fixes of
    the same run go on the same branch and Pull Request, never a new one.
-9. **Clean up**: delete the throwaway fork, the Level 3 repositories and ghcr packages, unless the user wants to
-   look at them.
+9. **Clean up**: `bash scripts/reset-fork.sh --close` renames and archives the fork and the Level 3
+   repositories, with the same click of the user, unless they want to look at them. Remove the ghcr packages.
+
+## Starting again from a new fork
+
+Nothing is deleted on GitHub: `reset-fork.sh` renames each repository of the last walk to
+`<name>-old-<date>-<time>`, removes its secrets, and archives it. It only touches what a walk created, marked
+by its description. The Level 3 repositories need nothing else. The fork does: GitHub allows **one fork per
+account**, and a renamed or archived fork still counts.
+
+1. `reset-fork.sh --yes` renames the old fork, then stops with exit code 3 and prints a link
+2. **The user** opens it, and clicks **Danger Zone** > **Leave fork network**. This has no API and is
+   permanent, so never click it for them. The old fork becomes a normal repository. It loses its **pull
+   requests**: copy what the report needs from them first
+3. The same command again archives it, and creates the new fork
+
+The other ways do not show what a learner sees:
+
+- **Reusing the same fork** with its branches reset: its merged pull requests stay. `teammate` finds them and
+  opens nothing (Labs 2.1 and 3.10), the audit accepts them as the work of this walk (Lab 1.4), and Actions
+  is already on (Lab 1.2)
+- **A copy that is not a fork**: `init` and the audit refuse it
+- **An organization**: `init` and the audit want the fork under the account of the learner
+
+Another GitHub account, which never forked the course, needs no click at all.
 
 ## Agent screenshots: VS Code with Claude Code
 
@@ -271,14 +294,12 @@ Add each one as it is found, with the date.
 - **2026-12-06, a Level 2 walk continues the Level 1 clone.** Set `RUN` to the Level 1 run folder: the
   learner clone, its stale local `main` and the plugin clone are the learner's real Level 2 start state
 
-- **2026-12-08, Level 3 repositories kept without the `delete_repo` scope.** Rename them
-  (`gh repo rename -R <login>/<name> <name>-old-<date>`, the `repo` scope is enough): the lab's names are
-  free again and the prompts stay verbatim. A renamed repository still answers on its old name, so
-  `reset-fork.sh` compares the name it gets back before deleting. **The agent is fooled too**: in Lab
-  3.1 Sonnet found `megalinter-training-config` "already existing" with last walk's base (plugin, tflint
-  token) and extended it. Prefer asking the user to delete the old repositories before the walk
-  (`gh auth refresh -s delete_repo` is interactive: the user runs it). When they are only renamed, tell
-  the agent in the lab's first message that the old name redirects, and log it as a deviation
+- **2026-12-08, a renamed repository still answers on its old name**, until a new one takes it.
+  `reset-fork.sh` reads the names from the list of repositories for this reason. **The agent is fooled
+  too**: in Lab 3.1 Sonnet found `megalinter-training-config` "already existing" with last walk's base
+  (plugin, tflint token) and extended it. Tell the agent in the lab's first message that the old name
+  redirects to an archived repository, and log it as a deviation. The check of a lab reads the old repository
+  too, as long as the new one is not created
 
 - **2026-12-08, the learner agent starts Docker by itself.** Sonnet started Docker Desktop and ran
   `ghcr.io/oxsecurity/megalinter:beta` containers to test a plugin (Lab 3.4), a pre-command (Lab 3.5) and

@@ -132,7 +132,7 @@ It has its own procedure, scripts and reports. Read [scenarios/training/README.m
 - **A lab that was not walked is "not covered"**, never "OK"
 - **Defects are fixed in the repository that owns them**, one pull request by repository, cross-linked
 - **Publish the results page** when the run captured screens, and give its link to the user, who decides to share it
-- **Its throwaway fork and repositories** are not created by the driver, and `close` does not touch them. The scenario deletes only the ones it marked in their description, which needs the `delete_repo` scope: only the user can add it. Without it, rename them as its README explains
+- **Its throwaway fork and repositories** are not created by the driver, and `close` does not touch them. The scenario renames and archives the ones it marked in their description. A new fork needs one click of the user on the old one, explained in its README: never do it for them
 - **Never sign in for the user**, and never send keystrokes to a window found by its title
 
 ## Real services
