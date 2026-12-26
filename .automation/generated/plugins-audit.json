@@ -1047,7 +1047,7 @@
         "name": "wesley-dean/mega-linter-plugin-j2lint",
         "owner_created_at": "2014-11-11",
         "owner_type": "User",
-        "scorecard": true
+        "scorecard": false
       },
       "required_missing": [],
       "status": "incomplete"
