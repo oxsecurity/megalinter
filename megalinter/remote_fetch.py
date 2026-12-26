@@ -97,6 +97,8 @@ def fetch_to_file(url, path, allow_private=False):
             break
         except (OSError, http.client.HTTPException) as e:
             if not is_transient_error(e):
+                # The server answered: it is up again
+                UNREACHABLE_HOSTS.discard(host)
                 raise
             if attempt == attempts:
                 UNREACHABLE_HOSTS.add(host)

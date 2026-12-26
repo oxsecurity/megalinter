@@ -223,6 +223,11 @@ class FetchToFileTest(unittest.TestCase):
         self.assertEqual(3, self.fetch([ConnectionError()] * 3)[0])
         self.assertEqual(1, self.fetch([ConnectionError()])[0])
 
+    def test_missing_file_shows_that_the_server_is_up_again(self):
+        self.fetch([ConnectionError()] * 3)
+        self.fetch([self.http_error(404)])
+        self.assertEqual(3, self.fetch([self.http_error(503)] * 3)[0])
+
     def test_private_address_is_refused_and_nothing_is_written(self):
         with tempfile.TemporaryDirectory() as folder:
             target = os.path.join(folder, ".pylintrc")
