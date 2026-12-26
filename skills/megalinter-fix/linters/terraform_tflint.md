@@ -26,7 +26,7 @@ deprecated syntax and unused declarations, and enforces best practices and namin
 
 - Read the rule name in the error message and open its page from the rules index to understand the expected form before editing.
 - Deprecated syntax rules (`terraform_deprecated_interpolation`, `terraform_deprecated_index`, `terraform_comment_syntax`): rewrite `"${var.x}"` as `var.x`, dot index as bracket index, `//` comments as `#`.
-- Unused declaration rules (`terraform_unused_declarations`, `terraform_unused_required_providers`): delete the unused variable, local, data source or provider requirement, or start using it.
+- Unused declaration rules (`terraform_unused_declarations`, `terraform_unused_required_providers`): delete the unused variable, local, data source or provider requirement. Use it only where the configuration genuinely needs it: wiring it into a tag or an output just to silence the rule keeps dead code.
 - Documentation/typing rules (`terraform_documented_variables`, `terraform_documented_outputs`, `terraform_typed_variables`): add `description` and `type` attributes to variables and outputs.
 - Pinning rules (`terraform_required_version`, `terraform_required_providers`, `terraform_module_pinned_source`, `terraform_module_version`): add version constraints to the `terraform` block, `required_providers`, and module `source`/`version`.
 - Provider-plugin errors (e.g. `aws_instance_invalid_type`): fix the invalid value in the resource; these come from plugins declared in `.tflint.hcl` and installed with `tflint --init`.

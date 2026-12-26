@@ -48,6 +48,7 @@ Your goal is to fully understand what the user wants before any design or implem
    - **Scope**: files and areas affected — descriptor(s), Python module(s), tests, fixtures, docs.
    - **Requirements & constraints**: behavior, platforms, performance, dependencies.
    - **Build impact**: whether `make megalinter-build` regeneration is needed (almost always yes for descriptor changes).
+   - **Training impact**: which labs of the MegaLinter training the change touches, from the `training-impact` skill (state "None" when none).
    - **Open questions**: anything still unclear.
 
 ## Important
