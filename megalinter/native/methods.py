@@ -6,6 +6,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+from xml.sax.saxutils import quoteattr
 
 from megalinter.native import extract
 from megalinter.native.context import (
@@ -35,6 +36,18 @@ CERTIFICATE_ERROR_HELP = (
 )
 
 
+# uv and npm then only use their own cache, and pip, which can not read its cache alone, fails
+OFFLINE_ENV = {
+    "UV_OFFLINE": "1",
+    "PIP_NO_INDEX": "1",
+    "npm_config_offline": "true",
+}
+OFFLINE_HELP = (
+    "NATIVE_OFFLINE is true: nothing is downloaded, and what is needed is not in the "
+    "cache. Run once with NATIVE_OFFLINE=false to install it."
+)
+
+
 class InstallContext:
     def __init__(
         self,
@@ -54,7 +67,7 @@ class InstallContext:
         self.platform_entry = platform_entry
         self.destination = destination
         self.home = home
-        self.env = env
+        self.env = {**env, **OFFLINE_ENV} if offline else env
         self.tool_names = tool_names
         self.offline = offline
 
@@ -94,6 +107,8 @@ def run_command(command, env, cwd=None):
             lines = [*head, "[...]", *tail]
         if CERTIFICATE_ERROR_REGEX.search(full_output):
             lines.append(CERTIFICATE_ERROR_HELP)
+        if env is not None and OFFLINE_ENV.items() <= env.items():
+            lines.append(OFFLINE_HELP)
         output = "\n".join(lines)
         raise NativeError(
             f"{' '.join(command)} failed ({process.returncode}):\n{output}"
@@ -319,7 +334,9 @@ def install_gem(ctx):
         "BUNDLE_PATH": os.path.join(ctx.destination, "vendor"),
     }
     bundle = find_tool("bundle", env)
-    run_command([bundle, "install"], env, cwd=ctx.destination)
+    # Bundler does not read this option from its configuration or environment
+    local = ["--local"] if ctx.offline else []
+    run_command([bundle, "install", *local], env, cwd=ctx.destination)
     # Windows: bundle.bat finds ruby.exe next to itself with %~dp0, which cmd.exe resolves
     # to the current directory when the script is called by its quoted name from PATH
     shim_bundle = "bundle" if is_posix() else bundle
@@ -350,6 +367,17 @@ def install_dotnet_tool(ctx):
         )
         shutil.copyfile(archive, os.path.join(source, asset["name"]))
     env = {**ctx.env, "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1"}
+    sources = ["--add-source", source]
+    if ctx.offline:
+        # Without the sources of the computer, like nuget.org
+        config_file = os.path.join(ctx.destination, "nuget.config")
+        with open(config_file, "w", encoding="utf-8", newline="\n") as f:
+            f.write(
+                "<configuration><packageSources><clear />"
+                f'<add key="megalinter" value={quoteattr(source)} />'
+                "</packageSources></configuration>\n"
+            )
+        sources = ["--configfile", config_file]
     run_command(
         [
             find_tool("dotnet", env),
@@ -360,8 +388,7 @@ def install_dotnet_tool(ctx):
             ctx.platform_entry["version"],
             "--tool-path",
             tools,
-            "--add-source",
-            source,
+            *sources,
             "--ignore-failed-sources",
         ],
         env,
@@ -386,7 +413,10 @@ def install_powershell_module(ctx):
     )
 
 
+# Each install has its own GOPATH, so there is no cache of modules to read
 def install_go(ctx):
+    if ctx.offline:
+        raise NativeError(OFFLINE_HELP)
     binaries = os.path.join(ctx.destination, "bin")
     work = os.path.join(ctx.destination, "work")
     os.makedirs(work)
