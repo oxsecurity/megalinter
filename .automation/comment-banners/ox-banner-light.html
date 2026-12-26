@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- Banner at the bottom of pull request comments and job summaries. Rendered by render_banners.py, see README.md -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="description" content="OX Security banner of the MegaLinter comments, rendered by render_banners.py" />
+    <title>MegaLinter is provided by OX Security</title>
+    <style>
+      @font-face {
+        font-family: "Satoshi";
+        src: url("../../docs/assets/fonts/Satoshi-500.woff2") format("woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Satoshi";
+        src: url("../../docs/assets/fonts/Satoshi-700.woff2") format("woff2");
+        font-weight: 700;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1660px;
+        height: 180px;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Satoshi", sans-serif;
+        color: #061c37;
+      }
+      .banner {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        width: 1660px;
+        height: 180px;
+        padding: 0 58px;
+        border: 2px solid #c9ccf5;
+        border-radius: 32px;
+        background: linear-gradient(105deg, #f7f7ff 0%, #f7f7ff 45%, #eaedfe 100%);
+      }
+      .text {
+        font-size: 38px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      img {
+        height: 52px;
+        margin-left: 28px;
+        filter: url(#navy);
+      }
+      .button {
+        margin-left: auto;
+        padding: 0 44px;
+        border-radius: 47px;
+        background: #c6f43c;
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 94px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Paints the white wordmark of the documentation in navy -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="navy" color-interpolation-filters="sRGB">
+        <feFlood flood-color="#061c37" />
+        <feComposite in2="SourceAlpha" operator="in" />
+      </filter>
+    </svg>
+    <div class="banner">
+      <span class="text">MegaLinter is provided by</span>
+      <img src="../../docs/assets/images/ox-security-logo-white.png" alt="OX Security" />
+      <span class="button">Learn more &#8594;</span>
+    </div>
+  </body>
+</html>
