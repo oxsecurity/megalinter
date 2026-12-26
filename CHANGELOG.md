@@ -148,6 +148,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Pre-commands with `venv` and `cwd: workspace` run in your workspace
     - A comment or trailing comma in `package.json` no longer stops the run
     - Temporary server errors are retried when downloading remote plugins and rules ([#10122](https://github.com/oxsecurity/megalinter/issues/10122))
+  - **Azure Pipelines and Bitbucket**: fixes are now pushed when `APPLY_FIXES` is written as text (ex: `PYTHON_BLACK,PYTHON_ISORT`), no longer only with `all` or a list ([#10183](https://github.com/oxsecurity/megalinter/issues/10183))
   - **`skip fix`** in a commit message now also stops fixes on pull requests
     - In an existing GitHub workflow, apply the change described in [GitHub Action installation](https://megalinter.io/latest/install-github/)
   - **Linters**

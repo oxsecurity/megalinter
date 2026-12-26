@@ -13,9 +13,10 @@ from types import SimpleNamespace
 from unittest import mock
 
 import git
-from megalinter import MegaLinter, config, utils
+from megalinter import Linter, MegaLinter, config, utils
 from megalinter.reporters.EmailReporter import EmailReporter
 from megalinter.reporters.FileIoReporter import FileIoReporter
+from megalinter.reporters.UpdatedSourcesReporter import UpdatedSourcesReporter
 
 
 def build_megalinter(request_id, linters=None, **attributes):
@@ -162,6 +163,52 @@ class updated_sources_test(unittest.TestCase):
                 with self.assertRaises(git.GitCommandError):
                     mega_linter.list_files_git_diff()
         self.assertIn("persist-credentials", " ".join(logs.output))
+
+    def test_fixes_are_pushed_for_every_format_of_apply_fixes(self):
+        for apply_fixes, expect_push in [
+            ("all", True),
+            (["DEMO_FIXER"], True),
+            ("DEMO_FIXER", True),
+            ("DEMO_OTHER, DEMO_FIXER", True),
+            ('["DEMO_FIXER"]', True),
+            ("DEMO_OTHER", False),
+            ("none", False),
+        ]:
+            with self.subTest(apply_fixes=apply_fixes):
+                self.assertEqual(expect_push, self.are_fixes_pushed(apply_fixes))
+
+    def are_fixes_pushed(self, apply_fixes):
+        config.set_value(self.request_id, "APPLY_FIXES", apply_fixes)
+        config.set_value(self.request_id, "SYSTEM_PULLREQUEST_SOURCEBRANCH", "feature")
+        linter = object.__new__(Linter)
+        linter.name = "DEMO_FIXER"
+        linter.descriptor_id = "DEMO"
+        linter.cli_lint_fix_arg_name = "--fix"
+        linter.manage_apply_fixes(
+            {"apply_fixes": config.get_list(self.request_id, "APPLY_FIXES", "none")}
+        )
+        with tempfile.TemporaryDirectory() as root_dir:
+            remote = git.Repo.init(os.path.join(root_dir, "remote"), bare=True)
+            repo_dir = os.path.join(root_dir, "repo")
+            repo = git.Repo.init(repo_dir)
+            with open(os.path.join(repo_dir, "a.txt"), "w", encoding="utf-8") as f:
+                f.write("initial")
+            repo.index.add(["a.txt"])
+            repo.index.commit("init")
+            repo.create_remote("origin", remote.git_dir)
+            with open(os.path.join(repo_dir, "a.txt"), "w", encoding="utf-8") as f:
+                f.write("changed by a fixer")
+            reporter = object.__new__(UpdatedSourcesReporter)
+            reporter.report_folder = os.path.join(root_dir, "report")
+            reporter.master = build_megalinter(
+                self.request_id, github_workspace=repo_dir, active_linters=[linter]
+            )
+            with mock.patch.object(utils, "REPO_HOME_DEFAULT", repo_dir):
+                reporter.produce_report()
+            pushed_branches = [head.name for head in remote.heads]
+            repo.close()
+            remote.close()
+        return pushed_branches == ["feature"]
 
     def test_email_reporter_skips_clean_runs_by_default(self):
         self.assert_reporter_skip(EmailReporter, "EMAIL_REPORTER_SEND_SUCCESS")
