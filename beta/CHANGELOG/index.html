@@ -16998,6 +16998,7 @@
 <li>New options <strong><code>--install-hooks</code></strong>, <code>--uninstall-hooks</code>, <strong><code>--approve-repo</code></strong> and <code>--revoke-repo</code>, see <a href="https://megalinter.io/latest/install-native/#git-hooks">Git hooks</a></li>
 <li>New <strong><code>--check-plugin</code></strong>: plugin authors can check their descriptor, local or online, against the <a href="https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter">requirements of the plugins catalog</a> before publishing it, without Docker. It also reports the install instructions that do not work in a plugin</li>
 <li><strong><code>--custom-flavor-setup --no-prompt</code></strong> now asks nothing: the linters come from <code>--custom-flavor-linters</code>, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts</li>
+<li><strong><code>--custom-flavor-setup</code></strong> downloads the list of linters from <code>oxsecurity/megalinter</code>, and shows the HTTP status when it can not (<a href="https://github.com/oxsecurity/megalinter/issues/10113">#10113</a>)</li>
 <li>
 <p><strong>Starts about 1.2 s faster</strong> on every command other than <code>--install</code>, <code>--upgrade</code> and <code>--custom-flavor-setup</code>, which are the only ones that need the generators</p>
 <table>
