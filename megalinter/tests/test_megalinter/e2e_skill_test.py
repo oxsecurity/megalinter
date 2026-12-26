@@ -170,6 +170,19 @@ class E2eSkillTest(unittest.TestCase):
                 context = mock.Mock(megalinter=version)
                 self.assertEqual(expected, native_mode.is_unavailable(context, result))
 
+    # Otherwise the Markdown linters rewrite each report, in a commit which stops the CI
+    def test_report_tables_are_already_formatted(self):
+        link = "see https://megalinter.io/beta/."
+        rows = [["\u274c", link], ["a|b", "<https://a.io>"]]
+        expected = [
+            "| A    | B                                  |",
+            "|------|------------------------------------|",
+            "| \u274c   | see <https://megalinter.io/beta/>. |",
+            "| a\\|b | <https://a.io>                     |",
+        ]
+        table = self.results.table(["A", "B"], rows)
+        self.assertEqual(expected, table.split("\n"))
+
     def test_skip_fix_needs_a_successful_run(self):
         pull_request = self.e2e.PullRequest({"repository": ""}, "", "", "")
         for conclusion, expected in (("success", True), ("failure", False)):

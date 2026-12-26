@@ -3,6 +3,7 @@ import json
 import os
 import re
 import statistics
+import unicodedata
 
 OK, WARN, FAIL, SKIP = "OK", "WARN", "FAIL", "SKIP"
 ORDER = {FAIL: 0, WARN: 1, SKIP: 2, OK: 3}
@@ -134,12 +135,26 @@ def worst_status(counts):
     return present[0] if present else SKIP
 
 
-# Aligned like the Markdown formatter of the repository does
+# Columns of a terminal: an emoji or a CJK character takes two
+def display_width(text):
+    return sum(2 if unicodedata.east_asian_width(c) in "FW" else 1 for c in text)
+
+
+def table_cell(value):
+    text = str(value).replace("|", "\\|")
+    return re.sub(
+        r"(?<![<(\"'`])\bhttps?://[^\s<>|\\]+[^\s<>|\\.,;:!?)\"'`]", r"<\g<0>>", text
+    )
+
+
+# Aligned like the Markdown formatter of the repository does, with the links it expects
 def table(headers, rows):
-    lines = [[str(c).replace("|", "\\|") for c in line] for line in [headers, *rows]]
-    widths = [max(map(len, column)) for column in zip(*lines)]
+    lines = [[table_cell(cell) for cell in line] for line in [headers, *rows]]
+    widths = [max(map(display_width, column)) for column in zip(*lines)]
     text = [
-        "| " + " | ".join(c.ljust(w) for c, w in zip(line, widths)) + " |"
+        "| "
+        + " | ".join(c + " " * (w - display_width(c)) for c, w in zip(line, widths))
+        + " |"
         for line in lines
     ]
     text.insert(1, "|" + "|".join("-" * (width + 2) for width in widths) + "|")
