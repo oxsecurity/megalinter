@@ -16662,6 +16662,13 @@
 <li><strong><code>LOG_LEVEL</code></strong> only changes the console: <code>megalinter.log</code> is always complete</li>
 </ul>
 </li>
+<li><strong>Default values</strong> corrected in the documentation, the auto-completion of the editors and <code>mega-linter-runner --list-vars</code>. The behavior does not change. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10131">#10131</a><ul>
+<li>File names: <code>LOG_FILE</code> is <code>megalinter.log</code>, <code>SARIF_REPORTER_FILE_NAME</code> is <code>megalinter-report.sarif</code>, <code>MARKDOWN_SUMMARY_REPORTER_FILE_NAME</code> is <code>megalinter-report.md</code></li>
+<li><code>GITHUB_STATUS_REPORTER</code> and <code>PRINT_ALL_FILES</code> are <code>false</code>, <code>IGNORE_GITIGNORED_FILES</code> and <code>SPELL_CSPELL_ANALYZE_FILE_NAMES</code> are <code>true</code></li>
+<li><code>JAVASCRIPT_DEFAULT_STYLE</code> and <code>TYPESCRIPT_DEFAULT_STYLE</code> are <code>standard</code></li>
+<li><code>SECURITY_SUGGESTIONS</code> is deprecated: it has no effect since v10.0.0</li>
+</ul>
+</li>
 <li><strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code> now says what it does</strong>: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is <em>below</em> the value, so the value itself already fails the run<ul>
 <li>To accept the errors you have today without failing, set it to that number plus one</li>
 <li>The schema description now says so too, and no existing configuration changes meaning</li>
@@ -16692,6 +16699,11 @@
 <li>Separator classes such as <code>[\\/]</code> are read as <code>/</code></li>
 </ul>
 </li>
+<li><strong><code>VALIDATE_ALL_CODEBASE: false</code></strong>: changed files whose name contains <strong>accents or other non-ASCII characters</strong> (<code>café.py</code>) are now linted. Before, they were skipped without any message. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10125">#10125</a><ul>
+<li>When MegaLinter lints a <strong>folder of the repository</strong> (<code>DEFAULT_WORKSPACE</code>), its changed files are now linted too: before, none of them was</li>
+<li><code>IGNORE_GITIGNORED_FILES</code> now also applies to these file names and folders</li>
+</ul>
+</li>
 <li><strong>Broken symbolic links</strong> are no longer sent to the linters: black, for example, failed on them without checking the other files, and <code>IGNORE_GENERATED_FILES: true</code> stopped the whole run. The log lists the ones left out. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10137">#10137</a></li>
 <li><strong>Custom flavors including <code>REPOSITORY_KINGFISHER</code> build again</strong>: they failed with <code>Fail-closed verification requires GitHub CLI (gh)</code> since a change in the kingfisher installer. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/9992">#9992</a></li>
 <li><strong>PYTHON_PYLINT no longer fails with <code>E0015 Unrecognized option found: suggestion-mode</code></strong> on repositories without their own pylint configuration: MegaLinter's default <code>.pylintrc</code> no longer sets the option pylint 4 removed (<a href="https://github.com/oxsecurity/megalinter/issues/8419">#8419</a>)</li>
@@ -16701,6 +16713,11 @@
 </ul>
 </li>
 <li><strong>SQL_SQLFLUFF no longer fails with <code>No such option '--format'</code></strong> when <code>APPLY_FIXES</code> and <code>SARIF_REPORTER</code> are both on: <code>sqlfluff fix</code> can not write SARIF, so its findings are read from its text output</li>
+<li><strong>Native mode</strong>: the download of a linter or runtime is <strong>tried again</strong> when the server limits the rate, is unavailable for a moment, or cuts the connection. Before, a single error stopped the installation of all the linters. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10129">#10129</a><ul>
+<li>When a file can not be downloaded, the message gives its address, and the other linters are still installed</li>
+<li>With <code>NATIVE_LINTERS: all</code> too, the run then <strong>ends with an error</strong> instead of succeeding without the missing linter</li>
+</ul>
+</li>
 <li><strong>JAVASCRIPT_ES no longer fails in native mode with <code>Cannot find module '@typescript-eslint/parser'</code></strong> when your eslint config also covers TypeScript: its native install now includes <code>typescript-eslint</code> and <code>typescript</code>, as the Docker image does</li>
 <li><strong>GO_GOLANGCI_LINT runs in native mode with an old Go on the machine</strong>: golangci-lint needs Go 1.26 or newer to load the packages. With an older Go, MegaLinter now installs its own Go, after asking (or directly with <code>NATIVE_INSTALL_RUNTIMES: auto</code>)</li>
 <li><strong>A comment, a trailing comma or a syntax error in <code>package.json</code> no longer stops the whole run</strong>: MegaLinter reads this file to find an <code>eslintConfig</code> property when it loads eslint. Comments and trailing commas are now accepted, and a file that can not be read only logs a warning. The same applies to any <code>file:property</code> entry of <code>active_only_if_file_found</code> in a plugin descriptor</li>
@@ -16905,6 +16922,8 @@
 </ul>
 <ul>
 <li>Native mode: <strong>PYTHON_RUFF_FORMAT</strong> installs again from a run, instead of failing with <code>executable(s) not found after install: ruff-format</code></li>
+<li>Native mode: <strong>several runs started at the same time</strong> (terminals, editor, git hook, coding agents) no longer fail when MegaLinter or a linter is not installed yet: the first one installs it, the other ones wait. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10148">#10148</a></li>
+<li>Native mode: a failed <strong><code>--force</code></strong> install keeps the linter already installed, instead of deleting it first</li>
 <li>Restore the <strong>GitHub repository cards</strong> on linter documentation pages and on the users page, after the <code>gh-card.dev</code> service shut down (#9433)</li>
 <li><strong>phplint</strong>: the default configuration uses <code>file-extensions</code>, removing the deprecation warning printed by phplint 9.8 on every run</li>
 <li>Native mode: <strong>phplint</strong> (<code>PHP_PHPLINT</code>) no longer fails with <strong><code>APCu is not enabled</code></strong> when PHP has no APCu extension, as on most macOS and Windows machines: it stays on <strong>9.8.3</strong> until phplint releases its fix</li>
