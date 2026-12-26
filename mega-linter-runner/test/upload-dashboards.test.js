@@ -30,7 +30,10 @@ describe("Dashboards upload", () => {
     globalThis.fetch = async (url, options) => {
       calls.push({ url, ...options });
       const [status, body] = answers[calls.length - 1];
-      return new Response(JSON.stringify(body), { status });
+      return new Response(
+        typeof body === "string" ? body : JSON.stringify(body),
+        { status },
+      );
     };
     return new DashboardUploader(provider, {
       env: { MEGALINTER_DASHBOARDS_DIR: folder, ...env },
@@ -107,6 +110,53 @@ describe("Dashboards upload", () => {
           newRelicEnv,
         ),
         /Forbidden|no dashboard in the answer/,
+      );
+    }
+  });
+
+  it("fails when New Relic refuses the links between the pages", async () => {
+    const pageName = "Repository detail";
+    const marker = "__REPOSITORY_DETAIL_PAGE_GUID__";
+    const dashboard = JSON.stringify({
+      name: "MegaLinter",
+      pages: [{ name: pageName, widgets: [{ linkedEntityGuids: [marker] }] }],
+    });
+    const entityResult = {
+      guid: "abc",
+      pages: [{ guid: "page1", name: pageName }],
+    };
+    await assert.rejects(
+      upload(
+        "newrelic",
+        dashboard,
+        [
+          [200, noDashboard],
+          [200, { data: { dashboardCreate: { entityResult } } }],
+          [
+            200,
+            { data: { dashboardUpdate: null }, errors: [{ message: "Denied" }] },
+          ],
+        ],
+        newRelicEnv,
+      ),
+      /Denied/,
+    );
+    assert.strictEqual(calls.length, 3);
+    assert.match(calls[2].body, /"linkedEntityGuids":\["page1"\]/);
+  });
+
+  it("fails when the service answers with a page that is not JSON", async () => {
+    const loginPage = [200, "<html>Sign in</html>"];
+    for (const [provider, env] of [
+      ["grafana", { GRAFANA_URL: "https://grafana/", GRAFANA_TOKEN: "key" }],
+      ["datadog", { DD_BEARER_TOKEN: "key" }],
+      ["elastic", elasticEnv],
+      ["newrelic", newRelicEnv],
+    ]) {
+      calls = [];
+      await assert.rejects(
+        upload(provider, newRelicDashboard, [loginPage, loginPage], env),
+        /not JSON \(200\): <html>Sign in/,
       );
     }
   });

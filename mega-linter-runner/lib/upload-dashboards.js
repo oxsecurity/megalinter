@@ -87,7 +87,10 @@ export class DashboardUploader {
     try {
       return JSON.parse(text);
     } catch {
-      return {};
+      // Ex: login page of a proxy, or a wrong URL, answered with a status 200
+      throw new Error(
+        `${label} error: the answer is not JSON (${response.status}): ${text.slice(0, 500)}`,
+      );
     }
   }
 
