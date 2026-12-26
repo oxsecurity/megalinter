@@ -151,7 +151,9 @@ class E2eSkillTest(unittest.TestCase):
         context = self.e2e.common.Context.__new__(self.e2e.common.Context)
         statuses = {}
         context.metric = mock.Mock()
-        context.record = lambda name, status, _detail="": statuses.update({name: status})
+        context.record = lambda name, status, _detail="": statuses.update(
+            {name: status}
+        )
         found = {"total_number_errors": 3}
         many = {"total_number_errors": 189}
         one = {"total_number_errors": 1}

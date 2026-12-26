@@ -307,4 +307,6 @@ def fix(context, agent):
     )
     kept = "def total(" in read_file(folder, "src/totals.py")
     kept = kept and "cp build/" in read_file(folder, "scripts/deploy.sh")
-    context.check("FIX-KEEPS-CODE", kept, "the function and the command are still there")
+    context.check(
+        "FIX-KEEPS-CODE", kept, "the function and the command are still there"
+    )
