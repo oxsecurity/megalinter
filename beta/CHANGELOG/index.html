@@ -16636,6 +16636,12 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>Reporters no longer stop or block a run</strong> when the server they call refuses the request or never answers: MegaLinter logs the problem, keeps the other reports and returns the result of the linters. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10121">#10121</a><ul>
+<li><strong>Azure Pipelines</strong>: a build service without the permission to comment on pull requests made MegaLinter crash after the linters. The log now names the missing permission</li>
+<li>GitLab, Bitbucket, Azure, GitHub status, e-mail, Redis, file.io and webhook reporters give up after 60 seconds without answer (10 minutes to send the reports by e-mail)</li>
+<li><strong>GitLab</strong>: with <code>LOG_LEVEL: DEBUG</code>, the token of the comment reporter is no longer written in the log</li>
+</ul>
+</li>
 <li><strong>grype</strong> and <strong>syft</strong>: the Docker images contain the version pinned by MegaLinter, the same as in native mode, instead of the latest one available on the day of the build. They can go back to a slightly older version until the next upgrade</li>
 <li><strong>Secrets hidden in logs and reports</strong>: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by <code>HIDDEN_BY_MEGALINTER</code> too, as well as the new kinds of secrets known by betterleaks 2<ul>
 <li>When several secrets follow each other, all of them are hidden: before, one out of two could stay readable</li>
@@ -16646,6 +16652,12 @@
 <li><strong>Native mode and server</strong>: the <code>PRE_COMMANDS</code> and <code>POST_COMMANDS</code> of a repository you did not trust are now <strong>always skipped</strong>, whatever they contain. Update MegaLinter if you use native mode or the server</li>
 <li><strong>Native mode and server</strong>: a repository you did not trust can no longer choose linter configuration files <strong>outside of its own folder</strong>. To share rules between repositories, set <code>LINTER_RULES_PATH</code> in the environment</li>
 <li><strong>Native mode</strong>: file names starting with <code>-</code> or <code>@</code> are no longer read as options by the linters</li>
+<li><strong>Options of the log</strong> now follow their documentation. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10133">#10133</a><ul>
+<li><strong><code>SHOW_ELAPSED_TIME: false</code></strong> hides the elapsed time. It is displayed by default, as before</li>
+<li><strong><code>CONSOLE_REPORTER_SECTIONS: false</code></strong> also works in <code>.mega-linter.yml</code>, not only as an environment variable</li>
+<li><strong><code>LOG_LEVEL</code></strong> only changes the console: <code>megalinter.log</code> is always complete</li>
+</ul>
+</li>
 <li><strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code> now says what it does</strong>: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is <em>below</em> the value, so the value itself already fails the run<ul>
 <li>To accept the errors you have today without failing, set it to that number plus one</li>
 <li>The schema description now says so too, and no existing configuration changes meaning</li>
