@@ -205,10 +205,17 @@ SECRET_SEPARATORS_REGEX = re.compile(
 # a secret prevents the regexes starting with a word boundary from finding it
 ESCAPED_SPACES_REGEX = re.compile(r"\\[nrt]")
 
-JSON_STRING_REGEX = re.compile(r'"((?:[^"\\]|\\.)*)"', re.DOTALL)
+# Possessive quantifiers: without them, a long string needs gigabytes of memory
+JSON_STRING_REGEX = re.compile(r'"((?:[^"\\]++|\\.)*+)"', re.DOTALL)
 
-# Lines of a private key: 64 characters, or more
-KEY_LINE_REGEX = re.compile(r"(?:\\[nrt])?([A-Za-z0-9+/]{60,}={0,2})")
+# Lines of a private key: 64 characters, or more, then the last one that can be shorter,
+# in the same string or in the next item of an array. JSON can escape + and /
+KEY_CHARACTER = r"(?:[A-Za-z0-9+/]|\\/|\\u002[BbFf])"
+KEY_LINE_REGEX = re.compile(
+    rf"(?:\\[nrt])?({KEY_CHARACTER}{{60,}}={{0,2}})"
+    r'(?:(?:\\[nrt]|[\s",\[\]]|\b\d+,)+'
+    rf'({KEY_CHARACTER}{{4,59}}={{0,2}})(?=\\[nr]|"(?!\s*:)))?'
+)
 PRIVATE_KEY_START = "-----BEGIN"
 DIGIT_REGEX = re.compile(r"\d")
 
@@ -251,7 +258,8 @@ def find_secrets(text, rules):
         if regex is None:
             continue
         count = len(secrets)
-        for match in regex.finditer(text):
+        match = regex.search(text)
+        while match is not None:
             # The separators stay displayed: gluing HIDDEN_BY_MEGALINTER to the next
             # secret would prevent the regexes starting with a word boundary from finding it
             before, after = SECRET_SEPARATORS_REGEX.fullmatch(match.group()).groups()
@@ -271,13 +279,19 @@ def find_secrets(text, rules):
                 end = cut_marker
             if start < end:
                 secrets.append((start, end))
+            # Continue from the marker that stays: a lone one would otherwise need
+            # another pass on the whole text for each half of the markers
+            is_marker_kept = start < end and text.startswith(PRIVATE_KEY_START, end)
+            position = end if is_marker_kept else match.end()
+            match = regex.search(text, max(position, match.start() + 1))
         if len(secrets) > count:
             matching_rules.append(rule)
     return secrets, matching_rules
 
 
 # Positions of the JSON documents of an output: a report that can follow some lines of
-# log, or one document per line
+# log, or one document per line. Documents that follow each other are grouped, as a match
+# can start in one of them and end in another one
 def find_json_documents(text):
     decoder = json.JSONDecoder()
     documents = []
@@ -286,10 +300,14 @@ def find_json_documents(text):
         if match.start() < position:
             continue
         try:
-            _document, position = decoder.raw_decode(text, match.start())
+            _document, end = decoder.raw_decode(text, match.start())
         except (ValueError, RecursionError):
             continue
-        documents.append((match.start(), position))
+        start = match.start()
+        if documents and not text[position:start].strip():
+            start = documents.pop()[0]
+        position = end
+        documents.append((start, end))
     return documents
 
 
@@ -323,15 +341,17 @@ def fit_secret_in_strings(text, start, end, strings):
     crossed = strings[first:last]
     if len(crossed) == 0:
         return [(start, end)]
-    if len(crossed) > 1 and text.startswith(PRIVATE_KEY_START, start):
+    if end > crossed[0][1] and text.startswith(PRIVATE_KEY_START, start):
         # Between two markers, only the lines of a key are secrets
         is_next_marker = text.startswith(PRIVATE_KEY_START, end)
         lines_end = end if is_next_marker else crossed[-1][0]
         parts = [
             (start, crossed[0][1]),
             *[
-                match.span(1)
+                match.span(group)
                 for match in KEY_LINE_REGEX.finditer(text, crossed[0][1], lines_end)
+                for group in (1, 2)
+                if match[group]
             ],
         ]
         if not is_next_marker:
@@ -356,8 +376,10 @@ def keep_escapes(text, start, end):
 
 
 def is_after_backslash(text, position):
-    before = text[:position] if position < 100 else text[position - 100 : position]
-    return (len(before) - len(before.rstrip("\\"))) % 2 == 1
+    count = 0
+    while count < position and text[position - count - 1] == "\\":
+        count += 1
+    return count % 2 == 1
 
 
 # All the rules search the same text before anything is replaced: a rule must not hide
