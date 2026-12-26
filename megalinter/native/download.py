@@ -70,7 +70,10 @@ def fetch_verified(
         logging.debug(f"[native] cache hit {url}")
         return cached
     if offline:
-        raise NativeError(f"NATIVE_OFFLINE is true and {url} is not in the cache")
+        raise NativeError(
+            f"NATIVE_OFFLINE is true and {url} is not in the cache. "
+            "Run once with NATIVE_OFFLINE=false to download it."
+        )
     opener = opener or build_opener()
     try:
         try:

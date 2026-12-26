@@ -41,6 +41,9 @@ class filters_test(unittest.TestCase):
             file_contains_res, f"{file} should not be identified as generated"
         )
 
+    def test_file_is_generated_missing_file(self):
+        self.assertFalse(utils.file_is_generated("missing-file.py"))
+
     def test_file_is_generated_false_2(self):
         repo_home = utils.REPO_HOME_DEFAULT
         file = f"{repo_home}/LICENSE"

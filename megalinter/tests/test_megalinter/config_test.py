@@ -432,7 +432,7 @@ class config_test(unittest.TestCase):
 
     def test_remote_config_extending_itself_is_refused(self):
         for extends_item in ["shared.yml", "./shared.yml", ""]:
-            with self.assertRaisesRegex(RuntimeError, "extends itself"):
+            with self.assertRaisesRegex(config.ConfigurationError, "extends itself"):
                 config.resolve_extends_url(
                     extends_item, "https://example.test/a/shared.yml?ref=main"
                 )
@@ -441,7 +441,7 @@ class config_test(unittest.TestCase):
         with tempfile.TemporaryDirectory() as workspace:
             self.write_files(workspace, {"local-only.yml": "A: local"})
             with self.assertRaisesRegex(
-                AssertionError,
+                config.ConfigurationError,
                 r"https://example\.test/a/local-only\.yml .*not read from the workspace",
             ):
                 self.combine_with_remote_files(

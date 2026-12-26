@@ -57,6 +57,9 @@ linters:
         - .yamllint
         - .yamllint.yaml
         - .yamllint.yml
+      config_path_properties:
+        - extends
+        - ignore-from-file
     can_output_sarif: true
     # Overrides the --format standard of cli_lint_extra_args (the last one wins)
     cli_sarif_args:

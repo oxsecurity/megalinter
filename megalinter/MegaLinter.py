@@ -182,8 +182,7 @@ class Megalinter:
         self.check_removed_linters_references()
         self.apply_fixes = config.get_list(self.request_id, "APPLY_FIXES", "none")
         self.show_elapsed_time = (
-            config.get(self.request_id, "SHOW_ELAPSED_TIME", "false") == "true"
-            or config.get(self.request_id, "LOG_LEVEL", "DEBUG") == "DEBUG"
+            config.get(self.request_id, "SHOW_ELAPSED_TIME", "true") == "true"
         )
         # In case SARIF is active, convert results into human readable text for logs
         self.sarif_to_human = (
@@ -258,7 +257,7 @@ class Megalinter:
         self.compute_file_extensions()
         # Load MegaLinter reporters
         self.load_reporters()
-        logging.info(log_section_end("megalinter-init"))
+        logging.info(log_section_end(self.request_id, "megalinter-init"))
 
     # Collect files, run linters on them and write reports
     def run(self):
@@ -272,6 +271,7 @@ class Megalinter:
         # Collect files for each identified linter
         logging.info(
             log_section_start(
+                self.request_id,
                 "megalinter-file-listing",
                 "MegaLinter now collects the files to analyse",
             )
@@ -432,11 +432,21 @@ class Megalinter:
 
         # Generate reports
         for reporter in self.reporters:
-            reporter.produce_report()
+            self.produce_reporter_report(reporter)
         # Process commands before closing MegaLinter
         self.before_exit()
         # Manage return code
         self.check_results()
+
+    # The result of the linters is known: a report that can not be sent changes neither the exit
+    # code, nor the other reports
+    @staticmethod
+    def produce_reporter_report(reporter):
+        try:
+            reporter.produce_report()
+        except Exception as e:
+            logging.error(f"[{reporter.name}] Unable to produce the report: {e}")
+            logging.debug(f"[{reporter.name}] Error detail:", exc_info=True)
 
     # noinspection PyMethodMayBeStatic
     def prepare_project_exclude_directories(self):
@@ -470,7 +480,12 @@ class Megalinter:
     # MegaLinter runs
     def get_parallel_process_number(self):
         if config.exists(self.request_id, "PARALLEL_PROCESS_NUMBER"):
-            process_number = int(config.get(self.request_id, "PARALLEL_PROCESS_NUMBER"))
+            process_number = config.get_int(self.request_id, "PARALLEL_PROCESS_NUMBER")
+            if process_number < 1:
+                raise config.ConfigurationError(
+                    "PARALLEL_PROCESS_NUMBER must be at least 1 "
+                    f"(current value: {process_number})"
+                )
             logging.info(
                 f"Processing linters on [{str(process_number)}] parallel cores… "
                 "(according to variable PARALLEL_PROCESS_NUMBER)"
@@ -628,20 +643,15 @@ class Megalinter:
                 + DEFAULT_DOCKER_WORKSPACE_DIR
             )
             return github_workspace + DEFAULT_DOCKER_WORKSPACE_DIR
-        # Docker run without override of DEFAULT_WORKSPACE
+        # Docker run with DEFAULT_WORKSPACE relative to the mounted folder
         elif default_workspace != "" and os.path.isdir(
             DEFAULT_DOCKER_WORKSPACE_DIR + os.path.sep + default_workspace
         ):
             logging.debug(
-                "[Context] Docker run without override of DEFAULT_WORKSPACE"
-                f" - {default_workspace}{DEFAULT_DOCKER_WORKSPACE_DIR}{os.path.sep + default_workspace}"
+                "[Context] Docker run with DEFAULT_WORKSPACE in the mounted folder"
+                f" - {DEFAULT_DOCKER_WORKSPACE_DIR}{os.path.sep + default_workspace}"
             )
-            return (
-                default_workspace
-                + DEFAULT_DOCKER_WORKSPACE_DIR
-                + os.path.sep
-                + default_workspace
-            )
+            return DEFAULT_DOCKER_WORKSPACE_DIR + os.path.sep + default_workspace
         # Docker run with override of DEFAULT_WORKSPACE for test cases
         elif default_workspace != "" and os.path.isdir(default_workspace):
             logging.debug(
@@ -725,7 +735,7 @@ class Megalinter:
             return workspace_path
         if os.path.isdir(linter_rules_path_val):
             return linter_rules_path_val
-        raise ValueError(
+        raise config.ConfigurationError(
             f"LINTER_RULES_PATH should be a valid directory ({linter_rules_path_val})"
         )
 
@@ -741,13 +751,15 @@ class Megalinter:
                 self.github_workspace, linter_rules_path_val
             )
         # Filtering regex (inclusion)
-        _val = config.get(self.request_id, "FILTER_REGEX_INCLUDE", _sentinel)
-        if _val is not _sentinel:
-            self.filter_regex_include = _val
+        if config.exists(self.request_id, "FILTER_REGEX_INCLUDE"):
+            self.filter_regex_include = utils.get_regex_filter(
+                self.request_id, "FILTER_REGEX_INCLUDE"
+            )
         # Filtering regex (exclusion)
-        _val = config.get(self.request_id, "FILTER_REGEX_EXCLUDE", _sentinel)
-        if _val is not _sentinel:
-            self.filter_regex_exclude = _val
+        if config.exists(self.request_id, "FILTER_REGEX_EXCLUDE"):
+            self.filter_regex_exclude = utils.get_regex_filter(
+                self.request_id, "FILTER_REGEX_EXCLUDE"
+            )
         # Disable all fields validation if VALIDATE_ALL_CODEBASE is 'false'
         if config.get(self.request_id, "VALIDATE_ALL_CODEBASE") == "false":
             self.validate_all_code_base = False
@@ -1004,6 +1016,11 @@ class Megalinter:
         missing_policy = config.get(
             self.request_id, "NATIVE_MISSING_LINTERS", "install"
         )
+        if missing_policy not in ("install", "skip", "fail"):
+            raise config.ConfigurationError(
+                "NATIVE_MISSING_LINTERS must be install, skip or fail "
+                f"(current value: {missing_policy})"
+            )
         ready_linters = []
         errors = []
         for linter in selection.selected:
@@ -1220,6 +1237,7 @@ class Megalinter:
             ignore_generated_files=self.ignore_generated_files,
             workspace=self.workspace,
         )
+        filtered_files = self.remove_broken_links(filtered_files)
 
         logging.info(
             "Kept ["
@@ -1329,6 +1347,27 @@ class Megalinter:
         # workspace-relative path) is shared with the project lint mode
         # exclusions forwarding: it lives in utils
         return utils.is_excluded_dir(rel_dir_path, excluded_directories)
+
+    # A link to a file that does not exist: linters fail on it, and some of them then do not
+    # check the other files
+    def remove_broken_links(self, files):
+        broken_links = [
+            file
+            for file in files
+            if os.path.islink(os.path.join(self.workspace, file))
+            and not os.path.exists(os.path.join(self.workspace, file))
+        ]
+        if not broken_links:
+            return files
+        logging.info(
+            f"- Excluding broken symbolic links [{len(broken_links)}]: "
+            + ", ".join(broken_links[0:10])
+            + (",…(full list in DEBUG)" if len(broken_links) > 10 else "")
+        )
+        logging.debug("Broken symbolic links:" + utils.format_bullet_list(broken_links))
+        # A repository can hold thousands of them (git-annex)
+        broken_links_set = frozenset(broken_links)
+        return [file for file in files if file not in broken_links_set]
 
     def _is_in_excluded_directory(self, rel_file, excluded_directories):
         # Return True when any ancestor directory of rel_file is excluded.
@@ -1606,15 +1645,17 @@ class Megalinter:
         return ignored_files
 
     def initialize_output(self):
-        self.report_folder = config.get(
+        # An empty value (unset CI variable) is ignored: joined to the workspace, it would be the
+        # workspace itself, and CLEAR_REPORT_FOLDER would delete the sources
+        self.report_folder = config.get_first_var_set(
             self.request_id,
-            "REPORT_OUTPUT_FOLDER",
-            config.get(
-                self.request_id,
-                "OUTPUT_FOLDER",
-                self.github_workspace + os.path.sep + DEFAULT_REPORT_FOLDER_NAME,
-            ),
+            ["REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER"],
+            self.github_workspace + os.path.sep + DEFAULT_REPORT_FOLDER_NAME,
         )
+        # A relative folder is in the workspace: the current folder is / in Docker images, and the
+        # reports would be lost with the container
+        if utils.can_write_report_files(self):
+            self.report_folder = os.path.join(self.github_workspace, self.report_folder)
         # Manage case when output is sent as argument.
         if self.arg_output is not None:
             if ".sarif" in self.arg_output:
