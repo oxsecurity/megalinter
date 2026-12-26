@@ -142,7 +142,9 @@
     {
       // One Python version for every MegaLinter context: .python-version (local uv,
       // CI setup-python via python-version-file) and every python:X.Y.Z-alpine base
-      // image (Dockerfile, flavors/, linters/, server/). Bump them all in the same PR,
+      // image (Dockerfile, flavors/, linters/, server/, and the custom flavor sample of
+      // .automation/test, so without the weekly schedule of the test fixtures).
+      // Bump them all in the same PR,
       // as the image build refuses to download a Python that differs from its base
       // image (UV_PYTHON_DOWNLOADS=never). Patches come apart from minor upgrades, so
       // closing a 3.15 PR never holds back 3.14 security patches.
@@ -153,9 +155,8 @@
       matchDepNames: [
         'python',
       ],
-      // Test fixtures keep their own weekly group
-      matchFileNames: [
-        '!.automation/test/**',
+      schedule: [
+        'at any time',
       ],
       separateMinorPatch: true,
     },
@@ -271,6 +272,7 @@
       description: 'Update plain version constants in constants.py file',
       managerFilePatterns: [
         '/(^|/).*megalinter(\\\\|/)constants\\.py$/',
+        '/^\\.claude/skills/e2e/ci/e2e/.*\\.py$/',
       ],
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+[A-Z0-9_]+_VERSION\\s*=\\s*["\'](?<currentValue>[^"\']+)["\']',
@@ -293,11 +295,12 @@
       // outside .github/workflows and a markdown page. The github-releases datasource
       // dates the releases, so minimumReleaseAge applies to them (github-tags would
       // also propose tags without release).
-      description: 'Update the SHA-pinned GitHub Actions of the workflows given to the users: installer template, TEMPLATES and documentation',
+      description: 'Update the SHA-pinned GitHub Actions of the workflows given to the users (installer template, TEMPLATES and documentation), and of the workflow of the e2e skill',
       managerFilePatterns: [
         '/^mega-linter-runner/generators/mega-linter/templates/mega-linter\\.yml$/',
         '/^TEMPLATES/mega-linter\\.yml$/',
         '/^docs/install-github\\.md$/',
+        '/^\\.claude/skills/e2e/ci/e2e-scenario\\.yml$/',
       ],
       matchStrings: [
         'uses: (?<depName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)',

@@ -44,7 +44,7 @@ if APPLY_FIXES=none run megalinter run --json; then
   fail "the run should fail"
 fi
 check_errors megalinter-reports/mega-linter-report.json BASH_SHELLCHECK=1 BASH_SHFMT=0 \
-  DOCKERFILE_HADOLINT=1 MARKDOWN_MARKDOWNLINT=1 PYTHON_BANDIT=2 PYTHON_BLACK=1 \
+  DOCKERFILE_HADOLINT=3 MARKDOWN_MARKDOWNLINT=1 PYTHON_BANDIT=2 PYTHON_BLACK=1 \
   PYTHON_ISORT=0 PYTHON_RUFF=1 REPOSITORY_BETTERLEAKS=0 SPELL_TYPOS=2 YAML_YAMLLINT=3
 [ -z "$(git status --porcelain)" ] || fail "the sources should not be modified"
 

@@ -33,6 +33,11 @@ ML_DOCKER_IMAGE_LEGACY = "nvuillam/mega-linter"
 ML_DOCKER_IMAGE_LEGACY_V5 = "megalinter/megalinter"
 
 DEFAULT_DOCKER_WORKSPACE_DIR = "/tmp/lint"
+# Without it, a server that accepts a connection and never answers blocks the run
+NETWORK_TIMEOUT_SECONDS = 60
+# The timeout of a TLS socket limits the whole sendall(), not the time without progress: sending
+# a big archive in one call needs more
+NETWORK_UPLOAD_TIMEOUT_SECONDS = 600
 DEFAULT_REPORT_FOLDER_NAME = "megalinter-reports"
 DEFAULT_SARIF_REPORT_FILE_NAME = "megalinter-report.sarif"
 DEFAULT_MARKDOWN_SUMMARY_REPORT_FILE_NAME = "megalinter-report.md"
@@ -61,13 +66,13 @@ DEFAULT_DOCKERFILE_APK_PACKAGES = [
     "ca-certificates",
     "curl",
     # glibc compatibility shim so prebuilt linux-x86_64-unknown-linux-gnu
-    # binaries (zizmor, shellcheck-sarif, …) run on the Alpine
+    # binaries (zizmor, …) run on the Alpine
     # base, including in standalone per-linter images.
     "gcompat",
     "git",
     "git-lfs",
     # runtime libraries (libgcc_s.so.1, libstdc++.so.6) needed by Rust and C++
-    # prebuilt binaries (shellcheck-sarif, zizmor, vale, …); they
+    # prebuilt binaries (zizmor, vale, …); they
     # were previously pulled in transitively by the gcc package, which is now
     # evicted from final layers
     "libgcc",
@@ -113,7 +118,7 @@ DEFAULT_DOCKERFILE_PIP_ARGS = [
 ]
 
 DEFAULT_DOCKERFILE_PIPENV_ARGS = [
-    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.17.3",
+    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.17.4",
 ]
 
 DEFAULT_DOCKERFILE_RUST_ARGS = [

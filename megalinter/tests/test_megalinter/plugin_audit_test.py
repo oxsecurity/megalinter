@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 import yaml
-from megalinter import cli, plugin_audit, plugin_factory, utilstest
+from megalinter import cli, config, plugin_audit, plugin_factory, utilstest
 from megalinter.native.lock import LOCK_FORMAT_VERSION, compute_spec_hash
 from megalinter.native.resolve import NativeLinterSpec, resolve_native_install
 
@@ -299,7 +299,7 @@ class plugin_audit_test(unittest.TestCase):
             mock.patch.object(
                 plugin_factory, "list_plugins", return_value=[COMPLETE_URL]
             ),
-            mock.patch.object(plugin_factory.remote_fetch, "get") as fetch,
+            mock.patch.object(config.remote_fetch, "get") as fetch,
         ):
             fetch.return_value = mock.Mock(status_code=200, content=text.encode())
             os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
@@ -310,6 +310,24 @@ class plugin_audit_test(unittest.TestCase):
             plugin_factory.initialize_plugins("test")
             self.assertTrue(os.path.isfile(os.path.join(folder, name)))
             install.assert_not_called()
+
+    def test_plugin_download_is_retried(self):
+        name = "complete.megalinter-descriptor.yml"
+        text = read_fixture("mega-linter-plugin-complete", name)
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(
+                plugin_factory.utils, "get_descriptor_dir", return_value=folder
+            ),
+            mock.patch.object(config.time, "sleep"),
+            mock.patch.object(config.remote_fetch, "get") as fetch,
+        ):
+            fetch.side_effect = [
+                mock.Mock(status_code=503, content=b""),
+                mock.Mock(status_code=200, content=text.encode()),
+            ]
+            plugin_factory.load_plugin(COMPLETE_URL)
+            self.assertTrue(os.path.isfile(os.path.join(folder, name)))
 
     def test_unreachable_keeps_previous_results(self):
         text = read_fixture(

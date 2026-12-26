@@ -9,6 +9,7 @@
 - Configuration file: `.editorconfig-checker.json` (custom path can be defined with `EDITORCONFIG_EDITORCONFIG_CHECKER_CONFIG_FILE`)
 - Rules configuration: <https://github.com/editorconfig-checker/editorconfig-checker#configuration>
 - How to disable rules inline: <https://github.com/editorconfig-checker/editorconfig-checker#excluding>
+- Error line format (regex): `([0-9]+) errors? found`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `EDITORCONFIG_EDITORCONFIG_CHECKER` to fully disable this linter
   - `EDITORCONFIG_EDITORCONFIG_CHECKER_DISABLE_ERRORS: true`: keep the linter active but non-blocking

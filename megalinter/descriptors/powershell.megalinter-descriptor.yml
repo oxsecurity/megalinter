@@ -141,6 +141,7 @@ linters:
     test_folder: powershell_formatter
     cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround for PowershellLinter class behavior
     # Invoke-Formatter has no check mode: it never fails, so its SARIF report holds no result
+    cli_lint_errors_count: single_error
     can_output_sarif: true
     sarif_whole_output: true
     version_extract_regex: "(\\d+) *(\\d+) *(\\d+)"

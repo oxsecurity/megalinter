@@ -233,9 +233,15 @@ linters:
     cli_lint_fix_remove_args:
       - "--diff"
       - "--check"
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_unified_diff: true
-    sarif_text_regex: "^(?P<severity>error): cannot format (?P<path>.+?): (?P<message>.+)$"
+    # Syntax errors are followed by the source line, a caret, then the message
+    sarif_text_regex: '^(?P<severity>error): cannot (?:format|parse:) (?P<path>.+?):(?:(?P<line>\d+):(?P<column>\d+)(?:\n[^\n]*\n[ \t]*\^[\^~]*\n)?| )(?P<message>[^\n]*)$'
     sarif_text_levels:
       error: error
     sarif_text_default_level: note
@@ -430,6 +436,10 @@ linters:
       - "--check"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "\\@\\@ (.*) \\@\\@"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_unified_diff: true
     sarif_text_default_level: note
@@ -1008,6 +1018,7 @@ linters:
     linter_rules_configuration_url: https://docs.astral.sh/ruff/configuration/
     linter_rules_inline_disable_url: https://docs.astral.sh/ruff/linter/#error-suppression
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files
@@ -1117,6 +1128,7 @@ linters:
     linter_rules_inline_disable_url: https://docs.astral.sh/ruff/linter/#error-suppression
     cli_executable: ruff
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files
@@ -1131,8 +1143,15 @@ linters:
       - --check
     cli_lint_fix_remove_args:
       - --check
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
-    sarif_text_regex: '^unformatted: (?P<message>[^\n]+)\n --> (?P<path>[^\n]+?):(?P<line>\d+):(?P<column>\d+)$'
+    sarif_text_regex: '^(?:unformatted|(?P<severity>invalid-syntax)): (?P<message>[^\n]+)\n +--> (?P<path>[^\n]+?):(?P<line>\d+):(?P<column>\d+)$'
+    sarif_text_levels:
+      invalid-syntax: error
     sarif_text_default_level: note
     sarif_whole_output: true
     config_file_name: ".ruff.toml"
@@ -1200,6 +1219,7 @@ linters:
     linter_rules_inline_disable_url: https://docs.astral.sh/ty/configuration/#suppression
     linter_rules_ignore_config_url: https://docs.astral.sh/ty/configuration/#file-selection
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files

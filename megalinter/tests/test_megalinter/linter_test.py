@@ -420,8 +420,10 @@ class LinterTest(unittest.TestCase):
     def test_report_folder_is_forwarded_even_when_it_does_not_exist(self):
         # Reporters write in the report folder while linters run: a project-mode
         # linter must skip it even when it is not created yet at command build time
-        excluded = self.get_forwarded_exclude_directories([])
-        self.assertIn("megalinter-reports", excluded)
+        excluded = self.get_forwarded_exclude_directories(
+            [], {"REPORT_OUTPUT_FOLDER": "my-reports"}
+        )
+        self.assertIn("my-reports", excluded)
 
     def test_other_excluded_directories_are_forwarded_only_when_existing(self):
         excluded = self.get_forwarded_exclude_directories(["node_modules"])
@@ -1069,14 +1071,12 @@ runs:
                         ["vendor/**", "stub.php", "packages/a/build/**"]
                     ),
                 )
-                # Workspace in a sub-folder of the repository: paths are rebased,
-                # and directories outside of the workspace are dropped
+                # Workspace in a sub-folder of the repository: git lists the content of the
+                # workspace, relative to it
                 mega_linter.workspace = os.path.join(repo_root, "packages")
                 self.assertEqual(
                     ["a/build"],
-                    mega_linter.get_gitignored_directories(
-                        ["vendor/**", "packages/a/build/**"]
-                    ),
+                    mega_linter.get_gitignored_directories(["a/build/**"]),
                 )
             finally:
                 config.delete(mega_linter.request_id)

@@ -10,6 +10,7 @@
 - Rules index: <https://docs.rubocop.org/rubocop/cops.html>
 - Rules configuration: <https://docs.rubocop.org/rubocop/configuration.html>
 - How to disable rules inline: <https://docs.rubocop.org/rubocop/configuration.html#disabling-cops-within-source-code>
+- Error line format (regex): `(?m)^.+?:[0-9]+:[0-9]+: [A-Z]: (?!\[(?:Corrected|Todo|Suppressed)\])`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `RUBY_RUBOCOP` to fully disable this linter
   - `RUBY_RUBOCOP_DISABLE_ERRORS: true`: keep the linter active but non-blocking

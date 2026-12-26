@@ -21,6 +21,7 @@ import time
 
 from megalinter import linter_processes
 from megalinter.native.context import NativeError
+from megalinter.native.state import lock_file
 
 HOOK_NAMES = ("pre-commit", "pre-push")
 DEFAULT_HOOKS = ("pre-commit",)
@@ -279,19 +280,6 @@ def exclusive_lock(folder):
                 "Another MegaLinter hook is running in this repository: try again when it ends"
             ) from None
         yield
-
-
-def lock_file(file):
-    if os.name == "nt":
-        # Imported here: these modules exist only on their system
-        import msvcrt
-
-        file.seek(0)
-        msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
-    else:
-        import fcntl
-
-        fcntl.flock(file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
 # Copy of the files staged with other unstaged changes, while their staged content is linted

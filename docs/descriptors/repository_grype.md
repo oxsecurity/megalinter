@@ -40,7 +40,7 @@ grype also runs [without Docker](https://megalinter.io/beta/install-native/), bu
 
 ## grype documentation
 
-- Version in MegaLinter: **0.124.0**
+- Version in MegaLinter: **0.122.1**
 - Visit [Official Web Site](https://github.com/anchore/grype#readme){target=_blank}
 - See [How to configure grype rules](https://github.com/anchore/grype#configuration){target=_blank}
 - MegaLinter uses `.grype.yaml` when found in the workspace or in its rules directories, otherwise the first of `.grype.yml` found there
@@ -69,7 +69,7 @@ grype also runs [without Docker](https://megalinter.io/beta/install-native/), bu
 | REPOSITORY_GRYPE_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | REPOSITORY_GRYPE_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
 | REPOSITORY_GRYPE_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
-| REPOSITORY_GRYPE_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
+| REPOSITORY_GRYPE_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `900`                                           |
 | REPOSITORY_GRYPE_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['grype']`                                     |
 
 ## MegaLinter Flavors
@@ -195,7 +195,10 @@ Use "grype [command] --help" for more information about a command.
 ```dockerfile
 # renovate: datasource=github-tags depName=anchore/grype
 ARG REPOSITORY_GRYPE_VERSION=0.122.1
-RUN curl -sSfL https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh | sh -s -- -b /usr/local/bin
+RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
+    && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
+    && rm /tmp/install-grype.sh
+
 ```
 
 

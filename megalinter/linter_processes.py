@@ -68,11 +68,40 @@ def interruptions_ignored():
             signal.signal(name, handler)
 
 
+# With all its child processes: many linters are launched by a script (.cmd on Windows), or
+# start workers. A survivor would keep the output open, and could still write its fixes
 def kill(process):
     if os.name == "posix":
         try:
-            os.killpg(process.pid, signal.SIGKILL)
+            # The process group id is the pid of the group leader.
+            # getattr: signal.SIGKILL is missing on Windows, where the tests also run
+            os.killpg(process.pid, getattr(signal, "SIGKILL", 9))
             return
         except OSError:
             pass
-    process.kill()
+    else:
+        kill_windows_process_tree(process.pid)
+    try:
+        process.kill()
+    except PermissionError as e:
+        # Windows refuses to stop a process that is already ending, as after taskkill
+        logging.debug(f"Linter process {process.pid} is already ending: {e}")
+
+
+def kill_windows_process_tree(pid):
+    system_folder = os.path.join(
+        os.environ.get("SystemRoot", r"C:\Windows"), "System32"
+    )
+    try:
+        subprocess.run(
+            [os.path.join(system_folder, "taskkill.exe"), "/PID", str(pid), "/T", "/F"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+            check=False,
+            # Out of the console: a second Ctrl+C would stop taskkill before the linter
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        logging.warning(f"Unable to stop the child processes of {pid}: {e}")

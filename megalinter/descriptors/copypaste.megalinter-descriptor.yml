@@ -58,6 +58,10 @@ linters:
       - "console,html"
     cli_lint_errors_count: regex_number
     cli_lint_errors_regex: "Found ([0-9]+) clones"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     examples:
       - "jscpd --output ./report/copy-paste/ ."
       - "jscpd --output ./report/copy-paste/ -c .jscpd.json ."

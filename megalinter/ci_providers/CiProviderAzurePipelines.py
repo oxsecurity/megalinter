@@ -12,6 +12,7 @@ import urllib.parse
 import git
 from megalinter import config, utils
 from megalinter.ci_providers.CiProvider import CiProvider
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 
 
 class CiProviderAzurePipelines(CiProvider):
@@ -132,7 +133,7 @@ class CiProviderAzurePipelines(CiProvider):
                     f"/repositories/{self.get_repository_id()}/pullRequests/{pr_id}/labels"
                 ),
                 headers=self.get_api_headers(),
-                timeout=60,
+                timeout=NETWORK_TIMEOUT_SECONDS,
             )
             response.raise_for_status()
             return [
@@ -201,6 +202,7 @@ class CiProviderAzurePipelines(CiProvider):
             get_repository_response = requests.get(
                 self.build_git_api_url(f"/repositories/{repository_name}"),
                 headers=self.get_api_headers(),
+                timeout=NETWORK_TIMEOUT_SECONDS,
             )
             if get_repository_response.status_code != 200:
                 get_repository_response.raise_for_status()

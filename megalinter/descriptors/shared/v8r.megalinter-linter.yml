@@ -1,6 +1,8 @@
 ---
 class: V8rLinter
 linter_name: v8r
+cli_lint_errors_count: regex_count
+cli_lint_errors_regex: '(?m)^[^\s✖<].*?#[ /].+$'
 can_output_sarif: true
 cli_sarif_args:
   - "--output-format"

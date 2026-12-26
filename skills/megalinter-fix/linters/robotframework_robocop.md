@@ -10,6 +10,7 @@
 - Rules index: <https://robocop.dev/stable/rules_list/>
 - Rules configuration: <https://robocop.dev/stable/configuration/>
 - How to disable rules inline: <https://robocop.dev/stable/configuration/disablers/>
+- Error line format (regex): `Found ([0-9]+) issues?`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `ROBOTFRAMEWORK_ROBOCOP` to fully disable this linter
   - `ROBOTFRAMEWORK_ROBOCOP_DISABLE_ERRORS: true`: keep the linter active but non-blocking

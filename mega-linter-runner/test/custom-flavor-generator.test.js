@@ -110,6 +110,26 @@ describe("Custom flavor generator (--custom-flavor-setup)", function () {
       assert.match(flavorYml, /YAML_YAMLLINT/);
     });
 
+    it("downloads the schema from oxsecurity and shows the HTTP status of a failure", async () => {
+      const urls = [];
+      globalThis.fetch = async (url) => {
+        urls.push(url);
+        return { ok: false, status: 429, statusText: "Too Many Requests" };
+      };
+      const tmpDir = await makeGitRepo(
+        "https://github.com/example/megalinter-custom-flavor-yaml.git",
+      );
+      await assert.rejects(
+        runGenerator(tmpDir, {}),
+        /HTTP 429 Too Many Requests/,
+      );
+      assert.strictEqual(urls.length, 1);
+      assert.match(
+        urls[0],
+        /^https:\/\/raw\.githubusercontent\.com\/oxsecurity\/megalinter\/main\//,
+      );
+    });
+
     it("supports SSH-form git remotes", async () => {
       const tmpDir = await makeGitRepo(
         "git@github.com:example/megalinter-custom-flavor-python.git",

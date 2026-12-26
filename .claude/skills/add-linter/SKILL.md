@@ -74,9 +74,11 @@ Add the linter entry with **as many properties as possible**. Even though the JS
   **Research the official docs first**: exact flag, value syntax (path/glob/regex, anchoring), repeatability, and whether it replaces config/built-in defaults — a wrong choice silently drops exclusions or clobbers user configuration.
 - **Poison fixture** — after declaring forwarding, add a deliberately failing file in `.automation/test/<test_folder>/good/.wireit/` so `test_success_project_lint_mode` guards the forwarding against regressions (only if all project-capable linters sharing the folder have forwarding)
 
-**Error parsing (important for accurate counts):**
-- `cli_lint_errors_count` — `regex_count`, `regex_number`, `regex_sum`, `total_lines`, or `sarif`
-- `cli_lint_errors_regex` — regex matching error lines in output
+**Error parsing (mandatory for an active linter, `make megalinter-build` fails otherwise):**
+- `cli_lint_errors_count` — `regex_count`, `regex_number`, `regex_sum`, `total_lines`, `sarif`, `sarif_conversion` or `single_error`: choose it from a real output with several findings (see `.claude/rules/descriptors.md` → "Counting Errors")
+- `cli_lint_errors_regex` — regex matching error lines in output (`regex_*` methods)
+- `cli_lint_errors_levels` — `error`, `warning` and `note` when the linter also fails because of its warnings or notes, so that the number is the same with SARIF
+- Add an extract of the output to `FAILED_OUTPUTS` in `megalinter/tests/test_megalinter/errors_count_test.py`
 
 **SARIF support (if available):**
 - `can_output_sarif: true`
@@ -124,6 +126,8 @@ Create two test files in `.automation/test/<test_folder>/`:
 
 Create a minimal class in `megalinter/linters/` extending `megalinter.Linter`. Only override what the YAML descriptor can't express. Declare module-level helper `def` functions after the class, never before it. If the linter can not output SARIF, convert its output in Python (`convert_output_to_sarif()` with `megalinter/sarif_builder.py`), so SARIF also works in native mode.
 
+Never name the linter in the core code, the `.automation/` scripts, the workflows or the runner: when they must behave differently for it, add a descriptor property (see "No Hardcoded Linter Information" in `.claude/rules/descriptors.md`).
+
 ## Step 5 — Build
 
 Run `make megalinter-build` to auto-generate Dockerfiles, test classes, schemas.
@@ -148,6 +152,7 @@ docker run --rm --env TEST_CASE_RUN=true --env OUTPUT_DETAIL=detailed \
   ```text
   - Add [linter-name](linter_url) linter for <language> — <what it detects, one sentence>
   ```
+- `e2e` skill: the new linter is found in the descriptors, there is nothing to declare. Update it only when the `standard` level must test the image of this linter (table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`)
 - Branch naming: `user/add-<linter-name>`
 - Use `quick build` + `TEST_KEYWORDS=<linter>_test` in commit message body during dev
 - Last commit before PR merge must be a full build (~45 min)

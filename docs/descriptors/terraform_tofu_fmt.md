@@ -52,7 +52,7 @@ tofu-fmt runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## tofu-fmt documentation
 
-- Version in MegaLinter: **1.13.2**
+- Version in MegaLinter: **1.13.13**
 - Visit [Official Web Site](https://opentofu.org/docs/cli/commands/fmt/){target=_blank}
 - See [How to configure tofu-fmt rules](https://opentofu.org/docs/language/syntax/style/){target=_blank}
 
@@ -176,7 +176,7 @@ Global options (use these before the subcommand, if any)
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=ghcr.io/opentofu/opentofu
-ARG TERRAFORM_TOFU_FMT_VERSION=1.13.2-minimal
+ARG TERRAFORM_TOFU_FMT_VERSION=1.13.13-minimal
 FROM ghcr.io/opentofu/opentofu:${TERRAFORM_TOFU_FMT_VERSION} AS opentofu
 COPY --link --from=opentofu /usr/local/bin/tofu /usr/bin/
 ```

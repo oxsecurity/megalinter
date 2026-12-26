@@ -10,6 +10,7 @@
 - Rules index: <https://roblox.github.io/lua-style-guide/>
 - Rules configuration: <https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#configuration>
 - How to disable rules inline: <https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#ignoring-parts-of-a-file>
+- Error line format (regex): `(?m)^(?:Diff in |error: )`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `LUA_STYLUA` to fully disable this linter
   - `LUA_STYLUA_DISABLE_ERRORS: true`: keep the linter active but non-blocking

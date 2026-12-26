@@ -34,6 +34,11 @@ const NATIVE_DEFAULT_RELEASE = "beta";
 // do not download the list of all the releases of the project from PyPI each time
 const LATEST_BETA_CHECK_FILE = ".latest-beta.json";
 const LATEST_BETA_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+const INSTALL_LOCK_FILE = "core-install.lock";
+const INSTALL_POLL_MS = 500;
+// Far longer than an installation, even with a slow network: an older lock was left by a
+// stopped process whose number is used again
+const INSTALL_LOCK_MAX_AGE_MS = 30 * 60 * 1000;
 const CONFIG_FILE_NAMES = [
   ".mega-linter.yml",
   ".megalinter.yml",
@@ -63,6 +68,11 @@ const DOCKER_ONLY_OPTIONS = [
   ["userMap", "--user-map"],
   ["noUserMap", "--no-user-map"],
   ["flavor", "--flavor"],
+];
+// The command line parses --no-x as x: false
+const DOCKER_ONLY_NEGATED_OPTIONS = [
+  ["removeContainer", "--no-remove-container"],
+  ["userMap", "--no-user-map"],
 ];
 // Options that each select one command of the `megalinter` Python CLI (`--native` is `run`)
 const LEGACY_COMMAND_KEYS = ["nativeSetup", "installLinters"];
@@ -144,12 +154,13 @@ export class NativeRunner {
   }
 
   assertSupportedOptions(options) {
-    for (const [key, flag] of DOCKER_ONLY_OPTIONS) {
-      if (options[key]) {
-        throw new Error(
-          `${flag} is only available with Docker: it can not be used with --native or --install-linters`,
-        );
-      }
+    const dockerOnly =
+      DOCKER_ONLY_OPTIONS.find(([key]) => options[key]) ||
+      DOCKER_ONLY_NEGATED_OPTIONS.find(([key]) => options[key] === false);
+    if (dockerOnly) {
+      throw new Error(
+        `${dockerOnly[1]} is only available with Docker: it can not be used with --native or --install-linters`,
+      );
     }
     if (options.containerEngine && options.containerEngine !== "docker") {
       throw new Error(
@@ -611,15 +622,96 @@ export class NativeRunner {
     }
   }
 
+  isStaleLock(lockPath) {
+    try {
+      const age = Date.now() - fs.statSync(lockPath).mtimeMs;
+      if (age > INSTALL_LOCK_MAX_AGE_MS) {
+        return true;
+      }
+      const owner = Number(fs.readFileSync(lockPath, "utf8"));
+      // Still empty: its owner is writing it
+      if (!Number.isInteger(owner) || owner <= 0) {
+        return false;
+      }
+      process.kill(owner, 0);
+      return false;
+    } catch (error) {
+      // No such process. The other errors mean that the lock is already released, or that
+      // its owner belongs to another user
+      return error.code === "ESRCH";
+    }
+  }
+
+  releaseInstallLock(lockPath) {
+    try {
+      // Another run can have replaced a lock that lasted too long
+      if (fs.readFileSync(lockPath, "utf8") === String(process.pid)) {
+        fs.rmSync(lockPath, { force: true });
+      }
+    } catch {
+      // The installation is done: a lock that can not be deleted (antivirus) must not make
+      // it fail, and is stale as soon as this process stops
+    }
+  }
+
+  // Two runs started together (terminals, editor, git hook) would delete the folder the
+  // other one is installing into
+  async withInstallLock(install) {
+    fs.mkdirSync(this.home, { recursive: true, mode: 0o700 });
+    const lockPath = path.join(this.home, INSTALL_LOCK_FILE);
+    let waiting = false;
+    let refusals = 0;
+    for (;;) {
+      try {
+        fs.writeFileSync(lockPath, String(process.pid), { flag: "wx" });
+        break;
+      } catch (error) {
+        // Windows answers EPERM or EBUSY for a moment while the file is being deleted. It is
+        // also the answer for a folder that can not be written
+        const beingDeleted =
+          ["EPERM", "EBUSY"].includes(error.code) && refusals++ < 20;
+        if (error.code !== "EEXIST" && !beingDeleted) {
+          throw error;
+        }
+      }
+      if (this.isStaleLock(lockPath)) {
+        // Then wait before taking it: another run which has just found the same stale lock
+        // would delete the new one
+        fs.rmSync(lockPath, { force: true });
+      } else if (!waiting) {
+        // Not in the standard output, which can be read as JSON (--list-linters --json)
+        console.warn(
+          `Another mega-linter-runner is installing MegaLinter: waiting for its end (${lockPath}) ...`,
+        );
+        waiting = true;
+      }
+      await new Promise((resolve) => setTimeout(resolve, INSTALL_POLL_MS));
+    }
+    try {
+      return await install();
+    } finally {
+      this.releaseInstallLock(lockPath);
+    }
+  }
+
   async ensureCore(release, uv) {
     const version = await this.resolveCoreVersion(release);
     const coreDir = path.join(this.home, "core", version);
     const venv = path.join(coreDir, "venv");
     const marker = path.join(coreDir, ".ok");
-    if (fs.existsSync(marker)) {
-      return this.binDir(venv);
+    if (!fs.existsSync(marker)) {
+      await this.withInstallLock(async () => {
+        // Installed by the other run while this one was waiting
+        if (!fs.existsSync(marker)) {
+          await this.installCore(version, uv, { coreDir, venv, marker });
+        }
+      });
     }
-    console.info(`Installing MegaLinter ${version} in ${coreDir} ...`);
+    return this.binDir(venv);
+  }
+
+  async installCore(version, uv, { coreDir, venv, marker }) {
+    console.warn(`Installing MegaLinter ${version} in ${coreDir} ...`);
     fs.rmSync(coreDir, { recursive: true, force: true });
     fs.mkdirSync(coreDir, { recursive: true, mode: 0o700 });
     const metadata = await this.fetchJson(
@@ -676,7 +768,6 @@ export class NativeRunner {
       wheelPath,
     ]);
     fs.writeFileSync(marker, wheel.digests.sha256);
-    return this.binDir(venv);
   }
 
   async run(options) {

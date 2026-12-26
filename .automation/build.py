@@ -2151,7 +2151,7 @@ def build_linter_doc_body(linter, plugin=None):
                         f"Maximum duration in seconds of the {linter.name} run. When elapsed, "
                         "the linter process and its child processes are killed and reported "
                         "as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS "
-                        "(default: 300). Set 0 to disable the timeout"
+                        f"(default: {linter.cli_lint_timeout_seconds}). Set 0 to disable the timeout"
                     ),
                     "title": f"{title_prefix}{linter.name}: Timeout in seconds",
                     "examples": [3600, 0],
@@ -2240,7 +2240,7 @@ def build_linter_doc_body(linter, plugin=None):
         f"| {linter.name}_TIMEOUT_SECONDS | Maximum duration in seconds of the linter run, "
         "after which the linter process and its child processes are killed and reported "
         "as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout |"
-        " `300` |",
+        f" `{linter.cli_lint_timeout_seconds}` |",
         f"| {linter.name}_CLI_EXECUTABLE | Override CLI executable |"
         f" `{str(linter.cli_executable)}` |",
     ]
@@ -4609,6 +4609,25 @@ def validate_sarif_support():
         )
 
 
+# Every active linter must be able to count its errors
+def validate_errors_count_support():
+    linters = megalinter.linter_factory.list_linters_without_errors_count(
+        {"request_id": "build"}
+    )
+    for linter in linters:
+        logging.error(
+            f"{linter.name} can not count its errors: declare cli_lint_errors_count "
+            "with regex_number, regex_count or regex_sum and cli_lint_errors_regex, "
+            "with sarif_conversion when the conversion to SARIF reads its default "
+            "output, or with single_error when a failure has nothing to count "
+            "(only a disabled linter is exempt)"
+        )
+    if len(linters) > 0:
+        raise ValueError(
+            "Errors have been found in errors count declarations, please check logs"
+        )
+
+
 def finalize_doc_build():
     # Copy mega-linter-runner/README.md into /docs/mega-linter-runner.md
     target_file_readme_runner = (
@@ -5651,6 +5670,7 @@ if __name__ == "__main__":
         validate_descriptors()
         validate_native_install()
         validate_sarif_support()
+        validate_errors_count_support()
         if UPDATE_DEPENDENTS is True:
             if FORCE_UPDATE_DEPENDENTS is True:
                 logging.info(

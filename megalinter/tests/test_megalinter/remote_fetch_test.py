@@ -12,6 +12,7 @@ from megalinter import config, plugin_factory, remote_fetch
 from megalinter.remote_fetch import RemoteFetchBlocked
 
 PUBLIC_ADDRESS = "93.184.216.34"
+REFUSED = "not a public address|not an http"
 
 
 def resolve_to(*addresses):
@@ -182,6 +183,52 @@ class ConnectedPeerTest(unittest.TestCase):
 
 
 class FetchToFileTest(unittest.TestCase):
+    def setUp(self):
+        remote_fetch.UNREACHABLE_HOSTS.clear()
+        self.addCleanup(remote_fetch.UNREACHABLE_HOSTS.clear)
+        sleep = mock.patch.object(remote_fetch.time, "sleep")
+        self.sleep = sleep.start()
+        self.addCleanup(sleep.stop)
+
+    @staticmethod
+    def http_error(status):
+        return urllib.error.HTTPError(
+            "https://rules.example.test/x", status, "error", {}, io.BytesIO(b"")
+        )
+
+    def fetch(self, answers):
+        with tempfile.TemporaryDirectory() as folder:
+            target = os.path.join(folder, ".pylintrc")
+            with mock.patch.object(
+                remote_fetch, "open_url", side_effect=answers
+            ) as open_url:
+                try:
+                    remote_fetch.fetch_to_file("https://rules.example.test/x", target)
+                except OSError as error:
+                    return open_url.call_count, error
+            with open(target, "rb") as file:
+                return open_url.call_count, file.read()
+
+    def test_server_error_is_retried(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"[MASTER]"
+        for error in (self.http_error(503), self.http_error(429), TimeoutError()):
+            self.assertEqual((2, b"[MASTER]"), self.fetch([error, response]))
+
+    def test_missing_file_is_not_retried(self):
+        calls, error = self.fetch([self.http_error(404)])
+        self.assertEqual((1, 404), (calls, error.code))
+        self.sleep.assert_not_called()
+
+    def test_server_down_is_waited_for_only_once(self):
+        self.assertEqual(3, self.fetch([ConnectionError()] * 3)[0])
+        self.assertEqual(1, self.fetch([ConnectionError()])[0])
+
+    def test_missing_file_shows_that_the_server_is_up_again(self):
+        self.fetch([ConnectionError()] * 3)
+        self.fetch([self.http_error(404)])
+        self.assertEqual(3, self.fetch([self.http_error(503)] * 3)[0])
+
     def test_private_address_is_refused_and_nothing_is_written(self):
         with tempfile.TemporaryDirectory() as folder:
             target = os.path.join(folder, ".pylintrc")
@@ -256,7 +303,7 @@ class ExtendsTest(unittest.TestCase):
     def test_remote_extends_on_a_private_address_is_refused(self):
         with mock.patch.dict(os.environ, {}):
             os.environ.pop("REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS", None)
-            with self.assertRaises(RemoteFetchBlocked):
+            with self.assertRaisesRegex(config.ConfigurationError, REFUSED):
                 config.combine_config(
                     None, {"EXTENDS": "http://169.254.169.254/x.yml"}, {}, ""
                 )
@@ -270,7 +317,7 @@ class ExtendsTest(unittest.TestCase):
         ]:
             with mock.patch.dict(os.environ, {}):
                 os.environ.pop("REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS", None)
-                with self.assertRaises(RemoteFetchBlocked):
+                with self.assertRaisesRegex(config.ConfigurationError, REFUSED):
                     config.combine_config(
                         None,
                         {"EXTENDS": extends_item},
@@ -291,7 +338,7 @@ class ExtendsTest(unittest.TestCase):
                 "C:/secrets.yml",
                 "ftp://rules.example.test/x.yml",
             ]:
-                with self.assertRaisesRegex(RemoteFetchBlocked, "not an http"):
+                with self.assertRaisesRegex(config.ConfigurationError, "not an http"):
                     config.combine_config(
                         None,
                         {"EXTENDS": extends_item},
