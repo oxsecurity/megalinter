@@ -219,7 +219,7 @@ Walk the user through the GitHub UI. Match the structure of the previous release
 **c. OX Security banner + GitHub-star call to action.** Just **above** the `**Full Changelog**:` line at the very bottom, add the OX Security banner (present on every release) followed by a star CTA:
 
 ```markdown
-[![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner.png)](https://www.ox.security/?ref=megalinter)
+[![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner-light.png)](https://www.ox.security/?ref=megalinter)
 
 ⭐ If MegaLinter is useful to you, please [give it a star on GitHub](https://github.com/oxsecurity/megalinter/stargazers) — it helps the project a lot!
 ```
@@ -238,3 +238,4 @@ Tell the user:
 - Publishing the GitHub release also dispatches **Deploy mega-linter-runner** (npm) and **Deploy MegaLinter to PyPI** (`channel: stable`, the `megalinter` package of native mode). Each publish job waits for an approval in the `release-runner` environment, then only ends once the version is downloadable from the registry (with its provenance attestation): a red job there means the package is not available, not a flaky check.
 - The release build pins the native pre-commit hooks (`.pre-commit-hooks.yaml`, `megalinter-native-*`) to `mega-linter-runner@RELEASE_VERSION` and `--release RELEASE_VERSION` (without the `v`): check the release commit contains that change. Users with `rev: RELEASE_VERSION` then run that exact version.
 - Once both packages are published, smoke-test native mode in a throwaway repository: `npx mega-linter-runner@<version> --install-linters --release <version>` with one or two linters in `NATIVE_LINTERS`, then `--native`.
+- **v11.0.0 only**: once `https://megalinter.io/latest/install-native/` is online, ask the user to merge the draft pull request that replaces `docs/assets/images/ox-banner.png` with the invitation to upgrade. Merging it changes the comments of the versions already released.

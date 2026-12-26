@@ -128,6 +128,6 @@ DEFAULT_DOCKERFILE_RUST_ARGS = [
 OX_MARKDOWN_LINK = (
     "[![MegaLinter is provided by OX Security]"
     + "(https://raw.githubusercontent.com/oxsecurity/megalinter/main/"
-    + "docs/assets/images/ox-banner.png)]"
+    + "docs/assets/images/ox-banner-light.png)]"
     + "(https://www.ox.security/?ref=megalinter)"
 )
