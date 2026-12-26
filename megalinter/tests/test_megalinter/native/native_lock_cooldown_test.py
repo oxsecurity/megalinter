@@ -1,6 +1,5 @@
 import argparse
 import datetime
-import importlib.util
 import json
 import os
 import re
@@ -8,23 +7,12 @@ import tempfile
 import unittest
 from unittest import mock
 
-from megalinter import utilstest
 from megalinter.native.context import NativeError
+from megalinter.tests.test_megalinter.native.native_lock_script import script
 
 CUTOFF = datetime.datetime(2026, 12, 12, tzinfo=datetime.UTC)
 OLD = "2026-11-01T10:00:00Z"
 RECENT = "2026-12-22T10:11:21Z"
-
-
-def load_native_lock_script():
-    path = os.path.join(utilstest.get_root_dir(), ".automation", "native_lock.py")
-    spec = importlib.util.spec_from_file_location("native_lock_script", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-script = load_native_lock_script()
 
 
 def lock_options(accept_recent=(), force=False):
