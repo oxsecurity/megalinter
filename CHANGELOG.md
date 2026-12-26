@@ -225,6 +225,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - When several secrets follow each other, all of them are hidden: before, one out of two could stay readable
     - Hiding them is faster, mostly in outputs that contain many secrets
   - **Missing results with private keys**: when an output contained several private keys, or only their first lines, hiding them also **removed the results located in between**. These results are now kept, and the keys are still hidden ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
+  - **Remote plugins and rules files**: MegaLinter now tries again when `PLUGINS` or a remote `LINTER_RULES_PATH` can not be downloaded because of a temporary error of the server, as it already did for `EXTENDS`. Fixes [#10122](https://github.com/oxsecurity/megalinter/issues/10122)
+    - Before, one error of the server stopped the run (plugins), or made the linters silently use another configuration (rules files)
   - **Native mode and server**: the `PRE_COMMANDS` and `POST_COMMANDS` of a repository you did not trust are now **always skipped**, whatever they contain. Update MegaLinter if you use native mode or the server
   - **Native mode and server**: a repository you did not trust can no longer choose linter configuration files **outside of its own folder**. To share rules between repositories, set `LINTER_RULES_PATH` in the environment
   - **Native mode**: file names starting with `-` or `@` are no longer read as options by the linters
