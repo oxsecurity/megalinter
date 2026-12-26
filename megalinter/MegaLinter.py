@@ -1599,14 +1599,12 @@ class Megalinter:
         return ignored_files
 
     def initialize_output(self):
-        self.report_folder = config.get(
+        # An empty value (unset CI variable) is ignored: joined to the workspace, it would be the
+        # workspace itself, and CLEAR_REPORT_FOLDER would delete the sources
+        self.report_folder = config.get_first_var_set(
             self.request_id,
-            "REPORT_OUTPUT_FOLDER",
-            config.get(
-                self.request_id,
-                "OUTPUT_FOLDER",
-                self.github_workspace + os.path.sep + DEFAULT_REPORT_FOLDER_NAME,
-            ),
+            ["REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER"],
+            self.github_workspace + os.path.sep + DEFAULT_REPORT_FOLDER_NAME,
         )
         # A relative folder is in the workspace: the current folder is / in Docker images, and the
         # reports would be lost with the container

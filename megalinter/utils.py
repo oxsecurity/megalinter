@@ -17,7 +17,10 @@ from typing import Any, Optional, Pattern, Sequence, Union
 import git
 import yaml
 from megalinter import config, logger
-from megalinter.constants import DEFAULT_DOCKER_WORKSPACE_DIR
+from megalinter.constants import (
+    DEFAULT_DOCKER_WORKSPACE_DIR,
+    DEFAULT_REPORT_FOLDER_NAME,
+)
 
 SIZE_MAX_SOURCEFILEHEADER = 1024
 
@@ -75,11 +78,20 @@ if CI_PROJECT_DIR != "":
     LIST_OF_REPLACEMENTS += [[f"/{CI_PROJECT_DIR}/", ""], [f"{CI_PROJECT_DIR}/", ""]]
 # Other
 DEFAULT_WORKSPACE = os.environ.get("DEFAULT_WORKSPACE", "")
-if DEFAULT_WORKSPACE != "":
+if os.path.isabs(DEFAULT_WORKSPACE) or DEFAULT_WORKSPACE.startswith("/"):
     LIST_OF_REPLACEMENTS += [
         [f"/{DEFAULT_WORKSPACE}/", ""],
         [f"{DEFAULT_WORKSPACE}/", ""],
     ]
+elif os.path.normpath(DEFAULT_WORKSPACE) != ".":
+    relative_workspace = os.path.normpath(DEFAULT_WORKSPACE).replace("\\", "/")
+    # Before the mounted folders, which are the start of these paths
+    LIST_OF_REPLACEMENTS = [
+        [f"{DEFAULT_DOCKER_WORKSPACE_DIR}/{relative_workspace}/", ""],
+        [f"/github/workspace/{relative_workspace}/", ""],
+    ] + LIST_OF_REPLACEMENTS
+    # Only at the start of a path: with DEFAULT_WORKSPACE=api, lib/api/x.py is another folder
+    LIST_OF_REPLACEMENTS_REGEX += [rf"(?<![\w./\\-]){re.escape(relative_workspace)}/"]
 
 
 # Returns directory where all .yml language descriptors are defined
@@ -157,7 +169,13 @@ _excluded_directories_cache: dict[str, set[str]] = {}
 # analyzed: a report file created or deleted mid-run makes project-mode linters
 # walking the workspace fail
 def get_report_output_folder_name(request_id):
-    return config.get(request_id, "REPORT_OUTPUT_FOLDER", "megalinter-reports")
+    folder = config.get_first_var_set(
+        request_id,
+        ["REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER"],
+        DEFAULT_REPORT_FOLDER_NAME,
+    )
+    # ./reports would never match the workspace-relative paths of the walk
+    return os.path.normpath(folder).replace("\\", "/")
 
 
 def get_excluded_directories(request_id):
