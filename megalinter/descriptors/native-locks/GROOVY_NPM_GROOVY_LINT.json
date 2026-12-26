@@ -193,10 +193,10 @@
           "engines": {
             "node": ">=22"
           },
-          "integrity": "sha512-Plyss5boVYRxjz6MJKWsEvXdCsIHqIheY/E/ZqbNIbsPhh0IBIvfumnSHzjeZT3tNV3k5+37+YR5sGoFi9ZIBg==",
+          "integrity": "sha512-VXHSeNtzzt82VTI7WeGKcCtH1KiYYYcGk6aghfJpVlIlqxzM6TV9oI7cgJede3gEOkUMDHXBQZ8vnvr7ztvSLw==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/tar/-/tar-8.1.9.tgz",
-          "version": "8.1.9"
+          "resolved": "https://registry.npmjs.org/tar/-/tar-8.1.8.tgz",
+          "version": "8.1.8"
         },
         "node_modules/type-check": {
           "dependencies": {

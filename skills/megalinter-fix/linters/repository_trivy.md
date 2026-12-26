@@ -19,6 +19,7 @@
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `REPOSITORY_TRIVY_ERROR_TOOMANYREQUESTS`
   - `REPOSITORY_TRIVY_ERROR_DB_DOWNLOAD_FAILED`
+  - `REPOSITORY_TRIVY_ERROR_FIRST_RUN_NO_DB`
   - `REPOSITORY_TRIVY_ERROR_REGISTRY_UNAUTHORIZED`
 <!-- generated-descriptor-info-end -->
 

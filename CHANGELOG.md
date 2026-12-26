@@ -266,6 +266,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Docker builds** stop at the first failed tool download, and retry the scalafix install
   - **Publish jobs** wait until the version can be downloaded from npm and PyPI
   - **Native locks** apply the same 14-day cooldown to the npm, pip and gem dependencies of the linters (`accept_recent` to take a security fix earlier)
+  - **Native locks** can be regenerated with `force` once the vendor has moved a locked runtime to its archives (PHP on Windows)
   - **Auto-Update Linters** also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly
   - Pull requests changing `plugins.yml` fail on an unreachable or invalid plugin descriptor
   - MegaLinter's own workflows pass **zizmor 1.33.1**
@@ -485,6 +486,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [tofu-validate](https://opentofu.org/docs/cli/commands/validate/) from 1.13.2 to **1.13.13** on 2026-12-25
   - [psalm](https://psalm.dev) from Psalm.7.36.0@ to **Psalm.7.37.0@** on 2026-12-26
   - [npm-package-json-lint](https://npmpackagejsonlint.org/) from 11.4.0 to **11.6.0** on 2026-12-26
+  - [biome](https://biomejs.dev) from 2.6.10 to **2.6.11** on 2026-12-26
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

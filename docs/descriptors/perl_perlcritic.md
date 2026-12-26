@@ -140,8 +140,9 @@ ARG PERL_PERLCRITIC_VERSION=v1.1.7
 # cpm compiles XS modules during installation: the toolchain is only
 # needed within this RUN and evicted from the final layers
 RUN apk add --no-cache --virtual .perl-build-deps gcc make musl-dev perl-dev \
-    && curl -fsSL https://raw.githubusercontent.com/skaji/cpm/refs/tags/${PERL_PERLCRITIC_VERSION}/cpm | perl - install -g --show-build-log-on-failure --without-build --without-test --without-runtime Perl::Critic \
-    && rm -rf /root/.perl-cpm \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/cpm https://raw.githubusercontent.com/skaji/cpm/refs/tags/${PERL_PERLCRITIC_VERSION}/cpm \
+    && perl /tmp/cpm install -g --show-build-log-on-failure --without-build --without-test --without-runtime Perl::Critic \
+    && rm -rf /tmp/cpm /root/.perl-cpm \
     && apk del .perl-build-deps
 
 ```

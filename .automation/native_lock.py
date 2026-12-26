@@ -27,6 +27,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -819,7 +820,13 @@ def lock_runtime(name, definition, options, folder):
         with open(path, "r", encoding="utf-8") as f:
             if json.load(f).get("spec_hash") == spec_hash:
                 return "unchanged"
-    content = lock_binary("runtime " + name, resolved, folder, None)
+    try:
+        content = lock_binary("runtime " + name, resolved, folder, None)
+    except urllib.error.HTTPError as e:
+        if e.code != 404 or not provision.get("archives_url"):
+            raise
+        check_archived_runtime(name, provision["archives_url"], path, spec_hash, folder)
+        return "unchanged (superseded upstream, verified in the archives)"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(
@@ -836,6 +843,30 @@ def lock_runtime(name, definition, options, folder):
         )
         f.write("\n")
     return "locked"
+
+
+# The vendor moves a superseded build to its archives, and removes it from its checksums file: the
+# archived file is compared with the sha256 locked when the provenance could still be verified
+def check_archived_runtime(name, archives_url, path, spec_hash, folder):
+    previous = {}
+    if os.path.isfile(path):
+        with open(path, "r", encoding="utf-8") as f:
+            previous = json.load(f)
+    if previous.get("spec_hash") != spec_hash:
+        raise NativeError(
+            f"this version of {name} is superseded upstream: its provenance can not be verified "
+            "anymore, and no previous lock contains its sha256"
+        )
+    for entry in previous["platforms"].values():
+        for asset in entry["assets"]:
+            url = render_asset_template(
+                archives_url, entry["version"], os.path.basename(asset["url"])
+            )
+            _, sha256, _ = download(url, tempfile.mkdtemp(dir=folder))
+            if sha256 != asset["sha256"]:
+                raise NativeError(
+                    f"{url} differs from the locked build ({asset['sha256']} -> {sha256})"
+                )
 
 
 def check_locks(specs):
