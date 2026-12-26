@@ -297,7 +297,7 @@ Example fix:
 - **Rate Limits**: Providers may have request limits
 - **Token Limits**: Large files may be truncated for analysis
 - **Accuracy**: AI suggestions should be reviewed before applying
-- **Privacy**: Code snippets are sent to the LLM provider for analysis (use local Ollama for private code)
+- **Privacy**: Code snippets are sent to the LLM provider for analysis (use local Ollama for private code). The secrets that MegaLinter recognizes (API keys, tokens...) are hidden before
 
 ## Troubleshooting
 

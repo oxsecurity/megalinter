@@ -313,6 +313,40 @@ script.js:8:1: no-undef 'console' is not defined"""
         # Verify the provider was called for each test case
         self.assertEqual(mock_provider.invoke.call_count, len(test_cases))
 
+    def test_prompt_has_a_limited_number_of_commands(self):
+        mock_linter = Mock()
+        mock_linter.linter_name = "shellcheck"
+        mock_linter.lint_command_log = [f"shellcheck {i}.sh" for i in range(5000)]
+        config.set_config("commands-request", {})
+        self.addCleanup(config.delete, "commands-request")
+        advisor = LLMAdvisor("commands-request")
+        prompt = advisor._build_raw_output_prompt(mock_linter, "error")
+        self.assertIn("`shellcheck 4.sh`\n...and 4995 more\n", prompt)
+        self.assertNotIn("shellcheck 5.sh", prompt)
+
+    # The output of the formatters is not sanitized by MegaLinter: it can contain source code
+    @patch.dict(os.environ, {"SKIP_LINTER_OUTPUT_SANITIZATION": "false"})
+    def test_secrets_are_not_sent_to_the_provider(self):
+        # Built here: the linters of the repository would report a token written as is
+        token = "ghp_" + "x7Kd92LmQp4RtVw8" + "Zb3NcYh6JfGs1Ae5UoTi"
+        mock_linter = Mock()
+        mock_linter.linter_name = "black"
+        config.set_config("secrets-request", {})
+        self.addCleanup(config.delete, "secrets-request")
+        advisor = LLMAdvisor("secrets-request")
+        for label, commands, output in [
+            ("output", ["black --diff a.py"], f"-token = '{token}'"),
+            ("command", [f"black --token {token} a.py"], "would reformat a.py"),
+            ("commands", ["black a.py", f"black --token {token}"], "error"),
+            ("truncated output", ["black a.py"], "a " * 4990 + f"'{token}'"),
+            ("truncated command", ["b " * 115 + f"'{token}'"], "error"),
+        ]:
+            with self.subTest(label):
+                mock_linter.lint_command_log = commands
+                prompt = advisor._build_raw_output_prompt(mock_linter, output)
+                self.assertNotIn(token[:12], prompt)
+                self.assertIn("HIDDEN_BY_MEGALINTER"[:8], prompt)
+
     @patch("megalinter.config.get")
     @patch(
         "megalinter.llm_provider.llm_provider_factory.LLMProviderFactory.create_provider"

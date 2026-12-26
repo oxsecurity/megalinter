@@ -9,9 +9,11 @@ import logging
 import threading
 from typing import Any, Dict, Optional
 
-from megalinter import config
+from megalinter import config, logger
 from megalinter.llm_provider.llm_provider import LLMProvider
 from megalinter.llm_provider.llm_provider_factory import LLMProviderFactory
+
+MAX_COMMANDS_IN_PROMPT = 5
 
 # Provider of each run, shared by the linters running in parallel threads: loading a
 # local model is slow and uses a lot of memory. None when the provider failed to load
@@ -183,6 +185,9 @@ Keep your responses concise but comprehensive. Focus on practical solutions that
 Your response must not exceed 1000 characters, so prioritize the most critical issues and solutions. If there are multiple errors, focus on the most common or critical ones first."""
 
     def _build_raw_output_prompt(self, linter: Any, linter_output: str) -> str:
+        # The output of the formatters is displayed as is: secrets must not leave this
+        # computer. Before truncating: a secret cut in the middle is not recognized
+        linter_output = logger.sanitize_string(linter_output)
         # Truncate long output to avoid token limits
         max_output_length = 10000
         if len(linter_output) > max_output_length:
@@ -190,17 +195,21 @@ Your response must not exceed 1000 characters, so prioritize the most critical i
                 linter_output[:max_output_length] + "\n\n(Output truncated...)"
             )
         commands_part = []
-        if hasattr(linter, "lint_command_log") and len(linter.lint_command_log) == 1:
-            end = "" if len(linter.lint_command_log[0]) < 250 else "...(truncated)"
-            commands_part += [
-                "Command used to run the linter:",
-                f"`{linter.lint_command_log[0][:250]}{end}`",
-            ]
-        elif hasattr(linter, "lint_command_log") and len(linter.lint_command_log) > 1:
+        # One command per file in file lint mode: they are nearly the same
+        command_log = getattr(linter, "lint_command_log", [])
+        commands = [
+            logger.sanitize_string(command)
+            for command in command_log[:MAX_COMMANDS_IN_PROMPT]
+        ]
+        if len(commands) == 1:
+            commands_part += ["Command used to run the linter:"]
+        elif len(commands) > 1:
             commands_part += ["Commands used to run the linter:"]
-            for command_log in linter.lint_command_log:
-                end = "" if len(command_log) < 250 else "...(truncated)"
-                commands_part += [f"`{command_log[:250]}{end}`"]
+        for command in commands:
+            end = "" if len(command) < 250 else "...(truncated)"
+            commands_part += [f"`{command[:250]}{end}`"]
+        if len(command_log) > len(commands):
+            commands_part += [f"...and {len(command_log) - len(commands)} more"]
         prompt_parts = [f"Linter: {linter.linter_name}", ""]
         prompt_parts += commands_part
         prompt_parts += [
