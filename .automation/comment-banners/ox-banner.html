@@ -8,61 +8,61 @@
     <link rel="stylesheet" href="theme.css" />
     <style>
       .banner {
-        justify-content: space-between;
-        padding: 0 56px;
+        padding: 0 60px 0 56px;
+        background:
+          radial-gradient(ellipse 34% 80% at 100% 125%, rgb(240 165 242 / 80%) 0%, rgb(240 165 242 / 0%) 100%),
+          radial-gradient(ellipse 34% 90% at 50% 125%, rgb(143 190 240 / 55%) 0%, rgb(143 190 240 / 0%) 100%),
+          linear-gradient(97deg, #1733eb 0%, #2b45f0 42%, #6a4ff0 76%, #8f5cf0 100%);
         color: #fff;
       }
-      /* Darkens the pink and mint of the gradient behind the small texts */
-      .banner::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: rgb(40 20 200 / 24%);
+      .banner > img {
+        height: 70px;
       }
-      .banner > div {
-        position: relative;
+      .separator {
+        width: 2px;
+        height: 96px;
+        margin: 0 40px;
+        background: rgb(255 255 255 / 35%);
       }
       h1 {
         margin: 0;
-        font-size: 58px;
+        font-size: 56px;
         font-weight: 700;
-        line-height: 68px;
+        letter-spacing: -0.5px;
+        line-height: 64px;
       }
       h1 span {
         color: #c6f43c;
       }
       p {
-        margin: 4px 0 0;
-        font-size: 35px;
-        line-height: 46px;
-      }
-      .by {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 14px;
-        margin-bottom: 14px;
-        font-size: 32px;
-      }
-      .by img {
-        height: 36px;
+        margin: 6px 0 0;
+        font-size: 33px;
+        line-height: 42px;
       }
       /* Not a button: a click on the banner opens ox.security in these versions */
-      .url {
-        font-size: 36px;
+      .address {
+        margin-left: auto;
+        font-size: 33px;
+        line-height: 64px;
+        text-align: right;
+      }
+      .address p {
+        font-size: 34px;
         font-weight: 700;
       }
     </style>
   </head>
   <body>
-    <div class="banner hero">
+    <div class="banner">
+      <img src="ox-logo-white.svg" alt="OX Security" />
+      <div class="separator"></div>
       <div>
         <h1>Upgrade to MegaLinter <span>v11</span></h1>
-        <p>Native mode without Docker, made for coding agents</p>
+        <p>Native mode for coding agents, without Docker</p>
       </div>
-      <div>
-        <div class="by">by <img src="ox-logo-white.svg" alt="OX Security" /></div>
-        <div class="url">megalinter.io/latest/install-native</div>
+      <div class="address">
+        Get started
+        <p>megalinter.io/latest/install-native</p>
       </div>
     </div>
   </body>
