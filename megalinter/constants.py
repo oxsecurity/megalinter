@@ -33,6 +33,8 @@ ML_DOCKER_IMAGE_LEGACY = "nvuillam/mega-linter"
 ML_DOCKER_IMAGE_LEGACY_V5 = "megalinter/megalinter"
 
 DEFAULT_DOCKER_WORKSPACE_DIR = "/tmp/lint"
+# Without it, a server that accepts a connection and never answers blocks the run
+NETWORK_TIMEOUT_SECONDS = 60
 DEFAULT_REPORT_FOLDER_NAME = "megalinter-reports"
 DEFAULT_SARIF_REPORT_FILE_NAME = "megalinter-report.sarif"
 DEFAULT_MARKDOWN_SUMMARY_REPORT_FILE_NAME = "megalinter-report.md"

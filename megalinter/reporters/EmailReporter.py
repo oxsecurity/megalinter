@@ -14,6 +14,7 @@ from email.mime.multipart import MIMEMultipart
 from email.utils import formataddr, parseaddr
 
 from megalinter import Reporter, config
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 
 
 class EmailReporter(Reporter):
@@ -114,6 +115,7 @@ class EmailReporter(Reporter):
             server = smtplib.SMTP_SSL(
                 smtp_host,
                 smtp_port,
+                timeout=NETWORK_TIMEOUT_SECONDS,
             )
             server.ehlo()
             server.login(

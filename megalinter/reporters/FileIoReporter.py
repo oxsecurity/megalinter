@@ -10,6 +10,7 @@ import zipfile
 from json.decoder import JSONDecodeError
 
 from megalinter import Reporter, config
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 
 
 class FileIoReporter(Reporter):
@@ -51,7 +52,7 @@ class FileIoReporter(Reporter):
         for root, dirs, files in os.walk(self.report_folder):
             for file in files:
                 file_abs_path = os.path.join(root, file)
-                if os.path.splitext(file_abs_path) not in [".js", ".map"]:
+                if os.path.splitext(file_abs_path)[1] not in [".js", ".map"]:
                     zip_file.write(
                         file_abs_path,
                         arcname=file_abs_path.replace(self.report_folder, ""),
@@ -63,7 +64,7 @@ class FileIoReporter(Reporter):
         try:
             url = "https://file.io/?expires=1d"
             files = {"file": ("mega-linter-report.zip", zf.read())}
-            response = requests.post(url, files=files)
+            response = requests.post(url, files=files, timeout=NETWORK_TIMEOUT_SECONDS)
             if 200 <= response.status_code < 299:
                 json_data = response.json()
                 file_io_url = json_data["link"]
