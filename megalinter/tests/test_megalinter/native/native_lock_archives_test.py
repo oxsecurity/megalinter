@@ -1,5 +1,4 @@
 import argparse
-import importlib.util
 import json
 import os
 import tempfile
@@ -7,23 +6,12 @@ import unittest
 import urllib.error
 from unittest import mock
 
-from megalinter import utilstest
 from megalinter.native.context import NativeError
+from megalinter.tests.test_megalinter.native.native_lock_script import script
 
 RELEASES = "https://vendor.example/releases"
 NAME = "tool-1.0.0.zip"
 LOCKED_SHA256 = "a" * 64
-
-
-def load_native_lock_script():
-    path = os.path.join(utilstest.get_root_dir(), ".automation", "native_lock.py")
-    spec = importlib.util.spec_from_file_location("native_lock_script", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-script = load_native_lock_script()
 
 
 class ArchivedRuntimeTest(unittest.TestCase):
