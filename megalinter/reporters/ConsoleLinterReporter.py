@@ -49,7 +49,11 @@ class ConsoleLinterReporter(Reporter):
             )
         # Output linter status
         base_phrase = f"Linted [{self.master.descriptor_id}] files with [{self.master.linter_name}]"
-        elapse = str(round(self.master.elapsed_time_s, 2)) + "s"
+        elapsed_suffix = (
+            f" - ({str(round(self.master.elapsed_time_s, 2))}s)"
+            if self.master.show_elapsed_time is True
+            else ""
+        )
         total_errors = str(self.master.total_number_errors)
         total_warnings = str(self.master.total_number_warnings)
         # Always use logging.info for section markers so CI platforms
@@ -67,7 +71,7 @@ class ConsoleLinterReporter(Reporter):
                 log_section_start(
                     self.master.request_id,
                     f"processed-{self.master.name}",
-                    utils.green(f"✅ {base_phrase} successfully - ({elapse})"),
+                    utils.green(f"✅ {base_phrase} successfully{elapsed_suffix}"),
                 )
             )
         elif status_icon == "☑️":
@@ -77,7 +81,7 @@ class ConsoleLinterReporter(Reporter):
                     f"processed-{self.master.name}",
                     utils.yellow(
                         f"☑️ {base_phrase}: Found {total_errors} error(s)"
-                        + f"{max_errors_suffix} and {total_warnings} warning(s) - ({elapse})"
+                        + f"{max_errors_suffix} and {total_warnings} warning(s){elapsed_suffix}"
                     ),
                 )
             )
@@ -88,7 +92,7 @@ class ConsoleLinterReporter(Reporter):
                     f"processed-{self.master.name}",
                     utils.yellow(
                         f"⚠️ {base_phrase}: Found {total_errors} non blocking error(s) "
-                        + f"and {total_warnings} non blocking warning(s) - ({elapse})"
+                        + f"and {total_warnings} non blocking warning(s){elapsed_suffix}"
                     ),
                 )
             )
@@ -99,7 +103,7 @@ class ConsoleLinterReporter(Reporter):
                     f"processed-{self.master.name}",
                     utils.red(
                         f"❌ {base_phrase}: Found {total_errors} error(s)"
-                        + f"{max_errors_suffix} and {total_warnings} warning(s) - ({elapse})"
+                        + f"{max_errors_suffix} and {total_warnings} warning(s){elapsed_suffix}"
                     ),
                 )
             )

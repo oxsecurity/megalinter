@@ -12,6 +12,7 @@ from unittest import mock
 
 from megalinter import cli, config, logger
 from megalinter.MegaLinter import Megalinter
+from megalinter.reporters.ConsoleLinterReporter import ConsoleLinterReporter
 from megalinter.utils_reporter import log_section_end, log_section_start
 
 
@@ -92,6 +93,30 @@ class ConsoleOptionsTest(unittest.TestCase):
                     )
                 config.refresh_env_snapshot()
                 self.assertIs(expected, mega_linter.show_elapsed_time)
+
+    def test_elapsed_time_of_each_linter(self):
+        statuses = (("success", 0, 0), ("error", 0, 1), ("error", 1, 1))
+        for show in (True, False):
+            for status, return_code, errors in statuses:
+                linter = mock.MagicMock(
+                    request_id=self.request_id,
+                    status=status,
+                    return_code=return_code,
+                    total_number_errors=errors,
+                    total_number_warnings=0,
+                    disable_errors_if_less_than=None,
+                    elapsed_time_s=1.234,
+                    show_elapsed_time=show,
+                    log_lines_pre=[],
+                    log_lines_post=[],
+                )
+                reporter = ConsoleLinterReporter(
+                    {"master": linter, "report_folder": ""}
+                )
+                with self.subTest(show=show, status=status, return_code=return_code):
+                    with self.assertLogs(level="INFO") as logs:
+                        reporter.produce_report()
+                    self.assertIs(show, "(1.23s)" in "\n".join(logs.output))
 
 
 if __name__ == "__main__":
