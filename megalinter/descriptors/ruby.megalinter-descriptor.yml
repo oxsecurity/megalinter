@@ -40,8 +40,9 @@ linters:
       - list_of_files
       - project
     cli_lint_fix_arg_name: "--safe-auto-correct"
-    cli_lint_errors_count: regex_number
-    cli_lint_errors_regex: "([0-9]+) offenses? detected"
+    # Not the total of the summary: it includes the offenses corrected by --safe-auto-correct
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^.+?:[0-9]+:[0-9]+: [A-Z]: (?!\[(?:Corrected|Todo|Suppressed)\])'
     cli_lint_errors_levels:
       - error
       - warning

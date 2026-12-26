@@ -3048,7 +3048,10 @@ class Linter:
         # Sum of all numbers found in linter logs with a regex.
         # Found when each file prints out total number of errors or warnings
         elif getattr(self, count_property) == "regex_sum":
-            reg = self.get_regex(getattr(self, regex_property))
+            # A plugin may count its warnings with its errors regex only
+            reg = self.get_regex(
+                getattr(self, regex_property) or self.cli_lint_errors_regex
+            )
             matches = re.findall(reg, utils.normalize_log_string(stdout))
             total_result = sum(int(m) for m in matches)
         # Count all lines of the linter log

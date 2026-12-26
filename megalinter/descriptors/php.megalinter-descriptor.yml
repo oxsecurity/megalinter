@@ -501,7 +501,8 @@ linters:
     linter_name: php-cs-fixer
     name: PHP_PHPCSFIXER
     cli_lint_errors_count: regex_count
-    cli_lint_errors_regex: '(?m)^ +[0-9]+\) '
+    # The number is padded to 4 characters: no space before it from the 1000th file
+    cli_lint_errors_regex: '(?m)^ *[0-9]+\) '
     can_output_sarif: true
     cli_sarif_args:
       - "--format=json"

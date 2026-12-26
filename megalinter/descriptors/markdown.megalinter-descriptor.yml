@@ -190,8 +190,9 @@ linters:
           url: https://github.com/darkriszty/MarkdownTablePrettify-VSCodeExt
   # rumdl
   - linter_name: rumdl
-    cli_lint_errors_count: regex_number
-    cli_lint_errors_regex: "Issues: Found ([0-9]+) issues?"
+    # With --fix, the summary does not give the number of remaining issues
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^.+?:[0-9]+:[0-9]+:? \[[^\]\n]+\] (?!.*\[fixed\]\s*$)'
     cli_lint_errors_levels:
       - error
       - warning

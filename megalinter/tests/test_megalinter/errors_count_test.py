@@ -253,6 +253,7 @@ ERROR require-version - node: version - version is required
         3,
         0,
         """\
+[warn] jsxBracketSameLine is deprecated.
 Checking formatting...
 [warn] arm/arm_bad_1.json
 [warn] arm/arm_good_1.json
@@ -334,13 +335,14 @@ error: could not format file lua/b.lua: error parsing: unexpected token (9:4 to 
         "2 files contain markdown tables to format:\n- docs/a.md\n- docs/b.md\n",
     ),
     "MARKDOWN_RUMDL": (
-        5,
+        2,
         0,
         """\
 a.md:1:1: [MD041] First line in file should be a level 1 heading
+b.md:4:1: [MD012] Multiple consecutive blank lines [*]
 
-Issues: Found 5 issues in 2/3 files (12ms)
-Run `rumdl fmt` to automatically fix 3 of the 5 issues
+Issues: Found 2 issues in 2/3 files (12ms)
+Run `rumdl fmt` to automatically fix 1 of the 2 issues
 """,
     ),
     "PHP_PHPCS": (
@@ -551,12 +553,15 @@ ERROR rst/bad/rst_bad_2.rst:12 Unknown directive type "foo".
 """,
     ),
     "RUBY_RUBOCOP": (
-        18,
+        2,
         0,
         """\
 ruby/bad/ruby_bad_1.rb:11:32: C: [Correctable] Layout/SpaceInsideParens: Space inside.
+File.open('/tmp/urls.txt', "w" ) do |file|
+                              ^
+ruby/bad/ruby_bad_1.rb:14:5: W: Lint/UselessAssignment: Useless assignment.
 
-7 files inspected, 18 offenses detected
+7 files inspected, 2 offenses detected, 1 offense autocorrectable
 """,
     ),
     "RUST_CLIPPY": (
@@ -758,6 +763,39 @@ class ErrorsCountTest(unittest.TestCase):
                 with self.subTest(linter=name):
                     self.assertEqual(self.count(linter, output), (errors, warnings))
 
+    # The problems fixed with APPLY_FIXES are not errors anymore
+    def test_fixed_problems_are_not_counted(self):
+        outputs = {
+            "MARKDOWN_RUMDL": """\
+a.md:1:1: [MD041] First line in file should be a level 1 heading
+a.md:4:1: [MD012] Multiple consecutive blank lines [fixed]
+b.md:1:1: [MD041] First line in file should be a level 1 heading
+
+Fixed: Fixed 1/3 issues in 1 file (12ms)
+""",
+            "RUBY_RUBOCOP": """\
+a.rb:1:1: C: [Corrected] Style/StringLiterals: Prefer single-quoted strings.
+a.rb:2:5: W: Lint/UselessAssignment: Useless assignment.
+a.rb:3:5: C: [Correctable] Style/NumericPredicate: Use zero?.
+
+1 file inspected, 3 offenses detected, 1 offense corrected
+""",
+        }
+        for name, stdout in outputs.items():
+            for output in (stdout, stdout.replace("\n", "\r\n")):
+                with self.subTest(linter=name):
+                    linter = self.run_linter(self.linters[name])
+                    self.assertEqual(self.count(linter, output), (2, 0))
+
+    # php-cs-fixer pads the number of each file to 4 characters
+    def test_php_cs_fixer_counts_more_than_999_files(self):
+        stdout = "".join(
+            f"{number:4d}) src/file_{number}.php (braces_position)\n"
+            for number in range(1, 1502)
+        )
+        linter = self.run_linter(self.linters["PHP_PHPCSFIXER"])
+        self.assertEqual(self.count(linter, stdout), (1501, 0))
+
     # The same findings give the same numbers with and without SARIF_REPORTER
     def test_converted_outputs_give_the_same_numbers_in_sarif(self):
         converted = 0
@@ -847,6 +885,15 @@ class ErrorsCountTest(unittest.TestCase):
                     cli_lint_warnings_regex="([0-9]+) warnings",
                 )
                 self.assertEqual(self.count(linter, stdout), expected)
+
+    # Plugins written when regex_sum always read the errors regex
+    def test_regex_sum_of_warnings_without_warnings_regex(self):
+        linter = self.build_linter(
+            cli_lint_errors_count="regex_sum",
+            cli_lint_errors_regex="([0-9]+) problems",
+            cli_lint_warnings_count="regex_sum",
+        )
+        self.assertEqual(self.count(linter, "a: 2 problems\nb: 4 problems\n"), (6, 6))
 
     def test_single_error_in_both_modes(self):
         stdout = json.dumps(sarif_log(["error", "error"]))
