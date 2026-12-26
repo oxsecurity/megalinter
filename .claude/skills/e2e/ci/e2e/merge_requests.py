@@ -2,12 +2,21 @@
 # fake servers on the runner keep the comments, as the real ones do
 import http.server
 import json
+import random
 import re
+import string
 import threading
 from urllib.parse import unquote, urlsplit
 
 from common import FAIL
-from reporters import HOST, HTTP_PORT, create_certificate, docker_lint, start
+from reporters import (
+    HOST,
+    HTTP_PORT,
+    create_certificate,
+    docker_gateway,
+    docker_lint,
+    start,
+)
 
 BASE = f"http://{HOST}:{HTTP_PORT}"
 BITBUCKET_HOST = "api.bitbucket.org"
@@ -75,7 +84,7 @@ class ForgeHandler(http.server.BaseHTTPRequestHandler):
 def route(method, path, data):
     for prefix, answer in ROUTES.items():
         if path.startswith(prefix):
-            return answer(method, path[len(prefix) :], data)
+            return answer(method, path.removeprefix(prefix), data)
     return 404, {"message": f"unknown path {path}"}
 
 
@@ -214,17 +223,18 @@ def run(context):
         return
     tls, bundle = create_certificate(context, (HOST, BITBUCKET_HOST))
     start(ForgeHandler, HTTP_PORT)
-    start(ForgeHandler, 443, tls)
+    start(ForgeHandler, 443, tls, docker_gateway(context))
 
     # DEBUG displays the most: a token must not be there either
-    def lint(name, variables):
+    def lint(name, variables, linters=RUFF_ONLY, **options):
         return docker_lint(
             context,
             name,
             {**variables, "LOG_LEVEL": "DEBUG"},
             bundle,
             (BITBUCKET_HOST,),
-            RUFF_ONLY,
+            linters,
+            **options,
         )[1]
 
     for name, variables in FORGES.items():
@@ -234,6 +244,7 @@ def run(context):
             context.record(f"{name}-ERROR", FAIL, repr(error))
     gitlab_fork(context, lint)
     llm_providers(context, lint)
+    llm_secrets(context, lint)
 
 
 # The pipeline of a fork runs in the fork, and the merge request is in the main project
@@ -310,3 +321,30 @@ def llm_providers(context, lint):
             f"{len(FORGE.requests)} requests, answer displayed: {SUGGESTION in result.log}; "
             f"{result.excerpt('(?i)llm', 3)}",
         )
+
+
+# A formatter displays the lines it wants to change, with the secrets they contain. Its
+# problems are warnings, not sent by default
+def llm_secrets(context, lint):
+    FORGE.reset()
+    # Only the shape of a GitHub token, never the same: nothing to report in this repository
+    token = "ghp_" + "".join(random.choices(string.ascii_letters + string.digits, k=36))
+    lint(
+        "llm-secrets",
+        {
+            "LLM_ADVISOR_ENABLED": "true",
+            "LLM_ADVISOR_LEVEL": "WARNING",
+            "LLM_PROVIDER": "mistral",
+            "MISTRAL_API_KEY": SECRET,
+            "MISTRAL_BASE_URL": f"{BASE}/llm/v1",
+        },
+        ["PYTHON_BLACK"],
+        files={"src/app.py": f"token = '{token}'\n"},
+    )
+    asked = [body for _method, _path, body in FORGE.requests if "token = " in body]
+    context.check(
+        "LLM-NO-SECRET",
+        len(asked) > 0 and not any(token in body for body in asked),
+        f"{len(asked)} requests with the line, "
+        f"{sum(token in body for body in asked)} with the token",
+    )

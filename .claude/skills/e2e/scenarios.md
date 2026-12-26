@@ -112,6 +112,8 @@ Once the fix is in the tested version, make the check strict and remove the line
 | `--upload-dashboards` displays `Uploaded` when Kibana or New Relic refuses                                                | #10150 | `DASHBOARDS-ELASTIC-REFUSED` and `DASHBOARDS-NEWRELIC-REFUSED` pass                             |
 | `NATIVE_OFFLINE` does not prevent pip, npm, gem and go from using the network                                             | #10152 | `NATIVE-OFFLINE` passes                                                                         |
 | Native mode: a change in an extended configuration file does not lint the files again                                     | #10154 | `NATIVE-EXTENDED-CONFIG` passes                                                                 |
+| Secrets in the output of formatters are sent to the provider of the LLM Advisor                                           | #10156 | `LLM-NO-SECRET` passes                                                                          |
+| Windows, native mode: a linter stopped after its time limit keeps running                                                 | #10158 | `NATIVE-TIME-LIMIT` passes                                                                      |
 | 52 linters always report 1 error, whatever they find                                                                      | #10143 | `FINDINGS-DROPPED` can compare them too                                                         |
 
 ## Expected behaviors
@@ -123,6 +125,7 @@ They can look like bugs. Never open an issue for them, and add here the ones the
 ## Traps
 
 - The server of GitLab gives two numbers to a merge request. `merge-requests` uses different ones, with another merge request that has the wrong number: with the same value for both, the bug of #10144 would stay invisible
+- With `LLM_ADVISOR_ENABLED: true` and no API key, the LLM Advisor is disabled without any message: every generated workflow defines this variable, most of the repositories have no key
 - With read-only sources, ruff fails because it writes its cache there: it is not a bug of MegaLinter
 - The report folder holds the configuration generated for some linters, even when every reporter is disabled
 - Preparing the database of grype takes 80 to 300 seconds on a runner, whatever the version of MegaLinter: a slower flavor can be grype alone

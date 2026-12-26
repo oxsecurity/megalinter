@@ -331,6 +331,39 @@ def extended_configuration(context, native):
     )
 
 
+# prettier needs much more than 3 seconds for this file: it must not go on after MegaLinter.
+# On Windows, it is launched by a .cmd file. The .exe files of the Python linters stop their
+# child process with them: yamllint would not show the problem
+def time_limit(context, native):
+    name = "e2e-long-document.yml"
+    files = {name: "".join(f"key_{index}: value\n" for index in range(900_000))}
+    folder = context.workspace(
+        "time-limit",
+        files,
+        native_config("YAML_PRETTIER_TIMEOUT_SECONDS: 3\n", ("YAML_PRETTIER",)),
+    )
+    native.run("time-limit-installation", folder, "--install-linters", "YAML_PRETTIER")
+    result = native.run("time-limit", folder, "--native")
+    if os.name == "nt":
+        script = (
+            "Get-CimInstance Win32_Process | Where-Object "
+            f"{{ $_.ProcessId -ne $PID -and $_.CommandLine -like '*{name}*' }} | "
+            "ForEach-Object { $_.ProcessId }"
+        )
+        command = ["powershell", "-NoProfile", "-Command", script]
+    else:
+        command = ["pgrep", "-f", name]
+    survivors = context.run("time-limit-survivors", command).log.split()
+    context.check(
+        "NATIVE-TIME-LIMIT",
+        "Timed out after 3 seconds" in result.log
+        and not survivors
+        and result.seconds < 15,
+        f"exit code {result.code} after {result.seconds:.0f} s, "
+        f"processes still running: {len(survivors)}, {result.excerpt('Timed out', 1)}",
+    )
+
+
 def missing_linters(context, native):
     folder = context.workspace("missing", FILES, native_config())
     home = os.path.join(context.work_dir, "empty-home")
@@ -506,6 +539,7 @@ NATIVE_CASES = (
     native_options,
     results_cache,
     extended_configuration,
+    time_limit,
     missing_linters,
     linters_environment,
     home_with_real_name,

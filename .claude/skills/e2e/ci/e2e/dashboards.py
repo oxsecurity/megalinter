@@ -108,7 +108,7 @@ def read_url(url):
 
 def upload_dashboards(context):
     tls, bundle = create_certificate(context, HOSTS)
-    start(ProviderHandler, PORT, tls)
+    start(ProviderHandler, PORT, tls, "127.0.0.1")
     subprocess.run(
         ["sudo", "tee", "-a", "/etc/hosts"],
         input=f"127.0.0.1 {' '.join(HOSTS)}\n".encode(),
