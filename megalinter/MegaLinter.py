@@ -479,7 +479,12 @@ class Megalinter:
     # MegaLinter runs
     def get_parallel_process_number(self):
         if config.exists(self.request_id, "PARALLEL_PROCESS_NUMBER"):
-            process_number = int(config.get(self.request_id, "PARALLEL_PROCESS_NUMBER"))
+            process_number = config.get_int(self.request_id, "PARALLEL_PROCESS_NUMBER")
+            if process_number < 1:
+                raise config.ConfigurationError(
+                    "PARALLEL_PROCESS_NUMBER must be at least 1 "
+                    f"(current value: {process_number})"
+                )
             logging.info(
                 f"Processing linters on [{str(process_number)}] parallel cores… "
                 "(according to variable PARALLEL_PROCESS_NUMBER)"
@@ -729,7 +734,7 @@ class Megalinter:
             return workspace_path
         if os.path.isdir(linter_rules_path_val):
             return linter_rules_path_val
-        raise ValueError(
+        raise config.ConfigurationError(
             f"LINTER_RULES_PATH should be a valid directory ({linter_rules_path_val})"
         )
 
@@ -745,13 +750,15 @@ class Megalinter:
                 self.github_workspace, linter_rules_path_val
             )
         # Filtering regex (inclusion)
-        _val = config.get(self.request_id, "FILTER_REGEX_INCLUDE", _sentinel)
-        if _val is not _sentinel:
-            self.filter_regex_include = _val
+        if config.exists(self.request_id, "FILTER_REGEX_INCLUDE"):
+            self.filter_regex_include = utils.get_regex_filter(
+                self.request_id, "FILTER_REGEX_INCLUDE"
+            )
         # Filtering regex (exclusion)
-        _val = config.get(self.request_id, "FILTER_REGEX_EXCLUDE", _sentinel)
-        if _val is not _sentinel:
-            self.filter_regex_exclude = _val
+        if config.exists(self.request_id, "FILTER_REGEX_EXCLUDE"):
+            self.filter_regex_exclude = utils.get_regex_filter(
+                self.request_id, "FILTER_REGEX_EXCLUDE"
+            )
         # Disable all fields validation if VALIDATE_ALL_CODEBASE is 'false'
         if config.get(self.request_id, "VALIDATE_ALL_CODEBASE") == "false":
             self.validate_all_code_base = False
@@ -1008,6 +1015,11 @@ class Megalinter:
         missing_policy = config.get(
             self.request_id, "NATIVE_MISSING_LINTERS", "install"
         )
+        if missing_policy not in ("install", "skip", "fail"):
+            raise config.ConfigurationError(
+                "NATIVE_MISSING_LINTERS must be install, skip or fail "
+                f"(current value: {missing_policy})"
+            )
         ready_linters = []
         errors = []
         for linter in selection.selected:

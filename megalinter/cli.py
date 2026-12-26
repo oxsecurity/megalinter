@@ -853,6 +853,10 @@ def main(argv=None):
     except NativeError as e:
         logging.error(str(e))
         return EXIT_ERROR
+    except config.ConfigurationError as e:
+        logging.debug("Configuration error", exc_info=True)
+        logging.error(f"MegaLinter can not run: {e}")
+        return EXIT_ERROR
 
 
 if __name__ == "__main__":
