@@ -73,9 +73,9 @@ class RenovateReleaseCooldownTest(unittest.TestCase):
             b'{"labels": ["release-cooldown"]}', urlopen.call_args.args[0].data
         )
 
-    def run_command(self, command, blocked, *labels):
+    def run_command(self, command, blocked, *labels, conclusion="failure"):
         github = mock.Mock(repository="owner/repo")
-        run = {"id": 5, "status": "completed", "conclusion": "failure", "html_url": ""}
+        run = {"id": 5, "status": "completed", "conclusion": conclusion, "html_url": ""}
         pull_request = self.pull_request(*labels)
         github.get.side_effect = lambda path: (
             {"workflow_runs": [run]} if "/actions/" in path else pull_request
@@ -99,6 +99,17 @@ class RenovateReleaseCooldownTest(unittest.TestCase):
             self.run_command(check, False, "release-cooldown"),
         )
 
+    def test_recheck_removes_the_label_left_on_a_green_check(self):
+        self.assertEqual(
+            (0, [("DELETE", f"{LABELS_PATH}/release-cooldown")]),
+            self.run_command(
+                cooldown_script.command_recheck,
+                False,
+                "release-cooldown",
+                conclusion="success",
+            ),
+        )
+
     def test_recheck_updates_the_label(self):
         rerun = ("POST", "/repos/owner/repo/actions/runs/5/rerun-failed-jobs")
         self.assertEqual(
@@ -106,7 +117,7 @@ class RenovateReleaseCooldownTest(unittest.TestCase):
             self.run_command(cooldown_script.command_recheck, True),
         )
         self.assertEqual(
-            (0, [("DELETE", f"{LABELS_PATH}/release-cooldown"), rerun]),
+            (0, [rerun, ("DELETE", f"{LABELS_PATH}/release-cooldown")]),
             self.run_command(
                 cooldown_script.command_recheck, False, "release-cooldown"
             ),
