@@ -33,6 +33,7 @@ from megalinter.native.runtimes import (
     load_runtime_catalog,
     provisioned_info,
 )
+from megalinter.native.state import install_lock
 from megalinter.run import enable_crash_diagnostics
 
 EXIT_ERROR = 2
@@ -808,7 +809,9 @@ def log_plugin_check(result):
 def command_cache(arguments):
     folder = cache_dir(megalinter_home())
     if os.path.isdir(folder):
-        shutil.rmtree(folder)
+        # Another run can be installing a linter from a file of this folder
+        with install_lock(megalinter_home()):
+            shutil.rmtree(folder)
     logging.info(f"Cache cleared: {folder}")
     return 0
 

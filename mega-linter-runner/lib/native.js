@@ -36,8 +36,9 @@ const LATEST_BETA_CHECK_FILE = ".latest-beta.json";
 const LATEST_BETA_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 const INSTALL_LOCK_FILE = "core-install.lock";
 const INSTALL_POLL_MS = 500;
-// An installation lasts about a minute: an older lock was left by a stopped process
-const INSTALL_LOCK_MAX_AGE_MS = 10 * 60 * 1000;
+// Far longer than an installation, even with a slow network: an older lock was left by a
+// stopped process whose number is used again
+const INSTALL_LOCK_MAX_AGE_MS = 30 * 60 * 1000;
 const CONFIG_FILE_NAMES = [
   ".mega-linter.yml",
   ".megalinter.yml",
@@ -635,6 +636,18 @@ export class NativeRunner {
     }
   }
 
+  releaseInstallLock(lockPath) {
+    try {
+      // Another run can have replaced a lock that lasted too long
+      if (fs.readFileSync(lockPath, "utf8") === String(process.pid)) {
+        fs.rmSync(lockPath, { force: true });
+      }
+    } catch {
+      // The installation is done: a lock that can not be deleted (antivirus) must not make
+      // it fail, and is stale as soon as this process stops
+    }
+  }
+
   // Two runs started together (terminals, editor, git hook) would delete the folder the
   // other one is installing into
   async withInstallLock(install) {
@@ -656,12 +669,13 @@ export class NativeRunner {
         }
       }
       if (this.isStaleLock(lockPath)) {
+        // Then wait before taking it: another run which has just found the same stale lock
+        // would delete the new one
         fs.rmSync(lockPath, { force: true });
-        continue;
-      }
-      if (!waiting) {
-        console.info(
-          "Another mega-linter-runner is installing MegaLinter: waiting for its end ...",
+      } else if (!waiting) {
+        // Not in the standard output, which can be read as JSON (--list-linters --json)
+        console.warn(
+          `Another mega-linter-runner is installing MegaLinter: waiting for its end (${lockPath}) ...`,
         );
         waiting = true;
       }
@@ -670,7 +684,7 @@ export class NativeRunner {
     try {
       return await install();
     } finally {
-      fs.rmSync(lockPath, { force: true });
+      this.releaseInstallLock(lockPath);
     }
   }
 
@@ -691,7 +705,7 @@ export class NativeRunner {
   }
 
   async installCore(version, uv, { coreDir, venv, marker }) {
-    console.info(`Installing MegaLinter ${version} in ${coreDir} ...`);
+    console.warn(`Installing MegaLinter ${version} in ${coreDir} ...`);
     fs.rmSync(coreDir, { recursive: true, force: true });
     fs.mkdirSync(coreDir, { recursive: true, mode: 0o700 });
     const metadata = await this.fetchJson(

@@ -9,12 +9,27 @@ from megalinter.native.context import NativeError
 LOCK_WAIT_SECONDS = 120
 LOCK_POLL_SECONDS = 0.2
 STALE_LOCK_SECONDS = 600
+FILE_USED_WAIT_SECONDS = 5
+FILE_USED_POLL_SECONDS = 0.02
 INSTALL_WAIT_SECONDS = 1800
 INSTALL_POLL_SECONDS = 0.5
 
 
 def state_path(home):
     return os.path.join(home, "state.json")
+
+
+# Windows refuses for a moment to replace a file that another run is reading, and to open a
+# file being replaced
+def retry_while_used(action):
+    deadline = time.time() + FILE_USED_WAIT_SECONDS
+    while True:
+        try:
+            return action()
+        except PermissionError:
+            if os.name != "nt" or time.time() > deadline:
+                raise
+            time.sleep(FILE_USED_POLL_SECONDS)
 
 
 @contextlib.contextmanager
@@ -58,15 +73,17 @@ def lock_file(file):
 @contextlib.contextmanager
 def install_lock(home):
     os.makedirs(home, mode=0o700, exist_ok=True)
-    with open(os.path.join(home, "install.lock"), "a+b") as file:
-        deadline = time.time() + INSTALL_WAIT_SECONDS
+    path = os.path.join(home, "install.lock")
+    with open(path, "a+b") as file:
+        started = time.time()
         waiting = False
         while True:
             try:
                 lock_file(file)
                 break
-            except OSError:
-                if time.time() > deadline:
+            except (BlockingIOError, PermissionError):
+                last_taken = max(started, os.path.getmtime(path))
+                if time.time() > last_taken + INSTALL_WAIT_SECONDS:
                     raise NativeError(
                         "Timeout waiting for the end of another installation of linters"
                     ) from None
@@ -76,6 +93,16 @@ def install_lock(home):
                     )
                     waiting = True
                 time.sleep(INSTALL_POLL_SECONDS)
+            except OSError as e:
+                # This file system has no locks (some network folders)
+                logging.warning(
+                    f"[native] {home} can not be locked ({e}): "
+                    "do not start several installations at the same time"
+                )
+                break
+        # Another run takes the lock again for each linter of its list: the limit is for one
+        # installation, not for all of them
+        os.utime(path)
         yield
 
 
@@ -83,7 +110,7 @@ def read_state(home):
     path = state_path(home)
     if not os.path.isfile(path):
         return {"linters": {}, "installs": {}, "runtimes": {}}
-    with open(path, "r", encoding="utf-8") as f:
+    with retry_while_used(lambda: open(path, "r", encoding="utf-8")) as f:
         state = json.load(f)
     state.setdefault("linters", {})
     state.setdefault("installs", {})
@@ -107,4 +134,4 @@ def update_state(home, section, key, value):
         temp_path = state_path(home) + ".tmp"
         with open(temp_path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(state, f, indent=2, sort_keys=True)
-        os.replace(temp_path, state_path(home))
+        retry_while_used(lambda: os.replace(temp_path, state_path(home)))

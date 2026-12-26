@@ -122,17 +122,14 @@ class NativeInstaller:
         return toolchain
 
     def install(self, spec, force=False):
-        with install_lock(self.home):
-            self.install_locked(spec, force)
-
-    # The linter can have been installed by another run while this one waited for the lock
-    def install_locked(self, spec, force):
         resolved, effective = self.prepare(spec)
         lock = load_lock(spec.key)
         check_lock_fresh(spec.key, resolved, lock)
-        if not force and installed_toolchain(self.home, spec.key, resolved) is not None:
-            logging.info(f"[native] {spec.key} is already installed")
+        # Nothing to write: no lock, which would wait for the other runs and fail when the
+        # folder is read-only
+        if not force and self.is_already_installed(spec, resolved):
             return
+        # Before the lock: the other runs must not wait for the answer to a question
         requirements = [
             requirement
             for requirement in effective.get("requires", [])
@@ -141,6 +138,19 @@ class NativeInstaller:
         runtimes = resolve_requirements(
             requirements, self.home, self.policy, self.offline
         )
+        with install_lock(self.home):
+            # Installed by another run while this one was waiting
+            if not force and self.is_already_installed(spec, resolved):
+                return
+            self.install_locked(spec, resolved, effective, lock, runtimes)
+
+    def is_already_installed(self, spec, resolved):
+        if installed_toolchain(self.home, spec.key, resolved) is None:
+            return False
+        logging.info(f"[native] {spec.key} is already installed")
+        return True
+
+    def install_locked(self, spec, resolved, effective, lock, runtimes):
         path_dirs = []
         runtime_env = {}
         for runtime in runtimes:
@@ -152,7 +162,10 @@ class NativeInstaller:
             dict(os.environ), Toolchain(path_dirs, runtime_env), self.request_id
         )
         destination = linter_install_dir(self.home, spec.key, resolved)
+        spec_hash = compute_spec_hash(resolved)
         if os.path.isdir(destination):
+            # Forgotten first: the other runs would use a folder which is not complete
+            self.forget_install(spec, spec_hash)
             shutil.rmtree(destination)
         os.makedirs(destination)
         platform_entry = (lock.get("platforms") or {}).get(self.platform, {})
@@ -188,7 +201,6 @@ class NativeInstaller:
         except Exception:
             shutil.rmtree(destination, ignore_errors=True)
             raise
-        spec_hash = compute_spec_hash(resolved)
         entry = {
             "dir": destination,
             "spec_hash": spec_hash,
@@ -205,6 +217,14 @@ class NativeInstaller:
         }
         update_state(self.home, "installs", install_key(spec.key, spec_hash), entry)
         update_state(self.home, "linters", spec.key, entry)
+
+    def forget_install(self, spec, spec_hash):
+        state = read_state(self.home)
+        name = install_key(spec.key, spec_hash)
+        if name in state["installs"]:
+            update_state(self.home, "installs", name, None)
+        if state["linters"].get(spec.key, {}).get("spec_hash") == spec_hash:
+            update_state(self.home, "linters", spec.key, None)
 
     def uninstall(self, spec):
         with install_lock(self.home):

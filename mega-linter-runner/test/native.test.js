@@ -746,6 +746,14 @@ describe("mega-linter-runner native mode", () => {
       assert.strictEqual(runner.isStaleLock(lockPath), true);
     });
 
+    it("does not release the lock of another run", async () => {
+      const runner = makeRunner(async () => {});
+      const lockPath = path.join(runner.home, "core-install.lock");
+      const other = String(process.ppid);
+      await runner.withInstallLock(() => fs.writeFileSync(lockPath, other));
+      assert.strictEqual(fs.readFileSync(lockPath, "utf8"), other);
+    });
+
     it("refuses a non-HTTPS download", async () => {
       const runner = makeRunner(async () => {});
       await assert.rejects(
