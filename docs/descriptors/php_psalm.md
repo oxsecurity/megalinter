@@ -39,7 +39,7 @@ psalm runs [without Docker](https://megalinter.io/beta/install-native/): add `PH
 
 ## psalm documentation
 
-- Version in MegaLinter: **Psalm.7.36.0@**
+- Version in MegaLinter: **Psalm.7.37.0@**
 - Visit [Official Web Site](https://psalm.dev){target=_blank}
 - See [How to configure psalm rules](https://psalm.dev/docs/running_psalm/configuration/){target=_blank}
 - MegaLinter uses `psalm.xml` when found in the workspace or in its rules directories, otherwise the first of `psalm.xml.dist`, `psalm.dist.xml` found there
@@ -376,7 +376,7 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=vimeo/psalm
-ARG PHP_VIMEO_PSALM_VERSION=7.36.0
+ARG PHP_VIMEO_PSALM_VERSION=7.37.0
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require vimeo/psalm:${PHP_VIMEO_PSALM_VERSION}
 
 ```
@@ -406,7 +406,7 @@ NATIVE_LINTERS: [PHP_PSALM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PSALM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.36.0/psalm.phar &&
+    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.37.0/psalm.phar &&
       chmod +x "$INSTALL_DIR/psalm.phar" &&
       export PATH="$INSTALL_DIR:$PATH"
     # psalm: run php "$INSTALL_DIR/psalm.phar"
@@ -417,7 +417,7 @@ NATIVE_LINTERS: [PHP_PSALM]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PHP_PSALM"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.36.0/psalm.phar &&
+    curl -fsSL -o "$INSTALL_DIR/psalm.phar" https://github.com/vimeo/psalm/releases/download/7.37.0/psalm.phar &&
       export PATH="$INSTALL_DIR:$PATH"
     # psalm: run php "$INSTALL_DIR/psalm.phar"
     ```

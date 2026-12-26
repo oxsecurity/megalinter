@@ -8,6 +8,7 @@
 - Auto-fix support: no (errors must be fixed manually)
 - Rules index: <https://mongodb.github.io/kingfisher/rules/builtin-rules>
 - How to disable rules inline: <https://mongodb.github.io/kingfisher/usage/advanced/?h=inline#inline-ignore-directives>
+- Error line format (regex): `(?m)^ \|Finding\.+: `
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `REPOSITORY_KINGFISHER` to fully disable this linter
   - `REPOSITORY_KINGFISHER_DISABLE_ERRORS: true`: keep the linter active but non-blocking

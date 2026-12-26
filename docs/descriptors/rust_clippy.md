@@ -101,7 +101,7 @@ clippy is called once on the whole project directory (`project` CLI lint mode)
 ### Example calls
 
 ```shell
-cargo-clippy
+cargo-clippy clippy
 ```
 
 
