@@ -6,7 +6,7 @@ from common import SKIP, read_file
 from demo import DEMO_FILES, FILE_LINTERS, FIXED_PYTHON, config, yaml_list
 
 # renovate: datasource=pypi depName=pre-commit
-PRE_COMMIT_VERSION = "4.5.1"
+PRE_COMMIT_VERSION = "4.7.0"
 DOCKER_HOOKS = ("megalinter-incremental", "megalinter-full")
 NATIVE_HOOKS = ("megalinter-native-incremental", "megalinter-native-full")
 
