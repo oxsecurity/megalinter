@@ -223,6 +223,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Native mode and server**: the `PRE_COMMANDS` and `POST_COMMANDS` of a repository you did not trust are now **always skipped**, whatever they contain. Update MegaLinter if you use native mode or the server
   - **Native mode and server**: a repository you did not trust can no longer choose linter configuration files **outside of its own folder**. To share rules between repositories, set `LINTER_RULES_PATH` in the environment
   - **Native mode**: file names starting with `-` or `@` are no longer read as options by the linters
+  - **Options of the log** now follow their documentation. Fixes [#10133](https://github.com/oxsecurity/megalinter/issues/10133)
+    - **`SHOW_ELAPSED_TIME: false`** hides the elapsed time. It is displayed by default, as before
+    - **`CONSOLE_REPORTER_SECTIONS: false`** also works in `.mega-linter.yml`, not only as an environment variable
+    - **`LOG_LEVEL`** only changes the console: `megalinter.log` is always complete
   - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
     - To accept the errors you have today without failing, set it to that number plus one
     - The schema description now says so too, and no existing configuration changes meaning

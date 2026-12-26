@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""
+Unit tests for the options of the console log
+"""
+
+import logging
+import os
+import tempfile
+import unittest
+import uuid
+from unittest import mock
+
+from megalinter import cli, config, logger
+from megalinter.MegaLinter import Megalinter
+from megalinter.utils_reporter import log_section_end, log_section_start
+
+
+class ConsoleOptionsTest(unittest.TestCase):
+    def setUp(self):
+        self.request_id = str(uuid.uuid1())
+        self.addCleanup(config.delete, self.request_id)
+        root = logging.getLogger()
+        handlers, level = list(root.handlers), root.level
+        self.addCleanup(self.restore_logger, handlers, level)
+
+    @staticmethod
+    def restore_logger(handlers, level):
+        root = logging.getLogger()
+        for handler in list(root.handlers):
+            if handler not in handlers:
+                root.removeHandler(handler)
+                handler.close()
+        root.handlers[:] = handlers
+        root.setLevel(level)
+
+    def initialize_logger(self, folder, log_level):
+        config.set_config(self.request_id, {"LOG_LEVEL": log_level})
+        logging.getLogger().handlers[:] = []
+        logger.initialize_logger(
+            mock.Mock(request_id=self.request_id, report_folder=folder)
+        )
+        file_handler, console_handler = logging.getLogger().handlers
+        self.addCleanup(file_handler.close)
+        return file_handler, console_handler
+
+    def test_sections_follow_the_configuration_file(self):
+        env = {"GITHUB_ACTIONS": "true"}
+        for value, expected in ((True, "::group::"), (False, "Title")):
+            config.set_config(self.request_id, {"CONSOLE_REPORTER_SECTIONS": value})
+            with mock.patch.dict(os.environ, env):
+                config.refresh_env_snapshot()
+                start = log_section_start(self.request_id, "key", "Title")
+                end = log_section_end(self.request_id, "key")
+            config.refresh_env_snapshot()
+            with self.subTest(value):
+                self.assertTrue(start.startswith(expected))
+                self.assertEqual("::endgroup::" if value else "", end)
+
+    def test_log_file_is_complete_when_the_console_is_quiet(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file_handler, console_handler = self.initialize_logger(folder, "ERROR")
+            with mock.patch.object(console_handler, "emit") as console:
+                logging.info("Only in the file")
+                logging.error("Everywhere")
+            file_handler.close()
+            with open(os.path.join(folder, "megalinter.log"), encoding="utf-8") as log:
+                self.assertEqual("Only in the file\nEverywhere\n", log.read())
+            self.assertEqual(1, console.call_count)
+
+    # The approval of a repository must stay readable whatever its LOG_LEVEL
+    def test_a_repository_can_not_hide_what_the_user_approves(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file_handler, console_handler = self.initialize_logger(folder, "ERROR")
+            cli.show_all_messages()
+            with mock.patch.object(console_handler, "emit") as console:
+                logging.info("Commands to approve")
+            file_handler.close()
+            console.assert_called_once()
+
+    def test_elapsed_time(self):
+        for value, expected in ((None, True), ("true", True), ("false", False)):
+            values = {} if value is None else {"SHOW_ELAPSED_TIME": value}
+            with tempfile.TemporaryDirectory() as folder, self.subTest(value):
+                env = {**values, "REPORT_OUTPUT_FOLDER": "none", "ENABLE": "YAML"}
+                with mock.patch.dict(os.environ, env):
+                    config.refresh_env_snapshot()
+                    mega_linter = Megalinter(
+                        {"workspace": folder, "request_id": self.request_id}
+                    )
+                config.refresh_env_snapshot()
+                config.delete(self.request_id)
+                self.assertIs(expected, mega_linter.show_elapsed_time)
+
+
+if __name__ == "__main__":
+    unittest.main()

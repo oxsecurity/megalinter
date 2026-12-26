@@ -35363,7 +35363,7 @@
       "x-section": "OUTPUT"
     },
     "SHOW_ELAPSED_TIME": {
-      "default": false,
+      "default": true,
       "description": "Displays elapsed time for each linter in reports",
       "title": "Show elapsed time",
       "type": "boolean",

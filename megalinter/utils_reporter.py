@@ -441,23 +441,23 @@ def get_linter_doc_url(linter):
     return linter_doc_url
 
 
-def _ci_sections_enabled() -> bool:
+def _ci_sections_enabled(request_id) -> bool:
     return (
         utils.is_ci()
-        and config.get(None, "CONSOLE_REPORTER_SECTIONS", "true") == "true"
+        and config.get(request_id, "CONSOLE_REPORTER_SECTIONS", "true") == "true"
     )
 
 
-def log_section_start(section_key: str, section_title: str):
-    if _ci_sections_enabled():
+def log_section_start(request_id, section_key: str, section_title: str):
+    if _ci_sections_enabled(request_id):
         return ci_providers.get_ci_provider(None).log_section_start(
             section_key, section_title
         )
     return section_title
 
 
-def log_section_end(section_key):
-    if _ci_sections_enabled():
+def log_section_end(request_id, section_key):
+    if _ci_sections_enabled(request_id):
         return ci_providers.get_ci_provider(None).log_section_end(section_key)
     return ""
 

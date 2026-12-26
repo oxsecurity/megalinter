@@ -540,7 +540,10 @@ def command_uninstall_hooks(arguments):
 # Loading MegaLinter applies the LOG_LEVEL of the repository, which must not hide what the
 # user is asked to approve
 def show_all_messages():
-    logging.getLogger().setLevel(logging.INFO)
+    logger = logging.getLogger()
+    logger.setLevel(logging.INFO)
+    for handler in logger.handlers:
+        handler.setLevel(logging.NOTSET)
 
 
 def command_approve_repo(arguments, optional=False):
