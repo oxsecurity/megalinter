@@ -18,6 +18,8 @@ SCENARIOS = {
     "custom-flavor": "custom_flavor",
     "flavors": "flavors",
     "standalone": "standalone",
+    "heavy-repository": "heavy_repository",
+    "claude-plugin": "claude_plugin",
 }
 
 

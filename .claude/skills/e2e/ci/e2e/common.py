@@ -18,8 +18,12 @@ IMAGE_ROOT = "ghcr.io/oxsecurity/megalinter"
 SOURCE_REFS = {"beta": "main"}
 ANSI_REGEX = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 # GitHub Actions variables would point MegaLinter to the checkout of the test repository.
-# The virtual environment of this script must not be used by the uv calls of native mode
-HIDDEN_ENV_PREFIXES = ("GITHUB_", "RUNNER_", "ACTIONS_", "E2E_", "VIRTUAL_ENV")
+# The virtual environment of this script must not be used by the uv calls of native mode.
+# The sessions of the claude-plugin scenario must not inherit the one that started the driver
+HIDDEN_ENV_PREFIXES = (
+    *("GITHUB_", "RUNNER_", "ACTIONS_", "E2E_", "VIRTUAL_ENV"),
+    *("CLAUDE", "ANTHROPIC_"),
+)
 
 
 class CommandResult:

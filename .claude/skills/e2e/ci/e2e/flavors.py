@@ -7,6 +7,8 @@ import shutil
 from common import FAIL, OK, WARN, failing, read_file, read_report, write_files
 
 # Applied by mega-linter-runner, which also stops the container
+# Under this number, one changed rule is enough to halve the errors of a linter
+MIN_ERRORS_DROP = 20
 LINT_TIMEOUT = 4500
 CONFIG = """---
 JSON_REPORTER: true
@@ -19,12 +21,26 @@ DISABLE_LINTERS: [SPELL_LYCHEE]
 
 
 def run(context):
-    flavor = context.args["flavor"]
     sources = context.megalinter_sources(".automation/test", "megalinter/descriptors")
     fixtures = os.path.join(sources, ".automation", "test")
     if not os.path.isdir(fixtures):
         context.record("FIXTURES", FAIL, "test fixtures not found")
         return
+
+    def prepare(name, content):
+        folder = context.workspace(name, {}, commit=False)
+        shutil.copytree(fixtures, folder, dirs_exist_ok=True)
+        write_files(folder, {".mega-linter.yml": content})
+        context.git(folder, "add", ".")
+        context.git(folder, "commit", "-q", "-m", "Fixtures")
+        return folder
+
+    removed = read_file(sources, "megalinter/removed_linters.py")
+    compare_versions(context, context.args["flavor"], prepare, removed, LINT_TIMEOUT)
+
+
+# Also used by the heavy-repository scenario, with other sources
+def compare_versions(context, flavor, prepare, removed, lint_timeout):
     results = {}
     for name, version in (
         ("candidate", context.megalinter),
@@ -35,19 +51,19 @@ def run(context):
         pull = context.pull(f"pull-{name}", version, flavor, otherwise)
         if pull.code != 0:
             continue
-        folder = context.workspace(name, {}, commit=False)
-        shutil.copytree(fixtures, folder, dirs_exist_ok=True)
-        write_files(folder, {".mega-linter.yml": CONFIG})
-        context.git(folder, "add", ".")
-        context.git(folder, "commit", "-q", "-m", "Fixtures")
+        folder = prepare(name, CONFIG)
         lint = context.lint(
-            *[f"lint-{name}", folder, "--timeout", str(LINT_TIMEOUT)],
+            *[f"lint-{name}", folder, "--timeout", str(lint_timeout)],
             version=version,
             flavor=flavor,
-            timeout=LINT_TIMEOUT + 120,
+            timeout=lint_timeout + 120,
         )
         _report, linters = read_report(folder)
-        results[name] = {"linters": linters, "seconds": lint.seconds, "pull": pull.seconds}
+        results[name] = {
+            "linters": linters,
+            "seconds": lint.seconds,
+            "pull": pull.seconds,
+        }
         context.check(
             f"RUN-{name}",
             len(linters) > 0,
@@ -63,7 +79,6 @@ def run(context):
         # The two versions of a flavor do not fit together on a runner
         context.run(f"clean-{name}", ["docker", "system", "prune", "-af"])
     if len(results) == 2:
-        removed = read_file(sources, "megalinter/removed_linters.py")
         compare(context, results["candidate"], results["reference"], removed)
 
 
@@ -77,7 +92,6 @@ def compare(context, candidate, reference, removed):
         "LINTERS-MISSING",
         not unexpected,
         f"not active anymore: {unexpected}, removed on purpose: {sorted(set(missing) - set(unexpected))}",
-        WARN,
     )
 
     def errors(linter):
@@ -85,7 +99,14 @@ def compare(context, candidate, reference, removed):
 
     common = sorted(set(new) & set(old))
     lost = [name for name in common if errors(old[name]) and not errors(new[name])]
-    context.check("FINDINGS-LOST", not lost, f"no error found anymore: {lost}", WARN)
+    context.check("FINDINGS-LOST", not lost, f"no error found anymore: {lost}")
+    dropped = [
+        f"{name} {errors(old[name])} -> {errors(new[name])}"
+        for name in common
+        if errors(old[name]) >= MIN_ERRORS_DROP
+        and 0 < errors(new[name]) < errors(old[name]) / 2
+    ]
+    context.check("FINDINGS-DROPPED", not dropped, dropped, WARN)
     slower = [
         f"{name} {old[name].get('elapsed_time_s')}s -> {new[name].get('elapsed_time_s')}s"
         for name in common

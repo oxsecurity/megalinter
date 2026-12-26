@@ -51,12 +51,16 @@ STANDARD = QUICK + [
     "custom-flavor",
     "flavors",
     "standalone",
+    "heavy-repository",
     "local-native",
+    "claude-plugin",
 ]
 LEVELS = {"quick": QUICK, "standard": STANDARD, "full": STANDARD}
 # Scenarios using the result of another one
 DEPENDENCIES = {"pull-request": "install", "reporters": "pull-request"}
-DRIVER_SCENARIOS = ("images", "pull-request", "local-native")
+# Scenarios running on this computer, one after the other, and their script
+LOCAL_SCENARIOS = {"local-native": "native", "claude-plugin": "claude-plugin"}
+DRIVER_SCENARIOS = ("images", "pull-request", *LOCAL_SCENARIOS)
 
 LINUX, LINUX_ARM = "ubuntu-latest", "ubuntu-24.04-arm"
 MACOS, WINDOWS = "macos-latest", "windows-latest"
@@ -72,6 +76,7 @@ MAIN_LINTERS = [
 STANDALONE_SHARDS = 10
 
 PRINT_LOCK = threading.Lock()
+LOCAL_LOCK = threading.Lock()
 
 
 def log(message):
@@ -133,7 +138,7 @@ def select_scenarios(level, names, local):
             scenario = DEPENDENCIES[scenario]
             selected.add(scenario)
     if not local:
-        selected.discard("local-native")
+        selected -= set(LOCAL_SCENARIOS)
     return [scenario for scenario in STANDARD if scenario in selected]
 
 
@@ -293,6 +298,14 @@ def build_jobs(scenario, state):
             job(f"standalone-{index + 1}", free_disk=True, linters=shard)
             for index, shard in enumerate(shards(linters, STANDALONE_SHARDS))
         ]
+    if scenario == "heavy-repository":
+        jobs = [
+            job("heavy-docker", free_disk=True, cases=["core", "changed"]),
+            job("heavy-native-linux", cases=["native"]),
+            job("heavy-native-windows", WINDOWS, cases=["native"]),
+            job("heavy-full", free_disk=True, cases=["full"], flavor="all"),
+        ]
+        return jobs if level == "full" else jobs[:-1]
     if scenario == "reporters":
         return [job("reporters", pull_request=state.get("pull_request"))]
     return [job(scenario, free_disk=scenario in ("performance", "custom-flavor"))]
@@ -462,12 +475,15 @@ def run_pull_request(state, output_dir):
         save_state(state)
 
 
-# Native mode on this computer, in a temporary folder. Docker is never used
-def run_local_native(state, output_dir):
+# On this computer, in a temporary folder. Docker is never used
+def run_local(scenario, state, output_dir):
     environment = dict(
         os.environ,
         PYTHONUTF8="1",
-        E2E_JOB="local-native",
+        # An antivirus or a proxy can inspect the HTTPS connections of this computer
+        UV_NATIVE_TLS="1",
+        NODE_USE_SYSTEM_CA="1",
+        E2E_JOB=scenario,
         E2E_MEGALINTER=state["megalinter"],
         E2E_RUNNER=state["runner"],
         E2E_REFERENCE=state["reference"],
@@ -478,14 +494,15 @@ def run_local_native(state, output_dir):
         os.path.join(output_dir, "console.log"), "w", encoding="utf-8"
     ) as console:
         subprocess.run(
-            [sys.executable, "-B", script, "native", "--output", output_dir],
+            [sys.executable, "-B", script, LOCAL_SCENARIOS[scenario]]
+            + ["--output", output_dir],
             env=environment,
             stdout=console,
             stderr=subprocess.STDOUT,
             check=False,
         )
     if not os.path.isfile(os.path.join(output_dir, "results.json")):
-        raise RuntimeError(f"No result from local-native: see {output_dir}")
+        raise RuntimeError(f"No result from {scenario}: see {output_dir}")
 
 
 def run_scenario(scenario, state, done):
@@ -506,8 +523,9 @@ def run_scenario(scenario, state, done):
             run_images(state, output_dir)
         elif scenario == "pull-request":
             run_pull_request(state, output_dir)
-        elif scenario == "local-native":
-            run_local_native(state, output_dir)
+        elif scenario in LOCAL_SCENARIOS:
+            with LOCAL_LOCK:
+                run_local(scenario, state, output_dir)
         else:
             run_in_actions(scenario, state, output_dir)
     except Exception as error:

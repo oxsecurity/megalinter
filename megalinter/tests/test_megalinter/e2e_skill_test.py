@@ -132,7 +132,9 @@ class E2eSkillTest(unittest.TestCase):
             ["install", "pull-request", "reporters"],
             select("standard", ["reporters"], True),
         )
-        self.assertNotIn("local-native", select("full", None, False))
+        for scenario in self.e2e.LOCAL_SCENARIOS:
+            self.assertIn(scenario, select("full", None, True))
+            self.assertNotIn(scenario, select("full", None, False))
         with self.assertRaises(SystemExit):
             select("quick", ["unknown"], True)
 
@@ -143,6 +145,50 @@ class E2eSkillTest(unittest.TestCase):
         for scenario in self.e2e.STANDARD:
             if scenario not in self.e2e.DRIVER_SCENARIOS:
                 self.assertIn(f'"{scenario}"', content)
+
+    def test_a_linter_that_finds_nothing_anymore_fails(self):
+        flavors = importlib.import_module("flavors")
+        context = self.e2e.common.Context.__new__(self.e2e.common.Context)
+        statuses = {}
+        context.metric = mock.Mock()
+        context.record = lambda name, status, _detail="": statuses.update({name: status})
+        found = {"total_number_errors": 3}
+        many = {"total_number_errors": 189}
+        one = {"total_number_errors": 1}
+        reference = {"A": found, "B": found, "OLD": found, "MANY": many}
+        candidate = {"A": found, "B": {"total_number_errors": 0}, "MANY": one}
+
+        def versions(linters):
+            return {"seconds": 1, "pull": 1, "linters": linters}
+
+        flavors.compare(context, versions(candidate), versions(reference), '"OLD": 1')
+        self.assertEqual("OK", statuses["LINTERS-MISSING"])
+        self.assertEqual("FAIL", statuses["FINDINGS-LOST"])
+        self.assertEqual("WARN", statuses["FINDINGS-DROPPED"])
+        flavors.compare(context, versions(candidate), versions(reference), "")
+        self.assertEqual("FAIL", statuses["LINTERS-MISSING"])
+
+    def test_claude_session_is_read_from_its_events(self):
+        plugin = importlib.import_module("claude_plugin")
+
+        def tool(name, **values):
+            block = {"type": "tool_use", "name": name, "input": values}
+            return {"type": "assistant", "message": {"content": [block]}}
+
+        events = [
+            {"type": "system", "subtype": "init", "skills": ["megalinter:megalinter"]},
+            tool("Skill", skill="megalinter:megalinter-fix"),
+            tool("Bash", command="npx mega-linter-runner@beta --native"),
+            {"type": "result", "subtype": "success", "result": "done"},
+        ]
+        log = "a warning\n" + "\n".join(json.dumps(event) for event in events)
+        session = plugin.Session(self.e2e.common.CommandResult(0, 12, log))
+        self.assertEqual(["megalinter-fix"], session.skills)
+        self.assertEqual(1, len(session.commands))
+        self.assertEqual("done", session.answer)
+        # Killed before its end
+        killed = plugin.Session(self.e2e.common.CommandResult(124, 12, "E2E: timeout"))
+        self.assertIsNone(killed.end.get("subtype"))
 
     def test_images_of_disabled_linters_are_ignored(self):
         release = {"age_days": 55}

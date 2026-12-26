@@ -71,6 +71,8 @@ Read `.claude/rules/` for the conventions of the area you're touching:
    - CVE-ignore entries.
 10. **Documentation**: improve descriptor metadata (`linter_text`, `linter_rules_url`, `ide`, `examples`) so the auto-generated `docs/descriptors/*` pages improve. Zensical: blank line after every heading, blank line before/after every list.
 
+11. **End to end scenarios**: check the table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`. When the change is in it, or adds a feature that no scenario covers, update the `e2e` skill in the same pull request. Do not run `/e2e`: only the user calls it.
+
 Continue iterating until the change is complete. Do not stop to ask whether to continue mid-task.
 
 ## Phase 2 — Test
@@ -79,6 +81,7 @@ Never run linters locally, in Docker or in native mode, unless the user explicit
 
 - `make megalinter-build` succeeds, and regenerates only the files expected from the change
 - Python changes: targeted `pytest` on the tests that call no linter binary
+- `e2e` skill changes: `pytest megalinter/tests/test_megalinter/e2e_skill_test.py`
 - Other changes: the matching local check (`npm test` in `mega-linter-runner/`, validation of a configuration file...)
 
 Fix what fails, and do not go further while a check fails because of the change. CI runs the linter tests in Phase 5.
