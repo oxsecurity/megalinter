@@ -1069,14 +1069,12 @@ runs:
                         ["vendor/**", "stub.php", "packages/a/build/**"]
                     ),
                 )
-                # Workspace in a sub-folder of the repository: paths are rebased,
-                # and directories outside of the workspace are dropped
+                # Workspace in a sub-folder of the repository: git lists the content of the
+                # workspace, relative to it
                 mega_linter.workspace = os.path.join(repo_root, "packages")
                 self.assertEqual(
                     ["a/build"],
-                    mega_linter.get_gitignored_directories(
-                        ["vendor/**", "packages/a/build/**"]
-                    ),
+                    mega_linter.get_gitignored_directories(["a/build/**"]),
                 )
             finally:
                 config.delete(mega_linter.request_id)

@@ -216,6 +216,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **`VALIDATE_ALL_CODEBASE: false`**: changed files whose name contains **accents or other non-ASCII characters** (`café.py`) are now linted. Before, they were skipped without any message. Fixes [#10125](https://github.com/oxsecurity/megalinter/issues/10125)
+    - When MegaLinter lints a **folder of the repository** (`DEFAULT_WORKSPACE`), its changed files are now linted too: before, none of them was
+    - `IGNORE_GITIGNORED_FILES` now also applies to these file names and folders
   - **grype** and **syft**: the Docker images contain the version pinned by MegaLinter, the same as in native mode, instead of the latest one available on the day of the build. They can go back to a slightly older version until the next upgrade
   - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
     - When several secrets follow each other, all of them are hidden: before, one out of two could stay readable
