@@ -36,13 +36,15 @@ Example: 'megalinter-custom-flavor-python-light'
       this.log(c.red(c.bold(errorMessage)));
       throw new Error(errorMessage);
     }
-    // Fetch https://raw.githubusercontent.com/megalinter/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json
+    // Fetch https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json
     this.log("Fetching MegaLinter configuration schema...");
     const url =
-      "https://raw.githubusercontent.com/megalinter/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json";
+      "https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json";
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error(`Failed to fetch schema from ${url}`);
+      throw new Error(
+        `Failed to fetch schema from ${url}: HTTP ${response.status} ${response.statusText}`,
+      );
     }
     const schema = await response.json();
     const linterKeys = schema.definitions.enum_linter_keys.enum || [];
