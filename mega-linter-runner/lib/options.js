@@ -117,7 +117,7 @@ export const optionsDefinition = optionator.default({
       type: "path::String",
       default: ".",
       description:
-        "Directory containing the files to lint (default: current working directory). Mounted into the container at /tmp/lint.",
+        "Existing directory containing the files to lint (default: current working directory). Mounted into the container at /tmp/lint.",
       example: ["./path/to/my/files", "/abs/path/to/repo"],
     },
     {
@@ -194,7 +194,7 @@ export const optionsDefinition = optionator.default({
       type: "Int",
       description:
         "Maximum duration in seconds of the MegaLinter container run (image pull time is not counted). " +
-        "When the limit is reached, the container is stopped and removed, its last log lines are displayed, and mega-linter-runner exits with code 124. " +
+        "When the limit is reached, the container is stopped and removed (only stopped with --no-remove-container), its last log lines are displayed, and mega-linter-runner exits with code 124. " +
         "If --container-name is not set, a container name is auto-generated so the exact container can be stopped even if the CLI process itself is killed. " +
         "No limit by default. Recommended when mega-linter-runner is driven by automation (CI wrappers, AI agents) so a stuck run cannot hang forever.",
       example: ["600", "1800"],
