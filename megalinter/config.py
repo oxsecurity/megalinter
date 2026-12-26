@@ -368,7 +368,8 @@ def is_safe_report_folder(value, workspace):
     if workspace is None:
         return False
     root = os.path.realpath(workspace)
-    folder = os.path.realpath(str(value))
+    # As initialize_output does with a relative folder
+    folder = os.path.realpath(os.path.join(workspace, str(value)))
     try:
         relative = os.path.relpath(folder, root)
     except ValueError:  # Another drive on Windows
