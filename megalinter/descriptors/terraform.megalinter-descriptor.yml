@@ -126,6 +126,7 @@ linters:
         - linux/arm64
   # TERRAGRUNT
   - linter_name: terragrunt
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_text_regex: "File '(?P<path>[^']+)' (?P<message>needs formatting)"
     sarif_text_rule_id: terragrunt-fmt
@@ -263,6 +264,11 @@ linters:
     cli_lint_fix_remove_args:
       - "--diff"
       - "--check"
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_unified_diff: true
     sarif_text_default_level: note
@@ -378,6 +384,11 @@ linters:
     cli_lint_fix_remove_args:
       - "-diff"
       - "-check"
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_unified_diff: true
     sarif_text_default_level: note

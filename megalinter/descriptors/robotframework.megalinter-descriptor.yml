@@ -22,6 +22,12 @@ linters:
       - **Pre-commit hook support** can be added to Git pre-commit hooks to lint and format files automatically before committing.
       - **Output options** supports multiple output formats (text, JSON, SARIF), useful for different reporting tools.
       - **Performance** optimized for speed and can handle large Robot Framework projects.
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "Found ([0-9]+) issues?"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     linter_url: https://github.com/MarketSquare/robotframework-robocop
     linter_repo: https://github.com/MarketSquare/robotframework-robocop

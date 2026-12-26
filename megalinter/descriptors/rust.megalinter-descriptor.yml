@@ -40,6 +40,8 @@ linters:
     cli_lint_mode: project
     supported_cli_lint_modes:
       - project
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^error(?:\[E[0-9]+\])?: (?!could not compile|aborting due to)'
     can_output_sarif: true
     cli_sarif_args:
       - "--message-format=json"

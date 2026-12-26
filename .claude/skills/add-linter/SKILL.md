@@ -74,9 +74,11 @@ Add the linter entry with **as many properties as possible**. Even though the JS
   **Research the official docs first**: exact flag, value syntax (path/glob/regex, anchoring), repeatability, and whether it replaces config/built-in defaults — a wrong choice silently drops exclusions or clobbers user configuration.
 - **Poison fixture** — after declaring forwarding, add a deliberately failing file in `.automation/test/<test_folder>/good/.wireit/` so `test_success_project_lint_mode` guards the forwarding against regressions (only if all project-capable linters sharing the folder have forwarding)
 
-**Error parsing (important for accurate counts):**
-- `cli_lint_errors_count` — `regex_count`, `regex_number`, `regex_sum`, `total_lines`, or `sarif`
-- `cli_lint_errors_regex` — regex matching error lines in output
+**Error parsing (mandatory for an active linter, `make megalinter-build` fails otherwise):**
+- `cli_lint_errors_count` — `regex_count`, `regex_number`, `regex_sum`, `total_lines`, `sarif`, `sarif_conversion` or `single_error`: choose it from a real output with several findings (see `.claude/rules/descriptors.md` → "Counting Errors")
+- `cli_lint_errors_regex` — regex matching error lines in output (`regex_*` methods)
+- `cli_lint_errors_levels` — `error`, `warning` and `note` when the linter also fails because of its warnings or notes, so that the number is the same with SARIF
+- Add an extract of the output to `FAILED_OUTPUTS` in `megalinter/tests/test_megalinter/errors_count_test.py`
 
 **SARIF support (if available):**
 - `can_output_sarif: true`

@@ -4609,6 +4609,25 @@ def validate_sarif_support():
         )
 
 
+# Every active linter must be able to count its errors
+def validate_errors_count_support():
+    linters = megalinter.linter_factory.list_linters_without_errors_count(
+        {"request_id": "build"}
+    )
+    for linter in linters:
+        logging.error(
+            f"{linter.name} can not count its errors: declare cli_lint_errors_count "
+            "with regex_number, regex_count or regex_sum and cli_lint_errors_regex, "
+            "with sarif_conversion when the conversion to SARIF reads its default "
+            "output, or with single_error when a failure has nothing to count "
+            "(only a disabled linter is exempt)"
+        )
+    if len(linters) > 0:
+        raise ValueError(
+            "Errors have been found in errors count declarations, please check logs"
+        )
+
+
 def finalize_doc_build():
     # Copy mega-linter-runner/README.md into /docs/mega-linter-runner.md
     target_file_readme_runner = (
@@ -5651,6 +5670,7 @@ if __name__ == "__main__":
         validate_descriptors()
         validate_native_install()
         validate_sarif_support()
+        validate_errors_count_support()
         if UPDATE_DEPENDENTS is True:
             if FORCE_UPDATE_DEPENDENTS is True:
                 logging.info(

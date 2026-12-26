@@ -32,6 +32,8 @@ linters:
   # ARM TTK
   - class: ArmLinter
     linter_name: arm-ttk
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: 'Fail\s*:\s*([0-9]+)'
     can_output_sarif: true
     sarif_whole_output: true
     linter_text: |

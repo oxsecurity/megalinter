@@ -160,7 +160,7 @@ Required:
 - Each linter produces SARIF: `can_output_sarif: true` with `cli_sarif_args` when the tool outputs SARIF, otherwise `sarif_text_regex` (one finding per line of text) or `sarif_unified_diff: true` (formatters printing a diff)
 - Each linter declares `linter_url`, `examples` and `cli_lint_mode`
 
-Recommended: the documentation URLs of the rules (`linter_rules_url`, `linter_rules_configuration_url`, `linter_rules_inline_disable_url`, `linter_rules_ignore_config_url`), `linter_spdx_license`, `linter_speed`, `linter_icon_png_url`, `ide`, `supported_cli_lint_modes`, `cli_lint_errors_count` with `cli_lint_errors_regex`, `config_file_name` and `test_folder`.
+Recommended: the documentation URLs of the rules (`linter_rules_url`, `linter_rules_configuration_url`, `linter_rules_inline_disable_url`, `linter_rules_ignore_config_url`), `linter_spdx_license`, `linter_speed`, `linter_icon_png_url`, `ide`, `supported_cli_lint_modes`, `cli_lint_errors_count` with `cli_lint_errors_regex` (without it, a failure always shows 1 error), `config_file_name` and `test_folder`.
 
 ### Limitations
 

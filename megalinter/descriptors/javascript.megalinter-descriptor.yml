@@ -285,6 +285,7 @@ linters:
         - windows/amd64
   - class: JavaScriptStandardLinter
     linter_name: standard
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_text_regex: '^\s*(?P<path>.+?):(?P<line>\d+):(?P<column>\d+): (?P<message>.*?) \((?P<rule>[^()]*)\)(?: \((?P<severity>warning)\))?$'
     sarif_text_levels:

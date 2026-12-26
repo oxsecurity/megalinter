@@ -140,6 +140,7 @@ linters:
   - class: HelmLintLinter
     linter_name: helm
     name: KUBERNETES_HELM
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_whole_output: true
     linter_repo: https://github.com/helm/helm
@@ -243,6 +244,12 @@ linters:
   - class: KubescapeLinter
     linter_name: kubescape
     name: KUBERNETES_KUBESCAPE
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: '│ +([0-9]+) +│ \$ kubescape scan control'
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     files_sub_directory: ""
     linter_repo: https://github.com/kubescape/kubescape
