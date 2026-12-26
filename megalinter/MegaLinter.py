@@ -470,6 +470,11 @@ class Megalinter:
     def get_parallel_process_number(self):
         if config.exists(self.request_id, "PARALLEL_PROCESS_NUMBER"):
             process_number = config.get_int(self.request_id, "PARALLEL_PROCESS_NUMBER")
+            if process_number < 1:
+                raise config.ConfigurationError(
+                    "PARALLEL_PROCESS_NUMBER must be at least 1 "
+                    f"(current value: {process_number})"
+                )
             logging.info(
                 f"Processing linters on [{str(process_number)}] parallel cores… "
                 "(according to variable PARALLEL_PROCESS_NUMBER)"

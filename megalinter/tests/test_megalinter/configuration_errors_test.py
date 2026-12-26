@@ -5,11 +5,21 @@ Unit tests for the messages displayed when the configuration of the user is wron
 
 import os
 import tempfile
+import traceback
 import unittest
 import uuid
 from unittest import mock
 
-from megalinter import MegaLinter, cli, config, pre_post_factory, run, utils
+from megalinter import (
+    MegaLinter,
+    cli,
+    config,
+    plugin_audit,
+    plugin_trust,
+    pre_post_factory,
+    run,
+    utils,
+)
 
 
 class ConfigurationErrorsTest(unittest.TestCase):
@@ -28,12 +38,19 @@ class ConfigurationErrorsTest(unittest.TestCase):
         with self.assertRaises(config.ConfigurationError) as raised:
             config.init_config(self.request_id, self.workspace)
         config.delete()
+        # Also displayed: by the server, and with LOG_LEVEL: DEBUG
+        self.assertNotIn(
+            "my-secret", "".join(traceback.format_exception(raised.exception))
+        )
         return str(raised.exception)
 
     def test_wrong_yaml_gives_the_position_but_not_the_content(self):
         for content, position in (
             ("ENABLE: [YAML\nAPI_KEY: my-secret\n", "line 2"),
             ("ENABLE:\n\t- YAML # my-secret\n", "line 2, column 1"),
+            ("API_KEY: *my-secret\n", "line 1, column 10"),
+            ("API_KEY: !my-secret\n", "line 1, column 10"),
+            ("API_KEY: my-secret: x\n", "line 1, column 19"),
         ):
             with self.subTest(content):
                 self.write(".mega-linter.yml", content)
@@ -52,11 +69,28 @@ class ConfigurationErrorsTest(unittest.TestCase):
         self.write(".mega-linter.yml", b"TITLE: g\xe9n\xe9ral\n")
         self.assertIn("is not a valid YAML file", self.load_error())
 
+    def test_impossible_date(self):
+        self.write(".mega-linter.yml", "TITLE: 2024-02-30\n")
+        self.assertIn("is not a valid YAML file", self.load_error())
+
+    def test_extends_on_a_private_server(self):
+        self.write(".mega-linter.yml", "EXTENDS: ['http://127.0.0.1/base.yml']\n")
+        with mock.patch.dict(os.environ, {config.PRIVATE_HOSTS_VARIABLE: "false"}):
+            message = self.load_error()
+        self.assertIn("http://127.0.0.1/base.yml", message)
+        self.assertIn(config.PRIVATE_HOSTS_VARIABLE, message)
+
     def test_extends(self):
         self.write(".mega-linter.yml", "EXTENDS: [base.yml]\n")
         self.assertIn("EXTENDS config file base.yml not found", self.load_error())
         self.write("base.yml", "ENABLE: [YAML\n")
         self.assertIn("base.yml is not a valid YAML file", self.load_error())
+
+    def test_extends_starting_with_a_slash_is_a_file_of_the_workspace(self):
+        self.write(".mega-linter.yml", "EXTENDS: [/base.yml]\n")
+        self.write("base.yml", "TITLE: ok\n")
+        config.init_config(self.request_id, self.workspace)
+        self.assertEqual("ok", config.get(self.request_id, "TITLE"))
 
     def test_empty_files_are_accepted(self):
         self.write(".mega-linter.yml", "EXTENDS: [base.yml]\nTITLE: ok\n")
@@ -78,10 +112,65 @@ class ConfigurationErrorsTest(unittest.TestCase):
         with self.assertRaisesRegex(config.ConfigurationError, f"{name}.*many"):
             config.get_int(self.request_id, name)
 
+    def test_numbers(self):
+        for value in (4, 4.0, "4", " 4 "):
+            with self.subTest(value):
+                config.set_config(self.request_id, {"NUMBER": value})
+                self.assertEqual(4, config.get_int(self.request_id, "NUMBER"))
+        for value in ("", None, "4.0", True, [4], float("inf")):
+            with self.subTest(value):
+                config.set_config(self.request_id, {"NUMBER": value})
+                with self.assertRaisesRegex(config.ConfigurationError, "NUMBER"):
+                    config.get_int(self.request_id, "NUMBER")
+
+    def test_parallel_process_number(self):
+        mega_linter = mock.Mock(request_id=self.request_id)
+        for value in (0, "-1"):
+            with self.subTest(value):
+                config.set_config(self.request_id, {"PARALLEL_PROCESS_NUMBER": value})
+                with self.assertRaisesRegex(
+                    config.ConfigurationError, "PARALLEL_PROCESS_NUMBER.*at least 1"
+                ):
+                    MegaLinter.Megalinter.get_parallel_process_number(mega_linter)
+
+    def test_a_number_is_not_a_regular_expression(self):
+        for value in (2024, ["(docs)", 2024]):
+            with self.subTest(value):
+                config.set_config(self.request_id, {"FILTER_REGEX_EXCLUDE": value})
+                with self.assertRaisesRegex(
+                    config.ConfigurationError, "FILTER_REGEX_EXCLUDE.*2024"
+                ):
+                    utils.get_regex_filter(self.request_id, "FILTER_REGEX_EXCLUDE")
+
+    def test_an_unreachable_server_does_not_stop_the_audit_of_the_plugins(self):
+        raw_url = (
+            "https://raw.githubusercontent.com/o/mega-linter-plugin-x/main/"
+            "x.megalinter-descriptor.yml"
+        )
+        error = config.ConfigurationError("Unable to retrieve")
+        with mock.patch.object(config, "http_get_with_retry", side_effect=error):
+            get = plugin_audit.http_get
+            api = plugin_trust.github_api_get()
+            self.assertEqual(
+                "unreachable",
+                plugin_audit.audit_plugin({"name": "x", "pluginUrl": raw_url})[
+                    "status"
+                ],
+            )
+            self.assertEqual(
+                (None, False), plugin_audit.fetch_plugin_lock(raw_url, get)
+            )
+            self.assertEqual(
+                (None, None), plugin_trust.fetch_json("https://api.github.com/", api)
+            )
+            pinned_api = mock.Mock(return_value=(200, '[{"sha": "abc"}]'))
+            self.assertIsNone(
+                plugin_trust.fetch_pinned_url(raw_url, "", get, pinned_api)
+            )
+
     def test_right_values(self):
-        values = {"NUMBER": " 4 ", "ONE": "(docs)", "SEVERAL": ["(docs)", "(vendor)"]}
+        values = {"ONE": "(docs)", "SEVERAL": ["(docs)", "(vendor)"]}
         config.set_config(self.request_id, values)
-        self.assertEqual(4, config.get_int(self.request_id, "NUMBER"))
         for name in ("ONE", "SEVERAL"):
             value = utils.get_regex_filter(self.request_id, name)
             self.assertEqual(values[name], value)

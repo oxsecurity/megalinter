@@ -129,6 +129,14 @@ def http_get_with_retry(
             if last_response.status_code == 200:
                 return last_response
             last_error = f"HTTP {last_response.status_code}"
+        except remote_fetch.RemoteFetchBlocked as e:
+            message = f"Unable to retrieve {url}: {e}"
+            if not private_hosts_allowed():
+                message += (
+                    " (a server of a private network needs "
+                    f"{PRIVATE_HOSTS_VARIABLE}=true in the environment)"
+                )
+            raise ConfigurationError(message) from e
         except (requests.RequestException, OSError, http.client.HTTPException) as e:
             last_response = None
             last_error = str(e)
@@ -442,7 +450,8 @@ def find_report_folder_link(report_folder, repository):
     return None
 
 
-# The lines of the file are not displayed: they can hold secrets
+# The lines of the file are not displayed: they can hold secrets. "from None", as the
+# error of the YAML parser quotes them in the traceback
 def parse_config(content, source):
     try:
         config_data = yaml.safe_load(content)
@@ -450,11 +459,18 @@ def parse_config(content, source):
         position = ""
         if e.problem_mark is not None:
             position = f" at line {e.problem_mark.line + 1}, column {e.problem_mark.column + 1}"
+        # An unquoted secret starting with * or ! is read as an alias or a tag
+        problem = re.sub(
+            r"\b(alias|anchor|tag|handle) (['\"]).*\2",
+            r"\1",
+            e.problem or e.context or "",
+        )
         raise ConfigurationError(
-            f"{source} is not a valid YAML file{position}: {e.problem or e.context}"
-        ) from e
-    except (yaml.YAMLError, UnicodeDecodeError) as e:
-        raise ConfigurationError(f"{source} is not a valid YAML file: {e}") from e
+            f"{source} is not a valid YAML file{position}: {problem}"
+        ) from None
+    # ValueError: a value that looks like a date but is not one (2024-02-30)
+    except (yaml.YAMLError, ValueError) as e:
+        raise ConfigurationError(f"{source} is not a valid YAML file: {e}") from None
     if config_data is None:
         return {}
     if not isinstance(config_data, dict):
@@ -499,7 +515,9 @@ def combine_config(workspace, config, combined_config, config_source, parent_url
                 raise ConfigurationError(f"{error_message}: HTTP {r.status_code}")
             content = r.content
         else:
-            extends_file = os.path.join(workspace, extends_item)
+            # Not os.path.join: "/base.yml" is a file of the workspace, as in the
+            # approvals of native mode (approval.list_megalinter_config_files)
+            extends_file = workspace + os.path.sep + extends_item
             if not os.path.isfile(extends_file):
                 raise ConfigurationError(
                     f"EXTENDS config file {extends_item} not found in {workspace}"
@@ -565,8 +583,8 @@ def is_initialized_for(request_id):
 def get_int(request_id, config_var):
     value = get(request_id, config_var)
     try:
-        return int(str(value).strip())
-    except ValueError as e:
+        return int(value)
+    except (TypeError, ValueError, OverflowError) as e:
         raise ConfigurationError(
             f"{config_var} must be a whole number (current value: {value})"
         ) from e

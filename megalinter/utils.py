@@ -611,10 +611,17 @@ def normalize_regex_filter(value) -> Sequence[str]:
 # Checked when the variables are read: the message can still name the wrong one
 def get_regex_filter(request_id, config_var):
     value = config.get(request_id, config_var)
-    for regex in normalize_regex_filter(value):
+    try:
+        regexes = normalize_regex_filter(value)
+    except TypeError as e:
+        raise config.ConfigurationError(
+            f"{config_var} must be a regular expression or a list of regular "
+            f"expressions, written between quotes (current value: {value})"
+        ) from e
+    for regex in regexes:
         try:
             re.compile(regex)
-        except (re.error, TypeError) as e:
+        except re.error as e:
             raise config.ConfigurationError(
                 f"{config_var} is not a valid regular expression: {e} (in {regex})"
             ) from e
