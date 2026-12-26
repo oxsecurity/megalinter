@@ -16530,6 +16530,18 @@
 <li>Temporary server errors are retried when downloading remote plugins and rules (<a href="https://github.com/oxsecurity/megalinter/issues/10122">#10122</a>)</li>
 </ul>
 </li>
+<li><strong>Azure Pipelines and Bitbucket</strong>: fixes are now pushed when <code>APPLY_FIXES</code> is written as text (ex: <code>PYTHON_BLACK,PYTHON_ISORT</code>), no longer only with <code>all</code> or a list (<a href="https://github.com/oxsecurity/megalinter/issues/10183">#10183</a>)<ul>
+<li>Only the files updated by the linters and by <code>POST_COMMANDS</code> are committed, no longer the ones already changed before, for example by <code>PRE_COMMANDS</code></li>
+<li>In a pull request, the push no longer brings the changes of the <strong>target branch</strong> into your branch. Fixes of these changes are not pushed. In native mode, it requires git 2.40 or later</li>
+<li>Fixes are no longer pushed with <strong><code>FAIL_IF_UPDATED_SOURCES: true</code></strong>, nor on Azure Pipelines when the pull request comes from a fork</li>
+<li>When the push fails, the fixes stay as uncommitted changes, so a next step of your pipeline can commit them</li>
+</ul>
+</li>
+<li><strong>Fixes are never pushed directly to your default branch</strong>, nor to <code>main</code> or <code>master</code>: open a pull request to get them<ul>
+<li>It applies to Azure Pipelines, Bitbucket and the GitHub Actions workflow</li>
+<li>In an existing GitHub workflow, apply the new condition of the steps "Prepare commit" and "Commit and push applied linter fixes", described in <a href="https://megalinter.io/latest/install-github/">GitHub Action installation</a></li>
+</ul>
+</li>
 <li><strong><code>skip fix</code></strong> in a commit message now also stops fixes on pull requests<ul>
 <li>In an existing GitHub workflow, apply the change described in <a href="https://megalinter.io/latest/install-github/">GitHub Action installation</a></li>
 </ul>
@@ -16639,6 +16651,7 @@
 <li><strong>megalinter-fix</strong> can make MegaLinter <strong>pass today and pay the errors back later</strong>, during setup only, never for security linters (<a href="https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later">details</a>)</li>
 <li><strong>megalinter-check</strong> lints natively when <code>NATIVE_LINTERS</code> is set, re-checks fixes in one fast run, and tells you when an error threshold can go down</li>
 <li><strong>megalinter-check</strong> no longer force-pushes after a MegaLinter fix commit</li>
+<li>The skills work with <strong>MegaLinter 10.2.0 and every later version</strong>, betas included, except the creation of plugins, which needs v11 or the beta</li>
 <li>Recommended install: the <strong>agent plugin</strong> (with Claude Code: <code>claude plugin marketplace add oxsecurity/megalinter</code>, then <code>claude plugin install megalinter@megalinter</code>)</li>
 </ul>
 </li>
