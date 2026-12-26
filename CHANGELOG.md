@@ -325,6 +325,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Its calls no longer hide the next `INFO` lines of the log, console report included, when several linters ask for suggestions at the same time
     - **Hugging Face** suggestions no longer start with the prompt, and follow **`LLM_MAX_TOKENS`**
   - **LLM Advisor**: the secrets recognized by MegaLinter are no longer sent to the LLM provider when they are in the output of a **formatter** (black, prettier...) or in a command line. Fixes [#10156](https://github.com/oxsecurity/megalinter/issues/10156)
+    - They are hidden even with **`SKIP_LINTER_OUTPUT_SANITIZATION: true`**, which only applies to the logs
     - The prompt no longer contains one command per file: on large repositories, it could be too long for the model
   - The **guidance for known linter errors** (such as `[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]`) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter
   - Native mode: **nbqa-mypy** (`PYTHON_NBQA_MYPY`) now requires **Python 3.11** or later, like nbqa 1.10.0. Its native lock could not be generated anymore

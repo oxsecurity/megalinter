@@ -15,6 +15,12 @@ from megalinter.llm_provider.llm_provider_factory import LLMProviderFactory
 
 MAX_COMMANDS_IN_PROMPT = 5
 
+# Only the beginning of a text is sent: searching secrets in all of it would take seconds
+# per MB. The end of what is searched is dropped, as a secret can be cut there: it must be
+# longer than the longest secrets (private keys)
+MAX_SEARCHED_LENGTH = 100000
+DROPPED_END_LENGTH = 20000
+
 # Provider of each run, shared by the linters running in parallel threads: loading a
 # local model is slow and uses a lot of memory. None when the provider failed to load
 _run_providers: Dict[Optional[str], Optional[LLMProvider]] = {}
@@ -184,10 +190,17 @@ Keep your responses concise but comprehensive. Focus on practical solutions that
 
 Your response must not exceed 1000 characters, so prioritize the most critical issues and solutions. If there are multiple errors, focus on the most common or critical ones first."""
 
+    @staticmethod
+    def _hide_secrets(text: str) -> str:
+        if len(text) <= MAX_SEARCHED_LENGTH:
+            return logger.sanitize_string(text, force=True)
+        searched_text = logger.sanitize_string(text[:MAX_SEARCHED_LENGTH], force=True)
+        return searched_text[:-DROPPED_END_LENGTH]
+
     def _build_raw_output_prompt(self, linter: Any, linter_output: str) -> str:
         # The output of the formatters is displayed as is: secrets must not leave this
         # computer. Before truncating: a secret cut in the middle is not recognized
-        linter_output = logger.sanitize_string(linter_output)
+        linter_output = self._hide_secrets(linter_output)
         # Truncate long output to avoid token limits
         max_output_length = 10000
         if len(linter_output) > max_output_length:
@@ -198,7 +211,7 @@ Your response must not exceed 1000 characters, so prioritize the most critical i
         # One command per file in file lint mode: they are nearly the same
         command_log = getattr(linter, "lint_command_log", [])
         commands = [
-            logger.sanitize_string(command)
+            self._hide_secrets(command)
             for command in command_log[:MAX_COMMANDS_IN_PROMPT]
         ]
         if len(commands) == 1:
