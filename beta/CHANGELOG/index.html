@@ -16762,6 +16762,7 @@
 <li><strong>Docker builds</strong> stop at the first failed tool download, and retry the scalafix install</li>
 <li><strong>Publish jobs</strong> wait until the version can be downloaded from npm and PyPI</li>
 <li><strong>Native locks</strong> apply the same 14-day cooldown to the npm, pip and gem dependencies of the linters (<code>accept_recent</code> to take a security fix earlier)</li>
+<li><strong>Native locks</strong> can be regenerated with <code>force</code> once the vendor has moved a locked runtime to its archives (PHP on Windows)</li>
 <li><strong>Auto-Update Linters</strong> also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly</li>
 <li>Pull requests changing <code>plugins.yml</code> fail on an unreachable or invalid plugin descriptor</li>
 <li>MegaLinter's own workflows pass <strong>zizmor 1.33.1</strong></li>
