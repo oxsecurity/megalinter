@@ -396,6 +396,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - New options **`--install-hooks`**, `--uninstall-hooks`, **`--approve-repo`** and `--revoke-repo`, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
   - New **`--check-plugin`**: plugin authors can check their descriptor, local or online, against the [requirements of the plugins catalog](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter) before publishing it, without Docker. It also reports the install instructions that do not work in a plugin
   - **`--custom-flavor-setup --no-prompt`** now asks nothing: the linters come from `--custom-flavor-linters`, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts
+  - **`--custom-flavor-setup`** downloads the list of linters from `oxsecurity/megalinter`, and shows the HTTP status when it can not ([#10113](https://github.com/oxsecurity/megalinter/issues/10113))
   - **Starts about 1.2 s faster** on every command other than `--install`, `--upgrade` and `--custom-flavor-setup`, which are the only ones that need the generators
 
     | `mega-linter-runner --version` (Windows laptop, median of 9) | Before | After  | Delta |
