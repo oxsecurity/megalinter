@@ -6,7 +6,7 @@ description: Generate SAST results as text logs for each linter
 
 Generate text logs for each linter
 
-- General execution log `mega-linter.log` (same as [ConsoleReporter](ConsoleReporter.md) log)
+- General execution log `megalinter.log` (same as [ConsoleReporter](ConsoleReporter.md) log)
 - A separate log file for each processed linter
 - If [LLM Advisor](../llm-advisor.md) is activated, it will also show its suggestions to fix linter errors in a **-suggestions.log** file.
 
@@ -32,7 +32,7 @@ Generate text logs for each linter
 
 ### Other CI tools
 
-- You can export `mega-linter.log` and folder `<WORKSPACE>/report` as external artifacts
+- You can export `megalinter.log` and folder `<WORKSPACE>/report` as external artifacts
 
 - You can also use [File.io Reporter](https://megalinter.io/reporters/FileIoReporter/) or [E-mail Reporter](https://megalinter.io/reporters/EmailReporter/)
 

@@ -8066,7 +8066,7 @@
       "name": "EMAIL_REPORTER_SMTP_USERNAME",
       "type": "string",
       "title": "Email reporter: SMTP username",
-      "default": "megalinter@gmail.com",
+      "description": "Username of the SMTP server. By default, the value of EMAIL_REPORTER_SENDER",
       "category": "EMAIL_REPORTER",
       "section": "GENERAL"
     },
@@ -9218,7 +9218,7 @@
       "type": "boolean",
       "title": "Activate GitHub Status reporter",
       "description": "Posts a status on the pull request for each processed linter",
-      "default": true,
+      "default": false,
       "category": "GITHUB_COMMENT_REPORTER",
       "section": "GENERAL"
     },
@@ -9236,7 +9236,7 @@
       "type": "string",
       "title": "Gitlab SSL Certificate path",
       "description": "Path to SSL certificate if necessary",
-      "default": true,
+      "default": "",
       "category": "GITLAB_COMMENT_REPORTER",
       "section": "GENERAL"
     },
@@ -16084,7 +16084,7 @@
       "type": "string",
       "title": "Log file name",
       "description": "The file name for outputting logs. All output is sent to the log file regardless of LOG_LEVEL",
-      "default": "mega-linter.log",
+      "default": "megalinter.log",
       "category": "TEXT_REPORTER",
       "section": "GENERAL"
     },
@@ -18091,7 +18091,7 @@
       "type": "string",
       "title": "SUMMARY report file name",
       "description": "Override SUMMARY output file name",
-      "default": "megalinter-summary.log",
+      "default": "megalinter-report.md",
       "category": "MARKDOWN",
       "section": "GENERAL"
     },
@@ -20348,8 +20348,8 @@
       "name": "PRINT_ALL_FILES",
       "type": "boolean",
       "title": "Print all files in console logs",
-      "description": "If set to false, only fixed and error files are displayed in logs",
-      "default": true,
+      "description": "If set to true, all the linted files are displayed in logs, not only the fixed ones and the ones with errors",
+      "default": false,
       "category": "GENERAL",
       "section": "OUTPUT"
     },
@@ -30004,7 +30004,7 @@
       "type": "string",
       "title": "SARIF report file name",
       "description": "Override SARIF output file name",
-      "default": "mega-linter-report.sarif",
+      "default": "megalinter-report.sarif",
       "category": "SARIF_REPORTER",
       "section": "GENERAL"
     },
@@ -30523,8 +30523,8 @@
     "SECURITY_SUGGESTIONS": {
       "name": "SECURITY_SUGGESTIONS",
       "type": "boolean",
-      "title": "Security suggestions",
-      "description": "Provides security-related suggestions and MegaLinter release announcements in reports",
+      "title": "(DEPRECATED) Security suggestions",
+      "description": "(DEPRECATED, no effect) Displayed the announcement of MegaLinter 9.5.0 in reports",
       "default": true,
       "category": "GENERAL",
       "section": "OUTPUT"
@@ -30551,7 +30551,7 @@
       "name": "SKIP_CLI_LINT_MODES",
       "type": "array",
       "title": "List of CLI lint modes to skip",
-      "description": "Comma-separated list of cli_lint_modes. To use if you want to skip linters with some CLI lint modes (ex: \"file,project\"). Available values: file,cli_lint_mode,project",
+      "description": "Comma-separated list of cli_lint_modes. To use if you want to skip linters with some CLI lint modes (ex: \"file,project\"). Available values: file,list_of_files,project",
       "category": "GENERAL",
       "section": "MISC",
       "items_enum": [
@@ -31217,7 +31217,7 @@
       "type": "boolean",
       "title": "SPELL_CSPELL: Analyze file names",
       "description": "If set to true, MegaLinter will also send file names to cspell for analysis.",
-      "default": false,
+      "default": true,
       "category": "SPELL_CSPELL",
       "section": "GENERAL"
     },
