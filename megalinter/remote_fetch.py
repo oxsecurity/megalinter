@@ -1,15 +1,19 @@
 import functools
 import http.client
 import ipaddress
+import logging
 import os
 import socket
 import ssl
+import time
 import urllib.error
 import urllib.request
 from collections import namedtuple
 from urllib.parse import urlsplit
 
 FETCH_TIMEOUT_SECONDS = 30
+FETCH_ATTEMPTS = 3
+UNREACHABLE_HOSTS: set[str] = set()
 ALLOWED_SCHEMES = ("http", "https")
 DEFAULT_PORTS = {"http": 80, "https": 443}
 NAT64_NETWORK = ipaddress.ip_network("64:ff9b::/96")
@@ -79,12 +83,38 @@ class PublicOnlyHTTPSHandler(urllib.request.HTTPSHandler):
 
 
 # The whole body is read before the file is opened: an interrupted download must not
-# leave a truncated configuration file behind
+# leave a truncated configuration file behind.
+# A missing file is a normal answer (the linter has no rules file there): it is not retried.
+# Each linter looks for its files: only the first one waits for a server that is down
 def fetch_to_file(url, path, allow_private=False):
-    with open_url(url, allow_private=allow_private) as response:
-        content = response.read()
+    host = urlsplit(url).netloc
+    attempts = 1 if host in UNREACHABLE_HOSTS else FETCH_ATTEMPTS
+    for attempt in range(1, attempts + 1):
+        try:
+            with open_url(url, allow_private=allow_private) as response:
+                content = response.read()
+            UNREACHABLE_HOSTS.discard(host)
+            break
+        except (OSError, http.client.HTTPException) as e:
+            if not is_transient_error(e):
+                raise
+            if attempt == attempts:
+                UNREACHABLE_HOSTS.add(host)
+                raise
+            delay = 2 ** (attempt - 1)
+            logging.warning(
+                f"[config] Attempt {attempt}/{attempts} to fetch {url} failed ({e}); "
+                f"retrying in {delay}s"
+            )
+            time.sleep(delay)
     with open(path, "wb") as out_file:
         out_file.write(content)
+
+
+# HTTPError is an OSError: network errors have no status code
+def is_transient_error(error):
+    status = getattr(error, "code", None)
+    return not isinstance(status, int) or status == 429 or status >= 500
 
 
 def get(url, headers=None, allow_private=False, timeout=FETCH_TIMEOUT_SECONDS):

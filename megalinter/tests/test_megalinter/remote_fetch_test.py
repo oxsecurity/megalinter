@@ -182,6 +182,47 @@ class ConnectedPeerTest(unittest.TestCase):
 
 
 class FetchToFileTest(unittest.TestCase):
+    def setUp(self):
+        remote_fetch.UNREACHABLE_HOSTS.clear()
+        self.addCleanup(remote_fetch.UNREACHABLE_HOSTS.clear)
+        sleep = mock.patch.object(remote_fetch.time, "sleep")
+        self.sleep = sleep.start()
+        self.addCleanup(sleep.stop)
+
+    @staticmethod
+    def http_error(status):
+        return urllib.error.HTTPError(
+            "https://rules.example.test/x", status, "error", {}, io.BytesIO(b"")
+        )
+
+    def fetch(self, answers):
+        with tempfile.TemporaryDirectory() as folder:
+            target = os.path.join(folder, ".pylintrc")
+            with mock.patch.object(
+                remote_fetch, "open_url", side_effect=answers
+            ) as open_url:
+                try:
+                    remote_fetch.fetch_to_file("https://rules.example.test/x", target)
+                except OSError as error:
+                    return open_url.call_count, error
+            with open(target, "rb") as file:
+                return open_url.call_count, file.read()
+
+    def test_server_error_is_retried(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"[MASTER]"
+        for error in (self.http_error(503), self.http_error(429), TimeoutError()):
+            self.assertEqual((2, b"[MASTER]"), self.fetch([error, response]))
+
+    def test_missing_file_is_not_retried(self):
+        calls, error = self.fetch([self.http_error(404)])
+        self.assertEqual((1, 404), (calls, error.code))
+        self.sleep.assert_not_called()
+
+    def test_server_down_is_waited_for_only_once(self):
+        self.assertEqual(3, self.fetch([ConnectionError()] * 3)[0])
+        self.assertEqual(1, self.fetch([ConnectionError()])[0])
+
     def test_private_address_is_refused_and_nothing_is_written(self):
         with tempfile.TemporaryDirectory() as folder:
             target = os.path.join(folder, ".pylintrc")
