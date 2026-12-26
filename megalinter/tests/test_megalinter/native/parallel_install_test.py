@@ -200,9 +200,13 @@ class FailedReinstallTest(NativeHomeTestCase):
             raise NativeError("not in the cache")
 
         with (
+            # The Docker images have no native lock
+            mock.patch.object(
+                installer, "load_lock", return_value={"spec_hash": spec_hash}
+            ),
             mock.patch.object(installer, "resolve_requirements", return_value=[]),
             mock.patch.dict(installer.INSTALLERS, {effective["method"]: fail}),
-            self.assertRaises(NativeError),
+            self.assertRaisesRegex(NativeError, "not in the cache"),
         ):
             native_installer.install(spec, force=True)
         self.assertEqual(({}, {}), (during[0]["installs"], during[0]["linters"]))
