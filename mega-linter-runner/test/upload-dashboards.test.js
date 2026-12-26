@@ -134,7 +134,10 @@ describe("Dashboards upload", () => {
           [200, { data: { dashboardCreate: { entityResult } } }],
           [
             200,
-            { data: { dashboardUpdate: null }, errors: [{ message: "Denied" }] },
+            {
+              data: { dashboardUpdate: null },
+              errors: [{ message: "Denied" }],
+            },
           ],
         ],
         newRelicEnv,

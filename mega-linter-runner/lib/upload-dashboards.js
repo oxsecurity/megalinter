@@ -303,7 +303,9 @@ export class DashboardUploader {
         );
       }
       if (!mutationResult.entityResult) {
-        throw new Error("New Relic dashboard error: no dashboard in the answer");
+        throw new Error(
+          "New Relic dashboard error: no dashboard in the answer",
+        );
       }
       return mutationResult.entityResult;
     };
