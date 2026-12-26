@@ -13100,7 +13100,7 @@
 </div>
 <h2 id="tofu-fmt-documentation">tofu-fmt documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>1.13.2</strong></li>
+<li>Version in MegaLinter: <strong>1.13.13</strong></li>
 <li>Visit <a href="https://opentofu.org/docs/cli/commands/fmt/" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://opentofu.org/docs/language/syntax/style/" target="_blank">How to configure tofu-fmt rules</a></li>
 </ul>
@@ -13321,7 +13321,7 @@ Global<span class="w"> </span>options<span class="w"> </span><span class="o">(</
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=ghcr.io/opentofu/opentofu</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">TERRAFORM_TOFU_FMT_VERSION</span><span class="o">=</span><span class="m">1</span>.13.2-minimal
+<span class="k">ARG</span><span class="w"> </span><span class="nv">TERRAFORM_TOFU_FMT_VERSION</span><span class="o">=</span><span class="m">1</span>.13.13-minimal
 <span class="k">FROM</span><span class="w"> </span><span class="s">ghcr.io/opentofu/opentofu:${TERRAFORM_TOFU_FMT_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">opentofu</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>opentofu<span class="w"> </span>/usr/local/bin/tofu<span class="w"> </span>/usr/bin/
 </code></pre></div></li>

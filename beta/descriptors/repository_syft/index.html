@@ -13028,7 +13028,7 @@
 </div>
 <h2 id="syft-documentation">syft documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>1.58.0</strong></li>
+<li>Version in MegaLinter: <strong>1.57.2</strong></li>
 <li>Visit <a href="https://github.com/anchore/syft#readme" target="_blank">Official Web Site</a></li>
 <li>MegaLinter uses <code>.syft.yaml</code> when found in the workspace or in its rules directories, otherwise the first of <code>.syft.yml</code> found there</li>
 </ul>
@@ -13339,7 +13339,9 @@ Use<span class="w"> </span><span class="s2">"syft [command] --help"</span><span 
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=github-tags depName=anchore/syft</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">REPOSITORY_SYFT_VERSION</span><span class="o">=</span><span class="m">1</span>.57.2
-<span class="k">RUN</span><span class="w"> </span>curl<span class="w"> </span>-sSfL<span class="w"> </span>https://raw.githubusercontent.com/anchore/syft/refs/tags/v<span class="si">${</span><span class="nv">REPOSITORY_SYFT_VERSION</span><span class="si">}</span>/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh<span class="w"> </span>-s<span class="w"> </span>--<span class="w"> </span>-b<span class="w"> </span>/usr/local/bin
+<span class="k">RUN</span><span class="w"> </span>curl<span class="w"> </span>--retry<span class="w"> </span><span class="m">5</span><span class="w"> </span>--retry-delay<span class="w"> </span><span class="m">5</span><span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span>/tmp/install-syft.sh<span class="w"> </span>https://raw.githubusercontent.com/anchore/syft/refs/tags/v<span class="si">${</span><span class="nv">REPOSITORY_SYFT_VERSION</span><span class="si">}</span>/install.sh<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>sh<span class="w"> </span>/tmp/install-syft.sh<span class="w"> </span>-b<span class="w"> </span>/usr/local/bin<span class="w"> </span><span class="s2">"v</span><span class="si">${</span><span class="nv">REPOSITORY_SYFT_VERSION</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>/tmp/install-syft.sh
 </code></pre></div></li>
 </ul>
 <h3 id="installation-without-docker-native-mode">Installation without Docker (native mode)</h3>
