@@ -149,6 +149,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - A comment or trailing comma in `package.json` no longer stops the run
     - Temporary server errors are retried when downloading remote plugins and rules ([#10122](https://github.com/oxsecurity/megalinter/issues/10122))
   - **Azure Pipelines and Bitbucket**: fixes are now pushed when `APPLY_FIXES` is written as text (ex: `PYTHON_BLACK,PYTHON_ISORT`), no longer only with `all` or a list ([#10183](https://github.com/oxsecurity/megalinter/issues/10183))
+    - Only the files updated during the run are committed
+    - Fixes are no longer pushed with **`FAIL_IF_UPDATED_SOURCES: true`**, nor on Azure Pipelines when the pull request comes from a fork
+    - When the push fails, the fixes stay as uncommitted changes, so a next step of your pipeline can commit them
   - **`skip fix`** in a commit message now also stops fixes on pull requests
     - In an existing GitHub workflow, apply the change described in [GitHub Action installation](https://megalinter.io/latest/install-github/)
   - **Linters**

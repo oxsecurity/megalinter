@@ -177,38 +177,137 @@ class updated_sources_test(unittest.TestCase):
             with self.subTest(apply_fixes=apply_fixes):
                 self.assertEqual(expect_push, self.are_fixes_pushed(apply_fixes))
 
-    def are_fixes_pushed(self, apply_fixes):
+    def test_fixes_are_not_pushed_with_fail_if_updated_sources(self):
+        for apply_fixes in ["DEMO_FIXER", ["DEMO_FIXER"], "all"]:
+            with self.subTest(apply_fixes=apply_fixes):
+                self.assertFalse(
+                    self.are_fixes_pushed(apply_fixes, fail_if_updated_sources=True)
+                )
+
+    def test_fixes_are_not_pushed_from_a_fork(self):
+        for is_fork, expect_push in [("True", False), ("False", True)]:
+            config.set_value(self.request_id, "SYSTEM_PULLREQUEST_ISFORK", is_fork)
+            with self.subTest(is_fork=is_fork):
+                self.assertEqual(expect_push, self.are_fixes_pushed("DEMO_FIXER"))
+
+    def test_only_files_updated_by_the_run_are_pushed(self):
+        # a[1].txt is also a glob matching a1.txt
+        run = self.run_reporter(
+            "DEMO_FIXER",
+            updated_sources_files=["a[1].txt"],
+            files=["a[1].txt", "a1.txt", "staged.txt"],
+            staged_files=["staged.txt"],
+        )
+        self.assertEqual(["a[1].txt"], run["pushed_files"])
+
+    def test_nothing_is_pushed_when_the_run_updates_no_file(self):
+        self.assertFalse(self.are_fixes_pushed("DEMO_FIXER", updated_sources_files=[]))
+
+    def test_updates_without_active_fixer_are_pushed_with_all_or_a_list(self):
+        for apply_fixes, expect_push in [
+            ("all", True),
+            (["DEMO_FIXER"], True),
+            ("DEMO_FIXER", False),
+        ]:
+            with self.subTest(apply_fixes=apply_fixes):
+                self.assertEqual(
+                    expect_push,
+                    self.are_fixes_pushed(
+                        apply_fixes,
+                        can_fix=False,
+                        updated_sources_baseline=None,
+                        updated_sources_files=[],
+                    ),
+                )
+
+    def test_fixes_are_kept_uncommitted_when_the_push_fails(self):
+        run = self.run_reporter(
+            "DEMO_FIXER",
+            files=["a.txt", "staged.txt"],
+            staged_files=["staged.txt"],
+            remote_exists=False,
+        )
+        self.assertEqual([], run["pushed_branches"])
+        self.assertEqual(["init"], run["local_commits"])
+        self.assertEqual(["a.txt"], run["unstaged_files"])
+        self.assertEqual(["staged.txt"], run["staged_files"])
+
+    def are_fixes_pushed(self, apply_fixes, **params):
+        run = self.run_reporter(apply_fixes, **params)
+        return run["pushed_branches"] == ["feature"]
+
+    def run_reporter(
+        self,
+        apply_fixes,
+        can_fix=True,
+        files=("a.txt",),
+        staged_files=(),
+        remote_exists=True,
+        **attributes,
+    ):
         config.set_value(self.request_id, "APPLY_FIXES", apply_fixes)
         config.set_value(self.request_id, "SYSTEM_PULLREQUEST_SOURCEBRANCH", "feature")
         linter = object.__new__(Linter)
         linter.name = "DEMO_FIXER"
         linter.descriptor_id = "DEMO"
-        linter.cli_lint_fix_arg_name = "--fix"
+        linter.cli_lint_fix_arg_name = "--fix" if can_fix else None
+        linter.cli_lint_fix_remove_args = []
+        linter.cli_executable = linter.cli_executable_fix = "demo"
         linter.manage_apply_fixes(
             {"apply_fixes": config.get_list(self.request_id, "APPLY_FIXES", "none")}
         )
+        attributes = {
+            "fail_if_updated_sources": False,
+            "updated_sources_baseline": {},
+            "updated_sources_files": ["a.txt"],
+            **attributes,
+        }
         with tempfile.TemporaryDirectory() as root_dir:
             remote = git.Repo.init(os.path.join(root_dir, "remote"), bare=True)
             repo_dir = os.path.join(root_dir, "repo")
             repo = git.Repo.init(repo_dir)
-            with open(os.path.join(repo_dir, "a.txt"), "w", encoding="utf-8") as f:
-                f.write("initial")
-            repo.index.add(["a.txt"])
+            self.write_files(repo_dir, files, "initial")
+            repo.index.add(list(files))
             repo.index.commit("init")
-            repo.create_remote("origin", remote.git_dir)
-            with open(os.path.join(repo_dir, "a.txt"), "w", encoding="utf-8") as f:
-                f.write("changed by a fixer")
+            repo.create_remote(
+                "origin",
+                remote.git_dir if remote_exists else os.path.join(root_dir, "missing"),
+            )
+            self.write_files(repo_dir, files, "changed")
+            if staged_files:
+                repo.index.add(list(staged_files))
             reporter = object.__new__(UpdatedSourcesReporter)
             reporter.report_folder = os.path.join(root_dir, "report")
             reporter.master = build_megalinter(
-                self.request_id, github_workspace=repo_dir, active_linters=[linter]
+                self.request_id,
+                github_workspace=repo_dir,
+                active_linters=[linter],
+                **attributes,
             )
             with mock.patch.object(utils, "REPO_HOME_DEFAULT", repo_dir):
                 reporter.produce_report()
             pushed_branches = [head.name for head in remote.heads]
+            result = {
+                "pushed_branches": pushed_branches,
+                "pushed_files": (
+                    remote.git.diff("--name-only", "feature~1", "feature").splitlines()
+                    if "feature" in pushed_branches
+                    else []
+                ),
+                "local_commits": [
+                    commit.message.strip() for commit in repo.iter_commits()
+                ],
+                "unstaged_files": repo.git.diff("--name-only").splitlines(),
+                "staged_files": repo.git.diff("--name-only", "--cached").splitlines(),
+            }
             repo.close()
             remote.close()
-        return pushed_branches == ["feature"]
+        return result
+
+    def write_files(self, folder, names, content):
+        for name in names:
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                f.write(content)
 
     def test_email_reporter_skips_clean_runs_by_default(self):
         self.assert_reporter_skip(EmailReporter, "EMAIL_REPORTER_SEND_SUCCESS")

@@ -167,6 +167,7 @@ class RepositoryHostSettingsTest(unittest.TestCase):
         settings = {
             "BITBUCKET_BRANCH": "main",
             "SYSTEM_PULLREQUEST_SOURCEBRANCH": "main",
+            "SYSTEM_PULLREQUEST_ISFORK": "False",
             "DEFAULT_WORKSPACE": self.outside,
             "GITHUB_OUTPUT": "file",
             "GITHUB_STEP_SUMMARY": "file",
