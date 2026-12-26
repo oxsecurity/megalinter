@@ -284,9 +284,10 @@ ENV PATH="$JAVA_HOME/bin:${PATH}"
 # grype installation
 RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
     && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
-    && rm /tmp/install-grype.sh \
+    && rm /tmp/install-grype.sh
+
 # ls-lint installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \

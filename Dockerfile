@@ -904,7 +904,7 @@ RUN curl --retry 5 --retry-delay 5 -fsSLO "https://github.com/Azure/arm-ttk/rele
   "linux/amd64")  BICEP_ARCH=musl-x64 ;; \
   "linux/arm64")  BICEP_ARCH=arm64    ;; \
 esac \
-&& curl --retry 5 --retry-delay 5 -sLo ${BICEP_EXE} "https://github.com/Azure/bicep/releases/download/v${BICEP_VERSION}/bicep-linux-${BICEP_ARCH}" \
+&& curl --retry 5 --retry-delay 5 -fsSLo ${BICEP_EXE} "https://github.com/Azure/bicep/releases/download/v${BICEP_VERSION}/bicep-linux-${BICEP_ARCH}" \
 && chmod +x "${BICEP_EXE}" \
 && mv "${BICEP_EXE}" "${BICEP_DIR}" \
 # cpplint installation
@@ -1014,7 +1014,7 @@ RUN set -eu; \
 # djlint installation
 # htmlhint installation
 # checkstyle installation
-    && curl --retry 5 --retry-delay 5 -sSL \
+    && curl --retry 5 --retry-delay 5 -fsSL \
     "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-${JAVA_CHECKSTYLE_VERSION}/checkstyle-${JAVA_CHECKSTYLE_VERSION}-all.jar" \
     --output /usr/bin/checkstyle \
 # pmd installation
@@ -1045,11 +1045,12 @@ RUN set -eu; \
     chmod a+x detekt-cli-${DETEKT_VERSION}/lib/* && \
     mv -n detekt-cli-${DETEKT_VERSION}/bin/* usr/bin && \
     mv -n detekt-cli-${DETEKT_VERSION}/lib/* usr/lib && \
-    rm -rf detekt-cli-${DETEKT_VERSION}.zip detekt-cli-${DETEKT_VERSION} \
+    rm -rf detekt-cli-${DETEKT_VERSION}.zip detekt-cli-${DETEKT_VERSION}
+
 # kubeconform installation
 # Managed with COPY --link --from=kubeconform /kubeconform /usr/bin/
 # kubescape installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \
@@ -1086,8 +1087,9 @@ RUN apk add --no-cache --virtual .lua-build-deps gcc make musl-dev lua5.3-dev re
 # cpm compiles XS modules during installation: the toolchain is only
 # needed within this RUN and evicted from the final layers
 RUN apk add --no-cache --virtual .perl-build-deps gcc make musl-dev perl-dev \
-    && curl -fsSL https://raw.githubusercontent.com/skaji/cpm/refs/tags/${PERL_PERLCRITIC_VERSION}/cpm | perl - install -g --show-build-log-on-failure --without-build --without-test --without-runtime Perl::Critic \
-    && rm -rf /root/.perl-cpm \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/cpm https://raw.githubusercontent.com/skaji/cpm/refs/tags/${PERL_PERLCRITIC_VERSION}/cpm \
+    && perl /tmp/cpm install -g --show-build-log-on-failure --without-build --without-test --without-runtime Perl::Critic \
+    && rm -rf /tmp/cpm /root/.perl-cpm \
     && apk del .perl-build-deps
 
 # phpcs installation
@@ -1176,9 +1178,10 @@ RUN dotnet tool install --allow-roll-forward --tool-path /usr/local/dotnet-tools
 # grype installation
     && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
     && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
-    && rm /tmp/install-grype.sh \
+    && rm /tmp/install-grype.sh
+
 # ls-lint installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \

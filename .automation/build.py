@@ -458,6 +458,13 @@ branding:
     return dockerfile
 
 
+# "RUN set -eu; ..." can not be appended with && to the RUN of the previous linters:
+# in "install A && set -eu; install B", a failure of A is lost at the first ";",
+# and the image is built without A
+def starts_with_shell_options(dockerfile_run: str) -> bool:
+    return re.match(r"RUN\s+(\\\s*)?set\s+-", dockerfile_run) is not None
+
+
 def build_dockerfile(
     dockerfile,
     descriptor_and_linters,
@@ -537,7 +544,10 @@ def build_dockerfile(
                     docker_other += [dockerfile_item_cmd]
                     is_docker_other_run = False
                 # RUN (start)
-                elif dockerfile_item.startswith("RUN") and is_docker_other_run is False:
+                elif dockerfile_item.startswith("RUN") and (
+                    is_docker_other_run is False
+                    or starts_with_shell_options(dockerfile_item)
+                ):
                     docker_other += [dockerfile_item]
                     is_docker_other_run = True
                 # RUN (append)
