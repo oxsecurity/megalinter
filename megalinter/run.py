@@ -5,10 +5,13 @@ Run mega-linter
 """
 
 import faulthandler
+import logging
+import sys
 import threading
 import uuid
 
 import megalinter
+from megalinter.config import ConfigurationError
 
 # musl (Alpine) gives every thread a 128 KiB stack, where glibc gives 8 MiB, and
 # CPython below 3.14.7 miscomputed its stack guard there. Deep recursion in a
@@ -32,10 +35,15 @@ def enable_crash_diagnostics() -> None:
 def main() -> None:
     enable_crash_diagnostics()
 
-    linter = megalinter.Megalinter({"cli": True, "request_id": str(uuid.uuid1())})
+    try:
+        linter = megalinter.Megalinter({"cli": True, "request_id": str(uuid.uuid1())})
 
-    # Run MegaLinter
-    linter.run()
+        # Run MegaLinter
+        linter.run()
+    except ConfigurationError as e:
+        logging.debug("Configuration error", exc_info=True)
+        logging.error(f"MegaLinter can not run: {e}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

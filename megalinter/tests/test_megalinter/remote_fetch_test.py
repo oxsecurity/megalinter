@@ -12,6 +12,7 @@ from megalinter import config, plugin_factory, remote_fetch
 from megalinter.remote_fetch import RemoteFetchBlocked
 
 PUBLIC_ADDRESS = "93.184.216.34"
+REFUSED = "not a public address|not an http"
 
 
 def resolve_to(*addresses):
@@ -302,7 +303,7 @@ class ExtendsTest(unittest.TestCase):
     def test_remote_extends_on_a_private_address_is_refused(self):
         with mock.patch.dict(os.environ, {}):
             os.environ.pop("REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS", None)
-            with self.assertRaises(RemoteFetchBlocked):
+            with self.assertRaisesRegex(config.ConfigurationError, REFUSED):
                 config.combine_config(
                     None, {"EXTENDS": "http://169.254.169.254/x.yml"}, {}, ""
                 )
@@ -316,7 +317,7 @@ class ExtendsTest(unittest.TestCase):
         ]:
             with mock.patch.dict(os.environ, {}):
                 os.environ.pop("REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS", None)
-                with self.assertRaises(RemoteFetchBlocked):
+                with self.assertRaisesRegex(config.ConfigurationError, REFUSED):
                     config.combine_config(
                         None,
                         {"EXTENDS": extends_item},
@@ -337,7 +338,7 @@ class ExtendsTest(unittest.TestCase):
                 "C:/secrets.yml",
                 "ftp://rules.example.test/x.yml",
             ]:
-                with self.assertRaisesRegex(RemoteFetchBlocked, "not an http"):
+                with self.assertRaisesRegex(config.ConfigurationError, "not an http"):
                     config.combine_config(
                         None,
                         {"EXTENDS": extends_item},

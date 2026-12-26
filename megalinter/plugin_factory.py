@@ -59,11 +59,11 @@ def load_plugin(plugin):
             utils.get_descriptor_dir() + os.path.sep + plugin.rsplit("/", 1)[1]
         )
         if "/mega-linter-plugin-" not in plugin:
-            raise Exception(
+            raise config.ConfigurationError(
                 "[Plugins] Plugin descriptor file must be hosted in a directory containing /mega-linter-plugin-"
             )
         if not descriptor_file.endswith(".megalinter-descriptor.yml"):
-            raise Exception(
+            raise config.ConfigurationError(
                 "[Plugins] Plugin descriptor file must end with .megalinter-descriptor.yml"
             )
 
@@ -72,7 +72,7 @@ def load_plugin(plugin):
             if plugin.startswith("https://"):
                 response = config.http_get_with_retry(plugin, public_only=True)
                 if response.status_code != 200:
-                    raise Exception(f"HTTP {response.status_code}")
+                    raise config.ConfigurationError(f"HTTP {response.status_code}")
                 r = response.content
             else:
                 # From file://<path>, test both <path> and /tmp/lint/<path>
@@ -80,11 +80,13 @@ def load_plugin(plugin):
                 if not os.access(plugin_path, os.R_OK):
                     plugin_path = "/tmp/lint/" + plugin_path
                     if not os.access(plugin_path, os.R_OK):
-                        raise Exception(
+                        raise config.ConfigurationError(
                             f"[Plugins] Local plugin descriptor not found or not readable {plugin}"
                         )
                 if os.stat(plugin_path).st_size == 0:
-                    raise Exception(f"[Plugins] Plugin descriptor is empty: {plugin}")
+                    raise config.ConfigurationError(
+                        f"[Plugins] Plugin descriptor is empty: {plugin}"
+                    )
                 r = open(plugin_path, "r").read()
             plugin_descriptor = yaml.safe_load(r)
             plugin_descriptor["is_plugin"] = True
@@ -105,12 +107,12 @@ def load_plugin(plugin):
                     f"{ML_DOC_URL}/plugins/#pin-a-plugin-to-a-commit"
                 )
         except Exception as e:
-            raise Exception(
+            raise config.ConfigurationError(
                 f"[Plugins] Unable to load remote plugin {plugin}:\n{str(e)}"
             )
         return descriptor_file
     else:
-        raise Exception(
+        raise config.ConfigurationError(
             "[Plugins] Plugin descriptors must follow the format"
             " https://**/mega-linter-plugin-**/**.mega-linter-descriptor.yml or"
             f" file://**/mega-linter-plugin-**/**.mega-linter-descriptor.yml (wrong value {plugin})"
@@ -219,6 +221,6 @@ def process_install(install, request_id, descriptor_id):
         stdout = utils.clean_string(process.stdout)
         logging.debug(f"[Plugins] Result ({str(return_code)}): {stdout}")
         if return_code != 0:
-            raise Exception(
+            raise config.ConfigurationError(
                 f"[Plugins] Error while running install command {command}:\n{stdout}"
             )

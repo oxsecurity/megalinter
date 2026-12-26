@@ -29,4 +29,5 @@ Steps:
    ```text
    - Add <ReporterName>: <what CI system or output format it supports, one sentence>
    ```
-7. **Branch naming**: use `user/add-<reporter-name>-reporter`
+7. **Update the `e2e` skill**: test the reporter with a fake endpoint in `.claude/skills/e2e/ci/e2e/reporters.py`, or its report file in `features.py` (table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`)
+8. **Branch naming**: use `user/add-<reporter-name>-reporter`

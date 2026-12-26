@@ -397,7 +397,7 @@ def plugin_lock_status(linters_audit, lock, lock_known=True):
 def fetch_plugin_lock(raw_url, get):
     try:
         status, text = get(plugin_lock_url(raw_url), 1)
-    except RuntimeError:
+    except config.ConfigurationError:
         return None, False
     if status == 404:
         return None, True
@@ -524,7 +524,7 @@ def check_plugin(entry, previous, get, date):
         status, text = get(raw_url, 3)
         if status != 200:
             raise PluginFetchError(f"HTTP {status} on {raw_url}")
-    except (PluginFetchError, RuntimeError) as e:
+    except (PluginFetchError, config.ConfigurationError) as e:
         return unreachable_result(base, previous, str(e))
     lock, lock_known = fetch_plugin_lock(raw_url, get)
     result = {
