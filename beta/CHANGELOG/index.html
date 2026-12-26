@@ -16873,6 +16873,7 @@
 <li><strong>phplint</strong>: the default configuration uses <code>file-extensions</code>, removing the deprecation warning printed by phplint 9.8 on every run</li>
 <li>Native mode: <strong>phplint</strong> (<code>PHP_PHPLINT</code>) no longer fails with <strong><code>APCu is not enabled</code></strong> when PHP has no APCu extension, as on most macOS and Windows machines: it stays on <strong>9.8.3</strong> until phplint releases its fix</li>
 <li>Windows: the <strong>Fixed</strong> column of the summary counts the files fixed in subfolders (it showed 0 for them)</li>
+<li>Native mode: the <code>.mega-linter.yml</code> created by <strong><code>--native-setup</code></strong> starts with <code>---</code>, so yamllint no longer reports it (<a href="https://github.com/oxsecurity/megalinter/issues/10110">#10110</a>)</li>
 <li><strong>Linter notices</strong> (such as checkov <code>--skip-framework secrets</code>) are now displayed inside the section of their linter in the console log, instead of out of context before the first linter</li>
 <li>Windows, native mode: linters no longer fail with <strong>"The command line is too long"</strong> on repositories with many files<ul>
 <li>They still run in a <strong>single command</strong>: linters running on Node, Python, Java, PHP or Ruby read their long file list from a temporary file, with <strong>no size limit</strong> unless they relaunch another program</li>
