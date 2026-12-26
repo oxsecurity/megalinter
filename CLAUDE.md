@@ -165,7 +165,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 
 - `/analyze [description]` - Step 1: gather requirements via clarifying questions
 - `/design [context]` - Step 2: produce a tech spec
-- `/implement [change]` - Step 3, the last one to call manually: apply the change (delegates to specialist skills below when applicable), test it, open the PR, run `/code-review high --fix`, then `/pr-watch-fix`
+- `/implement [change]` - Step 3, the last one to call manually: apply the change (delegates to specialist skills below when applicable), test it, open the PR, run `/code-review high --fix` in a sub-agent, then `/pr-watch-fix`
 - `/test [native] [linter or focus]` - Optional, only when called by the user: run the linter tests locally, in Docker containers or in native mode. Useful for a new linter, or to reproduce an issue. Otherwise CI runs them
 
 **Specialist skills** (used directly or delegated to from `/implement`):
@@ -180,6 +180,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/diagnose-config` - Debug `.mega-linter.yml` configuration issues
 - `/fix-security-issue [CVE or description]` - Handle CVE/vulnerability reports from trivy, osv-scanner, etc.
 - `/fix-issue [issue URL or #number]` - End-to-end GitHub issue fix: gather context, implement on a branch, commit under the user's git identity (no AI attribution), open a PR, and watch CI until green
+- `/e2e [quick|standard|full | scenarios]` - Only when called by the user: end to end tests of the published versions in a throwaway GitHub repository (features, flavors, native mode, hooks, reporters, big real project, agent plugin, sizes, durations), then issues and fix pull requests for the regressions
 - `/prepare-release [vX.Y.Z]` - Full release ceremony: update CHANGELOG (prune empty sections, collapse linter versions, backfill PR numbers), run release build, push commit and tag, guide GitHub release creation
 
 **Vendored official vendor skills** (Apache-2.0, for observability dashboard work — see `/sync-dashboards`):
@@ -187,6 +188,8 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/grafana-dashboarding`, `/grafana-promql` - from [grafana/skills](https://github.com/grafana/skills)
 - `/kibana-dashboards` - from [elastic/agent-skills](https://github.com/elastic/agent-skills)
 - `/datadog-dashboards` - from [DataDog/datadog-api-claude-plugin](https://github.com/DataDog/datadog-api-claude-plugin) (New Relic publishes no official agent skill, only an MCP server)
+
+**Keep `/e2e` up to date**: every skill, agent or direct action that changes what an end to end scenario relies on (reporter, runner option, native mode, git hooks, generated workflow, agent skills, linters of its demo project...) updates it in the same pull request. The table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md` tells what to update.
 
 ## Rules
 

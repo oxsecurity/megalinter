@@ -70,6 +70,8 @@ Read `.claude/rules/` for the conventions of the area you're touching:
    - The change is internal-only (refactor, test, build plumbing) with no user-visible impact.
 10. **Documentation**: improve descriptor metadata (`linter_text`, `linter_rules_url`, `ide`, `examples`) to drive better auto-generated docs. Zensical formatting: blank line after each heading, blank line before/after every list.
 
+11. **End to end scenarios**: check the table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`, and update the `e2e` skill when the change is in it, or adds a feature that no scenario covers. Never run `/e2e`: only the user calls it.
+
 Continue iterating until all changes are implemented. Do not stop to ask whether to continue mid-task.
 
 ## Important

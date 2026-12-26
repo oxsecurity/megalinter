@@ -150,6 +150,7 @@ docker run --rm --env TEST_CASE_RUN=true --env OUTPUT_DETAIL=detailed \
   ```text
   - Add [linter-name](linter_url) linter for <language> — <what it detects, one sentence>
   ```
+- `e2e` skill: the new linter is found in the descriptors, there is nothing to declare. Update it only when the `standard` level must test the image of this linter (table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`)
 - Branch naming: `user/add-<linter-name>`
 - Use `quick build` + `TEST_KEYWORDS=<linter>_test` in commit message body during dev
 - Last commit before PR merge must be a full build (~45 min)

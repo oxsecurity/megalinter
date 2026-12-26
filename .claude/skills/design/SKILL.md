@@ -45,6 +45,7 @@ Your goal is to design a solution and produce a technical specification. Respect
    - **Testing approach** — fixtures, local checks without Docker, and the `TEST_KEYWORDS` that CI will run.
    - **Documentation** — descriptor metadata that drives auto-generated docs (`linter_text`, `linter_rules_url`, `ide`, `examples`). Do not plan to run `make megalinter-build-with-doc`.
    - **CHANGELOG** — proposed entry under `## [beta] (master)`, or "skip" with reason (routine version bump / CVE-ignore / internal-only).
+   - **End to end scenarios** — what to update in the `e2e` skill, from the table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`, or "none".
    - **Risks & trade-offs** — performance, breaking changes, flavor membership impact.
 5. **Delegation hints for `/implement`**:
    - Descriptor authoring → `descriptor-expert` agent.
