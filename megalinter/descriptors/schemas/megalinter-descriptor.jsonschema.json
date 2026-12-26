@@ -1223,6 +1223,16 @@
             "title": "CLI Lint extra arguments (after config args)",
             "type": "array"
           },
+          "cli_lint_timeout_seconds": {
+            "default": 300,
+            "description": "Default maximum duration of the linter command, for a linter that regularly needs more than 300 seconds. LINTER_TIMEOUT_SECONDS and <LINTER_KEY>_TIMEOUT_SECONDS, set by the user, replace it",
+            "examples": [
+              900
+            ],
+            "minimum": 1,
+            "title": "CLI Lint timeout in seconds",
+            "type": "integer"
+          },
           "cli_lint_warnings_count": {
             "description": "Defines how to count warnings from log file. regex_number, regex_count, regex_sum, total_lines or sarif",
             "enum": [

@@ -62,7 +62,7 @@ description: List of common variables that you can use to customize MegaLinter b
 
 ## Linters timeout
 
-By default, a linter still running after **5 minutes** (`LINTER_TIMEOUT_SECONDS: 300`) is killed with all its child processes and reported as an error (exit code 124), while the other linters keep running. Raise the limit, override it per linter, or disable it with `0`:
+By default, a linter still running after **5 minutes** (`LINTER_TIMEOUT_SECONDS: 300`) is killed with all its child processes and reported as an error (exit code 124), while the other linters keep running. A linter known to need more time has a higher default, displayed in its documentation page (15 minutes for grype). Raise the limit, override it per linter, or disable it with `0`:
 
 ```yaml
 LINTER_TIMEOUT_SECONDS: 3600 # Kill any linter still running after 1 hour

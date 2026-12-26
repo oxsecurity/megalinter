@@ -24838,7 +24838,7 @@
       "name": "REPOSITORY_GRYPE_TIMEOUT_SECONDS",
       "type": "integer",
       "title": "REPOSITORY_GRYPE: Timeout in seconds",
-      "description": "REPOSITORY_GRYPE: Maximum duration in seconds of the REPOSITORY_GRYPE run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
+      "description": "REPOSITORY_GRYPE: Maximum duration in seconds of the REPOSITORY_GRYPE run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 900). Set 0 to disable the timeout",
       "examples": [
         3600,
         0

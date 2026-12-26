@@ -256,6 +256,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **`WEBHOOK_REPORTER_URL`**, which usually contains the webhook secret
     - A linter that needs one of them can still receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
   - **LLM Advisor works with local models without an API key**: with `LLM_PROVIDER: ollama` or `huggingface`, it was silently disabled unless the API key of some provider was set
+  - **grype no longer fails at random after 5 minutes**: preparing its vulnerability database can take that long on a CI runner, so its default time limit is now **15 minutes**. `REPOSITORY_GRYPE_TIMEOUT_SECONDS` and `LINTER_TIMEOUT_SECONDS` still replace it. Fixes [#10141](https://github.com/oxsecurity/megalinter/issues/10141)
   - **Markdownlint** now uses your `.markdownlint.jsonc`, `.markdownlint.yaml` or `.markdownlint.yml` file, not only `.markdownlint.json`. Fixes [#2056](https://github.com/oxsecurity/megalinter/issues/2056)
     - `.markdownlint.json` still comes first: a repository where it is found (workspace root, `.github/linters` or `.config`) keeps the same rules
     - Otherwise MegaLinter takes the first of `.markdownlint.jsonc`, `.markdownlint.yaml` and `.markdownlint.yml` found in these folders, then the bundled rules

@@ -180,6 +180,8 @@ class Linter:
         self.last_return_code = None
         self.no_config_if_fix = False
         self.cli_lint_extra_args = []  # Extra arguments to send to cli every time
+        # Replaces DEFAULT_LINTER_TIMEOUT_SECONDS for a linter that needs more time
+        self.cli_lint_timeout_seconds = DEFAULT_LINTER_TIMEOUT_SECONDS
         # Native mode: arguments enabling the linter's own cache ({{LINTER_CACHE_DIR}})
         self.cli_lint_cache_args = []
         # Native mode: the files linted without any problem are not linted again while
@@ -1079,7 +1081,7 @@ class Linter:
 
     # Resolve the maximum lint command duration from <LINTER_KEY>_TIMEOUT_SECONDS,
     # falling back to the global LINTER_TIMEOUT_SECONDS, then to
-    # DEFAULT_LINTER_TIMEOUT_SECONDS (300). An explicit 0 disables the timeout
+    # cli_lint_timeout_seconds of the descriptor (300 when not declared). An explicit 0 disables the timeout
     # entirely (for repositories that legitimately need very long linter runs).
     # An invalid value (not a positive integer or 0) is ignored with a warning,
     # and the next variable in the list is tried
@@ -1106,8 +1108,12 @@ class Linter:
                 self.timeout_seconds = timeout_value
             self.timeout_config_var = timeout_var
             return
-        self.timeout_seconds = DEFAULT_LINTER_TIMEOUT_SECONDS
-        self.timeout_config_var = "LINTER_TIMEOUT_SECONDS (default)"
+        self.timeout_seconds = self.cli_lint_timeout_seconds
+        self.timeout_config_var = (
+            "LINTER_TIMEOUT_SECONDS (default)"
+            if self.timeout_seconds == DEFAULT_LINTER_TIMEOUT_SECONDS
+            else f"{self.name}_TIMEOUT_SECONDS (default)"
+        )
 
     # If linter is activated only if some file is found, and config file has been overridden
     # ->  add it to the files to check
