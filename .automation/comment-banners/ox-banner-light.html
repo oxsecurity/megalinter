@@ -8,31 +8,43 @@
     <link rel="stylesheet" href="theme.css" />
     <style>
       .banner {
-        padding-left: 58px;
-        background: #f7f7ff;
-        box-shadow: inset 0 0 0 2px #dcdffb;
+        justify-content: space-between;
+        padding: 0 44px 0 60px;
+        background:
+          radial-gradient(ellipse 30% 110% at 80% 115%, rgb(240 165 242 / 85%) 0%, rgb(240 165 242 / 0%) 100%),
+          linear-gradient(
+            97deg,
+            #f7f7ff 46%,
+            #f3e4fd 58%,
+            #d9b0f8 69%,
+            #9a78f6 81%,
+            #4a49f2 92%,
+            #1f38ec 100%
+          );
         color: #061c37;
-        font-size: 42px;
+        font-size: 44px;
       }
-      img {
-        height: 72px;
-        margin-left: 30px;
-      }
-      .hero {
+      /* Keeps the edge of the banner visible on a white page */
+      .banner::after {
+        content: "";
         position: absolute;
-        top: 0;
-        right: 0;
+        inset: 0;
+        border-radius: 32px;
+        box-shadow: inset 0 0 0 2px rgb(63 17 247 / 14%);
+      }
+      .provider {
         display: flex;
         align-items: center;
-        justify-content: center;
-        width: 600px;
-        height: 180px;
-        border-radius: 32px;
+        gap: 26px;
+      }
+      .provider img {
+        height: 66px;
       }
       .button {
         padding: 0 48px;
         border-radius: 14px;
         background: #c6f43c;
+        box-shadow: 0 8px 24px rgb(6 28 55 / 18%);
         font-size: 36px;
         font-weight: 700;
         line-height: 94px;
@@ -41,9 +53,8 @@
   </head>
   <body>
     <div class="banner">
-      MegaLinter is provided by
-      <img src="ox-logo.svg" alt="OX Security" />
-      <div class="hero"><span class="button">Learn more &#8594;</span></div>
+      <div class="provider">MegaLinter is provided by <img src="ox-logo.svg" alt="OX Security" /></div>
+      <span class="button">Learn more &#8594;</span>
     </div>
   </body>
 </html>
