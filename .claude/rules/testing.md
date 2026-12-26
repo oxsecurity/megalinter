@@ -36,3 +36,5 @@ globs: ["megalinter/tests/**/*.py", ".automation/test/**"]
 ## Test Utilities
 - Use `megalinter.utilstest` helpers: `linter_test_setup()`, `test_linter_success()`, `test_linter_failure()`
 - Initialize tests with `linter_test_setup({"request_id": str(uuid.uuid1())})`
+- Native mode tests also run inside the Docker images, which do not contain `megalinter/descriptors/native-locks` (`.dockerignore`): mock `load_lock` instead of reading a real lock
+- Check that every `TEST_KEYWORDS` matches a test file of the branch: a keyword without any test makes the CI job fail with `no tests ran`
