@@ -132,6 +132,7 @@ linters:
     cli_sarif_args:
       - -f
       - json
+    sarif_whole_output: true
     cli_help_arg_name: "--help"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "In .* line .*:.*\\n"
