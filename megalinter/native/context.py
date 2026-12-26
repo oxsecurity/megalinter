@@ -110,7 +110,11 @@ def find_git_bash():
     git = shutil.which("git")
     candidates = []
     if git:
-        git_root = os.path.dirname(os.path.dirname(os.path.abspath(git)))
+        git_folder = os.path.dirname(os.path.abspath(git))
+        git_root = os.path.dirname(git_folder)
+        # In a git hook, git itself comes from <root>/mingw64/libexec/git-core
+        if os.path.basename(git_folder).lower() == "git-core":
+            git_root = os.path.dirname(os.path.dirname(git_root))
         candidates += [
             os.path.join(git_root, "bin", "bash.exe"),
             os.path.join(git_root, "usr", "bin", "bash.exe"),
@@ -119,6 +123,7 @@ def find_git_bash():
         base = os.environ.get(variable)
         if base:
             candidates.append(os.path.join(base, "Git", "bin", "bash.exe"))
+            candidates.append(os.path.join(base, "Programs", "Git", "bin", "bash.exe"))
     for candidate in candidates:
         if os.path.isfile(candidate) and not is_wsl_launcher(candidate):
             return candidate

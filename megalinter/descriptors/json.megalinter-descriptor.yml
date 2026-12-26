@@ -11,11 +11,14 @@ file_extensions:
 linters:
   # JSONLINT
   - linter_name: jsonlint
-    native_results_cache: {}
+    native_results_cache:
+      config_path_properties:
+        - validate
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^File: "
     can_output_sarif: true
     cli_sarif_args:
       - "--compact"
-      - "--continue"
     sarif_text_regex: '^(?P<path>.+): line (?P<line>\d+), col (?P<column>\d+), (?P<message>.+)\.$'
     sarif_text_rule_id: json-syntax
     sarif_whole_output: true
@@ -52,6 +55,7 @@ linters:
       - .jsonlintrc.yml
     cli_lint_extra_args:
       - --quiet
+      - --continue
     cli_lint_mode_project_exclude_arg_name: ""
     cli_lint_mode_project_exclude_arg_value: "!**/{{DIR}}/**"
     cli_lint_mode_project_exclude_config_key: "patterns"
@@ -151,6 +155,7 @@ linters:
       - "prettier --config .prettierrc.json --write myfile.json" # format
   - class: NpmPackageJsonLintLinter
     linter_name: npm-package-json-lint
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_whole_output: true
     linter_text: |
@@ -207,6 +212,13 @@ linters:
     cli_lint_mode_project_extra_args_after:
       - .
     cli_help_arg_name: --help
+    common_linter_errors:
+      - identifier: JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED
+        regex: "Cannot find module 'npm-package-json-lint-config-default'"
+        message: |-
+          The deprecated `npm-package-json-lint-config-default` package is no longer bundled with MegaLinter.
+          Resolution: in your `.npmpackagejsonlintrc.json`, replace the `extends` property by the rules of the
+          MegaLinter default configuration: https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json
     test_folder: npm_package_json_lint
     examples:
       - "npmPkgJsonLint ."
@@ -215,13 +227,9 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=npm-package-json-lint
-          ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
-        - |-
-          # renovate: datasource=npm depName=npm-package-json-lint-config-default
-          ARG NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION=10.0.0
+          ARG NPM_PACKAGE_JSON_LINT_VERSION=11.6.0
       npm:
         - "npm-package-json-lint@${NPM_PACKAGE_JSON_LINT_VERSION}"
-        - "npm-package-json-lint-config-default@${NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION}"
     supported_platforms:
       platform:
         - linux/amd64

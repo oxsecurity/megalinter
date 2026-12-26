@@ -1,50 +1,148 @@
 ---
 name: e2e
-description: End to end tests of MegaLinter that unit tests and linter container tests can not cover, one scenario per feature. Today there is one scenario - the MegaLinter training course walked as a learner (a fork of megalinter-training, each lab's prompts sent to a real headless coding agent, GitHub driven for real, every screenshot looked at, defects fixed in the repository that owns them). Use when the user asks for an end to end / e2e test, to walk the labs, to test the training, to validate the course before a release, or when a MegaLinter change is too broad for training-impact to settle by reading.
-argument-hint: "<training> [scenario arguments]"
-allowed-tools: Bash Read Write Edit Grep Glob
+description: End to end tests of the published MegaLinter and mega-linter-runner, in a throwaway GitHub repository created with the connected gh account - generated workflow in a real pull request, features, flavors, standalone images, native mode, git hooks, reporters, custom flavors, a big real project, the Claude Code plugin, image sizes and durations compared with the last release. Reports the regressions, then opens issues and fix pull requests. One more scenario, training, walks the free MegaLinter training as a learner, with real coding agents.
+disable-model-invocation: true
+allowed-tools: Bash Read Grep Glob Edit Write AskUserQuestion Monitor Skill Agent
+argument-hint: "[quick|standard|full | scenario names] [megalinter=beta] [runner=beta] [reference=latest] [no-local] | training [level] [agent]"
 metadata:
   internal: true
 ---
 
-# End to end tests
+Test what users really get: the **published** Docker images, GitHub Action, npm and PyPI packages. Unmerged code is tested by the CI of its pull request, not here.
 
-Unit tests prove a function, linter tests prove a linter in its image. Neither proves that a person
-following written instructions, with a coding agent, on real GitHub, ends where the
-instructions say. A scenario here does the whole thing for real and reports what broke.
+Everything runs on the GitHub-hosted runners of a public test repository, created for the run. Only the `local-native`, `claude-plugin` and `training` scenarios run on this computer.
 
-## Pick the scenario
+Read [scenarios.md](scenarios.md) before a run: what each scenario proves, and its traps.
 
-| Scenario                                 | Use when                                                                                                                                                                                           | Cost                    |
-|:-----------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------|
-| [training](scenarios/training/README.md) | The user asks to test the training, walk the labs, run the course or a level end to end, validate the course before a release, or a MegaLinter change is too broad for `training-impact` to settle | One level to a full day |
+## Levels
 
-## Rules for every scenario
+| Scenario           | quick          | standard                   | full             |
+|--------------------|----------------|----------------------------|------------------|
+| `images`           | flavors        | flavors and linter images  | same as standard |
+| `install`          | yes            | yes                        | yes              |
+| `pull-request`     | yes            | yes                        | yes              |
+| `features`         | yes            | yes                        | yes              |
+| `native`           | Linux, Windows | Linux, ARM, macOS, Windows | same as standard |
+| `configuration`    |                | yes                        | yes              |
+| `edge-cases`       |                | yes                        | yes              |
+| `options`          |                | yes                        | yes              |
+| `merge-requests`   |                | yes                        | yes              |
+| `reporters`        |                | yes                        | yes              |
+| `performance`      |                | yes                        | yes              |
+| `hooks`            |                | yes                        | yes              |
+| `custom-flavor`    |                | yes                        | yes              |
+| `flavors`          |                | 4 main flavors             | every flavor     |
+| `standalone`       |                | 6 linters                  | every linter     |
+| `heavy-repository` |                | Docker and native runs     | and every linter |
+| `local-native`     |                | yes                        | yes              |
+| `claude-plugin`    |                | yes                        | yes              |
 
-- **The branch under test is pushed first.** CI jobs clone it from GitHub: an unpushed fix is not tested
-- **Run long scenarios in the background** and watch their `[FAIL]` lines. Never edit a script while it
-  runs (bash reads it as it goes): fix it after the run, then replay the steps the scenario documents
-- **A check that cannot run says SKIP with the reason, never OK.** A wrong expectation found during a
-  run is fixed in the script and written in the scenario `README.md` traps, not only in the report
-- **Each run writes its report.** A text report (Markdown, no image) may be committed in the `reports/`
-  folder of its scenario. Screenshots, videos and full run outputs are never committed: they go to
-  `e2e-report/<scenario>/<run>/` of the working copy, which git ignores
-- **Show the results in a claude.ai artifact** when the run captured screens: one page for the batch of
-  runs, with each step, its captures and every check, published with the claude-artifacts server and
-  private to the user until they share it. Give the user the link and put it in the Pull Request
-- **Clean up** what the run created (throwaway forks, Level 3 repositories, ghcr packages) once the report is
-  written, unless the user wants to look at them
-- **Use throwaway accounts and repositories only.** No customer name or private repository in a report,
-  a commit or a Pull Request. Secrets go in repository secrets, never in a file
-- **Throwaway GitHub repositories are public**: GitHub-hosted runners are free there, and the course
-  itself asks learners for public forks
-- **Never automate a sign-in** and never send keystrokes to a window found by its title: the user
-  signs in to the browser, the run reuses the session
+`pull-request` uses the files generated by `install`, and `reporters` the pull request of `pull-request`: the driver adds and orders them. The other scenarios run at the same time.
 
-## Add a scenario
+`training` is in no level and is unknown to the driver: it runs only when the user names it, see [Training scenario](#training-scenario).
 
-Create `scenarios/<name>/` with a `README.md` (what it proves, prerequisites, process, traps), a
-`reference/runbook.md` for the long procedure, `scripts/` and `reports/`, then add a row to the table
-above and to the `description` and `argument-hint` of this file.
+## Local runs
+
+Calling `/e2e` is the explicit request required by `CLAUDE.md` to run linters on this computer, for `local-native` and `claude-plugin`: native mode, in a temporary `MEGALINTER_HOME` removed at the end. The learner agent of `training` also runs native mode here, as the labs ask. **Never use Docker on this computer**, in any scenario. With `no-local`, nothing is installed here (`--no-local`): the `native` scenario runs the same checks as `local-native` on the Linux, ARM, macOS and Windows runners of GitHub.
+
+`claude-plugin` opens real Claude Code sessions, that use the subscription of the user. They run in a test profile of its own, `megalinter-e2e-claude` in `%LOCALAPPDATA%` (`~/.local/share` elsewhere, or the folder of `E2E_CLAUDE_PROFILE`), without the settings, tokens and container engine of the user. Only the user can sign in to it, once: ask them to run `claude auth login` with `CLAUDE_CONFIG_DIR` set to this folder when the scenario is skipped for this reason. `training` uses the same folder for its learner: never run both at the same time.
+
+## Process
+
+For every scenario except `training`. `DRIVER` is `python .claude/skills/e2e/scripts/e2e.py`, called from a checkout of `main` up to date.
+
+### 1. Start
+
+Map `$ARGUMENTS` to the options (default level: `standard`):
+
+```bash
+DRIVER start --level standard --megalinter beta --runner beta --reference latest
+DRIVER start --scenarios native,hooks --no-local     # some scenarios only
+```
+
+It prints the run identifier and the repository `megalinter-e2e-<run>`. Give the link to the user.
+
+### 2. Run
+
+```bash
+DRIVER run <run>
+```
+
+Run it in the background: it lasts about 15 minutes in `standard`, more when the jobs wait for a runner. `full` is much longer: one job alone lints the heavy repository with every linter, twice, for 25 minutes. It prints a line for each scenario, then its failures and warnings.
+
+### 3. Confirm the failures
+
+A failure counts once it happened **twice**. Run the scenarios with a `FAIL` again:
+
+```bash
+DRIVER run <run> --only features,native
+```
+
+For `pull-request`, start another run with `--scenarios pull-request`: it can not be replayed in the same repository.
+
+Then find the cause in the logs, in `~/.megalinter-e2e/<run>/results/<scenario>/<attempt>/`, and in the sources. Sort each failure and warning:
+
+- **Bug or regression of MegaLinter** → step 5
+- **Wrong expectation of a scenario** → fix the script here, add the trap to `scenarios.md`, update the test repository with `DRIVER sync <run>`, and run the scenario again
+- **Outage** (registry, runner, rate limit) → run again later. Never report it as a bug
+
+### 4. Report
+
+```bash
+DRIVER report <run>
+```
+
+It writes `reports/<run>-<version>.md` and the line of the run in `history/runs.jsonl`, which the next runs are compared with. Show the user the result, the confirmed failures, and the measures over the thresholds.
+
+### 5. Issues and fixes
+
+For each confirmed bug or regression:
+
+1. Search the open **and** closed issues and pull requests of `oxsecurity/megalinter`. If one exists, use it
+2. Otherwise create an issue: the versions, a minimal reproduction, the expected and actual results, and the link to the job. No secret, no local path, no personal detail
+3. Fix it in its own branch and worktree from `origin/main`, one pull request by root cause, following every phase of `.claude/skills/implement/SKILL.md`, with `Fixes #<issue>` in the description. Never merge it
+4. When the cause is unclear or the fix is a choice between behaviors, leave the issue and ask the user. Read **Expected behaviors** in `scenarios.md` first: a surprising result can be intended
+
+A performance or size regression can be the price of a wanted change (new linter version, bigger tool): find what changed before calling it a bug.
+
+A fix is proven only after its merge, once `beta` is published again: run the scenario in a new run then.
+
+### 6. Save the results
+
+Commit the report, the history line and the corrected scenarios in a branch, and open a pull request. No `CHANGELOG.md` entry for results alone.
+
+### 7. Close
+
+```bash
+DRIVER close <run>
+```
+
+It removes the secrets of the test repository, **renames** it with an `-old-<MMDD>` suffix, then **archives** it. The gh account can not delete repositories: never ask for this permission.
+
+A run that failed keeps its repository, used by its issues. Close it with `--force` once a later run proved the fixes. `DRIVER list` shows the runs still open: close the ones that are no longer useful.
+
+## Training scenario
+
+`/e2e training [level] [agent]` walks the free course [megalinter-training](https://github.com/oxsecurity/megalinter-training) as a learner: the prompts of each lab are sent to a real coding agent in a throwaway fork, GitHub is driven for real, and every screenshot is looked at. Use it before a release, or when a change is too broad for the `training-impact` skill to settle by reading. One level takes from an hour to a full day.
+
+It has its own procedure, scripts and reports. Read [scenarios/training/README.md](scenarios/training/README.md) and follow it instead of the process above:
+
+- **It tests the skills of `main`**, what a learner installs. To walk with the skills of a branch, push the branch first, then name it in `E2E_PLUGIN_REF` (VS Code driver)
+- **Its reports** go to `scenarios/training/reports/`, in Markdown without images. Screenshots, videos and logs stay in `e2e-report/`, which git ignores. Nothing is added to `history/runs.jsonl`
+- **A lab that was not walked is "not covered"**, never "OK"
+- **Defects are fixed in the repository that owns them**, one pull request by repository, cross-linked
+- **Publish the results page** when the run captured screens, and give its link to the user, who decides to share it
+- **Its throwaway fork and repositories** are not created by the driver, and `close` does not touch them. The scenario deletes only the ones it marked in their description, which needs the `delete_repo` scope: only the user can add it. Without it, rename them as its README explains
+- **Never sign in for the user**, and never send keystrokes to a window found by its title
+
+## Real services
+
+The reporters talk to fake endpoints in the job. To also test real services, the user adds their variables in the `.env` file of the main checkout, prefixed with `E2E_SERVICE_` (example: `E2E_SERVICE_JIRA_URL`). They become a secret of the test repository, whose logs are public: use accounts made for tests, and revoke them if a log shows a value.
+
+## Safety
+
+- The test repositories are **public**: made-up sources only, never a customer name, a real secret or a file of the user
+- Only touch the repositories created by the driver, or by the `training` scenario, never another repository of the account
+- Never publish an image or a package from a scenario: it would stay after the test repository. In `training`, the labs of Level 3 publish some: remove them at the end
 
 $ARGUMENTS

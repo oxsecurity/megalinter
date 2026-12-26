@@ -21,6 +21,7 @@ from megalinter.utils import normalize_log_string
 class SarifReporter(Reporter):
     name = "SARIF"
     scope = "mega-linter"
+    is_local = True
     report_type = "simple"
 
     def __init__(self, params=None):
@@ -89,6 +90,9 @@ class SarifReporter(Reporter):
                         )
                         logging.error(str(e))
                 if load_ok is True:
+                    # Some linters write their SARIF file without normalizing it
+                    for run in linter_sarif_obj["runs"]:
+                        utils_sarif.add_missing_result_locations(run, linter)
                     # append to global megalinter sarif run
                     runs_by_linter += [
                         (linter.name, run) for run in linter_sarif_obj["runs"]

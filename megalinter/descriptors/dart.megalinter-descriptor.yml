@@ -9,8 +9,13 @@ install:
       # renovate: datasource=github-tags depName=sgerrand/alpine-pkg-glibc
       ARG ALPINE_GLIBC_PACKAGE_VERSION=2.34-r0
     - ENV LANG=C.UTF-8
+    - ARG TARGETPLATFORM
     - |
-      RUN ALPINE_GLIBC_BASE_URL="https://github.com/sgerrand/alpine-pkg-glibc/releases/download" && \
+      RUN case ${TARGETPLATFORM} in \
+        "linux/arm64") \
+          apk add --no-cache gcompat ;; \
+        *) \
+          ALPINE_GLIBC_BASE_URL="https://github.com/sgerrand/alpine-pkg-glibc/releases/download" && \
           ALPINE_GLIBC_BASE_PACKAGE_FILENAME="glibc-$ALPINE_GLIBC_PACKAGE_VERSION.apk" && \
           ALPINE_GLIBC_BIN_PACKAGE_FILENAME="glibc-bin-$ALPINE_GLIBC_PACKAGE_VERSION.apk" && \
           ALPINE_GLIBC_I18N_PACKAGE_FILENAME="glibc-i18n-$ALPINE_GLIBC_PACKAGE_VERSION.apk" && \
@@ -47,11 +52,18 @@ install:
           rm \
               "$ALPINE_GLIBC_BASE_PACKAGE_FILENAME" \
               "$ALPINE_GLIBC_BIN_PACKAGE_FILENAME" \
-              "$ALPINE_GLIBC_I18N_PACKAGE_FILENAME"
+              "$ALPINE_GLIBC_I18N_PACKAGE_FILENAME" ;; \
+      esac
 linters:
   # Dart Analyzer
   - class: DartAnalyzerLinter
     linter_name: dartanalyzer
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "([0-9]+) issues? found"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--format=json"
@@ -153,8 +165,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # https://github.com/sgerrand/alpine-pkg-glibc does not appear to be compatible with ARM or uses older versions of glibc.
-        #- linux/arm64
+        - linux/arm64
     ide:
       idea:
         - name: dart-jetbrains-plugin

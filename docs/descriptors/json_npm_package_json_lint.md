@@ -32,7 +32,7 @@ npm-package-json-lint also runs [without Docker](https://megalinter.io/beta/inst
 
 ## npm-package-json-lint documentation
 
-- Version in MegaLinter: **11.4.0**
+- Version in MegaLinter: **11.6.0**
 - Visit [Official Web Site](https://npmpackagejsonlint.org/){target=_blank}
 - See [How to configure npm-package-json-lint rules](https://npmpackagejsonlint.org/docs/configuration){target=_blank}
 - MegaLinter uses `.npmpackagejsonlintrc.json` when found in the workspace or in its rules directories, otherwise the first of `.npmpackagejsonlintrc`, `.npmpackagejsonlintrc.yaml`, `.npmpackagejsonlintrc.yml`, `.npmpackagejsonlintrc.js`, `.npmpackagejsonlintrc.cjs`, `npmpackagejsonlint.config.js`, `npmpackagejsonlint.config.cjs` found there
@@ -64,7 +64,7 @@ npm-package-json-lint also runs [without Docker](https://megalinter.io/beta/inst
 | JSON_NPM_PACKAGE_JSON_LINT_CONFIG_FILE                  | npm-package-json-lint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                        | `.npmpackagejsonlintrc.json`, then `.npmpackagejsonlintrc`, `.npmpackagejsonlintrc.yaml`, `.npmpackagejsonlintrc.yml`, `.npmpackagejsonlintrc.js`, `.npmpackagejsonlintrc.cjs`, `npmpackagejsonlint.config.js`, `npmpackagejsonlint.config.cjs` |
 | JSON_NPM_PACKAGE_JSON_LINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                                                                                                                                                                                                 |
 | JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                                                                                                                                                                                                         |
-| JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                                                                                                                                                                                                             |
+| JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                                                                                                                                                                                                             |
 | JSON_NPM_PACKAGE_JSON_LINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                                                                                                                                                                                                           |
 | JSON_NPM_PACKAGE_JSON_LINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['npmPkgJsonLint']`                                                                                                                                                                                                                            |
 
@@ -72,14 +72,14 @@ npm-package-json-lint also runs [without Docker](https://megalinter.io/beta/inst
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |                                                                                                                                                                                             Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       133        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages          |        99        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)         | Optimized for C, C++, C# or VB based projects            |        67        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnet/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnet) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        81        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/) | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        68        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-javascript/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-javascript) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/) | Optimized for Salesforce based projects                  |        59        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-salesforce/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-salesforce) |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages          |        97        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)         | Optimized for C, C++, C# or VB based projects            |        65        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/) | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        67        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/) | Optimized for Salesforce based projects                  |        58        |
 
 ## Behind the scenes
 
@@ -146,14 +146,11 @@ npmPkgJsonLint --configFile .npmpackagejsonlintrc.json .
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=npm-package-json-lint
-ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
-# renovate: datasource=npm depName=npm-package-json-lint-config-default
-ARG NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION=10.0.0
+ARG NPM_PACKAGE_JSON_LINT_VERSION=11.6.0
 ```
 
 - NPM packages (node.js):
-  - [npm-package-json-lint@11.4.0](https://www.npmjs.com/package/npm-package-json-lint/v/11.4.0)
-  - [npm-package-json-lint-config-default@10.0.0](https://www.npmjs.com/package/npm-package-json-lint-config-default/v/10.0.0)
+  - [npm-package-json-lint@11.6.0](https://www.npmjs.com/package/npm-package-json-lint/v/11.6.0)
 
 ### Installation without Docker (native mode)
 
@@ -178,8 +175,29 @@ NATIVE_LINTERS: [JSON_NPM_PACKAGE_JSON_LINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JSON_NPM_PACKAGE_JSON_LINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "npm-package-json-lint@11.4.0" "npm-package-json-lint-config-default@10.0.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "npm-package-json-lint@11.6.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
+
+
+## Known errors and resolutions
+
+When this linter fails for a known non-lint reason (remote service unavailable, malformed config, missing credentials, etc.), MegaLinter detects the pattern below in the linter output and surfaces the matching guidance.
+
+### JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED
+
+**Detection pattern (regex):**
+
+```text
+Cannot find module 'npm-package-json-lint-config-default'
+```
+
+**Resolution guidance:**
+
+```text
+The deprecated `npm-package-json-lint-config-default` package is no longer bundled with MegaLinter.
+Resolution: in your `.npmpackagejsonlintrc.json`, replace the `extends` property by the rules of the
+MegaLinter default configuration: https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json
+```
 

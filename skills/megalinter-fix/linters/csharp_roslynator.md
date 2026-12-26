@@ -9,6 +9,7 @@
 - Rules index: <https://josefpihrt.github.io/docs/roslynator/analyzers>
 - Rules configuration: <https://josefpihrt.github.io/docs/roslynator/configuration>
 - How to disable rules inline: <https://josefpihrt.github.io/docs/roslynator/how-to-suppress-diagnostic>
+- Error line format (regex): `([0-9]+) diagnostics? found`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `CSHARP_ROSLYNATOR` to fully disable this linter
   - `CSHARP_ROSLYNATOR_DISABLE_ERRORS: true`: keep the linter active but non-blocking

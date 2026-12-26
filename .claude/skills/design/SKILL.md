@@ -24,6 +24,7 @@ Your goal is to design a solution and produce a technical specification. Respect
    - Descriptor schema: `megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json`.
 3. **Design the solution**:
    - **Descriptor-first**: enumerate every property to set/change. Maximize coverage — see the full catalog in `.claude/agents/descriptor-expert.md` and `.claude/rules/descriptors.md`.
+   - **No hardcoded linter information**: when a behavior depends on the linter, design a new descriptor property named after the capability, read by the core and propagated by `.automation/build.py`, never a list of linter names in Python code, scripts, workflows or the runner (see `.claude/rules/descriptors.md`).
    - **Generated artifacts**: identify what `make megalinter-build` will regenerate (per-linter Dockerfiles in `linters/`, per-flavor Dockerfiles in `flavors/`, test classes in `megalinter/tests/test_megalinter/linters/`, schemas under `megalinter/descriptors/schemas/`). Do NOT design edits to those generated files — design the source change that produces them.
    - **Custom Python class**: only when YAML can't express it; minimal overrides (`build_lint_command`, `before_lint_files`, `complete_command_line`, `build_version_command`).
    - **Config**: every new option goes through `megalinter.config.get(request_id, "VAR", default)`. Document user-facing env vars in the descriptor's `variables` block.
@@ -41,10 +42,11 @@ Your goal is to design a solution and produce a technical specification. Respect
    - **Descriptor property table** — every property to set, with values.
    - **Dependencies** — packages, versions, datasources.
    - **Platforms** — amd64/arm64 plan and any install overrides.
-   - **Testing approach** — fixtures and the Docker command that will validate.
+   - **Testing approach** — fixtures, local checks without Docker, and the `TEST_KEYWORDS` that CI will run.
    - **Documentation** — descriptor metadata that drives auto-generated docs (`linter_text`, `linter_rules_url`, `ide`, `examples`). Do not plan to run `make megalinter-build-with-doc`.
    - **CHANGELOG** — proposed entry under `## [beta] (master)`, or "skip" with reason (routine version bump / CVE-ignore / internal-only).
    - **Training impact** — load `training-impact`: the labs touched, the seeded issues at risk, and whether a course Pull Request is needed (`training-update`). State "None" when none.
+   - **End to end scenarios** — what to update in the `e2e` skill, from the table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`, or "none".
    - **Risks & trade-offs** — performance, breaking changes, flavor membership impact.
 5. **Delegation hints for `/implement`**:
    - Descriptor authoring → `descriptor-expert` agent.
@@ -52,6 +54,8 @@ Your goal is to design a solution and produce a technical specification. Respect
    - Test validation → `test-debugger` agent.
    - Python review → `code-reviewer` agent.
    - Relevant specialist skill: `/add-linter`, `/add-flavor`, `/add-reporter`, `/update-linter-version`, `/fix-security-issue`, `/review-descriptor`.
+
+End by telling the user to run `/implement` once the specification suits them: it is the last manual step, and goes up to a green pull request (tests, commit, review, CI).
 
 ## Important
 

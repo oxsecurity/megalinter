@@ -32,7 +32,7 @@ phplint runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## phplint documentation
 
-- Version in MegaLinter: **9.8.3**
+- Version in MegaLinter: **9.8.4**
 - Visit [Official Web Site](https://github.com/overtrue/phplint#readme){target=_blank}
 - See [How to configure phplint rules](https://github.com/overtrue/phplint/blob/main/docs/configuration.md#configuration){target=_blank}
 - MegaLinter uses `.phplint.yml` when found in the workspace or in its rules directories, otherwise the first of `.phplint.php`, `.phplint.yaml`, `.phplint.json`, `.phplint.dist.php`, `.phplint.dist.yaml`, `.phplint.dist.yml`, `.phplint.dist.json` found there
@@ -61,7 +61,7 @@ phplint runs [without Docker](https://megalinter.io/beta/install-native/): add `
 | PHP_PHPLINT_CONFIG_FILE                  | phplint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                      | `.phplint.yml`, then `.phplint.php`, `.phplint.yaml`, `.phplint.json`, `.phplint.dist.php`, `.phplint.dist.yaml`, `.phplint.dist.yml`, `.phplint.dist.json` |
 | PHP_PHPLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                                                                                                             |
 | PHP_PHPLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                                                                                                                     |
-| PHP_PHPLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                                                                                                                         |
+| PHP_PHPLINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                                                                                                                         |
 | PHP_PHPLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                                                                                                                       |
 | PHP_PHPLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['phplint']`                                                                                                                                               |
 
@@ -69,11 +69,11 @@ phplint runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       133        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        99        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        58        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |
 
 ## Behind the scenes
 
@@ -154,15 +154,34 @@ ENV COMPOSER_HOME=/usr/local/composer
 ENV PATH="/usr/local/composer/vendor/bin:${PATH}"
 # Linter install
 # renovate: datasource=packagist depName=overtrue/phplint
-ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.3
+ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.4
 # renovate: datasource=packagist depName=bartlett/sarif-php-converters
-ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.8.2
+ARG PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION=1.9.0
 RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require overtrue/phplint:${PHP_OVERTRUE_PHPLINT_VERSION} bartlett/sarif-php-converters:${PHP_BARTLETT_SARIF_PHP_CONVERTERS_VERSION}
 
 # phplint 9.8+ needs an explicit mode, legacy keeps the 9.7 CLI behavior
 ENV PLINT_MODE=legacy
+# phplint 9.8.4 crashes with "APCu is not enabled" without the extension enabled for the CLI (its --cache-adapter option crashes too)
+RUN echo "apc.enable_cli=1" > /etc/php84/conf.d/99_apcu_cli.ini
 ```
 
+- APK packages (Linux):
+  - [gnupg](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=gnupg)
+  - [php84](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84)
+  - [php84-phar](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-phar)
+  - [php84-mbstring](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-mbstring)
+  - [php84-xmlwriter](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-xmlwriter)
+  - [php84-tokenizer](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-tokenizer)
+  - [php84-ctype](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-ctype)
+  - [php84-curl](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-curl)
+  - [php84-dom](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-dom)
+  - [php84-opcache](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-opcache)
+  - [php84-openssl](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-openssl)
+  - [php84-common](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-common)
+  - [php84-simplexml](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-simplexml)
+  - [php84-iconv](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-iconv)
+  - [dpkg](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=dpkg)
+  - [php84-pecl-apcu](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=php84-pecl-apcu)
 
 ### Installation without Docker (native mode)
 

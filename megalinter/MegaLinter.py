@@ -39,6 +39,7 @@ from megalinter.native.context import (
     is_native_mode,
     require_git_bash,
 )
+from megalinter.native.download import DownloadError
 from megalinter.native.installer import NativeInstaller, host_version_matches
 from megalinter.native.resolve import spec_from_linter
 from megalinter.prerun_report import run_prerun
@@ -98,6 +99,9 @@ class Megalinter:
         # Actionable advice and skipped linters, for the JSON report
         self.tips = []
         self.skipped_linters_details = []
+
+        # Files of the commit, given by the native git hooks
+        self.files_to_lint: list | None = None
 
         # megalinter_exec cli variables
         self.cli = params["cli"] if "cli" in params else False
@@ -178,8 +182,7 @@ class Megalinter:
         self.check_removed_linters_references()
         self.apply_fixes = config.get_list(self.request_id, "APPLY_FIXES", "none")
         self.show_elapsed_time = (
-            config.get(self.request_id, "SHOW_ELAPSED_TIME", "false") == "true"
-            or config.get(self.request_id, "LOG_LEVEL", "DEBUG") == "DEBUG"
+            config.get(self.request_id, "SHOW_ELAPSED_TIME", "true") == "true"
         )
         # In case SARIF is active, convert results into human readable text for logs
         self.sarif_to_human = (
@@ -254,7 +257,7 @@ class Megalinter:
         self.compute_file_extensions()
         # Load MegaLinter reporters
         self.load_reporters()
-        logging.info(log_section_end("megalinter-init"))
+        logging.info(log_section_end(self.request_id, "megalinter-init"))
 
     # Collect files, run linters on them and write reports
     def run(self):
@@ -268,6 +271,7 @@ class Megalinter:
         # Collect files for each identified linter
         logging.info(
             log_section_start(
+                self.request_id,
                 "megalinter-file-listing",
                 "MegaLinter now collects the files to analyse",
             )
@@ -428,11 +432,21 @@ class Megalinter:
 
         # Generate reports
         for reporter in self.reporters:
-            reporter.produce_report()
+            self.produce_reporter_report(reporter)
         # Process commands before closing MegaLinter
         self.before_exit()
         # Manage return code
         self.check_results()
+
+    # The result of the linters is known: a report that can not be sent changes neither the exit
+    # code, nor the other reports
+    @staticmethod
+    def produce_reporter_report(reporter):
+        try:
+            reporter.produce_report()
+        except Exception as e:
+            logging.error(f"[{reporter.name}] Unable to produce the report: {e}")
+            logging.debug(f"[{reporter.name}] Error detail:", exc_info=True)
 
     # noinspection PyMethodMayBeStatic
     def prepare_project_exclude_directories(self):
@@ -466,7 +480,12 @@ class Megalinter:
     # MegaLinter runs
     def get_parallel_process_number(self):
         if config.exists(self.request_id, "PARALLEL_PROCESS_NUMBER"):
-            process_number = int(config.get(self.request_id, "PARALLEL_PROCESS_NUMBER"))
+            process_number = config.get_int(self.request_id, "PARALLEL_PROCESS_NUMBER")
+            if process_number < 1:
+                raise config.ConfigurationError(
+                    "PARALLEL_PROCESS_NUMBER must be at least 1 "
+                    f"(current value: {process_number})"
+                )
             logging.info(
                 f"Processing linters on [{str(process_number)}] parallel cores… "
                 "(according to variable PARALLEL_PROCESS_NUMBER)"
@@ -624,20 +643,15 @@ class Megalinter:
                 + DEFAULT_DOCKER_WORKSPACE_DIR
             )
             return github_workspace + DEFAULT_DOCKER_WORKSPACE_DIR
-        # Docker run without override of DEFAULT_WORKSPACE
+        # Docker run with DEFAULT_WORKSPACE relative to the mounted folder
         elif default_workspace != "" and os.path.isdir(
             DEFAULT_DOCKER_WORKSPACE_DIR + os.path.sep + default_workspace
         ):
             logging.debug(
-                "[Context] Docker run without override of DEFAULT_WORKSPACE"
-                f" - {default_workspace}{DEFAULT_DOCKER_WORKSPACE_DIR}{os.path.sep + default_workspace}"
+                "[Context] Docker run with DEFAULT_WORKSPACE in the mounted folder"
+                f" - {DEFAULT_DOCKER_WORKSPACE_DIR}{os.path.sep + default_workspace}"
             )
-            return (
-                default_workspace
-                + DEFAULT_DOCKER_WORKSPACE_DIR
-                + os.path.sep
-                + default_workspace
-            )
+            return DEFAULT_DOCKER_WORKSPACE_DIR + os.path.sep + default_workspace
         # Docker run with override of DEFAULT_WORKSPACE for test cases
         elif default_workspace != "" and os.path.isdir(default_workspace):
             logging.debug(
@@ -721,7 +735,7 @@ class Megalinter:
             return workspace_path
         if os.path.isdir(linter_rules_path_val):
             return linter_rules_path_val
-        raise ValueError(
+        raise config.ConfigurationError(
             f"LINTER_RULES_PATH should be a valid directory ({linter_rules_path_val})"
         )
 
@@ -737,13 +751,15 @@ class Megalinter:
                 self.github_workspace, linter_rules_path_val
             )
         # Filtering regex (inclusion)
-        _val = config.get(self.request_id, "FILTER_REGEX_INCLUDE", _sentinel)
-        if _val is not _sentinel:
-            self.filter_regex_include = _val
+        if config.exists(self.request_id, "FILTER_REGEX_INCLUDE"):
+            self.filter_regex_include = utils.get_regex_filter(
+                self.request_id, "FILTER_REGEX_INCLUDE"
+            )
         # Filtering regex (exclusion)
-        _val = config.get(self.request_id, "FILTER_REGEX_EXCLUDE", _sentinel)
-        if _val is not _sentinel:
-            self.filter_regex_exclude = _val
+        if config.exists(self.request_id, "FILTER_REGEX_EXCLUDE"):
+            self.filter_regex_exclude = utils.get_regex_filter(
+                self.request_id, "FILTER_REGEX_EXCLUDE"
+            )
         # Disable all fields validation if VALIDATE_ALL_CODEBASE is 'false'
         if config.get(self.request_id, "VALIDATE_ALL_CODEBASE") == "false":
             self.validate_all_code_base = False
@@ -995,10 +1011,16 @@ class Megalinter:
                 "Skipped linters (not listed in NATIVE_LINTERS): "
                 + ", ".join(sorted(linter.name for linter in selection.not_listed))
             )
+        self.skip_unapproved_linters(selection)
         installer = NativeInstaller(self.request_id)
         missing_policy = config.get(
             self.request_id, "NATIVE_MISSING_LINTERS", "install"
         )
+        if missing_policy not in ("install", "skip", "fail"):
+            raise config.ConfigurationError(
+                "NATIVE_MISSING_LINTERS must be install, skip or fail "
+                f"(current value: {missing_policy})"
+            )
         ready_linters = []
         errors = []
         for linter in selection.selected:
@@ -1018,8 +1040,10 @@ class Megalinter:
                         )
                         continue
                     if missing_policy == "fail":
+                        target = "hooks" if utils.is_git_hook() else "linters"
+                        command = f"npx mega-linter-runner@beta --install-{target}"
                         raise NativeError(
-                            f"{linter.name} is not installed: run `megalinter install-linters`"
+                            f"{linter.name} is not installed: run {command}"
                         )
                     installer.install(spec)
                 linter.native_toolchain = installer.toolchain(spec)
@@ -1028,7 +1052,8 @@ class Megalinter:
                 )
                 ready_linters.append(linter)
             except NativeError as e:
-                if selection.wants_all is True:
+                # Without its linter, a run after a network error would succeed
+                if selection.wants_all is True and not isinstance(e, DownloadError):
                     logging.warning(f"{linter.name} skipped in native mode: {e}")
                     self.skipped_linters_details.append(
                         {"key": linter.name, "reason": str(e)}
@@ -1038,6 +1063,30 @@ class Megalinter:
         if len(errors) > 0:
             raise NativeError("\n".join(errors))
         self.linters = ready_linters
+
+    # The git hooks run by themselves, also after checking out the branch of someone else: the
+    # linters able to run code of the repository wait for the approval of the user
+    def skip_unapproved_linters(self, selection):
+        if utils.is_git_hook() is False or config.repository_commands_allowed():
+            return
+        skipped = [
+            linter
+            for linter in selection.selected
+            if native_selection.can_run_repository_code(self.request_id, linter)
+        ]
+        if len(skipped) == 0:
+            return
+        selection.selected = [
+            linter for linter in selection.selected if linter not in skipped
+        ]
+        for linter in skipped:
+            self.skipped_linters_details.append(
+                {"key": linter.name, "reason": "repository not approved"}
+            )
+        logging.warning(
+            native_selection.NOT_APPROVED_MESSAGE
+            + ", ".join(sorted(linter.name for linter in skipped))
+        )
 
     # A tool taken from the host can differ from the one of the Docker image used in CI
     def check_host_linter_version(self, linter, pinned_version):
@@ -1082,7 +1131,18 @@ class Megalinter:
     def collect_files(self):
         # Collect not filtered list of files
         files_to_lint = config.get_list(self.request_id, "MEGALINTER_FILES_TO_LINT", [])
-        if len(files_to_lint) > 0:
+        if self.files_to_lint is not None:
+            excluded_directories = self._normalize_excluded_directories(
+                utils.get_excluded_directories(self.request_id)
+            )
+            files_to_lint = all_files = [
+                file_to_lint
+                for file_to_lint in self.files_to_lint
+                if not self._is_in_excluded_directory(
+                    file_to_lint, excluded_directories
+                )
+            ]
+        elif len(files_to_lint) > 0:
             # Files sent as input parameter
             all_files = list()
             for file_to_lint in files_to_lint:
@@ -1149,14 +1209,14 @@ class Megalinter:
                         "- Excluding .gitignored files ["
                         + str(len(ignored_files))
                         + "]: "
-                        + ", ".join(ignored_files)
+                        + ", ".join(map(printable_name, ignored_files))
                     )
                 else:
                     logging.info(
                         "- Excluding .gitignored files ["
                         + str(len(ignored_files))
                         + "]: "
-                        + ", ".join(ignored_files[0:10])
+                        + ", ".join(map(printable_name, ignored_files[0:10]))
                         + (",…(full list in DEBUG)" if len(ignored_files) > 10 else "")
                     )
             except git.InvalidGitRepositoryError as git_err:
@@ -1177,6 +1237,7 @@ class Megalinter:
             ignore_generated_files=self.ignore_generated_files,
             workspace=self.workspace,
         )
+        filtered_files = self.remove_broken_links(filtered_files)
 
         logging.info(
             "Kept ["
@@ -1251,10 +1312,15 @@ class Megalinter:
                     "git diff mode available"
                 )
                 raise
+        diff_options = ["--name-only", "-z"]
+        repo_root = os.path.realpath(self.github_workspace)
+        if self.git_directory() != repo_root:
+            sub_directory = os.path.relpath(self.git_directory(), repo_root)
+            diff_options += [f"--relative={sub_directory.replace(os.sep, '/')}/"]
         # Make git diff to list files (and exclude symlinks)
         try:
             # Use optimized way from https://github.com/oxsecurity/megalinter/pull/3472
-            diff = repo.git.diff(f"{default_branch_remote}...", name_only=True)
+            diff = repo.git.diff(f"{default_branch_remote}...", *diff_options)
         except Exception as e7:
             # Use previous way as fallback
             logging.warning("Git diff error: " + str(e7))
@@ -1263,8 +1329,9 @@ class Megalinter:
             )
             logging.warning("See https://github.com/oxsecurity/megalinter/pull/3472")
             logging.warning("Using fallback without merge-base...")
-            diff = repo.git.diff(default_branch_remote, name_only=True)
-        logging.info(f"Modified files:\n{diff}")
+            diff = repo.git.diff(default_branch_remote, *diff_options)
+        diff_files = split_git_names(diff)
+        logging.info("Modified files:\n" + "\n".join(map(printable_name, diff_files)))
         # Prune files located inside excluded directories so that
         # EXCLUDED_DIRECTORIES / ADDITIONAL_EXCLUDED_DIRECTORIES behave the
         # same in changed-files mode as in full-codebase mode (see #8360).
@@ -1272,7 +1339,7 @@ class Megalinter:
             utils.get_excluded_directories(self.request_id)
         )
         all_files = list()
-        for diff_line in diff.splitlines():
+        for diff_line in diff_files:
             if self._is_in_excluded_directory(diff_line, excluded_directories):
                 continue
             if os.path.isfile(
@@ -1287,6 +1354,27 @@ class Megalinter:
         # exclusions forwarding: it lives in utils
         return utils.is_excluded_dir(rel_dir_path, excluded_directories)
 
+    # A link to a file that does not exist: linters fail on it, and some of them then do not
+    # check the other files
+    def remove_broken_links(self, files):
+        broken_links = [
+            file
+            for file in files
+            if os.path.islink(os.path.join(self.workspace, file))
+            and not os.path.exists(os.path.join(self.workspace, file))
+        ]
+        if not broken_links:
+            return files
+        logging.info(
+            f"- Excluding broken symbolic links [{len(broken_links)}]: "
+            + ", ".join(broken_links[0:10])
+            + (",…(full list in DEBUG)" if len(broken_links) > 10 else "")
+        )
+        logging.debug("Broken symbolic links:" + utils.format_bullet_list(broken_links))
+        # A repository can hold thousands of them (git-annex)
+        broken_links_set = frozenset(broken_links)
+        return [file for file in files if file not in broken_links_set]
+
     def _is_in_excluded_directory(self, rel_file, excluded_directories):
         # Return True when any ancestor directory of rel_file is excluded.
         parts = rel_file.replace("\\", "/").split("/")[:-1]
@@ -1298,12 +1386,11 @@ class Megalinter:
         return False
 
     # Workspace-relative directories reported as ignored by git ls-files
-    # --directory ("dir/**" entries, relative to the repository root). The ones
-    # inside an excluded directory (ex: packages/a/node_modules) are already
-    # forwarded through its name. Capped, shallowest first, as every directory
-    # becomes a value in the linters command lines or generated configs
+    # --directory ("dir/**" entries). The ones inside an excluded directory
+    # (ex: packages/a/node_modules) are already forwarded through its name.
+    # Capped, shallowest first, as every directory becomes a value in the
+    # linters command lines or generated configs
     def get_gitignored_directories(self, ignored_files):
-        repo_root = os.path.realpath(self.github_workspace)
         excluded_directories = utils.get_excluded_directories(self.request_id)
         gitignored_directories = sorted(
             (
@@ -1311,7 +1398,7 @@ class Megalinter:
                 for gitignored_dir in utils.normalize_excluded_directories(
                     os.path.realpath(self.workspace),
                     [
-                        os.path.join(repo_root, ignored_file[: -len("/**")])
+                        os.path.join(self.git_directory(), ignored_file[: -len("/**")])
                         for ignored_file in ignored_files
                         if ignored_file.endswith("/**")
                     ],
@@ -1381,10 +1468,10 @@ class Megalinter:
         if sys.platform != "win32":
             execute_kwargs["kill_after_timeout"] = GIT_LS_FILES_TIMEOUT_SECONDS
         try:
-            tracked_files = (
-                git.Repo(repo_root)
-                .git.execute(["git", "ls-files"], **execute_kwargs)
-                .splitlines()
+            tracked_files = split_git_names(
+                git.Repo(repo_root).git.execute(
+                    ["git", "ls-files", "-z"], **execute_kwargs
+                )
             )
         except Exception as git_err:
             logging.warning(f"Unable to list git tracked files ({str(git_err)})")
@@ -1461,9 +1548,27 @@ class Megalinter:
         )
         return all_files
 
+    # Folder where git lists files: the workspace when it is in the repository, so that the names
+    # are relative to it, as the ones of list_files_all()
+    def git_directory(self):
+        repo_root = os.path.realpath(self.github_workspace)
+        workspace = os.path.realpath(self.workspace)
+        return workspace if config.is_inside_folder(workspace, repo_root) else repo_root
+
     def list_git_ignored_files(self):
-        dirpath = os.path.realpath(self.github_workspace)
-        repo = git.Repo(dirpath)
+        repo_root = os.path.realpath(self.github_workspace)
+        repo_git = git.Repo(repo_root).git
+        execute_kwargs = {}
+        if self.git_directory() != repo_root:
+            repo_git = git.Git(self.git_directory())
+            # Run by a git hook: GIT_DIR can be relative to the root of the repository, and with
+            # GIT_DIR alone (linked worktree), git takes the current folder for this root, and
+            # misses its .gitignore
+            if "GIT_DIR" in os.environ:
+                execute_kwargs["env"] = {
+                    name: os.path.join(repo_root, os.environ.get(name, ""))
+                    for name in ("GIT_DIR", "GIT_WORK_TREE")
+                }
         # Convert workspace-absolute paths to relative ones and drop paths
         # outside the workspace: git rejects pathspecs outside the repository
         excluded_dirs = self._normalize_excluded_directories(
@@ -1489,23 +1594,25 @@ class Megalinter:
         # GitPython does not support kill_after_timeout on Windows, and the
         # hang only occurs inside Linux containers anyway, so the timeout is
         # only applied on non-Windows platforms.
-        execute_kwargs = {}
         if sys.platform != "win32":
             execute_kwargs["kill_after_timeout"] = GIT_LS_FILES_TIMEOUT_SECONDS
         try:
-            ignored_files = repo.git.execute(
-                [
-                    "git",
-                    "ls-files",
-                    "--exclude-standard",
-                    "--ignored",
-                    "--others",
-                    "--cached",
-                    "--directory",
-                    *pathspec_excludes,
-                ],
-                **execute_kwargs,
-            ).splitlines()
+            ignored_files = split_git_names(
+                repo_git.execute(
+                    [
+                        "git",
+                        "ls-files",
+                        "-z",
+                        "--exclude-standard",
+                        "--ignored",
+                        "--others",
+                        "--cached",
+                        "--directory",
+                        *pathspec_excludes,
+                    ],
+                    **execute_kwargs,
+                )
+            )
         except git.GitCommandError as git_err:
             # On timeout, GitPython kills the process and raises GitCommandError
             # with "Timeout: the command ... did not complete in N secs." in
@@ -1519,8 +1626,13 @@ class Megalinter:
                     "Adding heavy folders to ADDITIONAL_EXCLUDED_DIRECTORIES can help avoid it."
                 ) from git_err
             raise
-        ignored_files = map(lambda x: x + "**" if x.endswith("/") else x, ignored_files)
-        ignored_files = sorted(list(ignored_files))
+        # "./" or "../": the workspace itself is ignored, but it is the folder to lint
+        ignored_files = [
+            name + "**" if name.endswith("/") else name
+            for name in ignored_files
+            if not name.startswith(("./", "../"))
+        ]
+        ignored_files = sorted(ignored_files)
         # If there are more than 300 ignored files, advise to add more excluded
         # directories using variable ADDITIONAL_EXCLUDED_DIRECTORIES, to improve performances
         if len(ignored_files) > 300:
@@ -1535,7 +1647,7 @@ class Megalinter:
                         ignored_files_by_dir.get(top_level_dir, 0) + 1
                     )
             heavy_dirs = [
-                f"{directory} ({count} files)"
+                f"{printable_name(directory)} ({count} files)"
                 for directory, count in sorted(
                     ignored_files_by_dir.items(), key=lambda item: item[1], reverse=True
                 )[0:5]
@@ -1563,15 +1675,17 @@ class Megalinter:
         return ignored_files
 
     def initialize_output(self):
-        self.report_folder = config.get(
+        # An empty value (unset CI variable) is ignored: joined to the workspace, it would be the
+        # workspace itself, and CLEAR_REPORT_FOLDER would delete the sources
+        self.report_folder = config.get_first_var_set(
             self.request_id,
-            "REPORT_OUTPUT_FOLDER",
-            config.get(
-                self.request_id,
-                "OUTPUT_FOLDER",
-                self.github_workspace + os.path.sep + DEFAULT_REPORT_FOLDER_NAME,
-            ),
+            ["REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER"],
+            self.github_workspace + os.path.sep + DEFAULT_REPORT_FOLDER_NAME,
         )
+        # A relative folder is in the workspace: the current folder is / in Docker images, and the
+        # reports would be lost with the container
+        if utils.can_write_report_files(self):
+            self.report_folder = os.path.join(self.github_workspace, self.report_folder)
         # Manage case when output is sent as argument.
         if self.arg_output is not None:
             if ".sarif" in self.arg_output:
@@ -1594,6 +1708,7 @@ class Megalinter:
         # Don't initialize reports if report folder is none or false
         if not utils.can_write_report_files(self):
             return
+        self.check_report_folder_links()
         # Initialize output dir
         os.makedirs(self.report_folder, exist_ok=True)
         # Clear report folder if requested
@@ -1603,6 +1718,19 @@ class Megalinter:
             )
             shutil.rmtree(self.report_folder, ignore_errors=True)
             os.makedirs(self.report_folder, exist_ok=True)
+
+    # A link of an untrusted repository must not make reports overwrite files of the machine
+    def check_report_folder_links(self):
+        if not config.native_repo_untrusted():
+            return
+        for repository in (self.workspace, self.github_workspace):
+            link = config.find_report_folder_link(self.report_folder, repository)
+            if link is not None:
+                raise NativeError(
+                    f"{link} is a symbolic link leaving the report folder: refusing to "
+                    "write reports through it. Remove it, or set REPORT_OUTPUT_FOLDER in "
+                    "the environment to a folder outside of the repository"
+                )
 
     def check_results(self):
         get_ci_provider(self.request_id).set_output(
@@ -1704,3 +1832,15 @@ class Megalinter:
         if self.has_git_extraheader is True:
             repo = git.Repo(os.path.realpath(self.github_workspace))
             repo.config_writer().set_value("http", "extraheader", "").release()
+
+
+# Names printed by git with -z. Without it, git escapes and quotes the names holding other
+# characters than ASCII ones, and these files would not be found
+def split_git_names(output):
+    return [name for name in output.split("\0") if name]
+
+
+# A file name can hold line breaks: written as is in the log, the next line could be a command
+# for the CI platform (ex: ::error::)
+def printable_name(name):
+    return name if name.isprintable() else repr(name)

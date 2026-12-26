@@ -7,13 +7,20 @@ description: "Security linter for Docker Compose files (COMPOSE_COMPOSE_LINT)"
 # compose-lint
 [![GitHub stars](https://img.shields.io/github/stars/tmatens/compose-lint?cacheSeconds=3600)](https://github.com/tmatens/compose-lint) ![sarif](https://shields.io/badge/-SARIF-orange) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/tmatens/compose-lint?sort=semver)](https://github.com/tmatens/compose-lint/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/tmatens/compose-lint)](https://github.com/tmatens/compose-lint/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/tmatens/compose-lint)](https://github.com/tmatens/compose-lint/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/tmatens/compose-lint)](https://github.com/tmatens/compose-lint/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Todd Matens](https://github.com/tmatens): report its problems on [its repository](https://github.com/tmatens/compose-lint/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Todd Matens](https://github.com/tmatens).
 
 Security linter for Docker Compose files (COMPOSE_COMPOSE_LINT)
 
 - Documentation: [https://tmatens.github.io/compose-lint/megalinter/](https://tmatens.github.io/compose-lint/megalinter/)
 - Descriptor: [https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml](https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml)
 - Maintainer: [Todd Matens](https://github.com/tmatens)
+- Problems: report them on [its repository](https://github.com/tmatens/compose-lint/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode): see [MegaLinter checks](#megalinter-checks).
 
@@ -22,6 +29,38 @@ Security linter for Docker Compose files (COMPOSE_COMPOSE_LINT)
 The build fails on &#x27;high&#x27; and &#x27;critical&#x27; findings by default. Lower severities are reported without failing.
 
 compose-lint does not validate the Compose schema, lint Dockerfiles or scan images for vulnerabilities.
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository         | [tmatens/compose-lint](https://github.com/tmatens/compose-lint)                                                                                                                                                                                                                                                                                                                                                                                              |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created            | 2026-04-06                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Owner              | [tmatens](https://github.com/tmatens) (User, on GitHub since 2012-08-07)                                                                                                                                                                                                                                                                                                                                                                                     |
+| License            | MIT                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Activity           | [![GitHub last commit](https://img.shields.io/github/last-commit/tmatens/compose-lint?cacheSeconds=3600)](https://github.com/tmatens/compose-lint/commits)                                                                                                                                                                                                                                                                                                   |
+| Popularity         | [![GitHub stars](https://img.shields.io/github/stars/tmatens/compose-lint?cacheSeconds=3600)](https://github.com/tmatens/compose-lint) [![GitHub forks](https://img.shields.io/github/forks/tmatens/compose-lint?cacheSeconds=3600)](https://github.com/tmatens/compose-lint/forks) [![GitHub contributors](https://img.shields.io/github/contributors/tmatens/compose-lint?cacheSeconds=3600)](https://github.com/tmatens/compose-lint/graphs/contributors) |
+| Security practices | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/tmatens/compose-lint/badge)](https://scorecard.dev/viewer/?uri=github.com/tmatens/compose-lint)                                                                                                                                                                                                                                                                                          |
+
+### Points to check
+
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/tmatens/compose-lint/2619df45c03dd2cae9107e36273d8977ce102c58/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml
+```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml](https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## compose-lint documentation
 
@@ -34,7 +73,7 @@ compose-lint does not validate the Compose schema, lint Dockerfiles or scan imag
 
 ## Configuration in MegaLinter
 
-- Enable compose-lint by adding `COMPOSE_COMPOSE_LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `COMPOSE_COMPOSE_LINT` to `ENABLE_LINTERS` if needed.
 - Disable compose-lint by adding `COMPOSE_COMPOSE_LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                         | Description                                                                                                                                                                                                         | Default value                                 |
@@ -52,18 +91,9 @@ compose-lint does not validate the Compose schema, lint Dockerfiles or scan imag
 | COMPOSE_COMPOSE_LINT_CONFIG_FILE                 | compose-lint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                             | `.compose-lint.yml`                           |
 | COMPOSE_COMPOSE_LINT_RULES_PATH                  | Path where to find linter configuration file                                                                                                                                                                        | Workspace folder                              |
 | COMPOSE_COMPOSE_LINT_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                                       |
-| COMPOSE_COMPOSE_LINT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                           |
+| COMPOSE_COMPOSE_LINT_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                                           |
 | COMPOSE_COMPOSE_LINT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                         |
 | COMPOSE_COMPOSE_LINT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['compose-lint']`                            |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -98,15 +128,15 @@ MegaLinter runs these commands when it loads the plugin (only `RUN` instructions
 
 ```dockerfile
 RUN python3 -m venv /venvs/compose-lint && \
-    /venvs/compose-lint/bin/pip install --no-cache-dir "compose-lint==1.11.0" && \
+    /venvs/compose-lint/bin/pip install --no-cache-dir "compose-lint==1.12.1" && \
     ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint
 ```
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## Known errors and resolutions
 
@@ -129,7 +159,7 @@ compose-lint could not read part of the stack (for example an unresolved 'includ
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-04, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

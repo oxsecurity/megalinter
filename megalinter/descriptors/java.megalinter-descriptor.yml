@@ -140,6 +140,12 @@ linters:
           url: https://marketplace.visualstudio.com/items?itemName=shengchen.vscode-checkstyle
   # PMD for java
   - class: JavaPmdLinter
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "Found ([0-9]+) violations?"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     linter_name: pmd
     linter_text: |
@@ -185,13 +191,13 @@ linters:
       dockerfile:
         - |
           # renovate: datasource=github-tags depName=pmd/pmd extractVersion=^pmd_releases/(?<version>.*)$
-          ARG PMD_VERSION=7.29.0
+          ARG PMD_VERSION=7.30.0
         - |
-          RUN wget --quiet https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-dist-${PMD_VERSION}-bin.zip && \
-              unzip pmd-dist-${PMD_VERSION}-bin.zip || echo "Error unzipping" && \
-              rm pmd-dist-${PMD_VERSION}-bin.zip || echo "Error rm" && \
-              mv pmd-bin-${PMD_VERSION} /usr/bin/pmd || echo "Error mv" && \
-              chmod +x /usr/bin/pmd/bin/pmd || echo "Error chmod"
+          RUN curl --retry 5 --retry-delay 5 -fsSLO https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-dist-${PMD_VERSION}-bin.zip && \
+              unzip -q pmd-dist-${PMD_VERSION}-bin.zip && \
+              rm pmd-dist-${PMD_VERSION}-bin.zip && \
+              mv pmd-bin-${PMD_VERSION} /usr/bin/pmd && \
+              chmod +x /usr/bin/pmd/bin/pmd
     native_install:
       method: binary
       version: "${PMD_VERSION}"

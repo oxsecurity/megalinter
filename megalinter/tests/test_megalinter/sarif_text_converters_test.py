@@ -13,9 +13,7 @@ import megalinter
 import yaml
 from megalinter import linter_factory, utils
 from megalinter.linters.ArmLinter import arm_ttk_json_to_sarif
-from megalinter.linters.CljStyleLinter import cljstyle_diff_to_sarif
 from megalinter.linters.CSpellLinter import remap_file_names_results
-from megalinter.linters.GherkinLintLinter import gherkin_lint_json_to_sarif
 from megalinter.linters.HelmLintLinter import helm_lint_to_sarif
 from megalinter.linters.KubeconformLinter import kubeconform_json_to_sarif
 from megalinter.linters.LycheeLinter import lychee_json_to_sarif
@@ -28,7 +26,6 @@ from megalinter.linters.RstLintLinter import rst_lint_json_to_sarif
 from megalinter.linters.ScalafixLinter import scalafix_to_sarif
 from megalinter.linters.SnakemakeLinter import snakemake_lint_to_sarif
 from megalinter.linters.StyLuaLinter import stylua_json_to_sarif
-from megalinter.linters.TektonLintLinter import tekton_lint_json_to_sarif
 from megalinter.linters.TofuValidateLinter import tofu_validate_json_to_sarif
 from megalinter.linters.V8rLinter import v8r_json_to_sarif
 from megalinter.sarif_builder import (
@@ -358,6 +355,28 @@ class DescriptorRegexTest(unittest.TestCase):
             [("-Wclang-format-violations", "error", "src/a.c", 3, 8)],
         )
 
+    # clang-format on Windows
+    def test_windows_line_endings(self):
+        stdout = (
+            "bad/a.c:3:11: error: code should be clang-formatted [-Wclang-format-violations]\r\n"
+            "int main()\r\n"
+            "          ^\r\n"
+            "bad/b.c:4:2: error: code should be clang-formatted [-Wclang-format-violations]\r\n"
+            "{\r\n"
+            " ^\r\n"
+        )
+        self.assertEqual(
+            summary(
+                convert_with_descriptor(
+                    "c.megalinter-descriptor.yml", "clang-format", stdout
+                )
+            ),
+            [
+                ("-Wclang-format-violations", "error", "bad/a.c", 3, 11),
+                ("-Wclang-format-violations", "error", "bad/b.c", 4, 2),
+            ],
+        )
+
     def test_terragrunt(self):
         stdout = f"10:00:00.123 ERROR  File '{WORKSPACE_URI}/stack/terragrunt.hcl' needs formatting\n"
         self.assertEqual(
@@ -435,35 +454,6 @@ class DescriptorRegexTest(unittest.TestCase):
 
 
 class JsonConvertersTest(unittest.TestCase):
-    def test_gherkin_lint_errors_with_string_lines(self):
-        stdout = json.dumps(
-            [
-                {
-                    "filePath": f"{WORKSPACE}/features/a.feature",
-                    "errors": [
-                        {
-                            "message": "Wrong indentation",
-                            "rule": "indentation",
-                            "line": 7,
-                        },
-                        {
-                            "message": "Multiple features",
-                            "rule": "one-feature-per-file",
-                            "line": "4",
-                        },
-                    ],
-                },
-                {"filePath": f"{WORKSPACE}/features/b.feature", "errors": []},
-            ]
-        )
-        self.assertEqual(
-            summary(gherkin_lint_json_to_sarif(stdout, WORKSPACE)),
-            [
-                ("indentation", "error", "features/a.feature", 7, None),
-                ("one-feature-per-file", "error", "features/a.feature", 4, None),
-            ],
-        )
-
     def test_v8r_ignores_the_files_without_schema(self):
         stdout = "ℹ Processing ./a.yml\n" + json.dumps(
             {
@@ -699,33 +689,6 @@ class JsonConvertersTest(unittest.TestCase):
             [
                 ("rst-lint", "warning", "docs/a.rst", 2, None),
                 ("rst-lint", "error", "docs/b.rst", None, None),
-            ],
-        )
-
-    def test_tekton_lint_among_logs(self):
-        stdout = '{"level":50,"msg":"a log line"}\n' + json.dumps(
-            [
-                {
-                    "message": "Task 'build' is not referenced",
-                    "rule": "no-unused-task",
-                    "level": "warning",
-                    "path": "tekton/task.yaml",
-                    "loc": {
-                        "range": [120, 135, 136],
-                        "startLine": 7,
-                        "startColumn": 11,
-                        "endLine": 7,
-                        "endColumn": 26,
-                    },
-                },
-                {"message": "No name", "rule": "name", "level": "error"},
-            ]
-        )
-        self.assertEqual(
-            summary(tekton_lint_json_to_sarif(stdout, WORKSPACE)),
-            [
-                ("no-unused-task", "warning", "tekton/task.yaml", 7, 11),
-                ("name", "error", None, None, None),
             ],
         )
 
@@ -995,19 +958,6 @@ class TextConvertersTest(unittest.TestCase):
             ],
         )
 
-    def test_cljstyle_diff_with_the_leading_slash_removed(self):
-        stdout = (
-            f"--- a/{WORKSPACE_URI.lstrip('/')}/src/core.clj\n"
-            f"+++ b/{WORKSPACE_URI.lstrip('/')}/src/core.clj\n"
-            "@@ -12,5 +12,5 @@\n"
-            "-(defn  foo [])\n"
-            "+(defn foo [])\n"
-        )
-        self.assertEqual(
-            summary(cljstyle_diff_to_sarif(stdout, WORKSPACE)),
-            [("cljstyle", "error", "src/core.clj", 12, None)],
-        )
-
     def test_unified_diff_with_a_relative_path(self):
         results = unified_diff_to_results(
             "--- a/src/x.clj\n+++ b/src/x.clj\n@@ -1,2 +1,2 @@\n",
@@ -1136,20 +1086,6 @@ class FormatterConvertersTest(unittest.TestCase):
                 )
             ),
             [("snakefmt", "note", "rules/a.smk", 1, None)],
-        )
-
-    def test_rstfmt(self):
-        stdout = "docs/bad.rst is not correctly formatted!\ndocs/b.rst is not correctly formatted!\n"
-        self.assertEqual(
-            summary(
-                convert_with_descriptor(
-                    "rst.megalinter-descriptor.yml", "rstfmt", stdout
-                )
-            ),
-            [
-                ("rstfmt", "note", "docs/bad.rst", None, None),
-                ("rstfmt", "note", "docs/b.rst", None, None),
-            ],
         )
 
     def test_markdown_table_formatter(self):

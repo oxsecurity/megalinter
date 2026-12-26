@@ -5,7 +5,7 @@ repo_url: https://github.com/oxsecurity/megalinter
 edit_uri: tree/main/docs
 site_author: Nicolas Vuillamy
 # site_description-start
-site_description: MegaLinter is an open-source tool for CI/CD workflows that analyzes the consistency of your code, IaC, configuration, and scripts in your repository to ensure all your project sources are clean and formatted, no matter which IDE or toolbox is used by your developers. Powered by OX Security.Supports 67 languages, 23 formats, 22 tooling formats, and is ready to use out of the box as a GitHub Action or with any CI system. It is highly configurable and free for all uses.MegaLinter has native integrations with popular CI/CD tools, and is the guardrail your coding agents need, checking their changes in seconds and guiding their fixes.
+site_description: MegaLinter is an open-source tool for CI/CD workflows that analyzes the consistency of your code, IaC, configuration, and scripts in your repository to ensure all your project sources are clean and formatted, no matter which IDE or toolbox is used by your developers. Powered by OX Security.Supports 66 languages, 22 formats, 20 tooling formats, and is ready to use out of the box as a GitHub Action or with any CI system. It is highly configurable and free for all uses.MegaLinter has native integrations with popular CI/CD tools, and is the guardrail your coding agents need, checking their changes in seconds and guiding their fixes.
 # site_description-end
 copyright: Copyright &copy; 2026 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
 theme:
@@ -39,6 +39,7 @@ plugins:
   - glightbox
   - search
 markdown_extensions:
+  - admonition
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -152,7 +153,6 @@ nav:
           - "CLOJURE":
               - "All CLOJURE linters": "descriptors/clojure.md"
               - "clj-kondo": "descriptors/clojure_clj_kondo.md"
-              - "cljstyle": "descriptors/clojure_cljstyle.md"
           - "C++ (CPP)":
               - "All C++ (CPP) linters": "descriptors/cpp.md"
               - "cppcheck": "descriptors/cpp_cppcheck.md"
@@ -302,7 +302,6 @@ nav:
               - "All RST linters": "descriptors/rst.md"
               - "rst-lint": "descriptors/rst_rst_lint.md"
               - "rstcheck": "descriptors/rst_rstcheck.md"
-              - "rstfmt": "descriptors/rst_rstfmt.md"
           - "XML":
               - "All XML linters": "descriptors/xml.md"
               - "xmllint": "descriptors/xml_xmllint.md"
@@ -340,9 +339,6 @@ nav:
           - "EDITORCONFIG":
               - "All EDITORCONFIG linters": "descriptors/editorconfig.md"
               - "editorconfig-checker": "descriptors/editorconfig_editorconfig_checker.md"
-          - "GHERKIN":
-              - "All GHERKIN linters": "descriptors/gherkin.md"
-              - "gherkin-lint": "descriptors/gherkin_gherkin_lint.md"
           - "KUBERNETES":
               - "All KUBERNETES linters": "descriptors/kubernetes.md"
               - "kubeconform": "descriptors/kubernetes_kubeconform.md"
@@ -355,9 +351,6 @@ nav:
               - "All SNAKEMAKE linters": "descriptors/snakemake.md"
               - "snakemake": "descriptors/snakemake_snakemake.md"
               - "snakefmt": "descriptors/snakemake_snakefmt.md"
-          - "TEKTON":
-              - "All TEKTON linters": "descriptors/tekton.md"
-              - "tekton-lint": "descriptors/tekton_tekton_lint.md"
           - "TERRAFORM":
               - "All TERRAFORM linters": "descriptors/terraform.md"
               - "tflint": "descriptors/terraform_tflint.md"
@@ -465,21 +458,30 @@ nav:
   - "Linter Plugins":
       - "Plugins catalog": "plugins.md"
       # plugins-start
-      - "jupyfmt": "plugins/jupyfmt.md"
-      - "linkcheck": "plugins/linkcheck.md"
-      - "nitpick": "plugins/nitpick.md"
-      - "mustache": "plugins/mustache.md"
-      - "salt-lint": "plugins/salt-lint.md"
-      - "docker-compose-linter": "plugins/docker-compose-linter.md"
-      - "repolinter": "plugins/repolinter.md"
-      - "j2lint": "plugins/j2lint.md"
-      - "fmlint": "plugins/fmlint.md"
-      - "gawk": "plugins/gawk.md"
-      - "lintlang": "plugins/lintlang.md"
-      - "blinter": "plugins/blinter.md"
-      - "glsec": "plugins/glsec.md"
-      - "onpush-census": "plugins/onpush-census.md"
-      - "compose-lint": "plugins/compose-lint.md"
+      - "Security":
+          - "compose-lint": "plugins/compose-lint.md"
+          - "cve-lite-cli": "plugins/cve-lite-cli.md"
+          - "glsec": "plugins/glsec.md"
+      - "Code quality":
+          - "blinter": "plugins/blinter.md"
+          - "docflags": "plugins/docflags.md"
+          - "gawk": "plugins/gawk.md"
+          - "nitpick": "plugins/nitpick.md"
+          - "onpush-census": "plugins/onpush-census.md"
+          - "repolinter": "plugins/repolinter.md"
+      - "Formats and documents":
+          - "fmlint": "plugins/fmlint.md"
+          - "j2lint": "plugins/j2lint.md"
+          - "jupyfmt": "plugins/jupyfmt.md"
+          - "linkcheck": "plugins/linkcheck.md"
+      - "Infrastructure and CI/CD":
+          - "docker-compose-linter": "plugins/docker-compose-linter.md"
+          - "minutelint": "plugins/minutelint.md"
+          - "mustache": "plugins/mustache.md"
+          - "salt-lint": "plugins/salt-lint.md"
+      - "AI":
+          - "lintlang": "plugins/lintlang.md"
+          - "raivana": "plugins/raivana.md"
 # plugins-end
   - "Special thanks": "special-thanks.md"
   - "Sponsoring": 'sponsor.md'

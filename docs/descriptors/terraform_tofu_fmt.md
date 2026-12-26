@@ -52,7 +52,7 @@ tofu-fmt runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## tofu-fmt documentation
 
-- Version in MegaLinter: **1.13.2**
+- Version in MegaLinter: **1.13.13**
 - Visit [Official Web Site](https://opentofu.org/docs/cli/commands/fmt/){target=_blank}
 - See [How to configure tofu-fmt rules](https://opentofu.org/docs/language/syntax/style/){target=_blank}
 
@@ -78,7 +78,7 @@ tofu-fmt runs [without Docker](https://megalinter.io/beta/install-native/): add 
 | TERRAFORM_TOFU_FMT_POST_COMMANDS               | List of bash commands to run after the linter                                                                                                                                                                       | None               |
 | TERRAFORM_TOFU_FMT_UNSECURED_ENV_VARIABLES     | List of env variables explicitly not filtered before calling TERRAFORM_TOFU_FMT and its pre/post commands                                                                                                           | None               |
 | TERRAFORM_TOFU_FMT_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `true`             |
-| TERRAFORM_TOFU_FMT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                |
+| TERRAFORM_TOFU_FMT_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                |
 | TERRAFORM_TOFU_FMT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`              |
 | TERRAFORM_TOFU_FMT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['tofu']`         |
 
@@ -95,12 +95,12 @@ Use tofu-fmt in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                     | Embedded linters |                                                                                                                                                                                             Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                       |       133        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages |        99        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a>      | [formatters](https://megalinter.io/beta/flavors/formatters/) | Contains only formatters                        |        21        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-formatters/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-formatters) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/)   | Optimized for TERRAFORM based projects          |        58        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages |        97        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a>      | [formatters](https://megalinter.io/beta/flavors/formatters/) | Contains only formatters                        |        20        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/)   | Optimized for TERRAFORM based projects          |        57        |
 
 ## Behind the scenes
 
@@ -176,7 +176,7 @@ Global options (use these before the subcommand, if any)
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=ghcr.io/opentofu/opentofu
-ARG TERRAFORM_TOFU_FMT_VERSION=1.13.2-minimal
+ARG TERRAFORM_TOFU_FMT_VERSION=1.13.13-minimal
 FROM ghcr.io/opentofu/opentofu:${TERRAFORM_TOFU_FMT_VERSION} AS opentofu
 COPY --link --from=opentofu /usr/local/bin/tofu /usr/bin/
 ```
@@ -205,9 +205,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_FMT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_FMT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -216,9 +216,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_FMT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_FMT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_arm64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_arm64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -227,9 +227,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_FMT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_FMT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -238,9 +238,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_FMT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_FMT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_arm64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_arm64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -249,9 +249,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_FMT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_FMT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_windows_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_windows_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

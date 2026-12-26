@@ -1,0 +1,96 @@
+---
+# The only workflow of the test repository written by the e2e skill: every scenario is a script
+# of the e2e folder, called with the job matrix built by the driver (scripts/e2e.py)
+name: e2e scenario
+run-name: "e2e ${{ inputs.scenario }} ${{ inputs.token }}"
+
+on: # yamllint disable-line rule:truthy
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Scenario to run
+        required: true
+        type: string
+      token:
+        description: Identifier the driver finds the run with
+        required: true
+        type: string
+      jobs:
+        description: "JSON list of jobs: name, os, args, free_disk"
+        required: true
+        type: string
+      megalinter:
+        description: Tested MegaLinter version
+        required: true
+        type: string
+      runner:
+        description: Tested mega-linter-runner version
+        required: true
+        type: string
+      reference:
+        description: MegaLinter version to compare with
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  scenario:
+    name: ${{ matrix.job.name }}
+    runs-on: ${{ matrix.job.os }}
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      pull-requests: read # labels read by the Jira reporter
+      security-events: write # SARIF report sent to code scanning
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(inputs.jobs) }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+      E2E_JOB: ${{ matrix.job.name }}
+      E2E_ARGS: ${{ toJSON(matrix.job.args) }}
+      E2E_SCENARIO: ${{ inputs.scenario }}
+      E2E_MEGALINTER: ${{ inputs.megalinter }}
+      E2E_RUNNER: ${{ inputs.runner }}
+      E2E_REFERENCE: ${{ inputs.reference }}
+    steps:
+      - name: Free disk space
+        if: matrix.job.free_disk
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.x"
+          package-manager-cache: false
+      - name: Run the scenario
+        env:
+          E2E_GITHUB_TOKEN: ${{ github.token }}
+          E2E_SERVICES: ${{ inputs.scenario == 'reporters' && secrets.E2E_SERVICES || '' }}
+        run: python e2e/run.py "${E2E_SCENARIO}" --output e2e-results
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ matrix.job.name }}
+          path: e2e-results
+          if-no-files-found: error
+          include-hidden-files: true

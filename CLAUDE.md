@@ -33,7 +33,7 @@ make megalinter-build           # Regenerate Dockerfiles from YAML descriptors
 # Run MegaLinter locally
 npx mega-linter-runner --flavor python --release beta
 
-# Tests - run inside Docker containers (linters not installed locally)
+# Tests - linter tests run in CI (linters not installed locally)
 # See "Testing" section below
 
 # Documentation (built with Zensical, configured by mkdocs.yml)
@@ -88,7 +88,11 @@ Tests live in `megalinter/tests/test_megalinter/`. Each linter has a test file i
 
 Linter tests extend `LinterTestRoot`, which provides `test_get_linter_version`, `test_get_linter_help`, `test_report_tap`, `test_report_sarif`, and one success + one failure test **per CLI lint mode** (`test_success_file_lint_mode`, `test_success_list_of_files_lint_mode`, `test_success_project_lint_mode`, and the matching `test_failure_*_lint_mode`). Each per-mode test is skipped unless the mode is listed in the descriptor's `supported_cli_lint_modes`; additionally, when a linter supports both `file` and `list_of_files`, the `file`-mode tests are skipped as a CI optimization (`list_of_files` covers the same path). Test fixtures are in `.automation/test/`.
 
-**Linter tests must run inside Docker containers** since linters aren't installed locally:
+**Never run linters locally, in Docker containers or in native mode, unless the user explicitly asks for it.** Both download and run third-party tools on the user's machine, which is riskier than a disposable CI job in case of a supply chain attack. This applies to every skill, agent and direct action: `docker`, `mega-linter-runner`, `megalinter install-linters`, `megalinter run`. Calling `/test` is such a request, being invoked by another skill or agent is not.
+
+By default, check locally what needs no linter (`make megalinter-build`, targeted `pytest` on tests that call no linter binary) and let **CI run the linter tests**, in Docker and in native mode: push with `TEST_KEYWORDS=<linter>_test` in the commit message body.
+
+When the user asked for Docker (for native mode, see the `/test` skill):
 
 ```bash
 # Build and test a specific linter
@@ -116,6 +120,7 @@ In CI, filter tests via commit message body: `TEST_KEYWORDS=python_ruff_test`. U
 ## Coding Conventions
 
 - Python: PEP 8, use type hints, do NOT use docstrings for classes/methods
+- **Never hardcode linter-related information** (linter names or keys, their options, limits or special cases) in Python core code, in `.automation/` scripts, in workflows or in the runner. Declare a property in the descriptor schema, set it in the descriptors, and let the core read it, or `.automation/build.py` propagate it to the generated files. See `.claude/rules/descriptors.md`
 - Do not test if imports work - assume they are always available
 - Place imports at the top of files (one exception: heavy libraries used only by optional features, see `.claude/rules/python-style.md`)
 - Use `megalinter.config.get(request_id, "VAR", default)` for config access, never `os.environ` directly
@@ -133,6 +138,7 @@ These rules apply to **every** skill, agent, and direct action that produces a c
 - **Never `--force`, `--no-verify`, or rewrite published history.** `--force-with-lease` is allowed only in the documented MegaLinter-bot rebase case in `/pr-watch-fix`.
 - **Stage by path.** Never `git add -A` / `git add .`.
 - **State the training impact.** Every analysis, design and PR has a **Training impact** section (even "None"), from the `training-impact` skill. See `.claude/rules/training.md`.
+- **Keep the PR title and description up to date.** After every push to an open PR, check that they still cover its full scope (`git diff origin/main...HEAD`), and update them when they do not. `gh pr edit` can fail on the Projects (classic) deprecation without changing anything: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<number> -f title="..." -F body=@<file>`.
 
 ## Claude Code Agents
 
@@ -143,7 +149,7 @@ Custom agents in `.claude/agents/` for delegating specialized tasks.
 - **analyze** - Requirements analyst: clarifies scope before any change
 - **design** - Architect: writes a tech spec from the analysis
 - **implement** - Developer: applies the change, respecting descriptor-first patterns
-- **test** - QA: regenerates from descriptors and validates inside Docker
+- **test** - QA: regenerates from descriptors and runs the local checks (linter tests in Docker or native mode only when the user asked for it)
 
 **Specialist agents** (invoked by the workflow agents when their topic comes up):
 
@@ -160,8 +166,8 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 
 - `/analyze [description]` - Step 1: gather requirements via clarifying questions
 - `/design [context]` - Step 2: produce a tech spec
-- `/implement [change]` - Step 3: apply the change (delegates to specialist skills below when applicable)
-- `/test [linter or focus]` - Step 4: build the linter image and run tests in Docker
+- `/implement [change]` - Step 3, the last one to call manually: apply the change (delegates to specialist skills below when applicable), test it, open the PR, run `/code-review high --fix` in a sub-agent, then `/pr-watch-fix`
+- `/test [native] [linter or focus]` - Optional, only when called by the user: run the linter tests locally, in Docker containers or in native mode. Useful for a new linter, or to reproduce an issue. Otherwise CI runs them
 
 **Specialist skills** (used directly or delegated to from `/implement`):
 
@@ -175,6 +181,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/diagnose-config` - Debug `.mega-linter.yml` configuration issues
 - `/fix-security-issue [CVE or description]` - Handle CVE/vulnerability reports from trivy, osv-scanner, etc.
 - `/fix-issue [issue URL or #number]` - End-to-end GitHub issue fix: gather context, implement on a branch, commit under the user's git identity (no AI attribution), open a PR, and watch CI until green
+- `/e2e [quick|standard|full | scenarios | training]` - Only when called by the user: end to end tests of the published versions in a throwaway GitHub repository (features, flavors, native mode, hooks, reporters, big real project, agent plugin, sizes, durations), then issues and fix pull requests for the regressions
 - `/prepare-release [vX.Y.Z]` - Full release ceremony: update CHANGELOG (prune empty sections, collapse linter versions, backfill PR numbers), run release build, check the training, push commit and tag, guide GitHub release creation
 
 **Training skills** (the free course [megalinter-training](https://github.com/oxsecurity/megalinter-training), a sibling repository at `../megalinter-training`; the skills live here so every MegaLinter evolution handles its training impact):
@@ -183,13 +190,15 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/training-update [change]` - Edit the course: labs (English first, then French and Spanish by agent), story, practice code and seeded issues, audit rules, screenshots, pre-PR checks
 - `/training-publish` - Badges, claim workflow, LinkedIn wording, the "Free training" page, course statistics
 - `/training-feedback` - Read what learners report (Discussions, issues, failed badge claims), draft replies and fixes; posts nothing before validation
-- `/e2e training [level, agent]` - Walk the course as a learner: prompts sent to real headless coding agents on a throwaway fork, GitHub and GitLab for real, every screenshot looked at, defects fixed where they live
+- `/e2e training [level, agent]` - Only when called by the user: walk the course as a learner, with prompts sent to real coding agents on a throwaway fork, GitHub for real, every screenshot looked at, defects fixed where they live
 
 **Vendored official vendor skills** (Apache-2.0, for observability dashboard work — see `/sync-dashboards`):
 
 - `/grafana-dashboarding`, `/grafana-promql` - from [grafana/skills](https://github.com/grafana/skills)
 - `/kibana-dashboards` - from [elastic/agent-skills](https://github.com/elastic/agent-skills)
 - `/datadog-dashboards` - from [DataDog/datadog-api-claude-plugin](https://github.com/DataDog/datadog-api-claude-plugin) (New Relic publishes no official agent skill, only an MCP server)
+
+**Keep `/e2e` up to date**: every skill, agent or direct action that changes what an end to end scenario relies on (reporter, runner option, native mode, git hooks, generated workflow, agent skills, linters of its demo project...) updates it in the same pull request. The table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md` tells what to update.
 
 ## Rules
 

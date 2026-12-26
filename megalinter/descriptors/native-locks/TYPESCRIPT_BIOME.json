@@ -3,7 +3,7 @@
   "common": {
     "package_json": {
       "dependencies": {
-        "@biomejs/biome": "2.6.8",
+        "@biomejs/biome": "2.6.10",
         "typescript": "6.0.3"
       },
       "name": "megalinter-native-typescript_biome",
@@ -16,7 +16,7 @@
       "packages": {
         "": {
           "dependencies": {
-            "@biomejs/biome": "2.6.8",
+            "@biomejs/biome": "2.6.10",
             "typescript": "6.0.3"
           },
           "name": "megalinter-native-typescript_biome",
@@ -33,22 +33,22 @@
             "type": "opencollective",
             "url": "https://opencollective.com/biome"
           },
-          "integrity": "sha512-kqZUFvX6/aYQOmzfRN5ANcfNS9wLH4aHLWWP/dQKyhRZVoA6rdWszA7DGugFcxPbMiznUyVYyukVl+ExZN4PQA==",
+          "integrity": "sha512-cpdkEmVimYKUOu9GtaDQs7HEPLknqyfBzlBONfkI05VGR7WkL0kTdQ9Fy/dl7S7Do8KDE3dxO7BJx4teWQRwoQ==",
           "license": "MIT OR Apache-2.0",
           "optionalDependencies": {
-            "@biomejs/cli-android-arm64": "2.6.8",
-            "@biomejs/cli-android-x64": "2.6.8",
-            "@biomejs/cli-darwin-arm64": "2.6.8",
-            "@biomejs/cli-darwin-x64": "2.6.8",
-            "@biomejs/cli-linux-arm64": "2.6.8",
-            "@biomejs/cli-linux-arm64-musl": "2.6.8",
-            "@biomejs/cli-linux-x64": "2.6.8",
-            "@biomejs/cli-linux-x64-musl": "2.6.8",
-            "@biomejs/cli-win32-arm64": "2.6.8",
-            "@biomejs/cli-win32-x64": "2.6.8"
+            "@biomejs/cli-android-arm64": "2.6.10",
+            "@biomejs/cli-android-x64": "2.6.10",
+            "@biomejs/cli-darwin-arm64": "2.6.10",
+            "@biomejs/cli-darwin-x64": "2.6.10",
+            "@biomejs/cli-linux-arm64": "2.6.10",
+            "@biomejs/cli-linux-arm64-musl": "2.6.10",
+            "@biomejs/cli-linux-x64": "2.6.10",
+            "@biomejs/cli-linux-x64-musl": "2.6.10",
+            "@biomejs/cli-win32-arm64": "2.6.10",
+            "@biomejs/cli-win32-x64": "2.6.10"
           },
-          "resolved": "https://registry.npmjs.org/@biomejs/biome/-/biome-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/biome/-/biome-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-android-arm64": {
           "cpu": [
@@ -57,14 +57,14 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-X4JKPLK85kfUTwuuaORFplnBfGjKkp62PsFhhcL7F/Tpltc7pyUofjlkkMnlZZLWsifFl7LNB8ngVrwJg1uo1Q==",
+          "integrity": "sha512-VSeOiWI6nIKfqUnwTE9PIA5pzzVt/HGeYR+XR/sKZS2IK6Ow8XrHnYr21/G8gv49qKyJMIVGBg7LSQ+haYTLEQ==",
           "license": "MIT OR Apache-2.0",
           "optional": true,
           "os": [
             "android"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-android-arm64/-/cli-android-arm64-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-android-arm64/-/cli-android-arm64-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-android-x64": {
           "cpu": [
@@ -73,14 +73,14 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-C3Hk485vl+deEj53K08+SYYelPIPkdSZL3qHuD31Xi+qydVa4q2ze+aCYo1k3iJGWtvWtjHaGkDh7S2sX6wk8w==",
+          "integrity": "sha512-2fDzSCkXkD3QdLP3KXVrZd9ZYzCf3RF4c1fJ8enTdBqo8osd4pxEgBOVdema45OXUqd2ETI9xMCAj4/jdv05Pw==",
           "license": "MIT OR Apache-2.0",
           "optional": true,
           "os": [
             "android"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-android-x64/-/cli-android-x64-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-android-x64/-/cli-android-x64-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-darwin-arm64": {
           "cpu": [
@@ -89,14 +89,14 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-DHyj+JnRHcn4YdvpiqgTFZMYKSPELMCfFpNNlEuu1L8DKTGXhzW7raIwdsbo2Ie9nCljQLAQkVWQk/mwM0ueiA==",
+          "integrity": "sha512-BHQz2DiXPM8V5B+Mj2cp9+Jva1iMXARf3now7eCy78gtKweKWThvoBxGwWnRRaGtChVasZiKbOwKKfsie8tlBA==",
           "license": "MIT OR Apache-2.0",
           "optional": true,
           "os": [
             "darwin"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-darwin-arm64/-/cli-darwin-arm64-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-darwin-arm64/-/cli-darwin-arm64-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-darwin-x64": {
           "cpu": [
@@ -105,14 +105,14 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-QWWUPjlA0RnkkgYnFLUHZu+RrDc0FdK0A+wEPA+dENQJwsuSHMH89lspnAw2QUWWc9VHyfluGx1Xmp6Y2GZi8Q==",
+          "integrity": "sha512-CbTvsWg1vO4d1Kqtik17RuRdkOkgcqfKvPfdfZa0LzSjexNNr4Jxlqu0T82htFhWwfApNKCmM3BzhJBThY+j5Q==",
           "license": "MIT OR Apache-2.0",
           "optional": true,
           "os": [
             "darwin"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-darwin-x64/-/cli-darwin-x64-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-darwin-x64/-/cli-darwin-x64-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-linux-arm64": {
           "cpu": [
@@ -121,7 +121,7 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-0Bjim8lKwnrvXUHoI4k3Tb51BjoiLEwDnovCI8nSzkk6wj3dShiuAjrx6+X0Hjf4ejR1sRZgTQiSDHlpy9vB7w==",
+          "integrity": "sha512-mgdDObU9esnB4LHDTeHW5rNY97L0cnSBhgz3aVn3xN452kOUJ8aDfEDVdYxzrEL43ifkPFG8IYXvrJS93z9VlQ==",
           "libc": [
             "glibc"
           ],
@@ -130,8 +130,8 @@
           "os": [
             "linux"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-linux-arm64/-/cli-linux-arm64-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-linux-arm64/-/cli-linux-arm64-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-linux-arm64-musl": {
           "cpu": [
@@ -140,7 +140,7 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-WB9PhOitX+bRc0G3+GNJGlvbKoWn3JoB9z4E04JQizIC9aPCQyIvwvWG7QZHxw6k20Fi+dHLmZ2fSEmBa9HqiA==",
+          "integrity": "sha512-7FQYizRztwR3EKHB5KvT5EsFaql3QRjebOzI7yM896Kt5dVa+bYNqK8wEXWD/sSaQr0p9Acj60w10Dw47OSb/g==",
           "libc": [
             "musl"
           ],
@@ -149,8 +149,8 @@
           "os": [
             "linux"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-linux-arm64-musl/-/cli-linux-arm64-musl-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-linux-arm64-musl/-/cli-linux-arm64-musl-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-linux-x64": {
           "cpu": [
@@ -159,7 +159,7 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-XIk3pLQT56I6Tti+u0DF8FtSNXjCMTPbxVTzfJ9cS2t1ImVKvrqV5b52GuEaJg6/wuiXvz0sjfb5saB4TPRjzA==",
+          "integrity": "sha512-GcVJ9SJjWBMQUgwn+VQwEzN5mlKk/XQRlK+Bunu25FohZOtr9wtygIKQSS+9ChWoauUbN/4Y/nFTltng5XghRA==",
           "libc": [
             "glibc"
           ],
@@ -168,8 +168,8 @@
           "os": [
             "linux"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-linux-x64/-/cli-linux-x64-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-linux-x64/-/cli-linux-x64-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-linux-x64-musl": {
           "cpu": [
@@ -178,7 +178,7 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-64Yzo+J4fEk7Kf9SMnVdVxC+Y2A2e/L86QTP9JjGQ57lsddyELLpbBcNMxSJggre2T1AvISwwSrOApkBAHDqNA==",
+          "integrity": "sha512-stw0eamOkE2DJc3WwuC1KEBo9PGPmE6TJf/1ZHNXfR7JWYgspfRA9WimmFG1Nua2QWQP9+t2znkJfRFKamDLGw==",
           "libc": [
             "musl"
           ],
@@ -187,8 +187,8 @@
           "os": [
             "linux"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-linux-x64-musl/-/cli-linux-x64-musl-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-linux-x64-musl/-/cli-linux-x64-musl-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-win32-arm64": {
           "cpu": [
@@ -197,14 +197,14 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-ezjCEZzHIWE2pdh83a7zLVcAAcDaERcTcvfA7uWlxqz/1CuDxgtfO19pDg9B6YY4wKYIDvYBw2QCMnqIshSwmw==",
+          "integrity": "sha512-Fmv2JxQbQRmx7qSMFZslzzcQVbQq4wo6wfXmql0w8AP6oa5EFPDDuh131kiGMjdmeXyxpc5l1JGhWT+tEOqgsQ==",
           "license": "MIT OR Apache-2.0",
           "optional": true,
           "os": [
             "win32"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-win32-arm64/-/cli-win32-arm64-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-win32-arm64/-/cli-win32-arm64-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/@biomejs/cli-win32-x64": {
           "cpu": [
@@ -213,14 +213,14 @@
           "engines": {
             "node": ">=14.21.3"
           },
-          "integrity": "sha512-cD6HvGczZUiAYsY8s2TxxXj2AHFzEdMomvVJfEjzOjBM45nGqIDfBpbtvwGQzDCN8X2yKKk9u1jnDZisT2nxIg==",
+          "integrity": "sha512-JxmB7xWbMJxYhuEh/3E3GuVyp0aU1Yzw2RZDF6IstobKAlpXvh3FjBx1F6g66sETvqPuBzE6l2CNGWdptIILPA==",
           "license": "MIT OR Apache-2.0",
           "optional": true,
           "os": [
             "win32"
           ],
-          "resolved": "https://registry.npmjs.org/@biomejs/cli-win32-x64/-/cli-win32-x64-2.6.8.tgz",
-          "version": "2.6.8"
+          "resolved": "https://registry.npmjs.org/@biomejs/cli-win32-x64/-/cli-win32-x64-2.6.10.tgz",
+          "version": "2.6.10"
         },
         "node_modules/typescript": {
           "bin": {
@@ -244,5 +244,5 @@
   "generator": 2,
   "linter": "TYPESCRIPT_BIOME",
   "method": "npm",
-  "spec_hash": "4c461f63ba256b0fc1be2119a76c2cf12aabd12e0c553c268f36947a24c97ccd"
+  "spec_hash": "441f95075fc412d36dbe8d7c44e1452299293b73e85f705ee47d1fa6c685ccba"
 }

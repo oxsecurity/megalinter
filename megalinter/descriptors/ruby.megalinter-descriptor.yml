@@ -40,6 +40,13 @@ linters:
       - list_of_files
       - project
     cli_lint_fix_arg_name: "--safe-auto-correct"
+    # Not the total of the summary: it includes the offenses corrected by --safe-auto-correct
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^.+?:[0-9]+:[0-9]+: [A-Z]: (?!\[(?:Corrected|Todo|Suppressed)\])'
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--format"
@@ -83,7 +90,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=rubygems depName=rubocop
-          ARG GEM_RUBOCOP_VERSION=1.92.3
+          ARG GEM_RUBOCOP_VERSION=1.93.0
         - |-
           # renovate: datasource=rubygems depName=rubocop-github
           ARG GEM_RUBOCOP_GITHUB_VERSION=0.30.0
@@ -98,7 +105,7 @@ linters:
           ARG GEM_RUBOCOP_RAKE_VERSION=0.7.1
         - |-
           # renovate: datasource=rubygems depName=rubocop-rspec
-          ARG GEM_RUBOCOP_RSPEC_VERSION=3.10.2
+          ARG GEM_RUBOCOP_RSPEC_VERSION=3.11.0
       gem:
         - rubocop:${GEM_RUBOCOP_VERSION}
         - rubocop-github:${GEM_RUBOCOP_GITHUB_VERSION}

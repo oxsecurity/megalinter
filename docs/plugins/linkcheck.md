@@ -7,15 +7,54 @@ description: "Plugin to check and validate markdown links exist and working"
 # linkcheck
 [![GitHub stars](https://img.shields.io/github/stars/shiranr/linkcheck?cacheSeconds=3600)](https://github.com/shiranr/linkcheck) ![autofix](https://shields.io/badge/-autofix-green) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/shiranr/linkcheck?sort=semver)](https://github.com/shiranr/linkcheck/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/shiranr/linkcheck)](https://github.com/shiranr/linkcheck/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/shiranr/linkcheck)](https://github.com/shiranr/linkcheck/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/shiranr/linkcheck)](https://github.com/shiranr/linkcheck/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Shiran Rubin](https://github.com/shiranr): report its problems on [its repository](https://github.com/shiranr/linkcheck/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Shiran Rubin](https://github.com/shiranr).
 
 Plugin to check and validate markdown links exist and working
 
 - Documentation: [https://github.com/shiranr/linkcheck](https://github.com/shiranr/linkcheck)
 - Descriptor: [https://raw.githubusercontent.com/shiranr/linkcheck/main/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml](https://raw.githubusercontent.com/shiranr/linkcheck/main/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml)
 - Maintainer: [Shiran Rubin](https://github.com/shiranr)
+- Problems: report them on [its repository](https://github.com/shiranr/linkcheck/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository | [shiranr/linkcheck](https://github.com/shiranr/linkcheck)                                                                                                                                                                                                                                                                                                                                                                                  |
+|:-----------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created    | 2022-12-11                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Owner      | [shiranr](https://github.com/shiranr) (User, on GitHub since 2012-06-18)                                                                                                                                                                                                                                                                                                                                                                   |
+| License    | MIT                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Activity   | [![GitHub last commit](https://img.shields.io/github/last-commit/shiranr/linkcheck?cacheSeconds=3600)](https://github.com/shiranr/linkcheck/commits)                                                                                                                                                                                                                                                                                       |
+| Popularity | [![GitHub stars](https://img.shields.io/github/stars/shiranr/linkcheck?cacheSeconds=3600)](https://github.com/shiranr/linkcheck) [![GitHub forks](https://img.shields.io/github/forks/shiranr/linkcheck?cacheSeconds=3600)](https://github.com/shiranr/linkcheck/forks) [![GitHub contributors](https://img.shields.io/github/contributors/shiranr/linkcheck?cacheSeconds=3600)](https://github.com/shiranr/linkcheck/graphs/contributors) |
+
+### Points to check
+
+- **💤 Inactive**: Nothing was pushed to the repository for more than 18 months
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/shiranr/linkcheck/b66e445d3d36266b48fdc9a123d8712396689ee7/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml
+```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/shiranr/linkcheck/main/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml](https://raw.githubusercontent.com/shiranr/linkcheck/main/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## linkcheck documentation
 
@@ -25,7 +64,7 @@ Plugin to check and validate markdown links exist and working
 
 ## Configuration in MegaLinter
 
-- Enable linkcheck by adding `MDLINKCHECK_LINKCHECK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `MDLINKCHECK_LINKCHECK` to `ENABLE_LINTERS` if needed.
 - Disable linkcheck by adding `MDLINKCHECK_LINKCHECK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 - Enable **autofixes** by adding `MDLINKCHECK_LINKCHECK` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
@@ -43,18 +82,9 @@ Plugin to check and validate markdown links exist and working
 | MDLINKCHECK_LINKCHECK_CONFIG_FILE                 | linkcheck configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                | `linkcheck.json` |
 | MDLINKCHECK_LINKCHECK_RULES_PATH                  | Path where to find linter configuration file                                                                                                                                                                        | Workspace folder |
 | MDLINKCHECK_LINKCHECK_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`          |
-| MDLINKCHECK_LINKCHECK_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`              |
+| MDLINKCHECK_LINKCHECK_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`              |
 | MDLINKCHECK_LINKCHECK_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`            |
 | MDLINKCHECK_LINKCHECK_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['linkcheck']`  |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/shiranr/linkcheck/main/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -99,13 +129,13 @@ RUN export GO111MODULE=on && go install github.com/shiranr/linkcheck@v2.0.1.beta
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

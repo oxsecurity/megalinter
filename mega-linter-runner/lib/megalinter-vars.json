@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2937,
+    "variable_count": 2941,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -55,7 +55,7 @@
       "ENV": 4,
       "ENV_DOTENV_LINTER": 15,
       "FILEIO_REPORTER": 2,
-      "GENERAL": 68,
+      "GENERAL": 69,
       "GHERKIN": 4,
       "GHERKIN_GHERKIN_LINT": 17,
       "GITHUB_COMMENT_REPORTER": 5,
@@ -179,7 +179,7 @@
       "SALESFORCE_SFDX_SCANNER_APEX": 14,
       "SALESFORCE_SFDX_SCANNER_AURA": 14,
       "SALESFORCE_SFDX_SCANNER_LWC": 14,
-      "SARIF_REPORTER": 3,
+      "SARIF_REPORTER": 6,
       "SCALA": 4,
       "SCALA_SCALAFIX": 17,
       "SNAKEMAKE": 4,
@@ -308,8 +308,8 @@
     "ACTION_ACTIONLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "ACTION_ACTIONLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "ACTION_ACTIONLINT: Maximum number of errors allowed",
-      "description": "ACTION_ACTIONLINT: If the number of errors found is less than this value, ACTION_ACTIONLINT doesn't make MegaLinter fail",
+      "title": "ACTION_ACTIONLINT: Errors stop blocking when there are fewer than this number",
+      "description": "ACTION_ACTIONLINT: If the number of errors found is less than this value, ACTION_ACTIONLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "ACTION_ACTIONLINT",
       "section": "ERRORS"
@@ -572,8 +572,8 @@
     "ACTION_ZIZMOR_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "ACTION_ZIZMOR_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "ACTION_ZIZMOR: Maximum number of errors allowed",
-      "description": "ACTION_ZIZMOR: If the number of errors found is less than this value, ACTION_ZIZMOR doesn't make MegaLinter fail",
+      "title": "ACTION_ZIZMOR: Errors stop blocking when there are fewer than this number",
+      "description": "ACTION_ZIZMOR: If the number of errors found is less than this value, ACTION_ZIZMOR doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "ACTION_ZIZMOR",
       "section": "ERRORS"
@@ -793,8 +793,8 @@
     "ANSIBLE_ANSIBLE_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "ANSIBLE_ANSIBLE_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "ANSIBLE_ANSIBLE_LINT: Maximum number of errors allowed",
-      "description": "ANSIBLE_ANSIBLE_LINT: If the number of errors found is less than this value, ANSIBLE_ANSIBLE_LINT doesn't make MegaLinter fail",
+      "title": "ANSIBLE_ANSIBLE_LINT: Errors stop blocking when there are fewer than this number",
+      "description": "ANSIBLE_ANSIBLE_LINT: If the number of errors found is less than this value, ANSIBLE_ANSIBLE_LINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "ANSIBLE_ANSIBLE_LINT",
       "section": "ERRORS"
@@ -1303,8 +1303,8 @@
     "API_SPECTRAL_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "API_SPECTRAL_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "API_SPECTRAL: Maximum number of errors allowed",
-      "description": "API_SPECTRAL: If the number of errors found is less than this value, API_SPECTRAL doesn't make MegaLinter fail",
+      "title": "API_SPECTRAL: Errors stop blocking when there are fewer than this number",
+      "description": "API_SPECTRAL: If the number of errors found is less than this value, API_SPECTRAL doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "API_SPECTRAL",
       "section": "ERRORS"
@@ -1686,8 +1686,8 @@
     "ARM_ARM_TTK_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "ARM_ARM_TTK_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "ARM_ARM_TTK: Maximum number of errors allowed",
-      "description": "ARM_ARM_TTK: If the number of errors found is less than this value, ARM_ARM_TTK doesn't make MegaLinter fail",
+      "title": "ARM_ARM_TTK: Errors stop blocking when there are fewer than this number",
+      "description": "ARM_ARM_TTK: If the number of errors found is less than this value, ARM_ARM_TTK doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "ARM_ARM_TTK",
       "section": "ERRORS"
@@ -1951,8 +1951,8 @@
     "BASH_EXEC_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "BASH_EXEC_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "BASH_EXEC: Maximum number of errors allowed",
-      "description": "BASH_EXEC: If the number of errors found is less than this value, BASH_EXEC doesn't make MegaLinter fail",
+      "title": "BASH_EXEC: Errors stop blocking when there are fewer than this number",
+      "description": "BASH_EXEC: If the number of errors found is less than this value, BASH_EXEC doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "BASH_EXEC",
       "section": "ERRORS"
@@ -2200,8 +2200,8 @@
     "BASH_SHELLCHECK_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "BASH_SHELLCHECK_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "BASH_SHELLCHECK: Maximum number of errors allowed",
-      "description": "BASH_SHELLCHECK: If the number of errors found is less than this value, BASH_SHELLCHECK doesn't make MegaLinter fail",
+      "title": "BASH_SHELLCHECK: Errors stop blocking when there are fewer than this number",
+      "description": "BASH_SHELLCHECK: If the number of errors found is less than this value, BASH_SHELLCHECK doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "BASH_SHELLCHECK",
       "section": "ERRORS"
@@ -2390,8 +2390,8 @@
     "BASH_SHFMT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "BASH_SHFMT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "BASH_SHFMT: Maximum number of errors allowed",
-      "description": "BASH_SHFMT: If the number of errors found is less than this value, BASH_SHFMT doesn't make MegaLinter fail",
+      "title": "BASH_SHFMT: Errors stop blocking when there are fewer than this number",
+      "description": "BASH_SHFMT: If the number of errors found is less than this value, BASH_SHFMT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "BASH_SHFMT",
       "section": "ERRORS"
@@ -2571,8 +2571,8 @@
     "BICEP_BICEP_LINTER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "BICEP_BICEP_LINTER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "BICEP_BICEP_LINTER: Maximum number of errors allowed",
-      "description": "BICEP_BICEP_LINTER: If the number of errors found is less than this value, BICEP_BICEP_LINTER doesn't make MegaLinter fail",
+      "title": "BICEP_BICEP_LINTER: Errors stop blocking when there are fewer than this number",
+      "description": "BICEP_BICEP_LINTER: If the number of errors found is less than this value, BICEP_BICEP_LINTER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "BICEP_BICEP_LINTER",
       "section": "ERRORS"
@@ -2778,7 +2778,7 @@
         "array",
         "string"
       ],
-      "title": "CLOJURE_CLJSTYLE: Custom arguments",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom arguments",
       "description": "CLOJURE_CLJSTYLE: User custom arguments to add in linter CLI call",
       "category": "CLOJURE_CLJSTYLE",
       "section": "LINTER_COMMAND",
@@ -2787,7 +2787,7 @@
     "CLOJURE_CLJSTYLE_CLI_EXECUTABLE": {
       "name": "CLOJURE_CLJSTYLE_CLI_EXECUTABLE",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: CLI Executable",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: CLI Executable",
       "description": "CLOJURE_CLJSTYLE: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -2801,7 +2801,7 @@
     "CLOJURE_CLJSTYLE_CLI_LINT_MODE": {
       "name": "CLOJURE_CLJSTYLE_CLI_LINT_MODE",
       "type": "string",
-      "title": "CLOJURE_CLJSTYLE: CLI lint mode",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: CLI lint mode",
       "description": "CLOJURE_CLJSTYLE: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -2818,7 +2818,7 @@
         "array",
         "string"
       ],
-      "title": "CLOJURE_CLJSTYLE: Custom remove arguments",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom remove arguments",
       "description": "CLOJURE_CLJSTYLE: User custom arguments to remove before calling linter",
       "category": "CLOJURE_CLJSTYLE",
       "section": "LINTER_COMMAND",
@@ -2827,7 +2827,7 @@
     "CLOJURE_CLJSTYLE_CONFIG_FILE": {
       "name": "CLOJURE_CLJSTYLE_CONFIG_FILE",
       "type": "string",
-      "title": "CLOJURE_CLJSTYLE: Custom config file name",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom config file name",
       "description": "CLOJURE_CLJSTYLE: User custom config file name if different from default",
       "default": ".cljstyle",
       "category": "CLOJURE_CLJSTYLE",
@@ -2836,7 +2836,7 @@
     "CLOJURE_CLJSTYLE_DISABLE_ERRORS": {
       "name": "CLOJURE_CLJSTYLE_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "CLOJURE_CLJSTYLE: Disable errors",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Disable errors",
       "description": "CLOJURE_CLJSTYLE: If true, CLOJURE_CLJSTYLE doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "CLOJURE_CLJSTYLE",
@@ -2845,7 +2845,7 @@
     "CLOJURE_CLJSTYLE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CLOJURE_CLJSTYLE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CLOJURE_CLJSTYLE: Maximum number of errors allowed",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Maximum number of errors allowed",
       "description": "CLOJURE_CLJSTYLE: If the number of errors found is less than this value, CLOJURE_CLJSTYLE doesn't make MegaLinter fail",
       "default": 0,
       "category": "CLOJURE_CLJSTYLE",
@@ -2854,7 +2854,7 @@
     "CLOJURE_CLJSTYLE_FILE_EXTENSIONS": {
       "name": "CLOJURE_CLJSTYLE_FILE_EXTENSIONS",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Matching files extensions",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Matching files extensions",
       "description": "CLOJURE_CLJSTYLE: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".clj",
@@ -2873,7 +2873,7 @@
     "CLOJURE_CLJSTYLE_FILE_NAMES_REGEX": {
       "name": "CLOJURE_CLJSTYLE_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Matching file name regexes",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Matching file name regexes",
       "description": "CLOJURE_CLJSTYLE: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -2890,7 +2890,7 @@
         "string",
         "array"
       ],
-      "title": "CLOJURE_CLJSTYLE: Excluding Regex",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Excluding Regex",
       "description": "CLOJURE_CLJSTYLE: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with CLOJURE_CLJSTYLE_CLI_LINT_MODE = project",
       "category": "CLOJURE_CLJSTYLE",
       "section": "SCOPE",
@@ -2902,7 +2902,7 @@
         "string",
         "array"
       ],
-      "title": "CLOJURE_CLJSTYLE: Including Regex",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Including Regex",
       "description": "CLOJURE_CLJSTYLE: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with CLOJURE_CLJSTYLE_CLI_LINT_MODE = project",
       "category": "CLOJURE_CLJSTYLE",
       "section": "SCOPE",
@@ -2911,7 +2911,7 @@
     "CLOJURE_CLJSTYLE_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "CLOJURE_CLJSTYLE_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "CLOJURE_CLJSTYLE: Forward excluded directories in project lint mode",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Forward excluded directories in project lint mode",
       "description": "CLOJURE_CLJSTYLE: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "CLOJURE_CLJSTYLE",
@@ -2920,7 +2920,7 @@
     "CLOJURE_CLJSTYLE_POST_COMMANDS": {
       "name": "CLOJURE_CLJSTYLE_POST_COMMANDS",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Post-run commands",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Post-run commands",
       "description": "CLOJURE_CLJSTYLE: Define bash commands to run after running CLOJURE_CLJSTYLE",
       "examples": [
         [
@@ -2937,7 +2937,7 @@
     "CLOJURE_CLJSTYLE_PRE_COMMANDS": {
       "name": "CLOJURE_CLJSTYLE_PRE_COMMANDS",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Pre-run commands",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Pre-run commands",
       "description": "CLOJURE_CLJSTYLE: Define bash commands to run before running CLOJURE_CLJSTYLE",
       "examples": [
         [
@@ -2954,7 +2954,7 @@
     "CLOJURE_CLJSTYLE_RULES_PATH": {
       "name": "CLOJURE_CLJSTYLE_RULES_PATH",
       "type": "string",
-      "title": "CLOJURE_CLJSTYLE: Custom config file path",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Custom config file path",
       "description": "CLOJURE_CLJSTYLE: Path where to find linter configuration file",
       "category": "CLOJURE_CLJSTYLE",
       "section": "LINTER_COMMAND"
@@ -2962,7 +2962,7 @@
     "CLOJURE_CLJSTYLE_TIMEOUT_SECONDS": {
       "name": "CLOJURE_CLJSTYLE_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "CLOJURE_CLJSTYLE: Timeout in seconds",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Timeout in seconds",
       "description": "CLOJURE_CLJSTYLE: Maximum duration in seconds of the CLOJURE_CLJSTYLE run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -2974,7 +2974,7 @@
     "CLOJURE_CLJSTYLE_UNSECURED_ENV_VARIABLES": {
       "name": "CLOJURE_CLJSTYLE_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "CLOJURE_CLJSTYLE: Unsecured env variables",
+      "title": "(deprecated) CLOJURE_CLJSTYLE: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling CLOJURE_CLJSTYLE and its pre/post commands",
       "default": [],
       "category": "CLOJURE_CLJSTYLE",
@@ -3054,8 +3054,8 @@
     "CLOJURE_CLJ_KONDO_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CLOJURE_CLJ_KONDO_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CLOJURE_CLJ_KONDO: Maximum number of errors allowed",
-      "description": "CLOJURE_CLJ_KONDO: If the number of errors found is less than this value, CLOJURE_CLJ_KONDO doesn't make MegaLinter fail",
+      "title": "CLOJURE_CLJ_KONDO: Errors stop blocking when there are fewer than this number",
+      "description": "CLOJURE_CLJ_KONDO: If the number of errors found is less than this value, CLOJURE_CLJ_KONDO doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CLOJURE_CLJ_KONDO",
       "section": "ERRORS"
@@ -3321,8 +3321,8 @@
     "CLOUDFORMATION_CFN_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CLOUDFORMATION_CFN_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CLOUDFORMATION_CFN_LINT: Maximum number of errors allowed",
-      "description": "CLOUDFORMATION_CFN_LINT: If the number of errors found is less than this value, CLOUDFORMATION_CFN_LINT doesn't make MegaLinter fail",
+      "title": "CLOUDFORMATION_CFN_LINT: Errors stop blocking when there are fewer than this number",
+      "description": "CLOUDFORMATION_CFN_LINT: If the number of errors found is less than this value, CLOUDFORMATION_CFN_LINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CLOUDFORMATION_CFN_LINT",
       "section": "ERRORS"
@@ -3922,8 +3922,8 @@
     "COPYPASTE_JSCPD_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "COPYPASTE_JSCPD_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "COPYPASTE_JSCPD: Maximum number of errors allowed",
-      "description": "COPYPASTE_JSCPD: If the number of errors found is less than this value, COPYPASTE_JSCPD doesn't make MegaLinter fail",
+      "title": "COPYPASTE_JSCPD: Errors stop blocking when there are fewer than this number",
+      "description": "COPYPASTE_JSCPD: If the number of errors found is less than this value, COPYPASTE_JSCPD doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "COPYPASTE_JSCPD",
       "section": "ERRORS"
@@ -4131,8 +4131,8 @@
     "CPP_CLANG_FORMAT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CPP_CLANG_FORMAT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CPP_CLANG_FORMAT: Maximum number of errors allowed",
-      "description": "CPP_CLANG_FORMAT: If the number of errors found is less than this value, CPP_CLANG_FORMAT doesn't make MegaLinter fail",
+      "title": "CPP_CLANG_FORMAT: Errors stop blocking when there are fewer than this number",
+      "description": "CPP_CLANG_FORMAT: If the number of errors found is less than this value, CPP_CLANG_FORMAT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CPP_CLANG_FORMAT",
       "section": "ERRORS"
@@ -4329,8 +4329,8 @@
     "CPP_CPPCHECK_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CPP_CPPCHECK_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CPP_CPPCHECK: Maximum number of errors allowed",
-      "description": "CPP_CPPCHECK: If the number of errors found is less than this value, CPP_CPPCHECK doesn't make MegaLinter fail",
+      "title": "CPP_CPPCHECK: Errors stop blocking when there are fewer than this number",
+      "description": "CPP_CPPCHECK: If the number of errors found is less than this value, CPP_CPPCHECK doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CPP_CPPCHECK",
       "section": "ERRORS"
@@ -4527,8 +4527,8 @@
     "CPP_CPPLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CPP_CPPLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CPP_CPPLINT: Maximum number of errors allowed",
-      "description": "CPP_CPPLINT: If the number of errors found is less than this value, CPP_CPPLINT doesn't make MegaLinter fail",
+      "title": "CPP_CPPLINT: Errors stop blocking when there are fewer than this number",
+      "description": "CPP_CPPLINT: If the number of errors found is less than this value, CPP_CPPLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CPP_CPPLINT",
       "section": "ERRORS"
@@ -4784,8 +4784,8 @@
     "CSHARP_CSHARPIER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CSHARP_CSHARPIER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CSHARP_CSHARPIER: Maximum number of errors allowed",
-      "description": "CSHARP_CSHARPIER: If the number of errors found is less than this value, CSHARP_CSHARPIER doesn't make MegaLinter fail",
+      "title": "CSHARP_CSHARPIER: Errors stop blocking when there are fewer than this number",
+      "description": "CSHARP_CSHARPIER: If the number of errors found is less than this value, CSHARP_CSHARPIER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CSHARP_CSHARPIER",
       "section": "ERRORS"
@@ -4983,8 +4983,8 @@
     "CSHARP_DOTNET_FORMAT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CSHARP_DOTNET_FORMAT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CSHARP_DOTNET_FORMAT: Maximum number of errors allowed",
-      "description": "CSHARP_DOTNET_FORMAT: If the number of errors found is less than this value, CSHARP_DOTNET_FORMAT doesn't make MegaLinter fail",
+      "title": "CSHARP_DOTNET_FORMAT: Errors stop blocking when there are fewer than this number",
+      "description": "CSHARP_DOTNET_FORMAT: If the number of errors found is less than this value, CSHARP_DOTNET_FORMAT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CSHARP_DOTNET_FORMAT",
       "section": "ERRORS"
@@ -5228,8 +5228,8 @@
     "CSHARP_ROSLYNATOR_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CSHARP_ROSLYNATOR_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CSHARP_ROSLYNATOR: Maximum number of errors allowed",
-      "description": "CSHARP_ROSLYNATOR: If the number of errors found is less than this value, CSHARP_ROSLYNATOR doesn't make MegaLinter fail",
+      "title": "CSHARP_ROSLYNATOR: Errors stop blocking when there are fewer than this number",
+      "description": "CSHARP_ROSLYNATOR: If the number of errors found is less than this value, CSHARP_ROSLYNATOR doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CSHARP_ROSLYNATOR",
       "section": "ERRORS"
@@ -5417,8 +5417,8 @@
     "CSS_BIOME_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CSS_BIOME_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CSS_BIOME: Maximum number of errors allowed",
-      "description": "CSS_BIOME: If the number of errors found is less than this value, CSS_BIOME doesn't make MegaLinter fail",
+      "title": "CSS_BIOME: Errors stop blocking when there are fewer than this number",
+      "description": "CSS_BIOME: If the number of errors found is less than this value, CSS_BIOME doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CSS_BIOME",
       "section": "ERRORS"
@@ -5848,8 +5848,8 @@
     "CSS_STYLELINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "CSS_STYLELINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "CSS_STYLELINT: Maximum number of errors allowed",
-      "description": "CSS_STYLELINT: If the number of errors found is less than this value, CSS_STYLELINT doesn't make MegaLinter fail",
+      "title": "CSS_STYLELINT: Errors stop blocking when there are fewer than this number",
+      "description": "CSS_STYLELINT: If the number of errors found is less than this value, CSS_STYLELINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "CSS_STYLELINT",
       "section": "ERRORS"
@@ -6055,8 +6055,8 @@
     "C_CLANG_FORMAT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "C_CLANG_FORMAT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "C_CLANG_FORMAT: Maximum number of errors allowed",
-      "description": "C_CLANG_FORMAT: If the number of errors found is less than this value, C_CLANG_FORMAT doesn't make MegaLinter fail",
+      "title": "C_CLANG_FORMAT: Errors stop blocking when there are fewer than this number",
+      "description": "C_CLANG_FORMAT: If the number of errors found is less than this value, C_CLANG_FORMAT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "C_CLANG_FORMAT",
       "section": "ERRORS"
@@ -6244,8 +6244,8 @@
     "C_CPPCHECK_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "C_CPPCHECK_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "C_CPPCHECK: Maximum number of errors allowed",
-      "description": "C_CPPCHECK: If the number of errors found is less than this value, C_CPPCHECK doesn't make MegaLinter fail",
+      "title": "C_CPPCHECK: Errors stop blocking when there are fewer than this number",
+      "description": "C_CPPCHECK: If the number of errors found is less than this value, C_CPPCHECK doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "C_CPPCHECK",
       "section": "ERRORS"
@@ -6433,8 +6433,8 @@
     "C_CPPLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "C_CPPLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "C_CPPLINT: Maximum number of errors allowed",
-      "description": "C_CPPLINT: If the number of errors found is less than this value, C_CPPLINT doesn't make MegaLinter fail",
+      "title": "C_CPPLINT: Errors stop blocking when there are fewer than this number",
+      "description": "C_CPPLINT: If the number of errors found is less than this value, C_CPPLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "C_CPPLINT",
       "section": "ERRORS"
@@ -6681,8 +6681,8 @@
     "DART_DARTANALYZER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "DART_DARTANALYZER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "DART_DARTANALYZER: Maximum number of errors allowed",
-      "description": "DART_DARTANALYZER: If the number of errors found is less than this value, DART_DARTANALYZER doesn't make MegaLinter fail",
+      "title": "DART_DARTANALYZER: Errors stop blocking when there are fewer than this number",
+      "description": "DART_DARTANALYZER: If the number of errors found is less than this value, DART_DARTANALYZER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "DART_DARTANALYZER",
       "section": "ERRORS"
@@ -7582,8 +7582,8 @@
     "DOCKERFILE_HADOLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "DOCKERFILE_HADOLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "DOCKERFILE_HADOLINT: Maximum number of errors allowed",
-      "description": "DOCKERFILE_HADOLINT: If the number of errors found is less than this value, DOCKERFILE_HADOLINT doesn't make MegaLinter fail",
+      "title": "DOCKERFILE_HADOLINT: Errors stop blocking when there are fewer than this number",
+      "description": "DOCKERFILE_HADOLINT: If the number of errors found is less than this value, DOCKERFILE_HADOLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "DOCKERFILE_HADOLINT",
       "section": "ERRORS"
@@ -7814,8 +7814,8 @@
     "EDITORCONFIG_EDITORCONFIG_CHECKER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "EDITORCONFIG_EDITORCONFIG_CHECKER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "EDITORCONFIG_EDITORCONFIG_CHECKER: Maximum number of errors allowed",
-      "description": "EDITORCONFIG_EDITORCONFIG_CHECKER: If the number of errors found is less than this value, EDITORCONFIG_EDITORCONFIG_CHECKER doesn't make MegaLinter fail",
+      "title": "EDITORCONFIG_EDITORCONFIG_CHECKER: Errors stop blocking when there are fewer than this number",
+      "description": "EDITORCONFIG_EDITORCONFIG_CHECKER: If the number of errors found is less than this value, EDITORCONFIG_EDITORCONFIG_CHECKER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "EDITORCONFIG_EDITORCONFIG_CHECKER",
       "section": "ERRORS"
@@ -8066,7 +8066,7 @@
       "name": "EMAIL_REPORTER_SMTP_USERNAME",
       "type": "string",
       "title": "Email reporter: SMTP username",
-      "default": "megalinter@gmail.com",
+      "description": "Username of the SMTP server. By default, the value of EMAIL_REPORTER_SENDER",
       "category": "EMAIL_REPORTER",
       "section": "GENERAL"
     },
@@ -8586,8 +8586,8 @@
     "ENV_DOTENV_LINTER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "ENV_DOTENV_LINTER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "ENV_DOTENV_LINTER: Maximum number of errors allowed",
-      "description": "ENV_DOTENV_LINTER: If the number of errors found is less than this value, ENV_DOTENV_LINTER doesn't make MegaLinter fail",
+      "title": "ENV_DOTENV_LINTER: Errors stop blocking when there are fewer than this number",
+      "description": "ENV_DOTENV_LINTER: If the number of errors found is less than this value, ENV_DOTENV_LINTER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "ENV_DOTENV_LINTER",
       "section": "ERRORS"
@@ -8800,7 +8800,7 @@
         "string"
       ],
       "title": "MegaLinter config files to extend from",
-      "description": "Base mega-linter.yml config file(s) to extend local configuration from. Can be a single URL or a list of .mega-linter.yml config files URLs. Only extend from URLs hosted on an account or server owned by your organization, as the extended config is merged into the run (including PRE_COMMANDS). GITHUB_TOKEN is sent only to https://raw.githubusercontent.com, to read configs in private repositories",
+      "description": "Base mega-linter.yml config file(s) to extend local configuration from: a URL or a relative path, or a list of them. A relative path is read from the workspace in a local config, and resolved against the URL of the config in a remote config. Only extend from URLs hosted on an account or server owned by your organization, as the extended config is merged into the run (including PRE_COMMANDS). GITHUB_TOKEN is sent only to https://raw.githubusercontent.com, to read configs in private repositories",
       "category": "GENERAL",
       "section": "MISC",
       "items_type": "string"
@@ -8922,7 +8922,7 @@
         "string",
         "array"
       ],
-      "title": "Excluding regex filter for GHERKIN descriptor",
+      "title": "(deprecated) Excluding regex filter for GHERKIN descriptor",
       "description": "GHERKIN: Custom regex excluding filter: files matching this regex will NOT be linted",
       "category": "GHERKIN",
       "section": "SCOPE",
@@ -8934,7 +8934,7 @@
         "string",
         "array"
       ],
-      "title": "Including regex filter for GHERKIN descriptor",
+      "title": "(deprecated) Including regex filter for GHERKIN descriptor",
       "description": "GHERKIN: Custom regex including filter: only files matching this regex will be linted",
       "category": "GHERKIN",
       "section": "SCOPE",
@@ -8946,7 +8946,7 @@
         "array",
         "string"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Custom arguments",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom arguments",
       "description": "GHERKIN_GHERKIN_LINT: User custom arguments to add in linter CLI call",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "LINTER_COMMAND",
@@ -8955,7 +8955,7 @@
     "GHERKIN_GHERKIN_LINT_CLI_EXECUTABLE": {
       "name": "GHERKIN_GHERKIN_LINT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: CLI Executable",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: CLI Executable",
       "description": "GHERKIN_GHERKIN_LINT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -8969,7 +8969,7 @@
     "GHERKIN_GHERKIN_LINT_CLI_LINT_MODE": {
       "name": "GHERKIN_GHERKIN_LINT_CLI_LINT_MODE",
       "type": "string",
-      "title": "GHERKIN_GHERKIN_LINT: CLI lint mode",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: CLI lint mode",
       "description": "GHERKIN_GHERKIN_LINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -8986,7 +8986,7 @@
         "array",
         "string"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Custom remove arguments",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom remove arguments",
       "description": "GHERKIN_GHERKIN_LINT: User custom arguments to remove before calling linter",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "LINTER_COMMAND",
@@ -8995,7 +8995,7 @@
     "GHERKIN_GHERKIN_LINT_CONFIG_FILE": {
       "name": "GHERKIN_GHERKIN_LINT_CONFIG_FILE",
       "type": "string",
-      "title": "GHERKIN_GHERKIN_LINT: Custom config file name",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom config file name",
       "description": "GHERKIN_GHERKIN_LINT: User custom config file name if different from default",
       "default": ".gherkin-lintrc",
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9004,7 +9004,7 @@
     "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS": {
       "name": "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "GHERKIN_GHERKIN_LINT: Disable errors",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Disable errors",
       "description": "GHERKIN_GHERKIN_LINT: If true, GHERKIN_GHERKIN_LINT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9013,7 +9013,7 @@
     "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "GHERKIN_GHERKIN_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "GHERKIN_GHERKIN_LINT: Maximum number of errors allowed",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Maximum number of errors allowed",
       "description": "GHERKIN_GHERKIN_LINT: If the number of errors found is less than this value, GHERKIN_GHERKIN_LINT doesn't make MegaLinter fail",
       "default": 0,
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9022,7 +9022,7 @@
     "GHERKIN_GHERKIN_LINT_FILE_EXTENSIONS": {
       "name": "GHERKIN_GHERKIN_LINT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Matching files extensions",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Matching files extensions",
       "description": "GHERKIN_GHERKIN_LINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".feature"
@@ -9038,7 +9038,7 @@
     "GHERKIN_GHERKIN_LINT_FILE_NAMES_REGEX": {
       "name": "GHERKIN_GHERKIN_LINT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Matching file name regexes",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Matching file name regexes",
       "description": "GHERKIN_GHERKIN_LINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -9055,7 +9055,7 @@
         "string",
         "array"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Excluding Regex",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Excluding Regex",
       "description": "GHERKIN_GHERKIN_LINT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with GHERKIN_GHERKIN_LINT_CLI_LINT_MODE = project",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "SCOPE",
@@ -9067,7 +9067,7 @@
         "string",
         "array"
       ],
-      "title": "GHERKIN_GHERKIN_LINT: Including Regex",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Including Regex",
       "description": "GHERKIN_GHERKIN_LINT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with GHERKIN_GHERKIN_LINT_CLI_LINT_MODE = project",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "SCOPE",
@@ -9076,7 +9076,7 @@
     "GHERKIN_GHERKIN_LINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "GHERKIN_GHERKIN_LINT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "GHERKIN_GHERKIN_LINT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Forward excluded directories in project lint mode",
       "description": "GHERKIN_GHERKIN_LINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9085,7 +9085,7 @@
     "GHERKIN_GHERKIN_LINT_POST_COMMANDS": {
       "name": "GHERKIN_GHERKIN_LINT_POST_COMMANDS",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Post-run commands",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Post-run commands",
       "description": "GHERKIN_GHERKIN_LINT: Define bash commands to run after running GHERKIN_GHERKIN_LINT",
       "examples": [
         [
@@ -9102,7 +9102,7 @@
     "GHERKIN_GHERKIN_LINT_PRE_COMMANDS": {
       "name": "GHERKIN_GHERKIN_LINT_PRE_COMMANDS",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Pre-run commands",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Pre-run commands",
       "description": "GHERKIN_GHERKIN_LINT: Define bash commands to run before running GHERKIN_GHERKIN_LINT",
       "examples": [
         [
@@ -9119,7 +9119,7 @@
     "GHERKIN_GHERKIN_LINT_RULES_PATH": {
       "name": "GHERKIN_GHERKIN_LINT_RULES_PATH",
       "type": "string",
-      "title": "GHERKIN_GHERKIN_LINT: Custom config file path",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Custom config file path",
       "description": "GHERKIN_GHERKIN_LINT: Path where to find linter configuration file",
       "category": "GHERKIN_GHERKIN_LINT",
       "section": "LINTER_COMMAND"
@@ -9127,7 +9127,7 @@
     "GHERKIN_GHERKIN_LINT_TIMEOUT_SECONDS": {
       "name": "GHERKIN_GHERKIN_LINT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "GHERKIN_GHERKIN_LINT: Timeout in seconds",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Timeout in seconds",
       "description": "GHERKIN_GHERKIN_LINT: Maximum duration in seconds of the GHERKIN_GHERKIN_LINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -9139,7 +9139,7 @@
     "GHERKIN_GHERKIN_LINT_UNSECURED_ENV_VARIABLES": {
       "name": "GHERKIN_GHERKIN_LINT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "GHERKIN_GHERKIN_LINT: Unsecured env variables",
+      "title": "(deprecated) GHERKIN_GHERKIN_LINT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling GHERKIN_GHERKIN_LINT and its pre/post commands",
       "default": [],
       "category": "GHERKIN_GHERKIN_LINT",
@@ -9149,7 +9149,7 @@
     "GHERKIN_POST_COMMANDS": {
       "name": "GHERKIN_POST_COMMANDS",
       "type": "array",
-      "title": "Post commands for GHERKIN descriptor",
+      "title": "(deprecated) Post commands for GHERKIN descriptor",
       "description": "GHERKIN: List of bash commands to run after the linters",
       "examples": [
         [
@@ -9166,7 +9166,7 @@
     "GHERKIN_PRE_COMMANDS": {
       "name": "GHERKIN_PRE_COMMANDS",
       "type": "array",
-      "title": "Pre commands for GHERKIN descriptor",
+      "title": "(deprecated) Pre commands for GHERKIN descriptor",
       "description": "GHERKIN: List of bash commands to run before the linters",
       "examples": [
         [
@@ -9218,7 +9218,7 @@
       "type": "boolean",
       "title": "Activate GitHub Status reporter",
       "description": "Posts a status on the pull request for each processed linter",
-      "default": true,
+      "default": false,
       "category": "GITHUB_COMMENT_REPORTER",
       "section": "GENERAL"
     },
@@ -9236,7 +9236,7 @@
       "type": "string",
       "title": "Gitlab SSL Certificate path",
       "description": "Path to SSL certificate if necessary",
-      "default": true,
+      "default": "",
       "category": "GITLAB_COMMENT_REPORTER",
       "section": "GENERAL"
     },
@@ -9367,8 +9367,8 @@
     "GO_GOLANGCI_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "GO_GOLANGCI_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "GO_GOLANGCI_LINT: Maximum number of errors allowed",
-      "description": "GO_GOLANGCI_LINT: If the number of errors found is less than this value, GO_GOLANGCI_LINT doesn't make MegaLinter fail",
+      "title": "GO_GOLANGCI_LINT: Errors stop blocking when there are fewer than this number",
+      "description": "GO_GOLANGCI_LINT: If the number of errors found is less than this value, GO_GOLANGCI_LINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "GO_GOLANGCI_LINT",
       "section": "ERRORS"
@@ -9606,8 +9606,8 @@
     "GO_REVIVE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "GO_REVIVE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "GO_REVIVE: Maximum number of errors allowed",
-      "description": "GO_REVIVE: If the number of errors found is less than this value, GO_REVIVE doesn't make MegaLinter fail",
+      "title": "GO_REVIVE: Errors stop blocking when there are fewer than this number",
+      "description": "GO_REVIVE: If the number of errors found is less than this value, GO_REVIVE doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "GO_REVIVE",
       "section": "ERRORS"
@@ -9803,8 +9803,8 @@
     "GRAPHQL_BIOME_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "GRAPHQL_BIOME_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "GRAPHQL_BIOME: Maximum number of errors allowed",
-      "description": "GRAPHQL_BIOME: If the number of errors found is less than this value, GRAPHQL_BIOME doesn't make MegaLinter fail",
+      "title": "GRAPHQL_BIOME: Errors stop blocking when there are fewer than this number",
+      "description": "GRAPHQL_BIOME: If the number of errors found is less than this value, GRAPHQL_BIOME doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "GRAPHQL_BIOME",
       "section": "ERRORS"
@@ -10309,8 +10309,8 @@
     "GROOVY_NPM_GROOVY_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "GROOVY_NPM_GROOVY_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "GROOVY_NPM_GROOVY_LINT: Maximum number of errors allowed",
-      "description": "GROOVY_NPM_GROOVY_LINT: If the number of errors found is less than this value, GROOVY_NPM_GROOVY_LINT doesn't make MegaLinter fail",
+      "title": "GROOVY_NPM_GROOVY_LINT: Errors stop blocking when there are fewer than this number",
+      "description": "GROOVY_NPM_GROOVY_LINT: If the number of errors found is less than this value, GROOVY_NPM_GROOVY_LINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "GROOVY_NPM_GROOVY_LINT",
       "section": "ERRORS"
@@ -10545,8 +10545,8 @@
     "HTML_DJLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "HTML_DJLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "HTML_DJLINT: Maximum number of errors allowed",
-      "description": "HTML_DJLINT: If the number of errors found is less than this value, HTML_DJLINT doesn't make MegaLinter fail",
+      "title": "HTML_DJLINT: Errors stop blocking when there are fewer than this number",
+      "description": "HTML_DJLINT: If the number of errors found is less than this value, HTML_DJLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "HTML_DJLINT",
       "section": "ERRORS"
@@ -10768,8 +10768,8 @@
     "HTML_HTMLHINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "HTML_HTMLHINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "HTML_HTMLHINT: Maximum number of errors allowed",
-      "description": "HTML_HTMLHINT: If the number of errors found is less than this value, HTML_HTMLHINT doesn't make MegaLinter fail",
+      "title": "HTML_HTMLHINT: Errors stop blocking when there are fewer than this number",
+      "description": "HTML_HTMLHINT: If the number of errors found is less than this value, HTML_HTMLHINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "HTML_HTMLHINT",
       "section": "ERRORS"
@@ -10950,7 +10950,7 @@
       "type": "boolean",
       "title": "Ignore .gitignored files",
       "description": "Makes MegaLinter skip files that are ignored by git using .gitignore",
-      "default": false,
+      "default": true,
       "category": "GENERAL",
       "section": "SCOPE"
     },
@@ -11027,8 +11027,8 @@
     "JAVASCRIPT_BIOME_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JAVASCRIPT_BIOME_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JAVASCRIPT_BIOME: Maximum number of errors allowed",
-      "description": "JAVASCRIPT_BIOME: If the number of errors found is less than this value, JAVASCRIPT_BIOME doesn't make MegaLinter fail",
+      "title": "JAVASCRIPT_BIOME: Errors stop blocking when there are fewer than this number",
+      "description": "JAVASCRIPT_BIOME: If the number of errors found is less than this value, JAVASCRIPT_BIOME doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JAVASCRIPT_BIOME",
       "section": "ERRORS"
@@ -11165,7 +11165,7 @@
       "type": "string",
       "title": "Javascript default style",
       "description": "Style of javascript formatting to apply",
-      "default": "prettier",
+      "default": "standard",
       "enum": [
         "standard",
         "prettier"
@@ -11250,8 +11250,8 @@
     "JAVASCRIPT_ES_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JAVASCRIPT_ES_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JAVASCRIPT_ES: Maximum number of errors allowed",
-      "description": "JAVASCRIPT_ES: If the number of errors found is less than this value, JAVASCRIPT_ES doesn't make MegaLinter fail",
+      "title": "JAVASCRIPT_ES: Errors stop blocking when there are fewer than this number",
+      "description": "JAVASCRIPT_ES: If the number of errors found is less than this value, JAVASCRIPT_ES doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JAVASCRIPT_ES",
       "section": "ERRORS"
@@ -11498,8 +11498,8 @@
     "JAVASCRIPT_PRETTIER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JAVASCRIPT_PRETTIER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JAVASCRIPT_PRETTIER: Maximum number of errors allowed",
-      "description": "JAVASCRIPT_PRETTIER: If the number of errors found is less than this value, JAVASCRIPT_PRETTIER doesn't make MegaLinter fail",
+      "title": "JAVASCRIPT_PRETTIER: Errors stop blocking when there are fewer than this number",
+      "description": "JAVASCRIPT_PRETTIER: If the number of errors found is less than this value, JAVASCRIPT_PRETTIER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JAVASCRIPT_PRETTIER",
       "section": "ERRORS"
@@ -11712,8 +11712,8 @@
     "JAVASCRIPT_STANDARD_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JAVASCRIPT_STANDARD_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JAVASCRIPT_STANDARD: Maximum number of errors allowed",
-      "description": "JAVASCRIPT_STANDARD: If the number of errors found is less than this value, JAVASCRIPT_STANDARD doesn't make MegaLinter fail",
+      "title": "JAVASCRIPT_STANDARD: Errors stop blocking when there are fewer than this number",
+      "description": "JAVASCRIPT_STANDARD: If the number of errors found is less than this value, JAVASCRIPT_STANDARD doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JAVASCRIPT_STANDARD",
       "section": "ERRORS"
@@ -11910,8 +11910,8 @@
     "JAVA_CHECKSTYLE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JAVA_CHECKSTYLE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JAVA_CHECKSTYLE: Maximum number of errors allowed",
-      "description": "JAVA_CHECKSTYLE: If the number of errors found is less than this value, JAVA_CHECKSTYLE doesn't make MegaLinter fail",
+      "title": "JAVA_CHECKSTYLE: Errors stop blocking when there are fewer than this number",
+      "description": "JAVA_CHECKSTYLE: If the number of errors found is less than this value, JAVA_CHECKSTYLE doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JAVA_CHECKSTYLE",
       "section": "ERRORS"
@@ -12140,8 +12140,8 @@
     "JAVA_PMD_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JAVA_PMD_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JAVA_PMD: Maximum number of errors allowed",
-      "description": "JAVA_PMD: If the number of errors found is less than this value, JAVA_PMD doesn't make MegaLinter fail",
+      "title": "JAVA_PMD: Errors stop blocking when there are fewer than this number",
+      "description": "JAVA_PMD: If the number of errors found is less than this value, JAVA_PMD doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JAVA_PMD",
       "section": "ERRORS"
@@ -12388,8 +12388,8 @@
     "JSON_BIOME_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JSON_BIOME_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JSON_BIOME: Maximum number of errors allowed",
-      "description": "JSON_BIOME: If the number of errors found is less than this value, JSON_BIOME doesn't make MegaLinter fail",
+      "title": "JSON_BIOME: Errors stop blocking when there are fewer than this number",
+      "description": "JSON_BIOME: If the number of errors found is less than this value, JSON_BIOME doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JSON_BIOME",
       "section": "ERRORS"
@@ -12805,8 +12805,8 @@
     "JSON_JSONLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JSON_JSONLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JSON_JSONLINT: Maximum number of errors allowed",
-      "description": "JSON_JSONLINT: If the number of errors found is less than this value, JSON_JSONLINT doesn't make MegaLinter fail",
+      "title": "JSON_JSONLINT: Errors stop blocking when there are fewer than this number",
+      "description": "JSON_JSONLINT: If the number of errors found is less than this value, JSON_JSONLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JSON_JSONLINT",
       "section": "ERRORS"
@@ -13009,8 +13009,8 @@
     "JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JSON_NPM_PACKAGE_JSON_LINT: Maximum number of errors allowed",
-      "description": "JSON_NPM_PACKAGE_JSON_LINT: If the number of errors found is less than this value, JSON_NPM_PACKAGE_JSON_LINT doesn't make MegaLinter fail",
+      "title": "JSON_NPM_PACKAGE_JSON_LINT: Errors stop blocking when there are fewer than this number",
+      "description": "JSON_NPM_PACKAGE_JSON_LINT: If the number of errors found is less than this value, JSON_NPM_PACKAGE_JSON_LINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JSON_NPM_PACKAGE_JSON_LINT",
       "section": "ERRORS"
@@ -13234,8 +13234,8 @@
     "JSON_PRETTIER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JSON_PRETTIER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JSON_PRETTIER: Maximum number of errors allowed",
-      "description": "JSON_PRETTIER: If the number of errors found is less than this value, JSON_PRETTIER doesn't make MegaLinter fail",
+      "title": "JSON_PRETTIER: Errors stop blocking when there are fewer than this number",
+      "description": "JSON_PRETTIER: If the number of errors found is less than this value, JSON_PRETTIER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JSON_PRETTIER",
       "section": "ERRORS"
@@ -13479,8 +13479,8 @@
     "JSON_V8R_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JSON_V8R_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JSON_V8R: Maximum number of errors allowed",
-      "description": "JSON_V8R: If the number of errors found is less than this value, JSON_V8R doesn't make MegaLinter fail",
+      "title": "JSON_V8R: Errors stop blocking when there are fewer than this number",
+      "description": "JSON_V8R: If the number of errors found is less than this value, JSON_V8R doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JSON_V8R",
       "section": "ERRORS"
@@ -13685,8 +13685,8 @@
     "JSX_BIOME_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JSX_BIOME_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JSX_BIOME: Maximum number of errors allowed",
-      "description": "JSX_BIOME: If the number of errors found is less than this value, JSX_BIOME doesn't make MegaLinter fail",
+      "title": "JSX_BIOME: Errors stop blocking when there are fewer than this number",
+      "description": "JSX_BIOME: If the number of errors found is less than this value, JSX_BIOME doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JSX_BIOME",
       "section": "ERRORS"
@@ -13891,8 +13891,8 @@
     "JSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "JSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "JSX_ESLINT: Maximum number of errors allowed",
-      "description": "JSX_ESLINT: If the number of errors found is less than this value, JSX_ESLINT doesn't make MegaLinter fail",
+      "title": "JSX_ESLINT: Errors stop blocking when there are fewer than this number",
+      "description": "JSX_ESLINT: If the number of errors found is less than this value, JSX_ESLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "JSX_ESLINT",
       "section": "ERRORS"
@@ -14155,8 +14155,8 @@
     "KOTLIN_DETEKT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "KOTLIN_DETEKT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "KOTLIN_DETEKT: Maximum number of errors allowed",
-      "description": "KOTLIN_DETEKT: If the number of errors found is less than this value, KOTLIN_DETEKT doesn't make MegaLinter fail",
+      "title": "KOTLIN_DETEKT: Errors stop blocking when there are fewer than this number",
+      "description": "KOTLIN_DETEKT: If the number of errors found is less than this value, KOTLIN_DETEKT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "KOTLIN_DETEKT",
       "section": "ERRORS"
@@ -14377,8 +14377,8 @@
     "KOTLIN_KTLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "KOTLIN_KTLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "KOTLIN_KTLINT: Maximum number of errors allowed",
-      "description": "KOTLIN_KTLINT: If the number of errors found is less than this value, KOTLIN_KTLINT doesn't make MegaLinter fail",
+      "title": "KOTLIN_KTLINT: Errors stop blocking when there are fewer than this number",
+      "description": "KOTLIN_KTLINT: If the number of errors found is less than this value, KOTLIN_KTLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "KOTLIN_KTLINT",
       "section": "ERRORS"
@@ -14639,8 +14639,8 @@
     "KUBERNETES_HELM_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "KUBERNETES_HELM_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "KUBERNETES_HELM: Maximum number of errors allowed",
-      "description": "KUBERNETES_HELM: If the number of errors found is less than this value, KUBERNETES_HELM doesn't make MegaLinter fail",
+      "title": "KUBERNETES_HELM: Errors stop blocking when there are fewer than this number",
+      "description": "KUBERNETES_HELM: If the number of errors found is less than this value, KUBERNETES_HELM doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "KUBERNETES_HELM",
       "section": "ERRORS"
@@ -14839,8 +14839,8 @@
     "KUBERNETES_KUBECONFORM_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "KUBERNETES_KUBECONFORM_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "KUBERNETES_KUBECONFORM: Maximum number of errors allowed",
-      "description": "KUBERNETES_KUBECONFORM: If the number of errors found is less than this value, KUBERNETES_KUBECONFORM doesn't make MegaLinter fail",
+      "title": "KUBERNETES_KUBECONFORM: Errors stop blocking when there are fewer than this number",
+      "description": "KUBERNETES_KUBECONFORM: If the number of errors found is less than this value, KUBERNETES_KUBECONFORM doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "KUBERNETES_KUBECONFORM",
       "section": "ERRORS"
@@ -15037,8 +15037,8 @@
     "KUBERNETES_KUBESCAPE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "KUBERNETES_KUBESCAPE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "KUBERNETES_KUBESCAPE: Maximum number of errors allowed",
-      "description": "KUBERNETES_KUBESCAPE: If the number of errors found is less than this value, KUBERNETES_KUBESCAPE doesn't make MegaLinter fail",
+      "title": "KUBERNETES_KUBESCAPE: Errors stop blocking when there are fewer than this number",
+      "description": "KUBERNETES_KUBESCAPE: If the number of errors found is less than this value, KUBERNETES_KUBESCAPE doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "KUBERNETES_KUBESCAPE",
       "section": "ERRORS"
@@ -15396,8 +15396,8 @@
     "LATEX_CHKTEX_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "LATEX_CHKTEX_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "LATEX_CHKTEX: Maximum number of errors allowed",
-      "description": "LATEX_CHKTEX: If the number of errors found is less than this value, LATEX_CHKTEX doesn't make MegaLinter fail",
+      "title": "LATEX_CHKTEX: Errors stop blocking when there are fewer than this number",
+      "description": "LATEX_CHKTEX: If the number of errors found is less than this value, LATEX_CHKTEX doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "LATEX_CHKTEX",
       "section": "ERRORS"
@@ -16084,7 +16084,7 @@
       "type": "string",
       "title": "Log file name",
       "description": "The file name for outputting logs. All output is sent to the log file regardless of LOG_LEVEL",
-      "default": "mega-linter.log",
+      "default": "megalinter.log",
       "category": "TEXT_REPORTER",
       "section": "GENERAL"
     },
@@ -16200,8 +16200,8 @@
     "LUA_LUACHECK_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "LUA_LUACHECK_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "LUA_LUACHECK: Maximum number of errors allowed",
-      "description": "LUA_LUACHECK: If the number of errors found is less than this value, LUA_LUACHECK doesn't make MegaLinter fail",
+      "title": "LUA_LUACHECK: Errors stop blocking when there are fewer than this number",
+      "description": "LUA_LUACHECK: If the number of errors found is less than this value, LUA_LUACHECK doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "LUA_LUACHECK",
       "section": "ERRORS"
@@ -16625,8 +16625,8 @@
     "LUA_STYLUA_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "LUA_STYLUA_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "LUA_STYLUA: Maximum number of errors allowed",
-      "description": "LUA_STYLUA: If the number of errors found is less than this value, LUA_STYLUA doesn't make MegaLinter fail",
+      "title": "LUA_STYLUA: Errors stop blocking when there are fewer than this number",
+      "description": "LUA_STYLUA: If the number of errors found is less than this value, LUA_STYLUA doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "LUA_STYLUA",
       "section": "ERRORS"
@@ -17111,8 +17111,8 @@
     "MARKDOWN_MARKDOWNLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "MARKDOWN_MARKDOWNLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "MARKDOWN_MARKDOWNLINT: Maximum number of errors allowed",
-      "description": "MARKDOWN_MARKDOWNLINT: If the number of errors found is less than this value, MARKDOWN_MARKDOWNLINT doesn't make MegaLinter fail",
+      "title": "MARKDOWN_MARKDOWNLINT: Errors stop blocking when there are fewer than this number",
+      "description": "MARKDOWN_MARKDOWNLINT: If the number of errors found is less than this value, MARKDOWN_MARKDOWNLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "MARKDOWN_MARKDOWNLINT",
       "section": "ERRORS"
@@ -17476,8 +17476,8 @@
     "MARKDOWN_MARKDOWN_TABLE_FORMATTER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "MARKDOWN_MARKDOWN_TABLE_FORMATTER: Maximum number of errors allowed",
-      "description": "MARKDOWN_MARKDOWN_TABLE_FORMATTER: If the number of errors found is less than this value, MARKDOWN_MARKDOWN_TABLE_FORMATTER doesn't make MegaLinter fail",
+      "title": "MARKDOWN_MARKDOWN_TABLE_FORMATTER: Errors stop blocking when there are fewer than this number",
+      "description": "MARKDOWN_MARKDOWN_TABLE_FORMATTER: If the number of errors found is less than this value, MARKDOWN_MARKDOWN_TABLE_FORMATTER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
       "section": "ERRORS"
@@ -17944,8 +17944,8 @@
     "MARKDOWN_RUMDL_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "MARKDOWN_RUMDL_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "MARKDOWN_RUMDL: Maximum number of errors allowed",
-      "description": "MARKDOWN_RUMDL: If the number of errors found is less than this value, MARKDOWN_RUMDL doesn't make MegaLinter fail",
+      "title": "MARKDOWN_RUMDL: Errors stop blocking when there are fewer than this number",
+      "description": "MARKDOWN_RUMDL: If the number of errors found is less than this value, MARKDOWN_RUMDL doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "MARKDOWN_RUMDL",
       "section": "ERRORS"
@@ -18091,7 +18091,7 @@
       "type": "string",
       "title": "SUMMARY report file name",
       "description": "Override SUMMARY output file name",
-      "default": "megalinter-summary.log",
+      "default": "megalinter-report.md",
       "category": "MARKDOWN",
       "section": "GENERAL"
     },
@@ -18114,7 +18114,7 @@
       "name": "MEGALINTER_HOME",
       "type": "string",
       "title": "Native mode home folder",
-      "description": "Native mode (MegaLinter without Docker): folder where linters, language runtimes and downloads are installed. Defaults to ~/.megalinter",
+      "description": "Native mode (MegaLinter without Docker): folder where linters, language runtimes and downloads are installed. Defaults to ~/.megalinter. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "category": "GENERAL",
       "section": "MISC"
     },
@@ -18149,7 +18149,7 @@
       "type": "boolean",
       "title": "(DEPRECATED) Activate GitHub Status reporter",
       "description": "(DEPRECATED, use GITHUB_STATUS_REPORTER) Posts a status on the pull request for each processed linter",
-      "default": true,
+      "default": false,
       "category": "GENERAL",
       "section": "OUTPUT"
     },
@@ -18157,7 +18157,7 @@
       "name": "NATIVE_ENV_ALLOWLIST",
       "type": "array",
       "title": "Native mode environment allowlist",
-      "description": "Native mode: additional host environment variables given to the linters. By default linters only receive an allowlist of system variables, so that secrets of the host do not leak to them",
+      "description": "Native mode: additional host environment variables given to the linters. By default linters only receive an allowlist of system variables, so that secrets of the host do not leak to them. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "category": "GENERAL",
       "section": "MISC",
       "items_type": "string"
@@ -18175,7 +18175,7 @@
       "name": "NATIVE_INSTALL_RUNTIMES",
       "type": "string",
       "title": "Native mode runtimes installation",
-      "description": "Native mode: what to do when a language runtime required by a linter is missing. ask: propose to install it in MEGALINTER_HOME (interactive terminals only), auto: install it without asking, never: only print how to install it",
+      "description": "Native mode: what to do when a language runtime required by a linter is missing. ask: propose to install it in MEGALINTER_HOME (interactive terminals only), auto: install it without asking, never: only print how to install it. Read only from the environment: ignored in .mega-linter.yml unless the repository is trusted",
       "default": "ask",
       "enum": [
         "ask",
@@ -18252,6 +18252,17 @@
       "default": true,
       "category": "GENERAL",
       "section": "OUTPUT"
+    },
+    "NATIVE_VERSION": {
+      "name": "NATIVE_VERSION",
+      "type": "string",
+      "title": "Native mode version",
+      "description": "Native mode: exact version of MegaLinter to use (PyPI package), so that all the contributors of the repository run the same one. --release of mega-linter-runner has priority",
+      "examples": [
+        "10.3.0"
+      ],
+      "category": "GENERAL",
+      "section": "MISC"
     },
     "OLLAMA_BASE_URL": {
       "name": "OLLAMA_BASE_URL",
@@ -18418,8 +18429,8 @@
     "PERL_PERLCRITIC_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PERL_PERLCRITIC_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PERL_PERLCRITIC: Maximum number of errors allowed",
-      "description": "PERL_PERLCRITIC: If the number of errors found is less than this value, PERL_PERLCRITIC doesn't make MegaLinter fail",
+      "title": "PERL_PERLCRITIC: Errors stop blocking when there are fewer than this number",
+      "description": "PERL_PERLCRITIC: If the number of errors found is less than this value, PERL_PERLCRITIC doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PERL_PERLCRITIC",
       "section": "ERRORS"
@@ -18791,8 +18802,8 @@
     "PHP_PHPCSFIXER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PHP_PHPCSFIXER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PHP_PHPCSFIXER: Maximum number of errors allowed",
-      "description": "PHP_PHPCSFIXER: If the number of errors found is less than this value, PHP_PHPCSFIXER doesn't make MegaLinter fail",
+      "title": "PHP_PHPCSFIXER: Errors stop blocking when there are fewer than this number",
+      "description": "PHP_PHPCSFIXER: If the number of errors found is less than this value, PHP_PHPCSFIXER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PHP_PHPCSFIXER",
       "section": "ERRORS"
@@ -18997,8 +19008,8 @@
     "PHP_PHPCS_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PHP_PHPCS_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PHP_PHPCS: Maximum number of errors allowed",
-      "description": "PHP_PHPCS: If the number of errors found is less than this value, PHP_PHPCS doesn't make MegaLinter fail",
+      "title": "PHP_PHPCS: Errors stop blocking when there are fewer than this number",
+      "description": "PHP_PHPCS: If the number of errors found is less than this value, PHP_PHPCS doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PHP_PHPCS",
       "section": "ERRORS"
@@ -19203,8 +19214,8 @@
     "PHP_PHPLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PHP_PHPLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PHP_PHPLINT: Maximum number of errors allowed",
-      "description": "PHP_PHPLINT: If the number of errors found is less than this value, PHP_PHPLINT doesn't make MegaLinter fail",
+      "title": "PHP_PHPLINT: Errors stop blocking when there are fewer than this number",
+      "description": "PHP_PHPLINT: If the number of errors found is less than this value, PHP_PHPLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PHP_PHPLINT",
       "section": "ERRORS"
@@ -19409,8 +19420,8 @@
     "PHP_PHPSTAN_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PHP_PHPSTAN_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PHP_PHPSTAN: Maximum number of errors allowed",
-      "description": "PHP_PHPSTAN: If the number of errors found is less than this value, PHP_PHPSTAN doesn't make MegaLinter fail",
+      "title": "PHP_PHPSTAN: Errors stop blocking when there are fewer than this number",
+      "description": "PHP_PHPSTAN: If the number of errors found is less than this value, PHP_PHPSTAN doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PHP_PHPSTAN",
       "section": "ERRORS"
@@ -19649,8 +19660,8 @@
     "PHP_PSALM_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PHP_PSALM_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PHP_PSALM: Maximum number of errors allowed",
-      "description": "PHP_PSALM: If the number of errors found is less than this value, PHP_PSALM doesn't make MegaLinter fail",
+      "title": "PHP_PSALM: Errors stop blocking when there are fewer than this number",
+      "description": "PHP_PSALM: If the number of errors found is less than this value, PHP_PSALM doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PHP_PSALM",
       "section": "ERRORS"
@@ -19786,10 +19797,10 @@
       "name": "PLUGINS",
       "type": "array",
       "title": "List of plugins loaded at runtime",
-      "description": "List of MegaLinter plugins. URL must follow format https://**/mega-linter-plugin-**/**.mega-linter-descriptor.yml",
+      "description": "List of MegaLinter plugins. URL must follow format https://**/mega-linter-plugin-**/**.megalinter-descriptor.yml. WARNING: community plugins are not reviewed by MegaLinter. They can run any command, read and change your repository, and use the credentials they can reach: use only plugins whose author you trust, with a URL pinned to a commit",
       "examples": [
         [
-          "https://raw.githubusercontent.com/cookiejar/megalinter-plugin-cookiejar/master/cookietemplate.mega-linter-descriptor.yml"
+          "https://raw.githubusercontent.com/some-user/some-repo/0123456789abcdef0123456789abcdef01234567/mega-linter-plugin-example/example.megalinter-descriptor.yml"
         ]
       ],
       "category": "GENERAL",
@@ -19945,8 +19956,8 @@
     "POWERSHELL_POWERSHELL_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "POWERSHELL_POWERSHELL_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "POWERSHELL_POWERSHELL: Maximum number of errors allowed",
-      "description": "POWERSHELL_POWERSHELL: If the number of errors found is less than this value, POWERSHELL_POWERSHELL doesn't make MegaLinter fail",
+      "title": "POWERSHELL_POWERSHELL: Errors stop blocking when there are fewer than this number",
+      "description": "POWERSHELL_POWERSHELL: If the number of errors found is less than this value, POWERSHELL_POWERSHELL doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "POWERSHELL_POWERSHELL",
       "section": "ERRORS"
@@ -20082,8 +20093,8 @@
     "POWERSHELL_POWERSHELL_FORMATTER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "POWERSHELL_POWERSHELL_FORMATTER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "POWERSHELL_POWERSHELL_FORMATTER: Maximum number of errors allowed",
-      "description": "POWERSHELL_POWERSHELL_FORMATTER: If the number of errors found is less than this value, POWERSHELL_POWERSHELL_FORMATTER doesn't make MegaLinter fail",
+      "title": "POWERSHELL_POWERSHELL_FORMATTER: Errors stop blocking when there are fewer than this number",
+      "description": "POWERSHELL_POWERSHELL_FORMATTER: If the number of errors found is less than this value, POWERSHELL_POWERSHELL_FORMATTER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "POWERSHELL_POWERSHELL_FORMATTER",
       "section": "ERRORS"
@@ -20337,8 +20348,8 @@
       "name": "PRINT_ALL_FILES",
       "type": "boolean",
       "title": "Print all files in console logs",
-      "description": "If set to false, only fixed and error files are displayed in logs",
-      "default": true,
+      "description": "If set to true, all the linted files are displayed in logs, not only the fixed ones and the ones with errors",
+      "default": false,
       "category": "GENERAL",
       "section": "OUTPUT"
     },
@@ -20482,8 +20493,8 @@
     "PROTOBUF_PROTOLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PROTOBUF_PROTOLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PROTOBUF_PROTOLINT: Maximum number of errors allowed",
-      "description": "PROTOBUF_PROTOLINT: If the number of errors found is less than this value, PROTOBUF_PROTOLINT doesn't make MegaLinter fail",
+      "title": "PROTOBUF_PROTOLINT: Errors stop blocking when there are fewer than this number",
+      "description": "PROTOBUF_PROTOLINT: If the number of errors found is less than this value, PROTOBUF_PROTOLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PROTOBUF_PROTOLINT",
       "section": "ERRORS"
@@ -20931,8 +20942,8 @@
     "PYTHON_BANDIT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_BANDIT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_BANDIT: Maximum number of errors allowed",
-      "description": "PYTHON_BANDIT: If the number of errors found is less than this value, PYTHON_BANDIT doesn't make MegaLinter fail",
+      "title": "PYTHON_BANDIT: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_BANDIT: If the number of errors found is less than this value, PYTHON_BANDIT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_BANDIT",
       "section": "ERRORS"
@@ -21139,8 +21150,8 @@
     "PYTHON_BLACK_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_BLACK_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_BLACK: Maximum number of errors allowed",
-      "description": "PYTHON_BLACK: If the number of errors found is less than this value, PYTHON_BLACK doesn't make MegaLinter fail",
+      "title": "PYTHON_BLACK: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_BLACK: If the number of errors found is less than this value, PYTHON_BLACK doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_BLACK",
       "section": "ERRORS"
@@ -21388,8 +21399,8 @@
     "PYTHON_FLAKE8_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_FLAKE8_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_FLAKE8: Maximum number of errors allowed",
-      "description": "PYTHON_FLAKE8: If the number of errors found is less than this value, PYTHON_FLAKE8 doesn't make MegaLinter fail",
+      "title": "PYTHON_FLAKE8: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_FLAKE8: If the number of errors found is less than this value, PYTHON_FLAKE8 doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_FLAKE8",
       "section": "ERRORS"
@@ -21594,8 +21605,8 @@
     "PYTHON_ISORT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_ISORT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_ISORT: Maximum number of errors allowed",
-      "description": "PYTHON_ISORT: If the number of errors found is less than this value, PYTHON_ISORT doesn't make MegaLinter fail",
+      "title": "PYTHON_ISORT: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_ISORT: If the number of errors found is less than this value, PYTHON_ISORT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_ISORT",
       "section": "ERRORS"
@@ -21803,8 +21814,8 @@
     "PYTHON_MYPY_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_MYPY_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_MYPY: Maximum number of errors allowed",
-      "description": "PYTHON_MYPY: If the number of errors found is less than this value, PYTHON_MYPY doesn't make MegaLinter fail",
+      "title": "PYTHON_MYPY: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_MYPY: If the number of errors found is less than this value, PYTHON_MYPY doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_MYPY",
       "section": "ERRORS"
@@ -22010,8 +22021,8 @@
     "PYTHON_NBQA_MYPY_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_NBQA_MYPY_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_NBQA_MYPY: Maximum number of errors allowed",
-      "description": "PYTHON_NBQA_MYPY: If the number of errors found is less than this value, PYTHON_NBQA_MYPY doesn't make MegaLinter fail",
+      "title": "PYTHON_NBQA_MYPY: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_NBQA_MYPY: If the number of errors found is less than this value, PYTHON_NBQA_MYPY doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_NBQA_MYPY",
       "section": "ERRORS"
@@ -22250,8 +22261,8 @@
     "PYTHON_PYLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_PYLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_PYLINT: Maximum number of errors allowed",
-      "description": "PYTHON_PYLINT: If the number of errors found is less than this value, PYTHON_PYLINT doesn't make MegaLinter fail",
+      "title": "PYTHON_PYLINT: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_PYLINT: If the number of errors found is less than this value, PYTHON_PYLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_PYLINT",
       "section": "ERRORS"
@@ -22457,8 +22468,8 @@
     "PYTHON_PYRIGHT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_PYRIGHT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_PYRIGHT: Maximum number of errors allowed",
-      "description": "PYTHON_PYRIGHT: If the number of errors found is less than this value, PYTHON_PYRIGHT doesn't make MegaLinter fail",
+      "title": "PYTHON_PYRIGHT: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_PYRIGHT: If the number of errors found is less than this value, PYTHON_PYRIGHT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_PYRIGHT",
       "section": "ERRORS"
@@ -22664,8 +22675,8 @@
     "PYTHON_RUFF_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_RUFF_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_RUFF: Maximum number of errors allowed",
-      "description": "PYTHON_RUFF: If the number of errors found is less than this value, PYTHON_RUFF doesn't make MegaLinter fail",
+      "title": "PYTHON_RUFF: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_RUFF: If the number of errors found is less than this value, PYTHON_RUFF doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_RUFF",
       "section": "ERRORS"
@@ -22799,8 +22810,8 @@
     "PYTHON_RUFF_FORMAT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_RUFF_FORMAT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_RUFF_FORMAT: Maximum number of errors allowed",
-      "description": "PYTHON_RUFF_FORMAT: If the number of errors found is less than this value, PYTHON_RUFF_FORMAT doesn't make MegaLinter fail",
+      "title": "PYTHON_RUFF_FORMAT: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_RUFF_FORMAT: If the number of errors found is less than this value, PYTHON_RUFF_FORMAT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_RUFF_FORMAT",
       "section": "ERRORS"
@@ -23080,8 +23091,8 @@
     "PYTHON_TY_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "PYTHON_TY_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "PYTHON_TY: Maximum number of errors allowed",
-      "description": "PYTHON_TY: If the number of errors found is less than this value, PYTHON_TY doesn't make MegaLinter fail",
+      "title": "PYTHON_TY: Errors stop blocking when there are fewer than this number",
+      "description": "PYTHON_TY: If the number of errors found is less than this value, PYTHON_TY doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "PYTHON_TY",
       "section": "ERRORS"
@@ -23343,8 +23354,8 @@
     "RAKU_RAKU_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "RAKU_RAKU_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "RAKU_RAKU: Maximum number of errors allowed",
-      "description": "RAKU_RAKU: If the number of errors found is less than this value, RAKU_RAKU doesn't make MegaLinter fail",
+      "title": "RAKU_RAKU: Errors stop blocking when there are fewer than this number",
+      "description": "RAKU_RAKU: If the number of errors found is less than this value, RAKU_RAKU doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "RAKU_RAKU",
       "section": "ERRORS"
@@ -23582,8 +23593,8 @@
     "REPOSITORY_BETTERLEAKS_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_BETTERLEAKS_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_BETTERLEAKS: Maximum number of errors allowed",
-      "description": "REPOSITORY_BETTERLEAKS: If the number of errors found is less than this value, REPOSITORY_BETTERLEAKS doesn't make MegaLinter fail",
+      "title": "REPOSITORY_BETTERLEAKS: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_BETTERLEAKS: If the number of errors found is less than this value, REPOSITORY_BETTERLEAKS doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_BETTERLEAKS",
       "section": "ERRORS"
@@ -23785,8 +23796,8 @@
     "REPOSITORY_CHECKOV_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_CHECKOV_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_CHECKOV: Maximum number of errors allowed",
-      "description": "REPOSITORY_CHECKOV: If the number of errors found is less than this value, REPOSITORY_CHECKOV doesn't make MegaLinter fail",
+      "title": "REPOSITORY_CHECKOV: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_CHECKOV: If the number of errors found is less than this value, REPOSITORY_CHECKOV doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_CHECKOV",
       "section": "ERRORS"
@@ -23961,8 +23972,8 @@
     "REPOSITORY_DEVSKIM_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_DEVSKIM_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_DEVSKIM: Maximum number of errors allowed",
-      "description": "REPOSITORY_DEVSKIM: If the number of errors found is less than this value, REPOSITORY_DEVSKIM doesn't make MegaLinter fail",
+      "title": "REPOSITORY_DEVSKIM: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_DEVSKIM: If the number of errors found is less than this value, REPOSITORY_DEVSKIM doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_DEVSKIM",
       "section": "ERRORS"
@@ -24485,8 +24496,8 @@
     "REPOSITORY_GIT_DIFF_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_GIT_DIFF_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_GIT_DIFF: Maximum number of errors allowed",
-      "description": "REPOSITORY_GIT_DIFF: If the number of errors found is less than this value, REPOSITORY_GIT_DIFF doesn't make MegaLinter fail",
+      "title": "REPOSITORY_GIT_DIFF: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_GIT_DIFF: If the number of errors found is less than this value, REPOSITORY_GIT_DIFF doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_GIT_DIFF",
       "section": "ERRORS"
@@ -24742,8 +24753,8 @@
     "REPOSITORY_GRYPE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_GRYPE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_GRYPE: Maximum number of errors allowed",
-      "description": "REPOSITORY_GRYPE: If the number of errors found is less than this value, REPOSITORY_GRYPE doesn't make MegaLinter fail",
+      "title": "REPOSITORY_GRYPE: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_GRYPE: If the number of errors found is less than this value, REPOSITORY_GRYPE doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_GRYPE",
       "section": "ERRORS"
@@ -24827,7 +24838,7 @@
       "name": "REPOSITORY_GRYPE_TIMEOUT_SECONDS",
       "type": "integer",
       "title": "REPOSITORY_GRYPE: Timeout in seconds",
-      "description": "REPOSITORY_GRYPE: Maximum duration in seconds of the REPOSITORY_GRYPE run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
+      "description": "REPOSITORY_GRYPE: Maximum duration in seconds of the REPOSITORY_GRYPE run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 900). Set 0 to disable the timeout",
       "examples": [
         3600,
         0
@@ -25064,8 +25075,8 @@
     "REPOSITORY_KINGFISHER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_KINGFISHER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_KINGFISHER: Maximum number of errors allowed",
-      "description": "REPOSITORY_KINGFISHER: If the number of errors found is less than this value, REPOSITORY_KINGFISHER doesn't make MegaLinter fail",
+      "title": "REPOSITORY_KINGFISHER: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_KINGFISHER: If the number of errors found is less than this value, REPOSITORY_KINGFISHER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_KINGFISHER",
       "section": "ERRORS"
@@ -25230,8 +25241,8 @@
     "REPOSITORY_LS_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_LS_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_LS_LINT: Maximum number of errors allowed",
-      "description": "REPOSITORY_LS_LINT: If the number of errors found is less than this value, REPOSITORY_LS_LINT doesn't make MegaLinter fail",
+      "title": "REPOSITORY_LS_LINT: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_LS_LINT: If the number of errors found is less than this value, REPOSITORY_LS_LINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_LS_LINT",
       "section": "ERRORS"
@@ -25406,8 +25417,8 @@
     "REPOSITORY_OSV_SCANNER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_OSV_SCANNER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_OSV_SCANNER: Maximum number of errors allowed",
-      "description": "REPOSITORY_OSV_SCANNER: If the number of errors found is less than this value, REPOSITORY_OSV_SCANNER doesn't make MegaLinter fail",
+      "title": "REPOSITORY_OSV_SCANNER: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_OSV_SCANNER: If the number of errors found is less than this value, REPOSITORY_OSV_SCANNER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_OSV_SCANNER",
       "section": "ERRORS"
@@ -25616,8 +25627,8 @@
     "REPOSITORY_SECRETLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_SECRETLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_SECRETLINT: Maximum number of errors allowed",
-      "description": "REPOSITORY_SECRETLINT: If the number of errors found is less than this value, REPOSITORY_SECRETLINT doesn't make MegaLinter fail",
+      "title": "REPOSITORY_SECRETLINT: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_SECRETLINT: If the number of errors found is less than this value, REPOSITORY_SECRETLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_SECRETLINT",
       "section": "ERRORS"
@@ -25783,8 +25794,8 @@
     "REPOSITORY_SEMGREP_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_SEMGREP_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_SEMGREP: Maximum number of errors allowed",
-      "description": "REPOSITORY_SEMGREP: If the number of errors found is less than this value, REPOSITORY_SEMGREP doesn't make MegaLinter fail",
+      "title": "REPOSITORY_SEMGREP: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_SEMGREP: If the number of errors found is less than this value, REPOSITORY_SEMGREP doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_SEMGREP",
       "section": "ERRORS"
@@ -25962,8 +25973,8 @@
     "REPOSITORY_SYFT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_SYFT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_SYFT: Maximum number of errors allowed",
-      "description": "REPOSITORY_SYFT: If the number of errors found is less than this value, REPOSITORY_SYFT doesn't make MegaLinter fail",
+      "title": "REPOSITORY_SYFT: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_SYFT: If the number of errors found is less than this value, REPOSITORY_SYFT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_SYFT",
       "section": "ERRORS"
@@ -26137,8 +26148,8 @@
     "REPOSITORY_TRIVY_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_TRIVY_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_TRIVY: Maximum number of errors allowed",
-      "description": "REPOSITORY_TRIVY: If the number of errors found is less than this value, REPOSITORY_TRIVY doesn't make MegaLinter fail",
+      "title": "REPOSITORY_TRIVY: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_TRIVY: If the number of errors found is less than this value, REPOSITORY_TRIVY doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_TRIVY",
       "section": "ERRORS"
@@ -26290,8 +26301,8 @@
     "REPOSITORY_TRIVY_SBOM_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_TRIVY_SBOM_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_TRIVY_SBOM: Maximum number of errors allowed",
-      "description": "REPOSITORY_TRIVY_SBOM: If the number of errors found is less than this value, REPOSITORY_TRIVY_SBOM doesn't make MegaLinter fail",
+      "title": "REPOSITORY_TRIVY_SBOM: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_TRIVY_SBOM: If the number of errors found is less than this value, REPOSITORY_TRIVY_SBOM doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_TRIVY_SBOM",
       "section": "ERRORS"
@@ -26488,8 +26499,8 @@
     "REPOSITORY_TRUFFLEHOG_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "REPOSITORY_TRUFFLEHOG_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "REPOSITORY_TRUFFLEHOG: Maximum number of errors allowed",
-      "description": "REPOSITORY_TRUFFLEHOG: If the number of errors found is less than this value, REPOSITORY_TRUFFLEHOG doesn't make MegaLinter fail",
+      "title": "REPOSITORY_TRUFFLEHOG: Errors stop blocking when there are fewer than this number",
+      "description": "REPOSITORY_TRUFFLEHOG: If the number of errors found is less than this value, REPOSITORY_TRUFFLEHOG doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "REPOSITORY_TRUFFLEHOG",
       "section": "ERRORS"
@@ -26722,8 +26733,8 @@
     "ROBOTFRAMEWORK_ROBOCOP_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "ROBOTFRAMEWORK_ROBOCOP_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "ROBOTFRAMEWORK_ROBOCOP: Maximum number of errors allowed",
-      "description": "ROBOTFRAMEWORK_ROBOCOP: If the number of errors found is less than this value, ROBOTFRAMEWORK_ROBOCOP doesn't make MegaLinter fail",
+      "title": "ROBOTFRAMEWORK_ROBOCOP: Errors stop blocking when there are fewer than this number",
+      "description": "ROBOTFRAMEWORK_ROBOCOP: If the number of errors found is less than this value, ROBOTFRAMEWORK_ROBOCOP doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "ROBOTFRAMEWORK_ROBOCOP",
       "section": "ERRORS"
@@ -26987,8 +26998,8 @@
     "RST_RSTCHECK_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "RST_RSTCHECK_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "RST_RSTCHECK: Maximum number of errors allowed",
-      "description": "RST_RSTCHECK: If the number of errors found is less than this value, RST_RSTCHECK doesn't make MegaLinter fail",
+      "title": "RST_RSTCHECK: Errors stop blocking when there are fewer than this number",
+      "description": "RST_RSTCHECK: If the number of errors found is less than this value, RST_RSTCHECK doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "RST_RSTCHECK",
       "section": "ERRORS"
@@ -27126,7 +27137,7 @@
         "array",
         "string"
       ],
-      "title": "RST_RSTFMT: Custom arguments",
+      "title": "(deprecated) RST_RSTFMT: Custom arguments",
       "description": "RST_RSTFMT: User custom arguments to add in linter CLI call",
       "category": "RST_RSTFMT",
       "section": "LINTER_COMMAND",
@@ -27135,7 +27146,7 @@
     "RST_RSTFMT_CLI_EXECUTABLE": {
       "name": "RST_RSTFMT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "RST_RSTFMT: CLI Executable",
+      "title": "(deprecated) RST_RSTFMT: CLI Executable",
       "description": "RST_RSTFMT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -27149,7 +27160,7 @@
     "RST_RSTFMT_CLI_LINT_MODE": {
       "name": "RST_RSTFMT_CLI_LINT_MODE",
       "type": "string",
-      "title": "RST_RSTFMT: CLI lint mode",
+      "title": "(deprecated) RST_RSTFMT: CLI lint mode",
       "description": "RST_RSTFMT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -27166,7 +27177,7 @@
         "array",
         "string"
       ],
-      "title": "RST_RSTFMT: Custom remove arguments",
+      "title": "(deprecated) RST_RSTFMT: Custom remove arguments",
       "description": "RST_RSTFMT: User custom arguments to remove before calling linter",
       "category": "RST_RSTFMT",
       "section": "LINTER_COMMAND",
@@ -27175,7 +27186,7 @@
     "RST_RSTFMT_DISABLE_ERRORS": {
       "name": "RST_RSTFMT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "RST_RSTFMT: Disable errors",
+      "title": "(deprecated) RST_RSTFMT: Disable errors",
       "description": "RST_RSTFMT: If true, RST_RSTFMT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "RST_RSTFMT",
@@ -27184,7 +27195,7 @@
     "RST_RSTFMT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "RST_RSTFMT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "RST_RSTFMT: Maximum number of errors allowed",
+      "title": "(deprecated) RST_RSTFMT: Maximum number of errors allowed",
       "description": "RST_RSTFMT: If the number of errors found is less than this value, RST_RSTFMT doesn't make MegaLinter fail",
       "default": 0,
       "category": "RST_RSTFMT",
@@ -27193,7 +27204,7 @@
     "RST_RSTFMT_FILE_EXTENSIONS": {
       "name": "RST_RSTFMT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "RST_RSTFMT: Matching files extensions",
+      "title": "(deprecated) RST_RSTFMT: Matching files extensions",
       "description": "RST_RSTFMT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".rst"
@@ -27209,7 +27220,7 @@
     "RST_RSTFMT_FILE_NAMES_REGEX": {
       "name": "RST_RSTFMT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "RST_RSTFMT: Matching file name regexes",
+      "title": "(deprecated) RST_RSTFMT: Matching file name regexes",
       "description": "RST_RSTFMT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -27226,7 +27237,7 @@
         "string",
         "array"
       ],
-      "title": "RST_RSTFMT: Excluding Regex",
+      "title": "(deprecated) RST_RSTFMT: Excluding Regex",
       "description": "RST_RSTFMT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with RST_RSTFMT_CLI_LINT_MODE = project",
       "category": "RST_RSTFMT",
       "section": "SCOPE",
@@ -27238,7 +27249,7 @@
         "string",
         "array"
       ],
-      "title": "RST_RSTFMT: Including Regex",
+      "title": "(deprecated) RST_RSTFMT: Including Regex",
       "description": "RST_RSTFMT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with RST_RSTFMT_CLI_LINT_MODE = project",
       "category": "RST_RSTFMT",
       "section": "SCOPE",
@@ -27247,7 +27258,7 @@
     "RST_RSTFMT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "RST_RSTFMT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "RST_RSTFMT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) RST_RSTFMT: Forward excluded directories in project lint mode",
       "description": "RST_RSTFMT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "RST_RSTFMT",
@@ -27256,7 +27267,7 @@
     "RST_RSTFMT_POST_COMMANDS": {
       "name": "RST_RSTFMT_POST_COMMANDS",
       "type": "array",
-      "title": "RST_RSTFMT: Post-run commands",
+      "title": "(deprecated) RST_RSTFMT: Post-run commands",
       "description": "RST_RSTFMT: Define bash commands to run after running RST_RSTFMT",
       "examples": [
         [
@@ -27273,7 +27284,7 @@
     "RST_RSTFMT_PRE_COMMANDS": {
       "name": "RST_RSTFMT_PRE_COMMANDS",
       "type": "array",
-      "title": "RST_RSTFMT: Pre-run commands",
+      "title": "(deprecated) RST_RSTFMT: Pre-run commands",
       "description": "RST_RSTFMT: Define bash commands to run before running RST_RSTFMT",
       "examples": [
         [
@@ -27290,7 +27301,7 @@
     "RST_RSTFMT_TIMEOUT_SECONDS": {
       "name": "RST_RSTFMT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "RST_RSTFMT: Timeout in seconds",
+      "title": "(deprecated) RST_RSTFMT: Timeout in seconds",
       "description": "RST_RSTFMT: Maximum duration in seconds of the RST_RSTFMT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -27302,7 +27313,7 @@
     "RST_RSTFMT_UNSECURED_ENV_VARIABLES": {
       "name": "RST_RSTFMT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "RST_RSTFMT: Unsecured env variables",
+      "title": "(deprecated) RST_RSTFMT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling RST_RSTFMT and its pre/post commands",
       "default": [],
       "category": "RST_RSTFMT",
@@ -27373,8 +27384,8 @@
     "RST_RST_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "RST_RST_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "RST_RST_LINT: Maximum number of errors allowed",
-      "description": "RST_RST_LINT: If the number of errors found is less than this value, RST_RST_LINT doesn't make MegaLinter fail",
+      "title": "RST_RST_LINT: Errors stop blocking when there are fewer than this number",
+      "description": "RST_RST_LINT: If the number of errors found is less than this value, RST_RST_LINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "RST_RST_LINT",
       "section": "ERRORS"
@@ -27629,8 +27640,8 @@
     "RUBY_RUBOCOP_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "RUBY_RUBOCOP_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "RUBY_RUBOCOP: Maximum number of errors allowed",
-      "description": "RUBY_RUBOCOP: If the number of errors found is less than this value, RUBY_RUBOCOP doesn't make MegaLinter fail",
+      "title": "RUBY_RUBOCOP: Errors stop blocking when there are fewer than this number",
+      "description": "RUBY_RUBOCOP: If the number of errors found is less than this value, RUBY_RUBOCOP doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "RUBY_RUBOCOP",
       "section": "ERRORS"
@@ -27833,8 +27844,8 @@
     "RUST_CLIPPY_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "RUST_CLIPPY_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "RUST_CLIPPY: Maximum number of errors allowed",
-      "description": "RUST_CLIPPY: If the number of errors found is less than this value, RUST_CLIPPY doesn't make MegaLinter fail",
+      "title": "RUST_CLIPPY: Errors stop blocking when there are fewer than this number",
+      "description": "RUST_CLIPPY: If the number of errors found is less than this value, RUST_CLIPPY doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "RUST_CLIPPY",
       "section": "ERRORS"
@@ -28119,8 +28130,8 @@
     "R_LINTR_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "R_LINTR_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "R_LINTR: Maximum number of errors allowed",
-      "description": "R_LINTR: If the number of errors found is less than this value, R_LINTR doesn't make MegaLinter fail",
+      "title": "R_LINTR: Errors stop blocking when there are fewer than this number",
+      "description": "R_LINTR: If the number of errors found is less than this value, R_LINTR doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "R_LINTR",
       "section": "ERRORS"
@@ -28360,8 +28371,8 @@
     "SALESFORCE_CODE_ANALYZER_APEXGURU_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SALESFORCE_CODE_ANALYZER_APEXGURU_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SALESFORCE_CODE_ANALYZER_APEXGURU: Maximum number of errors allowed",
-      "description": "SALESFORCE_CODE_ANALYZER_APEXGURU: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_APEXGURU doesn't make MegaLinter fail",
+      "title": "SALESFORCE_CODE_ANALYZER_APEXGURU: Errors stop blocking when there are fewer than this number",
+      "description": "SALESFORCE_CODE_ANALYZER_APEXGURU: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_APEXGURU doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SALESFORCE_CODE_ANALYZER_APEXGURU",
       "section": "ERRORS"
@@ -28543,8 +28554,8 @@
     "SALESFORCE_CODE_ANALYZER_APEX_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SALESFORCE_CODE_ANALYZER_APEX_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SALESFORCE_CODE_ANALYZER_APEX: Maximum number of errors allowed",
-      "description": "SALESFORCE_CODE_ANALYZER_APEX: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_APEX doesn't make MegaLinter fail",
+      "title": "SALESFORCE_CODE_ANALYZER_APEX: Errors stop blocking when there are fewer than this number",
+      "description": "SALESFORCE_CODE_ANALYZER_APEX: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_APEX doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SALESFORCE_CODE_ANALYZER_APEX",
       "section": "ERRORS"
@@ -28726,8 +28737,8 @@
     "SALESFORCE_CODE_ANALYZER_AURA_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SALESFORCE_CODE_ANALYZER_AURA_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SALESFORCE_CODE_ANALYZER_AURA: Maximum number of errors allowed",
-      "description": "SALESFORCE_CODE_ANALYZER_AURA: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_AURA doesn't make MegaLinter fail",
+      "title": "SALESFORCE_CODE_ANALYZER_AURA: Errors stop blocking when there are fewer than this number",
+      "description": "SALESFORCE_CODE_ANALYZER_AURA: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_AURA doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SALESFORCE_CODE_ANALYZER_AURA",
       "section": "ERRORS"
@@ -28909,8 +28920,8 @@
     "SALESFORCE_CODE_ANALYZER_FLOW_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SALESFORCE_CODE_ANALYZER_FLOW_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SALESFORCE_CODE_ANALYZER_FLOW: Maximum number of errors allowed",
-      "description": "SALESFORCE_CODE_ANALYZER_FLOW: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_FLOW doesn't make MegaLinter fail",
+      "title": "SALESFORCE_CODE_ANALYZER_FLOW: Errors stop blocking when there are fewer than this number",
+      "description": "SALESFORCE_CODE_ANALYZER_FLOW: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_FLOW doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SALESFORCE_CODE_ANALYZER_FLOW",
       "section": "ERRORS"
@@ -29092,8 +29103,8 @@
     "SALESFORCE_CODE_ANALYZER_LWC_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SALESFORCE_CODE_ANALYZER_LWC_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SALESFORCE_CODE_ANALYZER_LWC: Maximum number of errors allowed",
-      "description": "SALESFORCE_CODE_ANALYZER_LWC: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_LWC doesn't make MegaLinter fail",
+      "title": "SALESFORCE_CODE_ANALYZER_LWC: Errors stop blocking when there are fewer than this number",
+      "description": "SALESFORCE_CODE_ANALYZER_LWC: If the number of errors found is less than this value, SALESFORCE_CODE_ANALYZER_LWC doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SALESFORCE_CODE_ANALYZER_LWC",
       "section": "ERRORS"
@@ -29993,7 +30004,7 @@
       "type": "string",
       "title": "SARIF report file name",
       "description": "Override SARIF output file name",
-      "default": "mega-linter-report.sarif",
+      "default": "megalinter-report.sarif",
       "category": "SARIF_REPORTER",
       "section": "GENERAL"
     },
@@ -30177,6 +30188,37 @@
         "YAML_YAMLLINT"
       ]
     },
+    "SARIF_REPORTER_MERGE_RUNS": {
+      "name": "SARIF_REPORTER_MERGE_RUNS",
+      "type": "boolean",
+      "title": "Merge the runs of the SARIF report",
+      "description": "Merge the findings of every linter into one SARIF run named MegaLinter, with rule ids prefixed by the linter key. GitHub code scanning accepts at most 25 runs in one upload: set to false to keep one run per linter",
+      "default": true,
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
+    },
+    "SARIF_TO_HUMAN": {
+      "name": "SARIF_TO_HUMAN",
+      "type": "boolean",
+      "title": "Readable SARIF output",
+      "description": "Convert the SARIF output of the linters into readable text, for the console and the text reports",
+      "default": true,
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
+    },
+    "SARIF_TO_HUMAN_STYLE": {
+      "name": "SARIF_TO_HUMAN_STYLE",
+      "type": "string",
+      "title": "Readable SARIF output style",
+      "description": "Display of the readable SARIF output: compact is one line per finding, snippet adds the source line with carets under the finding",
+      "default": "compact",
+      "enum": [
+        "compact",
+        "snippet"
+      ],
+      "category": "SARIF_REPORTER",
+      "section": "GENERAL"
+    },
     "SCALA_FILTER_REGEX_EXCLUDE": {
       "name": "SCALA_FILTER_REGEX_EXCLUDE",
       "type": [
@@ -30308,8 +30350,8 @@
     "SCALA_SCALAFIX_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SCALA_SCALAFIX_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SCALA_SCALAFIX: Maximum number of errors allowed",
-      "description": "SCALA_SCALAFIX: If the number of errors found is less than this value, SCALA_SCALAFIX doesn't make MegaLinter fail",
+      "title": "SCALA_SCALAFIX: Errors stop blocking when there are fewer than this number",
+      "description": "SCALA_SCALAFIX: If the number of errors found is less than this value, SCALA_SCALAFIX doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SCALA_SCALAFIX",
       "section": "ERRORS"
@@ -30481,8 +30523,8 @@
     "SECURITY_SUGGESTIONS": {
       "name": "SECURITY_SUGGESTIONS",
       "type": "boolean",
-      "title": "Security suggestions",
-      "description": "Provides security-related suggestions and MegaLinter release announcements in reports",
+      "title": "(DEPRECATED) Security suggestions",
+      "description": "(DEPRECATED, no effect) Displayed the announcement of MegaLinter 9.5.0 in reports",
       "default": true,
       "category": "GENERAL",
       "section": "OUTPUT"
@@ -30492,7 +30534,7 @@
       "type": "boolean",
       "title": "Show elapsed time",
       "description": "Displays elapsed time for each linter in reports",
-      "default": false,
+      "default": true,
       "category": "GENERAL",
       "section": "OUTPUT"
     },
@@ -30509,7 +30551,7 @@
       "name": "SKIP_CLI_LINT_MODES",
       "type": "array",
       "title": "List of CLI lint modes to skip",
-      "description": "Comma-separated list of cli_lint_modes. To use if you want to skip linters with some CLI lint modes (ex: \"file,project\"). Available values: file,cli_lint_mode,project",
+      "description": "Comma-separated list of cli_lint_modes. To use if you want to skip linters with some CLI lint modes (ex: \"file,project\"). Available values: file,list_of_files,project",
       "category": "GENERAL",
       "section": "MISC",
       "items_enum": [
@@ -30604,8 +30646,8 @@
     "SNAKEMAKE_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SNAKEMAKE_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SNAKEMAKE_LINT: Maximum number of errors allowed",
-      "description": "SNAKEMAKE_LINT: If the number of errors found is less than this value, SNAKEMAKE_LINT doesn't make MegaLinter fail",
+      "title": "SNAKEMAKE_LINT: Errors stop blocking when there are fewer than this number",
+      "description": "SNAKEMAKE_LINT: If the number of errors found is less than this value, SNAKEMAKE_LINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SNAKEMAKE_LINT",
       "section": "ERRORS"
@@ -30827,8 +30869,8 @@
     "SNAKEMAKE_SNAKEFMT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SNAKEMAKE_SNAKEFMT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SNAKEMAKE_SNAKEFMT: Maximum number of errors allowed",
-      "description": "SNAKEMAKE_SNAKEFMT: If the number of errors found is less than this value, SNAKEMAKE_SNAKEFMT doesn't make MegaLinter fail",
+      "title": "SNAKEMAKE_SNAKEFMT: Errors stop blocking when there are fewer than this number",
+      "description": "SNAKEMAKE_SNAKEFMT: If the number of errors found is less than this value, SNAKEMAKE_SNAKEFMT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SNAKEMAKE_SNAKEFMT",
       "section": "ERRORS"
@@ -31026,8 +31068,8 @@
     "SPELL_CODESPELL_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SPELL_CODESPELL_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SPELL_CODESPELL: Maximum number of errors allowed",
-      "description": "SPELL_CODESPELL: If the number of errors found is less than this value, SPELL_CODESPELL doesn't make MegaLinter fail",
+      "title": "SPELL_CODESPELL: Errors stop blocking when there are fewer than this number",
+      "description": "SPELL_CODESPELL: If the number of errors found is less than this value, SPELL_CODESPELL doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SPELL_CODESPELL",
       "section": "ERRORS"
@@ -31175,7 +31217,7 @@
       "type": "boolean",
       "title": "SPELL_CSPELL: Analyze file names",
       "description": "If set to true, MegaLinter will also send file names to cspell for analysis.",
-      "default": false,
+      "default": true,
       "category": "SPELL_CSPELL",
       "section": "GENERAL"
     },
@@ -31252,8 +31294,8 @@
     "SPELL_CSPELL_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SPELL_CSPELL_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SPELL_CSPELL: Maximum number of errors allowed",
-      "description": "SPELL_CSPELL: If the number of errors found is less than this value, SPELL_CSPELL doesn't make MegaLinter fail",
+      "title": "SPELL_CSPELL: Errors stop blocking when there are fewer than this number",
+      "description": "SPELL_CSPELL: If the number of errors found is less than this value, SPELL_CSPELL doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SPELL_CSPELL",
       "section": "ERRORS"
@@ -31480,8 +31522,8 @@
     "SPELL_LYCHEE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SPELL_LYCHEE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SPELL_LYCHEE: Maximum number of errors allowed",
-      "description": "SPELL_LYCHEE: If the number of errors found is less than this value, SPELL_LYCHEE doesn't make MegaLinter fail",
+      "title": "SPELL_LYCHEE: Errors stop blocking when there are fewer than this number",
+      "description": "SPELL_LYCHEE: If the number of errors found is less than this value, SPELL_LYCHEE doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SPELL_LYCHEE",
       "section": "ERRORS"
@@ -31851,8 +31893,8 @@
     "SPELL_PROSELINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SPELL_PROSELINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "(deprecated) SPELL_PROSELINT: Maximum number of errors allowed",
-      "description": "SPELL_PROSELINT: If the number of errors found is less than this value, SPELL_PROSELINT doesn't make MegaLinter fail",
+      "title": "(deprecated) SPELL_PROSELINT: Errors stop blocking when there are fewer than this number",
+      "description": "SPELL_PROSELINT: If the number of errors found is less than this value, SPELL_PROSELINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SPELL_PROSELINT",
       "section": "ERRORS"
@@ -32058,8 +32100,8 @@
     "SPELL_TYPOS_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SPELL_TYPOS_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SPELL_TYPOS: Maximum number of errors allowed",
-      "description": "SPELL_TYPOS: If the number of errors found is less than this value, SPELL_TYPOS doesn't make MegaLinter fail",
+      "title": "SPELL_TYPOS: Errors stop blocking when there are fewer than this number",
+      "description": "SPELL_TYPOS: If the number of errors found is less than this value, SPELL_TYPOS doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SPELL_TYPOS",
       "section": "ERRORS"
@@ -32262,8 +32304,8 @@
     "SPELL_VALE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SPELL_VALE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SPELL_VALE: Maximum number of errors allowed",
-      "description": "SPELL_VALE: If the number of errors found is less than this value, SPELL_VALE doesn't make MegaLinter fail",
+      "title": "SPELL_VALE: Errors stop blocking when there are fewer than this number",
+      "description": "SPELL_VALE: If the number of errors found is less than this value, SPELL_VALE doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SPELL_VALE",
       "section": "ERRORS"
@@ -32527,8 +32569,8 @@
     "SQL_SQLFLUFF_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SQL_SQLFLUFF_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SQL_SQLFLUFF: Maximum number of errors allowed",
-      "description": "SQL_SQLFLUFF: If the number of errors found is less than this value, SQL_SQLFLUFF doesn't make MegaLinter fail",
+      "title": "SQL_SQLFLUFF: Errors stop blocking when there are fewer than this number",
+      "description": "SQL_SQLFLUFF: If the number of errors found is less than this value, SQL_SQLFLUFF doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SQL_SQLFLUFF",
       "section": "ERRORS"
@@ -33143,8 +33185,8 @@
     "SWIFT_SWIFTLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "SWIFT_SWIFTLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "SWIFT_SWIFTLINT: Maximum number of errors allowed",
-      "description": "SWIFT_SWIFTLINT: If the number of errors found is less than this value, SWIFT_SWIFTLINT doesn't make MegaLinter fail",
+      "title": "SWIFT_SWIFTLINT: Errors stop blocking when there are fewer than this number",
+      "description": "SWIFT_SWIFTLINT: If the number of errors found is less than this value, SWIFT_SWIFTLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "SWIFT_SWIFTLINT",
       "section": "ERRORS"
@@ -33280,7 +33322,7 @@
       "name": "TAP_REPORTER",
       "type": "boolean",
       "title": "Activate TAP reporter",
-      "description": "General execution log mega-linter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
+      "description": "General execution log megalinter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
       "default": false,
       "category": "GENERAL",
       "section": "TAP_REPORTER"
@@ -33300,7 +33342,7 @@
         "string",
         "array"
       ],
-      "title": "Excluding regex filter for TEKTON descriptor",
+      "title": "(deprecated) Excluding regex filter for TEKTON descriptor",
       "description": "TEKTON: Custom regex excluding filter: files matching this regex will NOT be linted",
       "category": "TEKTON",
       "section": "SCOPE",
@@ -33312,7 +33354,7 @@
         "string",
         "array"
       ],
-      "title": "Including regex filter for TEKTON descriptor",
+      "title": "(deprecated) Including regex filter for TEKTON descriptor",
       "description": "TEKTON: Custom regex including filter: only files matching this regex will be linted",
       "category": "TEKTON",
       "section": "SCOPE",
@@ -33321,7 +33363,7 @@
     "TEKTON_POST_COMMANDS": {
       "name": "TEKTON_POST_COMMANDS",
       "type": "array",
-      "title": "Post commands for TEKTON descriptor",
+      "title": "(deprecated) Post commands for TEKTON descriptor",
       "description": "TEKTON: List of bash commands to run after the linters",
       "examples": [
         [
@@ -33338,7 +33380,7 @@
     "TEKTON_PRE_COMMANDS": {
       "name": "TEKTON_PRE_COMMANDS",
       "type": "array",
-      "title": "Pre commands for TEKTON descriptor",
+      "title": "(deprecated) Pre commands for TEKTON descriptor",
       "description": "TEKTON: List of bash commands to run before the linters",
       "examples": [
         [
@@ -33358,7 +33400,7 @@
         "array",
         "string"
       ],
-      "title": "TEKTON_TEKTON_LINT: Custom arguments",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom arguments",
       "description": "TEKTON_TEKTON_LINT: User custom arguments to add in linter CLI call",
       "category": "TEKTON_TEKTON_LINT",
       "section": "LINTER_COMMAND",
@@ -33367,7 +33409,7 @@
     "TEKTON_TEKTON_LINT_CLI_EXECUTABLE": {
       "name": "TEKTON_TEKTON_LINT_CLI_EXECUTABLE",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: CLI Executable",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: CLI Executable",
       "description": "TEKTON_TEKTON_LINT: Override CLI executable used to build the linter command line (rarely needed)",
       "default": [
         [
@@ -33381,7 +33423,7 @@
     "TEKTON_TEKTON_LINT_CLI_LINT_MODE": {
       "name": "TEKTON_TEKTON_LINT_CLI_LINT_MODE",
       "type": "string",
-      "title": "TEKTON_TEKTON_LINT: CLI lint mode",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: CLI lint mode",
       "description": "TEKTON_TEKTON_LINT: Override default CLI lint mode used to call the linter (rarely needed)",
       "default": "list_of_files",
       "enum": [
@@ -33398,7 +33440,7 @@
         "array",
         "string"
       ],
-      "title": "TEKTON_TEKTON_LINT: Custom remove arguments",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom remove arguments",
       "description": "TEKTON_TEKTON_LINT: User custom arguments to remove before calling linter",
       "category": "TEKTON_TEKTON_LINT",
       "section": "LINTER_COMMAND",
@@ -33407,7 +33449,7 @@
     "TEKTON_TEKTON_LINT_CONFIG_FILE": {
       "name": "TEKTON_TEKTON_LINT_CONFIG_FILE",
       "type": "string",
-      "title": "TEKTON_TEKTON_LINT: Custom config file name",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom config file name",
       "description": "TEKTON_TEKTON_LINT: User custom config file name if different from default",
       "default": ".tektonlintrc.yaml",
       "category": "TEKTON_TEKTON_LINT",
@@ -33416,7 +33458,7 @@
     "TEKTON_TEKTON_LINT_DISABLE_ERRORS": {
       "name": "TEKTON_TEKTON_LINT_DISABLE_ERRORS",
       "type": "boolean",
-      "title": "TEKTON_TEKTON_LINT: Disable errors",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Disable errors",
       "description": "TEKTON_TEKTON_LINT: If true, TEKTON_TEKTON_LINT doesn't make MegaLinter fail even if errors are found",
       "default": false,
       "category": "TEKTON_TEKTON_LINT",
@@ -33425,7 +33467,7 @@
     "TEKTON_TEKTON_LINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TEKTON_TEKTON_LINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TEKTON_TEKTON_LINT: Maximum number of errors allowed",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Maximum number of errors allowed",
       "description": "TEKTON_TEKTON_LINT: If the number of errors found is less than this value, TEKTON_TEKTON_LINT doesn't make MegaLinter fail",
       "default": 0,
       "category": "TEKTON_TEKTON_LINT",
@@ -33434,7 +33476,7 @@
     "TEKTON_TEKTON_LINT_FILE_EXTENSIONS": {
       "name": "TEKTON_TEKTON_LINT_FILE_EXTENSIONS",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Matching files extensions",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Matching files extensions",
       "description": "TEKTON_TEKTON_LINT: Override descriptor/linter matching files extensions that will be used to select files to lint",
       "default": [
         ".yml",
@@ -33451,7 +33493,7 @@
     "TEKTON_TEKTON_LINT_FILE_NAMES_REGEX": {
       "name": "TEKTON_TEKTON_LINT_FILE_NAMES_REGEX",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Matching file name regexes",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Matching file name regexes",
       "description": "TEKTON_TEKTON_LINT: Override descriptor/linter matching file name regexes that will be used to select files to lint",
       "default": [],
       "examples": [
@@ -33468,7 +33510,7 @@
         "string",
         "array"
       ],
-      "title": "TEKTON_TEKTON_LINT: Excluding Regex",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Excluding Regex",
       "description": "TEKTON_TEKTON_LINT: Custom regex excluding filter: files matching this regex will NOT be linted. ⚠️ Not available with TEKTON_TEKTON_LINT_CLI_LINT_MODE = project",
       "category": "TEKTON_TEKTON_LINT",
       "section": "SCOPE",
@@ -33480,7 +33522,7 @@
         "string",
         "array"
       ],
-      "title": "TEKTON_TEKTON_LINT: Including Regex",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Including Regex",
       "description": "TEKTON_TEKTON_LINT: Custom regex including filter: only files matching this regex will be linted. ⚠️ Not available with TEKTON_TEKTON_LINT_CLI_LINT_MODE = project",
       "category": "TEKTON_TEKTON_LINT",
       "section": "SCOPE",
@@ -33489,7 +33531,7 @@
     "TEKTON_TEKTON_LINT_FORWARD_EXCLUDED_DIRECTORIES": {
       "name": "TEKTON_TEKTON_LINT_FORWARD_EXCLUDED_DIRECTORIES",
       "type": "boolean",
-      "title": "TEKTON_TEKTON_LINT: Forward excluded directories in project lint mode",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Forward excluded directories in project lint mode",
       "description": "TEKTON_TEKTON_LINT: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "default": true,
       "category": "TEKTON_TEKTON_LINT",
@@ -33498,7 +33540,7 @@
     "TEKTON_TEKTON_LINT_POST_COMMANDS": {
       "name": "TEKTON_TEKTON_LINT_POST_COMMANDS",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Post-run commands",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Post-run commands",
       "description": "TEKTON_TEKTON_LINT: Define bash commands to run after running TEKTON_TEKTON_LINT",
       "examples": [
         [
@@ -33515,7 +33557,7 @@
     "TEKTON_TEKTON_LINT_PRE_COMMANDS": {
       "name": "TEKTON_TEKTON_LINT_PRE_COMMANDS",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Pre-run commands",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Pre-run commands",
       "description": "TEKTON_TEKTON_LINT: Define bash commands to run before running TEKTON_TEKTON_LINT",
       "examples": [
         [
@@ -33532,7 +33574,7 @@
     "TEKTON_TEKTON_LINT_RULES_PATH": {
       "name": "TEKTON_TEKTON_LINT_RULES_PATH",
       "type": "string",
-      "title": "TEKTON_TEKTON_LINT: Custom config file path",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Custom config file path",
       "description": "TEKTON_TEKTON_LINT: Path where to find linter configuration file",
       "category": "TEKTON_TEKTON_LINT",
       "section": "LINTER_COMMAND"
@@ -33540,7 +33582,7 @@
     "TEKTON_TEKTON_LINT_TIMEOUT_SECONDS": {
       "name": "TEKTON_TEKTON_LINT_TIMEOUT_SECONDS",
       "type": "integer",
-      "title": "TEKTON_TEKTON_LINT: Timeout in seconds",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Timeout in seconds",
       "description": "TEKTON_TEKTON_LINT: Maximum duration in seconds of the TEKTON_TEKTON_LINT run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
         3600,
@@ -33552,7 +33594,7 @@
     "TEKTON_TEKTON_LINT_UNSECURED_ENV_VARIABLES": {
       "name": "TEKTON_TEKTON_LINT_UNSECURED_ENV_VARIABLES",
       "type": "array",
-      "title": "TEKTON_TEKTON_LINT: Unsecured env variables",
+      "title": "(deprecated) TEKTON_TEKTON_LINT: Unsecured env variables",
       "description": "List of env variables explicitly not filtered before calling TEKTON_TEKTON_LINT and its pre/post commands",
       "default": [],
       "category": "TEKTON_TEKTON_LINT",
@@ -33917,8 +33959,8 @@
     "TERRAFORM_TERRAFORM_FMT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TERRAFORM_TERRAFORM_FMT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TERRAFORM_TERRAFORM_FMT: Maximum number of errors allowed",
-      "description": "TERRAFORM_TERRAFORM_FMT: If the number of errors found is less than this value, TERRAFORM_TERRAFORM_FMT doesn't make MegaLinter fail",
+      "title": "TERRAFORM_TERRAFORM_FMT: Errors stop blocking when there are fewer than this number",
+      "description": "TERRAFORM_TERRAFORM_FMT: If the number of errors found is less than this value, TERRAFORM_TERRAFORM_FMT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TERRAFORM_TERRAFORM_FMT",
       "section": "ERRORS"
@@ -34104,8 +34146,8 @@
     "TERRAFORM_TERRAGRUNT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TERRAFORM_TERRAGRUNT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TERRAFORM_TERRAGRUNT: Maximum number of errors allowed",
-      "description": "TERRAFORM_TERRAGRUNT: If the number of errors found is less than this value, TERRAFORM_TERRAGRUNT doesn't make MegaLinter fail",
+      "title": "TERRAFORM_TERRAGRUNT: Errors stop blocking when there are fewer than this number",
+      "description": "TERRAFORM_TERRAGRUNT: If the number of errors found is less than this value, TERRAFORM_TERRAGRUNT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TERRAFORM_TERRAGRUNT",
       "section": "ERRORS"
@@ -34486,8 +34528,8 @@
     "TERRAFORM_TFLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TERRAFORM_TFLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TERRAFORM_TFLINT: Maximum number of errors allowed",
-      "description": "TERRAFORM_TFLINT: If the number of errors found is less than this value, TERRAFORM_TFLINT doesn't make MegaLinter fail",
+      "title": "TERRAFORM_TFLINT: Errors stop blocking when there are fewer than this number",
+      "description": "TERRAFORM_TFLINT: If the number of errors found is less than this value, TERRAFORM_TFLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TERRAFORM_TFLINT",
       "section": "ERRORS"
@@ -34690,8 +34732,8 @@
     "TERRAFORM_TOFU_FMT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TERRAFORM_TOFU_FMT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TERRAFORM_TOFU_FMT: Maximum number of errors allowed",
-      "description": "TERRAFORM_TOFU_FMT: If the number of errors found is less than this value, TERRAFORM_TOFU_FMT doesn't make MegaLinter fail",
+      "title": "TERRAFORM_TOFU_FMT: Errors stop blocking when there are fewer than this number",
+      "description": "TERRAFORM_TOFU_FMT: If the number of errors found is less than this value, TERRAFORM_TOFU_FMT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TERRAFORM_TOFU_FMT",
       "section": "ERRORS"
@@ -34868,8 +34910,8 @@
     "TERRAFORM_TOFU_VALIDATE_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TERRAFORM_TOFU_VALIDATE_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TERRAFORM_TOFU_VALIDATE: Maximum number of errors allowed",
-      "description": "TERRAFORM_TOFU_VALIDATE: If the number of errors found is less than this value, TERRAFORM_TOFU_VALIDATE doesn't make MegaLinter fail",
+      "title": "TERRAFORM_TOFU_VALIDATE: Errors stop blocking when there are fewer than this number",
+      "description": "TERRAFORM_TOFU_VALIDATE: If the number of errors found is less than this value, TERRAFORM_TOFU_VALIDATE doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TERRAFORM_TOFU_VALIDATE",
       "section": "ERRORS"
@@ -34988,7 +35030,7 @@
       "name": "TEXT_REPORTER",
       "type": "boolean",
       "title": "Activate text reporter",
-      "description": "General execution log mega-linter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
+      "description": "General execution log megalinter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
       "default": true,
       "category": "TEXT_REPORTER",
       "section": "GENERAL"
@@ -35075,8 +35117,8 @@
     "TSX_BIOME_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TSX_BIOME_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TSX_BIOME: Maximum number of errors allowed",
-      "description": "TSX_BIOME: If the number of errors found is less than this value, TSX_BIOME doesn't make MegaLinter fail",
+      "title": "TSX_BIOME: Errors stop blocking when there are fewer than this number",
+      "description": "TSX_BIOME: If the number of errors found is less than this value, TSX_BIOME doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TSX_BIOME",
       "section": "ERRORS"
@@ -35281,8 +35323,8 @@
     "TSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TSX_ESLINT: Maximum number of errors allowed",
-      "description": "TSX_ESLINT: If the number of errors found is less than this value, TSX_ESLINT doesn't make MegaLinter fail",
+      "title": "TSX_ESLINT: Errors stop blocking when there are fewer than this number",
+      "description": "TSX_ESLINT: If the number of errors found is less than this value, TSX_ESLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TSX_ESLINT",
       "section": "ERRORS"
@@ -35545,8 +35587,8 @@
     "TYPESCRIPT_BIOME_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TYPESCRIPT_BIOME_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TYPESCRIPT_BIOME: Maximum number of errors allowed",
-      "description": "TYPESCRIPT_BIOME: If the number of errors found is less than this value, TYPESCRIPT_BIOME doesn't make MegaLinter fail",
+      "title": "TYPESCRIPT_BIOME: Errors stop blocking when there are fewer than this number",
+      "description": "TYPESCRIPT_BIOME: If the number of errors found is less than this value, TYPESCRIPT_BIOME doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TYPESCRIPT_BIOME",
       "section": "ERRORS"
@@ -35683,7 +35725,7 @@
       "type": "string",
       "title": "Typescript default style",
       "description": "Style of typescript formatting to apply",
-      "default": "prettier",
+      "default": "standard",
       "enum": [
         "standard",
         "prettier"
@@ -35768,8 +35810,8 @@
     "TYPESCRIPT_ES_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TYPESCRIPT_ES_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TYPESCRIPT_ES: Maximum number of errors allowed",
-      "description": "TYPESCRIPT_ES: If the number of errors found is less than this value, TYPESCRIPT_ES doesn't make MegaLinter fail",
+      "title": "TYPESCRIPT_ES: Errors stop blocking when there are fewer than this number",
+      "description": "TYPESCRIPT_ES: If the number of errors found is less than this value, TYPESCRIPT_ES doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TYPESCRIPT_ES",
       "section": "ERRORS"
@@ -36015,8 +36057,8 @@
     "TYPESCRIPT_PRETTIER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "TYPESCRIPT_PRETTIER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "TYPESCRIPT_PRETTIER: Maximum number of errors allowed",
-      "description": "TYPESCRIPT_PRETTIER: If the number of errors found is less than this value, TYPESCRIPT_PRETTIER doesn't make MegaLinter fail",
+      "title": "TYPESCRIPT_PRETTIER: Errors stop blocking when there are fewer than this number",
+      "description": "TYPESCRIPT_PRETTIER: If the number of errors found is less than this value, TYPESCRIPT_PRETTIER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "TYPESCRIPT_PRETTIER",
       "section": "ERRORS"
@@ -36439,8 +36481,8 @@
     "VBDOTNET_DOTNET_FORMAT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "VBDOTNET_DOTNET_FORMAT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "VBDOTNET_DOTNET_FORMAT: Maximum number of errors allowed",
-      "description": "VBDOTNET_DOTNET_FORMAT: If the number of errors found is less than this value, VBDOTNET_DOTNET_FORMAT doesn't make MegaLinter fail",
+      "title": "VBDOTNET_DOTNET_FORMAT: Errors stop blocking when there are fewer than this number",
+      "description": "VBDOTNET_DOTNET_FORMAT: If the number of errors found is less than this value, VBDOTNET_DOTNET_FORMAT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "VBDOTNET_DOTNET_FORMAT",
       "section": "ERRORS"
@@ -36760,8 +36802,8 @@
     "XML_XMLLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "XML_XMLLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "XML_XMLLINT: Maximum number of errors allowed",
-      "description": "XML_XMLLINT: If the number of errors found is less than this value, XML_XMLLINT doesn't make MegaLinter fail",
+      "title": "XML_XMLLINT: Errors stop blocking when there are fewer than this number",
+      "description": "XML_XMLLINT: If the number of errors found is less than this value, XML_XMLLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "XML_XMLLINT",
       "section": "ERRORS"
@@ -36999,8 +37041,8 @@
     "YAML_PRETTIER_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "YAML_PRETTIER_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "YAML_PRETTIER: Maximum number of errors allowed",
-      "description": "YAML_PRETTIER: If the number of errors found is less than this value, YAML_PRETTIER doesn't make MegaLinter fail",
+      "title": "YAML_PRETTIER: Errors stop blocking when there are fewer than this number",
+      "description": "YAML_PRETTIER: If the number of errors found is less than this value, YAML_PRETTIER doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "YAML_PRETTIER",
       "section": "ERRORS"
@@ -37223,8 +37265,8 @@
     "YAML_V8R_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "YAML_V8R_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "YAML_V8R: Maximum number of errors allowed",
-      "description": "YAML_V8R: If the number of errors found is less than this value, YAML_V8R doesn't make MegaLinter fail",
+      "title": "YAML_V8R: Errors stop blocking when there are fewer than this number",
+      "description": "YAML_V8R: If the number of errors found is less than this value, YAML_V8R doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "YAML_V8R",
       "section": "ERRORS"
@@ -37430,8 +37472,8 @@
     "YAML_YAMLLINT_DISABLE_ERRORS_IF_LESS_THAN": {
       "name": "YAML_YAMLLINT_DISABLE_ERRORS_IF_LESS_THAN",
       "type": "number",
-      "title": "YAML_YAMLLINT: Maximum number of errors allowed",
-      "description": "YAML_YAMLLINT: If the number of errors found is less than this value, YAML_YAMLLINT doesn't make MegaLinter fail",
+      "title": "YAML_YAMLLINT: Errors stop blocking when there are fewer than this number",
+      "description": "YAML_YAMLLINT: If the number of errors found is less than this value, YAML_YAMLLINT doesn't make MegaLinter fail. Set it to the current number of errors plus one to accept the errors you have today.",
       "default": 0,
       "category": "YAML_YAMLLINT",
       "section": "ERRORS"

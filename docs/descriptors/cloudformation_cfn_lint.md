@@ -56,7 +56,7 @@ cfn-lint runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## cfn-lint documentation
 
-- Version in MegaLinter: **1.61.0**
+- Version in MegaLinter: **1.63.0**
 - Visit [Official Web Site](https://github.com/aws-cloudformation/cfn-lint#readme){target=_blank}
 - See [How to configure cfn-lint rules](https://github.com/aws-cloudformation/cfn-lint#configuration){target=_blank}
 - MegaLinter uses `.cfnlintrc.yml` when found in the workspace or in its rules directories, otherwise the first of `.cfnlintrc`, `.cfnlintrc.yaml` found there
@@ -87,7 +87,7 @@ cfn-lint runs [without Docker](https://megalinter.io/beta/install-native/): add 
 | CLOUDFORMATION_CFN_LINT_CONFIG_FILE                  | cfn-lint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                     | `.cfnlintrc.yml`, then `.cfnlintrc`, `.cfnlintrc.yaml` |
 | CLOUDFORMATION_CFN_LINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules        |
 | CLOUDFORMATION_CFN_LINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                |
-| CLOUDFORMATION_CFN_LINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                                    |
+| CLOUDFORMATION_CFN_LINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                    |
 | CLOUDFORMATION_CFN_LINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                  |
 | CLOUDFORMATION_CFN_LINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['cfn-lint']`                                         |
 
@@ -105,11 +105,11 @@ Use cfn-lint in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |                                                                                                                                                                                         Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)     | Default MegaLinter Flavor                       |       133        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)   | MegaLinter for the most commonly used languages |        99        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/) | Optimized for security                          |        23        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)     | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)   | MegaLinter for the most commonly used languages |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/) | Optimized for security                          |        23        |
 
 ## Behind the scenes
 
@@ -219,11 +219,11 @@ Advanced / Debugging:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=cfn-lint
-ARG PIP_CFN_LINT_VERSION=1.61.0
+ARG PIP_CFN_LINT_VERSION=1.63.0
 ```
 
 - PIP packages (Python):
-  - [cfn-lint[sarif]==1.61.0](https://pypi.org/project/cfn-lint[sarif]/1.61.0)
+  - [cfn-lint[sarif]==1.63.0](https://pypi.org/project/cfn-lint[sarif]/1.63.0)
 
 ### Installation without Docker (native mode)
 
@@ -249,7 +249,7 @@ NATIVE_LINTERS: [CLOUDFORMATION_CFN_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOUDFORMATION_CFN_LINT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "cfn-lint[sarif]==1.61.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "cfn-lint[sarif]==1.63.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -258,7 +258,7 @@ NATIVE_LINTERS: [CLOUDFORMATION_CFN_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CLOUDFORMATION_CFN_LINT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "cfn-lint[sarif]==1.61.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "cfn-lint[sarif]==1.63.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

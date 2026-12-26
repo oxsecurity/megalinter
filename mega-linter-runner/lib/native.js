@@ -15,6 +15,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { spawnSync } from "child_process";
+import { load as yamlLoad } from "js-yaml";
 import { fileURLToPath } from "url";
 import { expandEnvEntries } from "./env-parser.js";
 import { which } from "./which.js";
@@ -33,6 +34,29 @@ const NATIVE_DEFAULT_RELEASE = "beta";
 // do not download the list of all the releases of the project from PyPI each time
 const LATEST_BETA_CHECK_FILE = ".latest-beta.json";
 const LATEST_BETA_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+const INSTALL_LOCK_FILE = "core-install.lock";
+const INSTALL_POLL_MS = 500;
+// Far longer than an installation, even with a slow network: an older lock was left by a
+// stopped process whose number is used again
+const INSTALL_LOCK_MAX_AGE_MS = 30 * 60 * 1000;
+const CONFIG_FILE_NAMES = [
+  ".mega-linter.yml",
+  ".megalinter.yml",
+  ".mega-linter.yaml",
+  ".megalinter.yaml",
+  ".config/mega-linter.yml",
+  ".config/megalinter.yml",
+  ".config/mega-linter.yaml",
+  ".config/megalinter.yaml",
+  ".config/.mega-linter.yml",
+  ".config/.megalinter.yml",
+  ".config/.mega-linter.yaml",
+  ".config/.megalinter.yaml",
+];
+const PINNED_VERSION_REGEX = /^\d+\.\d+\.\d+(\.post\d+\.dev\d+)?$/;
+// File of the engine since it ignores the settings of a repository acting on the machine:
+// a repository must not be able to pin an older version
+const GUARDED_ENGINE_FILE = ["megalinter", "native", "host_env.py"];
 const RUNTIME_POLICIES = ["ask", "auto", "never"];
 // Options that only make sense with a container
 const DOCKER_ONLY_OPTIONS = [
@@ -45,14 +69,24 @@ const DOCKER_ONLY_OPTIONS = [
   ["noUserMap", "--no-user-map"],
   ["flavor", "--flavor"],
 ];
+// The command line parses --no-x as x: false
+const DOCKER_ONLY_NEGATED_OPTIONS = [
+  ["removeContainer", "--no-remove-container"],
+  ["userMap", "--no-user-map"],
+];
 // Options that each select one command of the `megalinter` Python CLI (`--native` is `run`)
 const LEGACY_COMMAND_KEYS = ["nativeSetup", "installLinters"];
 const NATIVE_COMMAND_OPTIONS = [
   ["nativeSetup", "--native-setup"],
   ["installLinters", "--install-linters"],
   ["uninstallLinters", "--uninstall-linters"],
+  ["installHooks", "--install-hooks"],
+  ["uninstallHooks", "--uninstall-hooks"],
+  ["approveRepo", "--approve-repo"],
+  ["revokeRepo", "--revoke-repo"],
   ["listLinters", "--list-linters"],
   ["doctor", "--doctor"],
+  ["checkPlugin", "--check-plugin"],
   ["pruneCache", "--prune-cache"],
 ];
 const UV_INSTALL_HELP = {
@@ -61,6 +95,13 @@ const UV_INSTALL_HELP = {
   linux:
     "pipx install uv (or see https://docs.astral.sh/uv/getting-started/installation/)",
 };
+
+const CERTIFICATE_ERROR_REGEX =
+  /UnknownIssuer|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_GET_ISSUER_CERT_LOCALLY|UNABLE_TO_VERIFY_LEAF_SIGNATURE/;
+const CERTIFICATE_ERROR_HELP =
+  "The certificate of the server is not trusted, probably because your network or antivirus inspects HTTPS connections. " +
+  "Set UV_NATIVE_TLS=1 (uv), and NODE_USE_SYSTEM_CA=1 or NODE_EXTRA_CA_CERTS=<certificates file> (npm), then run the same command again. " +
+  "See https://megalinter.io/latest/install-native/#corporate-proxies";
 
 // Timestamp of a beta version (X.Y.Z.post0.devYYYYMMDDHHMMSS), comparable as a string
 function devTimestamp(version) {
@@ -113,12 +154,13 @@ export class NativeRunner {
   }
 
   assertSupportedOptions(options) {
-    for (const [key, flag] of DOCKER_ONLY_OPTIONS) {
-      if (options[key]) {
-        throw new Error(
-          `${flag} is only available with Docker: it can not be used with --native or --install-linters`,
-        );
-      }
+    const dockerOnly =
+      DOCKER_ONLY_OPTIONS.find(([key]) => options[key]) ||
+      DOCKER_ONLY_NEGATED_OPTIONS.find(([key]) => options[key] === false);
+    if (dockerOnly) {
+      throw new Error(
+        `${dockerOnly[1]} is only available with Docker: it can not be used with --native or --install-linters`,
+      );
     }
     if (options.containerEngine && options.containerEngine !== "docker") {
       throw new Error(
@@ -143,6 +185,11 @@ export class NativeRunner {
         "--uninstall-linters needs the keys of the linters to remove (example: --uninstall-linters PYTHON_BLACK)",
       );
     }
+    if (options.checkPlugin === true && (options._ || []).length === 0) {
+      throw new Error(
+        "--check-plugin needs the path or the https URL of a plugin descriptor (example: --check-plugin mega-linter-plugin-example/example.megalinter-descriptor.yml)",
+      );
+    }
     if (options.nativeSetup === true && options.trustRepoCommands === true) {
       throw new Error(
         "--trust-repo-commands is not available with --native-setup: set up native mode, then run `--native --trust-repo-commands`",
@@ -155,12 +202,13 @@ export class NativeRunner {
     }
   }
 
-  // The positional arguments of these commands are linter keys, not files to lint
+  // The positional arguments of these commands are linter keys or hooks, not files to lint
   isLinterManagement(options) {
     return (
       options.installLinters === true ||
       options.nativeSetup === true ||
-      options.uninstallLinters === true
+      options.uninstallLinters === true ||
+      options.installHooks === true
     );
   }
 
@@ -190,6 +238,7 @@ export class NativeRunner {
     // Files given as arguments (pre-commit hooks), relative to the workspace
     if (
       !this.isLinterManagement(options) &&
+      options.checkPlugin !== true &&
       options.prerun !== true &&
       (options._ || []).length > 0
     ) {
@@ -224,8 +273,32 @@ export class NativeRunner {
     if (options.doctor === true) {
       return ["doctor"];
     }
+    if (options.checkPlugin === true) {
+      return [
+        "check-plugin",
+        ...keys,
+        ...(options.json === true ? ["--json"] : []),
+      ];
+    }
     if (options.pruneCache === true) {
       return ["cache", "prune"];
+    }
+    if (options.installHooks === true) {
+      return [
+        "install-hooks",
+        ...keys,
+        ...(options.force === true ? ["--force"] : []),
+        ...common,
+      ];
+    }
+    for (const [key, command] of [
+      ["uninstallHooks", "uninstall-hooks"],
+      ["approveRepo", "approve-repo"],
+      ["revokeRepo", "revoke-repo"],
+    ]) {
+      if (options[key] === true) {
+        return [command, "--input", workspace];
+      }
     }
     if (options.installLinters === true) {
       return [
@@ -250,6 +323,62 @@ export class NativeRunner {
       ...common,
       ...(options.trustRepoCommands === true ? ["--trust-repo-commands"] : []),
     ];
+  }
+
+  // NATIVE_VERSION of the repository: an exact version, so that all its contributors run the
+  // same one
+  readPinnedVersion(workspace) {
+    const configFile = CONFIG_FILE_NAMES.map((name) =>
+      path.join(workspace, name),
+    ).find((file) => fs.existsSync(file));
+    if (!configFile) {
+      return null;
+    }
+    const text = fs.readFileSync(configFile, "utf8");
+    let content;
+    try {
+      content = yamlLoad(text);
+    } catch (error) {
+      if (/^\s*["']?NATIVE_VERSION\b/m.test(text)) {
+        throw new Error(
+          `Unable to read NATIVE_VERSION in ${configFile}: ${error.message}`,
+          { cause: error },
+        );
+      }
+      return null; // Reported by the engine
+    }
+    const version = content?.NATIVE_VERSION;
+    if (version === undefined || version === null) {
+      return null;
+    }
+    if (typeof version !== "string" || !PINNED_VERSION_REGEX.test(version)) {
+      throw new Error(
+        `Invalid NATIVE_VERSION in ${configFile}: ${version}. Use an exact version, for example NATIVE_VERSION: "10.3.0"`,
+      );
+    }
+    return version;
+  }
+
+  // Checked before the engine is started: installing it runs none of its code
+  assertGuardedEngine(version) {
+    const venv = path.join(this.home, "core", version, "venv");
+    const libraries = [path.join(venv, "Lib")];
+    const posixLibraries = path.join(venv, "lib");
+    if (fs.existsSync(posixLibraries)) {
+      for (const name of fs.readdirSync(posixLibraries)) {
+        libraries.push(path.join(posixLibraries, name));
+      }
+    }
+    const guarded = libraries.some((library) =>
+      fs.existsSync(
+        path.join(library, "site-packages", ...GUARDED_ENGINE_FILE),
+      ),
+    );
+    if (!guarded) {
+      throw new Error(
+        `NATIVE_VERSION ${version} of this repository is too old: it does not protect your machine from the configuration of a repository. Update it, or pass --release ${version} if you trust this repository`,
+      );
+    }
   }
 
   async fetchJson(url) {
@@ -300,8 +429,12 @@ export class NativeRunner {
       ...options,
     });
     if (result.status !== 0) {
+      const output = `${result.stdout || ""}${result.stderr || ""}`;
+      const help = CERTIFICATE_ERROR_REGEX.test(output)
+        ? `\n${CERTIFICATE_ERROR_HELP}`
+        : "";
       throw new Error(
-        `${command} ${args.join(" ")} failed (${result.status}):\n${result.stdout || ""}${result.stderr || ""}`,
+        `${command} ${args.join(" ")} failed (${result.status}):\n${output}${help}`,
       );
     }
     return result;
@@ -489,15 +622,96 @@ export class NativeRunner {
     }
   }
 
+  isStaleLock(lockPath) {
+    try {
+      const age = Date.now() - fs.statSync(lockPath).mtimeMs;
+      if (age > INSTALL_LOCK_MAX_AGE_MS) {
+        return true;
+      }
+      const owner = Number(fs.readFileSync(lockPath, "utf8"));
+      // Still empty: its owner is writing it
+      if (!Number.isInteger(owner) || owner <= 0) {
+        return false;
+      }
+      process.kill(owner, 0);
+      return false;
+    } catch (error) {
+      // No such process. The other errors mean that the lock is already released, or that
+      // its owner belongs to another user
+      return error.code === "ESRCH";
+    }
+  }
+
+  releaseInstallLock(lockPath) {
+    try {
+      // Another run can have replaced a lock that lasted too long
+      if (fs.readFileSync(lockPath, "utf8") === String(process.pid)) {
+        fs.rmSync(lockPath, { force: true });
+      }
+    } catch {
+      // The installation is done: a lock that can not be deleted (antivirus) must not make
+      // it fail, and is stale as soon as this process stops
+    }
+  }
+
+  // Two runs started together (terminals, editor, git hook) would delete the folder the
+  // other one is installing into
+  async withInstallLock(install) {
+    fs.mkdirSync(this.home, { recursive: true, mode: 0o700 });
+    const lockPath = path.join(this.home, INSTALL_LOCK_FILE);
+    let waiting = false;
+    let refusals = 0;
+    for (;;) {
+      try {
+        fs.writeFileSync(lockPath, String(process.pid), { flag: "wx" });
+        break;
+      } catch (error) {
+        // Windows answers EPERM or EBUSY for a moment while the file is being deleted. It is
+        // also the answer for a folder that can not be written
+        const beingDeleted =
+          ["EPERM", "EBUSY"].includes(error.code) && refusals++ < 20;
+        if (error.code !== "EEXIST" && !beingDeleted) {
+          throw error;
+        }
+      }
+      if (this.isStaleLock(lockPath)) {
+        // Then wait before taking it: another run which has just found the same stale lock
+        // would delete the new one
+        fs.rmSync(lockPath, { force: true });
+      } else if (!waiting) {
+        // Not in the standard output, which can be read as JSON (--list-linters --json)
+        console.warn(
+          `Another mega-linter-runner is installing MegaLinter: waiting for its end (${lockPath}) ...`,
+        );
+        waiting = true;
+      }
+      await new Promise((resolve) => setTimeout(resolve, INSTALL_POLL_MS));
+    }
+    try {
+      return await install();
+    } finally {
+      this.releaseInstallLock(lockPath);
+    }
+  }
+
   async ensureCore(release, uv) {
     const version = await this.resolveCoreVersion(release);
     const coreDir = path.join(this.home, "core", version);
     const venv = path.join(coreDir, "venv");
     const marker = path.join(coreDir, ".ok");
-    if (fs.existsSync(marker)) {
-      return this.binDir(venv);
+    if (!fs.existsSync(marker)) {
+      await this.withInstallLock(async () => {
+        // Installed by the other run while this one was waiting
+        if (!fs.existsSync(marker)) {
+          await this.installCore(version, uv, { coreDir, venv, marker });
+        }
+      });
     }
-    console.info(`Installing MegaLinter ${version} in ${coreDir} ...`);
+    return this.binDir(venv);
+  }
+
+  async installCore(version, uv, { coreDir, venv, marker }) {
+    console.warn(`Installing MegaLinter ${version} in ${coreDir} ...`);
     fs.rmSync(coreDir, { recursive: true, force: true });
     fs.mkdirSync(coreDir, { recursive: true, mode: 0o700 });
     const metadata = await this.fetchJson(
@@ -554,14 +768,19 @@ export class NativeRunner {
       wheelPath,
     ]);
     fs.writeFileSync(marker, wheel.digests.sha256);
-    return this.binDir(venv);
   }
 
   async run(options) {
     this.assertSupportedOptions(options);
     this.assertSupportedPlatform();
+    const pinned = options.release
+      ? null
+      : this.readPinnedVersion(path.resolve(options.path || "."));
     const uv = await this.findUv();
-    const binDir = await this.ensureCore(options.release, uv);
+    const binDir = await this.ensureCore(options.release || pinned, uv);
+    if (pinned) {
+      this.assertGuardedEngine(pinned);
+    }
     const executable = path.join(
       binDir,
       process.platform === "win32" ? "megalinter.exe" : "megalinter",

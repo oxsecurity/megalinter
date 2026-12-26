@@ -8,6 +8,7 @@ import logging
 
 from megalinter import Reporter, config
 from megalinter.ci_providers import CiProviderBitbucket
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 from megalinter.utils_reporter import build_markdown_summary
 
 
@@ -91,6 +92,7 @@ class BitbucketCommentReporter(Reporter):
             pr = requests.get(
                 f"{self.BITBUCKET_API}/repositories/{bitbucket_repo_fullname}/pullrequests/{bitbucket_pr_id}",
                 headers=bitbucket_auth_header,
+                timeout=NETWORK_TIMEOUT_SECONDS,
             )
             if pr.status_code != 200:
                 pr.raise_for_status()
@@ -116,51 +118,60 @@ class BitbucketCommentReporter(Reporter):
             )
             == "true"
         ):
+            comments_url = (
+                f"{self.BITBUCKET_API}/repositories/{bitbucket_repo_fullname}/"
+                f"pullrequests/{bitbucket_pr_id}/comments?pagelen=100"
+            )
             try:
-                comments = requests.get(
-                    f"{self.BITBUCKET_API}/repositories/{bitbucket_repo_fullname}/"
-                    f"pullrequests/{bitbucket_pr_id}/comments?pagelen=100",
-                    headers=bitbucket_auth_header,
-                )
-                if comments.status_code != 200:
-                    pr.raise_for_status()
-                existing_comments = comments.json().get("values", [])
+                # Check if there is already a MegaLinter comment, on any page
+                while comments_url and comment_id is None:
+                    comments = requests.get(
+                        comments_url,
+                        headers=bitbucket_auth_header,
+                        timeout=NETWORK_TIMEOUT_SECONDS,
+                    )
+                    comments.raise_for_status()
+                    comments_page = comments.json()
+                    for comment in comments_page.get("values", []):
+                        if marker in comment.get("content", {}).get("raw", ""):
+                            comment_id = comment.get("id", None)
+                            break
+                    comments_url = comments_page.get("next")
             except Exception as e:
                 logging.warning(
                     "[Bitbucket Comment Reporter] Unable to fetch existing comments on PR"
                     + str(e)
                 )
                 return
-            # Check if there is already a MegaLinter comment
-            for comment in existing_comments:
-                if marker in comment.get("content", {}).get("raw", ""):
-                    comment_id = comment.get("id", None)
-                    break
 
         # Process comment
         try:
             data = {"content": {"raw": p_r_msg}}
             if comment_id is not None:
                 # Existing comment
+                response = requests.put(
+                    f"{self.BITBUCKET_API}/repositories/{bitbucket_repo_fullname}/pullrequests/"
+                    f"{bitbucket_pr_id}/comments/{comment_id}",
+                    headers=bitbucket_auth_header,
+                    json=data,
+                    timeout=NETWORK_TIMEOUT_SECONDS,
+                )
+                response.raise_for_status()
                 logging.debug(f"Updated Bitbucket comment: {p_r_msg}")
                 logging.info(
                     f"[Bitbucket Comment Reporter] Updated existing comment summary "
                     f"on {bitbucket_repo_fullname} #PR {bitbucket_pr_id}"
                 )
-                requests.put(
-                    f"{self.BITBUCKET_API}/repositories/{bitbucket_repo_fullname}/pullrequests/"
-                    f"{bitbucket_pr_id}/comments/{comment_id}",
-                    headers=bitbucket_auth_header,
-                    json=data,
-                )
             else:
                 # New comment
-                requests.post(
+                response = requests.post(
                     f"{self.BITBUCKET_API}/repositories/{bitbucket_repo_fullname}/pullrequests/"
                     f"{bitbucket_pr_id}/comments",
                     headers=bitbucket_auth_header,
                     json=data,
+                    timeout=NETWORK_TIMEOUT_SECONDS,
                 )
+                response.raise_for_status()
                 logging.info(
                     f"[Bitbucket Comment Reporter] PR comment summary added on {bitbucket_repo_fullname} "
                     f"#PR {bitbucket_pr_id}"

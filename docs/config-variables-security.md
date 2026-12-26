@@ -115,7 +115,25 @@ If this configuration is hosted on an internal server, set `REMOTE_CONFIG_ALLOW_
 In [native mode](install-native.md), the analyzed repository is not trusted unless you pass `--trust-repo-commands`:
 
 - Its remote `LINTER_RULES_PATH`, `EXTENDS` and `PLUGINS` are ignored (a `LINTER_RULES_PATH` set in the environment is used)
+- The linter configuration and ignore files it chooses outside of the repository are ignored
 - The servers it declares in its configuration (variables ending with `_URL`, `URI`, `_HOST`, `_SITE`, `_ENDPOINT` or `_API_BASE`, such as `OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL` or `SYSTEM_COLLECTIONURI`) are ignored, so that it can not send the credentials of your environment to a server of its choice. Set them in the environment instead
+- The `<LINTER>_CLI_EXECUTABLE` it declares are ignored, so that it can not replace a linter by another program. Set them in the environment instead
+
+### Settings acting on your machine
+
+For the same reason, native mode ignores these settings when they come from the configuration of the analyzed repository, and displays a warning naming them. Set them in the environment instead:
+
+- `MEGALINTER_HOME` and `NATIVE_INSTALL_RUNTIMES`: where linters are installed, and whether runtimes are installed without asking
+- `NATIVE_ENV_ALLOWLIST`, `<LINTER>_UNSECURED_ENV_VARIABLES`, `TERRAFORM_TFLINT_SECURED_ENV` and `SECURED_ENV_VARIABLES_DEFAULT`: which variables of your environment the linters receive (`SECURED_ENV_VARIABLES`, which only hides more of them, is still used)
+- System variables: `PATH`, `HOME`, `JAVA_HOME`, `PERL5LIB`, `HTTPS_PROXY`, `SSL_CERT_FILE`...
+- Variables making programs load other code: `LD_PRELOAD`, `NODE_OPTIONS`, `PYTHONPATH`, `BASH_ENV`, `JAVA_TOOL_OPTIONS`...
+- `GITLAB_CUSTOM_CERTIFICATE` and `GITLAB_CERTIFICATE_PATH`
+- `DEFAULT_WORKSPACE`, `GITHUB_WORKSPACE`, `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY`
+- `BITBUCKET_BRANCH` and `SYSTEM_PULLREQUEST_SOURCEBRANCH`: the branch where the fixes are pushed
+- `REPORT_OUTPUT_FOLDER`, when it is not a subfolder of the workspace, or is in a `.git` folder
+- `LOG_FILE` and the file names and subfolders of the reporters, when they leave the report folder or name a `.git` folder
+
+MegaLinter also stops when the report folder is inside the repository and contains (or is) a symbolic link leading outside of it.
 
 !!! warning
 
@@ -131,5 +149,7 @@ Variable names in this list won't be hidden from the linter commands.
 TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES:
   - GITHUB_TOKEN # Can contain string only, not regex
 ```
+
+In [native mode](install-native.md), define it in the environment: it is [ignored in `.mega-linter.yml`](#settings-acting-on-your-machine) unless you trust the repository.
 
 

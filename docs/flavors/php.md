@@ -4,9 +4,6 @@ description: php flavor is an optimized MegaLinter with only linters related to 
 ---
 # php MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php)
-
 ## Description
 
 Optimized for PHP based projects
@@ -18,7 +15,6 @@ Optimized for PHP based projects
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-php:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-php:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor php`
 
@@ -76,7 +72,6 @@ Optimized for PHP based projects
 |  <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/kubernetes.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon -->  | [**KUBERNETES**](https://megalinter.io/beta/descriptors/kubernetes/)     | [**kubescape**](https://megalinter.io/beta/descriptors/kubernetes_kubescape/)<br/>[_KUBERNETES_KUBESCAPE_](https://megalinter.io/beta/descriptors/kubernetes_kubescape/)                                                   |                           [![GitHub stars](https://img.shields.io/github/stars/kubescape/kubescape?cacheSeconds=3600)](https://github.com/kubescape/kubescape) ![sarif](https://shields.io/badge/-SARIF-orange)                           |
 |  <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/snakemake.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon -->   | [**SNAKEMAKE**](https://megalinter.io/beta/descriptors/snakemake/)       | [**snakemake**](https://megalinter.io/beta/descriptors/snakemake_snakemake/)<br/>[_SNAKEMAKE_LINT_](https://megalinter.io/beta/descriptors/snakemake_snakemake/)                                                           |                           [![GitHub stars](https://img.shields.io/github/stars/snakemake/snakemake?cacheSeconds=3600)](https://github.com/snakemake/snakemake) ![sarif](https://shields.io/badge/-SARIF-orange)                           |
 |  <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/snakemake.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon -->   | [**SNAKEMAKE**](https://megalinter.io/beta/descriptors/snakemake/)       | [**snakefmt**](https://megalinter.io/beta/descriptors/snakemake_snakefmt/)<br/>[_SNAKEMAKE_SNAKEFMT_](https://megalinter.io/beta/descriptors/snakemake_snakefmt/)                                                          | [![GitHub stars](https://img.shields.io/github/stars/snakemake/snakefmt?cacheSeconds=3600)](https://github.com/snakemake/snakefmt) ![formatter](https://shields.io/badge/-format-yellow) ![sarif](https://shields.io/badge/-SARIF-orange) |
-|    <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/tekton.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon -->    | [**TEKTON**](https://megalinter.io/beta/descriptors/tekton/)             | [**tekton-lint**](https://megalinter.io/beta/descriptors/tekton_tekton_lint/)<br/>[_TEKTON_TEKTON_LINT_](https://megalinter.io/beta/descriptors/tekton_tekton_lint/)                                                       |                               [![GitHub stars](https://img.shields.io/github/stars/IBM/tekton-lint?cacheSeconds=3600)](https://github.com/IBM/tekton-lint) ![sarif](https://shields.io/badge/-SARIF-orange)                               |
 
 ### Other
 

@@ -81,6 +81,7 @@ Fill in as many as applicable when creating or reviewing a descriptor:
 | `cli_lint_mode`                                      | **Always set**: default mode `file`, `list_of_files`, or `project`                                                                                                                                                                |
 | `supported_cli_lint_modes`                           | All modes the linter can run in (subset of `file`/`list_of_files`/`project`; default `["file"]`, must include `cli_lint_mode`). Tests run once per declared mode                                                                  |
 | `cli_executable`                                     | Override if different from `linter_name`                                                                                                                                                                                          |
+| `cli_arguments_file_prefix`                          | Prefix of a file holding arguments, one per line, when the tool can read it (`"@"` for ruff): used for long file lists on Windows                                                                                                 |
 | `cli_executable_version`                             | Override executable for `--version`                                                                                                                                                                                               |
 | `cli_executable_help`                                | Override executable for `--help`                                                                                                                                                                                                  |
 | `config_file_name`                                   | Default config file (e.g., `.pylintrc`)                                                                                                                                                                                           |
@@ -107,15 +108,18 @@ Fill in as many as applicable when creating or reviewing a descriptor:
 | `cli_help_extra_args`                                | Extra args for help command                                                                                                                                                                                                       |
 | `cli_help_extra_commands`                            | Extra commands for help                                                                                                                                                                                                           |
 
-### Error Parsing (fill for accurate error counts)
+### Error Parsing (mandatory: the build fails when an active linter can not count its errors)
 
-| Property                  | Description                                                           |
-|---------------------------|-----------------------------------------------------------------------|
-| `cli_lint_errors_count`   | `regex_count`, `regex_number`, `regex_sum`, `total_lines`, or `sarif` |
-| `cli_lint_errors_regex`   | Regex to extract error count from output                              |
-| `cli_lint_warnings_count` | Same options as errors_count but for warnings                         |
-| `cli_lint_warnings_regex` | Regex to extract warning count                                        |
-| `common_linter_errors`    | List of `{regex, message}` for known non-lint failures (see below)    |
+See "Counting Errors" in `.claude/rules/descriptors.md` to choose the method.
+
+| Property                  | Description                                                                                              |
+|---------------------------|----------------------------------------------------------------------------------------------------------|
+| `cli_lint_errors_count`   | `regex_count`, `regex_number`, `regex_sum`, `total_lines`, `sarif`, `sarif_conversion` or `single_error` |
+| `cli_lint_errors_regex`   | Regex to extract error count from output (`regex_*` methods)                                             |
+| `cli_lint_errors_levels`  | SARIF levels counted as errors when the linter fails (default: `error` only)                             |
+| `cli_lint_warnings_count` | `regex_count`, `regex_number`, `regex_sum`, `total_lines` or `sarif`, for warnings                       |
+| `cli_lint_warnings_regex` | Regex to extract warning count                                                                           |
+| `common_linter_errors`    | List of `{regex, message}` for known non-lint failures (see below)                                       |
 
 ### Known Non-Lint Failures (`common_linter_errors`)
 
@@ -258,4 +262,4 @@ Every linter MUST have two test files in `.automation/test/<test_folder>/`:
 1. Run `make megalinter-build` to regenerate Dockerfiles, test classes, schemas
 2. **Do NOT run `make megalinter-build-with-doc`** — documentation is handled by auto-update workflows and generating it in PRs causes merge conflicts
 3. Update `CHANGELOG.md` in the **repository root**
-4. Test inside Docker (linters are not installed locally)
+4. Let CI run the linter tests (linters are not installed locally, and run in Docker or in native mode only on explicit user request)
