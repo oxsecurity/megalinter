@@ -48,17 +48,17 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - [pre-commit](https://megalinter.io/latest/install-native/#pre-commit-hook) users get the `megalinter-native-*` hooks
   - **Smaller Docker images**, compressed linux/amd64 download compared with v10.2.0:
 
-    | Image                                 |  v10.2.0 |      v11 |    Delta |
-    |---------------------------------------|---------:|---------:|---------:|
-    | `megalinter` (main)                   |  4.30 GB |  3.32 GB |     -23% |
-    | `megalinter-formatters`               |  0.92 GB |  0.60 GB |     -35% |
-    | `megalinter-rust`                     |  1.96 GB |  1.61 GB |     -18% |
-    | `megalinter-dotnet`                   |  2.08 GB |  1.75 GB |     -16% |
-    | `megalinter-dotnetweb`                |  2.13 GB |  1.80 GB |     -16% |
-    | `megalinter-salesforce`               |  1.73 GB |  1.46 GB |     -16% |
-    | `megalinter-cupcake`                  |  2.59 GB |  2.26 GB |     -13% |
-    | `megalinter-security`                 |  1.29 GB |  1.15 GB |     -10% |
-    | Other flavors                         |          |          | -3 to -6% |
+    | Image                   | v10.2.0 |     v11 |     Delta |
+    |-------------------------|--------:|--------:|----------:|
+    | `megalinter` (main)     | 4.30 GB | 3.32 GB |      -23% |
+    | `megalinter-formatters` | 0.92 GB | 0.60 GB |      -35% |
+    | `megalinter-rust`       | 1.96 GB | 1.61 GB |      -18% |
+    | `megalinter-dotnet`     | 2.08 GB | 1.75 GB |      -16% |
+    | `megalinter-dotnetweb`  | 2.13 GB | 1.80 GB |      -16% |
+    | `megalinter-salesforce` | 1.73 GB | 1.46 GB |      -16% |
+    | `megalinter-cupcake`    | 2.59 GB | 2.26 GB |      -13% |
+    | `megalinter-security`   | 1.29 GB | 1.15 GB |      -10% |
+    | Other flavors           |         |         | -3 to -6% |
 
   - **Faster runs**: MegaLinter starts sooner, reads its linter definitions about 10 times faster, and black reuses its cache
     - Docker runs with fast linters, both versions timed on the same CI machine. Runs dominated by slow linters gain less
@@ -95,16 +95,16 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - Existing `.mega-linter.yml` files stay valid, see [Removed linters](https://megalinter.io/latest/removed-linters/) ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
 
-    | Removed linter                   | Use instead                                         |
-    |----------------------------------|-----------------------------------------------------|
-    | `CLOJURE_CLJSTYLE`               | `CLOJURE_CLJ_KONDO`                                 |
-    | `COFFEE_COFFEELINT`              | None                                                |
-    | `GHERKIN_GHERKIN_LINT`           | None                                                |
-    | `GRAPHQL_GRAPHQL_SCHEMA_LINTER`  | `GRAPHQL_BIOME`                                     |
-    | `REPOSITORY_DUSTILOCK`           | `REPOSITORY_TRIVY` or `REPOSITORY_OSV_SCANNER`      |
-    | `RST_RSTFMT`                     | `RST_RST_LINT` and `RST_RSTCHECK`                   |
-    | `TEKTON_TEKTON_LINT`             | None                                                |
-    | `TYPESCRIPT_STANDARD`            | `TYPESCRIPT_ES` or `TYPESCRIPT_BIOME`               |
+    | Removed linter                  | Use instead                                    |
+    |---------------------------------|------------------------------------------------|
+    | `CLOJURE_CLJSTYLE`              | `CLOJURE_CLJ_KONDO`                            |
+    | `COFFEE_COFFEELINT`             | None                                           |
+    | `GHERKIN_GHERKIN_LINT`          | None                                           |
+    | `GRAPHQL_GRAPHQL_SCHEMA_LINTER` | `GRAPHQL_BIOME`                                |
+    | `REPOSITORY_DUSTILOCK`          | `REPOSITORY_TRIVY` or `REPOSITORY_OSV_SCANNER` |
+    | `RST_RSTFMT`                    | `RST_RST_LINT` and `RST_RSTCHECK`              |
+    | `TEKTON_TEKTON_LINT`            | None                                           |
+    | `TYPESCRIPT_STANDARD`           | `TYPESCRIPT_ES` or `TYPESCRIPT_BIOME`          |
 
 - Linters enhancements
 
@@ -188,7 +188,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **`--custom-flavor-setup --no-prompt`** no longer asks anything
   - **Starts about 1.2 s faster** on most commands
 
-    | `mega-linter-runner --version` (Windows laptop) | Before | After  | Delta |
+    | `mega-linter-runner --version` (Windows laptop) | Before |  After | Delta |
     |-------------------------------------------------|-------:|-------:|------:|
     | Start of the runner                             | 1.40 s | 0.15 s |  -89% |
 
