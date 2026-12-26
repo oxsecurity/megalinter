@@ -32,7 +32,7 @@ npm-package-json-lint also runs [without Docker](https://megalinter.io/beta/inst
 
 ## npm-package-json-lint documentation
 
-- Version in MegaLinter: **11.4.0**
+- Version in MegaLinter: **11.6.0**
 - Visit [Official Web Site](https://npmpackagejsonlint.org/){target=_blank}
 - See [How to configure npm-package-json-lint rules](https://npmpackagejsonlint.org/docs/configuration){target=_blank}
 - MegaLinter uses `.npmpackagejsonlintrc.json` when found in the workspace or in its rules directories, otherwise the first of `.npmpackagejsonlintrc`, `.npmpackagejsonlintrc.yaml`, `.npmpackagejsonlintrc.yml`, `.npmpackagejsonlintrc.js`, `.npmpackagejsonlintrc.cjs`, `npmpackagejsonlint.config.js`, `npmpackagejsonlint.config.cjs` found there
@@ -146,11 +146,11 @@ npmPkgJsonLint --configFile .npmpackagejsonlintrc.json .
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=npm-package-json-lint
-ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
+ARG NPM_PACKAGE_JSON_LINT_VERSION=11.6.0
 ```
 
 - NPM packages (node.js):
-  - [npm-package-json-lint@11.4.0](https://www.npmjs.com/package/npm-package-json-lint/v/11.4.0)
+  - [npm-package-json-lint@11.6.0](https://www.npmjs.com/package/npm-package-json-lint/v/11.6.0)
 
 ### Installation without Docker (native mode)
 
@@ -175,7 +175,7 @@ NATIVE_LINTERS: [JSON_NPM_PACKAGE_JSON_LINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JSON_NPM_PACKAGE_JSON_LINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "npm-package-json-lint@11.4.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "npm-package-json-lint@11.6.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

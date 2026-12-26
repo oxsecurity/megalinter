@@ -311,6 +311,25 @@ def results_cache(context, native):
     context.check("NATIVE-RESULTS-CACHE", not wrong, f"wrong exit codes: {wrong}")
 
 
+# The report folder is kept between the runs, unlike in the other checks
+def previous_findings(context, native):
+    folder = context.workspace("previous", FILES, native_config())
+    findings = []
+    for name in ("problem", "corrected"):
+        context.run_runner(
+            f"previous-{name}",
+            folder,
+            *("--native", "--sarif", "--release", native.release),
+            env=native.env,
+        )
+        linter = read_report(folder)[1].get(RUFF, {})
+        findings.append(len(linter.get("findings") or []))
+        write_files(folder, {"src/wrong.py": FIXED_PYTHON})
+    context.check(
+        "NATIVE-PREVIOUS-FINDINGS", findings == [1, 0], f"findings {findings}"
+    )
+
+
 # The configuration of the linter does not change, the one it extends does
 def extended_configuration(context, native):
     rules = "extends: default\nrules:\n  document-start: disable\n  line-length: {max: %d}\n"
@@ -378,6 +397,8 @@ def missing_linters(context, native):
         # and an empty cache of packages
         if policy == "install":
             extra["UV_CACHE_DIR"] = os.path.join(context.work_dir, "empty-uv-cache")
+            # Without it, uv does not receive the variable and installs from its usual cache
+            extra["NATIVE_ENV_ALLOWLIST"] = "UV_CACHE_DIR"
             shutil.rmtree(os.path.join(home, "linters"), ignore_errors=True)
             shutil.rmtree(os.path.join(home, "cache"), ignore_errors=True)
         shutil.rmtree(os.path.join(folder, "megalinter-reports"), ignore_errors=True)
@@ -538,6 +559,7 @@ DOCKER_CASES = (
 NATIVE_CASES = (
     native_options,
     results_cache,
+    previous_findings,
     extended_configuration,
     time_limit,
     missing_linters,

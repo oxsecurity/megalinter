@@ -3,7 +3,7 @@
   "common": {
     "package_json": {
       "dependencies": {
-        "npm-package-json-lint": "11.4.0"
+        "npm-package-json-lint": "11.6.0"
       },
       "name": "megalinter-native-json_npm_package_json_lint",
       "private": true,
@@ -15,7 +15,7 @@
       "packages": {
         "": {
           "dependencies": {
-            "npm-package-json-lint": "11.4.0"
+            "npm-package-json-lint": "11.6.0"
           },
           "name": "megalinter-native-json_npm_package_json_lint",
           "version": "0.0.0"
@@ -44,10 +44,10 @@
           "version": "7.29.20"
         },
         "node_modules/@isaacs/nonrecursive-glob-match": {
-          "integrity": "sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==",
+          "integrity": "sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.11.tgz",
-          "version": "1.1.11"
+          "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz",
+          "version": "1.1.13"
         },
         "node_modules/@nodelib/fs.scandir": {
           "dependencies": {
@@ -735,10 +735,10 @@
           "funding": {
             "url": "https://github.com/sponsors/isaacs"
           },
-          "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==",
+          "integrity": "sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
-          "version": "11.0.9"
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.12.tgz",
+          "version": "11.0.12"
         },
         "node_modules/minimist-options": {
           "dependencies": {
@@ -787,7 +787,7 @@
             "ignore": "7.0.17",
             "jsonc-parser": "3.3.1",
             "meow": "9.0.0",
-            "minimatch": "11.0.9",
+            "minimatch": "11.0.12",
             "semver": "7.8.6",
             "strip-json-comments": "3.1.1",
             "type-fest": "6.0.3",
@@ -797,10 +797,10 @@
             "node": ">=22.0.0",
             "npm": ">=10.0.0"
           },
-          "integrity": "sha512-KXWKEnr+Lai5BsT8o1l6Hsz4oYazzn1QzOQwCV0moJTb49LgY3CvdaEXkupxone+bIWRjmHrlVGir2HFEHfXlA==",
+          "integrity": "sha512-AqZF3I6dvXeTgIHi0K1VKtR0kKmwsw0Xw7aegRFr0e8RGoSrW+3IMfX07ayA9yN43e/+TUX5n8UsHeyydzNYQw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/npm-package-json-lint/-/npm-package-json-lint-11.4.0.tgz",
-          "version": "11.4.0"
+          "resolved": "https://registry.npmjs.org/npm-package-json-lint/-/npm-package-json-lint-11.6.0.tgz",
+          "version": "11.6.0"
         },
         "node_modules/p-limit": {
           "dependencies": {
@@ -1263,5 +1263,5 @@
   "generator": 2,
   "linter": "JSON_NPM_PACKAGE_JSON_LINT",
   "method": "npm",
-  "spec_hash": "f9bd5d9007925ed276962b9dae06ca85b090685a3686f9104ce245d959a57b91"
+  "spec_hash": "36bbc72acf6c2d00a256c45b8e79f805de87b6c54607591ecb44761a035eb5a2"
 }
