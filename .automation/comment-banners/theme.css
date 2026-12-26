@@ -1,4 +1,4 @@
-/* Colors and shapes of https://www.ox.security: hero gradient, lime button, Satoshi font */
+/* Shared by the banners: font and shape. Their colors are the ones of https://www.ox.security */
 @font-face {
   font-family: "Satoshi";
   src: url("../../docs/assets/fonts/Satoshi-500.woff2") format("woff2");
@@ -32,11 +32,4 @@ body {
   height: 180px;
   border-radius: 32px;
   overflow: hidden;
-}
-
-.hero {
-  background:
-    radial-gradient(ellipse 46% 130% at 0% 105%, #8fe0dc 0%, rgb(110 190 225 / 75%) 40%, rgb(70 110 245 / 0%) 100%),
-    radial-gradient(ellipse 75% 120% at 78% 118%, #f0a5f2 0%, rgb(205 120 240 / 85%) 38%, rgb(120 90 245 / 0%) 100%),
-    linear-gradient(180deg, #1733eb 0%, #2f4cf5 55%, #6a5af5 100%);
 }

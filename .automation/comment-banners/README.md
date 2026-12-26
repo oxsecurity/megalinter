@@ -8,8 +8,8 @@ and job summaries:
 | `ox-banner-light.html` | `ox-banner-light.png`          | MegaLinter v11 and later |
 | `ox-banner.html`       | `ox-banner.png`                | MegaLinter v8.4 to v10   |
 
-`theme.css` holds the colors and shapes of [ox.security](https://www.ox.security/?ref=megalinter), and
-`ox-logo.svg` and `ox-logo-white.svg` are the logos of its header and footer.
+The banners follow the theme of [ox.security](https://www.ox.security/?ref=megalinter): `theme.css`
+holds what they share, and `ox-logo.svg` and `ox-logo-white.svg` are the logos of its header and footer.
 
 MegaLinter v8.4 to v10 load `ox-banner.png` from the `main` branch, so changing that file changes
 the comments of the versions already released. Only the image can change there: a click still opens
