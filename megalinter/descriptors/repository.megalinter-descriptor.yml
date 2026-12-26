@@ -576,6 +576,9 @@ linters:
       - --output
       - sarif
     cli_version_arg_name: version
+    # Preparing the vulnerability database (download, then indexes) takes 80 seconds alone on
+    # a GitHub runner, and up to 5 minutes next to other linters
+    cli_lint_timeout_seconds: 900
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "(Low|Medium|High|Critical)"
     common_linter_errors:

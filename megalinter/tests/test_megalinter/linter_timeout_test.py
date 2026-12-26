@@ -36,6 +36,7 @@ def build_linter(request_id, workspace="."):
     linter.sarif_default_output_file = None
     linter.unsecured_env_variables = []
     linter.tips = []
+    linter.cli_lint_timeout_seconds = DEFAULT_LINTER_TIMEOUT_SECONDS
     linter.timeout_seconds = None
     linter.timeout_config_var = None
     # Pre-computed env so execute_lint_command doesn't call config.build_env
@@ -54,6 +55,19 @@ class LinterTimeoutConfigTest(unittest.TestCase):
         linter.load_timeout_config()
         self.assertEqual(linter.timeout_seconds, DEFAULT_LINTER_TIMEOUT_SECONDS)
         self.assertEqual(linter.timeout_config_var, "LINTER_TIMEOUT_SECONDS (default)")
+
+    def test_default_timeout_of_the_descriptor(self):
+        linter = build_linter(self.request_id)
+        linter.cli_lint_timeout_seconds = 900
+        linter.load_timeout_config()
+        self.assertEqual(linter.timeout_seconds, 900)
+        self.assertEqual(
+            linter.timeout_config_var, "REPOSITORY_CHECKOV_TIMEOUT_SECONDS (default)"
+        )
+        # The value of the user wins, even when it is lower
+        config.set(self.request_id, "LINTER_TIMEOUT_SECONDS", "60")
+        linter.load_timeout_config()
+        self.assertEqual(linter.timeout_seconds, 60)
 
     def test_zero_disables_timeout_globally(self):
         config.set(self.request_id, "LINTER_TIMEOUT_SECONDS", "0")
