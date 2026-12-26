@@ -651,6 +651,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Renovate release cooldown**: a check fails these Renovate pull requests until the release is as old as `minimumReleaseAge` (14 days)
     - The release date comes from the GitHub release, the pinned commit or the image creation date (the most recent one counts)
     - A daily run re-runs the failed checks whose cooldown is over, so they turn green
+    - The **`release-cooldown`** label marks the pull requests that are waiting, to tell them from the ones with a real failure. It is removed once they can be merged
     - Security updates are not delayed, and maintainers can accept an update earlier with the `skip-release-cooldown` label
     - **kingfisher** is tracked under a single name: Renovate updated only its generated Dockerfiles, which the next build reverted, and the check did not see it
     - The **uv** image is no longer part of the weekly **test fixtures** pull request, which stayed blocked by its frequent releases
