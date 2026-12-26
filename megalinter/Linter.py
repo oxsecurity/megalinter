@@ -1175,6 +1175,10 @@ class Linter:
             results_cache = ResultsCache(self)
             self.files = results_cache.select_files_to_lint(all_files)
 
+        # Results of the previous run: they would be taken for the ones of this run when the
+        # linter has nothing to lint, or writes no SARIF by itself
+        self.remove_file(self.get_sarif_output_file())
+
         # Lint each file one by one
         if self.cli_lint_mode == "file":
             index = 0
@@ -1493,13 +1497,13 @@ class Linter:
         self.files = safe_files
         self.files_number = len(self.files)
 
+    def remove_file(self, file):
+        if file is not None and os.path.isfile(file):
+            os.remove(file)
+
     # lint a single file or whole project
     def process_linter(self, file=None):
-        # Remove previous run SARIF file if necessary
-        if self.sarif_output_file is not None and os.path.isfile(
-            self.sarif_output_file
-        ):
-            os.remove(self.sarif_output_file)
+        self.remove_file(self.sarif_output_file)
         # Build command using method locally defined on Linter class
         command = self.build_lint_command(file)
         if file is None:
@@ -1627,10 +1631,7 @@ class Linter:
                 continue
             command = fitted_command
             self.lint_command_log.pop()
-            if self.sarif_output_file is not None and os.path.isfile(
-                self.sarif_output_file
-            ):
-                os.remove(self.sarif_output_file)
+            self.remove_file(self.sarif_output_file)
             self.stdout_human = None
             return_code, return_output = self.execute_lint_command(fitted_command)
             if not self.windows_launch_failed:
@@ -2951,12 +2952,13 @@ class Linter:
         )
         return exclude_file
 
+    def get_sarif_output_file(self):
+        return self.report_folder + os.sep + "sarif" + os.sep + self.name + ".sarif"
+
     # Manage SARIF arguments
     def get_sarif_arguments(self):
         if self.can_output_sarif is True and self.output_sarif is True:
-            self.sarif_output_file = (
-                self.report_folder + os.sep + "sarif" + os.sep + self.name + ".sarif"
-            )
+            self.sarif_output_file = self.get_sarif_output_file()
             os.makedirs(os.path.dirname(self.sarif_output_file), exist_ok=True)
             self.cli_sarif_args = self.replace_vars(self.cli_sarif_args)
             return self.cli_sarif_args
