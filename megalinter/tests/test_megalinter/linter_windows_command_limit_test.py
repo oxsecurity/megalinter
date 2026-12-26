@@ -86,9 +86,29 @@ class LongCommandRouteTest(unittest.TestCase):
         )
 
     def test_native_binary_in_a_venv_is_too_long(self):
-        executable = self.python_tool("ruff", entry_point=False)
+        executable = self.python_tool("native-tool", entry_point=False)
         self.assertEqual(
             long_command.find_route([executable, *many_files(5000)]),
+            long_command.ROUTE_TOO_LONG,
+        )
+
+    def test_ruff_reads_its_arguments_in_a_response_file(self):
+        executable = os.path.join(self.folder, "venv", "Scripts", "ruff.EXE")
+        files = [*many_files(2000), "caf\u00e9/a b.py"]
+        command = [executable, "check", "--config", "C:\\cfg\\ruff.toml", *files]
+        route = long_command.find_route(command)
+        self.assertEqual(route, long_command.ROUTE_RESPONSE_FILE)
+        launch, env = long_command.build_launch(
+            route, command, {"PATH": "x"}, self.folder, files
+        )
+        self.assertEqual(launch[0], executable)
+        self.assertEqual(len(launch), 2)
+        self.assertTrue(launch[1].startswith("@"))
+        with open(launch[1][1:], encoding="utf-8") as file:
+            self.assertEqual(file.read().splitlines(), command[1:])
+        self.assertEqual(env, {"PATH": "x"})
+        self.assertEqual(
+            long_command.find_route([*command, "two\nlines"]),
             long_command.ROUTE_TOO_LONG,
         )
 

@@ -315,6 +315,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Windows, native mode: linters no longer fail with **"The command line is too long"** on repositories with many files
     - They still run in a **single command**: linters running on Node, Python, Java, PHP or Ruby read their long file list from a temporary file, with **no size limit** unless they relaunch another program
     - Other linters go through **Git Bash** up to the Windows limit of 32,767 characters
+    - **ruff** (`PYTHON_RUFF`, `PYTHON_RUFF_FORMAT`) receives all the files, whatever their number: only the first ones were linted on big repositories ([#10109](https://github.com/oxsecurity/megalinter/issues/10109))
     - Above it, they lint **the files that fit** and show ⚠️: the console, the linter log and the report tips say how many were skipped, and `<LINTER_KEY>-files-not-linted.txt` lists them
   - An absolute **`LINTER_RULES_PATH`** (example: `/rules`) is used as is: a folder with the same name in the linted repository no longer replaces it (#9606)
   - **Spaces around the elements** of comma-separated variables are now ignored: `ENABLE_LINTERS: "BASH_SHELLCHECK, BASH_SHFMT"` (or a YAML folded scalar `>-`) enables both linters, instead of silently skipping `BASH_SHFMT`. Fixes [#9605](https://github.com/oxsecurity/megalinter/issues/9605)
