@@ -39,6 +39,7 @@ from megalinter.native.context import (
     is_native_mode,
     require_git_bash,
 )
+from megalinter.native.download import DownloadError
 from megalinter.native.installer import NativeInstaller, host_version_matches
 from megalinter.native.resolve import spec_from_linter
 from megalinter.prerun_report import run_prerun
@@ -1051,7 +1052,8 @@ class Megalinter:
                 )
                 ready_linters.append(linter)
             except NativeError as e:
-                if selection.wants_all is True:
+                # Without its linter, a run after a network error would succeed
+                if selection.wants_all is True and not isinstance(e, DownloadError):
                     logging.warning(f"{linter.name} skipped in native mode: {e}")
                     self.skipped_linters_details.append(
                         {"key": linter.name, "reason": str(e)}

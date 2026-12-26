@@ -264,6 +264,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Invalid YAML (with the line and column), missing `EXTENDS` file, wrong `FILTER_REGEX_*`, number expected, unknown lint mode, wrong plugin, failing pre-command
     - An empty file in `EXTENDS` is accepted
   - **SQL_SQLFLUFF no longer fails with `No such option '--format'`** when `APPLY_FIXES` and `SARIF_REPORTER` are both on: `sqlfluff fix` can not write SARIF, so its findings are read from its text output
+  - **Native mode**: the download of a linter or runtime is **tried again** when the server limits the rate, is unavailable for a moment, or cuts the connection. Before, a single error stopped the installation of all the linters. Fixes [#10129](https://github.com/oxsecurity/megalinter/issues/10129)
+    - When a file can not be downloaded, the message gives its address, and the other linters are still installed
+    - With `NATIVE_LINTERS: all` too, the run then **ends with an error** instead of succeeding without the missing linter
   - **JAVASCRIPT_ES no longer fails in native mode with `Cannot find module '@typescript-eslint/parser'`** when your eslint config also covers TypeScript: its native install now includes `typescript-eslint` and `typescript`, as the Docker image does
   - **GO_GOLANGCI_LINT runs in native mode with an old Go on the machine**: golangci-lint needs Go 1.26 or newer to load the packages. With an older Go, MegaLinter now installs its own Go, after asking (or directly with `NATIVE_INSTALL_RUNTIMES: auto`)
   - **A comment, a trailing comma or a syntax error in `package.json` no longer stops the whole run**: MegaLinter reads this file to find an `eslintConfig` property when it loads eslint. Comments and trailing commas are now accepted, and a file that can not be read only logs a warning. The same applies to any `file:property` entry of `active_only_if_file_found` in a plugin descriptor
