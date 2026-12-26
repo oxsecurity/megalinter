@@ -17145,6 +17145,12 @@
 <li>
 <p>Dev</p>
 <ul>
+<li>New <strong><code>/e2e</code></strong> contributor skill: end to end tests of the published <code>beta</code> in a throwaway GitHub repository, compared with the last release<ul>
+<li>Covers the generated workflow in a real pull request, the features, flavors, linter images, native mode, git hooks, reporters and custom flavors</li>
+<li>Lints a <strong>big real project</strong> (Apache Superset), and runs real sessions of the agent plugin on the computer of the user</li>
+<li>Reports the <strong>regressions</strong>, slower runs and bigger images, and keeps the results of each run in <code>.claude/skills/e2e/history</code></li>
+</ul>
+</li>
 <li><strong>Secrets masking</strong> in linter outputs uses the betterleaks 2 rules (<code>BETTERLEAKS_RULESET_VERSION</code>). <code>vendor_betterleaks_ruleset.py</code> simplifies the regexes that are too slow with Python, keeps the betterleaks 1 rules that betterleaks 2 removed or narrowed, and computes the <code>literals</code> used to skip the rules that can not match</li>
 <li>New <code>megalinter check-plugin</code> command (<code>megalinter/cli.py</code>), called by <code>mega-linter-runner --check-plugin</code>, built on <code>megalinter/plugin_audit.py</code>. <code>jsonschema</code> is now a dependency of the <code>megalinter</code> package</li>
 <li>The <strong><code>/implement</code></strong> contributor skill is the last one to call manually: it implements, tests, opens the pull request, runs <code>/code-review high --fix</code>, tests again, then hands off to <code>/pr-watch-fix</code>. Contributor skills and agents no longer run linters locally unless the user asks for it (<code>/test</code> in Docker, <code>/test native</code> without): CI runs the linter tests</li>
