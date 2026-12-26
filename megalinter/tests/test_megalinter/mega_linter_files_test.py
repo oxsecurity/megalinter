@@ -319,6 +319,25 @@ class MegaLinterFilesTest(unittest.TestCase):
         kwargs = mock_repo.git.execute.call_args.kwargs
         self.assertNotIn("kill_after_timeout", kwargs)
 
+    def test_broken_symbolic_links_are_not_linted(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            for name in ("file.py", "deleted.py"):
+                with open(os.path.join(workspace, name), "w", encoding="utf-8"):
+                    pass
+            ml = Megalinter.__new__(Megalinter)
+            ml.workspace = workspace
+            links = {"link.py": "file.py", "broken.py": "missing.py"}
+            try:
+                for link, target in links.items():
+                    os.symlink(target, os.path.join(workspace, link))
+            except OSError as error:
+                self.skipTest(f"Links can not be created: {error}")
+            os.remove(os.path.join(workspace, "deleted.py"))
+            files = ["file.py", "link.py", "broken.py", "deleted.py"]
+            self.assertEqual(
+                ["file.py", "link.py", "deleted.py"], ml.remove_broken_links(files)
+            )
+
 
 # Real git repositories: git escapes and quotes some file names, unless it is asked not to
 class GitFileNamesTest(unittest.TestCase):

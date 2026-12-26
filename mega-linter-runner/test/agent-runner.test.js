@@ -2,6 +2,8 @@ import assert from "assert";
 import * as path from "path";
 import os from "os";
 import fs from "fs";
+import { spawnSync } from "child_process";
+import { fileURLToPath } from "url";
 import { MegaLinterRunner } from "../lib/runner.js";
 import { optionsDefinition } from "../lib/options.js";
 import { DEFAULT_RELEASE } from "../lib/config.js";
@@ -387,6 +389,20 @@ describe("Timeout handling", () => {
     assert.deepStrictEqual(stopCall.args, ["stop", "my-megalinter-run"]);
   });
 
+  it("on timeout with --no-remove-container, stops the container without removing it", async () => {
+    const { r, calls } = makeRunnerWithFakeEngine({ timeoutOnRun: true });
+    const res = await r.run({
+      image: "megalinter-test:fake",
+      nodockerpull: true,
+      timeout: 5,
+      removeContainer: false,
+      path: await makeTmpLintDir(),
+    });
+    assert.strictEqual(res.status, 124);
+    assert.ok(calls.some((call) => call.args[0] === "stop"));
+    assert.ok(!calls.some((call) => call.args[0] === "rm"));
+  });
+
   it("without --timeout, adds no container name and no spawnSync time bound", async () => {
     const { r, calls } = makeRunnerWithFakeEngine({ timeoutOnRun: false });
     const res = await r.run({
@@ -408,6 +424,80 @@ describe("Timeout handling", () => {
       false,
     );
   });
+});
+
+describe("Container removal and mistakes in the options", () => {
+  const entry = fileURLToPath(new URL("../lib/index.js", import.meta.url));
+
+  async function dockerRunArgs(argv) {
+    const r = new MegaLinterRunner();
+    const calls = [];
+    r.spawnSyncFn = (_command, args) => {
+      calls.push(args);
+      return { status: 0 };
+    };
+    await r.run(parse(["--nodockerpull", ...argv]));
+    return calls.find((args) => args[0] === "run");
+  }
+
+  it("removes the container, unless --no-remove-container is given", async () => {
+    assert.ok((await dockerRunArgs([])).includes("--rm"));
+    assert.ok((await dockerRunArgs(["--remove-container"])).includes("--rm"));
+    assert.ok(
+      !(await dockerRunArgs(["--no-remove-container"])).includes("--rm"),
+    );
+  });
+
+  // Nothing is pulled or run: each one is refused before
+  for (const [name, argv, message] of [
+    ["exclusive options", ["--image", "x", "--flavor", "python"], /exclusive/],
+    ["a timeout that is not a number", ["--timeout", "many"], /timeout/],
+    ["a timeout of zero", ["--timeout", "0"], /timeout/],
+    ["an unknown engine", ["--container-engine", "x"], /container engine: x/],
+    ["a missing folder", ["--path", "./missing"], /--path .*missing/],
+    ["a file as folder", ["--path", entry], /--path .*index\.js/],
+  ]) {
+    it(`displays only a message for ${name}`, () => {
+      const result = spawnSync(process.execPath, [entry, ...argv], {
+        encoding: "utf8",
+        windowsHide: true,
+      });
+      assert.strictEqual(result.status, 1);
+      assert.match(result.stderr, message);
+      assert.match(result.stderr, /^ERROR: /);
+      assert.doesNotMatch(result.stderr, /\n\s+at /);
+    });
+  }
+
+  it("fails when the container engine can not be started", () => {
+    const env = { ...process.env };
+    for (const key of Object.keys(env)) {
+      if (key.toUpperCase() === "PATH") {
+        delete env[key];
+      }
+    }
+    env.PATH = os.tmpdir();
+    const result = spawnSync(process.execPath, [entry, "--nodockerpull"], {
+      encoding: "utf8",
+      env,
+      windowsHide: true,
+    });
+    assert.strictEqual(result.status, 1);
+    assert.match(result.stderr, /Docker engine has not been found/);
+  });
+
+  it("displays only a message for a mistake found by a generator", async () => {
+    const cwd = await fs.promises.mkdtemp(path.join(os.tmpdir(), "ml-cfs-"));
+    spawnSync("git", ["init"], { cwd });
+    const result = spawnSync(
+      process.execPath,
+      [entry, "--custom-flavor-setup", "--no-prompt"],
+      { cwd, encoding: "utf8", windowsHide: true },
+    );
+    assert.strictEqual(result.status, 1);
+    assert.match(result.stderr, /ERROR: This generator must be run in/);
+    assert.doesNotMatch(result.stderr, /\n\s+at /);
+  }).timeout(20000);
 });
 
 describe("Setup answers from CLI options", () => {

@@ -2151,7 +2151,7 @@ def build_linter_doc_body(linter, plugin=None):
                         f"Maximum duration in seconds of the {linter.name} run. When elapsed, "
                         "the linter process and its child processes are killed and reported "
                         "as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS "
-                        "(default: 300). Set 0 to disable the timeout"
+                        f"(default: {linter.cli_lint_timeout_seconds}). Set 0 to disable the timeout"
                     ),
                     "title": f"{title_prefix}{linter.name}: Timeout in seconds",
                     "examples": [3600, 0],
@@ -2240,7 +2240,7 @@ def build_linter_doc_body(linter, plugin=None):
         f"| {linter.name}_TIMEOUT_SECONDS | Maximum duration in seconds of the linter run, "
         "after which the linter process and its child processes are killed and reported "
         "as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout |"
-        " `300` |",
+        f" `{linter.cli_lint_timeout_seconds}` |",
         f"| {linter.name}_CLI_EXECUTABLE | Override CLI executable |"
         f" `{str(linter.cli_executable)}` |",
     ]

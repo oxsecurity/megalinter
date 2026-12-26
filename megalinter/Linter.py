@@ -29,7 +29,6 @@ import logging
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -180,6 +179,8 @@ class Linter:
         self.last_return_code = None
         self.no_config_if_fix = False
         self.cli_lint_extra_args = []  # Extra arguments to send to cli every time
+        # Replaces DEFAULT_LINTER_TIMEOUT_SECONDS for a linter that needs more time
+        self.cli_lint_timeout_seconds = DEFAULT_LINTER_TIMEOUT_SECONDS
         # Native mode: arguments enabling the linter's own cache ({{LINTER_CACHE_DIR}})
         self.cli_lint_cache_args = []
         # Native mode: the files linted without any problem are not linted again while
@@ -977,7 +978,7 @@ class Linter:
                     if len(self.supported_cli_lint_modes) > 0
                     else [self.descriptor_cli_lint_mode]
                 )
-                raise ValueError(
+                raise config.ConfigurationError(
                     f"[Configuration] {self.name}_CLI_LINT_MODE is set to "
                     f"'{cli_lint_mode_config}', which is not supported by {self.name}. "
                     f"Supported lint mode(s): {', '.join(supported_modes)}"
@@ -986,13 +987,13 @@ class Linter:
 
         # Include regex :try first NAME + _FILTER_REGEX_INCLUDE, then LANGUAGE + _FILTER_REGEX_INCLUDE
         if config.exists(self.request_id, self.name + "_FILTER_REGEX_INCLUDE"):
-            self.filter_regex_include = config.get(
+            self.filter_regex_include = utils.get_regex_filter(
                 self.request_id, self.name + "_FILTER_REGEX_INCLUDE"
             )
         elif config.exists(
             self.request_id, self.descriptor_id + "_FILTER_REGEX_INCLUDE"
         ):
-            self.filter_regex_include = config.get(
+            self.filter_regex_include = utils.get_regex_filter(
                 self.request_id, self.descriptor_id + "_FILTER_REGEX_INCLUDE"
             )
 
@@ -1033,8 +1034,8 @@ class Linter:
 
         # Disable errors for this linter NAME + _DISABLE_ERRORS, then LANGUAGE + _DISABLE_ERRORS
         if config.get(self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN"):
-            self.disable_errors_if_less_than = int(
-                config.get(self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN")
+            self.disable_errors_if_less_than = config.get_int(
+                self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN"
             )
         if self.disable_errors_if_less_than is not None:
             self.disable_errors = False
@@ -1068,18 +1069,18 @@ class Linter:
             self.disable_errors = True
         # Exclude regex: descriptor level
         if config.exists(self.request_id, self.descriptor_id + "_FILTER_REGEX_EXCLUDE"):
-            self.filter_regex_exclude_descriptor = config.get(
+            self.filter_regex_exclude_descriptor = utils.get_regex_filter(
                 self.request_id, self.descriptor_id + "_FILTER_REGEX_EXCLUDE"
             )
         # Exclude regex: linter level
         if config.exists(self.request_id, self.name + "_FILTER_REGEX_EXCLUDE"):
-            self.filter_regex_exclude_linter = config.get(
+            self.filter_regex_exclude_linter = utils.get_regex_filter(
                 self.request_id, self.name + "_FILTER_REGEX_EXCLUDE"
             )
 
     # Resolve the maximum lint command duration from <LINTER_KEY>_TIMEOUT_SECONDS,
     # falling back to the global LINTER_TIMEOUT_SECONDS, then to
-    # DEFAULT_LINTER_TIMEOUT_SECONDS (300). An explicit 0 disables the timeout
+    # cli_lint_timeout_seconds of the descriptor (300 when not declared). An explicit 0 disables the timeout
     # entirely (for repositories that legitimately need very long linter runs).
     # An invalid value (not a positive integer or 0) is ignored with a warning,
     # and the next variable in the list is tried
@@ -1106,8 +1107,12 @@ class Linter:
                 self.timeout_seconds = timeout_value
             self.timeout_config_var = timeout_var
             return
-        self.timeout_seconds = DEFAULT_LINTER_TIMEOUT_SECONDS
-        self.timeout_config_var = "LINTER_TIMEOUT_SECONDS (default)"
+        self.timeout_seconds = self.cli_lint_timeout_seconds
+        self.timeout_config_var = (
+            "LINTER_TIMEOUT_SECONDS (default)"
+            if self.timeout_seconds == DEFAULT_LINTER_TIMEOUT_SECONDS
+            else f"{self.name}_TIMEOUT_SECONDS (default)"
+        )
 
     # If linter is activated only if some file is found, and config file has been overridden
     # ->  add it to the files to check
@@ -1174,6 +1179,11 @@ class Linter:
         if is_results_cache_enabled(self):
             results_cache = ResultsCache(self)
             self.files = results_cache.select_files_to_lint(all_files)
+
+        # Results of the previous run: they would be taken for the ones of this run when the
+        # linter has nothing to lint, or writes no SARIF by itself
+        if self.output_sarif is True:
+            self.remove_file(self.get_sarif_output_file())
 
         # Lint each file one by one
         if self.cli_lint_mode == "file":
@@ -1493,13 +1503,13 @@ class Linter:
         self.files = safe_files
         self.files_number = len(self.files)
 
+    def remove_file(self, file):
+        if file is not None and os.path.isfile(file):
+            os.remove(file)
+
     # lint a single file or whole project
     def process_linter(self, file=None):
-        # Remove previous run SARIF file if necessary
-        if self.sarif_output_file is not None and os.path.isfile(
-            self.sarif_output_file
-        ):
-            os.remove(self.sarif_output_file)
+        self.remove_file(self.sarif_output_file)
         # Build command using method locally defined on Linter class
         command = self.build_lint_command(file)
         if file is None:
@@ -1627,10 +1637,7 @@ class Linter:
                 continue
             command = fitted_command
             self.lint_command_log.pop()
-            if self.sarif_output_file is not None and os.path.isfile(
-                self.sarif_output_file
-            ):
-                os.remove(self.sarif_output_file)
+            self.remove_file(self.sarif_output_file)
             self.stdout_human = None
             return_code, return_output = self.execute_lint_command(fitted_command)
             if not self.windows_launch_failed:
@@ -1819,10 +1826,9 @@ class Linter:
     # A plain subprocess timeout only kills the direct child: linters like
     # checkov spawn worker sub-processes (and git cat-file children) that
     # would survive the kill and keep the stall alive inside the container.
-    # On POSIX (MegaLinter always runs inside Linux containers), the child is
-    # started in its own process group (start_new_session=True) and the whole
-    # group is killed with SIGKILL when the timeout fires. On other platforms
-    # (local dev/test runs), only the direct child is killed.
+    # On POSIX, the child is started in its own process group
+    # (start_new_session=True) and the whole group is killed with SIGKILL when
+    # the timeout fires. On Windows (native mode), taskkill stops the whole tree.
     # Returns (return_code, cleaned stdout); return code 124 (GNU timeout
     # convention) on timeout, with whatever partial output is available
     def _run_lint_subprocess(self, command, subprocess_kwargs):
@@ -1860,19 +1866,10 @@ class Linter:
             self.output_incomplete = linter_processes.INTERRUPTED.is_set()
             return process.returncode, utils.clean_string(stdout, not self.is_formatter)
         except subprocess.TimeoutExpired:
-            linter_processes.forget(process)
             self.output_incomplete = True
-            if use_process_group:
-                try:
-                    # The process group id is the pid of the group leader:
-                    # kill the leader and all its descendants at once.
-                    # getattr: signal.SIGKILL is missing on Windows, and this
-                    # module must stay importable and testable everywhere
-                    os.killpg(process.pid, getattr(signal, "SIGKILL", 9))
-                except (ProcessLookupError, PermissionError, OSError):
-                    process.kill()
-            else:
-                process.kill()
+            # Forgotten only once killed: an interruption meanwhile must wait for its end
+            linter_processes.kill(process)
+            linter_processes.forget(process)
             # Collect whatever the linter wrote before being killed. All
             # writers are dead so the pipe closes quickly; keep a bound anyway
             try:
@@ -2951,12 +2948,13 @@ class Linter:
         )
         return exclude_file
 
+    def get_sarif_output_file(self):
+        return self.report_folder + os.sep + "sarif" + os.sep + self.name + ".sarif"
+
     # Manage SARIF arguments
     def get_sarif_arguments(self):
         if self.can_output_sarif is True and self.output_sarif is True:
-            self.sarif_output_file = (
-                self.report_folder + os.sep + "sarif" + os.sep + self.name + ".sarif"
-            )
+            self.sarif_output_file = self.get_sarif_output_file()
             os.makedirs(os.path.dirname(self.sarif_output_file), exist_ok=True)
             self.cli_sarif_args = self.replace_vars(self.cli_sarif_args)
             return self.cli_sarif_args

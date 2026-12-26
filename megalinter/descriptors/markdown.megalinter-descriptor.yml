@@ -20,6 +20,8 @@ linters:
         - .markdownlint.yml
         - .markdownlintrc
         - .markdownlintignore
+      config_path_properties:
+        - extends
     can_output_sarif: true
     cli_sarif_args:
       - "--json"

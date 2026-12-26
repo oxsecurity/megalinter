@@ -71,6 +71,8 @@ Read `.claude/rules/` for the conventions of the area you're touching:
    - CVE-ignore entries.
 10. **Documentation**: improve descriptor metadata (`linter_text`, `linter_rules_url`, `ide`, `examples`) so the auto-generated `docs/descriptors/*` pages improve. Zensical: blank line after every heading, blank line before/after every list.
 
+11. **End to end scenarios**: check the table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`. When the change is in it, or adds a feature that no scenario covers, update the `e2e` skill in the same pull request. Do not run `/e2e`: only the user calls it.
+
 Continue iterating until the change is complete. Do not stop to ask whether to continue mid-task.
 
 ## Phase 2 — Test
@@ -79,6 +81,7 @@ Never run linters locally, in Docker or in native mode, unless the user explicit
 
 - `make megalinter-build` succeeds, and regenerates only the files expected from the change
 - Python changes: targeted `pytest` on the tests that call no linter binary
+- `e2e` skill changes: `pytest megalinter/tests/test_megalinter/e2e_skill_test.py`
 - Other changes: the matching local check (`npm test` in `mega-linter-runner/`, validation of a configuration file...)
 
 Fix what fails, and do not go further while a check fails because of the change. CI runs the linter tests in Phase 5.
@@ -96,7 +99,7 @@ Follow `CLAUDE.md` → **Git & PR Conventions**.
 
 Run `/code-review` **exactly once** per `/implement` call. Never call it again on its own fixes, after the second run of Phase 2, or after a CI fix of Phase 5: it would loop.
 
-1. Invoke the `/code-review` skill with the arguments `high --fix`. It reviews the diff of the branch and applies its fixes to the working tree.
+1. Launch the review in a **sub-agent** (`Agent` tool, `general-purpose`), so it does not fill the context nor block the session: ask it to invoke the `/code-review` skill with the arguments `high --fix` in the worktree of the branch, without committing, pushing, posting, or running linters, formatters or Docker. Give it the exact test files to run: `pytest` without a file that exists runs the whole suite, linters included. It reviews the diff of the branch and applies its fixes to the working tree. The review works in the folder where the session is when the sub-agent starts, whatever its prompt says: with several pull requests, `cd` into the worktree of the first one, launch its sub-agent, then do the same for the next one. Two sub-agents launched in the same message would edit the same worktree.
 2. Read what it changed. Revert a fix that is wrong or out of scope, and never keep an edit of a generated file: change its source and rebuild.
 3. If files changed, run the checks of Phase 2 again, then go to Phase 5.
 
