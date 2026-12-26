@@ -326,6 +326,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Hugging Face** suggestions no longer start with the prompt, and follow **`LLM_MAX_TOKENS`**
   - The **guidance for known linter errors** (such as `[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]`) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter
   - Native mode: **nbqa-mypy** (`PYTHON_NBQA_MYPY`) now requires **Python 3.11** or later, like nbqa 1.10.0. Its native lock could not be generated anymore
+  - Windows, native mode: a linter that exceeds **`LINTER_TIMEOUT_SECONDS`**, or runs when a commit is interrupted, is now stopped with **all its child processes**. It kept running, its partial output was lost, and MegaLinter waited 30 more seconds. Fixes [#10158](https://github.com/oxsecurity/megalinter/issues/10158)
   - Windows, native mode: **PHP** still installs once a newer PHP version is out: MegaLinter also looks for it in the archives of windows.php.net, where superseded builds are moved, and still checks its sha256
   - Native mode: **cfn-lint** (`CLOUDFORMATION_CFN_LINT`) now requires **Python 3.11** and **checkov** (`REPOSITORY_CHECKOV`) **Python 3.10** or later, like their latest versions
     - A Python linter is now installed with the **minimum Python version of the tool itself** when it is higher than the declared one: a tool dropping an old Python version no longer makes its native install unavailable

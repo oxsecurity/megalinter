@@ -29,7 +29,6 @@ import logging
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -1819,10 +1818,9 @@ class Linter:
     # A plain subprocess timeout only kills the direct child: linters like
     # checkov spawn worker sub-processes (and git cat-file children) that
     # would survive the kill and keep the stall alive inside the container.
-    # On POSIX (MegaLinter always runs inside Linux containers), the child is
-    # started in its own process group (start_new_session=True) and the whole
-    # group is killed with SIGKILL when the timeout fires. On other platforms
-    # (local dev/test runs), only the direct child is killed.
+    # On POSIX, the child is started in its own process group
+    # (start_new_session=True) and the whole group is killed with SIGKILL when
+    # the timeout fires. On Windows (native mode), taskkill stops the whole tree.
     # Returns (return_code, cleaned stdout); return code 124 (GNU timeout
     # convention) on timeout, with whatever partial output is available
     def _run_lint_subprocess(self, command, subprocess_kwargs):
@@ -1862,17 +1860,7 @@ class Linter:
         except subprocess.TimeoutExpired:
             linter_processes.forget(process)
             self.output_incomplete = True
-            if use_process_group:
-                try:
-                    # The process group id is the pid of the group leader:
-                    # kill the leader and all its descendants at once.
-                    # getattr: signal.SIGKILL is missing on Windows, and this
-                    # module must stay importable and testable everywhere
-                    os.killpg(process.pid, getattr(signal, "SIGKILL", 9))
-                except (ProcessLookupError, PermissionError, OSError):
-                    process.kill()
-            else:
-                process.kill()
+            linter_processes.kill(process)
             # Collect whatever the linter wrote before being killed. All
             # writers are dead so the pipe closes quickly; keep a bound anyway
             try:

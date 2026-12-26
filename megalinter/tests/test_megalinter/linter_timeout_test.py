@@ -5,9 +5,11 @@ reported as an error with return code 124 (GNU timeout convention), and the
 run must continue instead of hanging forever."""
 
 import os
+import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from unittest.mock import MagicMock, patch
@@ -230,18 +232,57 @@ class LinterTimeoutExecutionTest(unittest.TestCase):
         self.assertIn("partial output before kill", return_stdout)
         self.assertIn("Timed out after 1 seconds and was killed", return_stdout)
 
-    def test_non_posix_kills_direct_child_only(self):
-        # Fallback outside POSIX: no process group, direct child kill only
+    def test_windows_kills_whole_process_tree(self):
+        # No process group on Windows: taskkill /T, then the direct child in any case
         linter = build_linter(self.request_id)
         linter.timeout_seconds = 1
-        fake_process = self._fake_timed_out_process((None, None))
-        return_stdout, popen_mock, killpg_mock = self._run_timed_out_subprocess(
-            linter, fake_process, "nt"
+        for error in (None, FileNotFoundError("taskkill.exe")):
+            with self.subTest(error=error):
+                fake_process = self._fake_timed_out_process((None, None))
+                with patch(
+                    "megalinter.linter_processes.subprocess.run", side_effect=error
+                ) as run_mock:
+                    return_stdout, popen_mock, killpg_mock = (
+                        self._run_timed_out_subprocess(linter, fake_process, "nt")
+                    )
+                self.assertEqual(
+                    ["/PID", "4242", "/T", "/F"], run_mock.call_args.args[0][1:]
+                )
+                self.assertNotIn("start_new_session", popen_mock.call_args.kwargs)
+                killpg_mock.assert_not_called()
+                fake_process.kill.assert_called_once()
+                self.assertIn("Timed out after 1 seconds and was killed", return_stdout)
+
+    # As a linter launched by the .cmd or shell script that native mode generates
+    def test_child_processes_do_not_survive(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        alive_file = os.path.join(folder, "alive.txt")
+        child = (
+            "import sys, time\n"
+            "print('partial-marker', flush=True)\n"
+            "for i in range(100):\n"
+            f"    open({alive_file!r}, 'w').write(str(i))\n"
+            "    time.sleep(0.2)\n"
         )
-        self.assertNotIn("start_new_session", popen_mock.call_args.kwargs)
-        killpg_mock.assert_not_called()
-        fake_process.kill.assert_called_once()
-        self.assertIn("Timed out after 1 seconds and was killed", return_stdout)
+        parent = (
+            "import subprocess, sys; "
+            f"sys.exit(subprocess.run([sys.executable, '-c', {child!r}]).returncode)"
+        )
+        linter = build_linter(self.request_id)
+        linter.timeout_seconds = 5
+        start = time.monotonic()
+        return_code, return_stdout = linter.execute_lint_command(
+            [sys.executable, "-c", parent]
+        )
+        self.assertEqual(124, return_code)
+        self.assertLess(time.monotonic() - start, 15)
+        self.assertIn("partial-marker", return_stdout)
+        with open(alive_file, encoding="utf-8") as file:
+            last_sign_of_life = file.read()
+        time.sleep(1)
+        with open(alive_file, encoding="utf-8") as file:
+            self.assertEqual(last_sign_of_life, file.read())
 
 
 if __name__ == "__main__":
