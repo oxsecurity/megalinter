@@ -34,8 +34,6 @@ REPO_HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_HOME)
 sys.path.insert(0, os.path.join(REPO_HOME, ".automation"))
 
-from renovate_release_cooldown import read_cooldown  # noqa: E402
-
 from megalinter.native import lock as native_lock  # noqa: E402
 from megalinter.native.catalog import load_native_specs  # noqa: E402
 from megalinter.native.context import NativeError  # noqa: E402
@@ -47,6 +45,7 @@ from megalinter.native.resolve import (  # noqa: E402
     resolve_native_install,
 )
 from megalinter.native.runtimes import load_runtime_catalog  # noqa: E402
+from renovate_release_cooldown import read_cooldown  # noqa: E402
 
 KEYS_DIR = os.path.join(REPO_HOME, ".automation", "native-keys")
 DOWNLOAD_WORKERS = 6
