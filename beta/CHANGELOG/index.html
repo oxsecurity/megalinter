@@ -16649,6 +16649,10 @@
 </ul>
 </li>
 <li><strong>Missing results with private keys</strong>: when an output contained several private keys, or only their first lines, hiding them also <strong>removed the results located in between</strong>. These results are now kept, and the keys are still hidden (<a href="https://github.com/oxsecurity/megalinter/issues/10107">#10107</a>)</li>
+<li><strong>Remote plugins and rules files</strong>: MegaLinter now tries again when <code>PLUGINS</code> or a remote <code>LINTER_RULES_PATH</code> can not be downloaded because of a temporary error of the server, as it already did for <code>EXTENDS</code>. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10122">#10122</a><ul>
+<li>Before, one error of the server stopped the run (plugins), or made the linters silently use another configuration (rules files)</li>
+</ul>
+</li>
 <li><strong>Native mode and server</strong>: the <code>PRE_COMMANDS</code> and <code>POST_COMMANDS</code> of a repository you did not trust are now <strong>always skipped</strong>, whatever they contain. Update MegaLinter if you use native mode or the server</li>
 <li><strong>Native mode and server</strong>: a repository you did not trust can no longer choose linter configuration files <strong>outside of its own folder</strong>. To share rules between repositories, set <code>LINTER_RULES_PATH</code> in the environment</li>
 <li><strong>Native mode</strong>: file names starting with <code>-</code> or <code>@</code> are no longer read as options by the linters</li>
@@ -16906,12 +16910,13 @@
 <li>Native mode: <strong>phplint</strong> (<code>PHP_PHPLINT</code>) no longer fails with <strong><code>APCu is not enabled</code></strong> when PHP has no APCu extension, as on most macOS and Windows machines: it stays on <strong>9.8.3</strong> until phplint releases its fix</li>
 <li>Windows: the <strong>Fixed</strong> column of the summary counts the files fixed in subfolders (it showed 0 for them)</li>
 <li><strong>JSON and SARIF reports</strong> no longer contain the <strong>results of the previous run</strong> when a linter finds nothing any more and the <code>megalinter-reports</code> folder is kept (<a href="https://github.com/oxsecurity/megalinter/issues/10108">#10108</a>)</li>
+<li>Native mode: <strong>shellcheck</strong> (<code>BASH_SHELLCHECK</code>) findings are now in the <strong>JSON and SARIF reports</strong>, with their file and line, as in Docker (<a href="https://github.com/oxsecurity/megalinter/issues/10112">#10112</a>)</li>
 <li>Native mode: the <code>.mega-linter.yml</code> created by <strong><code>--native-setup</code></strong> starts with <code>---</code>, so yamllint no longer reports it (<a href="https://github.com/oxsecurity/megalinter/issues/10110">#10110</a>)</li>
 <li><strong>Linter notices</strong> (such as checkov <code>--skip-framework secrets</code>) are now displayed inside the section of their linter in the console log, instead of out of context before the first linter</li>
-<li>Windows, native mode: linters no longer fail with <strong>"The command line is too long"</strong> on repositories with many files<ul>
-<li>They still run in a <strong>single command</strong>: linters running on Node, Python, Java, PHP or Ruby read their long file list from a temporary file, with <strong>no size limit</strong> unless they relaunch another program</li>
+<li>Windows, native mode: linters no longer fail with <strong>"The command line is too long"</strong> on repositories with many files (<a href="https://github.com/oxsecurity/megalinter/issues/10109">#10109</a>)<ul>
+<li>Most of them still run in a <strong>single command</strong>: linters running on Node, Python, Java, PHP or Ruby, as well as <strong>ruff</strong> and <strong>ty</strong>, read their long file list from a temporary file, with <strong>no size limit</strong> unless they relaunch another program</li>
 <li>Other linters go through <strong>Git Bash</strong> up to the Windows limit of 32,767 characters</li>
-<li>Above it, they lint <strong>the files that fit</strong> and show ⚠️: the console, the linter log and the report tips say how many were skipped, and <code>&lt;LINTER_KEY&gt;-files-not-linted.txt</code> lists them</li>
+<li>Above it, their files are split between <strong>several commands</strong>, whose results are gathered: all the files are linted, whatever their number. Linters comparing files with each other only see the ones of the same command</li>
 </ul>
 </li>
 <li>An absolute <strong><code>LINTER_RULES_PATH</code></strong> (example: <code>/rules</code>) is used as is: a folder with the same name in the linted repository no longer replaces it (#9606)</li>
