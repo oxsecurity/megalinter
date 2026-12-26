@@ -2928,10 +2928,17 @@
             />
         </svg>
     <a href="#linters_items_cli_lint_errors_count" onclick="anchorLink('linters_items_cli_lint_errors_count')">cli_lint_errors_count</a></div><h4>Lint errors count mode</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
-<span class="description"><p>Defines how to count errors from log file. regex<em>number, regex</em>count, regex<em>sum, total</em>lines or sarif</p>
-</span><div class="enum-value" id="linters_items_cli_lint_errors_count_enum">
+<div class="description collapse" id="collapseDescription_linters_items_cli_lint_errors_count">
+            <p>Defines how to count errors from the log of a failed linter. Without it, a failure is one error. regex<em>number: number found by cli</em>lint<em>errors</em>regex. regex<em>count: number of matches of cli</em>lint<em>errors</em>regex. regex<em>sum: sum of the numbers found by cli</em>lint<em>errors</em>regex. total<em>lines: number of lines. sarif: results of the SARIF printed in the log. sarif</em>conversion: results of the conversion of the log to SARIF (sarif<em>text</em>regex, sarif<em>unified</em>diff or the linter class), only when it reads the default output of the linter. single<em>error: a failure has nothing to count, it is one error. With SARIF</em>REPORTER, errors are counted from the SARIF of the linter (except with single_error)</p>
+
+        </div>
+        <div>
+            <a class="collapse-description-link collapsed" data-toggle="collapse" href="#collapseDescription_linters_items_cli_lint_errors_count"
+               aria-expanded="false" aria-controls="collapseDescriptionlinters_items_cli_lint_errors_count"
+            ></a>
+        </div><div class="enum-value" id="linters_items_cli_lint_errors_count_enum">
             <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"regex_number"</li><li class="list-group-item enum-item">"regex_count"</li><li class="list-group-item enum-item">"regex_sum"</li><li class="list-group-item enum-item">"total_lines"</li><li class="list-group-item enum-item">"sarif"</li></ul>
+            <ul class="list-group"><li class="list-group-item enum-item">"regex_number"</li><li class="list-group-item enum-item">"regex_count"</li><li class="list-group-item enum-item">"regex_sum"</li><li class="list-group-item enum-item">"total_lines"</li><li class="list-group-item enum-item">"sarif"</li><li class="list-group-item enum-item">"sarif_conversion"</li><li class="list-group-item enum-item">"single_error"</li></ul>
             </div>
         
 
@@ -2949,6 +2956,111 @@
 </div><div id="linters_items_cli_lint_errors_count_ex4" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"total_lines"</span>
 </pre></div>
 </div><div id="linters_items_cli_lint_errors_count_ex5" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"sarif"</span>
+</pre></div>
+</div><div id="linters_items_cli_lint_errors_count_ex6" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"sarif_conversion"</span>
+</pre></div>
+</div><div id="linters_items_cli_lint_errors_count_ex7" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">"single_error"</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionlinters_items_cli_lint_errors_levels">
+    <div class="card">
+        <div class="card-header" id="headinglinters_items_cli_lint_errors_levels">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#linters_items_cli_lint_errors_levels"
+                        aria-expanded="" aria-controls="linters_items_cli_lint_errors_levels" onclick="setAnchor('#linters_items_cli_lint_errors_levels')"><span class="property-name">cli_lint_errors_levels</span></button>
+            </h2>
+        </div>
+
+        <div id="linters_items_cli_lint_errors_levels"
+             class="collapse property-definition-div" aria-labelledby="headinglinters_items_cli_lint_errors_levels"
+             data-parent="#accordionlinters_items_cli_lint_errors_levels">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#linters" onclick="anchorLink('linters')">linters</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#linters_items" onclick="anchorLink('linters_items')">Linter definition</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#linters_items_cli_lint_errors_levels" onclick="anchorLink('linters_items_cli_lint_errors_levels')">cli_lint_errors_levels</a></div><h4>SARIF levels counted as errors when the linter fails</h4><span class="badge badge-dark value-type">Type: array of enum (of string)</span> <span class="badge badge-success default-value">Default: ["error"]</span><br/>
+<span class="description"><p>Levels of the SARIF results counted as errors when the linter fails (return code different from 0), with SARIF<em>REPORTER and with cli</em>lint<em>errors</em>count: sarif_conversion. Results of the other levels are counted as warnings. Declare all the levels when the linter fails because of its warnings or notes too, so that the number of errors is the number of problems. The error level is always counted as an error</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="linters_items_cli_lint_errors_levels_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#linters" onclick="anchorLink('linters')">linters</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#linters_items" onclick="anchorLink('linters_items')">Linter definition</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#linters_items_cli_lint_errors_levels" onclick="anchorLink('linters_items_cli_lint_errors_levels')">cli_lint_errors_levels</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#linters_items_cli_lint_errors_levels_items" onclick="anchorLink('linters_items_cli_lint_errors_levels_items')">cli_lint_errors_levels items</a></div><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
+<div class="enum-value" id="linters_items_cli_lint_errors_levels_items_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"error"</li><li class="list-group-item enum-item">"warning"</li><li class="list-group-item enum-item">"note"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="linters_items_cli_lint_errors_levels_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"error"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"warning"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"note"</span>
+<span class="p">]</span>
 </pre></div>
 </div>
             </div>

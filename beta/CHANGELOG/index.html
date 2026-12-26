@@ -16233,6 +16233,17 @@
 <li>Relative paths in a local config, or in the <code>EXTENDS</code> environment variable, are still read from the workspace</li>
 </ul>
 </li>
+<li><strong>Real number of errors for every linter</strong>: many linters always showed <strong>1 error</strong> when they failed, whatever they had found. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10143">#10143</a><ul>
+<li>If you set <strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code></strong> to 2 or more on one of these linters, it <strong>can start to fail</strong>: set it to the number of errors now displayed, plus one</li>
+<li><strong>Formatters</strong>: black, ruff format, prettier (JavaScript, TypeScript, JSON, YAML), csharpier, stylua, php-cs-fixer, snakefmt, terraform fmt, tofu fmt, terragrunt, markdown-table-formatter. One error by file to format</li>
+<li><strong>Code</strong>: bash-exec, roslynator, dartanalyzer, golangci-lint, revive, npm-groovy-lint, standard, pmd, luacheck, phplint, protolint, raku, robocop, rubocop, clippy, lintr, scalafix, snakemake</li>
+<li><strong>Configuration and text</strong>: spectral, arm-ttk, cfn-lint, hadolint, editorconfig-checker, dotenv-linter, jsonlint, npm-package-json-lint, v8r (JSON and YAML), helm, kubescape, rumdl, rst-lint, rstcheck, xmllint</li>
+<li><strong>Security and repository</strong>: git_diff, kingfisher, secretlint, trivy, trufflehog</li>
+<li><strong>With <code>SARIF_REPORTER: true</code></strong>, betterleaks, osv-scanner, jscpd, djlint, shfmt, isort, dotnet-format and Salesforce Code Analyzer Aura now show their real number too</li>
+<li>When one of these linters fails because of its warnings or notes, they are now counted as <strong>errors</strong>, no longer as warnings</li>
+<li>A linter that passed still passes, and other thresholds do not change</li>
+</ul>
+</li>
 <li><strong>stylelint-config-sass-guidelines</strong> is no longer bundled in the MegaLinter images: it does not support <strong>stylelint 18</strong> yet<ul>
 <li>If your stylelint configuration <code>extends</code> it, switch to another shared config such as <code>stylelint-config-standard-scss</code></li>
 <li>Or install it yourself with <code>CSS_STYLELINT_PRE_COMMANDS</code> once a release supporting stylelint 18 is published</li>
@@ -16581,7 +16592,6 @@
 </li>
 <li><strong>djlint</strong>: the descriptor points to the current repository (djlint/djLint), declares the GPL-3.0-or-later license and lists all supported template languages</li>
 <li><strong>SARIF output</strong> is now available for 5 more linters: <strong>actionlint</strong>, <strong>djlint</strong>, <strong>roslynator</strong>, <strong>rubocop</strong> and <strong>trufflehog</strong>. Enable it with <strong><code>SARIF_REPORTER: true</code></strong> (optionally scoped with <code>SARIF_REPORTER_LINTERS</code>), see the <a href="https://megalinter.io/latest/reporters/SarifReporter/">SARIF reporter</a> documentation<ul>
-<li><strong>djlint</strong> and <strong>rubocop</strong> report most findings as warnings or notes, so the <strong>error count</strong> shown with SARIF enabled is lower than the number of findings</li>
 <li><strong>trufflehog</strong> reports a finding as an error only when the secret is <strong>verified</strong></li>
 <li><strong>roslynator</strong> gathers the findings of all your projects in a single SARIF report</li>
 </ul>
@@ -16596,9 +16606,9 @@
 <li><strong>Infrastructure</strong>: <strong>kubeconform</strong>, <strong>helm</strong>, <strong>tofu validate</strong>, <strong>terragrunt</strong></li>
 <li><strong>Formatting checks</strong>: <strong>clang-format</strong> (C and C++), <strong>stylua</strong>, <strong>cljstyle</strong>, <strong>scalafix</strong></li>
 <li><strong>Spelling, links and files</strong>: <strong>cspell</strong>, <strong>proselint</strong>, <strong>lychee</strong>, <strong>git diff --check</strong>, <strong>bash-exec</strong></li>
-<li>Findings keep the severity given by the linter (ex: luacheck warnings, helm infos), so the <strong>error count</strong> shown with SARIF enabled can be lower than the number of findings</li>
+<li>Findings keep the severity given by the linter (ex: luacheck warnings, helm infos)</li>
 <li>When a linter fails without a finding MegaLinter can read (ex: invalid configuration), the SARIF report holds one result with the message of the linter</li>
-<li><strong>jsonlint</strong> now reports all the invalid files with SARIF enabled, instead of stopping at the first one</li>
+<li><strong>jsonlint</strong> now reports all the invalid files, with or without SARIF, instead of stopping at the first one</li>
 </ul>
 </li>
 <li><strong>SARIF output</strong> is now available for the <strong>17 remaining formatters</strong>, so every active linter supports <strong><code>SARIF_REPORTER: true</code></strong>, in the Docker images and in <strong>native mode</strong>:<ul>
@@ -16607,7 +16617,7 @@
 <li><strong>Infrastructure</strong>: <strong>terraform fmt</strong>, <strong>tofu fmt</strong></li>
 <li><strong>Other languages</strong>: <strong>shfmt</strong>, <strong>snakefmt</strong>, <strong>rstfmt</strong>, <strong>csharpier</strong>, <strong>dotnet-format</strong> (C# and VB.NET), <strong>markdown-table-formatter</strong>, <strong>powershell formatter</strong></li>
 <li>Each unformatted file is a <strong>note</strong>, located at its first change when the tool reports one. Syntax and parse errors stay errors</li>
-<li>Notes are counted as warnings, so the <strong>error count</strong> shown with SARIF enabled is lower than the number of unformatted files</li>
+<li>The <strong>number of errors</strong> is the number of files to format, with or without SARIF</li>
 <li><strong>powershell formatter</strong> has no check mode and never fails, so its SARIF report holds no result</li>
 </ul>
 </li>
@@ -16691,6 +16701,18 @@
 <li>zizmor runs its offline audits instead of failing on every workflow</li>
 <li>TFLint downloads its plugins anonymously instead of not running at all</li>
 <li>To give them the real token, add <code>GITHUB_TOKEN</code> to <code>ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES</code> or <code>TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES</code></li>
+</ul>
+</li>
+<li><strong>Number of warnings</strong>: findings are no longer counted twice, nor as warnings when they are errors<ul>
+<li><strong>phpcs</strong> displayed its number of errors as its number of warnings</li>
+<li><strong>YAML prettier</strong> counted each line of a syntax error as an error, and the files to format as warnings</li>
+<li>With SARIF, a finding whose severity comes from its rule was counted both as an error and as a warning (kubescape, semgrep, lintr...)</li>
+<li><strong>black</strong> and <strong>ruff format</strong> SARIF reports now locate the files with a syntax error</li>
+</ul>
+</li>
+<li><strong>clippy</strong> (<code>RUST_CLIPPY</code>) ignored the first argument it received:<ul>
+<li>Its <strong>SARIF report was always empty</strong>: it now contains the problems, with their file and line</li>
+<li>All the arguments of <code>RUST_CLIPPY_ARGUMENTS</code> are now used. If you had added one more at the beginning to work around this, remove it</li>
 </ul>
 </li>
 <li><strong><code>FILTER_REGEX_EXCLUDE</code> no longer excludes too much from the scanners</strong> that read the whole repository (jscpd, trivy, checkov, grype...): MegaLinter forwards a folder to them only when the regex excludes every file below it<ul>
@@ -17206,6 +17228,13 @@
 <li><code>build.py</code> generates <code>docs/plugins/&lt;name&gt;.md</code>, the catalog table and the navigation between <code># plugins-start</code> / <code># plugins-end</code> in <code>mkdocs.yml</code>. The linter sections come from <code>build_linter_doc_body()</code>, extracted from <code>process_type()</code> and shared with the MegaLinter linter pages (unchanged output). In plugin mode it does not update the configuration JSON schema and skips the sections built from MegaLinter files. Descriptor values are sanitized first (<code>sanitize_plugin_value</code>: http(s) URLs only, HTML escaped, no backticks)</li>
 <li><code>build.py</code> also writes <code>megalinter/descriptors/plugins-pages.json</code> (<code>&lt;owner&gt;/&lt;repo&gt;/&lt;descriptor file name&gt;</code> of each catalog plugin to its page). <code>plugin_factory.load_plugin</code> sets <code>plugin_doc_page</code> from it, so blob, raw and pinned URLs of the same descriptor link to the same page</li>
 <li><code>plugins.yml</code> accepts <code>skip_issue</code> and <code>issueRepo</code>, the trust disclaimer is <code>constants.PLUGIN_TRUST_DISCLAIMER</code>, covered by <code>plugin_audit_test.py</code></li>
+</ul>
+</li>
+<li>Counting errors is <strong>mandatory</strong> for every active linter: <code>build.py</code> fails (<code>validate_errors_count_support()</code>, built on <code>linter_factory.list_linters_without_errors_count()</code> and <code>Linter.can_count_errors()</code>), and <code>errors_count_test.py</code> checks the count of each linter on an extract of its output. Plugins are not concerned<ul>
+<li>New values of <strong><code>cli_lint_errors_count</code></strong>: <code>sarif_conversion</code> (results of the conversion of the log to SARIF, so that its format is described once) and <code>single_error</code> (nothing to count)</li>
+<li>New linter-level descriptor property <strong><code>cli_lint_errors_levels</code></strong>: SARIF levels counted as errors when the return code is not 0, <code>error</code> by default. It is a list by linter instead of a rule like "warnings are errors when there is no error": with such a rule, fixing the last real error would increase the count</li>
+<li><code>Linter.get_counted_level()</code> gives the level under which a SARIF result is counted, once. <code>regex_sum</code> reads <code>cli_lint_warnings_regex</code> for warnings</li>
+<li>Fixtures that gave a single error have a second one, and <code>utilstest.py</code> checks the number of errors with SARIF for all the linters except vale and git_diff</li>
 </ul>
 </li>
 <li>The JSON report fields come from <code>JsonReporter.add_computed_fields</code>: findings are read from the SARIF of each linter by <code>utils_sarif.extract_findings</code> once it has been merged (a file lint mode linter writes one SARIF per file), and <code>Megalinter.tips</code> / <code>skipped_linters_details</code> are filled by <code>add_tip</code> and the native selection</li>

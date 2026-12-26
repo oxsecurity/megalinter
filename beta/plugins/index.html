@@ -13520,7 +13520,7 @@
 <li>Each linter produces SARIF: <code>can_output_sarif: true</code> with <code>cli_sarif_args</code> when the tool outputs SARIF, otherwise <code>sarif_text_regex</code> (one finding per line of text) or <code>sarif_unified_diff: true</code> (formatters printing a diff)</li>
 <li>Each linter declares <code>linter_url</code>, <code>examples</code> and <code>cli_lint_mode</code></li>
 </ul>
-<p>Recommended: the documentation URLs of the rules (<code>linter_rules_url</code>, <code>linter_rules_configuration_url</code>, <code>linter_rules_inline_disable_url</code>, <code>linter_rules_ignore_config_url</code>), <code>linter_spdx_license</code>, <code>linter_speed</code>, <code>linter_icon_png_url</code>, <code>ide</code>, <code>supported_cli_lint_modes</code>, <code>cli_lint_errors_count</code> with <code>cli_lint_errors_regex</code>, <code>config_file_name</code> and <code>test_folder</code>.</p>
+<p>Recommended: the documentation URLs of the rules (<code>linter_rules_url</code>, <code>linter_rules_configuration_url</code>, <code>linter_rules_inline_disable_url</code>, <code>linter_rules_ignore_config_url</code>), <code>linter_spdx_license</code>, <code>linter_speed</code>, <code>linter_icon_png_url</code>, <code>ide</code>, <code>supported_cli_lint_modes</code>, <code>cli_lint_errors_count</code> with <code>cli_lint_errors_regex</code> (without it, a failure always shows 1 error), <code>config_file_name</code> and <code>test_folder</code>.</p>
 <h3 id="limitations">Limitations</h3>
 <ul>
 <li>In Docker, the only <code>install</code> attributes managed are <code>dockerfile</code> instructions starting by <code>RUN</code> (an <code>ARG</code> instruction stops the run: write the versions in the commands)</li>
