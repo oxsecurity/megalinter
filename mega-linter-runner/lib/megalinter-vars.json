@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2941,
+    "variable_count": 2951,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -155,8 +155,8 @@
       "REPOSITORY_SECRETLINT": 15,
       "REPOSITORY_SEMGREP": 14,
       "REPOSITORY_SYFT": 15,
-      "REPOSITORY_TRIVY": 15,
-      "REPOSITORY_TRIVY_SBOM": 15,
+      "REPOSITORY_TRIVY": 20,
+      "REPOSITORY_TRIVY_SBOM": 20,
       "REPOSITORY_TRUFFLEHOG": 15,
       "ROBOTFRAMEWORK": 4,
       "ROBOTFRAMEWORK_ROBOCOP": 17,
@@ -26136,6 +26136,50 @@
       "category": "REPOSITORY_TRIVY",
       "section": "LINTER_COMMAND"
     },
+    "REPOSITORY_TRIVY_DB_REPOSITORIES": {
+      "name": "REPOSITORY_TRIVY_DB_REPOSITORIES",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "REPOSITORY_TRIVY: Vulnerability database repositories",
+      "description": "REPOSITORY_TRIVY: OCI repositories where the vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults",
+      "default": [
+        "mirror.gcr.io/aquasec/trivy-db:2",
+        "ghcr.io/aquasecurity/trivy-db:2",
+        "public.ecr.aws/aquasecurity/trivy-db:2"
+      ],
+      "category": "REPOSITORY_TRIVY",
+      "section": "GENERAL",
+      "items_type": "string"
+    },
+    "REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS": {
+      "name": "REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS",
+      "type": "integer",
+      "title": "REPOSITORY_TRIVY: Vulnerability database download attempts",
+      "description": "REPOSITORY_TRIVY: Number of times trivy is run again when the vulnerability database can not be downloaded",
+      "default": 5,
+      "category": "REPOSITORY_TRIVY",
+      "section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY": {
+      "name": "REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY",
+      "type": "integer",
+      "title": "REPOSITORY_TRIVY: Vulnerability database first retry delay",
+      "description": "REPOSITORY_TRIVY: Number of seconds waited before the first database download retry, doubled at each new attempt",
+      "default": 10,
+      "category": "REPOSITORY_TRIVY",
+      "section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY": {
+      "name": "REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY",
+      "type": "integer",
+      "title": "REPOSITORY_TRIVY: Vulnerability database maximum retry delay",
+      "description": "REPOSITORY_TRIVY: Maximum number of seconds waited between two database download retries",
+      "default": 60,
+      "category": "REPOSITORY_TRIVY",
+      "section": "GENERAL"
+    },
     "REPOSITORY_TRIVY_DISABLE_ERRORS": {
       "name": "REPOSITORY_TRIVY_DISABLE_ERRORS",
       "type": "boolean",
@@ -26186,6 +26230,23 @@
       "default": true,
       "category": "REPOSITORY_TRIVY",
       "section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES": {
+      "name": "REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "REPOSITORY_TRIVY: Java vulnerability database repositories",
+      "description": "REPOSITORY_TRIVY: OCI repositories where the Java vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults",
+      "default": [
+        "mirror.gcr.io/aquasec/trivy-java-db:1",
+        "ghcr.io/aquasecurity/trivy-java-db:1",
+        "public.ecr.aws/aquasecurity/trivy-java-db:1"
+      ],
+      "category": "REPOSITORY_TRIVY",
+      "section": "GENERAL",
+      "items_type": "string"
     },
     "REPOSITORY_TRIVY_POST_COMMANDS": {
       "name": "REPOSITORY_TRIVY_POST_COMMANDS",
@@ -26289,6 +26350,50 @@
       "category": "REPOSITORY_TRIVY_SBOM",
       "section": "LINTER_COMMAND"
     },
+    "REPOSITORY_TRIVY_SBOM_DB_REPOSITORIES": {
+      "name": "REPOSITORY_TRIVY_SBOM_DB_REPOSITORIES",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "REPOSITORY_TRIVY_SBOM: Vulnerability database repositories",
+      "description": "REPOSITORY_TRIVY_SBOM: OCI repositories where the vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults",
+      "default": [
+        "mirror.gcr.io/aquasec/trivy-db:2",
+        "ghcr.io/aquasecurity/trivy-db:2",
+        "public.ecr.aws/aquasecurity/trivy-db:2"
+      ],
+      "category": "REPOSITORY_TRIVY_SBOM",
+      "section": "GENERAL",
+      "items_type": "string"
+    },
+    "REPOSITORY_TRIVY_SBOM_DB_RETRY_ATTEMPTS": {
+      "name": "REPOSITORY_TRIVY_SBOM_DB_RETRY_ATTEMPTS",
+      "type": "integer",
+      "title": "REPOSITORY_TRIVY_SBOM: Vulnerability database download attempts",
+      "description": "REPOSITORY_TRIVY_SBOM: Number of times trivy is run again when the vulnerability database can not be downloaded",
+      "default": 5,
+      "category": "REPOSITORY_TRIVY_SBOM",
+      "section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_SBOM_DB_RETRY_INITIAL_DELAY": {
+      "name": "REPOSITORY_TRIVY_SBOM_DB_RETRY_INITIAL_DELAY",
+      "type": "integer",
+      "title": "REPOSITORY_TRIVY_SBOM: Vulnerability database first retry delay",
+      "description": "REPOSITORY_TRIVY_SBOM: Number of seconds waited before the first database download retry, doubled at each new attempt",
+      "default": 10,
+      "category": "REPOSITORY_TRIVY_SBOM",
+      "section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_SBOM_DB_RETRY_MAX_DELAY": {
+      "name": "REPOSITORY_TRIVY_SBOM_DB_RETRY_MAX_DELAY",
+      "type": "integer",
+      "title": "REPOSITORY_TRIVY_SBOM: Vulnerability database maximum retry delay",
+      "description": "REPOSITORY_TRIVY_SBOM: Maximum number of seconds waited between two database download retries",
+      "default": 60,
+      "category": "REPOSITORY_TRIVY_SBOM",
+      "section": "GENERAL"
+    },
     "REPOSITORY_TRIVY_SBOM_DISABLE_ERRORS": {
       "name": "REPOSITORY_TRIVY_SBOM_DISABLE_ERRORS",
       "type": "boolean",
@@ -26339,6 +26444,23 @@
       "default": true,
       "category": "REPOSITORY_TRIVY_SBOM",
       "section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_SBOM_JAVA_DB_REPOSITORIES": {
+      "name": "REPOSITORY_TRIVY_SBOM_JAVA_DB_REPOSITORIES",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "REPOSITORY_TRIVY_SBOM: Java vulnerability database repositories",
+      "description": "REPOSITORY_TRIVY_SBOM: OCI repositories where the Java vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults",
+      "default": [
+        "mirror.gcr.io/aquasec/trivy-java-db:1",
+        "ghcr.io/aquasecurity/trivy-java-db:1",
+        "public.ecr.aws/aquasecurity/trivy-java-db:1"
+      ],
+      "category": "REPOSITORY_TRIVY_SBOM",
+      "section": "GENERAL",
+      "items_type": "string"
     },
     "REPOSITORY_TRIVY_SBOM_POST_COMMANDS": {
       "name": "REPOSITORY_TRIVY_SBOM_POST_COMMANDS",

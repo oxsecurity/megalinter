@@ -135,14 +135,14 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-26, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
-| Check        | Result                                  |
-|:-------------|:----------------------------------------|
-| Descriptor   | ⚠️ Incomplete                           |
-| Native mode  | ❌ Not supported                        |
-| SARIF output | ❌                                      |
-| Native lock  | ⚠️ No lock shipped by the plugin author |
+| Check        | Result                           |
+|:-------------|:---------------------------------|
+| Descriptor   | ⚠️ Incomplete                    |
+| Native mode  | ❌ Not supported                 |
+| SARIF output | ❌                               |
+| Native lock  | ❔ The lock could not be fetched |
 
 ### Required
 
@@ -155,7 +155,6 @@ Missing required items:
 
 Missing recommended items:
 
-- **Native lock shipped next to the descriptor (`<name>.megalinter-native-lock.json`), for verified native installs**
 - **Rules documentation URL (`linter_rules_url`)** (`MDLINKCHECK_LINKCHECK`)
 - **Configuration documentation URL (`linter_rules_configuration_url`)** (`MDLINKCHECK_LINKCHECK`)
 - **Inline disable documentation URL (`linter_rules_inline_disable_url`)** (`MDLINKCHECK_LINKCHECK`)

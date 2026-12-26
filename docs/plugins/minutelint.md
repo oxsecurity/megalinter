@@ -189,11 +189,13 @@ The plugin declares the following installation details:
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-25, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-26, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+
+> **The descriptor could not be fetched** (HTTP 503 on https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml): the results below come from the last successful check.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
-| Descriptor   | ✅ Complete                             |
+| Descriptor   | ❔ Unreachable                          |
 | Native mode  | ✅ 5/5 platforms                        |
 | SARIF output | ✅                                      |
 | Native lock  | ⚠️ No lock shipped by the plugin author |
