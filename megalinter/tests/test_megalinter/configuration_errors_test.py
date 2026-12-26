@@ -123,6 +123,17 @@ class ConfigurationErrorsTest(unittest.TestCase):
                 with self.assertRaisesRegex(config.ConfigurationError, "NUMBER"):
                     config.get_int(self.request_id, "NUMBER")
 
+    def test_policy_of_missing_native_linters(self):
+        mega_linter = mock.Mock(request_id=self.request_id, active_linters=[])
+        config.set_config(self.request_id, {"NATIVE_MISSING_LINTERS": "never"})
+        with (
+            mock.patch.object(MegaLinter, "NativeInstaller"),
+            mock.patch.object(MegaLinter, "native_selection") as selection,
+            self.assertRaisesRegex(config.ConfigurationError, "install, skip or fail"),
+        ):
+            selection.select_native_linters.return_value = mock.MagicMock()
+            MegaLinter.Megalinter.apply_native_selection(mega_linter, [])
+
     def test_parallel_process_number(self):
         mega_linter = mock.Mock(request_id=self.request_id)
         for value in (0, "-1"):

@@ -1010,6 +1010,11 @@ class Megalinter:
         missing_policy = config.get(
             self.request_id, "NATIVE_MISSING_LINTERS", "install"
         )
+        if missing_policy not in ("install", "skip", "fail"):
+            raise config.ConfigurationError(
+                "NATIVE_MISSING_LINTERS must be install, skip or fail "
+                f"(current value: {missing_policy})"
+            )
         ready_linters = []
         errors = []
         for linter in selection.selected:
