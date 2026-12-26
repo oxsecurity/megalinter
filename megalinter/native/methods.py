@@ -43,8 +43,8 @@ OFFLINE_ENV = {
     "npm_config_offline": "true",
 }
 OFFLINE_HELP = (
-    "NATIVE_OFFLINE is true: nothing is downloaded, and what is needed is not in the "
-    "cache. Run once with NATIVE_OFFLINE=false to install it."
+    "NATIVE_OFFLINE is true: nothing is downloaded. If the linter is not in the cache, "
+    "run once with NATIVE_OFFLINE=false to install it."
 )
 
 
@@ -378,6 +378,8 @@ def install_dotnet_tool(ctx):
                 "</packageSources></configuration>\n"
             )
         sources = ["--configfile", config_file]
+        # The certificates of signed packages are otherwise checked online
+        env["NUGET_CERT_REVOCATION_MODE"] = "offline"
     run_command(
         [
             find_tool("dotnet", env),

@@ -325,7 +325,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Its calls no longer hide the next `INFO` lines of the log, console report included, when several linters ask for suggestions at the same time
     - **Hugging Face** suggestions no longer start with the prompt, and follow **`LLM_MAX_TOKENS`**
   - The **guidance for known linter errors** (such as `[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]`) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter
-  - Native mode: **`NATIVE_OFFLINE: true`** now also prevents pip, npm, gem and go from using the network, and the message says what to do when a linter is not in the cache. Fixes [#10152](https://github.com/oxsecurity/megalinter/issues/10152)
+  - Native mode: **`NATIVE_OFFLINE: true`** now also prevents the installs of Python, npm, Ruby and .NET linters from using the network, and the message says what to do when a linter can not be installed. Fixes [#10152](https://github.com/oxsecurity/megalinter/issues/10152)
   - Native mode: **nbqa-mypy** (`PYTHON_NBQA_MYPY`) now requires **Python 3.11** or later, like nbqa 1.10.0. Its native lock could not be generated anymore
   - Windows, native mode: **PHP** still installs once a newer PHP version is out: MegaLinter also looks for it in the archives of windows.php.net, where superseded builds are moved, and still checks its sha256
   - Native mode: **cfn-lint** (`CLOUDFORMATION_CFN_LINT`) now requires **Python 3.11** and **checkov** (`REPOSITORY_CHECKOV`) **Python 3.10** or later, like their latest versions

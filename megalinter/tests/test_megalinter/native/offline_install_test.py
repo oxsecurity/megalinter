@@ -86,5 +86,8 @@ class OfflineInstallTest(unittest.TestCase):
         sources = ET.parse(config_file).getroot().find("packageSources")
         self.assertEqual(["clear", "add"], [source.tag for source in sources])
         self.assertEqual(os.path.join(self.folder, "packages"), sources[1].get("value"))
+        revocation = "NUGET_CERT_REVOCATION_MODE"
+        self.assertEqual("offline", run.call_args.kwargs["env"][revocation])
         run, _ = self.install("dotnet_tool", False)
         self.assertIn("--add-source", run.call_args.args[0])
+        self.assertNotIn(revocation, run.call_args.kwargs["env"])

@@ -340,6 +340,8 @@ repos:
 | `NATIVE_RESULTS_CACHE`        | `true`          | Do not lint again the unchanged files linted without any problem            |
 | `MEGALINTER_HOME`             | `~/.megalinter` | Where linters, runtimes and downloads are stored                            |
 
+With `NATIVE_OFFLINE: true`, Python linters can be installed only if `uv` is available and has them in its cache, and Ruby linters can not be installed: install them once with `NATIVE_OFFLINE: false`. The linters already installed run as usual.
+
 When MegaLinter runs in Docker and your `.mega-linter.yml` has no `NATIVE_LINTERS`, its reports suggest trying native mode. Define `NATIVE_SUGGESTIONS: false` to hide this suggestion.
 
 ## Faster repeated runs
