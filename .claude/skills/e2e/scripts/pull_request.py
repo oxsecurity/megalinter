@@ -194,12 +194,11 @@ class PullRequest:
             and "ruff" in comments[0]["body"],
             f"{len(comments)} comments of MegaLinter",
         )
-        # The steps of the generated workflow committing the fixes need a successful lint
+        # By design: the fixes are pushed only once MegaLinter has no other error
         self.check(
-            "PR-FIX-COMMIT-WITH-ERRORS",
-            self.head() != sha,
-            "other errors remain: is there a commit of the fixes?",
-            WARN,
+            "PR-NO-FIX-COMMIT-WITH-ERRORS",
+            self.head() == sha,
+            "other errors remain: the workflow must not push the fixes",
         )
         # On a pull request, the statuses are posted on the merge commit that was linted
         statuses = []
@@ -215,7 +214,7 @@ class PullRequest:
         )
 
     def fix_run(self):
-        # Planted again: the first run can already have committed its fix
+        # The first run does not commit its fix, as other errors remained
         files = {
             "src/broken.py": "def total(values):\n    return sum(values)\n",
             "src/planted.py": demo.FIXABLE_PYTHON,

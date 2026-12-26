@@ -23,7 +23,7 @@ Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves.
 
 - **images**: every flavor and linter image is published, and its compressed size against the reference version
 - **install**: `--install` for each CI system, `--upgrade`, and a lint with the generated configuration
-- **pull-request**: the generated workflow in a real pull request. Only the changed files are linted, one comment is posted then updated, the fixes are committed, the statuses and the artifact are there, `skip fix` is respected, and the corrected pull request is green
+- **pull-request**: the generated workflow in a real pull request. Only the changed files are linted, one comment is posted then updated, the fixes are committed only when no other error remains, the statuses and the artifact are there, `skip fix` is respected, and the corrected pull request is green
 - **features**: report files, SARIF accepted by GitHub code scanning, fixes, filters, blocking rules and thresholds, `PRE_COMMANDS` and `POST_COMMANDS`, masked secrets, local and remote `EXTENDS`, plugins, `--prerun`, options of `mega-linter-runner`, `--linter`, podman
 - **native**: `--doctor`, `--prerun`, `--native-setup`, lint, fixes, trusted and untrusted commands, install and uninstall of a linter, and the git hooks of `--install-hooks`
 - **reporters**: what the API, webhook, Redis, email, File.io and Jira reporters and the LLM Advisor send, received by fake endpoints
@@ -85,8 +85,13 @@ Once the fix is in the tested version, make the check strict and remove the line
 | A linter that passes keeps the findings of the previous run in the JSON report                   | #10108 | Add a check: fix a file, run again without deleting `megalinter-reports`, and expect no finding |
 | Native ruff lints only the files that fit in a Windows command line                              | #10109 | `HEAVY-NATIVE-*-TRUNCATED` fails instead of warning                                             |
 | yamllint reports the `.mega-linter.yml` created by `--native-setup`                              | #10110 | Lint the generated file in the `native` scenario                                                |
-| The generated workflow does not commit the fixes when another error remains                      | #10111 | `PR-FIX-COMMIT-WITH-ERRORS` fails instead of warning                                            |
 | Native shellcheck gives no findings                                                              | #10112 | Empty `WITHOUT_FINDINGS` in `ci/e2e/native_mode.py`                                             |
+
+## Expected behaviors
+
+They can look like bugs. Never open an issue for them, and add here the ones the user confirms.
+
+- The generated workflow pushes no commit, and opens no pull request, with the fixes as long as MegaLinter finds other errors: they must be fixed first (`PR-NO-FIX-COMMIT-WITH-ERRORS` checks it, #10111 was closed for this reason)
 
 ## Traps
 
@@ -94,7 +99,6 @@ Once the fix is in the tested version, make the check strict and remove the line
 - The images of single linters are not rebuilt on `beta` when the repository variable `BETA_LINTERS_ENABLED` is `false`: with `--release beta`, `--linter` runs the images of the last release, and a fix is visible there only after the next one
 - Native mode has no stable release yet: nothing to compare with in the same job, only with the past runs
 - GitHub refuses a push holding a secret, even a fake one: the fixtures are fetched by the jobs from `oxsecurity/megalinter`, and the scripts build fake tokens from parts
-- `PR-FIX-COMMIT-WITH-ERRORS` warns since the first run: the steps of the generated workflow that commit the fixes are skipped when MegaLinter fails, so the fixes are lost as long as another error remains
 - Native shellcheck gives no structured findings: its SARIF converter is not installed in native mode (`WITHOUT_FINDINGS` in `ci/e2e/native_mode.py`)
 - A linter in both `ENABLE_LINTERS` and `DISABLE_LINTERS` stays enabled, unless `ENABLE_DISABLE_LINTERS_PRIORITY` is `DISABLE`
 - The folder of a `--linter` report is in lowercase: `megalinter-reports/python_ruff`

@@ -95,7 +95,7 @@ For each confirmed bug or regression:
 1. Search the open **and** closed issues and pull requests of `oxsecurity/megalinter`. If one exists, use it
 2. Otherwise create an issue: the versions, a minimal reproduction, the expected and actual results, and the link to the job. No secret, no local path, no personal detail
 3. Fix it in its own branch and worktree from `origin/main`, one pull request by root cause, following every phase of `.claude/skills/implement/SKILL.md`, with `Fixes #<issue>` in the description. Never merge it
-4. When the cause is unclear or the fix is a choice between behaviors, leave the issue and ask the user
+4. When the cause is unclear or the fix is a choice between behaviors, leave the issue and ask the user. Read **Expected behaviors** in `scenarios.md` first: a surprising result can be intended
 
 A performance or size regression can be the price of a wanted change (new linter version, bigger tool): find what changed before calling it a bug.
 
