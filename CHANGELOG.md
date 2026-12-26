@@ -342,6 +342,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     | PRETTIER (all languages)                 | `.prettierrc`, `.prettierrc.yml`, `.prettierrc.yaml`, `.prettierrc.json5`, `.prettierrc.toml`                                                                                                                |
 
   - Native mode: **PYTHON_RUFF_FORMAT** installs again from a run, instead of failing with `executable(s) not found after install: ruff-format`
+  - Native mode: **several runs started at the same time** (terminals, editor, git hook, coding agents) no longer fail when MegaLinter or a linter is not installed yet: the first one installs it, the other ones wait. Fixes [#10148](https://github.com/oxsecurity/megalinter/issues/10148)
+  - Native mode: a failed **`--force`** install keeps the linter already installed, instead of deleting it first
   - Restore the **GitHub repository cards** on linter documentation pages and on the users page, after the `gh-card.dev` service shut down (#9433)
   - **phplint**: the default configuration uses `file-extensions`, removing the deprecation warning printed by phplint 9.8 on every run
   - Native mode: **phplint** (`PHP_PHPLINT`) no longer fails with **`APCu is not enabled`** when PHP has no APCu extension, as on most macOS and Windows machines: it stays on **9.8.3** until phplint releases its fix
