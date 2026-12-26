@@ -20,8 +20,6 @@ from demo import (
 
 NATIVE_CONFIG = config(yaml_list("NATIVE_LINTERS", FILE_LINTERS))
 WARM_RUNS = 4
-# No SARIF output in native mode: its converter is not published for every platform
-WITHOUT_FINDINGS = ["BASH_SHELLCHECK"]
 
 
 class Native:
@@ -106,9 +104,7 @@ def lint(context, native):
         f"exit codes {codes}, problems in {failing(linters)}",
     )
     without_findings = [
-        name
-        for name in failing(linters)
-        if not linters[name].get("findings") and name not in WITHOUT_FINDINGS
+        name for name in failing(linters) if not linters[name].get("findings")
     ]
     context.check("NATIVE-FINDINGS", not without_findings, without_findings)
     context.metric("native-run", statistics.median(seconds[1:]), "s")

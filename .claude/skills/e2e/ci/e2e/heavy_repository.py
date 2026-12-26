@@ -178,23 +178,15 @@ def native(context, sources):
         runs.append(linters)
         context.metric(name, result.seconds, "s")
         count = python_files(linters)
-        # Windows limits the length of a command: MegaLinter must say what it left out
-        truncated = count < expected and f"linted {count} of {expected}" in result.log
         context.check(
             f"HEAVY-NATIVE-{name.upper()}",
             result.code in (0, 1)
             and sorted(linters) == FILE_LINTERS
-            and (count == expected or truncated)
+            and count == expected
             and not re.search(r"Traceback \(most recent call last\)", result.log),
             f"exit code {result.code}, {count} of {expected} Python files, "
             f"active: {sorted(linters)}, {result.excerpt(lines=1)}",
         )
-        if truncated:
-            context.record(
-                f"HEAVY-NATIVE-{name.upper()}-TRUNCATED",
-                WARN,
-                f"command too long: PYTHON_RUFF linted {count} of {expected} files",
-            )
     errors = [
         {name: linter.get("total_number_errors") for name, linter in run.items()}
         for run in runs
