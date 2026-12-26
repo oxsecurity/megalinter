@@ -12351,7 +12351,7 @@
       "x-section": "SCOPE"
     },
     "IGNORE_GITIGNORED_FILES": {
-      "default": false,
+      "default": true,
       "description": "Makes MegaLinter skip files that are ignored by git using .gitignore",
       "title": "Ignore .gitignored files",
       "type": "boolean",
@@ -12605,7 +12605,7 @@
       "x-section": "SECURITY"
     },
     "JAVASCRIPT_DEFAULT_STYLE": {
-      "default": "prettier",
+      "default": "standard",
       "description": "Style of javascript formatting to apply",
       "enum": [
         "standard",
@@ -20636,7 +20636,7 @@
       "x-section": "MISC"
     },
     "MULTI_STATUS": {
-      "default": true,
+      "default": false,
       "deprecated": true,
       "description": "(DEPRECATED, use GITHUB_STATUS_REPORTER) Posts a status on the pull request for each processed linter",
       "title": "(DEPRECATED) Activate GitHub Status reporter",
@@ -38758,7 +38758,7 @@
     },
     "TAP_REPORTER": {
       "default": false,
-      "description": "General execution log mega-linter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
+      "description": "General execution log megalinter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
       "title": "Activate TAP reporter",
       "type": "boolean",
       "x-category": "GENERAL",
@@ -40867,7 +40867,7 @@
     },
     "TEXT_REPORTER": {
       "default": true,
-      "description": "General execution log mega-linter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
+      "description": "General execution log megalinter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
       "title": "Activate text reporter",
       "type": "boolean",
       "x-category": "TEXT_REPORTER",
@@ -41691,7 +41691,7 @@
       "x-section": "SECURITY"
     },
     "TYPESCRIPT_DEFAULT_STYLE": {
-      "default": "prettier",
+      "default": "standard",
       "description": "Style of typescript formatting to apply",
       "enum": [
         "standard",

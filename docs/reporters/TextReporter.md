@@ -32,7 +32,7 @@ Generate text logs for each linter
 
 ### Other CI tools
 
-- You can export `megalinter.log` and folder `<WORKSPACE>/report` as external artifacts
+- You can export folder `<WORKSPACE>/megalinter-reports`, that contains `megalinter.log`, as external artifacts
 
 - You can also use [File.io Reporter](https://megalinter.io/reporters/FileIoReporter/) or [E-mail Reporter](https://megalinter.io/reporters/EmailReporter/)
 

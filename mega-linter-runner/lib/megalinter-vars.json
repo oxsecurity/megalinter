@@ -10950,7 +10950,7 @@
       "type": "boolean",
       "title": "Ignore .gitignored files",
       "description": "Makes MegaLinter skip files that are ignored by git using .gitignore",
-      "default": false,
+      "default": true,
       "category": "GENERAL",
       "section": "SCOPE"
     },
@@ -11165,7 +11165,7 @@
       "type": "string",
       "title": "Javascript default style",
       "description": "Style of javascript formatting to apply",
-      "default": "prettier",
+      "default": "standard",
       "enum": [
         "standard",
         "prettier"
@@ -18149,7 +18149,7 @@
       "type": "boolean",
       "title": "(DEPRECATED) Activate GitHub Status reporter",
       "description": "(DEPRECATED, use GITHUB_STATUS_REPORTER) Posts a status on the pull request for each processed linter",
-      "default": true,
+      "default": false,
       "category": "GENERAL",
       "section": "OUTPUT"
     },
@@ -33322,7 +33322,7 @@
       "name": "TAP_REPORTER",
       "type": "boolean",
       "title": "Activate TAP reporter",
-      "description": "General execution log mega-linter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
+      "description": "General execution log megalinter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
       "default": false,
       "category": "GENERAL",
       "section": "TAP_REPORTER"
@@ -35030,7 +35030,7 @@
       "name": "TEXT_REPORTER",
       "type": "boolean",
       "title": "Activate text reporter",
-      "description": "General execution log mega-linter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
+      "description": "General execution log megalinter.log (same as ConsoleReporter log) + a separate log file for each processed linter",
       "default": true,
       "category": "TEXT_REPORTER",
       "section": "GENERAL"
@@ -35725,7 +35725,7 @@
       "type": "string",
       "title": "Typescript default style",
       "description": "Style of typescript formatting to apply",
-      "default": "prettier",
+      "default": "standard",
       "enum": [
         "standard",
         "prettier"

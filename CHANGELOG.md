@@ -218,7 +218,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Default values** corrected in the documentation, the auto-completion of the editors and `mega-linter-runner --list-vars`. The behavior does not change. Fixes [#10131](https://github.com/oxsecurity/megalinter/issues/10131)
     - File names: `LOG_FILE` is `megalinter.log`, `SARIF_REPORTER_FILE_NAME` is `megalinter-report.sarif`, `MARKDOWN_SUMMARY_REPORTER_FILE_NAME` is `megalinter-report.md`
-    - `GITHUB_STATUS_REPORTER` and `PRINT_ALL_FILES` are `false`, `SPELL_CSPELL_ANALYZE_FILE_NAMES` is `true`
+    - `GITHUB_STATUS_REPORTER` and `PRINT_ALL_FILES` are `false`, `IGNORE_GITIGNORED_FILES` and `SPELL_CSPELL_ANALYZE_FILE_NAMES` are `true`
+    - `JAVASCRIPT_DEFAULT_STYLE` and `TYPESCRIPT_DEFAULT_STYLE` are `standard`
     - `SECURITY_SUGGESTIONS` is deprecated: it has no effect since v10.0.0
   - **grype** and **syft**: the Docker images contain the version pinned by MegaLinter, the same as in native mode, instead of the latest one available on the day of the build. They can go back to a slightly older version until the next upgrade
   - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
