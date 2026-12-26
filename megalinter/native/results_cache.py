@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import posixpath
+import re
 import tempfile
 import time
 from urllib.parse import unquote
@@ -21,6 +22,17 @@ RESULTS_CACHE_FORMAT = 1
 # A file modified this recently could be modified again with the same size and
 # modification time (coarse file system timestamps): its content is checked next time
 RACY_MODIFICATION_NS = 3 * 1_000_000_000
+# Value of an "extends" or "extend" property (JSON, YAML, TOML, JavaScript): a list between
+# brackets, a YAML list, or the end of the line
+EXTENDS_REGEX = re.compile(
+    r"""(?m)(?:^|[\s{,"'])extends?["']?\s*[:=]"""
+    r"""(\s*\[[^\]]*\]|[ \t]*(?:\#.*)?(?:\n[ \t]*-[ \t].*)+|.*)"""
+)
+EXTENDS_VALUE_REGEX = re.compile(r""""([^"\n]+)"|'([^'\n]+)'|([^\s"',\[\]{}]+)""")
+RELATIVE_IMPORT_REGEX = re.compile(
+    r"""\b(?:from|import|require)\s*\(?\s*["'](\.{1,2}/[^"'\n]+)["']"""
+)
+IMPORT_SUFFIXES = ("", ".js", ".cjs", ".mjs", ".json", ".ts", ".cts", ".mts")
 
 
 class ResultsCache:
@@ -53,6 +65,7 @@ class ResultsCache:
             for name, value in dict(config.get(linter.request_id)).items()
             if name.startswith(variable_prefixes)
         }
+        discovered_config_files = self.discovered_config_files()
         payload = {
             "format": RESULTS_CACHE_FORMAT,
             "megalinter": __version__,
@@ -75,7 +88,10 @@ class ResultsCache:
             ],
             "config_file": self.file_digest(linter.config_file),
             "ignore_file": self.file_digest(linter.ignore_file),
-            "discovered_config_files": self.discovered_config_files(),
+            "discovered_config_files": discovered_config_files,
+            "extended_config_files": self.extended_config_files(
+                [linter.config_file, *(path for path, _ in discovered_config_files)]
+            ),
             "variables": variables,
         }
         return hashlib.sha256(
@@ -108,6 +124,45 @@ class ResultsCache:
                 if os.path.isfile(self.absolute(path)):
                     found.append([path, self.file_digest(path)])
         return found
+
+    # Files the configuration files extend or import, and the ones these files extend. The
+    # shared configurations installed as packages have no path: they are not followed
+    def extended_config_files(self, config_files):
+        to_read = [self.absolute(path) for path in config_files if path is not None]
+        seen = set(to_read)
+        extended = []
+        while to_read:
+            config_file = to_read.pop()
+            for path in self.extended_paths(config_file):
+                if path not in seen:
+                    seen.add(path)
+                    to_read.append(path)
+                    extended.append(self.file_digest(path))
+        return sorted(extended)
+
+    def extended_paths(self, config_file):
+        try:
+            with open(config_file, "r", encoding="utf-8", errors="replace") as file:
+                content = file.read()
+        except OSError:
+            return []
+        names = {
+            next(value for value in match.groups() if value)
+            for extends in EXTENDS_REGEX.findall(content)
+            for match in EXTENDS_VALUE_REGEX.finditer(extends)
+        }
+        names.update(
+            name + suffix
+            for name in RELATIVE_IMPORT_REGEX.findall(content)
+            for suffix in IMPORT_SUFFIXES
+        )
+        # Relative to the configuration file, or to the working directory (yamllint)
+        paths = {
+            os.path.normpath(os.path.join(folder, name))
+            for name in names
+            for folder in (os.path.dirname(config_file), self.workspace)
+        }
+        return sorted(path for path in paths if os.path.isfile(path))
 
     def absolute(self, path):
         return path if os.path.isabs(path) else os.path.join(self.workspace, path)

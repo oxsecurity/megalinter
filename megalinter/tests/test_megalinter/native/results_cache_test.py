@@ -149,6 +149,47 @@ class ResultsCacheTest(NativeHomeTestCase):
         self.write("src/setup.cfg", "[flake8]\n")
         self.assertEqual(self.files_to_lint(self.linter()), self.files)
 
+    # A stricter rule in the extended file can find a problem in an unchanged file
+    def test_extended_config_file_invalidates(self):
+        os.makedirs(os.path.join(self.workspace, "rules"), exist_ok=True)
+        for name, content in {
+            "YAML": "extends: rules/base.yml\n",
+            "YAML with a comment": "# rules\nextends: ./rules/base.yml  # shared\n",
+            "YAML list": "extends:\n  - default\n  - rules/base.yml\nrules: {}\n",
+            "JSON": '{"default": true, "extends": "./rules/base.yml"}',
+            "JSON list": '{"extends": [\n  "default",\n  "rules/base.yml"\n]}',
+            "TOML": '[tool.fake]\nextend = "rules/base.yml"\n',
+            "JavaScript": 'const base = require("./rules/base");\n',
+            "JavaScript module": 'import base from "./rules/base.js";\n',
+        }.items():
+            with self.subTest(name):
+                self.write("setup.cfg", content)
+                extended = "rules/base.js" if "Java" in name else "rules/base.yml"
+                self.write(extended, "a: 1\n")
+                self.run_success(self.linter())
+                self.assertEqual([], self.files_to_lint(self.linter()))
+                self.write(extended, "a: 2\n")
+                self.assertEqual(self.files, self.files_to_lint(self.linter()))
+
+    def test_extended_config_files_are_followed(self):
+        self.write("config.yml", "extends: base.yml\n")
+        self.write("base.yml", "extends: [common.yml, config.yml, missing.yml]\n")
+        self.write("common.yml", "a: 1\n")
+        linter = self.linter()
+        linter.config_file = "config.yml"
+        self.run_success(linter)
+        self.assertEqual([], self.files_to_lint(linter))
+        self.write("common.yml", "a: 2\n")
+        self.assertEqual(self.files, self.files_to_lint(linter))
+
+    # package.json names sources: their changes are not changes of the configuration
+    def test_other_paths_in_a_config_file_do_not_invalidate(self):
+        self.write("setup.cfg", '{"main": "src/index.js", "files": ["src/index.js"]}')
+        self.write("src/index.js", "a\n")
+        self.run_success(self.linter())
+        self.write("src/index.js", "b\n")
+        self.assertEqual([], self.files_to_lint(self.linter()))
+
     def test_files_modified_during_the_run_are_not_recorded(self):
         linter = self.linter()
         cache = ResultsCache(linter)
