@@ -16705,6 +16705,12 @@
 <li>The warning appears in the linter's section of the log: commit the file or fix the value</li>
 </ul>
 </li>
+<li><strong>GitLab</strong>: the summary is posted on <strong>the right merge request</strong>, and its labels are found. Before, on a self-managed GitLab, it could be written on another merge request of the project, or nowhere. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10144">#10144</a><ul>
+<li>Merge requests <strong>coming from a fork</strong>: the merge request is now searched in the target project. Your token must have access to it</li>
+<li>Jenkins multibranch pipelines with GitLab now receive the comment too</li>
+<li>Jenkins builds of a branch without merge request no longer crash with the GitLab variables of the generated <code>Jenkinsfile</code></li>
+</ul>
+</li>
 <li><strong>E-mail Reporter</strong> now shows <strong><code>EMAIL_REPORTER_SENDER</code></strong> as the sender of the message: the <code>From</code> header was always <code>mega-linter@gmail.com</code>, which SMTP servers can refuse or mark as spam</li>
 <li><strong><code>JSON_REPORTER: true</code> no longer crashes</strong> with the full MegaLinter image when it suggests a flavor: the run ended without writing <code>mega-linter-report.json</code></li>
 <li><strong>More secrets hidden</strong> from <code>LOG_LEVEL: DEBUG</code> logs and from linter processes, see <a href="https://megalinter.io/latest/config-variables-security/#default-secured-variables">Default secured variables</a><ul>
