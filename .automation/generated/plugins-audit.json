@@ -361,6 +361,151 @@
       "required_missing": [],
       "status": "incomplete"
     },
+    "docflags": {
+      "changed_at": "2026-12-25",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "DOCFLAGS",
+        "descriptor_type": "format",
+        "file_extensions": [
+          ".md",
+          ".mdx",
+          ".rst",
+          ".rest",
+          ".adoc",
+          ".asciidoc"
+        ],
+        "lint_all_files": true,
+        "linters": [
+          {
+            "active_only_if_file_found": [
+              ".docflags.json"
+            ],
+            "can_output_sarif": true,
+            "cli_executable": "/opt/docflags-1.3.0/bin/docflags",
+            "cli_help_arg_name": "--help",
+            "cli_lint_errors_count": "regex_number",
+            "cli_lint_errors_regex": "(?m)^\\d+ findings: (\\d+) new, \\d+ baselined\\.$",
+            "cli_lint_extra_args": [
+              "check",
+              "--config",
+              ".docflags.json",
+              "--workspace-root",
+              ".",
+              "--format",
+              "markdown"
+            ],
+            "cli_lint_mode": "project",
+            "cli_sarif_args": [
+              "--format",
+              "sarif"
+            ],
+            "cli_version_arg_name": "--version",
+            "examples": [
+              "docflags check --config .docflags.json --workspace-root . --format markdown"
+            ],
+            "install": {
+              "dockerfile": [
+                "RUN python3 -m venv /opt/docflags-1.3.0 && printf '%s\\n' 'docflags==1.3.0 --hash=sha256:9c074202a0342849ee28a74c80450fd0aacf486715cfae7988d58c308c39dee7' > /opt/docflags-1.3.0/requirements.txt && /opt/docflags-1.3.0/bin/python -m pip install --no-deps --only-binary=:all: --require-hashes -r /opt/docflags-1.3.0/requirements.txt"
+              ]
+            },
+            "linter_name": "docflags",
+            "linter_repo": "https://github.com/KronossAi/docflags",
+            "linter_rules_configuration_url": "https://github.com/KronossAi/docflags/blob/v1.3.0/docs/project-config.md",
+            "linter_spdx_license": "MIT",
+            "linter_url": "https://github.com/KronossAi/docflags",
+            "name": "DOCFLAGS_DOCFLAGS",
+            "native_install": {
+              "linter_overrides": {
+                "cli_executable": "docflags",
+                "cli_executable_help": "docflags",
+                "cli_executable_version": "docflags"
+              },
+              "method": "pip",
+              "packages": [
+                "docflags==1.3.0"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "python",
+                  "version": ">=3.10"
+                }
+              ]
+            },
+            "supported_cli_lint_modes": [
+              "project"
+            ]
+          }
+        ]
+      },
+      "descriptor_id": "DOCFLAGS",
+      "descriptor_sha256": "a1e7b5eb28e51d17de80eb7e25b3264a8b8771ecf64a76d3f202d9808d8ac1eb",
+      "descriptor_url": "https://raw.githubusercontent.com/KronossAi/docflags/main/mega-linter-plugin-docflags/docflags.megalinter-descriptor.yml",
+      "errors": [],
+      "flags": [
+        "new_repository",
+        "moving_url"
+      ],
+      "install_findings": [],
+      "last_success_at": "2026-12-25",
+      "linters": {
+        "DOCFLAGS_DOCFLAGS": {
+          "linter_name": "docflags",
+          "linter_url": "https://github.com/KronossAi/docflags",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "ok",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_url",
+            "linter_rules_inline_disable_url",
+            "linter_rules_ignore_config_url",
+            "linter_speed",
+            "linter_icon_png_url",
+            "ide",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "native"
+        }
+      },
+      "lock": "none",
+      "name": "docflags",
+      "pinned_url": "https://raw.githubusercontent.com/KronossAi/docflags/f45523ae31792fb7f9bc408f11ced57de2313962/mega-linter-plugin-docflags/docflags.megalinter-descriptor.yml",
+      "raw_url": "https://raw.githubusercontent.com/KronossAi/docflags/main/mega-linter-plugin-docflags/docflags.megalinter-descriptor.yml",
+      "repository": "KronossAi/docflags",
+      "repository_info": {
+        "archived": false,
+        "created_at": "2026-12-22",
+        "inactive_since": null,
+        "license": "MIT",
+        "name": "KronossAi/docflags",
+        "owner_created_at": "2026-02-28",
+        "owner_type": "User",
+        "scorecard": false
+      },
+      "required_missing": [],
+      "status": "ok"
+    },
     "docker-compose-linter": {
       "changed_at": "2026-12-24",
       "descriptor": {
@@ -800,7 +945,7 @@
       "status": "incomplete"
     },
     "j2lint": {
-      "changed_at": "2026-12-24",
+      "changed_at": "2026-12-26",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors",
@@ -861,7 +1006,7 @@
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-24",
+      "last_success_at": "2026-12-26",
       "linters": {
         "PYTHON_J2LINT": {
           "linter_name": "j2lint",
@@ -1211,6 +1356,157 @@
       },
       "required_missing": [],
       "status": "incomplete"
+    },
+    "minutelint": {
+      "changed_at": "2026-12-25",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "ACTION",
+        "descriptor_type": "tooling_format",
+        "file_extensions": [
+          ".yml",
+          ".yaml"
+        ],
+        "file_names_regex": [],
+        "linters": [
+          {
+            "can_output_sarif": true,
+            "cli_config_arg_name": "--config",
+            "cli_help_arg_name": "--help",
+            "cli_lint_errors_count": "regex_number",
+            "cli_lint_errors_regex": "([0-9]+) findings? in",
+            "cli_lint_mode": "list_of_files",
+            "cli_sarif_args": [
+              "--format",
+              "sarif"
+            ],
+            "cli_version_arg_name": "--version",
+            "config_file_name": ".minutelint.yml",
+            "examples": [
+              "minutelint .github/workflows/ci.yml"
+            ],
+            "files_sub_directory": ".github/workflows",
+            "install": {
+              "dockerfile": [
+                "RUN VERSION=0.1.1 && case \"$(uname -m)\" in x86_64) ARCH=amd64 SHA=d2d1449610a33f876376a348120233e3b2d88ed5fe4206915a4da558ac829835 ;; aarch64) ARCH=arm64 SHA=a40b9f24db943b2570857ba6becdf0bb3a834a26da6a36e4f470d11d230ff420 ;; *) echo \"minutelint: unsupported architecture $(uname -m)\"; exit 1 ;; esac && FILE=\"minutelint_${VERSION}_linux_${ARCH}.tar.gz\" && wget -q \"https://github.com/kundan121/minutelint/releases/download/v${VERSION}/$FILE\" && echo \"$SHA  $FILE\" | sha256sum -c - && tar -xzf \"$FILE\" -C /usr/bin minutelint && rm \"$FILE\""
+              ]
+            },
+            "linter_name": "minutelint",
+            "linter_repo": "https://github.com/kundan121/minutelint",
+            "linter_spdx_license": "MIT",
+            "linter_text": "minutelint finds the GitHub Actions minutes your workflows waste.",
+            "linter_url": "https://github.com/kundan121/minutelint",
+            "name": "ACTION_MINUTELINT",
+            "native_install": {
+              "assets": {
+                "darwin/amd64": {
+                  "archive": "tar.gz",
+                  "url": "https://github.com/kundan121/minutelint/releases/download/v{{VERSION}}/minutelint_{{VERSION}}_darwin_amd64.tar.gz"
+                },
+                "darwin/arm64": {
+                  "archive": "tar.gz",
+                  "url": "https://github.com/kundan121/minutelint/releases/download/v{{VERSION}}/minutelint_{{VERSION}}_darwin_arm64.tar.gz"
+                },
+                "linux/amd64": {
+                  "archive": "tar.gz",
+                  "url": "https://github.com/kundan121/minutelint/releases/download/v{{VERSION}}/minutelint_{{VERSION}}_linux_amd64.tar.gz"
+                },
+                "linux/arm64": {
+                  "archive": "tar.gz",
+                  "url": "https://github.com/kundan121/minutelint/releases/download/v{{VERSION}}/minutelint_{{VERSION}}_linux_arm64.tar.gz"
+                },
+                "windows/amd64": {
+                  "archive": "zip",
+                  "url": "https://github.com/kundan121/minutelint/releases/download/v{{VERSION}}/minutelint_{{VERSION}}_windows_amd64.zip"
+                }
+              },
+              "executables": {
+                "minutelint": "minutelint"
+              },
+              "method": "binary",
+              "overrides": {
+                "windows/amd64": {
+                  "executables": {
+                    "minutelint": "minutelint.exe"
+                  }
+                }
+              },
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "provenance": {
+                "checksums_url": "https://github.com/kundan121/minutelint/releases/download/v{{VERSION}}/checksums.txt"
+              },
+              "version": "0.1.1"
+            }
+          }
+        ]
+      },
+      "descriptor_id": "ACTION",
+      "descriptor_sha256": "51ae4697467a65a56ac596012c1270af2783d1bc2a5e74b2fce877c33f2b0e7f",
+      "descriptor_url": "https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml",
+      "errors": [],
+      "flags": [
+        "new_repository",
+        "moving_url"
+      ],
+      "install_findings": [],
+      "last_success_at": "2026-12-25",
+      "linters": {
+        "ACTION_MINUTELINT": {
+          "linter_name": "minutelint",
+          "linter_url": "https://github.com/kundan121/minutelint",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "ok",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_url",
+            "linter_rules_configuration_url",
+            "linter_rules_inline_disable_url",
+            "linter_rules_ignore_config_url",
+            "linter_speed",
+            "linter_icon_png_url",
+            "ide",
+            "supported_cli_lint_modes",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "native"
+        }
+      },
+      "lock": "none",
+      "name": "minutelint",
+      "pinned_url": "https://raw.githubusercontent.com/kundan121/minutelint/a24d3295f2f8d30589f888d136eecadf1d1557a8/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml",
+      "raw_url": "https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml",
+      "repository": "kundan121/minutelint",
+      "repository_info": {
+        "archived": false,
+        "created_at": "2026-12-14",
+        "inactive_since": null,
+        "license": "MIT",
+        "name": "kundan121/minutelint",
+        "owner_created_at": "2016-04-28",
+        "owner_type": "User",
+        "scorecard": false
+      },
+      "required_missing": [],
+      "status": "ok"
     },
     "mustache": {
       "changed_at": "2026-12-24",

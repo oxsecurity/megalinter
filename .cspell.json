@@ -27,6 +27,8 @@
         ".lycheeignore"
     ],
     "ignoreWords": [
+        "docflags",
+        "Kronoss",
         "djlintrc",
         "Lmsux",
         "myignore",
@@ -328,8 +330,10 @@
         "Andrieu",
         "ANPA",
         "apcu",
+        "creationflags",
         "devcycle",
         "endorlabs",
+        "ENOLCK",
         "flutterwave",
         "gocardless",
         "pecl",
@@ -2018,6 +2022,9 @@
         "rbundler",
         "rmegalinter",
         "RUBYLIB",
-        "RUBYOPT"
+        "RUBYOPT",
+        "minutelint",
+        "Kundan",
+        "Sorout"
     ]
 }

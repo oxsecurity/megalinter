@@ -8,6 +8,7 @@
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.v8rrc.yml` (custom path can be defined with `JSON_V8R_CONFIG_FILE`)
 - Rules index: <https://www.schemastore.org/>
+- Error line format (regex): `(?m)^[^\s✖<].*?#[ /].+$`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `JSON_V8R` to fully disable this linter
   - `JSON_V8R_DISABLE_ERRORS: true`: keep the linter active but non-blocking

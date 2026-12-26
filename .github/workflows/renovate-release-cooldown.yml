@@ -10,7 +10,8 @@
 #   - pull requests: evaluates the Renovate pull request
 #   - daily: re-runs the failed checks whose cooldown is over, so they turn green
 # Security updates are not delayed. A maintainer can accept an update earlier with the
-# `skip-release-cooldown` label. See .automation/renovate_release_cooldown.py
+# `skip-release-cooldown` label. The `release-cooldown` label marks the pull requests that
+# only wait for their release to be old enough. See .automation/renovate_release_cooldown.py
 name: "Renovate release cooldown"
 on:
   pull_request:
@@ -33,7 +34,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write # release-cooldown label
     steps:
       # The script comes from the base branch: a pull request can not change its own check
       - name: Checkout Code
@@ -59,7 +60,7 @@ jobs:
     permissions:
       actions: write
       contents: read
-      pull-requests: read
+      pull-requests: write # release-cooldown label
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

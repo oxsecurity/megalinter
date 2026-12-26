@@ -133,7 +133,7 @@ Global Options:
 
 - Dockerfile commands :
 ```dockerfile
-# renovate: datasource=github-tags depName=mongodb/kingfisher
+# renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
 ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
 FROM ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION} AS kingfisher
 COPY --link --from=kingfisher /usr/local/bin/kingfisher /usr/local/bin/

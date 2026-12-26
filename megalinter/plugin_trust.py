@@ -142,7 +142,7 @@ def fetch_json(url, api, retries=3):
     try:
         status, text = api(url, retries)
         return status, json.loads(text) if status == 200 else None
-    except (RuntimeError, json.JSONDecodeError):
+    except (config.ConfigurationError, json.JSONDecodeError):
         return None, None
 
 
@@ -196,7 +196,7 @@ def fetch_pinned_url(raw_url, descriptor_sha256, get, api):
     )
     try:
         status, text = get(pinned_url, 2)
-    except RuntimeError:
+    except config.ConfigurationError:
         return None
     if (
         status != 200

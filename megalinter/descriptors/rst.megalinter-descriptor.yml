@@ -11,6 +11,12 @@ linters:
   # restructuredtext-lint
   - class: RstLintLinter
     linter_name: rst-lint
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^(?:INFO|WARNING|ERROR|SEVERE) .+?:[0-9]+ "
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--format"
@@ -80,6 +86,11 @@ linters:
         - linux/arm64
   # rstcheck
   - linter_name: rstcheck
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_text_regex: '^(?P<path>.+?):(?P<line>\d+): \((?P<severity>[A-Z]+)/\d\) (?P<message>.*)$'
     sarif_text_levels:

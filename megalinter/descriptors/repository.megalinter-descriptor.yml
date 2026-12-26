@@ -234,6 +234,7 @@ linters:
           url: https://marketplace.visualstudio.com/items?itemName=MS-CST-E.vscode-devskim
   # GIT_DIFF
   - linter_name: git_diff
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_text_regex: '^(?P<path>[^+\s][^\n]*?):(?P<line>\d+): (?P<message>[^\n]+?)\.?$'
     sarif_text_rule_id: whitespace-error
@@ -446,6 +447,10 @@ linters:
     cli_lint_ignore_arg_name: --ignore-file
     cli_lint_errors_count: regex_sum
     cli_lint_errors_regex: "leaks found: ([0-9]+)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG
         regex: "unknown configuration fields: "
@@ -576,6 +581,9 @@ linters:
       - --output
       - sarif
     cli_version_arg_name: version
+    # Preparing the vulnerability database (download, then indexes) takes 80 seconds alone on
+    # a GitHub runner, and up to 5 minutes next to other linters
+    cli_lint_timeout_seconds: 900
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "(Low|Medium|High|Critical)"
     common_linter_errors:
@@ -609,7 +617,11 @@ linters:
         - |-
           # renovate: datasource=github-tags depName=anchore/grype
           ARG REPOSITORY_GRYPE_VERSION=0.122.1
-        - RUN curl -sSfL https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh | sh -s -- -b /usr/local/bin
+        # The version is given to the script, that installs the latest one otherwise
+        - |
+          RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
+              && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
+              && rm /tmp/install-grype.sh
     native_install:
       method: binary
       version: "${REPOSITORY_GRYPE_VERSION}"
@@ -806,6 +818,10 @@ linters:
     cli_version_arg_name: --version
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "(osv\\.dev/GHSA-)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: REPOSITORY_OSV_SCANNER_ERROR_SERVICE_UNAVAILABLE
         regex: "rpc error: code = Unavailable"
@@ -895,6 +911,8 @@ linters:
   # SECRETLINT
   - class: SecretLintLinter
     linter_name: secretlint
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: '[0-9]+ problems? \(([0-9]+) errors?'
     can_output_sarif: true
     descriptor_flavors:
       - all_flavors # Applicable to CI in any language project
@@ -1093,6 +1111,7 @@ linters:
   # SYFT
   - class: SyftLinter
     linter_name: syft
+    cli_lint_errors_count: single_error
     can_output_sarif: true
     is_sbom: true
     descriptor_flavors:
@@ -1152,7 +1171,11 @@ linters:
         - |-
           # renovate: datasource=github-tags depName=anchore/syft
           ARG REPOSITORY_SYFT_VERSION=1.57.2
-        - RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh | sh -s -- -b /usr/local/bin
+        # The version is given to the script, that installs the latest one otherwise
+        - |
+          RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-syft.sh https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh \
+              && sh /tmp/install-syft.sh -b /usr/local/bin "v${REPOSITORY_SYFT_VERSION}" \
+              && rm /tmp/install-syft.sh
     native_install:
       method: binary
       version: "${REPOSITORY_SYFT_VERSION}"
@@ -1193,6 +1216,12 @@ linters:
   # TRIVY
   - class: TrivyLinter
     linter_name: trivy
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: '(?m)^(?:Total|Failures): ([0-9]+) \('
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     descriptor_flavors:
       - all_flavors # Applicable to CI in any language project
@@ -1305,7 +1334,9 @@ linters:
           ARG REPOSITORY_TRIVY_VERSION=0.77.0
         - ARG TRIVY_DB_REPOSITORY=mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2
         - |
-          RUN wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_VERSION}" \
+          RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-trivy.sh https://raw.githubusercontent.com/aquasecurity/trivy/refs/tags/v${REPOSITORY_TRIVY_VERSION}/contrib/install.sh \
+              && sh /tmp/install-trivy.sh -b /usr/local/bin "v${REPOSITORY_TRIVY_VERSION}" \
+              && rm /tmp/install-trivy.sh \
               && for attempt in 1 2 3 4 5; do \
                    for db_repository in $(echo "${TRIVY_DB_REPOSITORY}" | tr ',' ' '); do \
                      trivy image --download-db-only --no-progress --db-repository "${db_repository}" && break 2; \
@@ -1364,6 +1395,7 @@ linters:
   # TRIVY SBOM
   - class: TrivySbomLinter
     linter_name: trivy-sbom
+    cli_lint_errors_count: single_error
     can_output_sarif: true
     is_sbom: true
     name: REPOSITORY_TRIVY_SBOM
@@ -1448,7 +1480,9 @@ linters:
           ARG REPOSITORY_TRIVY_SBOM_VERSION=0.77.0
         - ARG TRIVY_DB_REPOSITORY=mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2
         - |
-          RUN wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
+          RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-trivy.sh https://raw.githubusercontent.com/aquasecurity/trivy/refs/tags/v${REPOSITORY_TRIVY_SBOM_VERSION}/contrib/install.sh \
+              && sh /tmp/install-trivy.sh -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
+              && rm /tmp/install-trivy.sh \
               && for attempt in 1 2 3 4 5; do \
                    for db_repository in $(echo "${TRIVY_DB_REPOSITORY}" | tr ',' ' '); do \
                      trivy image --download-db-only --no-progress --db-repository "${db_repository}" && break 2; \
@@ -1549,6 +1583,12 @@ linters:
       - .
     cli_help_arg_name: --help
     cli_version_arg_name: --version
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "Found (?:un)?verified result"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--sarif"
@@ -1607,6 +1647,12 @@ linters:
   # kingfisher
   - class: KingfisherLinter
     linter_name: kingfisher
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^ \|Finding\.+: '
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     descriptor_flavors:
       - all
@@ -1680,9 +1726,8 @@ linters:
       - "kingfisher scan ."
     install:
       dockerfile:
-        # Not datasource=docker: Renovate can not date ghcr.io tags, so minimumReleaseAge would hold every update
         - |-
-          # renovate: datasource=github-tags depName=mongodb/kingfisher
+          # renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
           ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
         - FROM ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION} AS kingfisher
         - COPY --link --from=kingfisher /usr/local/bin/kingfisher /usr/local/bin/

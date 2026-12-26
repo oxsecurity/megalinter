@@ -43,6 +43,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
      ```
    - For new linters, **search the internet** to gather: official URL, repo, rules URL, configuration URL, inline-disable URL, ignore-file URL, SPDX license, IDE extensions, SARIF support, current version, supported platforms.
 4. **Python changes** (`megalinter/`):
+   - **No hardcoded linter information**: a behavior that depends on the linter is a descriptor property, read by the core and propagated by `.automation/build.py`, never a linter name or a list of linters in Python code, scripts, workflows or the runner (see `.claude/rules/descriptors.md`).
    - PEP 8 + type hints where possible.
    - **No docstrings** on classes or methods.
    - Imports at the top of files only — no inline, no conditional, no `try/except ImportError`.
@@ -68,6 +69,8 @@ Read `.claude/rules/` for the conventions of the area you're touching:
    - The change ignores a CVE (per project memory).
    - The change is internal-only (refactor, test, build plumbing) with no user-visible impact.
 10. **Documentation**: improve descriptor metadata (`linter_text`, `linter_rules_url`, `ide`, `examples`) to drive better auto-generated docs. Zensical formatting: blank line after each heading, blank line before/after every list.
+
+11. **End to end scenarios**: check the table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`, and update the `e2e` skill when the change is in it, or adds a feature that no scenario covers. Never run `/e2e`: only the user calls it.
 
 Continue iterating until all changes are implemented. Do not stop to ask whether to continue mid-task.
 

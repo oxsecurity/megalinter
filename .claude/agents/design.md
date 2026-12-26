@@ -21,6 +21,7 @@ Your goal is to design a solution and produce a technical specification. Respect
    - Check the descriptor schema at `megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json` for valid property options.
 3. **Design the solution**:
    - **Descriptor-first**: list every descriptor property that should be set / changed. Aim for maximum completeness (see `descriptor-expert` agent for the full property catalog).
+   - **No hardcoded linter information**: a behavior that depends on the linter is a descriptor property, read by the core and propagated by `.automation/build.py`, never a linter name or a list of linters in Python code, scripts, workflows or the runner (see `.claude/rules/descriptors.md`).
    - **Generated files**: identify which generated artifacts will change after `make megalinter-build` (Dockerfiles in `linters/`, flavor Dockerfiles in `flavors/`, test classes in `megalinter/tests/test_megalinter/linters/`, schemas in `megalinter/descriptors/schemas/`). Do NOT design edits to generated files directly — design the descriptor or build-logic change that produces them.
    - **Custom Python class**: only when YAML can't express the behavior; design the minimal override surface (`build_lint_command`, `before_lint_files`, `complete_command_line`, `build_version_command`).
    - **Config access**: every new config option must be reachable via `megalinter.config.get(request_id, "VAR", default)` — never `os.environ` directly. New env vars must be documented in the descriptor's `variables` block when user-facing.

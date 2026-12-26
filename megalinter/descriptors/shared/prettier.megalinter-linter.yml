@@ -64,10 +64,18 @@ native_results_cache:
     - .editorconfig
     - .prettierignore
     - .gitignore
+  config_path_properties:
+    - prettier # package.json and package.yaml
+    - plugins
 cli_lint_fix_remove_args:
   - --check
+cli_lint_errors_count: sarif_conversion
+cli_lint_errors_levels:
+  - error
+  - warning
+  - note
 can_output_sarif: true
-sarif_text_regex: '^\[(?P<severity>warn|error)\] (?P<path>(?![>\s]|Code style issues|Ignored unknown option)(?:(?!: )[^\n])+)(?:: (?P<message>\w*Error: [^\n]*))?$'
+sarif_text_regex: '^\[(?P<severity>warn|error)\] (?P<path>(?![>\s]|Code style issues|Ignored unknown option|[^\n]+ is deprecated[.;])(?:(?!: )[^\n])+)(?:: (?P<message>\w*Error: [^\n]*))?$'
 sarif_text_levels:
   warn: note
   error: error

@@ -463,6 +463,7 @@ nav:
           - "glsec": "plugins/glsec.md"
       - "Code quality":
           - "blinter": "plugins/blinter.md"
+          - "docflags": "plugins/docflags.md"
           - "gawk": "plugins/gawk.md"
           - "nitpick": "plugins/nitpick.md"
           - "onpush-census": "plugins/onpush-census.md"
@@ -474,6 +475,7 @@ nav:
           - "linkcheck": "plugins/linkcheck.md"
       - "Infrastructure and CI/CD":
           - "docker-compose-linter": "plugins/docker-compose-linter.md"
+          - "minutelint": "plugins/minutelint.md"
           - "mustache": "plugins/mustache.md"
           - "salt-lint": "plugins/salt-lint.md"
       - "AI":

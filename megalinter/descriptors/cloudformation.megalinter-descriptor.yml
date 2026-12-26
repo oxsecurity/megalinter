@@ -45,6 +45,12 @@ linters:
       - Override specifications for custom organizational requirements
 
       CFN-Lint helps ensure your CloudFormation templates are valid, secure, and follow AWS best practices before deployment.
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^[EWI][0-9]{4} "
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     linter_url: https://github.com/aws-cloudformation/cfn-lint
     linter_repo: https://github.com/aws-cloudformation/cfn-lint
