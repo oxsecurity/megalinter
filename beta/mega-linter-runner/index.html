@@ -13058,7 +13058,7 @@
 <tbody>
 <tr>
 <td><code>-p</code> <br/> <code>--path</code></td>
-<td>Directory containing the files to lint</td>
+<td>Existing directory containing the files to lint</td>
 <td>current directory</td>
 </tr>
 <tr>
@@ -13144,6 +13144,11 @@
 <tr>
 <td><code>--remove-container</code></td>
 <td>Remove MegaLinter Docker container when done</td>
+<td>enabled</td>
+</tr>
+<tr>
+<td><code>--no-remove-container</code></td>
+<td>Keep the MegaLinter container after the run, for example to read its logs with <code>docker logs &lt;container&gt;</code>. When <code>--timeout</code> is reached, it is stopped but not removed</td>
 <td><!-- --></td>
 </tr>
 <tr>

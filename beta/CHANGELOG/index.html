@@ -17441,6 +17441,7 @@
 <li><strong>Renovate release cooldown</strong>: a check fails these Renovate pull requests until the release is as old as <code>minimumReleaseAge</code> (14 days)<ul>
 <li>The release date comes from the GitHub release, the pinned commit or the image creation date (the most recent one counts)</li>
 <li>A daily run re-runs the failed checks whose cooldown is over, so they turn green</li>
+<li>The <strong><code>release-cooldown</code></strong> label marks the pull requests that are waiting, to tell them from the ones with a real failure. It is removed once they can be merged</li>
 <li>Security updates are not delayed, and maintainers can accept an update earlier with the <code>skip-release-cooldown</code> label</li>
 <li><strong>kingfisher</strong> is tracked under a single name: Renovate updated only its generated Dockerfiles, which the next build reverted, and the check did not see it</li>
 <li>The <strong>uv</strong> image is no longer part of the weekly <strong>test fixtures</strong> pull request, which stayed blocked by its frequent releases</li>
@@ -17687,6 +17688,7 @@
 <li><a href="https://github.com/anchore/syft">syft</a> from 1.58.0 to <strong>1.57.2</strong> on 2026-12-25</li>
 <li><a href="https://opentofu.org/docs/cli/commands/fmt/">tofu-fmt</a> from 1.13.2 to <strong>1.13.13</strong> on 2026-12-25</li>
 <li><a href="https://opentofu.org/docs/cli/commands/validate/">tofu-validate</a> from 1.13.2 to <strong>1.13.13</strong> on 2026-12-25</li>
+<li><a href="https://psalm.dev">psalm</a> from Psalm.7.36.0@ to <strong>Psalm.7.37.0@</strong> on 2026-12-26</li>
 </ul>
 </li>
 </ul>

@@ -13372,16 +13372,7 @@
 <h3 id="installation-on-mega-linter-docker-image">Installation on mega-linter Docker image</h3>
 <ul>
 <li>Dockerfile commands :
-<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=crate depName=shellcheck-sarif</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">CARGO_SHELLCHECK_SARIF_VERSION</span><span class="o">=</span><span class="m">0</span>.8.0
-<span class="k">FROM</span><span class="w"> </span><span class="s">alpine:3.24</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">cargo-bin-shellcheck-sarif</span>
-<span class="k">ARG</span><span class="w"> </span>CARGO_SHELLCHECK_SARIF_VERSION
-<span class="k">RUN</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-eu<span class="p">;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/out/bin<span class="p">;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>apk<span class="w"> </span>add<span class="w"> </span>--no-cache<span class="w"> </span>build-base<span class="w"> </span>musl-dev<span class="w"> </span>openssl-dev<span class="w"> </span>openssl-libs-static<span class="w"> </span>pkgconfig<span class="w"> </span>bash<span class="w"> </span>perl<span class="w"> </span>rust<span class="w"> </span>cargo<span class="p">;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>cargo<span class="w"> </span>install<span class="w"> </span>--force<span class="w"> </span>--locked<span class="w"> </span>--root<span class="w"> </span>/out<span class="w"> </span><span class="s2">"shellcheck-sarif@</span><span class="si">${</span><span class="nv">CARGO_SHELLCHECK_SARIF_VERSION</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>chmod<span class="w"> </span>+x<span class="w"> </span>/out/bin/shellcheck-sarif
-<span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>cargo-bin-shellcheck-sarif<span class="w"> </span>/out/bin/shellcheck-sarif<span class="w"> </span>/usr/bin/shellcheck-sarif
-<span class="c"># renovate: datasource=docker depName=koalaman/shellcheck-alpine</span>
+<div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=docker depName=koalaman/shellcheck-alpine</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">BASH_SHELLCHECK_VERSION</span><span class="o">=</span>v0.12.0
 <span class="k">FROM</span><span class="w"> </span><span class="s">koalaman/shellcheck:${BASH_SHELLCHECK_VERSION}</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">shellcheck</span>
 <span class="k">COPY</span><span class="w"> </span>--link<span class="w"> </span>--from<span class="o">=</span>shellcheck<span class="w"> </span>/bin/shellcheck<span class="w"> </span>/usr/bin/shellcheck
