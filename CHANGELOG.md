@@ -29,6 +29,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **betterleaks 2** ignores configuration written for betterleaks 1 or gitleaks: follow the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)
     - Remove **`-v`** from `REPOSITORY_BETTERLEAKS_ARGUMENTS`: it now **sends the secrets found to their providers** to check them
   - **ktlint 2** enables new rules and renames others (`no-semi` → `semicolon`, `context-receiver-list-wrapping` → `context-parameter-list-wrapping`): update your `.editorconfig` and `@Suppress` annotations (#10009)
+  - **pylint** now reports **warnings, conventions and refactoring messages**, no longer only errors, if you have no pylint configuration of your own ([#9762](https://github.com/oxsecurity/megalinter/issues/9762))
+    - To keep the previous behavior, add **`--errors-only`** to `PYTHON_PYLINT_ARGUMENTS`
   - **No longer bundled** in the images, if your configuration `extends` them:
     - `stylelint-config-sass-guidelines` (no stylelint 18 support yet): use another shared config such as `stylelint-config-standard-scss`
     - `npm-package-json-lint-config-default` (deprecated): copy the rules of the [MegaLinter default configuration](https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json)
