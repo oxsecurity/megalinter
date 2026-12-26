@@ -220,6 +220,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
     - When several secrets follow each other, all of them are hidden: before, one out of two could stay readable
     - Hiding them is faster, mostly in outputs that contain many secrets
+  - **Missing results with private keys**: when an output contained several private keys, or only their first lines, hiding them also **removed the results located in between**. These results are now kept, and the keys are still hidden ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
   - **Native mode and server**: the `PRE_COMMANDS` and `POST_COMMANDS` of a repository you did not trust are now **always skipped**, whatever they contain. Update MegaLinter if you use native mode or the server
   - **Native mode and server**: a repository you did not trust can no longer choose linter configuration files **outside of its own folder**. To share rules between repositories, set `LINTER_RULES_PATH` in the environment
   - **Native mode**: file names starting with `-` or `@` are no longer read as options by the linters

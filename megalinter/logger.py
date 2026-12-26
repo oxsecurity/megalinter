@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import bisect
 import functools
+import json
 import logging
 import os
 import re
@@ -203,6 +205,13 @@ SECRET_SEPARATORS_REGEX = re.compile(
 # a secret prevents the regexes starting with a word boundary from finding it
 ESCAPED_SPACES_REGEX = re.compile(r"\\[nrt]")
 
+JSON_STRING_REGEX = re.compile(r'"((?:[^"\\]|\\.)*)"', re.DOTALL)
+
+# Lines of a private key: 64 characters, or more
+KEY_LINE_REGEX = re.compile(r"(?:\\[nrt])?([A-Za-z0-9+/]{60,}={0,2})")
+PRIVATE_KEY_START = "-----BEGIN"
+DIGIT_REGEX = re.compile(r"\d")
+
 # A replacement can only reveal a few more matches: safety net against endless loops
 MAX_SANITIZE_PASSES = 10
 
@@ -247,11 +256,108 @@ def find_secrets(text, rules):
             # secret would prevent the regexes starting with a word boundary from finding it
             before, after = SECRET_SEPARATORS_REGEX.fullmatch(match.group()).groups()
             start, end = match.start() + len(before), match.end() - len(after)
+            # Two markers without a key between them: the second one must stay to find
+            # the key that can follow it
+            if text.startswith(PRIVATE_KEY_START, start):
+                next_marker = text.rfind(PRIVATE_KEY_START, start, end)
+                end = next_marker if next_marker > start else end
+            # A secret followed by a marker must not hide the first characters of it
+            cut_marker = text.find(
+                PRIVATE_KEY_START,
+                max(start + 1, end - len(PRIVATE_KEY_START) + 1),
+                end + len(PRIVATE_KEY_START) - 1,
+            )
+            if start < cut_marker < end:
+                end = cut_marker
             if start < end:
                 secrets.append((start, end))
         if len(secrets) > count:
             matching_rules.append(rule)
     return secrets, matching_rules
+
+
+# Positions of the JSON documents of an output: a report that can follow some lines of
+# log, or one document per line
+def find_json_documents(text):
+    decoder = json.JSONDecoder()
+    documents = []
+    position = 0
+    for match in re.finditer(r"^(?=[{\[])", text, re.MULTILINE):
+        if match.start() < position:
+            continue
+        try:
+            _document, position = decoder.raw_decode(text, match.start())
+        except (ValueError, RecursionError):
+            continue
+        documents.append((match.start(), position))
+    return documents
+
+
+# The regexes do not know JSON: a match can start in a value and end in another one, far
+# from it. Replacing all of it would make the document invalid, or remove the results of
+# a linter located in between. The texts of the strings are replaced instead
+def fit_secrets_in_json(text, secrets):
+    documents = find_json_documents(text) if secrets and '"' in text else []
+    document_ends = [end for _start, end in documents]
+    strings = {}
+    fitted_secrets = []
+    for start, end in secrets:
+        index = bisect.bisect_right(document_ends, start)
+        if index == len(documents) or not (
+            documents[index][0] <= start and end <= documents[index][1]
+        ):
+            fitted_secrets.append((start, end))
+            continue
+        if index not in strings:
+            strings[index] = [
+                match.span(1)
+                for match in JSON_STRING_REGEX.finditer(text, *documents[index])
+            ]
+        fitted_secrets += fit_secret_in_strings(text, start, end, strings[index])
+    return fitted_secrets
+
+
+def fit_secret_in_strings(text, start, end, strings):
+    first = bisect.bisect_left(strings, start, key=lambda string: string[1])
+    last = bisect.bisect_left(strings, end, lo=first, key=lambda string: string[0])
+    crossed = strings[first:last]
+    if len(crossed) == 0:
+        return [(start, end)]
+    if len(crossed) > 1 and text.startswith(PRIVATE_KEY_START, start):
+        # Between two markers, only the lines of a key are secrets
+        is_next_marker = text.startswith(PRIVATE_KEY_START, end)
+        lines_end = end if is_next_marker else crossed[-1][0]
+        parts = [
+            (start, crossed[0][1]),
+            *[
+                match.span(1)
+                for match in KEY_LINE_REGEX.finditer(text, crossed[0][1], lines_end)
+            ],
+        ]
+        if not is_next_marker:
+            parts.append((crossed[-1][0], min(end, crossed[-1][1])))
+    else:
+        parts = [(max(start, string[0]), min(end, string[1])) for string in crossed]
+        # A number can be the secret, and can not be replaced by a text
+        starts = [part[0] for part in parts] + [end]
+        ends = [start] + [part[1] for part in parts]
+        if any(DIGIT_REGEX.search(text, *gap) for gap in zip(ends, starts)):
+            return [(start, end)]
+    return [part for part in (keep_escapes(text, *part) for part in parts) if part]
+
+
+# Half of an escaped character would make the string invalid, or end it too early
+def keep_escapes(text, start, end):
+    if is_after_backslash(text, start):
+        start += 1
+    if is_after_backslash(text, end):
+        end -= 1
+    return (start, end) if start < end else None
+
+
+def is_after_backslash(text, position):
+    before = text[:position] if position < 100 else text[position - 100 : position]
+    return (len(before) - len(before.rstrip("\\"))) % 2 == 1
 
 
 # All the rules search the same text before anything is replaced: a rule must not hide
@@ -270,6 +376,7 @@ def sanitize_string(input_string):
             more_secrets, more_rules = find_secrets(unescaped_string, rules)
             secrets += more_secrets
             matching_rules += [r for r in more_rules if r not in matching_rules]
+        secrets = fit_secrets_in_json(sanitized_string, secrets)
         if len(secrets) == 0:
             break
         parts = []

@@ -4,6 +4,7 @@ Unit tests for utils class
 
 """
 
+import json
 import os
 import re
 import subprocess
@@ -135,6 +136,60 @@ class utils_test(unittest.TestCase):
         sanitized = sanitize_string(text)
         self.assertNotIn(key_body, sanitized)
         self.assertTrue(sanitized.endswith("\nend"), sanitized)
+
+    def sanitize_results(self, texts):
+        results = [
+            {"level": "error", "line": index, "text": text}
+            for index, text in enumerate(texts)
+        ]
+        document = json.dumps({"runs": [{"results": results}]})
+        sanitized = sanitize_string(f"[23:51:26 ERR] Failed to parse\n{document}\n")
+        sanitized_document = json.loads(sanitized.split("\n")[1])
+        return sanitized, sanitized_document["runs"][0]["results"]
+
+    # The regex of the private keys goes from a marker to the next one
+    def test_sanitize_string_keeps_the_results_between_two_key_markers(self):
+        marker = "-----BEGIN PRIVATE " + "KEY-----"
+        key_line = "aB3dE6gH" * 8
+        _sanitized, results = self.sanitize_results(
+            [f'key = "{marker}"', "eval(a)", f"\n{key_line}\n", "eval(b)", marker]
+        )
+        self.assertEqual(["error"] * 5, [result["level"] for result in results])
+        self.assertEqual("eval(a)", results[1]["text"])
+        self.assertEqual("eval(b)", results[3]["text"])
+        self.assertEqual(marker, results[4]["text"])
+        self.assertNotIn(key_line, results[2]["text"])
+
+    # The mask of the first marker must not hide the start of the key only
+    def test_sanitize_string_private_key_after_a_lone_marker(self):
+        marker = "-----BEGIN PRIVATE " + "KEY-----"
+        body = "\n".join(["aB3dE6gH" * 8, "cD4eF7hI" * 8, "eF5gH8iJ" * 4])
+        key = f"{marker}\n{body}\n-----END PRIVATE " + "KEY-----"
+        outputs = [
+            sanitize_string(f"{marker}\n{'eval(a) ' * 20}\n{key}\nend"),
+            self.sanitize_results([marker, "eval(a)", key, marker, "eval(b)"])[0],
+            self.sanitize_results([marker, "password: 'Zk4x" + f"Vq9tLm2' {key}"])[0],
+        ]
+        for output in outputs:
+            for line in body.split("\n"):
+                self.assertNotIn(line, output)
+
+    # The JSON output of a linter stays valid, whatever surrounds the secrets
+    def test_sanitize_string_keeps_json_valid(self):
+        secrets = [
+            "ghp_" + "aB3dE6" * 6,
+            "AKIA" + "IOSFODNN7" + "EXAMPLE",
+            "-----BEGIN RSA PRIVATE "
+            + f"KEY-----\n{'aB3dE6gH' * 16}\n-----END RSA PRIVATE "
+            + "KEY-----",
+        ]
+        for secret in secrets:
+            for template in ['a = "{}"', "{}", "\\{}\\", '"{}\\"', "\n{}\n", "'{}',"]:
+                text = template.format(secret)
+                sanitized, results = self.sanitize_results([text, "eval(a)", text])
+                self.assertEqual("eval(a)", results[1]["text"], text)
+                for line in secret.split("\n"):
+                    self.assertNotIn(line, sanitized, text)
 
     # The re module only caches 512 regexes: compiling the rules again at each call
     # made it 50 times slower
