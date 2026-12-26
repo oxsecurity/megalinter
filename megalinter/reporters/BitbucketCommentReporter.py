@@ -8,6 +8,7 @@ import logging
 
 from megalinter import Reporter, config
 from megalinter.ci_providers import CiProviderBitbucket
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 from megalinter.utils_reporter import build_markdown_summary
 
 
@@ -91,6 +92,7 @@ class BitbucketCommentReporter(Reporter):
             pr = requests.get(
                 f"{self.BITBUCKET_API}/repositories/{bitbucket_repo_fullname}/pullrequests/{bitbucket_pr_id}",
                 headers=bitbucket_auth_header,
+                timeout=NETWORK_TIMEOUT_SECONDS,
             )
             if pr.status_code != 200:
                 pr.raise_for_status()
@@ -123,7 +125,11 @@ class BitbucketCommentReporter(Reporter):
             try:
                 # Check if there is already a MegaLinter comment, on any page
                 while comments_url and comment_id is None:
-                    comments = requests.get(comments_url, headers=bitbucket_auth_header)
+                    comments = requests.get(
+                        comments_url,
+                        headers=bitbucket_auth_header,
+                        timeout=NETWORK_TIMEOUT_SECONDS,
+                    )
                     comments.raise_for_status()
                     comments_page = comments.json()
                     for comment in comments_page.get("values", []):
@@ -148,6 +154,7 @@ class BitbucketCommentReporter(Reporter):
                     f"{bitbucket_pr_id}/comments/{comment_id}",
                     headers=bitbucket_auth_header,
                     json=data,
+                    timeout=NETWORK_TIMEOUT_SECONDS,
                 )
                 response.raise_for_status()
                 logging.debug(f"Updated Bitbucket comment: {p_r_msg}")
@@ -162,6 +169,7 @@ class BitbucketCommentReporter(Reporter):
                     f"{bitbucket_pr_id}/comments",
                     headers=bitbucket_auth_header,
                     json=data,
+                    timeout=NETWORK_TIMEOUT_SECONDS,
                 )
                 response.raise_for_status()
                 logging.info(

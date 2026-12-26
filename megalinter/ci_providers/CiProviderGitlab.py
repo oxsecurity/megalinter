@@ -9,6 +9,7 @@ import time
 
 from megalinter import config, utils
 from megalinter.ci_providers.CiProvider import CiProvider
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 
 
 class CiProviderGitlab(CiProvider):
@@ -103,7 +104,11 @@ class CiProviderGitlab(CiProvider):
             )
             return None
         try:
-            gl = gitlab.Gitlab(self.get_server_url(), **self.get_api_auth_options())
+            gl = gitlab.Gitlab(
+                self.get_server_url(),
+                timeout=NETWORK_TIMEOUT_SECONDS,
+                **self.get_api_auth_options(),
+            )
             merge_request = gl.projects.get(self.get_project_id()).mergerequests.get(
                 mr_id
             )

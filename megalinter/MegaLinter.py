@@ -431,11 +431,21 @@ class Megalinter:
 
         # Generate reports
         for reporter in self.reporters:
-            reporter.produce_report()
+            self.produce_reporter_report(reporter)
         # Process commands before closing MegaLinter
         self.before_exit()
         # Manage return code
         self.check_results()
+
+    # The result of the linters is known: a report that can not be sent changes neither the exit
+    # code, nor the other reports
+    @staticmethod
+    def produce_reporter_report(reporter):
+        try:
+            reporter.produce_report()
+        except Exception as e:
+            logging.error(f"[{reporter.name}] Unable to produce the report: {e}")
+            logging.debug(f"[{reporter.name}] Error detail:", exc_info=True)
 
     # noinspection PyMethodMayBeStatic
     def prepare_project_exclude_directories(self):

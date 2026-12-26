@@ -8,6 +8,7 @@ import logging
 
 from megalinter import Reporter, config
 from megalinter.ci_providers import CiProviderGitlab
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 from megalinter.pre_post_factory import run_command
 from megalinter.utils_reporter import build_markdown_summary
 
@@ -103,7 +104,7 @@ class GitlabCommentReporter(Reporter):
                 with open(gitlab_certificate_path, "w", encoding="utf-8") as cert_file:
                     cert_file.write(cert_value)
                     logging.debug(
-                        f"Updated {gitlab_certificate_path} with certificate value {cert_value}"
+                        f"Updated {gitlab_certificate_path} with GITLAB_CUSTOM_CERTIFICATE"
                     )
             if gitlab_certificate_path != "":
                 # Update certificates and set cert path in gitlab options
@@ -119,9 +120,12 @@ class GitlabCommentReporter(Reporter):
                 gitlab_options["ssl_verify"] = gitlab_certificate_path
             # Create gitlab connection
             logging.debug(
-                f"[GitlabCommentReporter] Logging to {gitlab_server_url} with {str(gitlab_options)}"
+                f"[GitlabCommentReporter] Logging to {gitlab_server_url} with "
+                f"{', '.join(gitlab_options)}"
             )
-            gl = gitlab.Gitlab(gitlab_server_url, **gitlab_options)
+            gl = gitlab.Gitlab(
+                gitlab_server_url, timeout=NETWORK_TIMEOUT_SECONDS, **gitlab_options
+            )
             # Get gitlab project
             try:
                 project = gl.projects.get(gitlab_project_id)

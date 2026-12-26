@@ -216,6 +216,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **Reporters no longer stop or block a run** when the server they call refuses the request or never answers: MegaLinter logs the problem, keeps the other reports and returns the result of the linters. Fixes [#10121](https://github.com/oxsecurity/megalinter/issues/10121)
+    - **Azure Pipelines**: a build service without the permission to comment on pull requests made MegaLinter crash after the linters. The log now names the missing permission
+    - GitLab, Bitbucket, Azure, GitHub status, e-mail, Redis, file.io and webhook reporters give up after 60 seconds without answer (10 minutes to send the reports by e-mail)
+    - **GitLab**: with `LOG_LEVEL: DEBUG`, the token of the comment reporter is no longer written in the log
   - **grype** and **syft**: the Docker images contain the version pinned by MegaLinter, the same as in native mode, instead of the latest one available on the day of the build. They can go back to a slightly older version until the next upgrade
   - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
     - When several secrets follow each other, all of them are hidden: before, one out of two could stay readable
