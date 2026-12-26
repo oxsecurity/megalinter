@@ -47,6 +47,7 @@ QUICK = ["images", "install", "pull-request", "features", "native"]
 STANDARD = QUICK + [
     "configuration",
     "edge-cases",
+    "options",
     "merge-requests",
     "reporters",
     "performance",
@@ -288,10 +289,11 @@ def build_jobs(scenario, state):
         if level != "quick":
             platforms |= {"linux-arm": LINUX_ARM, "macos": MACOS}
         return [job(f"native-{name}", system) for name, system in platforms.items()]
-    if scenario == "edge-cases":
+    if scenario in ("edge-cases", "options"):
+        prefix = scenario.split("-")[0]
         platforms = {"linux": LINUX, "windows": WINDOWS, "macos": MACOS}
-        return [job("edge-docker", mode="docker")] + [
-            job(f"edge-native-{name}", system, mode="native")
+        return [job(f"{prefix}-docker", mode="docker")] + [
+            job(f"{prefix}-native-{name}", system, mode="native")
             for name, system in platforms.items()
         ]
     if scenario == "hooks":
