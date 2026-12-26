@@ -234,6 +234,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **`SHOW_ELAPSED_TIME: false`** hides the elapsed time. It is displayed by default, as before
     - **`CONSOLE_REPORTER_SECTIONS: false`** also works in `.mega-linter.yml`, not only as an environment variable
     - **`LOG_LEVEL`** only changes the console: `megalinter.log` is always complete
+  - **Default values** corrected in the documentation, the auto-completion of the editors and `mega-linter-runner --list-vars`. The behavior does not change. Fixes [#10131](https://github.com/oxsecurity/megalinter/issues/10131)
+    - File names: `LOG_FILE` is `megalinter.log`, `SARIF_REPORTER_FILE_NAME` is `megalinter-report.sarif`, `MARKDOWN_SUMMARY_REPORTER_FILE_NAME` is `megalinter-report.md`
+    - `GITHUB_STATUS_REPORTER` and `PRINT_ALL_FILES` are `false`, `IGNORE_GITIGNORED_FILES` and `SPELL_CSPELL_ANALYZE_FILE_NAMES` are `true`
+    - `JAVASCRIPT_DEFAULT_STYLE` and `TYPESCRIPT_DEFAULT_STYLE` are `standard`
+    - `SECURITY_SUGGESTIONS` is deprecated: it has no effect since v10.0.0
   - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
     - To accept the errors you have today without failing, set it to that number plus one
     - The schema description now says so too, and no existing configuration changes meaning

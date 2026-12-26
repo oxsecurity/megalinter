@@ -1,11 +1,11 @@
 ---
 title: SARIF Reporter for MegaLinter
-description: Generates SAST results in SARIF format within a file named mega-linter-report.sarif, located in report folder
+description: Generates SAST results in SARIF format within a file named megalinter-report.sarif, located in report folder
 ---
 
 # SARIF Reporter (beta)
 
-Generates a full execution log in SARIF format within a file named **mega-linter-report.sarif** , located in report folder.
+Generates a full execution log in SARIF format within a file named **megalinter-report.sarif** , located in report folder.
 
 Note: Only linters able to handle SARIF will provide output in the aggregated SARIF file.
 
