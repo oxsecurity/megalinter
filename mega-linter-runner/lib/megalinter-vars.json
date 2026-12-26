@@ -30534,7 +30534,7 @@
       "type": "boolean",
       "title": "Show elapsed time",
       "description": "Displays elapsed time for each linter in reports",
-      "default": false,
+      "default": true,
       "category": "GENERAL",
       "section": "OUTPUT"
     },

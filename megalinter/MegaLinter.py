@@ -181,8 +181,7 @@ class Megalinter:
         self.check_removed_linters_references()
         self.apply_fixes = config.get_list(self.request_id, "APPLY_FIXES", "none")
         self.show_elapsed_time = (
-            config.get(self.request_id, "SHOW_ELAPSED_TIME", "false") == "true"
-            or config.get(self.request_id, "LOG_LEVEL", "DEBUG") == "DEBUG"
+            config.get(self.request_id, "SHOW_ELAPSED_TIME", "true") == "true"
         )
         # In case SARIF is active, convert results into human readable text for logs
         self.sarif_to_human = (
@@ -257,7 +256,7 @@ class Megalinter:
         self.compute_file_extensions()
         # Load MegaLinter reporters
         self.load_reporters()
-        logging.info(log_section_end("megalinter-init"))
+        logging.info(log_section_end(self.request_id, "megalinter-init"))
 
     # Collect files, run linters on them and write reports
     def run(self):
@@ -271,6 +270,7 @@ class Megalinter:
         # Collect files for each identified linter
         logging.info(
             log_section_start(
+                self.request_id,
                 "megalinter-file-listing",
                 "MegaLinter now collects the files to analyse",
             )

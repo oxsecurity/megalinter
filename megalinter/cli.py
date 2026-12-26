@@ -353,6 +353,8 @@ def choose_native_linters(arguments, prerun_report, configured):
 def command_setup(arguments):
     workspace = prepare_environment(arguments)
     mega_linter = run_native_prerun()
+    # LOG_LEVEL of the repository must not hide the linters proposed below
+    show_all_messages()
     config_file = config_writer.find_config_file(workspace)
     configured = config_writer.read_configured_linters(config_file)
     keys = choose_native_linters(arguments, mega_linter.prerun_report, configured)
@@ -540,7 +542,10 @@ def command_uninstall_hooks(arguments):
 # Loading MegaLinter applies the LOG_LEVEL of the repository, which must not hide what the
 # user is asked to approve
 def show_all_messages():
-    logging.getLogger().setLevel(logging.INFO)
+    logger = logging.getLogger()
+    logger.setLevel(logging.INFO)
+    for handler in logger.handlers:
+        handler.setLevel(logging.NOTSET)
 
 
 def command_approve_repo(arguments, optional=False):

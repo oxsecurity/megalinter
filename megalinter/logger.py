@@ -33,7 +33,10 @@ def initialize_logger(mega_linter):
         else logging.INFO
     )
 
+    # The log file is complete whatever the level: LOG_LEVEL only makes the console quieter
+    file_level = min(logging_level, logging.INFO)
     handler_stream = logging.StreamHandler(sys.stdout)
+    handler_stream.setLevel(logging_level)
     if config.get(
         mega_linter.request_id, "LOG_FILE", ""
     ) == "none" or not utils.can_write_report_files(mega_linter):
@@ -58,7 +61,7 @@ def initialize_logger(mega_linter):
         handler_file = logging.FileHandler(log_file, "w", "utf-8")
         logging.basicConfig(
             force=True,
-            level=logging_level,
+            level=file_level,
             format="%(message)s",
             handlers=[
                 handler_file,
@@ -146,7 +149,11 @@ def display_header(mega_linter):
     logging.info("The MegaLinter documentation can be found at:")
     logging.info(" - " + ML_DOC_URL)
     logging.info(utils.format_hyphens(""))
-    logging.info(log_section_start("megalinter-init", "MegaLinter initialization"))
+    logging.info(
+        log_section_start(
+            mega_linter.request_id, "megalinter-init", "MegaLinter initialization"
+        )
+    )
     logging.info(f"MegaLinter will analyze workspace [{mega_linter.workspace}]")
     if config.get(None, "GITHUB_REPOSITORY", "") != "":
         logging.info("GITHUB_REPOSITORY: " + config.get(None, "GITHUB_REPOSITORY", ""))
