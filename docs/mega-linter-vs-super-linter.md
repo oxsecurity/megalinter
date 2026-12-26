@@ -26,6 +26,9 @@ This page compares **Super-Linter v9.0.0** with **MegaLinter v11** (in beta at t
 
 - You want a **smaller all-in-one image** than the main MegaLinter image
 - You prefer a **curated list of linters** that limits overlapping checks
+- You prefer a **much smaller codebase** to audit: a few thousand lines of Bash
+- You want **Prettier** to format CSS, HTML, Markdown, GraphQL and Vue, or fixes from **ansible-lint**, **Clippy** and **editorconfig-checker**
+- You want formatting errors to **fail the build** without any setting
 - You need a tool that MegaLinter does not embed: **commitlint**, **pre-commit** hooks, **google-java-format**, **Rustfmt**, **scalafmt**, **textlint**, **GoReleaser** check, **renovate-config-validator** or **ASL Validator**
 - You want **ESLint plugins for React and accessibility** ready to use in the image
 - You need the permissive **MIT license** (MegaLinter is under [AGPL-3.0](https://github.com/oxsecurity/megalinter/blob/main/LICENSE))
@@ -44,11 +47,20 @@ This page compares **Super-Linter v9.0.0** with **MegaLinter v11** (in beta at t
 
 Both embed the most common tools: ESLint, Prettier, Biome, Ruff, Pylint, Black, golangci-lint, ShellCheck, shfmt, RuboCop, Clippy, Checkstyle, Hadolint, mypy, actionlint, zizmor, TFLint, Trivy, Checkov, jscpd and many others.
 
-| Only in Super-Linter                                                                                                                                                                                                           | Only in MegaLinter (examples)                                                                                                                                                                                                                                                                                                                                    |
-|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| commitlint, pre-commit, google-java-format, Rustfmt, scalafmt, textlint, GoReleaser check, renovate-config-validator, ASL Validator, Gitleaks ([replaced by Betterleaks](descriptors/repository_betterleaks.md) in MegaLinter) | **Languages**: Bicep, Robot Framework, Salesforce, Raku, reStructuredText, Swift, VB.NET<br/>**Tools**: PMD, detekt, Pyright, ty, Bandit, cppcheck, Roslynator, CSharpier<br/>**Security**: Semgrep, Grype, Syft, OSV-Scanner, TruffleHog, Kingfisher, Secretlint, DevSkim, Kubescape<br/>**Documentation**: CSpell, Typos, Vale, proselint, Lychee link checker |
+| Only in Super-Linter                                                                                                                                                     | Only in MegaLinter (examples)                                                                                                                                                                                                                                                                                                                                    |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| commitlint, CoffeeScript (coffeelint), pre-commit, google-java-format, Rustfmt, scalafmt, textlint, GoReleaser check, renovate-config-validator, ASL Validator, Gitleaks | **Languages**: Bicep, Robot Framework, Salesforce, Raku, reStructuredText, Swift, VB.NET<br/>**Tools**: PMD, detekt, Pyright, ty, Bandit, cppcheck, Roslynator, CSharpier<br/>**Security**: Semgrep, Grype, Syft, OSV-Scanner, TruffleHog, Kingfisher, Secretlint, DevSkim, Kubescape<br/>**Documentation**: CSpell, Typos, Vale, proselint, Lychee link checker |
 
 The full list is in [supported linters](supported-linters.md). More linters can be added with [plugins](plugins.md) in MegaLinter, and with pre-commit hooks in Super-Linter.
+
+## Tools MegaLinter no longer ships
+
+MegaLinter [removes tools](removed-linters.md) that are no longer maintained or that carry security risks. Super-Linter v9.0.0 still ships these ones:
+
+| Tool       | Why MegaLinter removed it                                                                                                   | In MegaLinter                                        |
+|------------|-----------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| Gitleaks   | Its author now only releases security patches, and moved to [Betterleaks](https://github.com/betterleaks/betterleaks) (v10) | [Betterleaks](descriptors/repository_betterleaks.md) |
+| coffeelint | CoffeeScript tooling is discontinued (v11)                                                                                  | None                                                 |
 
 ## Image sizes
 
@@ -73,6 +85,7 @@ We do not publish a run duration benchmark between the two tools, as it depends 
 |----------------------------|--------------------------------------------------------|-----------------------------------------------------------------------------------|
 | Activation                 | One `FIX_<LANGUAGE>` variable per linter               | One [`APPLY_FIXES`](config-apply-fixes.md) variable, for all or a list of linters |
 | Commit and push            | With your own workflow step (documented in its README) | Included in the generated workflows, can also open a pull request                 |
+| Formatting errors          | Fail the run                                           | Warnings by default: set `FORMATTERS_DISABLE_ERRORS: false` to fail the run       |
 | Azure Pipelines, Bitbucket | With your own step                                     | [Updated sources reporter](reporters/UpdatedSourcesReporter.md)                   |
 
 ## Reports and CI platforms
@@ -123,3 +136,9 @@ You can also replace `super-linter/super-linter@v9` by `oxsecurity/megalinter@v1
 | `FIX_<LANGUAGE>`                                                                 | Not read: use [`APPLY_FIXES`](config-apply-fixes.md)                                                                              |
 
 Expect different results on the first run: linters, default rules and configuration file names are not all the same.
+
+## Other comparisons
+
+- [MegaLinter vs pre-commit and prek](mega-linter-vs-pre-commit.md)
+- [MegaLinter vs Qlty](mega-linter-vs-qlty.md)
+- [MegaLinter vs Trunk Code Quality](mega-linter-vs-trunk.md)

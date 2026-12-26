@@ -4387,11 +4387,10 @@ def copy_md_file(source_file, target_file):
 # Introduction of the README, and description of the documentation site
 def update_welcome_phrase(linters_by_type):
     welcome_phrase = (
-        "MegaLinter is an **open-source** tool for **CI/CD workflows** "
-        + "that analyzes the **consistency of your "
-        + "code**, **IaC**, **configuration**, and **scripts** in your repository "
-        + "to **ensure all your project sources are clean and formatted**, no matter which IDE or toolbox is used by "
-        + "your developers. Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
+        "**One command to lint your whole repository, for you and your coding agent.**\n\n"
+        + "MegaLinter is a free and **open-source** tool that lints and formats "
+        + "**code**, **IaC**, **configuration** and **scripts**, in your CI or on your machine. "
+        + "Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
         + f"Supports [**{count_active_linters(linters_by_type['language'])}** languages]"
         + f"({DOCS_URL_ROOT}/supported-linters.md#languages), "
         + f"[**{count_active_linters(linters_by_type['format'])}** formats]"

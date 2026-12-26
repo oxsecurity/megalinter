@@ -542,6 +542,8 @@
         "columnseprule",
         "commandline",
         "commitlint",
+        "prek",
+        "qlty",
         "commentjson",
         "commmands",
         "commondir",
