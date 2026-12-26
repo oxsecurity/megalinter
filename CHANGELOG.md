@@ -254,6 +254,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - `web/(dist|vendor)/` used to forward the whole `web` folder, so `web/src` was no longer scanned: it now forwards `web/dist` and `web/vendor`
     - `build/.*\.js` no longer forwards `build`
     - Separator classes such as `[\\/]` are read as `/`
+  - **`VALIDATE_ALL_CODEBASE: false`**: changed files whose name contains **accents or other non-ASCII characters** (`café.py`) are now linted. Before, they were skipped without any message. Fixes [#10125](https://github.com/oxsecurity/megalinter/issues/10125)
+    - When MegaLinter lints a **folder of the repository** (`DEFAULT_WORKSPACE`), its changed files are now linted too: before, none of them was
+    - `IGNORE_GITIGNORED_FILES` now also applies to these file names and folders
   - **Broken symbolic links** are no longer sent to the linters: black, for example, failed on them without checking the other files, and `IGNORE_GENERATED_FILES: true` stopped the whole run. The log lists the ones left out. Fixes [#10137](https://github.com/oxsecurity/megalinter/issues/10137)
   - **Custom flavors including `REPOSITORY_KINGFISHER` build again**: they failed with `Fail-closed verification requires GitHub CLI (gh)` since a change in the kingfisher installer. Fixes [#9992](https://github.com/oxsecurity/megalinter/issues/9992)
   - **PYTHON_PYLINT no longer fails with `E0015 Unrecognized option found: suggestion-mode`** on repositories without their own pylint configuration: MegaLinter's default `.pylintrc` no longer sets the option pylint 4 removed ([#8419](https://github.com/oxsecurity/megalinter/issues/8419))

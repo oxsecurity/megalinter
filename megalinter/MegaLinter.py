@@ -1207,14 +1207,14 @@ class Megalinter:
                         "- Excluding .gitignored files ["
                         + str(len(ignored_files))
                         + "]: "
-                        + ", ".join(ignored_files)
+                        + ", ".join(map(printable_name, ignored_files))
                     )
                 else:
                     logging.info(
                         "- Excluding .gitignored files ["
                         + str(len(ignored_files))
                         + "]: "
-                        + ", ".join(ignored_files[0:10])
+                        + ", ".join(map(printable_name, ignored_files[0:10]))
                         + (",…(full list in DEBUG)" if len(ignored_files) > 10 else "")
                     )
             except git.InvalidGitRepositoryError as git_err:
@@ -1310,10 +1310,15 @@ class Megalinter:
                     "git diff mode available"
                 )
                 raise
+        diff_options = ["--name-only", "-z"]
+        repo_root = os.path.realpath(self.github_workspace)
+        if self.git_directory() != repo_root:
+            sub_directory = os.path.relpath(self.git_directory(), repo_root)
+            diff_options += [f"--relative={sub_directory.replace(os.sep, '/')}/"]
         # Make git diff to list files (and exclude symlinks)
         try:
             # Use optimized way from https://github.com/oxsecurity/megalinter/pull/3472
-            diff = repo.git.diff(f"{default_branch_remote}...", name_only=True)
+            diff = repo.git.diff(f"{default_branch_remote}...", *diff_options)
         except Exception as e7:
             # Use previous way as fallback
             logging.warning("Git diff error: " + str(e7))
@@ -1322,8 +1327,9 @@ class Megalinter:
             )
             logging.warning("See https://github.com/oxsecurity/megalinter/pull/3472")
             logging.warning("Using fallback without merge-base...")
-            diff = repo.git.diff(default_branch_remote, name_only=True)
-        logging.info(f"Modified files:\n{diff}")
+            diff = repo.git.diff(default_branch_remote, *diff_options)
+        diff_files = split_git_names(diff)
+        logging.info("Modified files:\n" + "\n".join(map(printable_name, diff_files)))
         # Prune files located inside excluded directories so that
         # EXCLUDED_DIRECTORIES / ADDITIONAL_EXCLUDED_DIRECTORIES behave the
         # same in changed-files mode as in full-codebase mode (see #8360).
@@ -1331,7 +1337,7 @@ class Megalinter:
             utils.get_excluded_directories(self.request_id)
         )
         all_files = list()
-        for diff_line in diff.splitlines():
+        for diff_line in diff_files:
             if self._is_in_excluded_directory(diff_line, excluded_directories):
                 continue
             if os.path.isfile(
@@ -1378,12 +1384,11 @@ class Megalinter:
         return False
 
     # Workspace-relative directories reported as ignored by git ls-files
-    # --directory ("dir/**" entries, relative to the repository root). The ones
-    # inside an excluded directory (ex: packages/a/node_modules) are already
-    # forwarded through its name. Capped, shallowest first, as every directory
-    # becomes a value in the linters command lines or generated configs
+    # --directory ("dir/**" entries). The ones inside an excluded directory
+    # (ex: packages/a/node_modules) are already forwarded through its name.
+    # Capped, shallowest first, as every directory becomes a value in the
+    # linters command lines or generated configs
     def get_gitignored_directories(self, ignored_files):
-        repo_root = os.path.realpath(self.github_workspace)
         excluded_directories = utils.get_excluded_directories(self.request_id)
         gitignored_directories = sorted(
             (
@@ -1391,7 +1396,7 @@ class Megalinter:
                 for gitignored_dir in utils.normalize_excluded_directories(
                     os.path.realpath(self.workspace),
                     [
-                        os.path.join(repo_root, ignored_file[: -len("/**")])
+                        os.path.join(self.git_directory(), ignored_file[: -len("/**")])
                         for ignored_file in ignored_files
                         if ignored_file.endswith("/**")
                     ],
@@ -1461,10 +1466,10 @@ class Megalinter:
         if sys.platform != "win32":
             execute_kwargs["kill_after_timeout"] = GIT_LS_FILES_TIMEOUT_SECONDS
         try:
-            tracked_files = (
-                git.Repo(repo_root)
-                .git.execute(["git", "ls-files"], **execute_kwargs)
-                .splitlines()
+            tracked_files = split_git_names(
+                git.Repo(repo_root).git.execute(
+                    ["git", "ls-files", "-z"], **execute_kwargs
+                )
             )
         except Exception as git_err:
             logging.warning(f"Unable to list git tracked files ({str(git_err)})")
@@ -1541,9 +1546,27 @@ class Megalinter:
         )
         return all_files
 
+    # Folder where git lists files: the workspace when it is in the repository, so that the names
+    # are relative to it, as the ones of list_files_all()
+    def git_directory(self):
+        repo_root = os.path.realpath(self.github_workspace)
+        workspace = os.path.realpath(self.workspace)
+        return workspace if config.is_inside_folder(workspace, repo_root) else repo_root
+
     def list_git_ignored_files(self):
-        dirpath = os.path.realpath(self.github_workspace)
-        repo = git.Repo(dirpath)
+        repo_root = os.path.realpath(self.github_workspace)
+        repo_git = git.Repo(repo_root).git
+        execute_kwargs = {}
+        if self.git_directory() != repo_root:
+            repo_git = git.Git(self.git_directory())
+            # Run by a git hook: GIT_DIR can be relative to the root of the repository, and with
+            # GIT_DIR alone (linked worktree), git takes the current folder for this root, and
+            # misses its .gitignore
+            if "GIT_DIR" in os.environ:
+                execute_kwargs["env"] = {
+                    name: os.path.join(repo_root, os.environ.get(name, ""))
+                    for name in ("GIT_DIR", "GIT_WORK_TREE")
+                }
         # Convert workspace-absolute paths to relative ones and drop paths
         # outside the workspace: git rejects pathspecs outside the repository
         excluded_dirs = self._normalize_excluded_directories(
@@ -1569,23 +1592,25 @@ class Megalinter:
         # GitPython does not support kill_after_timeout on Windows, and the
         # hang only occurs inside Linux containers anyway, so the timeout is
         # only applied on non-Windows platforms.
-        execute_kwargs = {}
         if sys.platform != "win32":
             execute_kwargs["kill_after_timeout"] = GIT_LS_FILES_TIMEOUT_SECONDS
         try:
-            ignored_files = repo.git.execute(
-                [
-                    "git",
-                    "ls-files",
-                    "--exclude-standard",
-                    "--ignored",
-                    "--others",
-                    "--cached",
-                    "--directory",
-                    *pathspec_excludes,
-                ],
-                **execute_kwargs,
-            ).splitlines()
+            ignored_files = split_git_names(
+                repo_git.execute(
+                    [
+                        "git",
+                        "ls-files",
+                        "-z",
+                        "--exclude-standard",
+                        "--ignored",
+                        "--others",
+                        "--cached",
+                        "--directory",
+                        *pathspec_excludes,
+                    ],
+                    **execute_kwargs,
+                )
+            )
         except git.GitCommandError as git_err:
             # On timeout, GitPython kills the process and raises GitCommandError
             # with "Timeout: the command ... did not complete in N secs." in
@@ -1599,8 +1624,13 @@ class Megalinter:
                     "Adding heavy folders to ADDITIONAL_EXCLUDED_DIRECTORIES can help avoid it."
                 ) from git_err
             raise
-        ignored_files = map(lambda x: x + "**" if x.endswith("/") else x, ignored_files)
-        ignored_files = sorted(list(ignored_files))
+        # "./" or "../": the workspace itself is ignored, but it is the folder to lint
+        ignored_files = [
+            name + "**" if name.endswith("/") else name
+            for name in ignored_files
+            if not name.startswith(("./", "../"))
+        ]
+        ignored_files = sorted(ignored_files)
         # If there are more than 300 ignored files, advise to add more excluded
         # directories using variable ADDITIONAL_EXCLUDED_DIRECTORIES, to improve performances
         if len(ignored_files) > 300:
@@ -1615,7 +1645,7 @@ class Megalinter:
                         ignored_files_by_dir.get(top_level_dir, 0) + 1
                     )
             heavy_dirs = [
-                f"{directory} ({count} files)"
+                f"{printable_name(directory)} ({count} files)"
                 for directory, count in sorted(
                     ignored_files_by_dir.items(), key=lambda item: item[1], reverse=True
                 )[0:5]
@@ -1800,3 +1830,15 @@ class Megalinter:
         if self.has_git_extraheader is True:
             repo = git.Repo(os.path.realpath(self.github_workspace))
             repo.config_writer().set_value("http", "extraheader", "").release()
+
+
+# Names printed by git with -z. Without it, git escapes and quotes the names holding other
+# characters than ASCII ones, and these files would not be found
+def split_git_names(output):
+    return [name for name in output.split("\0") if name]
+
+
+# A file name can hold line breaks: written as is in the log, the next line could be a command
+# for the CI platform (ex: ::error::)
+def printable_name(name):
+    return name if name.isprintable() else repr(name)
