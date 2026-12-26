@@ -3,6 +3,7 @@
 # Usage: python .automation/comment-banners/render_banners.py [--browser <path to Edge or Chrome>]
 import argparse
 import logging
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,13 +21,14 @@ HEIGHT = 180
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Renders the comment banners")
     parser.add_argument("--browser", help="Path to Microsoft Edge or Google Chrome")
     arguments = parser.parse_args()
     browser = find_browser(arguments.browser)
     with tempfile.TemporaryDirectory() as work_dir:
         for source, image in BANNERS.items():
             output = IMAGES_DIR / image
+            screenshot = Path(work_dir) / image
             subprocess.run(
                 [
                     browser,
@@ -37,15 +39,17 @@ def main():
                     "--force-device-scale-factor=1",
                     # Transparent around the rounded corners
                     "--default-background-color=00000000",
-                    f"--user-data-dir={Path(work_dir) / 'profile'}",
+                    f"--user-data-dir={Path(work_dir) / Path(source).stem}",
                     f"--window-size={WIDTH},{HEIGHT}",
                     "--timeout=15000",
-                    f"--screenshot={output}",
+                    f"--screenshot={screenshot}",
                     (HERE / source).as_uri(),
                 ],
                 capture_output=True,
                 check=True,
             )
+            # The browser can exit 0 and write nothing: the move then fails
+            shutil.move(screenshot, output)
             logging.info(f"Written {output.relative_to(REPO_HOME)}")
 
 

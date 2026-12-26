@@ -5,77 +5,45 @@
     <meta charset="utf-8" />
     <meta name="description" content="OX Security banner of the MegaLinter comments, rendered by render_banners.py" />
     <title>MegaLinter is provided by OX Security</title>
+    <link rel="stylesheet" href="theme.css" />
     <style>
-      @font-face {
-        font-family: "Satoshi";
-        src: url("../../docs/assets/fonts/Satoshi-500.woff2") format("woff2");
-        font-weight: 500;
-      }
-      @font-face {
-        font-family: "Satoshi";
-        src: url("../../docs/assets/fonts/Satoshi-700.woff2") format("woff2");
-        font-weight: 700;
-      }
-      html,
-      body {
-        margin: 0;
-        width: 1660px;
-        height: 180px;
-        overflow: hidden;
-        background: transparent;
-        font-family: "Satoshi", sans-serif;
-        color: #061c37;
-      }
-      /* Colors and shapes of https://www.ox.security: off-white, navy, hero gradient, square-cornered buttons */
       .banner {
-        box-sizing: border-box;
-        display: flex;
-        align-items: center;
-        width: 1660px;
-        height: 180px;
-        padding: 0 58px;
-        border: 3px solid transparent;
-        border-radius: 28px;
-        background:
-          linear-gradient(100deg, #f7f7ff 0%, #f7f7ff 56%, rgba(247, 247, 255, 0) 100%) padding-box,
-          linear-gradient(100deg, #f7f7ff 56%, #d9dcff 74%, #eed3fa 88%, #d1f1f2 100%) padding-box,
-          linear-gradient(100deg, #1c37ed 0%, #4e46ef 30%, #9164f0 60%, #e8a2f3 84%, #7fd8dc 100%) border-box;
-      }
-      .text {
-        font-size: 38px;
-        font-weight: 500;
-        white-space: nowrap;
+        padding-left: 58px;
+        background: #f7f7ff;
+        box-shadow: inset 0 0 0 2px #dcdffb;
+        color: #061c37;
+        font-size: 42px;
       }
       img {
-        height: 52px;
-        margin-left: 28px;
-        filter: url(#navy);
+        height: 72px;
+        margin-left: 30px;
+      }
+      .hero {
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 600px;
+        height: 180px;
+        border-radius: 32px;
       }
       .button {
-        margin-left: auto;
-        padding: 0 44px;
+        padding: 0 48px;
         border-radius: 14px;
-        background: #061c37;
-        color: #ffffff;
+        background: #c6f43c;
         font-size: 36px;
         font-weight: 700;
         line-height: 94px;
-        white-space: nowrap;
       }
     </style>
   </head>
   <body>
-    <!-- Paints the white wordmark of the documentation in navy -->
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <filter id="navy" color-interpolation-filters="sRGB">
-        <feFlood flood-color="#061c37" />
-        <feComposite in2="SourceAlpha" operator="in" />
-      </filter>
-    </svg>
     <div class="banner">
-      <span class="text">MegaLinter is provided by</span>
-      <img src="../../docs/assets/images/ox-security-logo-white.png" alt="OX Security" />
-      <span class="button">Learn more &#8594;</span>
+      MegaLinter is provided by
+      <img src="ox-logo.svg" alt="OX Security" />
+      <div class="hero"><span class="button">Learn more &#8594;</span></div>
     </div>
   </body>
 </html>

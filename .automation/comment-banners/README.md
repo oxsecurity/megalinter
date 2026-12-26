@@ -7,12 +7,15 @@ and job summaries:
 |------------------------|--------------------------------|--------------------------|
 | `ox-banner-light.html` | `ox-banner-light.png`          | MegaLinter v11 and later |
 
+`theme.css` holds the colors and shapes of [ox.security](https://www.ox.security/?ref=megalinter), and
+`ox-logo.svg` is the logo of its header.
+
 MegaLinter v8.4 to v10 load `ox-banner.png` from the `main` branch, so changing that file changes
 the comments of the versions already released.
 
 ## Render
 
-Needs Microsoft Edge or Google Chrome:
+Needs Microsoft Edge or Google Chrome, and the Python dev requirements (`pillow`, `markdown`):
 
 ```shell
 python .automation/comment-banners/render_banners.py

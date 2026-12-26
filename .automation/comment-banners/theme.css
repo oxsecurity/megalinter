@@ -1,0 +1,42 @@
+/* Colors and shapes of https://www.ox.security: hero gradient, lime button, Satoshi font */
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../docs/assets/fonts/Satoshi-500.woff2") format("woff2");
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../docs/assets/fonts/Satoshi-700.woff2") format("woff2");
+  font-weight: 700;
+}
+
+html,
+body {
+  margin: 0;
+  width: 1660px;
+  height: 180px;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Satoshi", sans-serif;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.banner {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 1660px;
+  height: 180px;
+  border-radius: 32px;
+  overflow: hidden;
+}
+
+.hero {
+  background:
+    radial-gradient(ellipse 46% 130% at 0% 105%, #8fe0dc 0%, rgb(110 190 225 / 75%) 40%, rgb(70 110 245 / 0%) 100%),
+    radial-gradient(ellipse 75% 120% at 78% 118%, #f0a5f2 0%, rgb(205 120 240 / 85%) 38%, rgb(120 90 245 / 0%) 100%),
+    linear-gradient(180deg, #1733eb 0%, #2f4cf5 55%, #6a5af5 100%);
+}
