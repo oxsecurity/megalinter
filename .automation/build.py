@@ -4301,7 +4301,6 @@ def build_trivy_db_config_schema_variables(linter, title_prefix):
             continue
         default_value = variable["default_value"]
         variable_schema = {
-            "$id": f"#/properties/{variable['name']}",
             "description": f"{linter.name}: {variable['description']}",
             "title": (
                 f"{title_prefix}{linter.name}: "
