@@ -637,20 +637,15 @@ class Megalinter:
                 + DEFAULT_DOCKER_WORKSPACE_DIR
             )
             return github_workspace + DEFAULT_DOCKER_WORKSPACE_DIR
-        # Docker run without override of DEFAULT_WORKSPACE
+        # Docker run with DEFAULT_WORKSPACE relative to the mounted folder
         elif default_workspace != "" and os.path.isdir(
             DEFAULT_DOCKER_WORKSPACE_DIR + os.path.sep + default_workspace
         ):
             logging.debug(
-                "[Context] Docker run without override of DEFAULT_WORKSPACE"
-                f" - {default_workspace}{DEFAULT_DOCKER_WORKSPACE_DIR}{os.path.sep + default_workspace}"
+                "[Context] Docker run with DEFAULT_WORKSPACE in the mounted folder"
+                f" - {DEFAULT_DOCKER_WORKSPACE_DIR}{os.path.sep + default_workspace}"
             )
-            return (
-                default_workspace
-                + DEFAULT_DOCKER_WORKSPACE_DIR
-                + os.path.sep
-                + default_workspace
-            )
+            return DEFAULT_DOCKER_WORKSPACE_DIR + os.path.sep + default_workspace
         # Docker run with override of DEFAULT_WORKSPACE for test cases
         elif default_workspace != "" and os.path.isdir(default_workspace):
             logging.debug(
@@ -1614,15 +1609,17 @@ class Megalinter:
         return ignored_files
 
     def initialize_output(self):
-        self.report_folder = config.get(
+        # An empty value (unset CI variable) is ignored: joined to the workspace, it would be the
+        # workspace itself, and CLEAR_REPORT_FOLDER would delete the sources
+        self.report_folder = config.get_first_var_set(
             self.request_id,
-            "REPORT_OUTPUT_FOLDER",
-            config.get(
-                self.request_id,
-                "OUTPUT_FOLDER",
-                self.github_workspace + os.path.sep + DEFAULT_REPORT_FOLDER_NAME,
-            ),
+            ["REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER"],
+            self.github_workspace + os.path.sep + DEFAULT_REPORT_FOLDER_NAME,
         )
+        # A relative folder is in the workspace: the current folder is / in Docker images, and the
+        # reports would be lost with the container
+        if utils.can_write_report_files(self):
+            self.report_folder = os.path.join(self.github_workspace, self.report_folder)
         # Manage case when output is sent as argument.
         if self.arg_output is not None:
             if ".sarif" in self.arg_output:

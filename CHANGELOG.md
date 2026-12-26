@@ -238,6 +238,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **`skip fix` in a commit message now stops MegaLinter from applying its fixes on pull requests**, as it already did on pushes: with the default `APPLY_FIXES_EVENT: pull_request`, the bot committed its fixes even when the last commit of the branch said `skip fix`
     - New workflows generated with `npx mega-linter-runner --install` include the fix
     - In an existing `.github/workflows/mega-linter.yml`, add the `Check skip fix in last commit message` step (`id: skipfix`) after `Checkout Code`, and replace `!contains(github.event.head_commit.message, 'skip fix')` with `steps.skipfix.outputs.skip != 'true'` in the four fix steps, see [GitHub Action installation](https://megalinter.io/latest/install-github/)
+  - **Relative paths in Docker** start from your repository. Fixes [#10135](https://github.com/oxsecurity/megalinter/issues/10135)
+    - **`REPORT_OUTPUT_FOLDER: quality/reports`** writes the reports in this folder of the repository: before, they were lost with the container
+    - **`DEFAULT_WORKSPACE: services/api`** lints this folder: before, nothing was linted
+    - With both, and without `GITHUB_WORKSPACE`, the reports are in `services/api/quality/reports`
   - **Pre-commands with `venv` and `cwd: workspace`** now run in your workspace: `pip install -r api/requirements.txt` with `venv: mypy` no longer fails with `No such file or directory`, and no longer stops the run with `continue_if_failed: false`
   - **zizmor** findings now reach the SARIF report and GitHub code scanning when `APPLY_FIXES` is active: the message `zizmor --fix` prints in the middle of its SARIF output no longer makes MegaLinter drop it
   - **zizmor and TFLint no longer fail with a 401** from GitHub when the CI passes `GITHUB_TOKEN` to MegaLinter without unsecuring it: a hidden token (`HIDDEN_BY_MEGALINTER`) is no longer sent to the tools

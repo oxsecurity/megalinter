@@ -331,10 +331,13 @@ def drop_repository_executables(runtime_config, trusted_values):
 # from, change the PATH of the linters, give them the secrets of the environment, or have
 # reports written (and CLEAR_REPORT_FOLDER applied) anywhere on the machine
 def drop_repository_host_settings(runtime_config, trusted_values, workspace):
+    # Folder initialize_output resolves a relative report folder from
+    report_base = trusted_values.get("GITHUB_WORKSPACE", workspace)
     dropped = sorted(
         key
         for key, value in runtime_config.items()
-        if key not in trusted_values and is_host_setting(key, value, workspace)
+        if key not in trusted_values
+        and is_host_setting(key, value, workspace, report_base)
     )
     if len(dropped) > 0:
         logging.warning(
@@ -346,7 +349,7 @@ def drop_repository_host_settings(runtime_config, trusted_values, workspace):
     return {key: value for key, value in runtime_config.items() if key not in dropped}
 
 
-def is_host_setting(key, value, workspace):
+def is_host_setting(key, value, workspace, report_base=None):
     if (
         key.upper() in HOST_VARIABLES
         or HOST_VARIABLE_REGEX.search(key)
@@ -354,21 +357,23 @@ def is_host_setting(key, value, workspace):
     ):
         return True
     if key in REPORT_FOLDER_VARIABLES:
-        return not is_safe_report_folder(value, workspace)
+        return not is_safe_report_folder(value, workspace, report_base)
     if REPORT_PATH_VARIABLE_REGEX.search(key):
         return not is_relative_inside(value)
     return False
 
 
 # Strictly inside the workspace, symbolic links resolved, and not in a .git folder (its
-# own one, or the one of a repository cloned in a subfolder)
-def is_safe_report_folder(value, workspace):
+# own one, or the one of a repository cloned in a subfolder). A relative folder starts from
+# report_base, which can be another folder than the workspace (GITHUB_WORKSPACE)
+def is_safe_report_folder(value, workspace, report_base=None):
     if str(value).lower() in ("none", "false"):
         return True
     if workspace is None:
         return False
     root = os.path.realpath(workspace)
-    folder = os.path.realpath(str(value))
+    base = workspace if report_base is None else report_base
+    folder = os.path.realpath(os.path.join(base, str(value)))
     try:
         relative = os.path.relpath(folder, root)
     except ValueError:  # Another drive on Windows
