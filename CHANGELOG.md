@@ -248,6 +248,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **MegaLinter now warns when the file named in `<LINTER_KEY>_CONFIG_FILE` is not found**, instead of silently running the linter with its own defaults
     - Example: `PYTHON_RUFF_CONFIG_FILE: .ruff-ci.toml` with no `.ruff-ci.toml` in the repository root, `.github/linters` or `.config`
     - The warning appears in the linter's section of the log: commit the file or fix the value
+  - **GitLab**: the summary is always posted on **the right merge request**, and its labels are found. Before, on a self-managed GitLab, it could be written on another merge request of the project, or nowhere. Fixes [#10144](https://github.com/oxsecurity/megalinter/issues/10144)
+    - Jenkins multibranch pipelines with GitLab now receive the comment too
   - **E-mail Reporter** now shows **`EMAIL_REPORTER_SENDER`** as the sender of the message: the `From` header was always `mega-linter@gmail.com`, which SMTP servers can refuse or mark as spam
   - **`JSON_REPORTER: true` no longer crashes** with the full MegaLinter image when it suggests a flavor: the run ended without writing `mega-linter-report.json`
   - **More secrets hidden** from `LOG_LEVEL: DEBUG` logs and from linter processes, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables)

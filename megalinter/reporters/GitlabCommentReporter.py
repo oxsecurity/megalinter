@@ -139,20 +139,16 @@ class GitlabCommentReporter(Reporter):
             # Get merge request
             try:
                 mr = project.mergerequests.get(gitlab_merge_request_id)
-            except gitlab.GitlabGetError:
-                gitlab_merge_request_id = ci_provider.get_pr_number_fallback()
-                try:
-                    mr = project.mergerequests.get(gitlab_merge_request_id)
-                except gitlab.GitlabGetError as e:
-                    logging.warning(
-                        "[Gitlab Comment Reporter] No merge request has been found with "
-                        f"id {gitlab_merge_request_id}, so no comment has been posted\n"
-                    )
-                    self.display_auth_error(e)
-                    return
-                except Exception as e:
-                    self.display_auth_error(e)
-                    return
+            except gitlab.GitlabGetError as e:
+                logging.warning(
+                    "[Gitlab Comment Reporter] No merge request has been found with "
+                    f"id {gitlab_merge_request_id}, so no comment has been posted\n"
+                )
+                self.display_auth_error(e)
+                return
+            except Exception as e:
+                self.display_auth_error(e)
+                return
 
             # Ignore if PR is already merged
             if mr.state == "merged":

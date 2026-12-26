@@ -565,6 +565,17 @@ class CiProvidersReporterContextTest(CiProviderTestCase):
         )
         self.assertEqual("99", CiProviderGitlab(self.request_id).get_pr_number())
 
+    # GitLab CI defines both: only the IID is the number of the merge request in the project
+    def test_gitlab_merge_request_number_of_the_project_comes_first(self):
+        self.set_values(
+            {
+                "CI_MERGE_REQUEST_ID": "99",
+                "CI_MERGE_REQUEST_IID": "4",
+                "CI_OPEN_MERGE_REQUESTS": "group/proj!17",
+            }
+        )
+        self.assertEqual("4", CiProviderGitlab(self.request_id).get_pr_number())
+
     def test_gitlab_merge_request_id_none_when_nothing_is_set(self):
         self.assertIsNone(CiProviderGitlab(self.request_id).get_pr_number())
 
@@ -637,7 +648,8 @@ class CiProvidersReporterContextTest(CiProviderTestCase):
             {
                 "CI_JOB_TOKEN": "tok",
                 "CI_PROJECT_ID": "12",
-                "CI_MERGE_REQUEST_ID": "7",
+                "CI_MERGE_REQUEST_ID": "250123456",
+                "CI_MERGE_REQUEST_IID": "7",
             }
         )
         with mock.patch("gitlab.Gitlab") as gitlab_mock:
