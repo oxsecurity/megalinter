@@ -9,7 +9,11 @@ from unittest.mock import MagicMock, patch
 
 import git
 from megalinter import config
-from megalinter.MegaLinter import GIT_LS_FILES_TIMEOUT_SECONDS, Megalinter
+from megalinter.MegaLinter import (
+    GIT_LS_FILES_TIMEOUT_SECONDS,
+    Megalinter,
+    printable_name,
+)
 
 
 class MegaLinterFilesTest(unittest.TestCase):
@@ -388,6 +392,34 @@ class GitFileNamesTest(unittest.TestCase):
         ignored = ml.list_git_ignored_files()
         self.assertCountEqual(["\u00e9t\u00e9.log", "d\u00e9p\u00f4t/**"], ignored)
         self.assertEqual(["d\u00e9p\u00f4t"], ml.get_gitignored_directories(ignored))
+
+    # git defines GIT_DIR for the hooks of a linked worktree, and for "git --git-dir=.git"
+    def test_ignored_files_of_a_workspace_inside_the_repository_in_a_git_hook(self):
+        ml = self.build_mega_linter(os.path.join(self.root, "pkg"))
+        for git_variables in [
+            {"GIT_DIR": os.path.join(self.root, ".git")},
+            {"GIT_DIR": ".git"},
+            {"GIT_DIR": ".git", "GIT_WORK_TREE": "."},
+        ]:
+            with (
+                self.subTest(git_variables),
+                patch.dict(os.environ, git_variables),
+            ):
+                self.assertCountEqual(
+                    ["\u00e9t\u00e9.log", "d\u00e9p\u00f4t/**"],
+                    ml.list_git_ignored_files(),
+                )
+
+    def test_ignored_workspace_is_not_listed(self):
+        ml = self.build_mega_linter(self.root)
+        for workspace in ["pkg/d\u00e9p\u00f4t", "pkg/d\u00e9p\u00f4t/sub"]:
+            self.write(self.root, f"{workspace}/file.py", "")
+            ml.workspace = os.path.join(self.root, *workspace.split("/"))
+            self.assertEqual([], ml.list_git_ignored_files())
+
+    def test_names_with_control_characters_stay_on_one_line_in_the_log(self):
+        self.assertEqual("caf\u00e9 1.py", printable_name("caf\u00e9 1.py"))
+        self.assertEqual("'a\\n::error::b.py'", printable_name("a\n::error::b.py"))
 
 
 if __name__ == "__main__":

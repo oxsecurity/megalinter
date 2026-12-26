@@ -1190,14 +1190,14 @@ class Megalinter:
                         "- Excluding .gitignored files ["
                         + str(len(ignored_files))
                         + "]: "
-                        + ", ".join(ignored_files)
+                        + ", ".join(map(printable_name, ignored_files))
                     )
                 else:
                     logging.info(
                         "- Excluding .gitignored files ["
                         + str(len(ignored_files))
                         + "]: "
-                        + ", ".join(ignored_files[0:10])
+                        + ", ".join(map(printable_name, ignored_files[0:10]))
                         + (",…(full list in DEBUG)" if len(ignored_files) > 10 else "")
                     )
             except git.InvalidGitRepositoryError as git_err:
@@ -1311,7 +1311,7 @@ class Megalinter:
             logging.warning("Using fallback without merge-base...")
             diff = repo.git.diff(default_branch_remote, *diff_options)
         diff_files = split_git_names(diff)
-        logging.info("Modified files:\n" + "\n".join(diff_files))
+        logging.info("Modified files:\n" + "\n".join(map(printable_name, diff_files)))
         # Prune files located inside excluded directories so that
         # EXCLUDED_DIRECTORIES / ADDITIONAL_EXCLUDED_DIRECTORIES behave the
         # same in changed-files mode as in full-codebase mode (see #8360).
@@ -1517,8 +1517,17 @@ class Megalinter:
     def list_git_ignored_files(self):
         repo_root = os.path.realpath(self.github_workspace)
         repo_git = git.Repo(repo_root).git
+        execute_kwargs = {}
         if self.git_directory() != repo_root:
             repo_git = git.Git(self.git_directory())
+            # Run by a git hook: GIT_DIR can be relative to the root of the repository, and with
+            # GIT_DIR alone (linked worktree), git takes the current folder for this root, and
+            # misses its .gitignore
+            if "GIT_DIR" in os.environ:
+                execute_kwargs["env"] = {
+                    name: os.path.join(repo_root, os.environ.get(name, ""))
+                    for name in ("GIT_DIR", "GIT_WORK_TREE")
+                }
         # Convert workspace-absolute paths to relative ones and drop paths
         # outside the workspace: git rejects pathspecs outside the repository
         excluded_dirs = self._normalize_excluded_directories(
@@ -1544,7 +1553,6 @@ class Megalinter:
         # GitPython does not support kill_after_timeout on Windows, and the
         # hang only occurs inside Linux containers anyway, so the timeout is
         # only applied on non-Windows platforms.
-        execute_kwargs = {}
         if sys.platform != "win32":
             execute_kwargs["kill_after_timeout"] = GIT_LS_FILES_TIMEOUT_SECONDS
         try:
@@ -1577,8 +1585,13 @@ class Megalinter:
                     "Adding heavy folders to ADDITIONAL_EXCLUDED_DIRECTORIES can help avoid it."
                 ) from git_err
             raise
-        ignored_files = map(lambda x: x + "**" if x.endswith("/") else x, ignored_files)
-        ignored_files = sorted(list(ignored_files))
+        # "./" or "../": the workspace itself is ignored, but it is the folder to lint
+        ignored_files = [
+            name + "**" if name.endswith("/") else name
+            for name in ignored_files
+            if not name.startswith(("./", "../"))
+        ]
+        ignored_files = sorted(ignored_files)
         # If there are more than 300 ignored files, advise to add more excluded
         # directories using variable ADDITIONAL_EXCLUDED_DIRECTORIES, to improve performances
         if len(ignored_files) > 300:
@@ -1593,7 +1606,7 @@ class Megalinter:
                         ignored_files_by_dir.get(top_level_dir, 0) + 1
                     )
             heavy_dirs = [
-                f"{directory} ({count} files)"
+                f"{printable_name(directory)} ({count} files)"
                 for directory, count in sorted(
                     ignored_files_by_dir.items(), key=lambda item: item[1], reverse=True
                 )[0:5]
@@ -1782,3 +1795,9 @@ class Megalinter:
 # characters than ASCII ones, and these files would not be found
 def split_git_names(output):
     return [name for name in output.split("\0") if name]
+
+
+# A file name can hold line breaks: written as is in the log, the next line could be a command
+# for the CI platform (ex: ::error::)
+def printable_name(name):
+    return name if name.isprintable() else repr(name)
