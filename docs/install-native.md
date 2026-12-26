@@ -325,7 +325,7 @@ repos:
 
 ## Configuration
 
-`MEGALINTER_HOME`, `NATIVE_ENV_ALLOWLIST` and `NATIVE_INSTALL_RUNTIMES` are read only from the environment: they are ignored in `.mega-linter.yml`, unless you [trust the repository](#security-model).
+`MEGALINTER_HOME`, `NATIVE_ENV_ALLOWLIST` and `NATIVE_INSTALL_RUNTIMES` are read only from the environment: they are ignored in `.mega-linter.yml`, unless you [trust the repository](#security-model). `NATIVE_IGNORE_HOST_RUNTIMES` is always read from the environment.
 
 | Variable                      | Default         | Description                                                                 |
 |:------------------------------|:----------------|:----------------------------------------------------------------------------|
