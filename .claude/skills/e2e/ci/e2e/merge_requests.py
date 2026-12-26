@@ -232,7 +232,22 @@ def run(context):
             comments(context, name, variables, lint)
         except Exception as error:
             context.record(f"{name}-ERROR", FAIL, repr(error))
+    gitlab_fork(context, lint)
     llm_providers(context, lint)
+
+
+# The pipeline of a fork runs in the fork, and the merge request is in the main project
+def gitlab_fork(context, lint):
+    FORGE.reset()
+    projects = {"CI_PROJECT_ID": "99", "CI_MERGE_REQUEST_PROJECT_ID": "12"}
+    result = lint("gitlab-fork", FORGES["GITLAB"] | projects)
+    numbers = [item["number"] for item in FORGE.comments.values()]
+    context.check(
+        "GITLAB-FORK",
+        numbers == [NUMBER],
+        f"comments on {numbers}, {NUMBER} expected; "
+        f"{result.excerpt('(?i)gitlab comment', 2)}",
+    )
 
 
 def comments(context, name, variables, lint):

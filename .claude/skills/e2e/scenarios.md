@@ -104,7 +104,7 @@ Once the fix is in the tested version, make the check strict and remove the line
 | Broken symbolic links are sent to the linters                                                                             | #10137 | The checks on links of `edge-cases` pass                                                        |
 | Mistakes in the configuration display a Python traceback                                                                  | #10139 | The checks on mistakes of `configuration` pass                                                  |
 | grype reaches its time limit                                                                                              | #10141 | No `REPOSITORY_GRYPE` warning in `flavors` for this reason                                      |
-| The summary is posted on the wrong GitLab merge request                                                                   | #10144 | `GITLAB-COMMENT` and `GITLAB-COMMENT-UPDATED` pass                                              |
+| The summary is posted on the wrong GitLab merge request                                                                   | #10144 | `GITLAB-COMMENT`, `GITLAB-COMMENT-UPDATED` and `GITLAB-FORK` pass                               |
 | 52 linters always report 1 error, whatever they find                                                                      | #10143 | `FINDINGS-DROPPED` can compare them too                                                         |
 
 ## Expected behaviors
