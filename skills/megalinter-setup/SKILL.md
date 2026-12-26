@@ -41,7 +41,7 @@ MegaLinter can run in CI (Docker, every active linter), natively on the user's m
 
 ## 2. Install or upgrade
 
-Skip this step for a **native-only** setup (go to the Native mode section), and for the other choices run it first.
+Skip this step for a **native-only** setup (go to the Native mode section), and for the other choices run it first. To upgrade a native-only repository, load `upgrade.md` and start at its section 3.
 
 **No MegaLinter configuration yet** — run the installer non-interactively:
 
@@ -59,7 +59,7 @@ Notes:
 
 - The whole codebase is validated on each run (default). Pass `--setup-validate-all-code-base diff` only if the user explicitly asks to lint updated files only.
 - Add `--release beta` only if the user asks for the beta version (the installer then writes `MEGALINTER_VERSION: beta` in `.mega-linter.yml`).
-- **Version rule (all skills)**: runner and Docker image versions always follow `MEGALINTER_VERSION` from `.mega-linter.yml` — invoke `npx mega-linter-runner@beta` when it is `beta`, plain `npx mega-linter-runner` in every other case, and never pass `--release` outside of this install step.
+- **Version rule (all skills)**: runner and Docker image versions always follow `MEGALINTER_VERSION` from `.mega-linter.yml` — invoke `npx mega-linter-runner@beta` when it is `beta`, plain `npx mega-linter-runner` in every other case, and never pass `--release` outside of this install step. Only `--upgrade` differs: it needs `@latest`, see `upgrade.md`.
 - `--fix` enables auto-fixes (`APPLY_FIXES: all`); omit it if the user doesn't want automatic formatting.
 - If the user is present and wants to choose interactively, run plain `npx mega-linter-runner --install` instead and let them answer.
 
@@ -69,81 +69,7 @@ Notes:
 2. Re-apply the user's customizations that are still relevant (extra workflow steps, env vars, custom triggers, added config entries...). When a customization conflicts with the new template or its intent is unclear, **ask the user** what to keep.
 3. Delete the `.megalinter-setup.bak` files once merged.
 
-**Configuration already exists** — upgrade it:
-
-```bash
-npx mega-linter-runner --upgrade --no-prompt
-```
-
-`--upgrade` migrates every MegaLinter reference of the repository to the current major version: image tags and action versions in the CI workflow files, deprecated variable names, and the `MEGALINTER_VERSION` property of `.mega-linter.yml`. Run it whenever the repository references an older MegaLinter major version (e.g. `v8` image tags), even if the user only asked for a "check".
-
-<!-- MAJOR-RELEASE-IMPACTED (example tags below) -->
-**Mandatory after `--upgrade` — migrate Docker image references to ghcr.io.** Since MegaLinter v9.5.0, images are **only published to GitHub Container Registry** (Docker Hub is frozen at v9.4.0), and `--upgrade` does NOT rewrite the registry: it normalizes references to the bare `oxsecurity/megalinter...` form. So always finish with this pass:
-
-1. Search every CI/workflow file of the repository (`.github/workflows/*`, `.gitlab-ci.yml`, `azure-pipelines.yml`, `bitbucket-pipelines.yml`, `Jenkinsfile`, `.drone.yml`, shell scripts...) for `oxsecurity/megalinter` occurrences.
-2. Rewrite every occurrence used as a **Docker image** (after `image:`, `container:`, `services:`, `docker run`, `docker pull`, or any `oxsecurity/megalinter[-<flavor>]:<tag>` form, including `megalinter-only-*` standalone images and `docker.io/`-prefixed references) to the same reference prefixed with `ghcr.io/` — keep flavor and tag unchanged: `oxsecurity/megalinter-python:v10` becomes `ghcr.io/oxsecurity/megalinter-python:v10`.
-3. Leave untouched: references already prefixed with `ghcr.io/`, GitHub Action references (`uses: oxsecurity/megalinter@...` — actions are not Docker images), and documentation URLs.
-
-### Also upgrade the MegaLinter skills and sub-agents
-
-The repository configuration is only half of the setup. The MegaLinter skills you are running, and the sub-agent
-definitions they installed, were copied into the project (or the user profile) when they were added and **do not
-update themselves** — so an upgraded repository can still be driven by guidance written for an older MegaLinter.
-Refresh them whenever you run an upgrade, and whenever the user asks to update the MegaLinter skills.
-
-**First determine how MegaLinter was installed**, because the two install modes update differently. Namespacing is
-not a reliable signal: only some platforms prefix plugin skills with the plugin name (`megalinter:megalinter-setup`),
-and no platform lets you query where a skill came from. Determine it from the filesystem, and ask the user when it
-stays ambiguous:
-
-| Evidence in the repository or user profile                                                                                  | Install mode |
-|:----------------------------------------------------------------------------------------------------------------------------|:-------------|
-| A MegaLinter plugin folder (`megalinter` under a `plugins/` directory of your platform)                                     | plugin       |
-| `.claude/skills/megalinter*`, `.github/skills/megalinter*`, `.agents/skills/megalinter*` or the same under the user profile | skills       |
-| Neither, or both                                                                                                            | ask the user |
-
-**If it was installed as an agent plugin**, the skills CLI does not manage it: update the plugin instead, and skip the
-rest of this section — the sub-agents are refreshed with it.
-
-| Platform                 | Update command                                      |
-|:-------------------------|:----------------------------------------------------|
-| Claude Code              | `/plugin update megalinter@megalinter`              |
-| Cursor                   | **Customize → Plugins**, then update **MegaLinter** |
-| GitHub Copilot           | `copilot plugin install megalinter@megalinter`      |
-| Codex                    | `codex plugin marketplace upgrade megalinter`       |
-| Gemini CLI / Antigravity | `gemini extensions update megalinter`               |
-
-Otherwise, check how they are installed:
-
-```bash
-npx skills list
-```
-
-MegaLinter entries show their install path and `Source`. A `local` source means the files are not managed by the
-skills CLI (the MegaLinter repository's own `skills/` folder, or a manual copy): leave those alone and tell the user.
-
-Otherwise update them, naming the skills explicitly — a bare `npx skills update` would also update every unrelated
-skill installed in the project:
-
-```bash
-npx skills update megalinter megalinter-setup megalinter-check megalinter-fix -y
-```
-
-Add `-p` to restrict to project-level skills, or `-g` for the user-level ones, when both exist and only one should move.
-
-If the update reports nothing to do (skills added with `--copy` are not always tracked), re-run the install command
-instead — it overwrites the installed copies with the current version:
-
-```bash
-npx skills add oxsecurity/megalinter/skills -s '*' -a <agent> -y
-```
-
-Then **refresh the sub-agents**: `skills update` rewrites the skill folders only, never the copies made into your
-platform's agents folder (`.claude/agents/`, `.opencode/agent/`, `.github/agents/`). Re-apply step 4 below for the
-three definitions so they match the refreshed skills, asking the user before overwriting any they customized.
-
-Finally, note that **the skill you are currently executing may have just been rewritten**. After the refresh, re-read
-`SKILL.md` in this skill's directory and continue from the updated instructions if they differ from what you loaded.
+**Configuration already exists** — load `upgrade.md` from this skill's directory and follow it, then continue with step 3. Do it whenever the repository references an older MegaLinter major version (e.g. `v8` image tags), even if the user only asked for a "check", and when the user asks to update the MegaLinter skills.
 
 ## 3. Refine `.mega-linter.yml` (only AFTER install/upgrade)
 
