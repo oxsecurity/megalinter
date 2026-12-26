@@ -91,30 +91,7 @@ The scenarios run on published versions. A check of something that is not releas
 
 Once the fix is in the tested version, make the check strict and remove the line.
 
-| Finding                                                                                                                   | Fix    | Then                                                                                            |
-|---------------------------------------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------|
-| Hiding private keys removes results of the linters (devskim: 1 error instead of 189 on Superset)                          | #10107 | Compare `REPOSITORY_DEVSKIM` in the `heavy-full` job: its errors must come back                 |
-| A linter that passes keeps the findings of the previous run in the JSON report                                            | #10108 | Add a check: fix a file, run again without deleting `megalinter-reports`, and expect no finding |
-| Native ruff lints only the files that fit in a Windows command line                                                       | #10109 | `HEAVY-NATIVE-*-TRUNCATED` fails instead of warning                                             |
-| Native shellcheck gives no findings                                                                                       | #10112 | Empty `WITHOUT_FINDINGS` in `ci/e2e/native_mode.py`                                             |
-| A refused comment on Azure, or an endpoint without answer, stops or blocks the run. The GitLab token is in the debug logs | #10121 | `AZURE-REFUSED` and `GITLAB-NO-TOKEN-IN-LOG` pass                                               |
-| Downloads of plugins and remote rules are not tried again                                                                 | #10122 | Nothing: it can not be provoked here                                                            |
-| Changed files with accents, emoji or non-latin names are not linted                                                       | #10125 | The checks of `edge-cases` on changed files pass                                                |
-| Native installs stop at the first network error                                                                           | #10129 | Nothing: it can not be provoked here                                                            |
-| `SHOW_ELAPSED_TIME`, `CONSOLE_REPORTER_SECTIONS` and `LOG_LEVEL` do not follow the documentation                          | #10133 | Their checks in `configuration` pass                                                            |
-| A relative report folder or workspace is not found in Docker                                                              | #10135 | `CONF-WORKSPACE-FOLDER` and the checks on folders of `configuration` pass                       |
-| Broken symbolic links are sent to the linters                                                                             | #10137 | The checks on links of `edge-cases` pass                                                        |
-| Mistakes in the configuration display a Python traceback                                                                  | #10139 | The checks on mistakes of `configuration` pass                                                  |
-| grype reaches its time limit                                                                                              | #10141 | No `REPOSITORY_GRYPE` warning in `flavors` for this reason                                      |
-| The summary is posted on the wrong GitLab merge request                                                                   | #10144 | `GITLAB-COMMENT`, `GITLAB-COMMENT-UPDATED` and `GITLAB-FORK` pass                               |
-| `--no-remove-container` is ignored, wrong options display a stack trace, a missing `--path` is created                    | #10146 | `OPTION-CONTAINER`, `OPTION-PATH-MISSING` and `OPTION-WRONG-*` pass                             |
-| Native runs started together fail during the installation                                                                 | #10148 | `NATIVE-SAME-TIME` passes                                                                       |
-| `--upload-dashboards` displays `Uploaded` when Kibana or New Relic refuses                                                | #10150 | `DASHBOARDS-ELASTIC-REFUSED` and `DASHBOARDS-NEWRELIC-REFUSED` pass                             |
-| `NATIVE_OFFLINE` does not prevent pip, npm, gem and go from using the network                                             | #10152 | `NATIVE-OFFLINE` passes                                                                         |
-| Native mode: a change in an extended configuration file does not lint the files again                                     | #10154 | `NATIVE-EXTENDED-CONFIG` passes                                                                 |
-| Secrets in the output of formatters are sent to the provider of the LLM Advisor                                           | #10156 | `LLM-NO-SECRET` passes                                                                          |
-| Windows, native mode: a linter stopped after its time limit keeps running                                                 | #10158 | `NATIVE-TIME-LIMIT` passes                                                                      |
-| 52 linters always report 1 error, whatever they find                                                                      | #10143 | `FINDINGS-DROPPED` can compare them too                                                         |
+None today. Add a table with the finding, its issue, and the check to make strict.
 
 ## Expected behaviors
 
@@ -128,17 +105,19 @@ They can look like bugs. Never open an issue for them, and add here the ones the
 - With `LLM_ADVISOR_ENABLED: true` and no API key, the LLM Advisor is disabled without any message: every generated workflow defines this variable, most of the repositories have no key
 - With read-only sources, ruff fails because it writes its cache there: it is not a bug of MegaLinter
 - The report folder holds the configuration generated for some linters, even when every reporter is disabled
+- Native installs give `uv` only the variables that MegaLinter allows: `UV_CACHE_DIR` needs `NATIVE_ENV_ALLOWLIST`, otherwise an "offline" install succeeds from the usual cache
+- The log names the broken links that MegaLinter leaves out: check what the linters receive, not the whole log
+- `edge-big-file` takes 25 to 45 seconds with the same version: only an increase seen in several runs counts
+- kingfisher 2.22 compiles more rules at each run: 25 seconds instead of 9 on the fixtures. Version 2.25 makes it faster
 - Preparing the database of grype takes 80 to 300 seconds on a runner, whatever the version of MegaLinter: a slower flavor can be grype alone
 - The `beta` git tag and branch are from July 2025: only the images are up to date. The lists of flavors and linters, the fixtures and the `pre-commit` hooks of `beta` are read from `main` (`SOURCE_REFS` in `ci/e2e/common.py`)
 - The images of single linters are not rebuilt on `beta` when the repository variable `BETA_LINTERS_ENABLED` is `false`: with `--release beta`, `--linter` runs the images of the last release, and a fix is visible there only after the next one
 - Native mode has no stable release yet: nothing to compare with in the same job, only with the past runs
 - GitHub refuses a push holding a secret, even a fake one: the fixtures are fetched by the jobs from `oxsecurity/megalinter`, and the scripts build fake tokens from parts
-- Native shellcheck gives no structured findings: its SARIF converter is not installed in native mode (`WITHOUT_FINDINGS` in `ci/e2e/native_mode.py`)
 - A linter in both `ENABLE_LINTERS` and `DISABLE_LINTERS` stays enabled, unless `ENABLE_DISABLE_LINTERS_PRIORITY` is `DISABLE`
 - The folder of a `--linter` report is in lowercase: `megalinter-reports/python_ruff`
 - The commit of the fixes is pushed with the token of the workflow: GitHub starts no run for it
 - On a pull request, `GITHUB_SHA` is the merge commit: MegaLinter posts its statuses there
-- On Windows, native ruff lints only the files that fit in a command line, and MegaLinter says so: `heavy-repository` warns, and fails when files are left out silently
 - `claude-plugin` depends on a model: the same request can take another path. Read the session in `logs/<name>.log` before calling a failure a bug of a skill
 - The plugin is the one of the default branch, what the users install, whatever the tested version
 - Docker writes files owned by root: `Context.own` takes them back before the next step

@@ -318,11 +318,14 @@ def symbolic_links(context, runner):
         return
     result, linters = runner.lint("links", folder)
     found = files_with_errors(result, linters, {"NEW": "src/new.py"})
+    # MegaLinter names the broken links it leaves out, and no linter receives them
+    broken = [line for line in result.log.splitlines() if "broken.py" in line]
     context.check(
         "EDGE-SYMBOLIC-LINKS",
         found == ["NEW"]
         and not crashed(result)
-        and "broken.py" not in result.log
+        and len(broken) == 1
+        and "Excluding broken symbolic links" in broken[0]
         and "PYTHON_BLACK" not in failing(linters),
         f"exit code {result.code}, problems in {failing(linters)}, "
         f"ruff files: {linters['PYTHON_RUFF'].get('files_number')}",
