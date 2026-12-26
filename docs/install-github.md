@@ -147,10 +147,10 @@ jobs:
 
       # Push new commit if applicable (for now works only on PR from same repository, not from forks)
       - name: Prepare commit
-        if: steps.ml.outputs.has_updated_sources == 1 && (env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) && env.APPLY_FIXES_MODE == 'commit' && github.ref != 'refs/heads/main' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && steps.skipfix.outputs.skip != 'true'
+        if: steps.ml.outputs.has_updated_sources == 1 && (env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) && env.APPLY_FIXES_MODE == 'commit' && !contains(fromJSON(format('["main", "master", "{0}"]', github.event.repository.default_branch)), github.head_ref || github.ref_name) && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && steps.skipfix.outputs.skip != 'true'
         run: sudo chown -Rc $UID .git/
       - name: Commit and push applied linter fixes
-        if: steps.ml.outputs.has_updated_sources == 1 && (env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) && env.APPLY_FIXES_MODE == 'commit' && github.ref != 'refs/heads/main' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && steps.skipfix.outputs.skip != 'true'
+        if: steps.ml.outputs.has_updated_sources == 1 && (env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) && env.APPLY_FIXES_MODE == 'commit' && !contains(fromJSON(format('["main", "master", "{0}"]', github.event.repository.default_branch)), github.head_ref || github.ref_name) && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && steps.skipfix.outputs.skip != 'true'
         uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           branch: ${{ github.event.pull_request.head.ref || github.head_ref || github.ref }}

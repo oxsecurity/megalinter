@@ -270,12 +270,54 @@ class updated_sources_test(unittest.TestCase):
             "DEMO_FIXER",
             files=["a.txt", "staged.txt"],
             staged_files=["staged.txt"],
-            remote_exists=False,
+            new_files=["new.txt"],
+            updated_sources_files=["a.txt", "new.txt"],
+            can_push=False,
         )
         self.assertEqual([], run["pushed_branches"])
         self.assertEqual(["init"], run["local_commits"])
-        self.assertEqual(["a.txt"], run["unstaged_files"])
-        self.assertEqual(["staged.txt"], run["staged_files"])
+        self.assertEqual(["a.txt", "new.txt"], run["unstaged_files"])
+        self.assertEqual(["new.txt", "staged.txt"], run["staged_files"])
+
+    def test_fixes_are_never_pushed_to_the_default_branch(self):
+        for branch, default_branch, variables in [
+            ("main", None, {}),
+            ("refs/heads/master", None, {}),
+            ("trunk", None, {"DEFAULT_BRANCH": "trunk"}),
+            # Known only by the remote
+            ("refs/heads/develop", "develop", {}),
+        ]:
+            config.set_value(self.request_id, "DEFAULT_BRANCH", "HEAD")
+            for name, value in variables.items():
+                config.set_value(self.request_id, name, value)
+            with self.subTest(branch=branch):
+                with self.assertLogs(level=logging.WARNING) as logs:
+                    run = self.run_reporter(
+                        "all", branch=branch, default_branch=default_branch
+                    )
+                self.assertIn("is a default branch", "\n".join(logs.output))
+                self.assertEqual(
+                    [default_branch] if default_branch else [], run["pushed_branches"]
+                )
+                self.assertEqual(["init"], run["local_commits"])
+                self.assertEqual(["a.txt"], run["unstaged_files"])
+
+    def test_fixes_are_pushed_when_the_remote_has_another_default_branch(self):
+        run = self.run_reporter("all", default_branch="develop")
+        self.assertEqual(["develop", "feature"], sorted(run["pushed_branches"]))
+        self.assertEqual(["a.txt"], run["pushed_files"])
+
+    def test_old_git_is_reported_in_a_pull_request(self):
+        with mock.patch.object(
+            git.Git, "version_info", new_callable=mock.PropertyMock
+        ) as version_info:
+            version_info.return_value = (2, 39, 5)
+            with self.assertLogs(level=logging.WARNING) as logs:
+                run = self.run_on_merge_commit("BITBUCKET_COMMIT", ["source.txt"])
+        self.assertIn("git 2.40 or later", "\n".join(logs.output))
+        self.assertEqual("source", run["remote_commit"])
+        self.assertEqual(["source.txt"], run["unstaged_files"])
+        self.assertEqual("merge", run["local_commit"])
 
     def test_target_branch_is_not_pushed_with_the_fixes(self):
         for variable in ["SYSTEM_PULLREQUEST_SOURCECOMMITID", "BITBUCKET_COMMIT"]:
@@ -443,11 +485,14 @@ class updated_sources_test(unittest.TestCase):
         can_fix=True,
         files=("a.txt",),
         staged_files=(),
-        remote_exists=True,
+        new_files=(),
+        can_push=True,
+        branch="feature",
+        default_branch=None,
         **attributes,
     ):
         config.set_value(self.request_id, "APPLY_FIXES", apply_fixes)
-        config.set_value(self.request_id, "SYSTEM_PULLREQUEST_SOURCEBRANCH", "feature")
+        config.set_value(self.request_id, "SYSTEM_PULLREQUEST_SOURCEBRANCH", branch)
         linter = object.__new__(Linter)
         linter.name = "DEMO_FIXER"
         linter.descriptor_id = "DEMO"
@@ -464,11 +509,17 @@ class updated_sources_test(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as root_dir:
             remote, repo, repo_dir = self.init_repositories(root_dir, files)
-            repo.create_remote(
-                "origin",
-                remote.git_dir if remote_exists else os.path.join(root_dir, "missing"),
-            )
-            self.write_files(repo_dir, files, "changed")
+            repo.create_remote("origin", remote.git_dir)
+            if default_branch is not None:
+                repo.git.push("origin", f"HEAD:refs/heads/{default_branch}")
+                remote.git.symbolic_ref("HEAD", f"refs/heads/{default_branch}")
+            if can_push is False:
+                missing_dir = os.path.join(root_dir, "missing")
+                repo.git.remote("set-url", "--push", "origin", missing_dir)
+            if new_files:
+                self.write_files(repo_dir, new_files, "new")
+                repo.index.add(list(new_files))
+            self.write_files(repo_dir, [*files, *new_files], "changed")
             if staged_files:
                 repo.index.add(list(staged_files))
             reporter = object.__new__(UpdatedSourcesReporter)

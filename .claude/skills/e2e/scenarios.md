@@ -98,6 +98,7 @@ None today. Add a table with the finding, its issue, and the check to make stric
 They can look like bugs. Never open an issue for them, and add here the ones the user confirms.
 
 - The generated workflow pushes no commit, and opens no pull request, with the fixes as long as MegaLinter finds other errors: they must be fixed first (`PR-NO-FIX-COMMIT-WITH-ERRORS` checks it, #10111 was closed for this reason)
+- Fixes are never pushed directly to the default branch, nor to `main` or `master`, by the generated workflow or by the Updated Sources reporter (Azure Pipelines, Bitbucket)
 
 ## Traps
 
