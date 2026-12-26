@@ -9,6 +9,7 @@
 - Configuration file: `trivy.yaml` (custom path can be defined with `REPOSITORY_TRIVY_CONFIG_FILE`)
 - Rules configuration: <https://aquasecurity.github.io/trivy/latest/docs/configuration/>
 - How to ignore files and directories: <https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/#by-inline-comments>
+- Error line format (regex): `(?m)^(?:Total|Failures): ([0-9]+) \(`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `REPOSITORY_TRIVY` to fully disable this linter
   - `REPOSITORY_TRIVY_DISABLE_ERRORS: true`: keep the linter active but non-blocking

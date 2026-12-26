@@ -891,6 +891,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [syft](https://github.com/anchore/syft) from 1.58.0 to **1.57.2** on 2026-12-25
   - [tofu-fmt](https://opentofu.org/docs/cli/commands/fmt/) from 1.13.2 to **1.13.13** on 2026-12-25
   - [tofu-validate](https://opentofu.org/docs/cli/commands/validate/) from 1.13.2 to **1.13.13** on 2026-12-25
+  - [psalm](https://psalm.dev) from Psalm.7.36.0@ to **Psalm.7.37.0@** on 2026-12-26
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
