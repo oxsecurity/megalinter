@@ -161,19 +161,24 @@ class NativeInstaller:
         install_env = build_subprocess_env(
             dict(os.environ), Toolchain(path_dirs, runtime_env), self.request_id
         )
-        destination = linter_install_dir(self.home, spec.key, resolved)
-        spec_hash = compute_spec_hash(resolved)
-        if os.path.isdir(destination):
-            # Forgotten first: the other runs would use a folder which is not complete
-            self.forget_install(spec, spec_hash)
-            shutil.rmtree(destination)
-        os.makedirs(destination)
         platform_entry = (lock.get("platforms") or {}).get(self.platform, {})
         if effective["method"] == "binary" and not platform_entry:
             raise NativeError(
                 f"The native lock of {spec.key} has no {self.platform} entry"
             )
         names = tool_names(spec, effective)
+        destination = linter_install_dir(self.home, spec.key, resolved)
+        spec_hash = compute_spec_hash(resolved)
+        # Put back when the new install fails, for example with --force and NATIVE_OFFLINE
+        previous = destination + ".previous"
+        previous_state = {}
+        if os.path.isdir(previous):
+            shutil.rmtree(previous)
+        if os.path.isdir(destination):
+            os.replace(destination, previous)
+            # The other runs would use a folder which is not complete
+            previous_state = self.forget_install(spec, spec_hash)
+        os.makedirs(destination)
         context = InstallContext(
             spec.key,
             effective,
@@ -200,7 +205,12 @@ class NativeInstaller:
                 )
         except Exception:
             shutil.rmtree(destination, ignore_errors=True)
+            if os.path.isdir(previous) and not os.path.isdir(destination):
+                os.replace(previous, destination)
+                for (section, name), entry in previous_state.items():
+                    update_state(self.home, section, name, entry)
             raise
+        shutil.rmtree(previous, ignore_errors=True)
         entry = {
             "dir": destination,
             "spec_hash": spec_hash,
@@ -220,11 +230,16 @@ class NativeInstaller:
 
     def forget_install(self, spec, spec_hash):
         state = read_state(self.home)
-        name = install_key(spec.key, spec_hash)
-        if name in state["installs"]:
-            update_state(self.home, "installs", name, None)
-        if state["linters"].get(spec.key, {}).get("spec_hash") == spec_hash:
-            update_state(self.home, "linters", spec.key, None)
+        forgotten = {}
+        for section, name in (
+            ("installs", install_key(spec.key, spec_hash)),
+            ("linters", spec.key),
+        ):
+            entry = state[section].get(name)
+            if entry is not None and entry.get("spec_hash") == spec_hash:
+                forgotten[(section, name)] = entry
+                update_state(self.home, section, name, None)
+        return forgotten
 
     def uninstall(self, spec):
         with install_lock(self.home):

@@ -312,6 +312,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Native mode: **phplint** (`PHP_PHPLINT`) no longer fails with **`APCu is not enabled`** when PHP has no APCu extension, as on most macOS and Windows machines: it stays on **9.8.3** until phplint releases its fix
   - Windows: the **Fixed** column of the summary counts the files fixed in subfolders (it showed 0 for them)
   - Native mode: **several runs started at the same time** (terminals, editor, git hook, coding agents) no longer fail when MegaLinter or a linter is not installed yet: the first one installs it, the other ones wait. Fixes [#10148](https://github.com/oxsecurity/megalinter/issues/10148)
+  - Native mode: a failed **`--force`** install keeps the linter already installed, instead of deleting it first
   - Native mode: the `.mega-linter.yml` created by **`--native-setup`** starts with `---`, so yamllint no longer reports it ([#10110](https://github.com/oxsecurity/megalinter/issues/10110))
   - **Linter notices** (such as checkov `--skip-framework secrets`) are now displayed inside the section of their linter in the console log, instead of out of context before the first linter
   - Windows, native mode: linters no longer fail with **"The command line is too long"** on repositories with many files

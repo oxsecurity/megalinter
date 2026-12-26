@@ -9,7 +9,9 @@ import unittest
 from unittest import mock
 
 from megalinter.native import installer, runtimes, state
+from megalinter.native.catalog import load_native_specs
 from megalinter.native.context import NativeError
+from megalinter.tests.test_megalinter.native.native_home import NativeHomeTestCase
 
 
 def hold_lock(home, seconds, log_file):
@@ -174,3 +176,40 @@ class ParallelInstallTest(unittest.TestCase):
     def test_linter_already_installed_needs_no_lock(self):
         self.install_with([object()])
         self.assertFalse(os.path.exists(self.home))
+
+
+class FailedReinstallTest(NativeHomeTestCase):
+    def test_failed_forced_install_keeps_the_previous_one(self):
+        spec = next(spec for spec in load_native_specs() if spec.key == "PYTHON_RUFF")
+        native_installer = installer.NativeInstaller(self.request_id)
+        resolved, effective = native_installer.prepare(spec)
+        folder = installer.linter_install_dir(self.home, spec.key, resolved)
+        spec_hash = installer.compute_spec_hash(resolved)
+        os.makedirs(folder)
+        marker = os.path.join(folder, "marker")
+        with open(marker, "w", encoding="utf-8") as file:
+            file.write("previous install")
+        entry = {"dir": folder, "spec_hash": spec_hash}
+        name = state.install_key(spec.key, spec_hash)
+        state.update_state(self.home, "installs", name, entry)
+        state.update_state(self.home, "linters", spec.key, entry)
+        during = []
+
+        def fail(_context):
+            during.append(state.read_state(self.home))
+            raise NativeError("not in the cache")
+
+        with (
+            mock.patch.object(installer, "resolve_requirements", return_value=[]),
+            mock.patch.dict(installer.INSTALLERS, {effective["method"]: fail}),
+            self.assertRaises(NativeError),
+        ):
+            native_installer.install(spec, force=True)
+        self.assertEqual(({}, {}), (during[0]["installs"], during[0]["linters"]))
+        self.assertTrue(os.path.isfile(marker))
+        content = state.read_state(self.home)
+        self.assertEqual({name: entry}, content["installs"])
+        self.assertEqual({spec.key: entry}, content["linters"])
+        self.assertEqual(
+            [os.path.basename(folder)], os.listdir(os.path.dirname(folder))
+        )
