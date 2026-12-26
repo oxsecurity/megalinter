@@ -144,12 +144,12 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 These results last changed on 2026-12-26, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
-| Check        | Result                           |
-|:-------------|:---------------------------------|
-| Descriptor   | ⚠️ Incomplete                    |
-| Native mode  | ❌ Not supported                 |
-| SARIF output | ✅                               |
-| Native lock  | ❔ The lock could not be fetched |
+| Check        | Result                                  |
+|:-------------|:----------------------------------------|
+| Descriptor   | ⚠️ Incomplete                           |
+| Native mode  | ❌ Not supported                        |
+| SARIF output | ✅                                      |
+| Native lock  | ⚠️ No lock shipped by the plugin author |
 
 ### Required
 
@@ -161,6 +161,7 @@ Missing required items:
 
 Missing recommended items:
 
+- **Native lock shipped next to the descriptor (`<name>.megalinter-native-lock.json`), for verified native installs**
 - **Ignore file documentation URL (`linter_rules_ignore_config_url`)** (`GITLAB_GLSEC`)
 - **Speed (`linter_speed`, 1 to 5)** (`GITLAB_GLSEC`)
 - **Icon (`linter_icon_png_url`)** (`GITLAB_GLSEC`)

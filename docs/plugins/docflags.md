@@ -154,12 +154,12 @@ The plugin declares the following installation details:
 
 These results last changed on 2026-12-26, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
-| Check        | Result                           |
-|:-------------|:---------------------------------|
-| Descriptor   | ✅ Complete                      |
-| Native mode  | ✅ 5/5 platforms                 |
-| SARIF output | ✅                               |
-| Native lock  | ❔ The lock could not be fetched |
+| Check        | Result                                  |
+|:-------------|:----------------------------------------|
+| Descriptor   | ✅ Complete                             |
+| Native mode  | ✅ 5/5 platforms                        |
+| SARIF output | ✅                                      |
+| Native lock  | ⚠️ No lock shipped by the plugin author |
 
 ### Required
 
@@ -169,6 +169,7 @@ All required items are present.
 
 Missing recommended items:
 
+- **Native lock shipped next to the descriptor (`<name>.megalinter-native-lock.json`), for verified native installs**
 - **Rules documentation URL (`linter_rules_url`)** (`DOCFLAGS_DOCFLAGS`)
 - **Inline disable documentation URL (`linter_rules_inline_disable_url`)** (`DOCFLAGS_DOCFLAGS`)
 - **Ignore file documentation URL (`linter_rules_ignore_config_url`)** (`DOCFLAGS_DOCFLAGS`)
