@@ -99,7 +99,7 @@ Follow `CLAUDE.md` → **Git & PR Conventions**.
 
 Run `/code-review` **exactly once** per `/implement` call. Never call it again on its own fixes, after the second run of Phase 2, or after a CI fix of Phase 5: it would loop.
 
-1. Launch the review in a **sub-agent** (`Agent` tool, `general-purpose`), so it does not fill the context nor block the session: ask it to invoke the `/code-review` skill with the arguments `high --fix` in the worktree of the branch, without committing, pushing, posting, or running linters or Docker. It reviews the diff of the branch and applies its fixes to the working tree. With several pull requests, launch their sub-agents at the same time, one worktree each.
+1. Launch the review in a **sub-agent** (`Agent` tool, `general-purpose`), so it does not fill the context nor block the session: ask it to invoke the `/code-review` skill with the arguments `high --fix` in the worktree of the branch, without committing, pushing, posting, or running linters or Docker. It reviews the diff of the branch and applies its fixes to the working tree. The review works in the folder where the session is when the sub-agent starts, whatever its prompt says: with several pull requests, `cd` into the worktree of the first one, launch its sub-agent, then do the same for the next one. Two sub-agents launched in the same message would edit the same worktree.
 2. Read what it changed. Revert a fix that is wrong or out of scope, and never keep an edit of a generated file: change its source and rebuild.
 3. If files changed, run the checks of Phase 2 again, then go to Phase 5.
 
