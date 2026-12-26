@@ -16542,6 +16542,7 @@
 <li>zizmor and TFLint no longer fail with a 401 when <code>GITHUB_TOKEN</code> is hidden from them. To give them the token, add it to <code>ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES</code> or <code>TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES</code></li>
 <li>pylint (<code>suggestion-mode</code>, <a href="https://github.com/oxsecurity/megalinter/issues/8419">#8419</a>) and sqlfluff (<code>--format</code>) no longer fail on an unknown option</li>
 <li>grype and syft now use the version pinned by MegaLinter</li>
+<li>An image is no longer built without a linter, or with a broken one, when a download fails (perlcritic, golangci-lint, ktlint, detekt, checkstyle, PMD, grype, bicep...)</li>
 </ul>
 </li>
 <li><strong>LLM Advisor</strong> works with local models without an API key, and loads once per run</li>
