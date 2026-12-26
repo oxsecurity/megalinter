@@ -325,7 +325,9 @@ def previous_findings(context, native):
         linter = read_report(folder)[1].get(RUFF, {})
         findings.append(len(linter.get("findings") or []))
         write_files(folder, {"src/wrong.py": FIXED_PYTHON})
-    context.check("NATIVE-PREVIOUS-FINDINGS", findings == [1, 0], f"findings {findings}")
+    context.check(
+        "NATIVE-PREVIOUS-FINDINGS", findings == [1, 0], f"findings {findings}"
+    )
 
 
 # The configuration of the linter does not change, the one it extends does
