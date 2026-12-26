@@ -197,7 +197,8 @@ class ResultsCache:
             + r""")["']?\s*[:=]""",
             content,
         ):
-            text = content[match.end() : match.end() + MAX_VALUE_CHARACTERS]
+            start, end = match.end(), match.end() + MAX_VALUE_CHARACTERS
+            text = content[start:end]
             value = QUOTED_VALUE_REGEX.match(text)
             if value is None and match.group("line_start") is not None:
                 value = UNQUOTED_VALUE_REGEX.match(text)
