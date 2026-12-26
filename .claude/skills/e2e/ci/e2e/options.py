@@ -5,6 +5,7 @@ import shutil
 import threading
 
 from common import FAIL, read_file, read_report, write_files
+from dashboards import upload_dashboards
 from demo import CLEAN_FILES, FIXED_PYTHON, UNFIXABLE_PYTHON, config, yaml_list
 from edge_cases import crashed
 from native_mode import Native
@@ -310,6 +311,26 @@ def results_cache(context, native):
     context.check("NATIVE-RESULTS-CACHE", not wrong, f"wrong exit codes: {wrong}")
 
 
+# The configuration of the linter does not change, the one it extends does
+def extended_configuration(context, native):
+    rules = "extends: default\nrules:\n  document-start: disable\n  line-length: {max: %d}\n"
+    files = {
+        "data.yml": f"name: {'long' * 20}\n",
+        ".yamllint.yml": "extends: rules/base.yml\n",
+        "rules/base.yml": rules % 200,
+    }
+    folder = context.workspace("extended", files, native_config("", (YAMLLINT,)))
+    wide = native.run("extended-wide", folder, "--native")
+    write_files(folder, {"rules/base.yml": rules % 40})
+    narrow = native.run("extended-narrow", folder, "--native")
+    context.check(
+        "NATIVE-EXTENDED-CONFIG",
+        wide.code == 0 and narrow.code == 1 and "line too long" in narrow.log,
+        f"exit code {wide.code}, then {narrow.code} with a stricter extended file, "
+        f"{narrow.excerpt('unchanged|too long', 2)}",
+    )
+
+
 def missing_linters(context, native):
     folder = context.workspace("missing", FILES, native_config())
     home = os.path.join(context.work_dir, "empty-home")
@@ -320,8 +341,10 @@ def missing_linters(context, native):
         ("wrong", {}),
         ("install", {"NATIVE_OFFLINE": "true"}),
     ):
-        # An unknown value can install the linters: the next case needs an empty home again
+        # An unknown value can install the linters: the next case needs an empty home again,
+        # and an empty cache of packages
         if policy == "install":
+            extra["UV_CACHE_DIR"] = os.path.join(context.work_dir, "empty-uv-cache")
             shutil.rmtree(os.path.join(home, "linters"), ignore_errors=True)
             shutil.rmtree(os.path.join(home, "cache"), ignore_errors=True)
         shutil.rmtree(os.path.join(folder, "megalinter-reports"), ignore_errors=True)
@@ -477,10 +500,12 @@ DOCKER_CASES = (
     image_properties,
     wrong_options,
     check_plugin,
+    upload_dashboards,
 )
 NATIVE_CASES = (
     native_options,
     results_cache,
+    extended_configuration,
     missing_linters,
     linters_environment,
     home_with_real_name,

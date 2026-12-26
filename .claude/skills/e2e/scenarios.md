@@ -32,7 +32,7 @@ Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves.
 - **native**: `--doctor`, `--prerun`, `--native-setup`, lint, fixes, trusted and untrusted commands, install and uninstall of a linter, and the git hooks of `--install-hooks`
 - **configuration**: the documented options that change what is checked, displayed or written, the folders, and the mistakes of a user. A mistake must give a message that names the option, never a Python traceback
 - **edge-cases**: names of files with spaces, accents, emoji, quotes or a leading dash, links, empty and very long files, in Docker and in native mode, on all the files and on the changed ones
-- **options**: the options of `mega-linter-runner` and the settings of native mode that no other scenario uses. Folders, containers, owner of the files, mistakes refused with a message. In native mode: a home folder with a space and an accent, three runs started together, the cache of the results, a computer without any runtime, no network, and the variables given to the linters
+- **options**: the options of `mega-linter-runner` and the settings of native mode that no other scenario uses. Folders, containers, owner of the files, mistakes refused with a message, and the upload of the dashboards to four fake providers. In native mode: a home folder with a space and an accent, three runs started together, the cache of the results, a computer without any runtime, no network, and the variables given to the linters
 - **merge-requests**: the comments of GitLab, Azure Repos and Bitbucket on fake servers that keep them. One comment, on the right merge request, updated by the next run, and no crash when the server refuses. Then the answer of each LLM provider. No token in the logs
 - **reporters**: what the API, webhook, Redis, email, File.io and Jira reporters and the LLM Advisor send, received by fake endpoints
 - **performance**: the same runs with both versions, alternated on the same machine
@@ -109,6 +109,9 @@ Once the fix is in the tested version, make the check strict and remove the line
 | The summary is posted on the wrong GitLab merge request                                                                   | #10144 | `GITLAB-COMMENT`, `GITLAB-COMMENT-UPDATED` and `GITLAB-FORK` pass                               |
 | `--no-remove-container` is ignored, wrong options display a stack trace, a missing `--path` is created                    | #10146 | `OPTION-CONTAINER`, `OPTION-PATH-MISSING` and `OPTION-WRONG-*` pass                             |
 | Native runs started together fail during the installation                                                                 | #10148 | `NATIVE-SAME-TIME` passes                                                                       |
+| `--upload-dashboards` displays `Uploaded` when Kibana or New Relic refuses                                                | #10150 | `DASHBOARDS-ELASTIC-REFUSED` and `DASHBOARDS-NEWRELIC-REFUSED` pass                             |
+| `NATIVE_OFFLINE` does not prevent pip, npm, gem and go from using the network                                             | #10152 | `NATIVE-OFFLINE` passes                                                                         |
+| Native mode: a change in an extended configuration file does not lint the files again                                     | #10154 | `NATIVE-EXTENDED-CONFIG` passes                                                                 |
 | 52 linters always report 1 error, whatever they find                                                                      | #10143 | `FINDINGS-DROPPED` can compare them too                                                         |
 
 ## Expected behaviors
