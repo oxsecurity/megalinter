@@ -13060,7 +13060,7 @@
 </tbody>
 </table>
 <h2 id="linters-timeout">Linters timeout</h2>
-<p>By default, a linter still running after <strong>5 minutes</strong> (<code>LINTER_TIMEOUT_SECONDS: 300</code>) is killed with all its child processes and reported as an error (exit code 124), while the other linters keep running. Raise the limit, override it per linter, or disable it with <code>0</code>:</p>
+<p>By default, a linter still running after <strong>5 minutes</strong> (<code>LINTER_TIMEOUT_SECONDS: 300</code>) is killed with all its child processes and reported as an error (exit code 124), while the other linters keep running. A linter known to need more time has a higher default, displayed in its documentation page (15 minutes for grype). When you set <code>LINTER_TIMEOUT_SECONDS</code>, it also replaces these higher defaults: <code>600</code> gives grype 10 minutes, not 15. Raise the limit, override it per linter, or disable it with <code>0</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">LINTER_TIMEOUT_SECONDS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3600</span><span class="w"> </span><span class="c1"># Kill any linter still running after 1 hour</span>
 <span class="nt">REPOSITORY_CHECKOV_TIMEOUT_SECONDS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">900</span><span class="w"> </span><span class="c1"># Per-linter override</span>
 <span class="nt">SPELL_LYCHEE_TIMEOUT_SECONDS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w"> </span><span class="c1"># No timeout for this linter</span>
