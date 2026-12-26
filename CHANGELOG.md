@@ -127,6 +127,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **SARIF and JSON reports**
     - No more rejection by GitHub code scanning when a linter fails without findings
     - No more results left from a previous run ([#10108](https://github.com/oxsecurity/megalinter/issues/10108))
+    - black reports each file to format and each syntax error at its location, instead of a single result without file ([#9763](https://github.com/oxsecurity/megalinter/issues/9763))
     - zizmor findings are no longer lost with `APPLY_FIXES`, and `JSON_REPORTER` no longer crashes on flavor suggestions
     - No more `falling back to raw SARIF` warnings ([#9826](https://github.com/oxsecurity/megalinter/issues/9826))
   - **Security**
