@@ -152,6 +152,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Warnings are counted correctly (phpcs, prettier, SARIF linters)
     - clippy no longer ignores the first of `RUST_CLIPPY_ARGUMENTS`: remove any placeholder you added
     - grype no longer times out while preparing its database (limit now 15 minutes, [#10141](https://github.com/oxsecurity/megalinter/issues/10141))
+    - trivy and trivy-sbom no longer stop the run when a registry limits the downloads of the vulnerability database ([#8807](https://github.com/oxsecurity/megalinter/issues/8807)): they try every official mirror, wait longer between retries, then use the last downloaded database. Settings: `REPOSITORY_TRIVY_DB_*` and `REPOSITORY_TRIVY_SBOM_DB_*`
     - zizmor and TFLint no longer fail with a 401 when `GITHUB_TOKEN` is hidden from them. To give them the token, add it to `ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES` or `TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES`
     - pylint (`suggestion-mode`, [#8419](https://github.com/oxsecurity/megalinter/issues/8419)) and sqlfluff (`--format`) no longer fail on an unknown option
     - grype and syft now use the version pinned by MegaLinter

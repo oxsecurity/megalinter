@@ -203,7 +203,8 @@
       "terraform_tofu_validate"
     ],
     "megalinter/linters/TrivyLinter.py": [
-      "repository_trivy"
+      "repository_trivy",
+      "repository_trivy_sbom"
     ],
     "megalinter/linters/TrivySbomLinter.py": [
       "repository_trivy_sbom"
