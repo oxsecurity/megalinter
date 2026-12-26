@@ -150,6 +150,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Temporary server errors are retried when downloading remote plugins and rules ([#10122](https://github.com/oxsecurity/megalinter/issues/10122))
   - **Azure Pipelines and Bitbucket**: fixes are now pushed when `APPLY_FIXES` is written as text (ex: `PYTHON_BLACK,PYTHON_ISORT`), no longer only with `all` or a list ([#10183](https://github.com/oxsecurity/megalinter/issues/10183))
     - Only the files updated during the run are committed
+    - In a pull request, the push no longer brings the changes of the **target branch** into your branch. Fixes of these changes are not pushed
     - Fixes are no longer pushed with **`FAIL_IF_UPDATED_SOURCES: true`**, nor on Azure Pipelines when the pull request comes from a fork
     - When the push fails, the fixes stay as uncommitted changes, so a next step of your pipeline can commit them
   - **`skip fix`** in a commit message now also stops fixes on pull requests

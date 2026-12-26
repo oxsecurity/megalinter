@@ -12,6 +12,10 @@ import tempfile
 import git
 from megalinter import Reporter, config, utils
 
+FIXES_COMMIT_MESSAGE = "[MegaLinter] Apply linters fixes"
+# Built in git: exists in every repository
+GIT_EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
 
 class UpdatedSourcesReporter(Reporter):
     name = "UPDATED_SOURCES"
@@ -126,7 +130,7 @@ class UpdatedSourcesReporter(Reporter):
             return
         try:
             with git.Repo(os.path.realpath(self.master.github_workspace)) as repo:
-                self.commit_and_push(repo, files_to_push, remote_branch)
+                is_pushed = self.commit_and_push(repo, files_to_push, remote_branch)
         except git.GitCommandError as git_err:
             logging.error(
                 utils.red(
@@ -141,26 +145,124 @@ class UpdatedSourcesReporter(Reporter):
                 )
             )
         else:
-            logging.info(
-                "[Updated Sources Reporter] Fixed source files have automatically "
-                "been pushed to the source branch"
-            )
+            if is_pushed:
+                logging.info(
+                    "[Updated Sources Reporter] Fixed source files have automatically "
+                    "been pushed to the source branch"
+                )
 
     def commit_and_push(self, repo, files_to_push, remote_branch):
         repo.config_writer().set_value("user", "name", "MegaLinter").release()
         repo.config_writer().set_value("user", "email", "contact@ox.security").release()
-        previous_commit = repo.head.commit.hexsha
-        self.run_git_on_files(
-            repo, files_to_push, "commit", "-m", "[MegaLinter] Apply linters fixes"
-        )
+        checked_out_commit = repo.head.commit
+        source_commit = self.get_merged_source_commit(checked_out_commit)
+        self.commit_files(repo, files_to_push)
         try:
-            repo.git.push("origin", f"HEAD:{remote_branch}")
+            commit_to_push = "HEAD"
+            if source_commit is not None:
+                self.fetch_source_commit(repo, source_commit, remote_branch)
+                tree, conflicts = self.merge_fixes(
+                    repo, source_commit, checked_out_commit.hexsha
+                )
+                if len(conflicts) > 0:
+                    self.undo_commit(repo, checked_out_commit.hexsha, files_to_push)
+                    logging.warning(
+                        utils.yellow(
+                            "⚠️ [Updated Sources Reporter] Fixes not pushed, because "
+                            "they apply to changes of the target branch: "
+                            + ", ".join(conflicts)
+                        )
+                    )
+                    files_to_push = [
+                        file for file in files_to_push if file not in conflicts
+                    ]
+                    if len(files_to_push) == 0:
+                        return False
+                    self.commit_files(repo, files_to_push)
+                    tree, conflicts = self.merge_fixes(
+                        repo, source_commit, checked_out_commit.hexsha
+                    )
+                if len(conflicts) > 0:
+                    self.undo_commit(repo, checked_out_commit.hexsha, files_to_push)
+                    logging.warning(
+                        utils.yellow(
+                            "⚠️ [Updated Sources Reporter] Fixes not pushed, because "
+                            "they can not be applied to the source branch: "
+                            + ", ".join(conflicts)
+                        )
+                    )
+                    return False
+                # An empty commit would start the pipeline again, endlessly
+                if tree == repo.git.rev_parse(f"{source_commit}^{{tree}}"):
+                    self.undo_commit(repo, checked_out_commit.hexsha, files_to_push)
+                    logging.info(
+                        "[Updated Sources Reporter] Nothing to push: the source branch "
+                        "does not need these fixes"
+                    )
+                    return False
+                commit_to_push = repo.git.commit_tree(
+                    tree, "-p", source_commit, "-m", FIXES_COMMIT_MESSAGE
+                )
+            repo.git.push("origin", f"{commit_to_push}:{remote_branch}")
         except git.GitCommandError:
-            # Give the fixes back as uncommitted changes, so that a next step of
-            # the pipeline can still see and commit them
-            repo.git.reset("--soft", previous_commit)
-            self.run_git_on_files(repo, files_to_push, "reset", "--quiet")
+            self.undo_commit(repo, checked_out_commit.hexsha, files_to_push)
             raise
+        return True
+
+    def get_merged_source_commit(self, checked_out_commit):
+        # Azure Pipelines and Bitbucket check out a merge of the source and target
+        # branches of the pull request: pushing a commit made on top of it would
+        # bring the changes of the target branch into the source branch
+        source_commit = config.get(
+            self.master.request_id, "BITBUCKET_COMMIT", ""
+        ) or config.get(self.master.request_id, "SYSTEM_PULLREQUEST_SOURCECOMMITID", "")
+        parents = [parent.hexsha for parent in checked_out_commit.parents]
+        if source_commit != "" and len(parents) > 1:
+            for parent in parents:
+                # BITBUCKET_COMMIT is a short hash in pull request pipelines
+                if parent.startswith(source_commit):
+                    return parent
+        return None
+
+    def fetch_source_commit(self, repo, source_commit, remote_branch):
+        try:
+            repo.git.cat_file("-e", source_commit)
+        except git.GitCommandError:
+            # Shallow clone containing only the merge commit
+            repo.git.fetch("--depth=1", "origin", remote_branch)
+
+    def merge_fixes(self, repo, source_commit, checked_out_commit):
+        # Applies the fixes to the source commit without touching the workspace
+        # Without the detection of renames, a file renamed by the target branch is in
+        # conflict under its name in the workspace, so its fixes can be left out.
+        # Without the .gitattributes, merge=union can not hide a conflict by adding
+        # the lines of the target branch
+        status, output, error = repo.git(c="merge.renames=false").merge_tree(
+            "--write-tree",
+            "-z",
+            "--name-only",
+            "--no-messages",
+            f"--merge-base={checked_out_commit}",
+            source_commit,
+            "HEAD",
+            env={"GIT_ATTR_SOURCE": GIT_EMPTY_TREE},
+            with_extended_output=True,
+            with_exceptions=False,
+        )
+        # 1 means that some files are in conflict
+        if status not in [0, 1]:
+            raise git.GitCommandError("git merge-tree", status, error)
+        tree, *conflicts = output.rstrip("\0").split("\0")
+        return tree, conflicts
+
+    def commit_files(self, repo, files):
+        self.run_git_on_files(repo, files, "commit", "-m", FIXES_COMMIT_MESSAGE)
+
+    def undo_commit(self, repo, previous_commit, files):
+        # Gives the fixes back as uncommitted changes, so that a next step of the
+        # pipeline can still see and commit them
+        repo.git.reset("--soft", previous_commit)
+        self.run_git_on_files(repo, files, "reset", "--quiet")
 
     def run_git_on_files(self, repo, files, command, *args):
         # The files are sent through stdin: thousands of them would exceed the

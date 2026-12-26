@@ -6,6 +6,7 @@ Unit tests for the detection of updated sources and FAIL_IF_UPDATED_SOURCES
 
 import logging
 import os
+import pathlib
 import tempfile
 import unittest
 import uuid
@@ -232,6 +233,163 @@ class updated_sources_test(unittest.TestCase):
         self.assertEqual(["a.txt"], run["unstaged_files"])
         self.assertEqual(["staged.txt"], run["staged_files"])
 
+    def test_target_branch_is_not_pushed_with_the_fixes(self):
+        for variable in ["SYSTEM_PULLREQUEST_SOURCECOMMITID", "BITBUCKET_COMMIT"]:
+            for is_shallow in [False, True]:
+                with self.subTest(variable=variable, is_shallow=is_shallow):
+                    run = self.run_on_merge_commit(
+                        variable, ["shared.txt", "source.txt"], is_shallow
+                    )
+                    self.assertEqual(["source"], run["parents"])
+                    self.assertEqual(["shared.txt", "source.txt"], run["pushed_files"])
+                    # The line changed by the target branch is not in the push
+                    self.assertEqual("FIXED\n2\n3\n4\n5\n6\nend", run["shared"])
+                    self.assertEqual([], run["unstaged_files"])
+
+    def test_fixes_of_the_target_branch_are_left_out(self):
+        run = self.run_on_merge_commit("BITBUCKET_COMMIT", ["source.txt", "target.txt"])
+        self.assertEqual(["source"], run["parents"])
+        self.assertEqual(["source.txt"], run["pushed_files"])
+        self.assertEqual(["target.txt"], run["unstaged_files"])
+
+    def test_nothing_is_pushed_when_all_fixes_are_in_the_target_branch(self):
+        run = self.run_on_merge_commit("BITBUCKET_COMMIT", ["target.txt"])
+        self.assertEqual([], run["pushed_files"])
+        self.assertEqual(["target.txt"], run["unstaged_files"])
+        self.assertEqual("merge", run["local_commit"])
+
+    def test_short_source_commit_is_recognized(self):
+        run = self.run_on_merge_commit(
+            "BITBUCKET_COMMIT", ["source.txt"], source_commit_length=11
+        )
+        self.assertEqual(["source"], run["parents"])
+        self.assertEqual(["source.txt"], run["pushed_files"])
+
+    def test_no_empty_commit_when_the_source_branch_is_already_fixed(self):
+        run = self.run_on_merge_commit(
+            "BITBUCKET_COMMIT",
+            ["shared.txt"],
+            fix=lambda content: content.replace("TARGET", "end"),
+        )
+        self.assertEqual("source", run["remote_commit"])
+        self.assertEqual(["shared.txt"], run["unstaged_files"])
+        self.assertEqual("merge", run["local_commit"])
+
+    def test_fixes_of_a_file_renamed_by_the_target_branch_are_left_out(self):
+        run = self.run_on_merge_commit("BITBUCKET_COMMIT", ["new.txt", "source.txt"])
+        self.assertEqual(["source.txt"], run["pushed_files"])
+        self.assertEqual(["new.txt"], run["unstaged_files"])
+
+    def test_target_branch_is_not_pushed_with_a_union_merge_driver(self):
+        run = self.run_on_merge_commit(
+            "BITBUCKET_COMMIT",
+            ["shared.txt", "source.txt"],
+            fix=lambda content: content.replace("TARGET", "FIXED TARGET") + "\n",
+            gitattributes="shared.txt merge=union",
+        )
+        self.assertEqual(["source.txt"], run["pushed_files"])
+        self.assertEqual(["shared.txt"], run["unstaged_files"])
+
+    def test_fixes_are_kept_when_the_source_branch_has_a_new_commit(self):
+        run = self.run_on_merge_commit(
+            "BITBUCKET_COMMIT", ["source.txt"], new_source_commit=True
+        )
+        self.assertEqual("new source", run["remote_commit"])
+        self.assertEqual(["source.txt"], run["unstaged_files"])
+        self.assertEqual("merge", run["local_commit"])
+
+    def run_on_merge_commit(
+        self,
+        variable,
+        fixed_files,
+        is_shallow=False,
+        new_source_commit=False,
+        source_commit_length=40,
+        fix=lambda content: "FIXED" + content[1:],
+        gitattributes="",
+    ):
+        for name in ["SYSTEM_PULLREQUEST_SOURCECOMMITID", "BITBUCKET_COMMIT"]:
+            config.set_value(self.request_id, name, "")
+        config.set_value(self.request_id, "APPLY_FIXES", "all")
+        config.set_value(
+            self.request_id, "SYSTEM_PULLREQUEST_SOURCEBRANCH", "refs/heads/feature"
+        )
+        with tempfile.TemporaryDirectory() as root_dir:
+            remote_dir = os.path.join(root_dir, "remote")
+            remote = git.Repo.init(remote_dir, initial_branch="main")
+            with remote.config_writer() as writer:
+                writer.set_value("user", "name", "test")
+                writer.set_value("user", "email", "test@example.com")
+                writer.set_value("core", "autocrlf", "false")
+
+            def commit(message, name, content):
+                self.write_files(remote_dir, [name], content)
+                remote.git.add(name)
+                remote.git.commit("-m", message)
+
+            commit("attributes", ".gitattributes", gitattributes)
+            commit("init", "shared.txt", "1\n2\n3\n4\n5\n6\nend")
+            commit("init 2", "old.txt", "1\n2\n3\n4\n5\n6\nold")
+            remote.git.checkout("-b", "feature")
+            commit("source", "source.txt", "source")
+            source_commit = remote.head.commit.hexsha
+            remote.git.checkout("main")
+            commit("target", "shared.txt", "1\n2\n3\n4\n5\n6\nTARGET")
+            commit("target 2", "target.txt", "target")
+            remote.git.mv("old.txt", "new.txt")
+            commit("target 3", "new.txt", "TARGET\n2\n3\n4\n5\n6\nold")
+            remote.git.checkout("--detach")
+            remote.git.merge("feature", "--no-ff", "-m", "merge")
+            remote.git.branch("merged")
+            if new_source_commit:
+                remote.git.checkout("feature")
+                commit("new source", "source.txt", "new source")
+                remote.git.checkout("--detach")
+
+            repo_dir = os.path.join(root_dir, "repo")
+            repo = git.Repo.clone_from(
+                pathlib.Path(remote_dir).as_uri(),
+                repo_dir,
+                multi_options=["--branch=merged", "-c core.autocrlf=false"]
+                + (["--depth=1"] if is_shallow else []),
+                allow_unsafe_options=True,
+            )
+            config.set_value(
+                self.request_id, variable, source_commit[:source_commit_length]
+            )
+            for name in fixed_files:
+                path = os.path.join(repo_dir, name)
+                with open(path, encoding="utf-8") as f:
+                    content = f.read()
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    f.write(fix(content))
+            reporter = object.__new__(UpdatedSourcesReporter)
+            reporter.report_folder = os.path.join(root_dir, "report")
+            reporter.master = build_megalinter(
+                self.request_id,
+                github_workspace=repo_dir,
+                active_linters=[SimpleNamespace(apply_fixes=True)],
+                fail_if_updated_sources=False,
+                updated_sources_baseline={},
+                updated_sources_files=fixed_files,
+            )
+            with mock.patch.object(utils, "REPO_HOME_DEFAULT", repo_dir):
+                reporter.produce_report()
+            pushed = remote.heads["feature"].commit
+            result = {
+                "remote_commit": pushed.message.strip(),
+                "parents": [parent.message.strip() for parent in pushed.parents],
+                "pushed_files": remote.git.diff(
+                    "--name-only", source_commit, "feature"
+                ).splitlines(),
+                "shared": remote.git.show("feature:shared.txt"),
+                "unstaged_files": repo.git.diff("--name-only").splitlines(),
+                "local_commit": repo.head.commit.message.strip(),
+            }
+            repo.close()
+            remote.close()
+        return result
+
     def are_fixes_pushed(self, apply_fixes, **params):
         run = self.run_reporter(apply_fixes, **params)
         return run["pushed_branches"] == ["feature"]
@@ -306,7 +464,8 @@ class updated_sources_test(unittest.TestCase):
 
     def write_files(self, folder, names, content):
         for name in names:
-            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+            path = os.path.join(folder, name)
+            with open(path, "w", encoding="utf-8", newline="") as f:
                 f.write(content)
 
     def test_email_reporter_skips_clean_runs_by_default(self):

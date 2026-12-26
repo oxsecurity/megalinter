@@ -168,6 +168,8 @@ class RepositoryHostSettingsTest(unittest.TestCase):
             "BITBUCKET_BRANCH": "main",
             "SYSTEM_PULLREQUEST_SOURCEBRANCH": "main",
             "SYSTEM_PULLREQUEST_ISFORK": "False",
+            "BITBUCKET_COMMIT": "abcdef",
+            "SYSTEM_PULLREQUEST_SOURCECOMMITID": "abcdef",
             "DEFAULT_WORKSPACE": self.outside,
             "GITHUB_OUTPUT": "file",
             "GITHUB_STEP_SUMMARY": "file",
