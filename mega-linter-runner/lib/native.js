@@ -29,6 +29,7 @@ const VERIFIER_LOCK = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "native-verifier.requirements.lock",
 );
+// MAJOR-RELEASE-IMPACTED: decide if v11, first release with native mode, still runs the beta by default
 const NATIVE_DEFAULT_RELEASE = "beta";
 // The latest beta found on PyPI is remembered for an hour: frequent runs (pre-commit hooks)
 // do not download the list of all the releases of the project from PyPI each time

@@ -33,6 +33,13 @@ For **each failing linter only**, read its fix guide from this skill's directory
 
 Each guide contains a generated block (auto-fix support, config/ignore files, rule documentation URLs, tuning variables, known non-lint failure patterns) and researched fix instructions. Never load guides for linters without errors.
 
+**The guides describe the latest MegaLinter.** When the repository uses an older one (`MEGALINTER_VERSION`, else the version of the CI file), the linter can be older too:
+
+- Follow the "With MegaLinter v10" section of the guide when there is one
+- Before v11, MegaLinter finds only the **first** configuration file name of the guide: for the other names ("else ..."), set `<KEY>_CONFIG_FILE`
+- Read the documentation page of that version: replace `beta` or `latest` in its URL by the version number (`https://megalinter.io/10.2.0/descriptors/...`)
+- When an option or a rule of the guide is refused, check the documentation of the version of the linter written in the MegaLinter log
+
 ## 3. Fix
 
 In this order:
@@ -73,7 +80,7 @@ Tell the user why when they are in error: a secret is leaked as soon as it is pu
 **`DISABLE_ERRORS_LINTERS`** (the linter runs and reports, but never fails the run, whatever the number of errors) only for a linter:
 
 - whose count changes without any change of the code: `SPELL_LYCHEE` (a website can go down any day)
-- whose count is not meaningful: it reports one error whatever the number of findings (the `Errors` column shows 1 while its log lists many), so a threshold would not stop the debt from growing
+- whose count is not meaningful: it reports one error whatever the number of findings (the `Errors` column shows 1 while its log lists many, which is common before MegaLinter v11), so a threshold would not stop the debt from growing
 
 When the user explicitly asks for `DISABLE_ERRORS_LINTERS` instead (for example on a legacy codebase whose pull requests lint only their changed files), follow their choice after saying that it never blocks, whatever the number of errors. Never set both for the same linter: the threshold wins, and the linter blocks again above it.
 

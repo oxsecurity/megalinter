@@ -199,4 +199,5 @@ Context-aware rules in `.claude/rules/` are automatically loaded based on which 
 - `descriptors.md` - YAML descriptor schema, naming, version pinning, test fixtures
 - `generated-files.md` - Prevents editing auto-generated Dockerfiles, docs, test classes
 - `documentation.md` - Zensical markdown formatting rules
+- `agent-skills.md` - Version compatibility of `skills/`: MegaLinter 10.2.0 and every later version
 - `testing.md` - Test structure, fixtures, Docker-based test execution

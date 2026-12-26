@@ -86,6 +86,14 @@ useDefault = true
 A rule with the id of a default rule replaces it completely: copy its other properties, like its default
 `filter`. `.gitleaks.toml` files are not read.
 
+## With MegaLinter v10
+
+MegaLinter v10 embeds betterleaks v1. The log shows its version. Until the repository is upgraded:
+
+- Do **not** convert the configuration: betterleaks v1 reads its own format, and a `.gitleaks.toml` when there is no `.betterleaks.toml`
+- There is no `betterleaks fingerprint` command. In `.betterleaksignore`, list the fingerprints exactly as printed in the scan output: `commit:file:rule-id:start-line` for git scans, `file:rule-id:start-line` for directory scans
+- In a `prefilter`, write `filter.matchesAny(get(attributes, "path", ""), [...])` instead of `matchesAny(attributes["path"], [...])`
+
 ## When disabling is legitimate
 
 - Clearly fake example credentials in documentation or test fixtures — prefer an inline `betterleaks:allow` comment.
