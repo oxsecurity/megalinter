@@ -12,7 +12,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Run MegaLinter without Docker** (native mode, beta), on Linux, macOS, WSL and Windows, with optional **git hooks**
   - **Made for coding agents**: richer [agent skills](https://megalinter.io/latest/coding-agents/), a JSON report with findings, and fix guidance on every linter page
-  - **Smaller and faster**: the main Docker image download shrinks by **23%**, and **16 flavors** now also run on **linux/arm64**
+  - **Smaller and faster**: the main Docker image download shrinks by **23%**, MegaLinter itself runs up to **3 times faster**, and **16 flavors** now also run on **linux/arm64**
   - **Every linter supports SARIF** and shows its **real number of errors**
   - **New linters** `typos` and `ty`, new **Jira reporter**, and a reworked [plugins catalog](https://megalinter.io/latest/plugins/)
   - **Upgrading?** Read the breaking changes below
@@ -61,6 +61,14 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     | Other flavors                         |          |          | -3 to -6% |
 
   - **Faster runs**: MegaLinter starts sooner, reads its linter definitions about 10 times faster, and black reuses its cache
+    - Docker runs with fast linters, both versions timed on the same CI machine. Runs dominated by slow linters gain less
+
+    | Docker run                                                                           | v10.2.0 |    v11 | Delta |
+    |--------------------------------------------------------------------------------------|--------:|-------:|------:|
+    | Small project, 6 linters                                                             |  6.05 s | 1.87 s |  -69% |
+    | [Apache Superset](https://github.com/apache/superset) (about 7,500 files), 3 linters |  7.19 s | 2.88 s |  -60% |
+    | Apache Superset, changed files only, 3 linters                                       |  7.07 s | 2.80 s |  -60% |
+
   - **SARIF for every active linter**, formatters included, with **`SARIF_REPORTER: true`**
     - Findings are now readable in the console, one line each. Add the source line with **`SARIF_TO_HUMAN_STYLE: snippet`**
     - Findings keep the severity given by the linter, so the error count can be lower than the number of findings
