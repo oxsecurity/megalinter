@@ -8,7 +8,7 @@ import statistics
 from common import FAIL, WARN, failing, read_file, read_report, write_files
 from demo import FILE_LINTERS, FIXABLE_PYTHON, UNFIXABLE_PYTHON, config, yaml_list
 from flavors import compare_versions
-from native_mode import Native
+from native_mode import Native, is_unavailable
 
 REPOSITORY = "https://github.com/apache/superset.git"
 # Not updated by Renovate: the measures of the runs are compared with each other
@@ -167,7 +167,7 @@ def native(context, sources):
     extra = yaml_list("NATIVE_LINTERS", FILE_LINTERS)
     folder = heavy_workspace(context, "native", sources, config(extra))
     result = mode.run("install", folder, "--install-linters")
-    if "no stable version" in result.log:
+    if is_unavailable(context, result):
         context.record("NATIVE-VERSION", "SKIP", "this version has no native release")
         return
     expected = count_python_files(context, folder)

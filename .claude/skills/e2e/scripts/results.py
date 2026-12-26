@@ -154,15 +154,21 @@ def change(value, baseline):
     return f"{baseline:g} ({(value - baseline) / baseline:+.0%})"
 
 
+# As is, escaped (repr, JSON in JSON), with slashes, and with the drive of Git Bash (/c/Users)
+def path_regex(folder):
+    drive, path = os.path.splitdrive(folder)
+    names = [re.escape(name) for name in re.split(r"[\\/]+", path) if name]
+    start = f"(?:{re.escape(drive)}|/{re.escape(drive[0])})" if drive else ""
+    return start + "".join(rf"[\\/]+{name}" for name in names)
+
+
 # The report is committed in a public repository: no folder of this computer, nor its user name
 def hide_local_paths(text):
     folders = {REPOSITORY_ROOT: "(repository)", os.path.expanduser("~"): "~"}
     for folder, name in folders.items():
         if folder == os.path.dirname(folder):
             continue
-        # As is, escaped (repr, JSON), and with the separators of Git Bash
-        for path in (folder.replace("\\", "\\\\"), folder, folder.replace("\\", "/")):
-            text = re.sub(re.escape(path), name, text, flags=re.IGNORECASE)
+        text = re.sub(path_regex(folder), name, text, flags=re.IGNORECASE)
     return text
 
 
@@ -233,6 +239,7 @@ def history_entry(state, measures, counts):
         "runner": state["runner"],
         "reference": state["reference"],
         "level": state["level"],
+        "scenarios": list(counts),
         "result": worst_status(counts),
         "metrics": {
             item["name"]: item["value"]

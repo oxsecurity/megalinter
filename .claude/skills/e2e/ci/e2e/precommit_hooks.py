@@ -15,6 +15,13 @@ def run(context):
     extra = f"MEGALINTER_VERSION: {context.megalinter}\nMEGALINTER_FLAVOR: python\n"
     extra += yaml_list("NATIVE_LINTERS", FILE_LINTERS)
     hooks = DOCKER_HOOKS + NATIVE_HOOKS
+    if context.megalinter != "beta":
+        # One unknown hook in the configuration makes pre-commit refuse all of them
+        sources = context.megalinter_sources("megalinter/descriptors")
+        published = read_file(sources, ".pre-commit-hooks.yaml")
+        if published and NATIVE_HOOKS[0] not in published:
+            hooks = DOCKER_HOOKS
+            context.record("NATIVE-HOOKS", SKIP, "this version has no native hooks")
     precommit_config = (
         "repos:\n  - repo: https://github.com/oxsecurity/megalinter\n"
         f"    rev: {context.source_ref}\n    hooks:\n"

@@ -55,7 +55,8 @@ def wait_run(repository, query, matches, timeout, appear_timeout=300):
             found = runs[0]
             if found["status"] == "completed":
                 return found
-        elif time.time() - started > appear_timeout:
+        # Once seen, the run exists: an empty answer is only a failed call
+        elif found is None and time.time() - started > appear_timeout:
             return None
         time.sleep(20)
     return found

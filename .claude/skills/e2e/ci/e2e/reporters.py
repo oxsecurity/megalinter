@@ -145,39 +145,46 @@ def start(handler, port, tls=None):
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
 
-def start_endpoints(context):
+# Certificate of the fake servers, and the usual ones: GitHub is called too
+def create_certificate(context, names):
     certificate = os.path.join(context.work_dir, "mock.pem")
     key = os.path.join(context.work_dir, "mock.key")
     context.run(
         "certificate",
         ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2"]
         + ["-keyout", key, "-out", certificate, "-subj", f"/CN={HOST}"]
-        + ["-addext", f"subjectAltName=DNS:{HOST},DNS:file.io"],
+        + ["-addext", "subjectAltName=" + ",".join(f"DNS:{name}" for name in names)],
     )
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.load_cert_chain(certificate, key)
     subprocess.run(
         ["sudo", "sysctl", "-q", "net.ipv4.ip_unprivileged_port_start=443"], check=True
     )
-    start(HttpHandler, HTTP_PORT)
-    start(FileIoHandler, FILEIO_PORT, tls)
-    start(SmtpHandler, SMTP_PORT, tls)
-    start(RedisHandler, REDIS_PORT)
-    # GitHub is called too: the certificate is added to the usual ones
     bundle = os.path.join(context.work_dir, "certificates.pem")
     with open(bundle, "wb") as output:
         for path in (CERTIFICATES, certificate):
             with open(path, "rb") as file:
                 shutil.copyfileobj(file, output)
+    return tls, bundle
+
+
+def start_endpoints(context):
+    tls, bundle = create_certificate(context, (HOST, "file.io"))
+    start(HttpHandler, HTTP_PORT)
+    start(FileIoHandler, FILEIO_PORT, tls)
+    start(SmtpHandler, SMTP_PORT, tls)
+    start(RedisHandler, REDIS_PORT)
     return bundle
 
 
-def docker_lint(context, name, variables, bundle=None):
-    folder = context.workspace(name, DEMO_FILES, config())
+def docker_lint(
+    context, name, variables, bundle=None, hosts=("file.io",), linters=None
+):
+    folder = context.workspace(name, DEMO_FILES, config(linters=linters))
     command = ["docker", "run", "--rm", "-v", f"{folder}:/tmp/lint"]
     if bundle:
-        command += ["--add-host", f"{HOST}:host-gateway"]
-        command += ["--add-host", "file.io:host-gateway"]
+        for host in (HOST, *hosts):
+            command += ["--add-host", f"{host}:host-gateway"]
         command += ["-v", f"{bundle}:/tmp/certificates.pem:ro"]
         command += ["-e", "REQUESTS_CA_BUNDLE=/tmp/certificates.pem"]
     # Names only: Docker reads the values in its environment, they are not in the logs

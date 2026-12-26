@@ -135,7 +135,7 @@ If **No / not sure**: stop. Guide the user:
 
 ## Step 4a — Check the last end to end run
 
-The last line of `.claude/skills/e2e/history/runs.jsonl` and its report in `.claude/skills/e2e/reports/` tell when `beta` was last tested, and its result. When the run is older than the last user-facing changes of `CHANGELOG.md`, or has a `FAIL` without a merged fix, tell the user and propose to stop here to call `/e2e` first. Only the user can call it: never run it from here.
+The last line of `.claude/skills/e2e/history/runs.jsonl` and its report in `.claude/skills/e2e/reports/` tell when `beta` was last tested, and its result. A run can cover only some scenarios: compare its `scenarios` with the **Levels** table of `.claude/skills/e2e/SKILL.md`. When the run is older than the last user-facing changes of `CHANGELOG.md`, does not cover the `standard` level, or has a `FAIL` without a merged fix, tell the user and propose to stop here to call `/e2e` first. Only the user can call it: never run it from here.
 
 ## Step 4b — Check the native locks
 

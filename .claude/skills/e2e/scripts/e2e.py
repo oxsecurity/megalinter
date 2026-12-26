@@ -45,6 +45,9 @@ STALE_IMAGE_DAYS = 14
 
 QUICK = ["images", "install", "pull-request", "features", "native"]
 STANDARD = QUICK + [
+    "configuration",
+    "edge-cases",
+    "merge-requests",
     "reporters",
     "performance",
     "hooks",
@@ -285,6 +288,12 @@ def build_jobs(scenario, state):
         if level != "quick":
             platforms |= {"linux-arm": LINUX_ARM, "macos": MACOS}
         return [job(f"native-{name}", system) for name, system in platforms.items()]
+    if scenario == "edge-cases":
+        platforms = {"linux": LINUX, "windows": WINDOWS, "macos": MACOS}
+        return [job("edge-docker", mode="docker")] + [
+            job(f"edge-native-{name}", system, mode="native")
+            for name, system in platforms.items()
+        ]
     if scenario == "hooks":
         return [job("hooks-linux"), job("hooks-windows", WINDOWS)]
     if scenario == "flavors":
@@ -355,6 +364,29 @@ def run_in_actions(scenario, state, output_dir):
     ]
     if missing:
         raise RuntimeError(f"No result from {', '.join(missing)}: {run['html_url']}")
+    path = f"repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100"
+    succeeded = {
+        item["name"]
+        for item in gh_cli.api(path)["jobs"]
+        if item["conclusion"] == "success"
+    }
+    stopped = [
+        item["name"]
+        for item in jobs
+        if item["name"] not in succeeded
+        and not has_failure(os.path.join(output_dir, f"e2e-{item['name']}"))
+    ]
+    if stopped:
+        raise RuntimeError(
+            f"Stopped before the end: {', '.join(stopped)}: {run['html_url']}"
+        )
+
+
+# The results are saved after each check: without a failure in them, a job that did not succeed
+# was stopped (time limit, lost runner), and its last checks are missing
+def has_failure(folder):
+    with open(os.path.join(folder, "results.json"), encoding="utf-8") as file:
+        return len(results.failures([json.load(file)])) > 0
 
 
 # ---- Scenarios running in the driver ----
@@ -493,7 +525,7 @@ def run_local(scenario, state, output_dir):
     with open(
         os.path.join(output_dir, "console.log"), "w", encoding="utf-8"
     ) as console:
-        subprocess.run(
+        process = subprocess.run(
             [sys.executable, "-B", script, LOCAL_SCENARIOS[scenario]]
             + ["--output", output_dir],
             env=environment,
@@ -503,6 +535,8 @@ def run_local(scenario, state, output_dir):
         )
     if not os.path.isfile(os.path.join(output_dir, "results.json")):
         raise RuntimeError(f"No result from {scenario}: see {output_dir}")
+    if process.returncode != 0 and not has_failure(output_dir):
+        raise RuntimeError(f"{scenario} stopped before the end: see {output_dir}")
 
 
 def run_scenario(scenario, state, done):
@@ -574,6 +608,14 @@ def command_run(arguments):
     state["scenarios"] = [
         name for name in STANDARD if name in {*state["scenarios"], *selected}
     ]
+    # It can not be replayed: a new attempt would only replace its result with a failure
+    if state.get("pull_request") and "pull-request" in selected:
+        log("pull-request: already done, start a new run to test it again")
+        selected = [name for name in selected if name != "pull-request"]
+        if not selected:
+            return
+    # The result of a previous report is outdated: the close command needs a new one
+    state.pop("result", None)
     save_state(state)
     done = {scenario: threading.Event() for scenario in selected}
     with ThreadPoolExecutor(max_workers=len(selected)) as pool:

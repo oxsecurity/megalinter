@@ -44,9 +44,9 @@ def check_commands(context):
         result.excerpt(lines=1),
     )
     result = context.run_runner("runner-help", folder, "--help")
-    context.check(
-        "RUNNER-HELP", "--native" in result.log and "--linter" in result.log, "options"
-    )
+    # The stable versions before the first one with native mode do not have its options
+    native = "--native" in result.log or context.megalinter != "beta"
+    context.check("RUNNER-HELP", native and "--linter" in result.log, "options")
     result = context.run_runner(
         "runner-list-vars", folder, "--list-vars", "PYTHON_RUFF"
     )

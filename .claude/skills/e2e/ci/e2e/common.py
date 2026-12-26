@@ -115,19 +115,12 @@ class Context:
         executable = shutil.which(command[0], path=environment.get("PATH"))
         started = time.perf_counter()
         try:
-            result = subprocess.run(
+            code, output = run_process(
                 [executable or command[0], *command[1:]],
+                timeout,
                 cwd=cwd or self.work_dir,
                 env=environment,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                timeout=timeout,
-                check=False,
             )
-            code, output = result.returncode, result.stdout
-        except subprocess.TimeoutExpired as error:
-            code, output = 124, (error.stdout or b"") + b"\nE2E: timeout"
         except OSError as error:
             code, output = 127, str(error).encode()
         seconds = time.perf_counter() - started
@@ -231,6 +224,33 @@ class Context:
     def cleanup(self):
         self.own(self.work_dir)
         shutil.rmtree(self.work_dir, onerror=force_remove)
+
+
+# Exit code and output of a command, 124 after the timeout
+def run_process(command, timeout, **options):
+    with subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        **options,
+    ) as process:
+        try:
+            output, _errors = process.communicate(timeout=timeout)
+            return process.returncode, output
+        except subprocess.TimeoutExpired as error:
+            output = error.stdout or b""
+            if sys.platform == "win32":
+                # The children keep the output open: reading it would wait for their end
+                subprocess.run(
+                    ["taskkill", "/T", "/F", "/PID", str(process.pid)],
+                    capture_output=True,
+                    check=False,
+                )
+                output, _errors = process.communicate()
+            return 124, output + b"\nE2E: timeout"
+        finally:
+            process.kill()
 
 
 # Git writes its objects read-only: Windows refuses to delete them

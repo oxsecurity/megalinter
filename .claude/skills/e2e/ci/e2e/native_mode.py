@@ -39,6 +39,14 @@ class Native:
         )
 
 
+# The stable versions before the first one with native mode: their runner does not know its
+# options. The beta always has it
+def is_unavailable(context, result):
+    return context.megalinter != "beta" and bool(
+        re.search("no stable version|Invalid option", result.log)
+    )
+
+
 def run(context):
     native = Native(context)
     if not setup(context, native):
@@ -55,11 +63,11 @@ def run(context):
 def setup(context, native):
     folder = context.workspace("setup", DEMO_FILES)
     result = native.run("doctor", folder, "--doctor")
-    context.check("DOCTOR", result.code == 0, result.excerpt(lines=4))
-    context.metric("native-core-install", result.seconds, "s")
-    if "no stable version" in result.log:
+    if is_unavailable(context, result):
         context.record("NATIVE-VERSION", SKIP, "this version has no native release")
         return False
+    context.check("DOCTOR", result.code == 0, result.excerpt(lines=4))
+    context.metric("native-core-install", result.seconds, "s")
     result = native.run("prerun", folder, "--native", "--prerun")
     report = read_file(folder, "megalinter-reports/prerun-report.json")
     context.check(

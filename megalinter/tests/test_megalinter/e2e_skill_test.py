@@ -63,6 +63,36 @@ class E2eSkillTest(unittest.TestCase):
             self.results.hide_local_paths(f"{self.results.REPOSITORY_ROOT}/x"),
         )
 
+    def test_report_has_no_git_bash_path(self):
+        with mock.patch.object(
+            self.results.os.path, "splitdrive", return_value=("C:", "\\Users\\me")
+        ):
+            regex = self.results.path_regex("C:\\Users\\me")
+        for path in ("C:\\Users\\me", "C:\\\\\\\\Users\\\\\\\\me", "/c/Users/me"):
+            self.assertRegex(path, f"(?i)^{regex}$")
+
+    def test_a_job_stopped_without_failure_is_not_a_success(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for status, expected in (("OK", False), ("FAIL", True)):
+                checks = [{"id": "FIRST", "status": status, "detail": ""}]
+                self.e2e.write_results(folder, "features", checks, {})
+                self.assertEqual(expected, self.e2e.has_failure(folder))
+
+    def test_a_run_already_seen_is_still_awaited_after_a_failed_call(self):
+        gh_cli = self.e2e.gh_cli
+        answers = [
+            {"workflow_runs": [{"id": 1, "status": "in_progress"}]},
+            None,
+            {"workflow_runs": [{"id": 1, "status": "completed"}]},
+        ]
+        clock = mock.Mock(time=mock.Mock(side_effect=range(0, 10000, 400)))
+        with (
+            mock.patch.object(gh_cli, "api", side_effect=answers),
+            mock.patch.object(gh_cli, "time", clock),
+        ):
+            run = gh_cli.wait_run("owner/name", "", lambda _item: True, 9000)
+        self.assertEqual("completed", run["status"])
+
     def test_a_short_secret_does_not_reveal_a_longer_one(self):
         context = mock.Mock(secrets=["1", "tok1en-secret"])
         redact = self.e2e.common.Context.redact
@@ -126,6 +156,35 @@ class E2eSkillTest(unittest.TestCase):
         self.assertEqual(["1", "2"], [run["run"] for run in history])
         self.assertEqual({"a": 1}, history[1]["metrics"])
 
+    def test_history_tells_which_scenarios_ran(self):
+        state = dict.fromkeys(("run", "megalinter", "runner", "reference", "level"), "")
+        counts = {"hooks": dict.fromkeys(self.results.ORDER, 0)}
+        entry = self.results.history_entry(state, [], counts)
+        self.assertEqual(["hooks"], entry["scenarios"])
+
+    def test_native_mode_is_missing_only_in_stable_versions(self):
+        native_mode = importlib.import_module("native_mode")
+        for log in ("Invalid option '--doctor'", "Native mode: no stable version has"):
+            result = self.e2e.common.CommandResult(1, 1, log)
+            for version, expected in (("v10.2.0", True), ("beta", False)):
+                context = mock.Mock(megalinter=version)
+                self.assertEqual(expected, native_mode.is_unavailable(context, result))
+
+    def test_skip_fix_needs_a_successful_run(self):
+        pull_request = self.e2e.PullRequest({"repository": ""}, "", "", "")
+        for conclusion, expected in (("success", True), ("failure", False)):
+            pull_request.check = mock.Mock()
+            with (
+                mock.patch.object(pull_request, "commit", return_value="sha"),
+                mock.patch.object(pull_request, "head", return_value="sha"),
+                mock.patch.object(pull_request, "comments", return_value=[]),
+                mock.patch.object(
+                    pull_request, "wait", return_value={"conclusion": conclusion}
+                ),
+            ):
+                pull_request.skip_fix_run()
+            self.assertEqual(expected, pull_request.check.call_args_list[0].args[1])
+
     def test_scenarios_come_with_the_ones_they_need(self):
         select = self.e2e.select_scenarios
         self.assertEqual(
@@ -145,6 +204,30 @@ class E2eSkillTest(unittest.TestCase):
         for scenario in self.e2e.STANDARD:
             if scenario not in self.e2e.DRIVER_SCENARIOS:
                 self.assertIn(f'"{scenario}"', content)
+
+    # The fake GitLab must answer for both numbers, or the wrong one would go unnoticed
+    def test_the_fake_servers_keep_the_comments_of_each_merge_request(self):
+        forge = importlib.import_module("merge_requests")
+        for path in ("/gitlab/api/v4/projects/12/merge_requests/{}/notes",):
+            for number in (forge.NUMBER, forge.OTHER_NUMBER):
+                code, _ = forge.route("POST", path.format(number), {"body": number})
+                self.assertEqual(201, code)
+                code, notes = forge.route("GET", path.format(number), {})
+                self.assertEqual([number], [note["body"] for note in notes])
+        self.assertEqual(404, forge.route("GET", "/unknown", {})[0])
+        threads = "/azure/My Project/_apis/git/repositories/e2e-repository/pullRequests/7/threads"
+        thread = {"comments": [{"content": "summary"}]}
+        _, created = forge.route("POST", threads, thread)
+        self.assertEqual(
+            "summary",
+            forge.route("GET", threads, {})[1]["value"][-1]["comments"][0]["content"],
+        )
+        forge.route("DELETE", f"{threads}/{created['id']}/comments/1", {})
+        self.assertNotIn(created["id"], forge.FORGE.comments)
+        comments = "/2.0/repositories/org/repo/pullrequests/7/comments"
+        _, comment = forge.route("POST", comments, {"content": {"raw": "a"}})
+        forge.route("PUT", f"{comments}/{comment['id']}", {"content": {"raw": "b"}})
+        self.assertEqual("b", forge.FORGE.comments[comment["id"]]["body"])
 
     def test_a_linter_that_finds_nothing_anymore_fails(self):
         flavors = importlib.import_module("flavors")
@@ -167,8 +250,10 @@ class E2eSkillTest(unittest.TestCase):
         self.assertEqual("OK", statuses["LINTERS-MISSING"])
         self.assertEqual("FAIL", statuses["FINDINGS-LOST"])
         self.assertEqual("WARN", statuses["FINDINGS-DROPPED"])
-        flavors.compare(context, versions(candidate), versions(reference), "")
-        self.assertEqual("FAIL", statuses["LINTERS-MISSING"])
+        # The replacement of a removed linter is not removed itself
+        for removed in ("", '"replacement": "OLD",'):
+            flavors.compare(context, versions(candidate), versions(reference), removed)
+            self.assertEqual("FAIL", statuses["LINTERS-MISSING"])
 
     def test_claude_session_is_read_from_its_events(self):
         plugin = importlib.import_module("claude_plugin")

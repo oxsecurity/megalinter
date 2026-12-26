@@ -87,7 +87,8 @@ def compare(context, candidate, reference, removed):
     context.metric("pull", candidate["pull"], "s", reference["pull"])
     new, old = candidate["linters"], reference["linters"]
     missing = sorted(set(old) - set(new))
-    unexpected = [name for name in missing if f'"{name}"' not in removed]
+    # With the colon: the replacements of the removed linters are in this file too
+    unexpected = [name for name in missing if f'"{name}":' not in removed]
     context.check(
         "LINTERS-MISSING",
         not unexpected,

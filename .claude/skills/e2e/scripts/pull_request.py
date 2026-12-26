@@ -253,7 +253,8 @@ class PullRequest:
         run = self.wait(sha, "pull_request")
         self.check(
             "PR-SKIP-FIX",
-            self.head() == sha,
+            # After a failed run, the fixes would not be pushed anyway
+            run["conclusion"] == "success" and self.head() == sha,
             f"no fix commit after a 'skip fix' message, run {run['conclusion']}",
         )
         comments = self.comments()

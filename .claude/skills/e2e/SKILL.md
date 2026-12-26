@@ -23,6 +23,9 @@ Read [scenarios.md](scenarios.md) before a run: what each scenario proves, and i
 | `pull-request`     | yes            | yes                        | yes              |
 | `features`         | yes            | yes                        | yes              |
 | `native`           | Linux, Windows | Linux, ARM, macOS, Windows | same as standard |
+| `configuration`    |                | yes                        | yes              |
+| `edge-cases`       |                | yes                        | yes              |
+| `merge-requests`   |                | yes                        | yes              |
 | `reporters`        |                | yes                        | yes              |
 | `performance`      |                | yes                        | yes              |
 | `hooks`            |                | yes                        | yes              |
