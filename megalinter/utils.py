@@ -608,6 +608,19 @@ def normalize_regex_filter(value) -> Sequence[str]:
     return result
 
 
+# Checked when the variables are read: the message can still name the wrong one
+def get_regex_filter(request_id, config_var):
+    value = config.get(request_id, config_var)
+    for regex in normalize_regex_filter(value):
+        try:
+            re.compile(regex)
+        except (re.error, TypeError) as e:
+            raise config.ConfigurationError(
+                f"{config_var} is not a valid regular expression: {e} (in {regex})"
+            ) from e
+    return value
+
+
 def filter_files(
     all_files: Sequence[str],
     filter_regex_include: Optional[Union[str, Sequence[str]]],

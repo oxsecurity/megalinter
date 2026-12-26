@@ -241,6 +241,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Separator classes such as `[\\/]` are read as `/`
   - **Custom flavors including `REPOSITORY_KINGFISHER` build again**: they failed with `Fail-closed verification requires GitHub CLI (gh)` since a change in the kingfisher installer. Fixes [#9992](https://github.com/oxsecurity/megalinter/issues/9992)
   - **PYTHON_PYLINT no longer fails with `E0015 Unrecognized option found: suggestion-mode`** on repositories without their own pylint configuration: MegaLinter's default `.pylintrc` no longer sets the option pylint 4 removed ([#8419](https://github.com/oxsecurity/megalinter/issues/8419))
+  - **Mistakes in the configuration** end with one message that names the variable or the file to fix, instead of a Python traceback. Fixes [#10139](https://github.com/oxsecurity/megalinter/issues/10139)
+    - Invalid YAML (with the line and column), missing `EXTENDS` file, wrong `FILTER_REGEX_*`, number expected, unknown lint mode, wrong plugin, failing pre-command
+    - An empty file in `EXTENDS` is accepted
   - **SQL_SQLFLUFF no longer fails with `No such option '--format'`** when `APPLY_FIXES` and `SARIF_REPORTER` are both on: `sqlfluff fix` can not write SARIF, so its findings are read from its text output
   - **JAVASCRIPT_ES no longer fails in native mode with `Cannot find module '@typescript-eslint/parser'`** when your eslint config also covers TypeScript: its native install now includes `typescript-eslint` and `typescript`, as the Docker image does
   - **GO_GOLANGCI_LINT runs in native mode with an old Go on the machine**: golangci-lint needs Go 1.26 or newer to load the packages. With an older Go, MegaLinter now installs its own Go, after asking (or directly with `NATIVE_INSTALL_RUNTIMES: auto`)

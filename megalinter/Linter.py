@@ -977,7 +977,7 @@ class Linter:
                     if len(self.supported_cli_lint_modes) > 0
                     else [self.descriptor_cli_lint_mode]
                 )
-                raise ValueError(
+                raise config.ConfigurationError(
                     f"[Configuration] {self.name}_CLI_LINT_MODE is set to "
                     f"'{cli_lint_mode_config}', which is not supported by {self.name}. "
                     f"Supported lint mode(s): {', '.join(supported_modes)}"
@@ -986,13 +986,13 @@ class Linter:
 
         # Include regex :try first NAME + _FILTER_REGEX_INCLUDE, then LANGUAGE + _FILTER_REGEX_INCLUDE
         if config.exists(self.request_id, self.name + "_FILTER_REGEX_INCLUDE"):
-            self.filter_regex_include = config.get(
+            self.filter_regex_include = utils.get_regex_filter(
                 self.request_id, self.name + "_FILTER_REGEX_INCLUDE"
             )
         elif config.exists(
             self.request_id, self.descriptor_id + "_FILTER_REGEX_INCLUDE"
         ):
-            self.filter_regex_include = config.get(
+            self.filter_regex_include = utils.get_regex_filter(
                 self.request_id, self.descriptor_id + "_FILTER_REGEX_INCLUDE"
             )
 
@@ -1033,8 +1033,8 @@ class Linter:
 
         # Disable errors for this linter NAME + _DISABLE_ERRORS, then LANGUAGE + _DISABLE_ERRORS
         if config.get(self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN"):
-            self.disable_errors_if_less_than = int(
-                config.get(self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN")
+            self.disable_errors_if_less_than = config.get_int(
+                self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN"
             )
         if self.disable_errors_if_less_than is not None:
             self.disable_errors = False
@@ -1068,12 +1068,12 @@ class Linter:
             self.disable_errors = True
         # Exclude regex: descriptor level
         if config.exists(self.request_id, self.descriptor_id + "_FILTER_REGEX_EXCLUDE"):
-            self.filter_regex_exclude_descriptor = config.get(
+            self.filter_regex_exclude_descriptor = utils.get_regex_filter(
                 self.request_id, self.descriptor_id + "_FILTER_REGEX_EXCLUDE"
             )
         # Exclude regex: linter level
         if config.exists(self.request_id, self.name + "_FILTER_REGEX_EXCLUDE"):
-            self.filter_regex_exclude_linter = config.get(
+            self.filter_regex_exclude_linter = utils.get_regex_filter(
                 self.request_id, self.name + "_FILTER_REGEX_EXCLUDE"
             )
 
