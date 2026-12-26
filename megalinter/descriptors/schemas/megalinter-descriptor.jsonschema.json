@@ -1590,7 +1590,7 @@
                 "examples": [
                   [
                     "clippy",
-                    "shellcheck-sarif"
+                    "zizmor"
                   ]
                 ],
                 "items": {

@@ -132,6 +132,7 @@ linters:
     cli_sarif_args:
       - -f
       - json
+    sarif_whole_output: true
     cli_help_arg_name: "--help"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "In .* line .*:.*\\n"
@@ -145,19 +146,6 @@ linters:
       - "shellcheck --color=auto --external-sources --rcfile=.shellcheckrc myfile.sh"
     install:
       dockerfile:
-        - |-
-          # renovate: datasource=crate depName=shellcheck-sarif
-          ARG CARGO_SHELLCHECK_SARIF_VERSION=0.8.0
-        # amd64: download prebuilt linux-x86_64 binary.
-        # arm64: compile from source — sarif-rs ships no aarch64-linux binary.
-        - |-
-          FROM alpine:3.24 AS cargo-bin-shellcheck-sarif
-          ARG CARGO_SHELLCHECK_SARIF_VERSION
-          RUN set -eu; mkdir -p /out/bin; \
-              apk add --no-cache build-base musl-dev openssl-dev openssl-libs-static pkgconfig bash perl rust cargo; \
-              cargo install --force --locked --root /out "shellcheck-sarif@${CARGO_SHELLCHECK_SARIF_VERSION}"; \
-              chmod +x /out/bin/shellcheck-sarif
-        - COPY --link --from=cargo-bin-shellcheck-sarif /out/bin/shellcheck-sarif /usr/bin/shellcheck-sarif
         # Also update shellcheck version in action.megalinter-descriptor.yml
         - |-
           # renovate: datasource=docker depName=koalaman/shellcheck-alpine
@@ -167,9 +155,6 @@ linters:
     native_install:
       method: binary
       version: "${BASH_SHELLCHECK_VERSION}"
-      # SARIF output needs the shellcheck-sarif converter, only published for some platforms
-      linter_overrides:
-        can_output_sarif: false
       assets:
         linux/amd64:
           url: https://github.com/koalaman/shellcheck/releases/download/{{VERSION}}/shellcheck-{{VERSION}}.linux.x86_64.tar.gz

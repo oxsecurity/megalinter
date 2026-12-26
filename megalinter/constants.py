@@ -66,13 +66,13 @@ DEFAULT_DOCKERFILE_APK_PACKAGES = [
     "ca-certificates",
     "curl",
     # glibc compatibility shim so prebuilt linux-x86_64-unknown-linux-gnu
-    # binaries (zizmor, shellcheck-sarif, …) run on the Alpine
+    # binaries (zizmor, …) run on the Alpine
     # base, including in standalone per-linter images.
     "gcompat",
     "git",
     "git-lfs",
     # runtime libraries (libgcc_s.so.1, libstdc++.so.6) needed by Rust and C++
-    # prebuilt binaries (shellcheck-sarif, zizmor, vale, …); they
+    # prebuilt binaries (zizmor, vale, …); they
     # were previously pulled in transitively by the gcc package, which is now
     # evicted from final layers
     "libgcc",
