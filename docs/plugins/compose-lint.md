@@ -161,11 +161,9 @@ compose-lint could not read part of the stack (for example an unresolved 'includ
 
 These results last changed on 2026-12-26, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
-> **The descriptor could not be fetched** (HTTP 503 on https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml): the results below come from the last successful check.
-
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
-| Descriptor   | ❔ Unreachable                          |
+| Descriptor   | ⚠️ Incomplete                           |
 | Native mode  | ❌ Not supported                        |
 | SARIF output | ✅                                      |
 | Native lock  | ⚠️ No lock shipped by the plugin author |
