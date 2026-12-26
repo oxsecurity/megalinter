@@ -904,7 +904,7 @@ RUN curl --retry 5 --retry-delay 5 -fsSLO "https://github.com/Azure/arm-ttk/rele
   "linux/amd64")  BICEP_ARCH=musl-x64 ;; \
   "linux/arm64")  BICEP_ARCH=arm64    ;; \
 esac \
-&& curl --retry 5 --retry-delay 5 -sLo ${BICEP_EXE} "https://github.com/Azure/bicep/releases/download/v${BICEP_VERSION}/bicep-linux-${BICEP_ARCH}" \
+&& curl --retry 5 --retry-delay 5 -fsSLo ${BICEP_EXE} "https://github.com/Azure/bicep/releases/download/v${BICEP_VERSION}/bicep-linux-${BICEP_ARCH}" \
 && chmod +x "${BICEP_EXE}" \
 && mv "${BICEP_EXE}" "${BICEP_DIR}" \
 # cpplint installation
@@ -1014,7 +1014,7 @@ RUN set -eu; \
 # djlint installation
 # htmlhint installation
 # checkstyle installation
-    && curl --retry 5 --retry-delay 5 -sSL \
+    && curl --retry 5 --retry-delay 5 -fsSL \
     "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-${JAVA_CHECKSTYLE_VERSION}/checkstyle-${JAVA_CHECKSTYLE_VERSION}-all.jar" \
     --output /usr/bin/checkstyle \
 # pmd installation
@@ -1086,8 +1086,9 @@ RUN apk add --no-cache --virtual .lua-build-deps gcc make musl-dev lua5.3-dev re
 # cpm compiles XS modules during installation: the toolchain is only
 # needed within this RUN and evicted from the final layers
 RUN apk add --no-cache --virtual .perl-build-deps gcc make musl-dev perl-dev \
-    && curl -fsSL https://raw.githubusercontent.com/skaji/cpm/refs/tags/${PERL_PERLCRITIC_VERSION}/cpm | perl - install -g --show-build-log-on-failure --without-build --without-test --without-runtime Perl::Critic \
-    && rm -rf /root/.perl-cpm \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/cpm https://raw.githubusercontent.com/skaji/cpm/refs/tags/${PERL_PERLCRITIC_VERSION}/cpm \
+    && perl /tmp/cpm install -g --show-build-log-on-failure --without-build --without-test --without-runtime Perl::Critic \
+    && rm -rf /tmp/cpm /root/.perl-cpm \
     && apk del .perl-build-deps
 
 # phpcs installation
