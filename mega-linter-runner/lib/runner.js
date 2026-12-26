@@ -359,7 +359,10 @@ export class MegaLinterRunner {
     }
     const commandArgs = ["run", "--platform", imagePlatform];
     // --no-remove-container is parsed as removeContainer: false
-    if (options.removeContainer !== false && options.noRemoveContainer !== true) {
+    if (
+      options.removeContainer !== false &&
+      options.noRemoveContainer !== true
+    ) {
       commandArgs.push("--rm");
     }
     const timeoutSeconds = this.resolveTimeoutSeconds(options);
