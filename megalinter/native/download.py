@@ -19,7 +19,7 @@ MAX_DELAY_SECONDS = 60
 
 
 # Hosts that did not answer after all the attempts: their next files are tried only once
-unreachable_hosts = set()
+unreachable_hosts: set[str] = set()
 
 
 class DownloadError(NativeError):
