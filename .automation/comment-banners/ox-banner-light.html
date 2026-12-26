@@ -26,6 +26,7 @@
         font-family: "Satoshi", sans-serif;
         color: #061c37;
       }
+      /* Colors and shapes of https://www.ox.security: off-white, navy, hero gradient, square-cornered buttons */
       .banner {
         box-sizing: border-box;
         display: flex;
@@ -33,9 +34,12 @@
         width: 1660px;
         height: 180px;
         padding: 0 58px;
-        border: 2px solid #c9ccf5;
-        border-radius: 32px;
-        background: linear-gradient(105deg, #f7f7ff 0%, #f7f7ff 45%, #eaedfe 100%);
+        border: 3px solid transparent;
+        border-radius: 28px;
+        background:
+          linear-gradient(100deg, #f7f7ff 0%, #f7f7ff 56%, rgba(247, 247, 255, 0) 100%) padding-box,
+          linear-gradient(100deg, #f7f7ff 56%, #d9dcff 74%, #eed3fa 88%, #d1f1f2 100%) padding-box,
+          linear-gradient(100deg, #1c37ed 0%, #4e46ef 30%, #9164f0 60%, #e8a2f3 84%, #7fd8dc 100%) border-box;
       }
       .text {
         font-size: 38px;
@@ -50,8 +54,9 @@
       .button {
         margin-left: auto;
         padding: 0 44px;
-        border-radius: 47px;
-        background: #c6f43c;
+        border-radius: 14px;
+        background: #061c37;
+        color: #ffffff;
         font-size: 36px;
         font-weight: 700;
         line-height: 94px;
