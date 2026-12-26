@@ -16668,6 +16668,12 @@
 <li>In an existing <code>.github/workflows/mega-linter.yml</code>, add the <code>Check skip fix in last commit message</code> step (<code>id: skipfix</code>) after <code>Checkout Code</code>, and replace <code>!contains(github.event.head_commit.message, 'skip fix')</code> with <code>steps.skipfix.outputs.skip != 'true'</code> in the four fix steps, see <a href="https://megalinter.io/latest/install-github/">GitHub Action installation</a></li>
 </ul>
 </li>
+<li><strong>Relative paths in Docker</strong> start from your repository. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10135">#10135</a><ul>
+<li><strong><code>REPORT_OUTPUT_FOLDER: quality/reports</code></strong> writes the reports in this folder of the repository: before, they were lost with the container</li>
+<li><strong><code>DEFAULT_WORKSPACE: services/api</code></strong> lints this folder: before, nothing was linted</li>
+<li>With both, and without <code>GITHUB_WORKSPACE</code>, the reports are in <code>services/api/quality/reports</code></li>
+</ul>
+</li>
 <li><strong>Pre-commands with <code>venv</code> and <code>cwd: workspace</code></strong> now run in your workspace: <code>pip install -r api/requirements.txt</code> with <code>venv: mypy</code> no longer fails with <code>No such file or directory</code>, and no longer stops the run with <code>continue_if_failed: false</code></li>
 <li><strong>zizmor</strong> findings now reach the SARIF report and GitHub code scanning when <code>APPLY_FIXES</code> is active: the message <code>zizmor --fix</code> prints in the middle of its SARIF output no longer makes MegaLinter drop it</li>
 <li><strong>zizmor and TFLint no longer fail with a 401</strong> from GitHub when the CI passes <code>GITHUB_TOKEN</code> to MegaLinter without unsecuring it: a hidden token (<code>HIDDEN_BY_MEGALINTER</code>) is no longer sent to the tools<ul>
@@ -16682,6 +16688,7 @@
 <li>Separator classes such as <code>[\\/]</code> are read as <code>/</code></li>
 </ul>
 </li>
+<li><strong>Broken symbolic links</strong> are no longer sent to the linters: black, for example, failed on them without checking the other files, and <code>IGNORE_GENERATED_FILES: true</code> stopped the whole run. The log lists the ones left out. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/10137">#10137</a></li>
 <li><strong>Custom flavors including <code>REPOSITORY_KINGFISHER</code> build again</strong>: they failed with <code>Fail-closed verification requires GitHub CLI (gh)</code> since a change in the kingfisher installer. Fixes <a href="https://github.com/oxsecurity/megalinter/issues/9992">#9992</a></li>
 <li><strong>PYTHON_PYLINT no longer fails with <code>E0015 Unrecognized option found: suggestion-mode</code></strong> on repositories without their own pylint configuration: MegaLinter's default <code>.pylintrc</code> no longer sets the option pylint 4 removed (<a href="https://github.com/oxsecurity/megalinter/issues/8419">#8419</a>)</li>
 <li><strong>SQL_SQLFLUFF no longer fails with <code>No such option '--format'</code></strong> when <code>APPLY_FIXES</code> and <code>SARIF_REPORTER</code> are both on: <code>sqlfluff fix</code> can not write SARIF, so its findings are read from its text output</li>
