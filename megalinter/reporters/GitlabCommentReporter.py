@@ -143,20 +143,16 @@ class GitlabCommentReporter(Reporter):
             # Get merge request
             try:
                 mr = project.mergerequests.get(gitlab_merge_request_id)
-            except gitlab.GitlabGetError:
-                gitlab_merge_request_id = ci_provider.get_pr_number_fallback()
-                try:
-                    mr = project.mergerequests.get(gitlab_merge_request_id)
-                except gitlab.GitlabGetError as e:
-                    logging.warning(
-                        "[Gitlab Comment Reporter] No merge request has been found with "
-                        f"id {gitlab_merge_request_id}, so no comment has been posted\n"
-                    )
-                    self.display_auth_error(e)
-                    return
-                except Exception as e:
-                    self.display_auth_error(e)
-                    return
+            except gitlab.GitlabGetError as e:
+                logging.warning(
+                    "[Gitlab Comment Reporter] No merge request has been found with "
+                    f"id {gitlab_merge_request_id}, so no comment has been posted\n"
+                )
+                self.display_auth_error(e)
+                return
+            except Exception as e:
+                self.display_auth_error(e)
+                return
 
             # Ignore if PR is already merged
             if mr.state == "merged":
@@ -194,14 +190,14 @@ class GitlabCommentReporter(Reporter):
                     existing_comment.save()
                     logging.debug(f"Updated Gitlab comment: {p_r_msg}")
                     logging.info(
-                        f"[Gitlab Comment Reporter] Updated existing comment summary on {gitlab_repo} #MR{mr.id}"
+                        f"[Gitlab Comment Reporter] Updated existing comment summary on {gitlab_repo} #MR{mr.iid}"
                     )
                 # Or create a new PR comment
                 else:
                     mr.notes.create({"body": p_r_msg})
                     logging.debug(f"Posted Gitlab comment: {p_r_msg}")
                     logging.info(
-                        f"[Gitlab Comment Reporter] Posted summary as comment on {gitlab_repo} #MR{mr.id}"
+                        f"[Gitlab Comment Reporter] Posted summary as comment on {gitlab_repo} #MR{mr.iid}"
                     )
             except gitlab.GitlabError as e:
                 logging.warning(
