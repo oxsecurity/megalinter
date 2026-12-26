@@ -16238,6 +16238,10 @@
 </ul>
 </li>
 <li><strong>ktlint 2</strong> enables new rules and renames others (<code>no-semi</code> → <code>semicolon</code>, <code>context-receiver-list-wrapping</code> → <code>context-parameter-list-wrapping</code>): update your <code>.editorconfig</code> and <code>@Suppress</code> annotations (#10009)</li>
+<li><strong>pylint</strong> now reports <strong>warnings, conventions and refactoring messages</strong>, no longer only errors, if you have no pylint configuration of your own (<a href="https://github.com/oxsecurity/megalinter/issues/9762">#9762</a>)<ul>
+<li>To keep the previous behavior, add <strong><code>--errors-only</code></strong> to <code>PYTHON_PYLINT_ARGUMENTS</code></li>
+</ul>
+</li>
 <li><strong>No longer bundled</strong> in the images, if your configuration <code>extends</code> them:<ul>
 <li><code>stylelint-config-sass-guidelines</code> (no stylelint 18 support yet): use another shared config such as <code>stylelint-config-standard-scss</code></li>
 <li><code>npm-package-json-lint-config-default</code> (deprecated): copy the rules of the <a href="https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json">MegaLinter default configuration</a></li>
