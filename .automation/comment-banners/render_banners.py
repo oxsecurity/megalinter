@@ -15,7 +15,10 @@ sys.path.insert(0, str(HERE.parent / "home-animation"))
 from render import find_browser  # noqa: E402
 
 IMAGES_DIR = REPO_HOME / "docs" / "assets" / "images"
-BANNERS = {"ox-banner-light.html": "ox-banner-light.png"}
+BANNERS = {
+    "ox-banner-light.html": "ox-banner-light.png",
+    "ox-banner.html": "ox-banner.png",
+}
 WIDTH = 1660
 HEIGHT = 180
 
