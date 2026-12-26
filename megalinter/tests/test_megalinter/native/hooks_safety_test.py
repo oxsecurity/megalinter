@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from megalinter import Linter, cli, config, linter_processes, utils
+from megalinter.linters.BlackLinter import BlackLinter
 from megalinter.native import approval, context, hooks, long_command
 from megalinter.native.catalog import load_native_specs
 from megalinter.native.context import NativeError, current_platform
@@ -598,6 +599,24 @@ class HookRunTest(unittest.TestCase):
         self.assertTrue(linter.output_incomplete)
         Linter._run_lint_subprocess(linter, [sys.executable, "-c", ""], {})
         self.assertFalse(linter.output_incomplete)
+
+    def test_diff_of_a_stopped_black_check_stays_incomplete(self):
+        for check_stopped in (True, False):
+            with self.subTest(check_stopped=check_stopped):
+                linter = BlackLinter.__new__(BlackLinter)
+                linter.black_diff_on_failure = True
+                linter.black_lint_targets = ["a.py", "b.py"]
+                commands = []
+
+                def run(linter, command, known=commands, stopped=check_stopped):
+                    known.append(command)
+                    linter.output_incomplete = stopped and len(known) == 1
+                    return (124 if stopped else 1), "would reformat a.py\n"
+
+                with mock.patch.object(Linter, "execute_lint_command", run):
+                    linter.execute_lint_command(["black", "--check", "a.py", "b.py"])
+                self.assertEqual(commands[1:], [["black", "--check", "--diff", "a.py"]])
+                self.assertIs(linter.output_incomplete, check_stopped)
 
 
 if __name__ == "__main__":

@@ -81,7 +81,11 @@ def kill(process):
             pass
     else:
         kill_windows_process_tree(process.pid)
-    process.kill()
+    try:
+        process.kill()
+    except PermissionError as e:
+        # Windows refuses to stop a process that is already ending, as after taskkill
+        logging.debug(f"Linter process {process.pid} is already ending: {e}")
 
 
 def kill_windows_process_tree(pid):
@@ -96,6 +100,8 @@ def kill_windows_process_tree(pid):
             stderr=subprocess.DEVNULL,
             timeout=30,
             check=False,
+            # Out of the console: a second Ctrl+C would stop taskkill before the linter
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (OSError, subprocess.TimeoutExpired) as e:
         logging.warning(f"Unable to stop the child processes of {pid}: {e}")

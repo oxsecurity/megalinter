@@ -1858,9 +1858,10 @@ class Linter:
             self.output_incomplete = linter_processes.INTERRUPTED.is_set()
             return process.returncode, utils.clean_string(stdout, not self.is_formatter)
         except subprocess.TimeoutExpired:
-            linter_processes.forget(process)
             self.output_incomplete = True
+            # Forgotten only once killed: an interruption meanwhile must wait for its end
             linter_processes.kill(process)
+            linter_processes.forget(process)
             # Collect whatever the linter wrote before being killed. All
             # writers are dead so the pipe closes quickly; keep a bound anyway
             try:

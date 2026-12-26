@@ -12,7 +12,7 @@ import time
 import unittest
 from unittest.mock import MagicMock, patch
 
-from megalinter import config
+from megalinter import config, linter_processes
 from megalinter.Linter import DEFAULT_LINTER_TIMEOUT_SECONDS, Linter
 
 
@@ -237,8 +237,23 @@ class LinterTimeoutExecutionTest(unittest.TestCase):
         for error in (None, FileNotFoundError("taskkill.exe")):
             with self.subTest(error=error):
                 fake_process = self._fake_timed_out_process((None, None))
+                # Windows refuses to stop a process that taskkill is already ending
+                fake_process.kill.side_effect = PermissionError("Access is denied")
+                known_when_killed = []
+
+                def taskkill(
+                    *_args,
+                    process=fake_process,
+                    known=known_when_killed,
+                    result=error,
+                    **_kwargs,
+                ):
+                    known.append(process in linter_processes.RUNNING)
+                    if result is not None:
+                        raise result
+
                 with patch(
-                    "megalinter.linter_processes.subprocess.run", side_effect=error
+                    "megalinter.linter_processes.subprocess.run", side_effect=taskkill
                 ) as run_mock:
                     return_stdout, popen_mock, killpg_mock = (
                         self._run_timed_out_subprocess(linter, fake_process, "nt")
@@ -246,6 +261,9 @@ class LinterTimeoutExecutionTest(unittest.TestCase):
                 self.assertEqual(
                     ["/PID", "4242", "/T", "/F"], run_mock.call_args.args[0][1:]
                 )
+                # An interruption during taskkill must still find the linter
+                self.assertEqual([True], known_when_killed)
+                self.assertNotIn(fake_process, linter_processes.RUNNING)
                 self.assertNotIn("start_new_session", popen_mock.call_args.kwargs)
                 killpg_mock.assert_not_called()
                 fake_process.kill.assert_called_once()
