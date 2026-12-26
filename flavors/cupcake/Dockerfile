@@ -715,7 +715,7 @@ RUN printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: Fil
 # djlint installation
 # htmlhint installation
 # checkstyle installation
-    && curl --retry 5 --retry-delay 5 -sSL \
+    && curl --retry 5 --retry-delay 5 -fsSL \
     "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-${JAVA_CHECKSTYLE_VERSION}/checkstyle-${JAVA_CHECKSTYLE_VERSION}-all.jar" \
     --output /usr/bin/checkstyle \
 # pmd installation
