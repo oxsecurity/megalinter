@@ -1,16 +1,18 @@
 import hashlib
 import io
 import os
+import ssl
 import stat
 import tarfile
 import tempfile
 import unittest
 import urllib.error
 import zipfile
+from unittest import mock
 
 from megalinter.native import extract
 from megalinter.native.context import NativeError
-from megalinter.native.download import fetch_verified, sha256_of_file
+from megalinter.native.download import ATTEMPTS, fetch_verified, sha256_of_file
 
 
 class FakeResponse(io.BytesIO):
@@ -170,18 +172,93 @@ class FallbackUrlTest(unittest.TestCase):
         self.assertEqual(site.urls, [self.url])
 
     def test_other_http_errors_do_not_use_the_fallback(self):
-        site = FakeSite({self.url: 503, self.fallback_url: self.content})
-        with self.assertRaises(urllib.error.HTTPError):
+        site = FakeSite({self.url: 403, self.fallback_url: self.content})
+        with self.assertRaisesRegex(NativeError, "Unable to download"):
             self.fetch(site)
         self.assertEqual(site.urls, [self.url])
 
     def test_404_without_fallback_is_an_error(self):
-        with self.assertRaises(urllib.error.HTTPError):
+        with self.assertRaisesRegex(NativeError, "Unable to download"):
             self.fetch(FakeSite({self.url: 404}), fallback_url=None)
 
     def test_http_fallback_is_rejected(self):
         with self.assertRaisesRegex(NativeError, "non-HTTPS"):
             self.fetch(FakeSite({self.url: 404}), fallback_url="http://example.com/a")
+
+
+# Gives its answers one after the other: an exception is raised, anything else is the content
+class FlakySite:
+    def __init__(self, *answers):
+        self.answers = list(answers)
+
+    def open(self, request, timeout=None):
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return FakeResponse(answer)
+
+
+class RetryTest(unittest.TestCase):
+    url = "https://example.com/releases/a.zip"
+    content = b"megalinter native"
+
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        patcher = mock.patch("megalinter.native.download.time.sleep")
+        self.sleep = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def fetch(self, site):
+        sha256 = hashlib.sha256(self.content).hexdigest()
+        return fetch_verified(
+            self.url, sha256, len(self.content), self.folder, opener=site
+        )
+
+    def http_error(self, code, headers=None):
+        return urllib.error.HTTPError(self.url, code, "error", headers, None)
+
+    def test_transient_errors_are_retried(self):
+        for error in (
+            self.http_error(429),
+            self.http_error(503),
+            urllib.error.URLError("unreachable"),
+            ConnectionResetError(),
+            TimeoutError(),
+            b"trunc",
+        ):
+            with self.subTest(repr(error)):
+                self.folder = tempfile.mkdtemp()
+                cached = self.fetch(FlakySite(error, self.content))
+                self.assertTrue(os.path.isfile(cached))
+
+    def test_permanent_errors_are_not_retried(self):
+        certificate = ssl.SSLCertVerificationError("self-signed certificate")
+        for error, message in (
+            (self.http_error(404), "Unable to download"),
+            (urllib.error.URLError(certificate), "self-signed certificate"),
+            (PermissionError(), "Unable to download"),
+            (b"x" * len(self.content), "sha256 mismatch"),
+        ):
+            with self.subTest(repr(error)):
+                with self.assertRaisesRegex(NativeError, message):
+                    self.fetch(FlakySite(error, self.content))
+        self.sleep.assert_not_called()
+
+    def test_the_error_is_raised_after_the_last_attempt(self):
+        site = FlakySite(*[self.http_error(503) for _ in range(ATTEMPTS)])
+        with self.assertRaisesRegex(NativeError, "Unable to download"):
+            self.fetch(site)
+        self.assertEqual(site.answers, [])
+        self.assertEqual([call.args[0] for call in self.sleep.mock_calls], [2, 4, 8])
+        self.assertEqual(os.listdir(self.folder), [])
+
+    def test_the_delay_asked_by_the_server_is_used(self):
+        for asked, expected in (("7", 7), ("3600", 60), ("Wed, 21 Oct 2026", 2)):
+            with self.subTest(asked):
+                self.folder = tempfile.mkdtemp()
+                error = self.http_error(429, {"Retry-After": asked})
+                self.fetch(FlakySite(error, self.content))
+                self.sleep.assert_called_with(expected)
 
 
 class ExtractTest(unittest.TestCase):

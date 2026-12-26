@@ -1,8 +1,10 @@
 import hashlib
+import http.client
 import logging
 import os
 import ssl
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
@@ -12,6 +14,12 @@ from megalinter.native.context import NativeError
 CHUNK_SIZE = 256 * 1024
 USER_AGENT = "megalinter-native-installer"
 TIMEOUT_SECONDS = 60
+ATTEMPTS = 4
+MAX_DELAY_SECONDS = 60
+
+
+class TruncatedDownloadError(NativeError):
+    pass
 
 
 class HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -57,14 +65,65 @@ def fetch_verified(
         raise NativeError(f"NATIVE_OFFLINE is true and {url} is not in the cache")
     opener = opener or build_opener()
     try:
-        download_verified(url, sha256, size, cache_folder, cached, opener)
-    except urllib.error.HTTPError as e:
-        if e.code != 404 or fallback_url is None:
-            raise
-        logging.info(f"[native] {url} not found, trying {fallback_url}")
-        check_https(fallback_url)
-        download_verified(fallback_url, sha256, size, cache_folder, cached, opener)
+        try:
+            download_with_retry(url, sha256, size, cache_folder, cached, opener)
+        except urllib.error.HTTPError as e:
+            if e.code != 404 or fallback_url is None:
+                raise
+            logging.info(f"[native] {url} not found, trying {fallback_url}")
+            check_https(fallback_url)
+            download_with_retry(
+                fallback_url, sha256, size, cache_folder, cached, opener
+            )
+    # The other linters are still installed after a NativeError
+    except (OSError, http.client.HTTPException) as e:
+        raise NativeError(f"Unable to download {url}: {e}") from e
     return cached
+
+
+# Many files are downloaded in a row: servers limit the rate, or are unavailable for a moment
+def download_with_retry(url, sha256, size, cache_folder, target, opener):
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            download_verified(url, sha256, size, cache_folder, target, opener)
+            return
+        except (OSError, http.client.HTTPException, TruncatedDownloadError) as e:
+            if attempt == ATTEMPTS or not is_transient_error(e):
+                raise
+            delay = retry_delay(e, attempt)
+            logging.warning(
+                f"[native] Download of {url} failed ({e}): "
+                f"attempt {attempt + 1}/{ATTEMPTS} in {delay} s"
+            )
+            time.sleep(delay)
+
+
+def is_transient_error(error):
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in (408, 429) or error.code >= 500
+    # An untrusted certificate does not change, unlike the other network errors
+    reason = getattr(error, "reason", error)
+    if isinstance(reason, ssl.SSLCertVerificationError):
+        return False
+    # The other system errors come from this computer: disk full, folder not writable...
+    return isinstance(
+        error,
+        (
+            urllib.error.URLError,
+            http.client.HTTPException,
+            TruncatedDownloadError,
+            ConnectionError,
+            TimeoutError,
+            ssl.SSLError,
+        ),
+    )
+
+
+def retry_delay(error, attempt):
+    headers = getattr(error, "headers", None)
+    asked = str(headers.get("Retry-After", "")) if headers else ""
+    delay = int(asked) if asked.isdecimal() else 2**attempt
+    return min(delay, MAX_DELAY_SECONDS)
 
 
 def download_verified(url, sha256, size, cache_folder, target, opener):
@@ -89,7 +148,7 @@ def download_verified(url, sha256, size, cache_folder, target, opener):
                 digest.update(chunk)
                 out.write(chunk)
         if size is not None and received != size:
-            raise NativeError(
+            raise TruncatedDownloadError(
                 f"{url} has {received} bytes, the lock records {size} bytes"
             )
         if digest.hexdigest() != sha256:
