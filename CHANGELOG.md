@@ -417,6 +417,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - mega-linter-runner
 
+  - **`--no-remove-container`** now keeps the container after the run: it was always removed. When `--timeout` is reached, the container is stopped but kept. Fixes [#10146](https://github.com/oxsecurity/megalinter/issues/10146)
+  - **`--path`** with a folder that does not exist is now refused. Before, Docker created this folder and an empty project was checked
+  - **Mistakes in the options** (unknown container engine, options that can not be combined, wrong `--timeout`...) display a message instead of a Node.js stack trace. When the image of an unknown `--flavor` can not be downloaded, the existing flavors are listed
+  - The **exit code is now 1** when the container engine can not be started with `--nodockerpull`: it was 0, so a CI job passed without checking anything
+  - **`--no-remove-container`** and **`--no-user-map`** are now refused in native mode, like the other Docker options: they were ignored
   - New options **`--install-hooks`**, `--uninstall-hooks`, **`--approve-repo`** and `--revoke-repo`, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
   - New **`--check-plugin`**: plugin authors can check their descriptor, local or online, against the [requirements of the plugins catalog](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter) before publishing it, without Docker. It also reports the install instructions that do not work in a plugin
   - **`--custom-flavor-setup --no-prompt`** now asks nothing: the linters come from `--custom-flavor-linters`, and the flavor label from the end of the repository name. Coding agents no longer have to answer the label and linter prompts
