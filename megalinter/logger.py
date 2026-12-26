@@ -392,9 +392,10 @@ def is_after_backslash(text, position):
 
 
 # All the rules search the same text before anything is replaced: a rule must not hide
-# the context that another one needs, like the end of a private key
-def sanitize_string(input_string):
-    if os.environ.get("SKIP_LINTER_OUTPUT_SANITIZATION", "") == "true":
+# the context that another one needs, like the end of a private key.
+# force: for texts sent to a third party, SKIP_LINTER_OUTPUT_SANITIZATION is about the logs
+def sanitize_string(input_string, force=False):
+    if not force and os.environ.get("SKIP_LINTER_OUTPUT_SANITIZATION", "") == "true":
         # Don't sanitize in test mode
         return input_string
     sanitized_string = input_string
