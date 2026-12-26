@@ -245,6 +245,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **YAML prettier** counted each line of a syntax error as an error, and the files to format as warnings
     - With SARIF, a finding whose severity comes from its rule was counted both as an error and as a warning (kubescape, semgrep, lintr...)
     - **black** and **ruff format** SARIF reports now locate the files with a syntax error
+  - **clippy** (`RUST_CLIPPY`) ignored the first argument it received:
+    - Its **SARIF report was always empty**: it now contains the problems, with their file and line
+    - All the arguments of `RUST_CLIPPY_ARGUMENTS` are now used. If you had added one more at the beginning to work around this, remove it
   - **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` now says what it does**: the schema title, the linter documentation table and the console line said "maximum number of errors allowed", but a linter stops blocking only while its error count is *below* the value, so the value itself already fails the run
     - To accept the errors you have today without failing, set it to that number plus one
     - The schema description now says so too, and no existing configuration changes meaning

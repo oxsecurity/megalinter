@@ -37,6 +37,9 @@ linters:
     config_file_name: .clippy.toml
     cli_config_arg_name: ""
     cli_executable: cargo-clippy
+    # Called without cargo, cargo-clippy skips its first argument (cargo gives it clippy)
+    cli_lint_extra_args:
+      - clippy
     cli_lint_mode: project
     supported_cli_lint_modes:
       - project
@@ -46,7 +49,7 @@ linters:
     cli_sarif_args:
       - "--message-format=json"
     examples:
-      - "cargo-clippy"
+      - "cargo-clippy clippy"
     install:
       cargo:
         - clippy
