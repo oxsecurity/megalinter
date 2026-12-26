@@ -1341,9 +1341,14 @@ class Megalinter:
         if not broken_links:
             return files
         logging.info(
-            f"- Excluding broken symbolic links [{len(broken_links)}]: {broken_links[0:10]}"
+            f"- Excluding broken symbolic links [{len(broken_links)}]: "
+            + ", ".join(broken_links[0:10])
+            + (",…(full list in DEBUG)" if len(broken_links) > 10 else "")
         )
-        return [file for file in files if file not in broken_links]
+        logging.debug("Broken symbolic links:" + utils.format_bullet_list(broken_links))
+        # A repository can hold thousands of them (git-annex)
+        broken_links_set = frozenset(broken_links)
+        return [file for file in files if file not in broken_links_set]
 
     def _is_in_excluded_directory(self, rel_file, excluded_directories):
         # Return True when any ancestor directory of rel_file is excluded.

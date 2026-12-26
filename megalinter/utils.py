@@ -828,8 +828,12 @@ def file_contains(file_name: str, regex_object: Optional[Pattern[str]]) -> bool:
 
 
 def file_is_generated(file_name: str) -> bool:
-    with open(file_name, "rb") as f:
-        content = f.read(SIZE_MAX_SOURCEFILEHEADER)
+    try:
+        with open(file_name, "rb") as f:
+            content = f.read(SIZE_MAX_SOURCEFILEHEADER)
+    except OSError as e:  # Broken symbolic link, removed from the list later
+        logging.debug(f"Unable to check if file {file_name} is generated: {e}")
+        return False
     return b"@generated" in content and b"@not-generated" not in content
 
 
