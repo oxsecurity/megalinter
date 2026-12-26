@@ -64,6 +64,9 @@ native_results_cache:
     - .editorconfig
     - .prettierignore
     - .gitignore
+  config_path_properties:
+    - prettier # package.json and package.yaml
+    - plugins
 cli_lint_fix_remove_args:
   - --check
 can_output_sarif: true

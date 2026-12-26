@@ -1808,6 +1808,18 @@
                 },
                 "type": "array"
               },
+              "config_path_properties": {
+                "description": "Properties of the configuration files whose values are paths of other files the result depends on (extended configuration, local plugins...): these files are watched too. The relative imports of the JavaScript configuration files are always followed",
+                "examples": [
+                  [
+                    "extends"
+                  ]
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "failed_files_in_output": {
                 "description": "true when the linter checks every file even after a problem, and names each file with a problem in its output (by its path): after a run with problems, the files it does not name are recorded as linted without any problem",
                 "type": "boolean"

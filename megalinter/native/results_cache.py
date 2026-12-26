@@ -22,17 +22,30 @@ RESULTS_CACHE_FORMAT = 1
 # A file modified this recently could be modified again with the same size and
 # modification time (coarse file system timestamps): its content is checked next time
 RACY_MODIFICATION_NS = 3 * 1_000_000_000
-# Value of an "extends" or "extend" property (JSON, YAML, TOML, JavaScript): a list between
-# brackets, a YAML list, or the end of the line
-EXTENDS_REGEX = re.compile(
-    r"""(?m)(?:^|[\s{,"'])extends?["']?\s*[:=]"""
-    r"""(\s*\[[^\]]*\]|[ \t]*(?:\#.*)?(?:\n[ \t]*-[ \t].*)+|.*)"""
+# The configuration files are searched for the paths of other ones in their first
+# characters only (generated bundles can be huge), and each value in its first ones
+MAX_CONFIG_CHARACTERS = 1_000_000
+MAX_VALUE_CHARACTERS = 4_000
+# Value of a property in any format: a quoted string, or a list between brackets
+QUOTED_VALUE_REGEX = re.compile(r"""\s*(?:"[^"\n]*"|'[^'\n]*'|\[[^\]]*\])""")
+# Value of a property starting a line (YAML): the next lines (list, or value alone on its
+# line), or the end of the line. The properties of an object are searched by themselves
+UNQUOTED_VALUE_REGEX = re.compile(
+    r"""[ \t]*(?:\#.*)?(?=\n)(?:\n[ \t]*(?:(?:\#|-[ \t]).*)?(?=\n|\Z))*(?:\n[ \t]+[^\s{].*)?"""
+    r"""|[ \t]*[^\s{].*"""
 )
-EXTENDS_VALUE_REGEX = re.compile(r""""([^"\n]+)"|'([^'\n]+)'|([^\s"',\[\]{}]+)""")
+VALUE_ITEM_REGEX = re.compile(r""""([^"\n]+)"|'([^'\n]+)'|([^\s"',\[\]{}]+)""")
+# Configuration file whose whole content is the path of another one
+PATH_ONLY_REGEX = re.compile(r"""["']?(\.{1,2}/[^"'\n]+)["']?""")
 RELATIVE_IMPORT_REGEX = re.compile(
-    r"""\b(?:from|import|require)\s*\(?\s*["'](\.{1,2}/[^"'\n]+)["']"""
+    r"""\b(?:from|import|require(?:\.resolve)?)\s*(?:\(\s*)?["'](\.{1,2}(?:/[^"'\n]*)?)["']"""
 )
-IMPORT_SUFFIXES = ("", ".js", ".cjs", ".mjs", ".json", ".ts", ".cts", ".mts")
+IMPORT_EXTENSIONS = (".js", ".cjs", ".mjs", ".json", ".ts", ".cts", ".mts")
+IMPORT_SUFFIXES = (
+    "",
+    *IMPORT_EXTENSIONS,
+    *(f"/index{extension}" for extension in IMPORT_EXTENSIONS),
+)
 
 
 class ResultsCache:
@@ -125,8 +138,9 @@ class ResultsCache:
                     found.append([path, self.file_digest(path)])
         return found
 
-    # Files the configuration files extend or import, and the ones these files extend. The
-    # shared configurations installed as packages have no path: they are not followed
+    # Files the configuration files refer to (config_path_properties of the descriptor,
+    # and relative imports), and the ones these files refer to. The shared configurations
+    # installed as packages have no path: they are not followed
     def extended_config_files(self, config_files):
         to_read = [self.absolute(path) for path in config_files if path is not None]
         seen = set(to_read)
@@ -142,27 +156,63 @@ class ResultsCache:
 
     def extended_paths(self, config_file):
         try:
-            with open(config_file, "r", encoding="utf-8", errors="replace") as file:
-                content = file.read()
+            with open(config_file, "r", encoding="utf-8-sig", errors="replace") as file:
+                content = file.read(MAX_CONFIG_CHARACTERS)
         except OSError:
             return []
-        names = {
-            next(value for value in match.groups() if value)
-            for extends in EXTENDS_REGEX.findall(content)
-            for match in EXTENDS_VALUE_REGEX.finditer(extends)
+        names = self.config_path_values(content)
+        names.update(RELATIVE_IMPORT_REGEX.findall(content))
+        path_only = PATH_ONLY_REGEX.fullmatch(content.strip())
+        if path_only is not None:
+            names.add(path_only.group(1))
+        # Relative to the configuration file, to its real folder when it is a symbolic link
+        # (Node.js imports), or to the working directory
+        folders = {
+            os.path.dirname(config_file),
+            os.path.dirname(os.path.realpath(config_file)),
+            self.workspace,
         }
-        names.update(
-            name + suffix
-            for name in RELATIVE_IMPORT_REGEX.findall(content)
-            for suffix in IMPORT_SUFFIXES
-        )
-        # Relative to the configuration file, or to the working directory (yamllint)
+        # Node.js also resolves the paths without extension
         paths = {
-            os.path.normpath(os.path.join(folder, name))
+            os.path.normpath(os.path.join(folder, os.path.expanduser(name + suffix)))
             for name in names
-            for folder in (os.path.dirname(config_file), self.workspace)
+            for suffix in (
+                IMPORT_SUFFIXES if name.startswith((".", "/", "~/")) else ("",)
+            )
+            for folder in folders
         }
         return sorted(path for path in paths if os.path.isfile(path))
+
+    # Values of the properties that the descriptor declares as paths of other files
+    def config_path_values(self, content):
+        properties = (self.linter.native_results_cache or {}).get(
+            "config_path_properties", []
+        )
+        if len(properties) == 0:
+            return set()
+        names = set()
+        for match in re.finditer(
+            r"""(?m)(?:(?P<line_start>^[ \t{"']*)|[ \t{,"'])(?:"""
+            + "|".join(re.escape(name) for name in properties)
+            + r""")["']?\s*[:=]""",
+            content,
+        ):
+            text = content[match.end() : match.end() + MAX_VALUE_CHARACTERS]
+            value = QUOTED_VALUE_REGEX.match(text)
+            if value is None and match.group("line_start") is not None:
+                value = UNQUOTED_VALUE_REGEX.match(text)
+            if value is None:
+                continue
+            names.update(
+                next(group for group in item.groups() if group)
+                for item in VALUE_ITEM_REGEX.finditer(value.group())
+            )
+            # Paths without quotes can contain spaces
+            names.update(
+                re.sub(r"^-\s+|\s#.*$", "", line.strip()).strip()
+                for line in value.group().splitlines()
+            )
+        return names
 
     def absolute(self, path):
         return path if os.path.isabs(path) else os.path.join(self.workspace, path)
@@ -174,9 +224,13 @@ class ResultsCache:
         if not os.path.isfile(absolute_path):
             return [path, None]
         digest = hashlib.sha256()
-        with open(absolute_path, "rb") as file:
-            for chunk in iter(lambda: file.read(1024 * 1024), b""):
-                digest.update(chunk)
+        try:
+            with open(absolute_path, "rb") as file:
+                for chunk in iter(lambda: file.read(1024 * 1024), b""):
+                    digest.update(chunk)
+        # The linter reports the files that can not be read: the run must not stop here
+        except OSError:
+            return [path, None]
         return [path, digest.hexdigest()]
 
     def file_stat(self, file):
