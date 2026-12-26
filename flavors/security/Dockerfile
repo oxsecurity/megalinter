@@ -283,7 +283,8 @@ ENV PATH="/node-deps/node_modules/.bin:${PATH}" \
 # ansible-lint installation
 # bash-exec installation
 RUN printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: File:[$1] is not executable"; exit 1; fi' > /usr/bin/bash-exec \
-    && chmod +x /usr/bin/bash-exec \
+    && chmod +x /usr/bin/bash-exec
+
 # shellcheck installation
 # Managed with COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
 # cfn-lint installation
@@ -292,7 +293,7 @@ RUN printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: Fil
 # kubeconform installation
 # Managed with COPY --link --from=kubeconform /kubeconform /usr/bin/
 # kubescape installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \

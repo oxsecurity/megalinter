@@ -679,7 +679,8 @@ RUN printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: Fil
         curl --retry 5 --retry-delay 5 -fsSLO https://raw.githubusercontent.com/clj-kondo/clj-kondo/refs/tags/v${CLJ_KONDO_VERSION}/script/install-clj-kondo \
         && chmod +x install-clj-kondo \
         && ./install-clj-kondo --version "$CLJ_KONDO_VERSION" ;; \
-    esac \
+    esac
+
 # cfn-lint installation
 # jscpd installation
 # cpplint installation
@@ -690,7 +691,7 @@ RUN printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: Fil
 # editorconfig-checker installation
 # Managed with COPY --link --from=editorconfig-checker /usr/bin/editorconfig-checker /usr/bin/editorconfig-checker
 # dotenv-linter installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=x86_64 ;; \
       linux/arm64) ARCH=aarch64 ;; \
@@ -746,11 +747,12 @@ RUN printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: Fil
     chmod a+x detekt-cli-${DETEKT_VERSION}/lib/* && \
     mv -n detekt-cli-${DETEKT_VERSION}/bin/* usr/bin && \
     mv -n detekt-cli-${DETEKT_VERSION}/lib/* usr/lib && \
-    rm -rf detekt-cli-${DETEKT_VERSION}.zip detekt-cli-${DETEKT_VERSION} \
+    rm -rf detekt-cli-${DETEKT_VERSION}.zip detekt-cli-${DETEKT_VERSION}
+
 # kubeconform installation
 # Managed with COPY --link --from=kubeconform /kubeconform /usr/bin/
 # kubescape installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \
@@ -800,9 +802,10 @@ ENV MYPY_CACHE_DIR=/tmp/.mypy_cache
 # grype installation
 RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
     && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
-    && rm /tmp/install-grype.sh \
+    && rm /tmp/install-grype.sh
+
 # ls-lint installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \
