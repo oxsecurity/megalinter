@@ -13450,7 +13450,7 @@ To<span class="w"> </span>specify<span class="w"> </span>an<span class="w"> </sp
 <span class="c"># Linter install</span>
 <span class="c"># renovate: datasource=github-releases depName=checkstyle/checkstyle</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">JAVA_CHECKSTYLE_VERSION</span><span class="o">=</span><span class="m">12</span>.1.0
-<span class="k">RUN</span><span class="w"> </span>curl<span class="w"> </span>--retry<span class="w"> </span><span class="m">5</span><span class="w"> </span>--retry-delay<span class="w"> </span><span class="m">5</span><span class="w"> </span>-sSL<span class="w"> </span><span class="se">\</span>
+<span class="k">RUN</span><span class="w"> </span>curl<span class="w"> </span>--retry<span class="w"> </span><span class="m">5</span><span class="w"> </span>--retry-delay<span class="w"> </span><span class="m">5</span><span class="w"> </span>-fsSL<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="s2">"https://github.com/checkstyle/checkstyle/releases/download/checkstyle-</span><span class="si">${</span><span class="nv">JAVA_CHECKSTYLE_VERSION</span><span class="si">}</span><span class="s2">/checkstyle-</span><span class="si">${</span><span class="nv">JAVA_CHECKSTYLE_VERSION</span><span class="si">}</span><span class="s2">-all.jar"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--output<span class="w"> </span>/usr/bin/checkstyle
 </code></pre></div></li>

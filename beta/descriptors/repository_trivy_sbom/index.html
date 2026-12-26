@@ -13148,6 +13148,31 @@
 </thead>
 <tbody>
 <tr>
+<td>REPOSITORY_TRIVY_SBOM_DB_REPOSITORIES</td>
+<td>OCI repositories where the vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults</td>
+<td><code>mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_TRIVY_SBOM_JAVA_DB_REPOSITORIES</td>
+<td>OCI repositories where the Java vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults</td>
+<td><code>mirror.gcr.io/aquasec/trivy-java-db:1,ghcr.io/aquasecurity/trivy-java-db:1,public.ecr.aws/aquasecurity/trivy-java-db:1</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_TRIVY_SBOM_DB_RETRY_ATTEMPTS</td>
+<td>Number of times trivy is run again when the vulnerability database can not be downloaded</td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_TRIVY_SBOM_DB_RETRY_INITIAL_DELAY</td>
+<td>Number of seconds waited before the first database download retry, doubled at each new attempt</td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_TRIVY_SBOM_DB_RETRY_MAX_DELAY</td>
+<td>Maximum number of seconds waited between two database download retries</td>
+<td><code>60</code></td>
+</tr>
+<tr>
 <td>REPOSITORY_TRIVY_SBOM_ARGUMENTS</td>
 <td>User custom arguments to add in linter CLI call<br/>Ex: <code>-s --foo "bar"</code></td>
 <td></td>
@@ -13554,16 +13579,19 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="highlight"><pre><span></span><code>TOOMANYREQUESTS
 </code></pre></div>
 <p><strong>Resolution guidance:</strong></p>
-<div class="highlight"><pre><span></span><code>trivy-sbom was rate-limited by GitHub Container Registry (ghcr.io) while downloading the trivy DB.
+<div class="highlight"><pre><span></span><code>trivy-sbom was rate-limited by a container registry while downloading the trivy database.
 This is a registry rate limit, not an SBOM error.
+MegaLinter already tries every official mirror (mirror.gcr.io, ghcr.io, public.ecr.aws) and retries with increasing waits before giving up.
 Workarounds:
-  - Retry the run later.
-  - Authenticate pulls. MegaLinter strips token/password env vars by default, so whitelist them for this linter in your .mega-linter.yml:
-      REPOSITORY_TRIVY_SBOM_UNSECURED_ENV_VARIABLES:
-        - GITHUB_TOKEN
-        - TRIVY_USERNAME
-        - TRIVY_PASSWORD
-  - Mirror trivy-db to your own registry via `TRIVY_DB_REPOSITORY`.
+  - Persist the trivy cache folder between CI runs and point `TRIVY_CACHE_DIR` at it: no download, no rate limit.
+  - Give the retries more time in your .mega-linter.yml:
+      REPOSITORY_TRIVY_SBOM_DB_RETRY_ATTEMPTS: 8
+      REPOSITORY_TRIVY_SBOM_DB_RETRY_MAX_DELAY: 120
+  - Mirror the trivy database to a registry you control and list it first:
+      REPOSITORY_TRIVY_SBOM_DB_REPOSITORIES:
+        - my.registry.example.com/trivy-db:2
+        - mirror.gcr.io/aquasec/trivy-db:2
+        - ghcr.io/aquasecurity/trivy-db:2
   - Temporarily mark the linter as non-blocking by adding to your .mega-linter.yml:
       DISABLE_ERRORS_LINTERS:
         - REPOSITORY_TRIVY_SBOM
@@ -13573,11 +13601,11 @@ Workarounds:
 <div class="highlight"><pre><span></span><code>(failed to download (vulnerability )?(DB|database)|database download error)
 </code></pre></div>
 <p><strong>Resolution guidance:</strong></p>
-<div class="highlight"><pre><span></span><code>trivy-sbom could not download or refresh its vulnerability database.
+<div class="highlight"><pre><span></span><code>trivy-sbom could not download or refresh its vulnerability database from any of the configured registries.
 Workarounds:
   - Retry the run; this is often transient.
-  - Set `TRIVY_DB_REPOSITORY` to an alternative mirror.
-  - Pre-populate `~/.cache/trivy` in CI.
+  - Persist the trivy cache folder between CI runs and point `TRIVY_CACHE_DIR` at it.
+  - List a mirror you control first in `REPOSITORY_TRIVY_SBOM_DB_REPOSITORIES` (the value replaces the default mirrors, so keep the official ones after yours).
 </code></pre></div>
 
 

@@ -9410,6 +9410,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#repository_trivy_error_first_run_no_db" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        REPOSITORY_TRIVY_ERROR_FIRST_RUN_NO_DB
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#repository_trivy_error_registry_unauthorized" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13083,6 +13094,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#repository_trivy_error_first_run_no_db" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        REPOSITORY_TRIVY_ERROR_FIRST_RUN_NO_DB
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#repository_trivy_error_registry_unauthorized" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13144,6 +13166,13 @@
 <li><strong>Extensive Integration</strong>: Works with major CI/CD platforms, container registries, and security orchestration tools</li>
 </ul>
 <p><strong>Note</strong>: You can ignore specific findings by defining a <a href="https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/#by-finding-ids">.trivyignore file</a> at your repository root.</p>
+<p><strong>Vulnerability database download</strong>: the registries hosting the trivy database apply rate limits, and a busy CI can be throttled with a <code>TOOMANYREQUESTS</code> error. MegaLinter mitigates it out of the box:</p>
+<ul>
+<li>trivy is pointed at all official database mirrors (<code>mirror.gcr.io</code>, <code>ghcr.io</code> and <code>public.ecr.aws</code>), and uses the first one that answers</li>
+<li>a download failure is retried with increasing waits, so the retries span more than one rate limit window</li>
+<li>if every attempt fails, trivy runs against the database downloaded by a previous run or shipped within the MegaLinter docker image, when there is one</li>
+</ul>
+<p>You can tune this behaviour with <code>REPOSITORY_TRIVY_DB_REPOSITORIES</code>, <code>REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES</code>, <code>REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS</code>, <code>REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY</code> and <code>REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY</code>. Setting <code>TRIVY_DB_REPOSITORY</code> or <code>TRIVY_JAVA_DB_REPOSITORY</code>, or defining <code>db.repository</code> in your trivy configuration file, disables the MegaLinter mirrors and uses yours instead. Caching the trivy database folder (<code>TRIVY_CACHE_DIR</code>) between CI runs avoids the download altogether.</p>
 <p><strong>Tip</strong>: if you see errors related to files that do not exist, you can bypass them using "--skip-dirs"</p>
 <p>Example:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">REPOSITORY_TRIVY_ARGUMENTS</span><span class="p">:</span>
@@ -13179,6 +13208,31 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>REPOSITORY_TRIVY_DB_REPOSITORIES</td>
+<td>OCI repositories where the vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults</td>
+<td><code>mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES</td>
+<td>OCI repositories where the Java vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults</td>
+<td><code>mirror.gcr.io/aquasec/trivy-java-db:1,ghcr.io/aquasecurity/trivy-java-db:1,public.ecr.aws/aquasecurity/trivy-java-db:1</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS</td>
+<td>Number of times trivy is run again when the vulnerability database can not be downloaded</td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY</td>
+<td>Number of seconds waited before the first database download retry, doubled at each new attempt</td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td>REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY</td>
+<td>Maximum number of seconds waited between two database download retries</td>
+<td><code>60</code></td>
+</tr>
 <tr>
 <td>REPOSITORY_TRIVY_ARGUMENTS</td>
 <td>User custom arguments to add in linter CLI call<br/>Ex: <code>-s --foo "bar"</code></td>
@@ -13584,17 +13638,19 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="highlight"><pre><span></span><code>TOOMANYREQUESTS
 </code></pre></div>
 <p><strong>Resolution guidance:</strong></p>
-<div class="highlight"><pre><span></span><code>trivy was rate-limited by GitHub Container Registry (ghcr.io) while downloading the vulnerability database.
+<div class="highlight"><pre><span></span><code>trivy was rate-limited by a container registry while downloading its vulnerability database.
 This is a registry rate limit, not a vulnerability finding.
+MegaLinter already tries every official mirror (mirror.gcr.io, ghcr.io, public.ecr.aws) and retries with increasing waits before giving up.
 Workarounds:
-  - Retry the run later (the limit is per-namespace and resets quickly).
-  - Authenticate pulls so requests count against your own quota. MegaLinter strips token/password env vars by default, so whitelist them for this linter in your .mega-linter.yml:
-      REPOSITORY_TRIVY_UNSECURED_ENV_VARIABLES:
-        - GITHUB_TOKEN
-        - TRIVY_USERNAME
-        - TRIVY_PASSWORD
-  - Mirror the trivy-db to your own registry and point trivy at it via `TRIVY_DB_REPOSITORY`.
-  - Cache `~/.cache/trivy` across CI runs.
+  - Persist the trivy cache folder between CI runs and point `TRIVY_CACHE_DIR` at it: no download, no rate limit.
+  - Give the retries more time in your .mega-linter.yml:
+      REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS: 8
+      REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY: 120
+  - Mirror the trivy database to a registry you control and list it first:
+      REPOSITORY_TRIVY_DB_REPOSITORIES:
+        - my.registry.example.com/trivy-db:2
+        - mirror.gcr.io/aquasec/trivy-db:2
+        - ghcr.io/aquasecurity/trivy-db:2
   - Temporarily mark the linter as non-blocking by adding to your .mega-linter.yml:
       DISABLE_ERRORS_LINTERS:
         - REPOSITORY_TRIVY
@@ -13604,11 +13660,22 @@ Workarounds:
 <div class="highlight"><pre><span></span><code>(failed to download (vulnerability )?(DB|database)|database download error|could not pull image)
 </code></pre></div>
 <p><strong>Resolution guidance:</strong></p>
-<div class="highlight"><pre><span></span><code>trivy could not download or refresh its vulnerability database from the configured registry.
+<div class="highlight"><pre><span></span><code>trivy could not download or refresh its vulnerability database from any of the configured registries.
 Workarounds:
   - Retry the run; this is often transient.
-  - Set `TRIVY_DB_REPOSITORY` to an alternative mirror (e.g. an internal registry or AWS ECR Public Gallery).
-  - Pre-populate `~/.cache/trivy` in CI.
+  - Persist the trivy cache folder between CI runs and point `TRIVY_CACHE_DIR` at it.
+  - List a mirror you control first in `REPOSITORY_TRIVY_DB_REPOSITORIES` (the value replaces the default mirrors, so keep the official ones after yours).
+  - Check that your runner can reach mirror.gcr.io, ghcr.io and public.ecr.aws; a corporate proxy intercepting TLS makes every mirror fail with a certificate error.
+</code></pre></div>
+<h3 id="repository_trivy_error_first_run_no_db">REPOSITORY_TRIVY_ERROR_FIRST_RUN_NO_DB</h3>
+<p><strong>Detection pattern (regex):</strong></p>
+<div class="highlight"><pre><span></span><code>--skip-db-update cannot be specified on the first run
+</code></pre></div>
+<p><strong>Resolution guidance:</strong></p>
+<div class="highlight"><pre><span></span><code>trivy was asked to skip the database update while no database has ever been downloaded, which it refuses to do.
+Resolutions:
+  - Remove `--skip-db-update` from `REPOSITORY_TRIVY_ARGUMENTS` and from `db.skip-update` in your trivy configuration file, or run trivy once with network access to populate its cache.
+  - When running in an air-gapped environment, download the database elsewhere and mount it into the folder pointed at by `TRIVY_CACHE_DIR`.
 </code></pre></div>
 <h3 id="repository_trivy_error_registry_unauthorized">REPOSITORY_TRIVY_ERROR_REGISTRY_UNAUTHORIZED</h3>
 <p><strong>Detection pattern (regex):</strong></p>
