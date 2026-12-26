@@ -22,13 +22,13 @@ async function makeGitRepo(remoteUrl) {
   return tmpDir;
 }
 
-async function runGenerator(tmpDir, mockedAnswers) {
+async function runGenerator(tmpDir, mockedAnswers, options = {}) {
   const originalCwd = process.cwd();
   const adapter = new TestAdapter({ mockedAnswers });
   try {
     process.chdir(tmpDir);
     const env = createEnv({ adapter, cwd: tmpDir });
-    await env.run([GENERATOR_PATH]);
+    await env.run([GENERATOR_PATH], options);
   } finally {
     process.chdir(originalCwd);
   }
@@ -110,6 +110,26 @@ describe("Custom flavor generator (--custom-flavor-setup)", function () {
       assert.match(flavorYml, /YAML_YAMLLINT/);
     });
 
+    it("downloads the schema from oxsecurity and shows the HTTP status of a failure", async () => {
+      const urls = [];
+      globalThis.fetch = async (url) => {
+        urls.push(url);
+        return { ok: false, status: 429, statusText: "Too Many Requests" };
+      };
+      const tmpDir = await makeGitRepo(
+        "https://github.com/example/megalinter-custom-flavor-yaml.git",
+      );
+      await assert.rejects(
+        runGenerator(tmpDir, {}),
+        /HTTP 429 Too Many Requests/,
+      );
+      assert.strictEqual(urls.length, 1);
+      assert.match(
+        urls[0],
+        /^https:\/\/raw\.githubusercontent\.com\/oxsecurity\/megalinter\/main\//,
+      );
+    });
+
     it("supports SSH-form git remotes", async () => {
       const tmpDir = await makeGitRepo(
         "git@github.com:example/megalinter-custom-flavor-python.git",
@@ -126,6 +146,32 @@ describe("Custom flavor generator (--custom-flavor-setup)", function () {
       assert.match(
         readme,
         /https:\/\/github\.com\/example\/megalinter-custom-flavor-python/,
+      );
+    });
+
+    it("asks nothing with noPrompt: linters from --custom-flavor-linters, label from the repository name", async () => {
+      const tmpDir = await makeGitRepo(
+        "https://github.com/example/megalinter-custom-flavor-patchwork.git",
+      );
+      globalThis.customFlavorLinters = ["PYTHON_RUFF", "YAML_YAMLLINT"];
+      // A prompt would answer the default label, MyCustomFlavor
+      await runGenerator(tmpDir, {}, { noPrompt: true, force: true });
+      const flavorYml = await fs.promises.readFile(
+        path.join(tmpDir, "megalinter-custom-flavor.yml"),
+        "utf8",
+      );
+      assert.match(flavorYml, /label: patchwork/);
+      assert.match(flavorYml, /PYTHON_RUFF/);
+      assert.match(flavorYml, /YAML_YAMLLINT/);
+    });
+
+    it("rejects noPrompt without any linter", async () => {
+      const tmpDir = await makeGitRepo(
+        "https://github.com/example/megalinter-custom-flavor-empty.git",
+      );
+      await assert.rejects(
+        runGenerator(tmpDir, {}, { noPrompt: true }),
+        /--no-prompt needs --custom-flavor-linters/,
       );
     });
 

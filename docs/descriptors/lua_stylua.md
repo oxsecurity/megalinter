@@ -22,11 +22,22 @@ description: How to use stylua (configure, ignore files, ignore errors, help & v
 - **Ignore comments** to exclude specific code sections from formatting
 - **Range formatting** to format only selected portions of files
 
+<div class="ml-agent-fix" markdown>
+
+**Fix stylua errors with your coding agent**
+
+Ask your agent to _"fix the stylua errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [stylua fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/lua_stylua.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+stylua runs [without Docker](https://megalinter.io/beta/install-native/): add `LUA_STYLUA` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## stylua documentation
 
 - Version in MegaLinter: **2.6.0**
 - Visit [Official Web Site](https://github.com/JohnnyMorganz/StyLua#readme){target=_blank}
 - See [How to configure stylua rules](https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#configuration){target=_blank}
+- MegaLinter uses `stylua.toml` when found in the workspace or in its rules directories, otherwise the first of `.stylua.toml` found there
 - See [How to disable stylua rules in files](https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#ignoring-parts-of-a-file){target=_blank}
 - See [Index of problems detected by stylua](https://roblox.github.io/lua-style-guide/){target=_blank}
 
@@ -34,8 +45,8 @@ description: How to use stylua (configure, ignore files, ignore errors, help & v
 
 ## Configuration in MegaLinter
 
-- Enable stylua by adding `LUA_STYLUA` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable stylua by adding `LUA_STYLUA` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable stylua by adding `LUA_STYLUA` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable stylua by adding `LUA_STYLUA` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -50,10 +61,10 @@ description: How to use stylua (configure, ignore files, ignore errors, help & v
 | LUA_STYLUA_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
 | LUA_STYLUA_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
 | LUA_STYLUA_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling LUA_STYLUA and its pre/post commands                                                                                                                                                                       | None                                            |
-| LUA_STYLUA_CONFIG_FILE                  | stylua configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                       | `stylua.toml`                                   |
+| LUA_STYLUA_CONFIG_FILE                  | stylua configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                       | `stylua.toml`, then `.stylua.toml`              |
 | LUA_STYLUA_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | LUA_STYLUA_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| LUA_STYLUA_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| LUA_STYLUA_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | LUA_STYLUA_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | LUA_STYLUA_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['stylua']`                                    |
 
@@ -71,9 +82,9 @@ Use stylua in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 

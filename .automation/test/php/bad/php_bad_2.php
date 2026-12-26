@@ -7,6 +7,7 @@ function takesAnInt(int $i) {
     return [$i, "hello"];
 }
 
+// This comment is longer than the 120 characters recommended by PSR-12: it is a warning and not an error for the PHP code sniffer
 $data = [ "some text", 5 ];
 takesAnInt($data[0]);
 

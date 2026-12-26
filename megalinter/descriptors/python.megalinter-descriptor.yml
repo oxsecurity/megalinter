@@ -73,6 +73,11 @@ linters:
       - .
     cli_lint_mode_project_config_paths_regex: "(?mi)^\\[(?:tool\\.pylint\\.)?(?:main|master)\\][ \\t]*\\n(?:(?!\\[).*\\n)*?[ \\t]*files[ \\t]*="
     config_file_name: .pylintrc
+    config_file_names:
+      - pylintrc
+      - pylintrc.toml
+      - .pylintrc
+      - .pylintrc.toml
     cli_config_arg_name: "--rcfile"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: ":([0-9]+):([0-9]+):"
@@ -112,7 +117,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=pylint
-          ARG PIP_PYLINT_VERSION=4.1.3
+          ARG PIP_PYLINT_VERSION=4.2.0
         - |-
           # renovate: datasource=pypi depName=typing-extensions
           ARG PIP_TYPING_EXTENSIONS_VERSION=4.16.0
@@ -150,6 +155,7 @@ linters:
   # BLACK
   - class: BlackLinter
     linter_name: black
+    can_run_repository_code: false
     native_results_cache:
       failed_files_in_output: true
       config_files:
@@ -227,9 +233,15 @@ linters:
     cli_lint_fix_remove_args:
       - "--diff"
       - "--check"
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_unified_diff: true
-    sarif_text_regex: "^(?P<severity>error): cannot format (?P<path>.+?): (?P<message>.+)$"
+    # Syntax errors are followed by the source line, a caret, then the message
+    sarif_text_regex: '^(?P<severity>error): cannot (?:format|parse:) (?P<path>.+?):(?:(?P<line>\d+):(?P<column>\d+)(?:\n[^\n]*\n[ \t]*\^[\^~]*\n)?| )(?P<message>[^\n]*)$'
     sarif_text_levels:
       error: error
     sarif_text_default_level: note
@@ -243,7 +255,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=black
-          ARG PIP_BLACK_VERSION=26.10.1
+          ARG PIP_BLACK_VERSION=26.12.0
       pip:
         - black[jupyter]==${PIP_BLACK_VERSION}
     native_install:
@@ -424,6 +436,10 @@ linters:
       - "--check"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "\\@\\@ (.*) \\@\\@"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_unified_diff: true
     sarif_text_default_level: note
@@ -437,7 +453,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=black
-          ARG PIP_BLACK_VERSION=26.10.1
+          ARG PIP_BLACK_VERSION=26.12.0
         - |-
           # renovate: datasource=pypi depName=isort
           ARG PIP_ISORT_VERSION=9.0.2
@@ -662,6 +678,9 @@ linters:
     cli_config_arg_name: "--config-file"
     cli_version_arg_name: "--version"
     config_file_name: ".mypy.ini"
+    config_file_names:
+      - mypy.ini
+      - .mypy.ini
     common_linter_errors:
       - identifier: PYTHON_MYPY_ERROR_STUBS_INSTALL_FAILED
         regex: "(error installing types|installation of type stubs (failed|did not succeed)|mypy: error: --install-types)"
@@ -825,7 +844,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=nbqa
-          ARG PIP_NBQA_VERSION=1.9.1
+          ARG PIP_NBQA_VERSION=1.10.0
         - |-
           # renovate: datasource=pypi depName=mypy
           ARG PIP_MYPY_VERSION=2.4.1
@@ -837,7 +856,7 @@ linters:
       method: pip
       requires:
         - runtime: python
-          version: ">=3.10"
+          version: ">=3.11"
       env:
         MYPY_CACHE_DIR: "{{NATIVE_INSTALL_DIR}}/mypy-cache"
       platforms:
@@ -972,6 +991,7 @@ linters:
           url: https://marketplace.visualstudio.com/items?itemName=ms-pyright.pyright
   # ruff
   - linter_name: ruff
+    can_run_repository_code: false
     name: PYTHON_RUFF
     can_output_sarif: true
     file_extensions:
@@ -998,6 +1018,7 @@ linters:
     linter_rules_configuration_url: https://docs.astral.sh/ruff/configuration/
     linter_rules_inline_disable_url: https://docs.astral.sh/ruff/linter/#error-suppression
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files
@@ -1013,6 +1034,9 @@ linters:
     cli_lint_errors_count: regex_number
     cli_lint_errors_regex: "Found ([0-9]+) error"
     config_file_name: ".ruff.toml"
+    config_file_names:
+      - .ruff.toml
+      - ruff.toml
     common_linter_errors:
       - identifier: PYTHON_RUFF_ERROR_CONFIG_PARSE
         regex: "(Failed to parse .*(ruff\\.toml|pyproject\\.toml)|TOML parse error|invalid type: |unknown field )"
@@ -1042,7 +1066,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=ruff
-          ARG PIP_RUFF_VERSION=0.17.5
+          ARG PIP_RUFF_VERSION=0.17.7
       pip:
         - ruff==${PIP_RUFF_VERSION}
     native_install:
@@ -1071,6 +1095,7 @@ linters:
 
   # ruff fmt
   - linter_name: ruff-format
+    can_run_repository_code: false
     class: RuffFormatLinter
     name: PYTHON_RUFF_FORMAT
     is_formatter: true
@@ -1103,6 +1128,7 @@ linters:
     linter_rules_inline_disable_url: https://docs.astral.sh/ruff/linter/#error-suppression
     cli_executable: ruff
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files
@@ -1117,11 +1143,21 @@ linters:
       - --check
     cli_lint_fix_remove_args:
       - --check
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
-    sarif_text_regex: '^unformatted: (?P<message>[^\n]+)\n --> (?P<path>[^\n]+?):(?P<line>\d+):(?P<column>\d+)$'
+    sarif_text_regex: '^(?:unformatted|(?P<severity>invalid-syntax)): (?P<message>[^\n]+)\n +--> (?P<path>[^\n]+?):(?P<line>\d+):(?P<column>\d+)$'
+    sarif_text_levels:
+      invalid-syntax: error
     sarif_text_default_level: note
     sarif_whole_output: true
     config_file_name: ".ruff.toml"
+    config_file_names:
+      - .ruff.toml
+      - ruff.toml
     examples:
       - "ruff format --check myfile.py myfile2.py"
       - "ruff format --config .ruff.toml myfile.py myfile2.py"
@@ -1129,7 +1165,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=ruff
-          ARG PIP_RUFF_VERSION=0.17.5
+          ARG PIP_RUFF_VERSION=0.17.7
       pip:
         - ruff==${PIP_RUFF_VERSION}
     native_install:
@@ -1183,6 +1219,7 @@ linters:
     linter_rules_inline_disable_url: https://docs.astral.sh/ty/configuration/#suppression
     linter_rules_ignore_config_url: https://docs.astral.sh/ty/configuration/#file-selection
     cli_lint_mode: list_of_files
+    cli_arguments_file_prefix: "@"
     supported_cli_lint_modes:
       - file
       - list_of_files
@@ -1240,7 +1277,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=ty
-          ARG PIP_TY_VERSION=0.0.103
+          ARG PIP_TY_VERSION=1.4.0
       pip:
         - ty==${PIP_TY_VERSION}
     native_install:

@@ -6,10 +6,11 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/lua_stylua/>
 - Official documentation: <https://github.com/JohnnyMorganz/StyLua>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `stylua.toml` (custom path can be defined with `LUA_STYLUA_CONFIG_FILE`)
+- Configuration file: `stylua.toml` (else `.stylua.toml`, in that order; custom path can be defined with `LUA_STYLUA_CONFIG_FILE`)
 - Rules index: <https://roblox.github.io/lua-style-guide/>
 - Rules configuration: <https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#configuration>
 - How to disable rules inline: <https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#ignoring-parts-of-a-file>
+- Error line format (regex): `(?m)^(?:Diff in |error: )`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `LUA_STYLUA` to fully disable this linter
   - `LUA_STYLUA_DISABLE_ERRORS: true`: keep the linter active but non-blocking

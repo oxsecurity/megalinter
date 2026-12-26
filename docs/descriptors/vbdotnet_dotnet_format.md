@@ -20,6 +20,16 @@ description: How to use dotnet-format (configure, ignore files, ignore errors, h
 
 **Note**: Requires a `.sln` or `.vbproj` file to run correctly.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix dotnet-format errors with your coding agent**
+
+Ask your agent to _"fix the dotnet-format errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [dotnet-format fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/vbdotnet_dotnet_format.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+dotnet-format also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+
+</div>
+
 ## dotnet-format documentation
 
 - Version in MegaLinter: **10.0.303**
@@ -31,10 +41,10 @@ description: How to use dotnet-format (configure, ignore files, ignore errors, h
 
 ## Configuration in MegaLinter
 
-- Enable dotnet-format by adding `VBDOTNET_DOTNET_FORMAT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable dotnet-format by adding `VBDOTNET_DOTNET_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable dotnet-format by adding `VBDOTNET_DOTNET_FORMAT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable dotnet-format by adding `VBDOTNET_DOTNET_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `VBDOTNET_DOTNET_FORMAT` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `VBDOTNET_DOTNET_FORMAT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                            | Description                                                                                                                                                                                                                                                             | Default value      |
 |-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
@@ -50,7 +60,7 @@ description: How to use dotnet-format (configure, ignore files, ignore errors, h
 | VBDOTNET_DOTNET_FORMAT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None               |
 | VBDOTNET_DOTNET_FORMAT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling VBDOTNET_DOTNET_FORMAT and its pre/post commands                                                                                                                                                           | None               |
 | VBDOTNET_DOTNET_FORMAT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `true`             |
-| VBDOTNET_DOTNET_FORMAT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                |
+| VBDOTNET_DOTNET_FORMAT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                |
 | VBDOTNET_DOTNET_FORMAT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`              |
 | VBDOTNET_DOTNET_FORMAT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['dotnet']`       |
 
@@ -58,12 +68,12 @@ description: How to use dotnet-format (configure, ignore files, ignore errors, h
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |                                                                                                                                                                                             Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       135        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)         | Optimized for C, C++, C# or VB based projects            |        67        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnet/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnet) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        82        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a>      | [formatters](https://megalinter.io/beta/flavors/formatters/) | Contains only formatters                                 |        21        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-formatters/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-formatters) |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)         | Optimized for C, C++, C# or VB based projects            |        65        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a>      | [formatters](https://megalinter.io/beta/flavors/formatters/) | Contains only formatters                                 |        20        |
 
 ## Behind the scenes
 

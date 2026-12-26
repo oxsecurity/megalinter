@@ -7,15 +7,54 @@ description: "Plugin to run TODO Group's repolinter to look for repository best 
 # repolinter
 [![GitHub stars](https://img.shields.io/github/stars/todogroup/repolinter?cacheSeconds=3600)](https://github.com/todogroup/repolinter) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/todogroup/repolinter?sort=semver)](https://github.com/todogroup/repolinter/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/todogroup/repolinter)](https://github.com/todogroup/repolinter/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/todogroup/repolinter)](https://github.com/todogroup/repolinter/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/todogroup/repolinter)](https://github.com/todogroup/repolinter/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Wesley Dean](https://github.com/wesley-dean): report its problems on [its repository](https://github.com/wesley-dean/mega-linter-plugin-repolinter/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Wesley Dean](https://github.com/wesley-dean).
 
 Plugin to run TODO Group's repolinter to look for repository best practices (deprecated)
 
 - Documentation: [https://github.com/wesley-dean/mega-linter-plugin-repolinter/blob/main/README.md](https://github.com/wesley-dean/mega-linter-plugin-repolinter/blob/main/README.md)
 - Descriptor: [https://github.com/wesley-dean/mega-linter-plugin-repolinter/blob/main/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml](https://github.com/wesley-dean/mega-linter-plugin-repolinter/blob/main/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml)
 - Maintainer: [Wesley Dean](https://github.com/wesley-dean)
+- Problems: report them on [its repository](https://github.com/wesley-dean/mega-linter-plugin-repolinter/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository         | [wesley-dean/mega-linter-plugin-repolinter](https://github.com/wesley-dean/mega-linter-plugin-repolinter)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created            | 2025-03-19                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Owner              | [wesley-dean](https://github.com/wesley-dean) (User, on GitHub since 2014-11-11)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| License            | CC0-1.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Activity           | [![GitHub last commit](https://img.shields.io/github/last-commit/wesley-dean/mega-linter-plugin-repolinter?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-repolinter/commits)                                                                                                                                                                                                                                                                                                                                                                                       |
+| Popularity         | [![GitHub stars](https://img.shields.io/github/stars/wesley-dean/mega-linter-plugin-repolinter?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-repolinter) [![GitHub forks](https://img.shields.io/github/forks/wesley-dean/mega-linter-plugin-repolinter?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-repolinter/forks) [![GitHub contributors](https://img.shields.io/github/contributors/wesley-dean/mega-linter-plugin-repolinter?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-repolinter/graphs/contributors) |
+| Security practices | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/wesley-dean/mega-linter-plugin-repolinter/badge)](https://scorecard.dev/viewer/?uri=github.com/wesley-dean/mega-linter-plugin-repolinter)                                                                                                                                                                                                                                                                                                                                                                              |
+
+### Points to check
+
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-repolinter/ef0bc409d7bba92235c706939f0c9cb19a0b6bfb/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml
+```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-repolinter/main/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml](https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-repolinter/main/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## repolinter documentation
 
@@ -26,8 +65,8 @@ Plugin to run TODO Group's repolinter to look for repository best practices (dep
 
 ## Configuration in MegaLinter
 
-- Enable repolinter by adding `REPOSITORY_REPOLINTER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable repolinter by adding `REPOSITORY_REPOLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `REPOSITORY_REPOLINTER` to `ENABLE_LINTERS` if needed.
+- Disable repolinter by adding `REPOSITORY_REPOLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                           | Description                                                                                                                                                                                                                                                             | Default value     |
 |----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------|
@@ -43,18 +82,9 @@ Plugin to run TODO Group's repolinter to look for repository best practices (dep
 | REPOSITORY_REPOLINTER_CONFIG_FILE                  | repolinter configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                   | `repolinter.json` |
 | REPOSITORY_REPOLINTER_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder  |
 | REPOSITORY_REPOLINTER_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`           |
-| REPOSITORY_REPOLINTER_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`               |
+| REPOSITORY_REPOLINTER_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`               |
 | REPOSITORY_REPOLINTER_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`             |
 | REPOSITORY_REPOLINTER_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['repolinter']`  |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-repolinter/main/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -92,13 +122,13 @@ RUN npm install --global repolinter@0.12.0
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

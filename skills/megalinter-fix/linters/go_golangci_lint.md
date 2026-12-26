@@ -6,10 +6,11 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/go_golangci_lint/>
 - Official documentation: <https://golangci-lint.run/>
 - Auto-fix support: **yes** — add `GO_GOLANGCI_LINT` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter GO_GOLANGCI_LINT --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `.golangci.yml` (custom path can be defined with `GO_GOLANGCI_LINT_CONFIG_FILE`)
+- Configuration file: `.golangci.yml` (else `.golangci.yaml`, `.golangci.toml`, `.golangci.json`, in that order; custom path can be defined with `GO_GOLANGCI_LINT_CONFIG_FILE`)
 - Rules index: <https://golangci-lint.run/usage/linters/>
 - Rules configuration: <https://golangci-lint.run/usage/configuration/#config-file>
 - How to disable rules inline: <https://golangci-lint.run/usage/false-positives/#nolint>
+- Error line format (regex): `(?m)^([0-9]+) issues[:.]`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `GO_GOLANGCI_LINT` to fully disable this linter
   - `GO_GOLANGCI_LINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking
@@ -17,6 +18,7 @@
   - `GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
   - `GO_GOLANGCI_LINT_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
+  - `GO_GOLANGCI_LINT_ERROR_MISSING_GO_MOD`
   - `GO_GOLANGCI_LINT_ERROR_MODULE_DOWNLOAD`
   - `GO_GOLANGCI_LINT_ERROR_CONFIG_INVALID`
   - `GO_GOLANGCI_LINT_ERROR_TYPECHECK`

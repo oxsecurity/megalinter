@@ -1,0 +1,65 @@
+diff --git a/Dockerfile b/Dockerfile
+index c93cdd5..1668a8a 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,5 +1,4 @@
+ FROM python:3.13-slim
+-RUN apt-get update && apt-get install -y curl
+ WORKDIR /app
+ COPY app/ ./app/
+ COPY config/ ./config/
+diff --git a/README.md b/README.md
+index 2e7d7d3..ad67333 100644
+--- a/README.md
++++ b/README.md
+@@ -12,6 +12,6 @@ animation on the [MegaLinter home page](https://megalinter.io/latest/).
+ 
+ ## Weather alerts
+ 
+-#### Configuration
++### Configuration
+ 
+-Alerts are sent when we recieve a storm warning for a city of `config/alerts.yml`.
++Alerts are sent when we receive a storm warning for a city of `config/alerts.yml`.
+diff --git a/app/alerts.py b/app/alerts.py
+index d5ffd4a..ac4e019 100644
+--- a/app/alerts.py
++++ b/app/alerts.py
+@@ -1,9 +1,10 @@
+-import os
+-import subprocess
++import logging
+ 
++LOGGER = logging.getLogger("weather.alerts")
+ 
+-def send_alert(city,level):
+-    # Notify the on-call team when we recieve a storm warning
+-    message="Storm alert for %s: level %s" % (city,level)
+-    subprocess.call("notify-team " + message, shell=True)
++
++def send_alert(city: str, level: str) -> str:
++    # Notify the on-call team when we receive a storm warning
++    message = f"Storm alert for {city}: level {level}"
++    LOGGER.warning(message)
+     return message
+diff --git a/config/alerts.yml b/config/alerts.yml
+index d2b2032..97ddd18 100644
+--- a/config/alerts.yml
++++ b/config/alerts.yml
+@@ -1,4 +1,4 @@
++---
+ alerts:
+   cities: [Paris, Lyon, Marseille]
+-  levels: [low, medium, high]
+-  levels: [storm]
++  levels: [low, medium, high, storm]
+diff --git a/scripts/deploy.sh b/scripts/deploy.sh
+index b1526fd..c070a22 100755
+--- a/scripts/deploy.sh
++++ b/scripts/deploy.sh
+@@ -2,4 +2,4 @@
+ set -euo pipefail
+ 
+ IMAGE_TAG=$1
+-docker build -t weather:$IMAGE_TAG .
++docker build -t "weather:${IMAGE_TAG}" .

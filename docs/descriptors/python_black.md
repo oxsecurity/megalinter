@@ -48,9 +48,19 @@ Black is successfully used by many projects, small and big, and has become the d
 
 **Note**: Black formats code according to its opinionated style. If you prefer different formatting options, you might consider other formatters, though Black's consistency is its main strength.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix black errors with your coding agent**
+
+Ask your agent to _"fix the black errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [black fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_black.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+black runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHON_BLACK` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## black documentation
 
-- Version in MegaLinter: **26.10.1**
+- Version in MegaLinter: **26.12.0**
 - Visit [Official Web Site](https://black.readthedocs.io/en/stable/){target=_blank}
 - See [How to configure black rules](https://black.readthedocs.io/en/stable/usage_and_configuration/the_basics.html#configuration-format){target=_blank}
   - If custom `pyproject.toml` config file isn't found, [pyproject.toml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/pyproject.toml){target=_blank} will be used
@@ -59,10 +69,10 @@ Black is successfully used by many projects, small and big, and has become the d
 
 ## Configuration in MegaLinter
 
-- Enable black by adding `PYTHON_BLACK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable black by adding `PYTHON_BLACK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable black by adding `PYTHON_BLACK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable black by adding `PYTHON_BLACK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `PYTHON_BLACK` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `PYTHON_BLACK` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                  | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |-------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -81,7 +91,7 @@ Black is successfully used by many projects, small and big, and has become the d
 | PYTHON_BLACK_CONFIG_FILE                  | black configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                        | `pyproject.toml`                                |
 | PYTHON_BLACK_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | PYTHON_BLACK_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `true`                                          |
-| PYTHON_BLACK_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| PYTHON_BLACK_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | PYTHON_BLACK_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | PYTHON_BLACK_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['black']`                                     |
 
@@ -102,12 +112,12 @@ Use black in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                     | Embedded linters |                                                                                                                                                                                             Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                       |       135        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages |       100        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a>      | [formatters](https://megalinter.io/beta/flavors/formatters/) | Contains only formatters                        |        21        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-formatters/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-formatters) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)         | Optimized for PYTHON based projects             |        71        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages |        97        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a>      | [formatters](https://megalinter.io/beta/flavors/formatters/) | Contains only formatters                        |        20        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)         | Optimized for PYTHON based projects             |        69        |
 
 ## Behind the scenes
 
@@ -148,8 +158,9 @@ Usage: black [OPTIONS] SRC ...
 
 Options:
   -c, --code TEXT                 Format the code passed in as a string.
-  -l, --line-length INTEGER       How many characters per line to allow.
-                                  [default: 88]
+  -l, --line-length INTEGER RANGE
+                                  How many characters per line to allow.
+                                  [default: 88; x>=1]
   -t, --target-version [py33|py34|py35|py36|py37|py38|py39|py310|py311|py312|py313|py314|py315]
                                   Python versions that should be supported by
                                   Black's output. You should include all
@@ -184,7 +195,7 @@ Options:
                                   expected to make it into the stable style
                                   Black's next major release. Implies
                                   --preview.
-  --enable-unstable-feature [string_processing|hug_parens_with_braces_and_square_brackets|wrap_comprehension_in|simplify_power_operator_hugging|wrap_long_dict_values_in_parens|fix_if_guard_explosion_in_case_statement|pyi_overload_group_blank_lines|fix_unnecessary_parens_in_indexed_assignment|pyi_blank_line_before_decorated_class|pyi_blank_line_after_function_docstring|hug_comparator|parenthesize_tuple_in_yield|fmt_off_class_blank_lines|remove_redundant_generator_parentheses|normalize_tstring_prefix|remove_redundant_unpacking_parentheses|fix_magic_trailing_comma_trailer_split|keep_dict_keys_with_operators|blank_line_after_stub_method|keep_commented_expressions_together|avoid_parens_for_unbreakable_rhs_in_assignments|parenthesize_expressions_with_comments|keep_trailers_on_bracket_comment_overflow]
+  --enable-unstable-feature [string_processing|hug_parens_with_braces_and_square_brackets|wrap_comprehension_in|simplify_power_operator_hugging|wrap_long_dict_values_in_parens|fix_if_guard_explosion_in_case_statement|pyi_overload_group_blank_lines|fix_unnecessary_parens_in_indexed_assignment|pyi_blank_line_before_decorated_class|pyi_blank_line_after_function_docstring|hug_comparator|parenthesize_tuple_in_yield|fmt_off_class_blank_lines|remove_redundant_generator_parentheses|symmetric_collection_operations|normalize_tstring_prefix|remove_redundant_list_parentheses|remove_redundant_unpacking_parentheses|remove_redundant_subscript_parentheses|fix_magic_trailing_comma_trailer_split|keep_dict_keys_with_operators|keep_long_single_imports|blank_line_after_stub_method|keep_commented_expressions_together|avoid_parens_for_unbreakable_rhs_in_assignments|parenthesize_expressions_with_comments|keep_trailers_on_bracket_comment_overflow|split_commented_method_chains|split_implicit_string_concatenations_at_newlines|remove_redundant_comparison_parentheses|remove_redundant_top_level_parentheses|end_fmt_off_at_closing_bracket|parenthesize_one_item_sequence_patterns|split_standalone_boolean_expressions|split_async_function_arguments_before_type_parameters|wrap_long_string_return_type]
                                   Enable specific features included in the
                                   `--unstable` style. Requires `--preview`. No
                                   compatibility guarantees are provided on the
@@ -266,7 +277,7 @@ Options:
                                   Defaults to the number of CPUs in the
                                   system.  [x>=1]
   -q, --quiet                     Stop emitting all non-critical output. Error
-                                  messages will still be emitted (which can
+                                  messages will still be emitted (which can be
                                   silenced by 2>/dev/null).
   -v, --verbose                   Emit messages about files that were not
                                   changed or were ignored due to exclusion
@@ -289,11 +300,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=black
-ARG PIP_BLACK_VERSION=26.10.1
+ARG PIP_BLACK_VERSION=26.12.0
 ```
 
 - PIP packages (Python):
-  - [black[jupyter]==26.10.1](https://pypi.org/project/black[jupyter]/26.10.1)
+  - [black[jupyter]==26.12.0](https://pypi.org/project/black[jupyter]/26.12.0)
 
 ### Installation without Docker (native mode)
 
@@ -319,7 +330,7 @@ NATIVE_LINTERS: [PYTHON_BLACK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_BLACK"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "black[jupyter]==26.10.1"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "black[jupyter]==26.12.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -328,7 +339,7 @@ NATIVE_LINTERS: [PYTHON_BLACK]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_BLACK"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "black[jupyter]==26.10.1"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "black[jupyter]==26.12.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

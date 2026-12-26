@@ -117,7 +117,7 @@ export const optionsDefinition = optionator.default({
       type: "path::String",
       default: ".",
       description:
-        "Directory containing the files to lint (default: current working directory). Mounted into the container at /tmp/lint.",
+        "Existing directory containing the files to lint (default: current working directory). Mounted into the container at /tmp/lint.",
       example: ["./path/to/my/files", "/abs/path/to/repo"],
     },
     {
@@ -194,7 +194,7 @@ export const optionsDefinition = optionator.default({
       type: "Int",
       description:
         "Maximum duration in seconds of the MegaLinter container run (image pull time is not counted). " +
-        "When the limit is reached, the container is stopped and removed, its last log lines are displayed, and mega-linter-runner exits with code 124. " +
+        "When the limit is reached, the container is stopped and removed (only stopped with --no-remove-container), its last log lines are displayed, and mega-linter-runner exits with code 124. " +
         "If --container-name is not set, a container name is auto-generated so the exact container can be stopped even if the CLI process itself is killed. " +
         "No limit by default. Recommended when mega-linter-runner is driven by automation (CI wrappers, AI agents) so a stuck run cannot hang forever.",
       example: ["600", "1800"],
@@ -260,10 +260,49 @@ export const optionsDefinition = optionator.default({
         "[beta] Show the native status of every linter (installed, available, unsupported on this platform...). Add --json for a machine-readable list.",
     },
     {
+      option: "install-hooks",
+      type: "Boolean",
+      description:
+        "[beta] Install git hooks running the linters of NATIVE_LINTERS without Docker, and without the pre-commit framework: " +
+        "pre-commit (default, checks the staged files) and pre-push (whole repository), given as arguments.",
+      example: ["pre-commit pre-push"],
+    },
+    {
+      option: "uninstall-hooks",
+      type: "Boolean",
+      description: "[beta] Remove the git hooks installed by --install-hooks.",
+    },
+    {
+      option: "force",
+      type: "Boolean",
+      description:
+        "[--install-hooks] Replace the existing git hooks. They are kept, and --uninstall-hooks puts them back.",
+    },
+    {
+      option: "approve-repo",
+      type: "Boolean",
+      description:
+        "[beta] Approve the current repository on this machine, after showing what it allows: the PRE_COMMANDS / POST_COMMANDS of the repository run in native mode, " +
+        "and the git hooks run the linters able to execute its code. Asked again when its configuration changes. Interactive terminals only.",
+    },
+    {
+      option: "revoke-repo",
+      type: "Boolean",
+      description: "[beta] Remove the approval given with --approve-repo.",
+    },
+    {
       option: "doctor",
       type: "Boolean",
       description:
         "[beta] Check the prerequisites of native mode (--native): Git Bash on Windows, uv, language runtimes and the ~/.megalinter folder.",
+    },
+    {
+      option: "check-plugin",
+      type: "Boolean",
+      description:
+        "Check the descriptors of MegaLinter plugins, given as paths or https URLs, against the requirements of the plugins catalog: " +
+        "schema, native install, SARIF output, unique linter keys... Runs without Docker, requires uv. Fails when a requirement is missing. Add --json for a machine-readable result.",
+      example: ["mega-linter-plugin-example/example.megalinter-descriptor.yml"],
     },
     {
       option: "prune-cache",
@@ -343,7 +382,7 @@ export const optionsDefinition = optionator.default({
       option: "custom-flavor-linters",
       type: "String",
       description:
-        "Comma-separated list of MegaLinter linter keys to include in the custom flavor (e.g. YAML_PRETTIER,YAML_YAMLLINT).",
+        "Comma-separated list of MegaLinter linter keys to include in the custom flavor (e.g. YAML_PRETTIER,YAML_YAMLLINT). With --no-prompt, the generator asks nothing: the label is the end of the repository name.",
       example: ["YAML_PRETTIER,YAML_YAMLLINT", "PYTHON_RUFF,PYTHON_BLACK"],
     },
     {

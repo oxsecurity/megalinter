@@ -4,9 +4,6 @@ description: security flavor is an optimized MegaLinter with only linters relate
 ---
 # security MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security)
-
 ## Description
 
 Optimized for security
@@ -18,7 +15,6 @@ Optimized for security
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-security:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-security:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor security`
 
@@ -56,7 +52,6 @@ Optimized for security
 |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------:|----------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
 | <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/default.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon --> | [**REPOSITORY**](https://megalinter.io/beta/descriptors/repository/) | [**checkov**](https://megalinter.io/beta/descriptors/repository_checkov/)<br/>[_REPOSITORY_CHECKOV_](https://megalinter.io/beta/descriptors/repository_checkov/)                 |       [![GitHub stars](https://img.shields.io/github/stars/bridgecrewio/checkov?cacheSeconds=3600)](https://github.com/bridgecrewio/checkov) ![sarif](https://shields.io/badge/-SARIF-orange)       |
 | <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/default.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon --> | [**REPOSITORY**](https://megalinter.io/beta/descriptors/repository/) | [**devskim**](https://megalinter.io/beta/descriptors/repository_devskim/)<br/>[_REPOSITORY_DEVSKIM_](https://megalinter.io/beta/descriptors/repository_devskim/)                 |          [![GitHub stars](https://img.shields.io/github/stars/microsoft/DevSkim?cacheSeconds=3600)](https://github.com/microsoft/DevSkim) ![sarif](https://shields.io/badge/-SARIF-orange)          |
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/default.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon --> | [**REPOSITORY**](https://megalinter.io/beta/descriptors/repository/) | [**dustilock**](https://megalinter.io/beta/descriptors/repository_dustilock/)<br/>[_REPOSITORY_DUSTILOCK_](https://megalinter.io/beta/descriptors/repository_dustilock/)         |        [![GitHub stars](https://img.shields.io/github/stars/Checkmarx/dustilock?cacheSeconds=3600)](https://github.com/Checkmarx/dustilock) ![sarif](https://shields.io/badge/-SARIF-orange)        |
 | <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/default.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon --> | [**REPOSITORY**](https://megalinter.io/beta/descriptors/repository/) | [**betterleaks**](https://megalinter.io/beta/descriptors/repository_betterleaks/)<br/>[_REPOSITORY_BETTERLEAKS_](https://megalinter.io/beta/descriptors/repository_betterleaks/) |    [![GitHub stars](https://img.shields.io/github/stars/betterleaks/betterleaks?cacheSeconds=3600)](https://github.com/betterleaks/betterleaks) ![sarif](https://shields.io/badge/-SARIF-orange)    |
 | <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/default.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon --> | [**REPOSITORY**](https://megalinter.io/beta/descriptors/repository/) | [**grype**](https://megalinter.io/beta/descriptors/repository_grype/)<br/>[_REPOSITORY_GRYPE_](https://megalinter.io/beta/descriptors/repository_grype/)                         |              [![GitHub stars](https://img.shields.io/github/stars/anchore/grype?cacheSeconds=3600)](https://github.com/anchore/grype) ![sarif](https://shields.io/badge/-SARIF-orange)              |
 | <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/default.ico" alt="" height="32px" class="megalinter-icon"></a> <!-- linter-icon --> | [**REPOSITORY**](https://megalinter.io/beta/descriptors/repository/) | [**osv-scanner**](https://megalinter.io/beta/descriptors/repository_osv_scanner/)<br/>[_REPOSITORY_OSV_SCANNER_](https://megalinter.io/beta/descriptors/repository_osv_scanner/) |         [![GitHub stars](https://img.shields.io/github/stars/google/osv-scanner?cacheSeconds=3600)](https://github.com/google/osv-scanner) ![sarif](https://shields.io/badge/-SARIF-orange)         |

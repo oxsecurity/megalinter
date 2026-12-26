@@ -10,6 +10,8 @@ description: Run MegaLinter directly on your machine, without Docker, with the l
 
 MegaLinter can run directly on your machine, without a container engine and without downloading a multi-GB image. Only the linters you list are installed, so a run starts in seconds.
 
+It is made for fast feedback loops: your coding agent checks each of its changes in seconds, then fixes what MegaLinter finds ([MegaLinter for coding agents](agentic-engineering.md)). Pre-commit hooks and local checks benefit from it too.
+
 Supported platforms: Linux (x86-64 and ARM64), macOS (Apple Silicon), Windows with Git Bash, and WSL (Linux). Intel Macs are not supported: `cryptography`, needed to verify the MegaLinter package, no longer publishes builds for them. Use Docker there.
 
 ## Quick start
@@ -52,7 +54,7 @@ To do it by hand instead:
     npx mega-linter-runner@beta --native
     ```
 
-While native mode is in beta, use the beta of `mega-linter-runner` (`@beta`): released versions older than native mode do not know these options. Native mode uses the latest beta of MegaLinter by default: pass `--release <version>` only to pin an exact version.
+While native mode is in beta, use the beta of `mega-linter-runner` (`@beta`): released versions older than native mode do not know these options. Native mode uses the latest beta of MegaLinter by default: define `NATIVE_VERSION` in `.mega-linter.yml` to [pin an exact version](#pin-the-version), or pass `--release <version>`.
 
 The linter keys are the ones used everywhere else in MegaLinter (`ENABLE_LINTERS`, `DISABLE_LINTERS`...). Each [linter page](supported-linters.md) has a "native mode" section with its key and the platforms it supports.
 
@@ -116,6 +118,7 @@ NATIVE_LINTERS:
 - it is not available natively on your platform, or the tool it needs from your machine is missing
 - it runs in project mode (it scans the whole repository)
 - it took 10 seconds or more on your last run (the report of the previous run is read), or, when it has not run yet, its `linter_speed` is 2 or less (out of 5). The first run after a linter is installed is slower than the next ones, so it is not counted
+- it is not in the flavor set by `MEGALINTER_FLAVOR`, so your CI does not run it: a Python linter with the `javascript` flavor would report errors, or fix files, that CI never checks. You can still add it to `NATIVE_LINTERS` to run it on your machine
 
 The linters left to CI are listed with their reason, and in the console of each run (`Skipped linters (not listed in NATIVE_LINTERS)`). A green native run is not a green CI: the skipped linters still run there.
 
@@ -155,10 +158,41 @@ export NODE_USE_SYSTEM_CA=1        # Node.js linters
 
 `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`, `PIP_CERT` and `NPM_CONFIG_CAFILE` are given to the installers too.
 
+## Line endings on Windows
+
+By default, Git for Windows checks out text files with CRLF line endings. Several linters write LF when they fix a file, so after a native run `git status` can list files whose content did not change.
+
+To avoid it, check out the files with LF on every platform, with a `.gitattributes` file at the root of your repository:
+
+```gitattributes
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+```
+
+Commit it, together with the files whose line endings Git normalizes:
+
+```shell
+git add .gitattributes
+git add --renormalize .
+git commit -m "Use LF line endings"
+```
+
+The files already on your disk keep their CRLF until Git writes them again. Clone the repository again, or run these commands **once everything is committed**, because the second one discards uncommitted changes:
+
+```shell
+git rm -rq --cached .
+git reset --hard
+```
+
+Each teammate on Windows does the same once, after pulling the commit. `git ls-files --eol` shows the line endings of each file: `w/lf` is what you want.
+
 ## Security model
 
-- Commands declared by the analyzed repository (`PRE_COMMANDS`, `POST_COMMANDS`), `PLUGINS` and remote `EXTENDS` are **ignored** in native mode, because they would run on your machine with your privileges. Use `--trust-repo-commands` (or `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, never in `.mega-linter.yml`) only for a repository you fully trust. It is not available with `--native-setup`: set up native mode first, then run `--native --trust-repo-commands`.
-- Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`.
+- Commands declared by the analyzed repository (`PRE_COMMANDS`, `POST_COMMANDS`), `PLUGINS`, remote `EXTENDS`, remote `LINTER_RULES_PATH` / `<LINTER>_RULES_PATH`, `<LINTER>_CLI_EXECUTABLE` and the servers it declares (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`... see [remote configuration fetches](config-variables-security.md#remote-configuration-fetches)) are **ignored** in native mode, because they would run on your machine with your privileges. Use `--trust-repo-commands` (or `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, never in `.mega-linter.yml`) only for a repository you fully trust. To allow only its commands, until its configuration changes, [approve it](#approve-a-repository). It is not available with `--native-setup`: set up native mode first, then run `--native --trust-repo-commands`.
+- Linter configuration and ignore files **outside of the repository** are ignored when the repository chooses them (`<LINTER>_CONFIG_FILE`, `LINTER_RULES_PATH`, symbolic links). Set `LINTER_RULES_PATH` in the environment to use yours.
+- Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`, in the environment.
+- The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
 - The `megalinter` Python package is installed by `mega-linter-runner` after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.
 
@@ -174,6 +208,8 @@ Run everything through `mega-linter-runner`, which calls the `megalinter` engine
 | `mega-linter-runner --install-linters [KEY...]` | Install the given linters, or the ones of `NATIVE_LINTERS`                                      |
 | `mega-linter-runner --uninstall-linters KEY...` | Remove installed linters                                                                        |
 | `mega-linter-runner --list-linters [--json]`    | Show the native status of every linter                                                          |
+| `mega-linter-runner --install-hooks [HOOK...]`  | Install the [git hooks](#git-hooks) (`--uninstall-hooks` removes them)                          |
+| `mega-linter-runner --approve-repo`             | [Approve the repository](#approve-a-repository) (`--revoke-repo` removes the approval)          |
 | `mega-linter-runner --doctor`                   | Check Git Bash, uv, runtimes and the install folder                                             |
 | `mega-linter-runner --prune-cache`              | Empty the download and linter caches                                                            |
 
@@ -198,9 +234,76 @@ With `--release beta`, the runner looks for a new beta on PyPI at most once an h
 
 MegaLinter runs the linters in parallel **threads**: they start instantly, where a worker process loaded MegaLinter again (about a second on Windows and macOS). Each linter still runs in its own process, so the linters use all your cores.
 
+## Git hooks
+
+Native mode is fast enough to check each commit. MegaLinter installs its git hooks itself, so you do not need another tool:
+
+```shell
+npx mega-linter-runner@beta --native-setup    # once by repository: choose the linters
+npx mega-linter-runner@beta --install-hooks   # once by clone
+```
+
+| Hook                   | What it checks                                                                                                                           |
+|:-----------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
+| `pre-commit` (default) | The **staged files**, with the linters of `NATIVE_LINTERS`, except the ones running in project mode. Their fixes are added to the commit |
+| `pre-push`             | The whole repository, with all the linters of `NATIVE_LINTERS`. Nothing is fixed                                                         |
+
+Choose them with `--install-hooks pre-commit pre-push`.
+
+- **What you commit is what is checked**: when a file has other changes that are not staged, its staged content is linted, then your changes are put back. If the hook is killed, the next one (or `--uninstall-hooks`) puts them back
+- In a merge, only the files that differ from the merged branch are checked
+- **Your unstaged changes are never fixed**: when such a file needs a fix, the commit stops, and the fixed version is kept next to it in `~/.megalinter`
+- Fixes follow `APPLY_FIXES` of your configuration (`all` when it is not defined). Only the files fixed by a linter are added to the commit, not what you save in your editor meanwhile
+- `git commit <files>` stops when a file is fixed: check it, then commit again
+- Skip a linter once with `DISABLE_LINTERS=PYTHON_BLACK git commit`, or the hook with `git commit --no-verify`
+- Run the hook without committing with `git hook run pre-commit`
+- Upgrade: run `--install-hooks` again, it renews all the MegaLinter hooks of the repository. A hook keeps the version it was installed with, and tells when `NATIVE_VERSION` is different
+- An existing hook is never replaced, unless you add `--force`: it is then kept, and `--uninstall-hooks` puts it back. The `pre-push` hook of Git LFS still runs, after the linters. When `core.hooksPath` is defined (husky...), nothing is installed
+
+### Security of the hooks
+
+A hook runs by itself, also on the branch of someone else that you just checked out. So:
+
+- It calls the verified MegaLinter install by its absolute path: nothing is resolved from the repository, and `npx` is not used
+- Nothing is sent outside of your machine by MegaLinter: only the console and the report files are used, not the other reporters (API, email, pull request comments...) nor the LLM advisor
+- It never installs a linter or a runtime: the commit stops when one is missing. `--install-hooks` installs them
+- Until you **approve the repository**, it only runs the linters that no configuration can make run code (black, ruff, yamllint, hadolint, shellcheck, shfmt, editorconfig-checker, typos, dotenv-linter), when the repository does not define their `ARGUMENTS`. The other ones (eslint, prettier, pylint...) are skipped, and named in a warning
+
+### Approve a repository
+
+```shell
+npx mega-linter-runner@beta --approve-repo
+```
+
+It shows what you allow, then asks for a confirmation, in a terminal only. On this machine, for this folder:
+
+- The git hooks run all the linters of `NATIVE_LINTERS`
+- The `PRE_COMMANDS` and `POST_COMMANDS` of the repository run, in the hooks and with `--native`. In the `pre-commit` hook, `MEGALINTER_STAGED_FILES` is the path of a text file listing the staged files, one by line. Set `continue_if_failed: false` to stop the commit when a command fails
+
+```yaml
+PRE_COMMANDS:
+  - command: ./scripts/check-licenses.sh
+    cwd: workspace
+    continue_if_failed: false
+```
+
+The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes, also in a submodule: you are told to review it and to approve it again. Going back to a configuration that you already approved does not ask again. Remove it with `--revoke-repo`.
+
+The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the [security model](#security-model) stay active (servers, executables, remote configuration, plugins).
+
+## Pin the version
+
+Define `NATIVE_VERSION` in `.mega-linter.yml`, so that all the contributors run the same version of MegaLinter and of its linters:
+
+```yaml
+NATIVE_VERSION: "X.Y.Z"
+```
+
+Only an exact version is accepted. The versions older than the protections described in the [security model](#security-model) are refused. `--release` has priority over it.
+
 ## Pre-commit hook
 
-Native mode makes MegaLinter fast enough to run on each commit with [pre-commit](https://pre-commit.com/):
+MegaLinter also works as a hook of [pre-commit](https://pre-commit.com/), if you already use this framework. Use it instead of `--install-hooks`, not with it:
 
 ```yaml
 repos:
@@ -222,17 +325,22 @@ repos:
 
 ## Configuration
 
-| Variable                      | Default         | Description                                                              |
-|:------------------------------|:----------------|:-------------------------------------------------------------------------|
-| `NATIVE_LINTERS`              | empty           | Linters allowed to run natively (keys, or `all`)                         |
-| `NATIVE_INSTALL_RUNTIMES`     | `ask`           | `ask`, `auto` or `never`                                                 |
-| `NATIVE_MISSING_LINTERS`      | `install`       | `install`, `skip` or `fail` for a listed linter that is not installed    |
-| `NATIVE_ENV_ALLOWLIST`        | empty           | Extra environment variables given to the linters                         |
-| `NATIVE_IGNORE_HOST_RUNTIMES` | `false`         | Ignore the runtimes installed on the host                                |
-| `NATIVE_OFFLINE`              | `false`         | Install only from the local download cache                               |
-| `NATIVE_LINTER_CACHE`         | `true`          | Let eslint, prettier, stylelint and cspell keep their cache between runs |
-| `NATIVE_RESULTS_CACHE`        | `true`          | Do not lint again the unchanged files linted without any problem         |
-| `MEGALINTER_HOME`             | `~/.megalinter` | Where linters, runtimes and downloads are stored                         |
+`MEGALINTER_HOME`, `NATIVE_ENV_ALLOWLIST` and `NATIVE_INSTALL_RUNTIMES` are read only from the environment: they are ignored in `.mega-linter.yml`, unless you [trust the repository](#security-model). `NATIVE_IGNORE_HOST_RUNTIMES` is always read from the environment.
+
+| Variable                      | Default         | Description                                                                 |
+|:------------------------------|:----------------|:----------------------------------------------------------------------------|
+| `NATIVE_LINTERS`              | empty           | Linters allowed to run natively (keys, or `all`)                            |
+| `NATIVE_VERSION`              | latest beta     | Exact version of MegaLinter to run, see [Pin the version](#pin-the-version) |
+| `NATIVE_INSTALL_RUNTIMES`     | `ask`           | `ask`, `auto` or `never`                                                    |
+| `NATIVE_MISSING_LINTERS`      | `install`       | `install`, `skip` or `fail` for a listed linter that is not installed       |
+| `NATIVE_ENV_ALLOWLIST`        | empty           | Extra environment variables given to the linters                            |
+| `NATIVE_IGNORE_HOST_RUNTIMES` | `false`         | Ignore the runtimes installed on the host                                   |
+| `NATIVE_OFFLINE`              | `false`         | Install only from the local download cache                                  |
+| `NATIVE_LINTER_CACHE`         | `true`          | Let eslint, prettier, stylelint and cspell keep their cache between runs    |
+| `NATIVE_RESULTS_CACHE`        | `true`          | Do not lint again the unchanged files linted without any problem            |
+| `MEGALINTER_HOME`             | `~/.megalinter` | Where linters, runtimes and downloads are stored                            |
+
+With `NATIVE_OFFLINE: true`, Python linters can be installed only if `uv` is available and has them in its cache, and Ruby linters can not be installed: install them once with `NATIVE_OFFLINE: false`. The linters already installed run as usual.
 
 When MegaLinter runs in Docker and your `.mega-linter.yml` has no `NATIVE_LINTERS`, its reports suggest trying native mode. Define `NATIVE_SUGGESTIONS: false` to hide this suggestion.
 
@@ -240,7 +348,7 @@ When MegaLinter runs in Docker and your `.mega-linter.yml` has no `NATIVE_LINTER
 
 Native mode keeps data between runs that a Docker container loses, so the next runs are faster:
 
-- **Results cache**: the files a linter found without any problem are not linted again while they, the linter, its arguments and its configuration files stay the same. Only for linters whose result on a file depends on nothing else than its content and its configuration: black, flake8, yamllint, markdownlint, jsonlint and prettier. A run that finds problems still caches the files the linter did not report, and files with warnings are always linted again. The configuration files the linters find by themselves are watched in the folders of the linted files and in all their parents, above the workspace too. User-level configuration (for example `~/.config/black`) is not watched: run `megalinter cache prune` after changing it. Disable the cache with `NATIVE_RESULTS_CACHE: false`, or for one linter with `<LINTER_KEY>_NATIVE_RESULTS_CACHE: false`
+- **Results cache**: the files a linter found without any problem are not linted again while they, the linter, its arguments and its configuration files stay the same. Only for linters whose result on a file depends on nothing else than its content and its configuration: black, flake8, yamllint, markdownlint, jsonlint, prettier and typos. A run that finds problems still caches the files the linter did not report, and files with warnings are always linted again. The configuration files the linters find by themselves are watched in the folders of the linted files and in all their parents, above the workspace too. The files they refer to with a path are watched too: extended or imported configurations, `ignore-from-file` of yamllint, `plugins` of prettier and `validate` schemas of jsonlint. Some files are not watched: shared configurations and plugins installed as packages, local plugins of flake8, files named in `<LINTER_KEY>_ARGUMENTS`, and user-level configuration (for example `~/.config/black`). Run `megalinter cache prune` after changing them. Disable the cache with `NATIVE_RESULTS_CACHE: false`, or for one linter with `<LINTER_KEY>_NATIVE_RESULTS_CACHE: false`
 - **Linter caches**: eslint, prettier, stylelint and cspell keep their own cache of results, in `~/.megalinter/cache/linters` (never in your repository), and analyze again only the files that changed. Disable it with `NATIVE_LINTER_CACHE: false`, or for one linter with `<LINTER_KEY>_NATIVE_CACHE: false` (example: `JAVASCRIPT_ES_NATIVE_CACHE: false`). The eslint cache is off for TypeScript (`TYPESCRIPT_ES`, `TSX_ES`), and for any eslint configuration enabling type-aware rules (`projectService`, `parserOptions.project`, `*TypeChecked` configs), whose results depend on other files. If your type-aware rules come from a shared configuration package, disable it with `JAVASCRIPT_ES_NATIVE_CACHE: false`
 - black uses its own cache too (in your user cache folder)
 - `megalinter cache prune` empties the caches kept in `~/.megalinter`

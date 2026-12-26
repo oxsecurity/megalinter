@@ -10,6 +10,7 @@
 - Rules index: <https://lintr.r-lib.org/reference/index.html>
 - Rules configuration: <https://lintr.r-lib.org/articles/lintr.html#configuring-linters>
 - How to disable rules inline: <https://lintr.r-lib.org/articles/lintr.html#exclusions>
+- Error line format (regex): `(?m)^.+?:[0-9]+:[0-9]+: (?:style|warning|error): \[`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `R_LINTR` to fully disable this linter
   - `R_LINTR_DISABLE_ERRORS: true`: keep the linter active but non-blocking

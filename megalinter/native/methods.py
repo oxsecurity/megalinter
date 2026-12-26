@@ -1,10 +1,12 @@
 import json
 import logging
 import os
+import re
 import shlex
 import shutil
 import subprocess
 import sys
+from xml.sax.saxutils import quoteattr
 
 from megalinter.native import extract
 from megalinter.native.context import (
@@ -20,6 +22,30 @@ INSTALL_TIMEOUT_SECONDS = 1800
 OUTPUT_HEAD_LINES = 10
 OUTPUT_TAIL_LINES = 30
 PYTHON_RUNTIME = "python"
+# uv, then npm (Node.js error codes)
+CERTIFICATE_ERROR_REGEX = re.compile(
+    "UnknownIssuer|SELF_SIGNED_CERT_IN_CHAIN"
+    "|UNABLE_TO_GET_ISSUER_CERT_LOCALLY|UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+)
+CERTIFICATE_ERROR_HELP = (
+    "The certificate of the server is not trusted, probably because your network or "
+    "antivirus inspects HTTPS connections. Set UV_NATIVE_TLS=1 (uv), and "
+    "NODE_USE_SYSTEM_CA=1 or NODE_EXTRA_CA_CERTS=<certificates file> (npm), then run "
+    "the same command again. "
+    "See https://megalinter.io/latest/install-native/#corporate-proxies"
+)
+
+
+# uv and npm then only use their own cache, and pip, which can not read its cache alone, fails
+OFFLINE_ENV = {
+    "UV_OFFLINE": "1",
+    "PIP_NO_INDEX": "1",
+    "npm_config_offline": "true",
+}
+OFFLINE_HELP = (
+    "NATIVE_OFFLINE is true: nothing is downloaded. If the linter is not in the cache, "
+    "run once with NATIVE_OFFLINE=false to install it."
+)
 
 
 class InstallContext:
@@ -41,7 +67,7 @@ class InstallContext:
         self.platform_entry = platform_entry
         self.destination = destination
         self.home = home
-        self.env = env
+        self.env = {**env, **OFFLINE_ENV} if offline else env
         self.tool_names = tool_names
         self.offline = offline
 
@@ -67,7 +93,8 @@ def run_command(command, env, cwd=None):
     except (OSError, subprocess.TimeoutExpired) as e:
         raise NativeError(f"Unable to run {' '.join(command)}: {e}") from e
     if process.returncode != 0:
-        lines = process.stdout.decode("utf-8", errors="replace").splitlines()
+        full_output = process.stdout.decode("utf-8", errors="replace")
+        lines = full_output.splitlines()
         # The cause is often printed first, above a long backtrace (ruby, java),
         # sometimes after interpreter warnings
         if len(lines) > OUTPUT_HEAD_LINES + OUTPUT_TAIL_LINES:
@@ -78,6 +105,10 @@ def run_command(command, env, cwd=None):
                 if ": warning: " not in line and not line.lstrip().startswith("from ")
             ][:OUTPUT_HEAD_LINES]
             lines = [*head, "[...]", *tail]
+        if CERTIFICATE_ERROR_REGEX.search(full_output):
+            lines.append(CERTIFICATE_ERROR_HELP)
+        if env is not None and OFFLINE_ENV.items() <= env.items():
+            lines.append(OFFLINE_HELP)
         output = "\n".join(lines)
         raise NativeError(
             f"{' '.join(command)} failed ({process.returncode}):\n{output}"
@@ -118,9 +149,10 @@ def install_pip(ctx):
     binary_only = (
         [] if ctx.native.get("allow_source_build") else ["--only-binary", ":all:"]
     )
+    # The lock raises the declared floor to the Requires-Python of the pinned packages
+    constraint = ctx.common.get("python_requires") or python_constraint(ctx.native)
     uv = shutil.which("uv")
     if uv:
-        constraint = python_constraint(ctx.native)
         run_command(
             [
                 uv,
@@ -152,10 +184,10 @@ def install_pip(ctx):
     else:
         if not satisfies(
             ".".join(str(part) for part in sys.version_info[:3]),
-            python_constraint(ctx.native),
+            constraint,
         ):
             raise NativeError(
-                f"{ctx.key} needs Python {python_constraint(ctx.native)} and uv is not installed "
+                f"{ctx.key} needs Python {constraint} and uv is not installed "
                 "(install uv: https://docs.astral.sh/uv/getting-started/installation/)"
             )
         run_command([sys.executable, "-m", "venv", venv], ctx.env)
@@ -302,7 +334,9 @@ def install_gem(ctx):
         "BUNDLE_PATH": os.path.join(ctx.destination, "vendor"),
     }
     bundle = find_tool("bundle", env)
-    run_command([bundle, "install"], env, cwd=ctx.destination)
+    # Bundler does not read this option from its configuration or environment
+    local = ["--local"] if ctx.offline else []
+    run_command([bundle, "install", *local], env, cwd=ctx.destination)
     # Windows: bundle.bat finds ruby.exe next to itself with %~dp0, which cmd.exe resolves
     # to the current directory when the script is called by its quoted name from PATH
     shim_bundle = "bundle" if is_posix() else bundle
@@ -333,6 +367,19 @@ def install_dotnet_tool(ctx):
         )
         shutil.copyfile(archive, os.path.join(source, asset["name"]))
     env = {**ctx.env, "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1"}
+    sources = ["--add-source", source]
+    if ctx.offline:
+        # Without the sources of the computer, like nuget.org
+        config_file = os.path.join(ctx.destination, "nuget.config")
+        with open(config_file, "w", encoding="utf-8", newline="\n") as f:
+            f.write(
+                "<configuration><packageSources><clear />"
+                f'<add key="megalinter" value={quoteattr(source)} />'
+                "</packageSources></configuration>\n"
+            )
+        sources = ["--configfile", config_file]
+        # The certificates of signed packages are otherwise checked online
+        env["NUGET_CERT_REVOCATION_MODE"] = "offline"
     run_command(
         [
             find_tool("dotnet", env),
@@ -343,8 +390,7 @@ def install_dotnet_tool(ctx):
             ctx.platform_entry["version"],
             "--tool-path",
             tools,
-            "--add-source",
-            source,
+            *sources,
             "--ignore-failed-sources",
         ],
         env,
@@ -369,7 +415,10 @@ def install_powershell_module(ctx):
     )
 
 
+# Each install has its own GOPATH, so there is no cache of modules to read
 def install_go(ctx):
+    if ctx.offline:
+        raise NativeError(OFFLINE_HELP)
     binaries = os.path.join(ctx.destination, "bin")
     work = os.path.join(ctx.destination, "work")
     os.makedirs(work)

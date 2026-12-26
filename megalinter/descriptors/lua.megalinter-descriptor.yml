@@ -10,6 +10,12 @@ linters:
   # LUACHECK
   - class: LuacheckLinter
     linter_name: luacheck
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: "([0-9]+) (?:warnings? / |errors? in )"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--formatter"
@@ -135,6 +141,8 @@ linters:
   # STYLUA
   - class: StyLuaLinter
     linter_name: stylua
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^(?:Diff in |error: )"
     can_output_sarif: true
     cli_sarif_args:
       - "--output-format"
@@ -162,6 +170,9 @@ linters:
     linter_rules_inline_disable_url: https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#ignoring-parts-of-a-file
     linter_megalinter_ref_url: "no"
     config_file_name: stylua.toml
+    config_file_names:
+      - stylua.toml
+      - .stylua.toml
     cli_config_arg_name: "--config-path"
     cli_version_arg_name: "-V"
     supported_cli_lint_modes:

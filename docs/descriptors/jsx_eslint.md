@@ -75,11 +75,22 @@ JSX_ESLINT_CLI_EXECUTABLE: node_modules/.bin/eslint
 
 To add a single package with pnpm instead of installing the full tree, run `corepack enable pnpm` first, then `pnpm add --ignore-workspace --no-save <package>`.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix eslint errors with your coding agent**
+
+Ask your agent to _"fix the eslint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [eslint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/jsx_eslint.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+eslint runs [without Docker](https://megalinter.io/beta/install-native/): add `JSX_ESLINT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## eslint documentation
 
-- Version in MegaLinter: **10.14.0**
+- Version in MegaLinter: **10.17.0**
 - Visit [Official Web Site](https://github.com/Rel1cx/eslint-react#readme){target=_blank}
 - See [How to configure eslint rules](https://eslint-react.xyz/docs/getting-started/installation){target=_blank}
+- MegaLinter uses `eslint.config.cjs` when found in the workspace or in its rules directories, otherwise the first of `eslint.config.js`, `eslint.config.mjs` found there
 - See [How to disable eslint rules in files](https://eslint.org/docs/latest/use/configure/rules#disabling-rules){target=_blank}
 - See [How to ignore files and directories with eslint](https://eslint.org/docs/latest/user-guide/configuring/ignoring-code#the-eslintignore-file){target=_blank}
 - See [Index of problems detected by eslint](https://eslint-react.xyz/docs/rules/overview){target=_blank}
@@ -88,30 +99,30 @@ To add a single package with pnpm instead of installing the full tree, run `core
 
 ## Configuration in MegaLinter
 
-- Enable eslint by adding `JSX_ESLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable eslint by adding `JSX_ESLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable eslint by adding `JSX_ESLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable eslint by adding `JSX_ESLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `JSX_ESLINT` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `JSX_ESLINT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
-| Variable                                | Description                                                                                                                                                                                                                                                             | Default value                                   |
-|-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| JSX_ESLINT_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                 |
-| JSX_ESLINT_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                 |
-| JSX_ESLINT_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with JSX_ESLINT_CLI_LINT_MODE = project                                                                                                                                                         | Exclude no file                                 |
-| JSX_ESLINT_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with JSX_ESLINT_CLI_LINT_MODE = project                                                                                                                                                   | Exclude no file                                 |
-| JSX_ESLINT_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `list_of_files`: Call the linter with the list of files as argument<br/>- `project`: Call the linter from the root of the project                                                     | `list_of_files`                                 |
-| JSX_ESLINT_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                          |
-| JSX_ESLINT_FILE_EXTENSIONS              | Allowed file extensions. `"*"` matches any extension, `""` matches empty extension. Empty list excludes all files<br/>Ex: `[".py", ""]`                                                                                                                                 | `[".jsx"]`                                      |
-| JSX_ESLINT_FILE_NAMES_REGEX             | File name regex filters. Regular expression list for filtering files by their base names using regex full match. Empty list includes all files<br/>Ex: `["Dockerfile(-.+)?", "Jenkinsfile"]`                                                                            | Include every file                              |
-| JSX_ESLINT_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
-| JSX_ESLINT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
-| JSX_ESLINT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling JSX_ESLINT and its pre/post commands                                                                                                                                                                       | None                                            |
-| JSX_ESLINT_CONFIG_FILE                  | eslint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                       | `eslint.config.cjs`                             |
-| JSX_ESLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
-| JSX_ESLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| JSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
-| JSX_ESLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
-| JSX_ESLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['eslint']`                                    |
+| Variable                                | Description                                                                                                                                                                                                                                                             | Default value                                                     |
+|-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| JSX_ESLINT_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                                   |
+| JSX_ESLINT_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                                   |
+| JSX_ESLINT_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with JSX_ESLINT_CLI_LINT_MODE = project                                                                                                                                                         | Exclude no file                                                   |
+| JSX_ESLINT_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with JSX_ESLINT_CLI_LINT_MODE = project                                                                                                                                                   | Exclude no file                                                   |
+| JSX_ESLINT_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `list_of_files`: Call the linter with the list of files as argument<br/>- `project`: Call the linter from the root of the project                                                     | `list_of_files`                                                   |
+| JSX_ESLINT_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                                            |
+| JSX_ESLINT_FILE_EXTENSIONS              | Allowed file extensions. `"*"` matches any extension, `""` matches empty extension. Empty list excludes all files<br/>Ex: `[".py", ""]`                                                                                                                                 | `[".jsx"]`                                                        |
+| JSX_ESLINT_FILE_NAMES_REGEX             | File name regex filters. Regular expression list for filtering files by their base names using regex full match. Empty list includes all files<br/>Ex: `["Dockerfile(-.+)?", "Jenkinsfile"]`                                                                            | Include every file                                                |
+| JSX_ESLINT_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                                              |
+| JSX_ESLINT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                                              |
+| JSX_ESLINT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling JSX_ESLINT and its pre/post commands                                                                                                                                                                       | None                                                              |
+| JSX_ESLINT_CONFIG_FILE                  | eslint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                       | `eslint.config.cjs`, then `eslint.config.js`, `eslint.config.mjs` |
+| JSX_ESLINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                   |
+| JSX_ESLINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                           |
+| JSX_ESLINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                               |
+| JSX_ESLINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                             |
+| JSX_ESLINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['eslint']`                                                      |
 
 ## IDE Integration
 
@@ -132,12 +143,12 @@ Use eslint in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |                                                                                                                                                                                             Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       135        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages          |       100        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        82        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/) | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        69        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-javascript/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-javascript) |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages          |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/) | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        67        |
 
 ## Behind the scenes
 
@@ -251,16 +262,16 @@ Miscellaneous:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=eslint
-ARG NPM_ESLINT_VERSION=10.14.0
+ARG NPM_ESLINT_VERSION=10.17.0
 # renovate: datasource=npm depName=@eslint-react/eslint-plugin
-ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.2
+ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.9
 # renovate: datasource=npm depName=@microsoft/eslint-formatter-sarif
 ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
 ```
 
 - NPM packages (node.js):
-  - [eslint@10.14.0](https://www.npmjs.com/package/eslint/v/10.14.0)
-  - [@eslint-react/eslint-plugin@5.30.2](https://www.npmjs.com/package/@eslint-react/eslint-plugin/v/5.30.2)
+  - [eslint@10.17.0](https://www.npmjs.com/package/eslint/v/10.17.0)
+  - [@eslint-react/eslint-plugin@5.30.9](https://www.npmjs.com/package/@eslint-react/eslint-plugin/v/5.30.9)
   - [@microsoft/eslint-formatter-sarif@3.1.0](https://www.npmjs.com/package/@microsoft/eslint-formatter-sarif/v/3.1.0)
 
 ### Installation without Docker (native mode)
@@ -286,7 +297,7 @@ NATIVE_LINTERS: [JSX_ESLINT]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JSX_ESLINT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.14.0" "@eslint-react/eslint-plugin@5.30.2" "@microsoft/eslint-formatter-sarif@3.1.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.17.0" "@eslint-react/eslint-plugin@5.30.9" "@microsoft/eslint-formatter-sarif@3.1.0"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

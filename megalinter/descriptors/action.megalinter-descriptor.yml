@@ -30,6 +30,9 @@ linters:
     files_sub_directory: .github/workflows
     test_folder: action
     config_file_name: actionlint.yml
+    config_file_names:
+      - actionlint.yaml
+      - actionlint.yml
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file
@@ -123,7 +126,7 @@ linters:
           ARG ACTION_ACTIONLINT_VERSION=1.7.12
         - |-
           # renovate: datasource=docker depName=koalaman/shellcheck
-          ARG BASH_SHELLCHECK_VERSION=v0.11.0
+          ARG BASH_SHELLCHECK_VERSION=v0.12.0
         - |-
           FROM rhysd/actionlint:${ACTION_ACTIONLINT_VERSION} AS actionlint
           # shellcheck is a dependency for actionlint
@@ -194,6 +197,9 @@ linters:
     files_sub_directory: .github/workflows
     test_folder: action_zizmor
     config_file_name: zizmor.yml
+    config_file_names:
+      - zizmor.yml
+      - zizmor.yaml
     cli_config_arg_name: --config
     cli_lint_fix_arg_name: --fix
     cli_lint_mode: list_of_files
@@ -222,26 +228,17 @@ linters:
     install:
       dockerfile:
         - |-
-          # renovate: datasource=crate depName=zizmor
-          ARG CARGO_ZIZMOR_VERSION=1.25.0
-        # zizmor ships only glibc-linked binaries (linux-gnu); no musl/static build.
-        # Compile from source on Alpine so the result is musl-native on all arches.
-        - |-
-          FROM alpine:3.24 AS cargo-bin-zizmor
-          ARG CARGO_ZIZMOR_VERSION
-          RUN set -eu; \
-              apk add --no-cache build-base musl-dev openssl-dev openssl-libs-static pkgconfig bash perl rust cargo && \
-              mkdir -p /out/bin && \
-              cargo install --force --locked --root /out "zizmor@${CARGO_ZIZMOR_VERSION}" && \
-              chmod +x /out/bin/zizmor
-        - COPY --link --from=cargo-bin-zizmor /out/bin/zizmor /usr/bin/zizmor
+          # renovate: datasource=pypi depName=zizmor
+          ARG PIP_ZIZMOR_VERSION=1.33.1
+      pip:
+        - zizmor==${PIP_ZIZMOR_VERSION}
     native_install:
       method: pip
       packages:
-        - "zizmor==${CARGO_ZIZMOR_VERSION}"
+        - "zizmor==${PIP_ZIZMOR_VERSION}"
       requires:
         - runtime: python
-          version: ">=3.10"
+          version: ">=3.11"
       platforms:
         - linux/amd64
         - linux/arm64

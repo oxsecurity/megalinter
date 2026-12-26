@@ -12,6 +12,7 @@ linters:
   # Raku internal linter
   - class: RakuLinter
     linter_name: raku
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_text_regex: '(?s)===SORRY!=== Error while compiling (?P<path>[^\n]+)\n(?P<message>.+?)\nat [^\n]+?:(?P<line>\d+)'
     sarif_text_rule_id: raku-compile-error
@@ -64,7 +65,7 @@ linters:
         - ARG TARGETPLATFORM
         - |
           # renovate: datasource=github-tags depName=nxadm/rakudo-pkg extractVersion=^v(?<version>.+)$
-          ARG RAKU_RAKU_VERSION=2026.09
+          ARG RAKU_RAKU_VERSION=2026.11
           ARG RAKU_RAKU_ALPINE_VERSION=3.23
         - |
           RUN case ${TARGETPLATFORM} in \

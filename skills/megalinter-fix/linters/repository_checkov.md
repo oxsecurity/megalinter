@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/repository_checkov/>
 - Official documentation: <https://www.checkov.io/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.checkov.yml` (custom path can be defined with `REPOSITORY_CHECKOV_CONFIG_FILE`)
+- Configuration file: `.checkov.yml` (else `.checkov.yaml`, in that order; custom path can be defined with `REPOSITORY_CHECKOV_CONFIG_FILE`)
 - Rules index: <https://www.checkov.io/5.Policy%20Index/all.html>
 - Rules configuration: <https://github.com/bridgecrewio/checkov#configuration-using-a-config-file>
 - How to disable rules inline: <https://www.checkov.io/2.Basics/Suppressing%20and%20Skipping%20Policies.html>

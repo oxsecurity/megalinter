@@ -18,6 +18,16 @@ description: How to use dartanalyzer (configure, ignore files, ignore errors, he
 - **Customizable Analysis**: Fine-tune analysis through `analysis_options.yaml` with include/exclude patterns and rule configurations
 - **Plugin Support**: Extensible architecture supports analyzer plugins for custom diagnostics and functionality
 
+<div class="ml-agent-fix" markdown>
+
+**Fix dartanalyzer errors with your coding agent**
+
+Ask your agent to _"fix the dartanalyzer errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [dartanalyzer fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/dart_dartanalyzer.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+dartanalyzer runs [without Docker](https://megalinter.io/beta/install-native/): add `DART_DARTANALYZER` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## dartanalyzer documentation
 
 - Version in MegaLinter: **3.12.2**
@@ -30,8 +40,8 @@ description: How to use dartanalyzer (configure, ignore files, ignore errors, he
 
 ## Configuration in MegaLinter
 
-- Enable dartanalyzer by adding `DART_DARTANALYZER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable dartanalyzer by adding `DART_DARTANALYZER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable dartanalyzer by adding `DART_DARTANALYZER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable dartanalyzer by adding `DART_DARTANALYZER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                       | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -49,7 +59,7 @@ description: How to use dartanalyzer (configure, ignore files, ignore errors, he
 | DART_DARTANALYZER_CONFIG_FILE                  | dartanalyzer configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                 | `analysis_options.yaml`                         |
 | DART_DARTANALYZER_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | DART_DARTANALYZER_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| DART_DARTANALYZER_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| DART_DARTANALYZER_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | DART_DARTANALYZER_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | DART_DARTANALYZER_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['dart']`                                      |
 
@@ -66,9 +76,9 @@ Use dartanalyzer in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 
@@ -114,7 +124,12 @@ Run "dart help" to see global options.
 # renovate: datasource=github-tags depName=sgerrand/alpine-pkg-glibc
 ARG ALPINE_GLIBC_PACKAGE_VERSION=2.34-r0
 ENV LANG=C.UTF-8
-RUN ALPINE_GLIBC_BASE_URL="https://github.com/sgerrand/alpine-pkg-glibc/releases/download" && \
+ARG TARGETPLATFORM
+RUN case ${TARGETPLATFORM} in \
+  "linux/arm64") \
+    apk add --no-cache gcompat ;; \
+  *) \
+    ALPINE_GLIBC_BASE_URL="https://github.com/sgerrand/alpine-pkg-glibc/releases/download" && \
     ALPINE_GLIBC_BASE_PACKAGE_FILENAME="glibc-$ALPINE_GLIBC_PACKAGE_VERSION.apk" && \
     ALPINE_GLIBC_BIN_PACKAGE_FILENAME="glibc-bin-$ALPINE_GLIBC_PACKAGE_VERSION.apk" && \
     ALPINE_GLIBC_I18N_PACKAGE_FILENAME="glibc-i18n-$ALPINE_GLIBC_PACKAGE_VERSION.apk" && \
@@ -151,7 +166,8 @@ RUN ALPINE_GLIBC_BASE_URL="https://github.com/sgerrand/alpine-pkg-glibc/releases
     rm \
         "$ALPINE_GLIBC_BASE_PACKAGE_FILENAME" \
         "$ALPINE_GLIBC_BIN_PACKAGE_FILENAME" \
-        "$ALPINE_GLIBC_I18N_PACKAGE_FILENAME"
+        "$ALPINE_GLIBC_I18N_PACKAGE_FILENAME" ;; \
+esac
 
 # Linter install
 ARG TARGETPLATFORM

@@ -6,73 +6,73 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "43975ff4e35960556072da9300f4a77bc8dfa2dbe688b8812af32861a47069d5",
-          "size": 241580911,
-          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-osx-x64.tar.gz",
+          "sha256": "e46906134bc066ddc2a4633ef337e46a73d8c4254d6e48a7d04f564efe9ef8b9",
+          "size": 210524664,
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-osx-x64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "10.0.404"
+      "version": "11.0.101"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "acf7ebe726a030fa3d2bd03b06196971bd9ef123c579b9345d380bc0ef0d4e44",
-          "size": 233588093,
-          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-osx-arm64.tar.gz",
+          "sha256": "16e112174b7fb592eee2d0acd1c1cc9191ff4f365fc1b16fb6c2f55ea82de041",
+          "size": 201069458,
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-osx-arm64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "10.0.404"
+      "version": "11.0.101"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d",
-          "size": 243138887,
-          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
+          "sha256": "1cd08a89c9ec94222d3f2fdcc20afa744e1350c3d1f05f491eb294b3a6ccaef4",
+          "size": 211478232,
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-x64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "10.0.404"
+      "version": "11.0.101"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "dcc820a4277ab6bb3f648c609d86f2a7912ba9a3d166545e7b95dff419c12f0f",
-          "size": 235410674,
-          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-arm64.tar.gz",
+          "sha256": "494a1a10199b0830bdad25655e14cffcb173b324571e3651498a50a2d91eb690",
+          "size": 203538561,
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-arm64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "10.0.404"
+      "version": "11.0.101"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "f94f02eb8451605a893164bbd9c14e7f00ac8914c370c322822e6ac91b106bcc",
-          "size": 303618098,
-          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-win-x64.zip",
+          "sha256": "de706aea182b1552e652f6e8827ccf0b8d6ee3e6ab52f924df6b2aebc34286e2",
+          "size": 337986752,
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-win-x64.zip",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "10.0.404"
+      "version": "11.0.101"
     }
   },
   "runtime": "dotnet",
-  "spec_hash": "757216c08a3ebb7116f0e5eea633ff4124051a1868a2b4599fbc3acfacd20a30"
+  "spec_hash": "96c1a798f8f0a9d7113fa7ea3889e0f2006944d37c5fa5c6e4452ef6fdb08639"
 }

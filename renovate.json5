@@ -11,15 +11,19 @@
     'preview:dockerVersions',
     'group:unitTestNonMajor',
     ':enableVulnerabilityAlerts',
-    ':automergePr', // Still raise a PR for automerges
-    ':automergeDigest', // enable for PRs updating digests
-    ':automergePatch', // enable for lock files, patch and pin
   ],
+  // No automerge: a maintainer reviews and merges every dependency update
+  automerge: false,
   // Supply-chain hardening: wait until a release is at least 14 days old before
   // proposing it, so compromised releases can be caught and yanked by the
   // community first. Replaces the npm-only 'security:minimumReleaseAgeNpm'
   // preset (3 days) with a stricter setting covering every datasource.
+  // Renovate can not date every release (images outside Docker Hub, git-refs,
+  // git-tags): .github/workflows/renovate-release-cooldown.yml enforces the same
+  // age on those pull requests, and reads this value.
   minimumReleaseAge: '14 days',
+  // Open no PR while the release is younger than minimumReleaseAge
+  internalChecksFilter: 'strict',
   vulnerabilityAlerts: {
     enabled: true,
     // Security fixes must not wait out the cooldown (this is Renovate's
@@ -33,22 +37,28 @@
   // forever, while Dependabot applies its 14-day cooldown on the tag release.
   // Lock file maintenance is not enabled for the same reason: a lock file
   // refresh has no release timestamp, so it could never pass minimumReleaseAge.
+  // Exception: the workflows given to the users (installer template, TEMPLATES,
+  // docs) are out of reach of Dependabot, a custom manager below updates them.
   'github-actions': {
     enabled: false,
   },
-  hostRules: [
-    {
-      // repology.org is slow/flaky and frequently times out from the hosted runner.
-      // Without this, a repology ETIMEDOUT raises an ExternalHostError that aborts the
-      // whole repository run (Repository result: external-host-error), silently dropping
-      // all updates and Dependency Dashboard checkbox requests. Treat repology failures
-      // as a normal lookup miss instead of aborting the run.
-      matchHost: 'repology.org',
-      abortOnError: false,
-      timeout: 60000,
-    },
-  ],
   packageRules: [
+    {
+      // Alpine packages installed with apk. .automation/build.py sets the branch from the
+      // Alpine version of the base image (Dockerfile).
+      // No minimumReleaseAge: Alpine deletes a build when it publishes the next one, so
+      // waiting breaks the build of the images.
+      matchManagers: [
+        'custom.regex',
+      ],
+      matchDatasources: [
+        'apk',
+      ],
+      registryUrls: [
+        'https://dl-cdn.alpinelinux.org/alpine?branch=v3.24&components=main,community&arch=x86_64',
+      ],
+      minimumReleaseAge: null,
+    },
     {
       // js-yaml v5+ is ESM-only (dropped CommonJS). yeoman-environment loads the
       // mega-linter-runner custom-flavor generator via require(), which cannot
@@ -63,7 +73,7 @@
       // TypeScript 7 is the native (Go) port and drops the JS compiler API that
       // typescript-eslint relies on: @typescript-eslint/type-utils crashes on load
       // ("Cannot read properties of undefined (reading 'Any')"), breaking
-      // TYPESCRIPT_ES, TYPESCRIPT_STANDARD, TSX_ESLINT... Keep TypeScript on v6
+      // TYPESCRIPT_ES, TSX_ESLINT... Keep TypeScript on v6
       // until typescript-eslint and the other dependents support v7 (see #8404).
       matchPackageNames: [
         'typescript',
@@ -71,11 +81,29 @@
       allowedVersions: '<7',
     },
     {
+      // Native mode only (Docker uses the packagist datasource): the phar of phplint
+      // 9.8.4 crashes with "APCu is not enabled" when PHP has no APCu extension
+      // (https://github.com/overtrue/phplint/issues/269). Skip it, take the next one.
+      matchDatasources: [
+        'github-releases',
+      ],
+      matchPackageNames: [
+        'overtrue/phplint',
+      ],
+      allowedVersions: '!/^9\\.8\\.4$/',
+    },
+    {
       // Test fixtures under .automation/test (except the frozen bad/ and .wireit/
       // ones, see ignorePaths) only need to stay current: one weekly grouped PR
       // instead of one PR per fixture dependency.
+      // The uv image is left out: it is released several times a week, so the
+      // "Renovate release cooldown" check would keep the whole group red. The fixtures
+      // get it from the pull request that updates uv in the other Dockerfiles.
       matchFileNames: [
         '.automation/test/**',
+      ],
+      matchPackageNames: [
+        '!ghcr.io/astral-sh/uv',
       ],
       groupName: 'test fixtures',
       schedule: [
@@ -83,9 +111,40 @@
       ],
     },
     {
+      // Renovate's Docker datasource only supports release timestamps from Docker Hub.
+      // These packages are hosted on ghcr.io, so Renovate cannot extract timestamps and
+      // marks all versions as 'pending'. This is a documented Renovate limitation:
+      // https://docs.renovatebot.com/modules/datasource/docker/#release-timestamp-support
+      // The pull request is opened right away, and the "Renovate release cooldown" check
+      // (.github/workflows/renovate-release-cooldown.yml) fails it until the release is
+      // minimumReleaseAge old. Dev container features are left out: that check can not read
+      // them from devcontainer.json, so they keep waiting for a release timestamp.
+      matchPackageNames: [
+        '/^ghcr\\.io\\//',
+        '!/^ghcr\\.io\\/devcontainers(-extra)?\\/features\\//',
+      ],
+      minimumReleaseAgeBehaviour: 'timestamp-optional',
+    },
+    {
+      // Renovate's git datasource does not support release timestamps. Leaving updates
+      // pending indefinitely. Keep the exception scoped to those datasources;
+      // releases with timestamps still use the configured age gate.
+      // The "Renovate release cooldown" check dates the commit or tag instead.
+      // This is a documented Renovate limitation:
+      // https://docs.renovatebot.com/modules/datasource/git-refs/#table-of-values
+      // https://docs.renovatebot.com/modules/datasource/git-tags/#table-of-values
+      matchDatasources: [
+        'git-refs',
+        'git-tags',
+      ],
+      minimumReleaseAgeBehaviour: 'timestamp-optional',
+    },
+    {
       // One Python version for every MegaLinter context: .python-version (local uv,
       // CI setup-python via python-version-file) and every python:X.Y.Z-alpine base
-      // image (Dockerfile, flavors/, linters/, server/). Bump them all in the same PR,
+      // image (Dockerfile, flavors/, linters/, server/, and the custom flavor sample of
+      // .automation/test, so without the weekly schedule of the test fixtures).
+      // Bump them all in the same PR,
       // as the image build refuses to download a Python that differs from its base
       // image (UV_PYTHON_DOWNLOADS=never). Patches come apart from minor upgrades, so
       // closing a 3.15 PR never holds back 3.14 security patches.
@@ -96,9 +155,8 @@
       matchDepNames: [
         'python',
       ],
-      // Test fixtures keep their own weekly group
-      matchFileNames: [
-        '!.automation/test/**',
+      schedule: [
+        'at any time',
       ],
       separateMinorPatch: true,
     },
@@ -170,22 +228,6 @@
         'betterleaks/betterleaks',
       ],
     },
-    {
-      // npm-package-json-lint-config-default majors require the matching
-      // npm-package-json-lint major (config-default v10 needs linter v11), so
-      // separate PRs can never be merged on their own: group them together.
-      groupName: 'npm-package-json-lint',
-      matchPackageNames: [
-        'npm-package-json-lint',
-        'npm-package-json-lint-config-default',
-      ],
-      matchUpdateTypes: [
-        'digest',
-        'patch',
-        'minor',
-        'major',
-      ],
-    },
   ],
   customManagers: [
     {
@@ -199,6 +241,7 @@
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+version: ["\']?(?<currentValue>[^"\'\\s]+)["\']?',
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+- [A-Za-z0-9_.-]+==(?<currentValue>[^"\'\\s]+)',
+        '# renovate: datasource=(?<datasource>npm) depName=(?<depName>[^\\s]+?)\\s+- ["\']?(?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+@(?<currentValue>[0-9][^"\'\\s]*)["\']?',
       ],
     },
     {
@@ -229,6 +272,7 @@
       description: 'Update plain version constants in constants.py file',
       managerFilePatterns: [
         '/(^|/).*megalinter(\\\\|/)constants\\.py$/',
+        '/^\\.claude/skills/e2e/ci/e2e/.*\\.py$/',
       ],
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?\\s+[A-Z0-9_]+_VERSION\\s*=\\s*["\'](?<currentValue>[^"\']+)["\']',
@@ -247,6 +291,24 @@
     },
     {
       customType: 'regex',
+      // Dependabot can not read these files: a template with <%= %> tags, a workflow
+      // outside .github/workflows and a markdown page. The github-releases datasource
+      // dates the releases, so minimumReleaseAge applies to them (github-tags would
+      // also propose tags without release).
+      description: 'Update the SHA-pinned GitHub Actions of the workflows given to the users (installer template, TEMPLATES and documentation), and of the workflow of the e2e skill',
+      managerFilePatterns: [
+        '/^mega-linter-runner/generators/mega-linter/templates/mega-linter\\.yml$/',
+        '/^TEMPLATES/mega-linter\\.yml$/',
+        '/^docs/install-github\\.md$/',
+        '/^\\.claude/skills/e2e/ci/e2e-scenario\\.yml$/',
+      ],
+      matchStrings: [
+        'uses: (?<depName>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)',
+      ],
+      datasourceTemplate: 'github-releases',
+    },
+    {
+      customType: 'regex',
       description: 'Update dependencies configured with containerEnv in devcontainer.json file',
       managerFilePatterns: [
         '/(^|/).*\\.devcontainer(\\\\|/)devcontainer\\.json$/',
@@ -262,10 +324,14 @@
   // folder (good/, fix/...) is kept up to date, except repository_syft/good/good:
   // a snapshot of an old mega-linter-runner whose lock file only exists as SBOM input
   // for syft, and that npm refuses to regenerate (remote npm-6.14.18.tgz download blocked).
+  // plugin_audit holds fake plugin descriptors (ex: pypi package audit-lint) whose
+  // renovate comments name packages that do not exist: looking them up only adds a
+  // "Package lookup failures" warning to every run.
   ignorePaths: [
     '.automation/test/**/bad/**',
     '.automation/test/**/.wireit/**',
     '.automation/test/repository_syft/good/good/**',
+    '.automation/test/plugin_audit/**',
   ],
   dockerfile: {
     managerFilePatterns: [

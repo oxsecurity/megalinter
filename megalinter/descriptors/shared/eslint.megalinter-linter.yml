@@ -81,6 +81,10 @@ ide:
     - name: vscode-eslint
       url: https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint
 linter_url: https://eslint.org
+config_file_names:
+  - eslint.config.js
+  - eslint.config.mjs
+  - eslint.config.cjs
 examples:
   - eslint myfile.js
   - eslint -c eslint.config.js --no-ignore myfile.js

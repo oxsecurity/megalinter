@@ -17,7 +17,10 @@ from typing import Any, Optional, Pattern, Sequence, Union
 import git
 import yaml
 from megalinter import config, logger
-from megalinter.constants import DEFAULT_DOCKER_WORKSPACE_DIR
+from megalinter.constants import (
+    DEFAULT_DOCKER_WORKSPACE_DIR,
+    DEFAULT_REPORT_FOLDER_NAME,
+)
 
 SIZE_MAX_SOURCEFILEHEADER = 1024
 
@@ -75,11 +78,20 @@ if CI_PROJECT_DIR != "":
     LIST_OF_REPLACEMENTS += [[f"/{CI_PROJECT_DIR}/", ""], [f"{CI_PROJECT_DIR}/", ""]]
 # Other
 DEFAULT_WORKSPACE = os.environ.get("DEFAULT_WORKSPACE", "")
-if DEFAULT_WORKSPACE != "":
+if os.path.isabs(DEFAULT_WORKSPACE) or DEFAULT_WORKSPACE.startswith("/"):
     LIST_OF_REPLACEMENTS += [
         [f"/{DEFAULT_WORKSPACE}/", ""],
         [f"{DEFAULT_WORKSPACE}/", ""],
     ]
+elif os.path.normpath(DEFAULT_WORKSPACE) != ".":
+    relative_workspace = os.path.normpath(DEFAULT_WORKSPACE).replace("\\", "/")
+    # Before the mounted folders, which are the start of these paths
+    LIST_OF_REPLACEMENTS = [
+        [f"{DEFAULT_DOCKER_WORKSPACE_DIR}/{relative_workspace}/", ""],
+        [f"/github/workspace/{relative_workspace}/", ""],
+    ] + LIST_OF_REPLACEMENTS
+    # Only at the start of a path: with DEFAULT_WORKSPACE=api, lib/api/x.py is another folder
+    LIST_OF_REPLACEMENTS_REGEX += [rf"(?<![\w./\\-]){re.escape(relative_workspace)}/"]
 
 
 # Returns directory where all .yml language descriptors are defined
@@ -157,7 +169,13 @@ _excluded_directories_cache: dict[str, set[str]] = {}
 # analyzed: a report file created or deleted mid-run makes project-mode linters
 # walking the workspace fail
 def get_report_output_folder_name(request_id):
-    return config.get(request_id, "REPORT_OUTPUT_FOLDER", "megalinter-reports")
+    folder = config.get_first_var_set(
+        request_id,
+        ["REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER"],
+        DEFAULT_REPORT_FOLDER_NAME,
+    )
+    # ./reports would never match the workspace-relative paths of the walk
+    return os.path.normpath(folder).replace("\\", "/")
 
 
 def get_excluded_directories(request_id):
@@ -169,8 +187,12 @@ def get_excluded_directories(request_id):
         request_id, "EXCLUDED_DIRECTORIES", list(DEFAULT_EXCLUDED_DIRECTORIES)
     )
     excluded_dirs += config.get_list(request_id, "ADDITIONAL_EXCLUDED_DIRECTORIES", [])
-    # Always excluded, even when EXCLUDED_DIRECTORIES is overridden
+    # Always excluded, even when EXCLUDED_DIRECTORIES is overridden. The git hooks have their
+    # own report folder: the reports of the other runs are not files to lint
     excluded_dirs += [get_report_output_folder_name(request_id)]
+    hook_exclusions = os.environ.get("MEGALINTER_REPOSITORY_REPORT_FOLDERS", "")
+    if hook_exclusions != "":
+        excluded_dirs += hook_exclusions.split(",")
     result = set(excluded_dirs)
     _excluded_directories_cache[cache_key] = result
     return result
@@ -457,50 +479,138 @@ def is_root_anchored_regex(regex) -> bool:
 
 
 # Extract literal directory candidates from an exclusion regex, without any
-# filesystem walk: strip anchors, expand a simple leading alternation group,
-# then keep the literal prefix of each alternative. "." is kept as a literal
-# realization since callers verify the candidate's existence on disk anyway.
+# filesystem walk. A directory is a candidate only when the regex excludes every
+# file below it: forwarding a broader folder would hide files the regex keeps
+# ("web/(dist|vendor)/" must not forward "web", "build/.*\.js" not "build").
+# Alternatives and simple groups are expanded, path separator classes such as
+# "[\\/]" read as "/" (MegaLinter matches paths written with "/" on every OS).
+# "." is kept as a literal realization since callers verify the candidate's
+# existence on disk anyway.
 def extract_dir_candidates_from_regex(regex: str) -> list[str]:
-    regex = str(regex).strip()
-    if regex.startswith("^"):
-        regex = regex[1:]
-    alternatives = []
-    if regex.startswith("(") and ")" in regex:
-        group, remainder = regex[1:].split(")", 1)
-        if group.startswith("?:"):
-            group = group[2:]
-        # Expand the alternatives: the literal-prefix trimming below drops the
-        # non-literal ones (escapes like \. are handled there)
-        if "(" not in group and "[" not in group:
-            alternatives = [alt + remainder for alt in group.split("|") if alt]
-    if len(alternatives) == 0:
-        if "(" not in regex and "[" not in regex and "|" in regex:
-            alternatives = [alt for alt in regex.split("|") if alt]
-        else:
-            alternatives = [regex]
+    regex = _SEPARATOR_CLASS_REGEX.sub(
+        lambda match: "/" if "/" in match.group(1) else match.group(0),
+        str(regex).strip(),
+    )
     candidates = []
-    for alternative in alternatives:
-        literal = ""
-        pos = 0
-        while pos < len(alternative):
-            char = alternative[pos]
-            next_char = alternative[pos + 1] if pos + 1 < len(alternative) else ""
-            if char == "\\" and next_char in _REGEX_METACHARACTERS | {"/"}:
-                char = next_char
-                pos += 1
-                next_char = alternative[pos + 1] if pos + 1 < len(alternative) else ""
-            elif char == "\\":
-                break  # \d, \w, ... are not literals
-            elif char in _REGEX_METACHARACTERS and char != ".":
-                break
-            if next_char in _REGEX_QUANTIFIERS:
-                break  # the quantifier applies to this char: drop it and stop
-            literal += char
-            pos += 1
+    for alternative in _expand_regex_alternatives(regex):
+        alternative = alternative.lstrip("^")
+        literal, rest = _regex_literal_prefix(alternative)
         literal = literal.strip("/")
-        if literal != "" and literal not in candidates:
-            candidates.append(literal)
+        if rest in _MATCH_ANYTHING_REMAINDERS and literal != "":
+            if literal not in candidates:
+                candidates.append(literal)
     return candidates
+
+
+# Character classes made of "/", "\/" and "\\" only: "[/]", "[\/]", "[\\/]", "[/\\]"
+_SEPARATOR_CLASS_REGEX = re.compile(r"\[((?:\\\\|\\/|/)+)\]")
+# What may follow the literal of an alternative so that everything below it matches
+_MATCH_ANYTHING_REMAINDERS = frozenset(
+    ["", "$", "/", "/$", ".*", ".+", "/.*", "/.+", ".*$", "/.*$"]
+)
+# Limit of the alternatives expanded from one regex (nested groups multiply them)
+_MAX_REGEX_ALTERNATIVES = 64
+
+
+# Split a regex on its top-level "|", then expand the first group without nested
+# group or class and without quantifier: "a/(b|c)/" -> "a/b/", "a/c/"
+def _expand_regex_alternatives(regex: str) -> list[str]:
+    pending = _split_top_level_alternatives(regex)
+    expanded: list[str] = []
+    while pending and len(expanded) + len(pending) <= _MAX_REGEX_ALTERNATIVES:
+        alternative = pending.pop(0)
+        group = _first_simple_group(alternative)
+        if group is None:
+            expanded.append(alternative)
+            continue
+        group_start, group_end, inner = group
+        prefix = alternative[:group_start]
+        suffix = alternative[group_end + 1 :]  # noqa: E203
+        pending = [prefix + choice + suffix for choice in inner.split("|")] + pending
+    return expanded + pending
+
+
+def _split_top_level_alternatives(regex: str) -> list[str]:
+    alternatives, current, depth, in_class, index = [], "", 0, False, 0
+    while index < len(regex):
+        char = regex[index]
+        if char == "\\" and index + 1 < len(regex):
+            current += regex[index : index + 2]  # noqa: E203
+            index += 2
+            continue
+        if in_class:
+            in_class = char != "]"
+        elif char == "[":
+            in_class = True
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+        elif char == "|" and depth == 0:
+            alternatives.append(current)
+            current = ""
+            index += 1
+            continue
+        current += char
+        index += 1
+    alternatives.append(current)
+    return [alternative for alternative in alternatives if alternative != ""]
+
+
+# Position and content of the first "( ... )" holding no group nor class and not
+# followed by a quantifier, or None
+def _first_simple_group(alternative: str):
+    index = 0
+    while index < len(alternative):
+        char = alternative[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char == "[":
+            return None
+        if char == "(":
+            end = index + 1
+            while end < len(alternative) and alternative[end] not in "()[":
+                # An escaped character ("\.", "\/") belongs to the group
+                end += 2 if alternative[end] == "\\" else 1
+            if end >= len(alternative) or alternative[end] != ")":
+                return None
+            if (
+                end + 1 < len(alternative)
+                and alternative[end + 1] in _REGEX_QUANTIFIERS
+            ):
+                return None
+            inner = alternative[index + 1 : end]  # noqa: E203
+            if inner.startswith("?:"):
+                inner = inner[2:]
+            elif inner.startswith("?"):
+                return None
+            return index, end, inner
+        index += 1
+    return None
+
+
+# Literal start of an alternative, and the rest of the alternative after it
+def _regex_literal_prefix(alternative: str) -> tuple[str, str]:
+    literal = ""
+    pos = 0
+    while pos < len(alternative):
+        char = alternative[pos]
+        width = 1
+        if char == "\\":
+            next_char = alternative[pos + 1] if pos + 1 < len(alternative) else ""
+            if next_char not in _REGEX_METACHARACTERS | {"/"}:
+                break  # \d, \w, ... are not literals
+            char = next_char
+            width = 2
+        elif char in _REGEX_METACHARACTERS and char != ".":
+            break
+        after = alternative[pos + width] if pos + width < len(alternative) else ""
+        if after in _REGEX_QUANTIFIERS:
+            break  # the quantifier applies to this char: it is not a literal
+        literal += char
+        pos += width
+    return literal, alternative[pos:]
 
 
 # Flatten None, a single regex string, or a (possibly nested) list of regex strings
@@ -514,6 +624,26 @@ def normalize_regex_filter(value) -> Sequence[str]:
     for item in value:
         result += normalize_regex_filter(item)
     return result
+
+
+# Checked when the variables are read: the message can still name the wrong one
+def get_regex_filter(request_id, config_var):
+    value = config.get(request_id, config_var)
+    try:
+        regexes = normalize_regex_filter(value)
+    except TypeError as e:
+        raise config.ConfigurationError(
+            f"{config_var} must be a regular expression or a list of regular "
+            f"expressions, written between quotes (current value: {value})"
+        ) from e
+    for regex in regexes:
+        try:
+            re.compile(regex)
+        except re.error as e:
+            raise config.ConfigurationError(
+                f"{config_var} is not a valid regular expression: {e} (in {regex})"
+            ) from e
+    return value
 
 
 def filter_files(
@@ -647,6 +777,10 @@ def format_hyphens(str_in):
     return "{s:{c}^{n}}".format(s=str_in, n=100, c="-")
 
 
+def is_git_hook():
+    return os.environ.get("MEGALINTER_GIT_HOOK", "false") == "true"
+
+
 def list_active_reporters_for_scope(scope, reporter_init_params):
     reporters = []
     # List associated reporters
@@ -662,6 +796,8 @@ def list_active_reporters_for_scope(scope, reporter_init_params):
             ".reporters." + reporter_class_nm, package=__package__
         )
         reporter_class = getattr(reporter_module, reporter_class_nm)
+        if reporter_class.is_local is False and is_git_hook():
+            continue
         if reporter_class.scope == scope:
             reporter = reporter_class(reporter_init_params)
             scope_reporters += [reporter]
@@ -730,8 +866,12 @@ def file_contains(file_name: str, regex_object: Optional[Pattern[str]]) -> bool:
 
 
 def file_is_generated(file_name: str) -> bool:
-    with open(file_name, "rb") as f:
-        content = f.read(SIZE_MAX_SOURCEFILEHEADER)
+    try:
+        with open(file_name, "rb") as f:
+            content = f.read(SIZE_MAX_SOURCEFILEHEADER)
+    except OSError as e:  # Broken symbolic link, removed from the list later
+        logging.debug(f"Unable to check if file {file_name} is generated: {e}")
+        return False
     return b"@generated" in content and b"@not-generated" not in content
 
 
@@ -744,9 +884,13 @@ def get_default_rules_location() -> str:
     )
     if os.path.isdir(bundled_templates):
         return bundled_templates
-    return os.path.relpath(
-        os.path.relpath(os.path.dirname(os.path.abspath(__file__)) + "/../TEMPLATES")
+    templates = os.path.abspath(
+        os.path.dirname(os.path.abspath(__file__)) + "/../TEMPLATES"
     )
+    try:
+        return os.path.relpath(templates)
+    except ValueError:  # Another drive on Windows
+        return templates
 
 
 def clean_string(stdout, sanitize=True) -> str:
@@ -992,6 +1136,20 @@ def find_json_in_stdout(stdout: str, sarif=True):
         sarif_json = extract_sarif_json(json_block, sarif)
         if sarif_json != "":
             return sarif_json
+    # Pretty-printed JSON interleaved with lines of stderr, which is merged into stdout
+    # (zizmor --fix writes "No fixes available to apply." inside its SARIF): only brackets
+    # start at column 0 of pretty-printed JSON, other lines starting there are dropped
+    json_lines = [
+        line
+        for line in stdout.splitlines()
+        if line[:1].isspace() or line[:1] in ("{", "}", "[", "]")
+    ]
+    if len(json_lines) < len(stdout.splitlines()):
+        found_json = truncate_json_from_string("\n".join(json_lines))
+        if found_json != "":
+            sarif_json = extract_sarif_json(found_json, sarif)
+            if sarif_json != "":
+                return sarif_json
     # SARIF json not found in stdout
     return ""
 
@@ -1232,7 +1390,7 @@ POSIX_CHARACTER_CLASSES = {
 def fix_regex_pattern(pattern):
     # 1. Fix global flags not at the start of the expression
     if "(?i)" in pattern:
-        if pattern.find("(?i)") > 0:
+        if pattern.rfind("(?i)") > 0:
             parts = pattern.split("(?i)")
             pattern = "(?i)" + "".join(parts[0:])
     # 2. Replace invalid escape sequences like `\z` with `$`
@@ -1245,8 +1403,9 @@ def fix_regex_pattern(pattern):
 
 def keep_only_valid_regex_patterns(patterns, fail=False):
     fixed_patterns = []
-    # Heuristic regex to detect nested quantifiers (potential ReDoS risk)
-    nested_quantifier_regex = re.compile(r"\((?:[^()]*[+*][^()]*){2,}\)[+*?]")
+    # Heuristic regex to detect nested quantifiers (potential ReDoS risk).
+    # An optional group "(...)?" is not one: it is matched at most once
+    nested_quantifier_regex = re.compile(r"\((?:[^()]*[+*][^()]*){2,}\)[+*]")
     for pattern in patterns:
         # First, attempt to fix the pattern
         fixed_pattern = fix_regex_pattern(pattern)

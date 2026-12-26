@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/salesforce_code_analyzer_aura/>
 - Official documentation: <https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `code-analyzer.yml` (custom path can be defined with `SALESFORCE_CODE_ANALYZER_AURA_CONFIG_FILE`)
+- Configuration file: `code-analyzer.yml` (else `code-analyzer.yaml`, in that order; custom path can be defined with `SALESFORCE_CODE_ANALYZER_AURA_CONFIG_FILE`)
 - Rules index: <https://github.com/forcedotcom/eslint-plugin-aura#rules>
 - Rules configuration: <https://eslint.org/docs/latest/use/configure>
 - How to disable rules inline: <https://eslint.org/docs/latest/use/configure/rules#disabling-rules>

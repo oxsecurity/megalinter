@@ -6,6 +6,7 @@ import sys
 import urllib.request
 
 import jsonschema
+import yaml
 from agent_plugin_manifests import (
     AGENT_NAMES,
     AGENT_SOURCE_DIR,
@@ -30,6 +31,8 @@ MANIFESTS_DECLARING_AGENTS = [
     ".claude-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
 ]
+# Agent Skills specification: https://agentskills.io/specification
+SKILL_DESCRIPTION_MAX_LENGTH = 1024
 
 
 def check_agent_plugins_schema(errors: list[str]) -> None:
@@ -95,6 +98,52 @@ def check_referenced_paths(errors: list[str]) -> None:
             )
 
 
+# Some clients load a skill or a sub-agent only when its front matter is valid YAML.
+# `npx skills add` silently skipped megalinter-fix because of a ": " in its
+# description, while Claude Code, more lenient, still loaded it
+def check_front_matters(errors: list[str]) -> None:
+    skill_files = [
+        os.path.join("skills", skill_dir, "SKILL.md")
+        for skill_dir in sorted(os.listdir(os.path.join(REPO_HOME, "skills")))
+    ]
+    copilot_agent_files = [
+        os.path.join(COPILOT_AGENTS_DIR, f"{name}.agent.md") for name in AGENT_NAMES
+    ]
+    for relative_path in skill_files + AGENT_FILES + copilot_agent_files:
+        full_path = os.path.join(REPO_HOME, relative_path)
+        if not os.path.isfile(full_path):
+            continue
+        with open(full_path, encoding="utf-8") as file:
+            parts = file.read().split("---\n", 2)
+        if len(parts) < 3 or parts[0] != "":
+            errors.append(f"{relative_path}: no YAML front matter")
+            continue
+        try:
+            front_matter = yaml.safe_load(parts[1])
+        except yaml.YAMLError as error:
+            errors.append(
+                f"{relative_path}: invalid YAML front matter (quote values "
+                f"containing ': '): {str(error).splitlines()[0]}"
+            )
+            continue
+        if not isinstance(front_matter, dict):
+            errors.append(f"{relative_path}: the front matter is not a mapping")
+            continue
+        for field in ["name", "description"]:
+            if not isinstance(front_matter.get(field), str):
+                errors.append(f"{relative_path}: front matter has no {field}")
+        description = front_matter.get("description")
+        if (
+            relative_path in skill_files
+            and isinstance(description, str)
+            and len(description) > SKILL_DESCRIPTION_MAX_LENGTH
+        ):
+            errors.append(
+                f"{relative_path}: description has {len(description)} characters, "
+                f"the Agent Skills limit is {SKILL_DESCRIPTION_MAX_LENGTH}"
+            )
+
+
 # Copilot clients do not read the vendor manifests declaring the sub-agents: they
 # load them from com.github.copilot/agents. Those files are generated, so a source
 # definition edited without re-running the sync would silently ship a stale agent.
@@ -125,6 +174,7 @@ def main() -> int:
     check_agent_plugins_schema(errors)
     check_shared_fields(errors)
     check_referenced_paths(errors)
+    check_front_matters(errors)
     check_copilot_agents(errors)
     if len(errors) > 0:
         for error in errors:

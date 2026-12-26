@@ -20,9 +20,19 @@ description: How to use kingfisher (configure, ignore files, ignore errors, help
 - **Checksum-aware detection:** verifies tokens with built-in checksums (e.g., GitHub, Confluent, Zuplo) — no API calls required
 - **Built-in Report Viewer:** Visualize and triage findings locally with kingfisher view ./report-file.json
 
+<div class="ml-agent-fix" markdown>
+
+**Fix kingfisher errors with your coding agent**
+
+Ask your agent to _"fix the kingfisher errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [kingfisher fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/repository_kingfisher.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+kingfisher also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+
+</div>
+
 ## kingfisher documentation
 
-- Version in MegaLinter: **2.16.0**
+- Version in MegaLinter: **2.22.0**
 - Visit [Official Web Site](https://github.com/mongodb/kingfisher#readme){target=_blank}
 - See [How to disable kingfisher rules in files](https://mongodb.github.io/kingfisher/usage/advanced/?h=inline#inline-ignore-directives){target=_blank}
 - See [Index of problems detected by kingfisher](https://mongodb.github.io/kingfisher/rules/builtin-rules){target=_blank}
@@ -31,8 +41,8 @@ description: How to use kingfisher (configure, ignore files, ignore errors, help
 
 ## Configuration in MegaLinter
 
-- Enable kingfisher by adding `REPOSITORY_KINGFISHER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable kingfisher by adding `REPOSITORY_KINGFISHER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable kingfisher by adding `REPOSITORY_KINGFISHER` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable kingfisher by adding `REPOSITORY_KINGFISHER` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                           | Description                                                                                                                                                                                                                                                             | Default value    |
 |----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------|
@@ -46,7 +56,7 @@ description: How to use kingfisher (configure, ignore files, ignore errors, help
 | REPOSITORY_KINGFISHER_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None             |
 | REPOSITORY_KINGFISHER_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling REPOSITORY_KINGFISHER and its pre/post commands                                                                                                                                                            | None             |
 | REPOSITORY_KINGFISHER_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`          |
-| REPOSITORY_KINGFISHER_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`              |
+| REPOSITORY_KINGFISHER_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`              |
 | REPOSITORY_KINGFISHER_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`            |
 | REPOSITORY_KINGFISHER_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['kingfisher']` |
 
@@ -54,10 +64,10 @@ description: How to use kingfisher (configure, ignore files, ignore errors, help
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                   | Description               | Embedded linters |                                                                                                                                                                                         Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)     | Default MegaLinter Flavor |       135        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/) | Optimized for security    |        24        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)     | Default MegaLinter Flavor |       129        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/) | Optimized for security    |        23        |
 
 ## Behind the scenes
 
@@ -90,14 +100,10 @@ Usage: kingfisher [OPTIONS] <COMMAND>
 
 Commands:
   scan          Scan content for secrets and sensitive information
-  wizard        Open the native scan wizard and report workspace (requires a GUI-enabled build)
-                [alias: gui]
   rules         Manage rules
-  validate      Directly validate a known secret against a rule's validator (bypasses pattern
-                matching)
+  validate      Directly validate a known secret against a rule's validator (bypasses pattern matching)
   revoke        Directly revoke a known secret against a rule's revocation config
-  blast-radius  Map a credential's identity, permissions, and blast radius, including risk and
-                coverage [alias: access-map]
+  blast-radius  Map a credential's identity, permissions, and blast radius, including risk and coverage [alias: access-map]
   view          View JSON, JSONL, and SARIF reports in a local web UI
   config        Generate a reusable `kingfisher.yaml` project config
   update        Update the Kingfisher binary
@@ -108,33 +114,29 @@ Options:
   -V, --version  Print version
 
 Global Options:
-  -v, --verbose...                  Enable verbose output (up to 3 times for more detail)
-  -q, --quiet                       Suppress non-error messages and disable progress bars
-      --tls-mode <TLS_MODE>         TLS certificate validation mode for secret validation requests
-                                    [default: strict] [possible values: strict, lax, off]
-      --allow-internal-ips          Allow validation requests to internal/private IP addresses
-      --fallbacks                   Enable configured fallback environments; revoke validates first
-                                    and acts only on the verified environment. Primary only by
-                                    default; scan/validate never revoke automatically, and
-                                    revocation never fails over mutations
-      --self-update                 Update the Kingfisher binary to the latest release
-      --no-update-check             Disable automatic update checks
-      --user-agent-suffix <SUFFIX>  Append a custom suffix to the default Kingfisher user-agent
-                                    string
-      --endpoint <PROVIDER=URL>     Override provider API endpoints for validation/revocation
-                                    (PROVIDER=URL), repeatable
-      --endpoint-config <FILE>      YAML file containing provider endpoint overrides
-      --config <FILE>               Path to a `kingfisher.yaml` project config file
+  -v, --verbose...                      Enable verbose output (up to 3 times for more detail)
+  -q, --quiet                           Suppress non-error messages and disable progress bars
+      --tls-mode <TLS_MODE>             TLS certificate validation mode for secret validation requests [default: strict] [possible values: strict, lax, off]
+      --allow-internal-ips              Allow all validators to use internal/private IP addresses
+      --enable-rule-internal-ips        Allow internal IPs for custom YAML rules with `allow_internal_ips: true`
+      --enable-internal-ips-for <GLOB>  Allow internal IPs for validators whose full rule ID matches GLOB. Repeatable
+      --fallbacks                       Enable configured fallback environments; revoke validates first and acts only on the verified environment. Primary only by default; scan/validate never revoke automatically, and revocation never fails over mutations
+      --self-update                     Update the Kingfisher binary to the latest release
+      --no-update-check                 Disable automatic update checks
+      --user-agent-suffix <SUFFIX>      Append a custom suffix to the default Kingfisher user-agent string
+      --endpoint <PROVIDER=URL>         Override provider API endpoints for validation/revocation (PROVIDER=URL), repeatable
+      --endpoint-config <FILE>          YAML file containing provider endpoint overrides
+      --config <FILE>                   Path to a `kingfisher.yaml` project config file
 ```
 
 ### Installation on mega-linter Docker image
 
 - Dockerfile commands :
 ```dockerfile
-# renovate: datasource=github-tags depName=mongodb/kingfisher
-ARG REPOSITORY_KINGFISHER_VERSION=2.16.0
-RUN curl --silent --location https://raw.githubusercontent.com/mongodb/kingfisher/main/scripts/install-kingfisher.sh | bash -s -- /usr/local/bin --tag "v${REPOSITORY_KINGFISHER_VERSION}"
-
+# renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
+ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
+FROM ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION} AS kingfisher
+COPY --link --from=kingfisher /usr/local/bin/kingfisher /usr/local/bin/
 ```
 
 
@@ -161,7 +163,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.16.0/kingfisher-linux-x64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-linux-x64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-linux-x64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-linux-x64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -172,7 +174,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.16.0/kingfisher-linux-arm64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-linux-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-linux-arm64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-linux-arm64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-linux-arm64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -183,7 +185,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.16.0/kingfisher-darwin-x64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-x64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-darwin-x64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-darwin-x64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-darwin-x64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -194,7 +196,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.16.0/kingfisher-darwin-arm64.tgz &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-darwin-arm64.tgz &&
       tar -xzf "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" -C "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-darwin-arm64.tgz" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -205,7 +207,7 @@ NATIVE_LINTERS: [REPOSITORY_KINGFISHER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_KINGFISHER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/kingfisher-windows-x64.zip" https://github.com/mongodb/kingfisher/releases/download/v2.16.0/kingfisher-windows-x64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/kingfisher-windows-x64.zip" https://github.com/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-windows-x64.zip &&
       unzip -q "$INSTALL_DIR/kingfisher-windows-x64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/kingfisher-windows-x64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"

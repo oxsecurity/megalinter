@@ -34,15 +34,11 @@ from bs4 import BeautifulSoup
 from docker_pulls_chart import generate_docker_pulls_chart
 from docker_stats import update_docker_pulls_counter
 from giturlparse import parse
-from megalinter import config, plugin_audit, plugin_factory, utils
+from megalinter import config, plugin_audit, plugin_factory, plugin_trust, utils
 from megalinter.constants import (
     DEFAULT_DOCKERFILE_APK_PACKAGES,
     DEFAULT_DOCKERFILE_ARGS,
     DEFAULT_DOCKERFILE_BUILD_APK_PACKAGES,
-    DEFAULT_DOCKERFILE_FLAVOR_ARGS,
-    DEFAULT_DOCKERFILE_FLAVOR_CARGO_PACKAGES,
-    DEFAULT_DOCKERFILE_FLAVOR_COPY_LINES,
-    DEFAULT_DOCKERFILE_FLAVOR_FROM_STAGES,
     DEFAULT_DOCKERFILE_GEM_APK_PACKAGES,
     DEFAULT_DOCKERFILE_GEM_ARGS,
     DEFAULT_DOCKERFILE_NPM_APK_PACKAGES,
@@ -52,8 +48,8 @@ from megalinter.constants import (
     DEFAULT_DOCKERFILE_RUST_ARGS,
     DEFAULT_RELEASE,
     DEFAULT_REPORT_FOLDER_NAME,
+    DESCRIPTOR_YAML_LOADER,
     ML_DOC_URL_BASE,
-    ML_DOCKER_IMAGE,
     ML_DOCKER_IMAGE_WITH_HOST,
     ML_REPO,
     ML_REPO_URL,
@@ -77,6 +73,8 @@ RELEASE = "--release" in sys.argv
 UPDATE_STATS = "--stats" in sys.argv or RELEASE is True
 UPDATE_DOC = "--doc" in sys.argv or RELEASE is True
 UPDATE_DEPENDENTS = "--dependents" in sys.argv
+FORCE_UPDATE_DEPENDENTS = os.environ.get("FORCE_UPDATE_DEPENDENTS", "") == "true"
+DEPENDENTS_MAX_AGE_DAYS = 7
 UPDATE_CHANGELOG = "--changelog" in sys.argv
 IS_LATEST = "--latest" in sys.argv
 DELETE_DOCKERFILES = "--delete-dockerfiles" in sys.argv
@@ -139,8 +137,11 @@ NPM_UNUSED_FILES_CLEANUP_COMMAND = (
     ' -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete'
 )
 
-BASE_SHIELD_IMAGE_LINK = "https://img.shields.io/docker/image-size"
-BASE_SHIELD_COUNT_LINK = "https://img.shields.io/docker/pulls"
+# Docker Hub mirroring is disabled: MegaLinter is published to ghcr.io only, and
+# Docker Hub stays at v9.4.0. The links and badges reading Docker Hub are commented
+# out in this file: uncomment them if the images are published there again
+# BASE_SHIELD_IMAGE_LINK = "https://img.shields.io/docker/image-size"
+# BASE_SHIELD_COUNT_LINK = "https://img.shields.io/docker/pulls"
 
 DESCRIPTOR_JSON_SCHEMA = (
     f"{REPO_HOME}/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json"
@@ -174,9 +175,92 @@ TRIVY_DB_SCHEMA_VARIABLE_TITLES = {
     "DB_RETRY_MAX_DELAY": "Vulnerability database maximum retry delay",
 }
 
+# Logos of the README and of the home page: (icon, label, page of /docs)
+INTEGRATION_LOGOS = [
+    ("github", "GitHub", "reporters/GitHubCommentReporter.md"),
+    ("gitlab", "GitLab", "reporters/GitlabCommentReporter.md"),
+    ("azure", "Azure", "reporters/AzureCommentReporter.md"),
+    ("bitbucket", "Bitbucket", "reporters/BitbucketCommentReporter.md"),
+    ("jenkins", "Jenkins", "install-jenkins.md"),
+    ("drone", "Drone", "install-drone.md"),
+    ("concourse", "Concourse", "install-concourse.md"),
+    ("docker", "Docker", "install-docker.md"),
+    ("sarif", "SARIF", "reporters/SarifReporter.md"),
+    ("grafana", "Grafana", "observability/grafana.md"),
+    ("datadog", "Datadog", "observability/datadog.md"),
+    ("newrelic", "New Relic", "observability/newrelic.md"),
+    ("elastic", "Elastic", "observability/elastic.md"),
+]
+AGENT_LOGOS = [
+    ("claude", "Claude Code"),
+    ("cursor", "Cursor"),
+    ("github-copilot", "GitHub Copilot CLI"),
+    ("codex", "Codex"),
+    ("antigravity", "Antigravity"),
+    ("opencode", "OpenCode"),
+    ("gemini-cli", "Gemini CLI"),
+    ("windsurf", "Windsurf"),
+    ("cline", "Cline"),
+    ("roo-code", "Roo Code"),
+    ("kilo-code", "Kilo Code"),
+    ("amp", "Amp"),
+    ("goose", "Goose"),
+    ("openhands", "OpenHands"),
+    ("qwen-code", "Qwen Code"),
+]
+# Organizations shown in the "They use MegaLinter" carousel of the home page, in this order,
+# when one of their repositories is in docs/used-by-stats.md (github-dependents-info):
+# login -> label
+# cspell:disable
+USED_BY_ORGANIZATIONS = {
+    "microsoft": "Microsoft",
+    "github": "GitHub",
+    "awslabs": "AWS Labs",
+    "GoogleCloudPlatform": "Google Cloud",
+    "Boeing": "Boeing",
+    "NationalSecurityAgency": "NSA",
+    "cisagov": "CISA",
+    "elastic": "Elastic",
+    "Azure": "Microsoft Azure",
+    "RedHatProductSecurity": "Red Hat",
+    "nektos": "nektos/act",
+    "newrelic": "New Relic",
+    "philips-software": "Philips",
+    "ZEISS": "ZEISS",
+    "ExpediaGroup": "Expedia Group",
+    "linuxfoundation": "Linux Foundation",
+    "dysonltd": "Dyson",
+    "XeroAPI": "Xero",
+    "PRQL": "PRQL",
+    "ministryofjustice": "UK Ministry of Justice",
+    "GSA": "U.S. General Services Administration",
+    "OpenZeppelin": "OpenZeppelin",
+    "apigee": "Apigee",
+    "uxlfoundation": "UXL Foundation",
+    "bevyengine": "Bevy",
+    "OvertureMaps": "Overture Maps",
+    "argoproj-labs": "Argo",
+    "input-output-hk": "Input Output",
+    "rasa": "Rasa",
+    "svt": "SVT",
+    "pantheon-systems": "Pantheon",
+    "hackclub": "Hack Club",
+}
+# cspell:enable
+USED_BY_STATS_ROW_REGEX = re.compile(
+    r'<img [^>]*src="(?P<avatar>[^"?]+)[^"]*"[^>]*>\s*&nbsp;\s*'
+    r"\[(?P<owner>[^\]]+)\]\(https://github\.com/[^)]+\) / "
+    r"\[(?P<repo>[^\]]+)\]\((?P<url>https://github\.com/[^)]+)\)\s*\|\s*(?P<stars>\d+)"
+)
+USED_BY_TOTAL_REGEX = re.compile(r"label=Used%20by&message=(?P<total>\d+)")
+# The docker pulls count of this badge is updated by .automation/docker_stats.py
+DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.6M-blue"
+
 DESCRIPTORS_FOR_BUILD_CACHE = None
 
 MAIN_DOCKERFILE = f"{REPO_HOME}/Dockerfile"
+
+RENOVATE_CONFIG_FILE = f"{REPO_HOME}/renovate.json5"
 
 ALPINE_VERSION = ""
 
@@ -196,6 +280,24 @@ with open(MAIN_DOCKERFILE, "r", encoding="utf-8") as main_dockerfile_file:
 
     for match in matches:
         MAIN_DOCKERFILE_ARGS_MAP[match.group(1)] = match.group(2)
+
+
+# Renovate must look up the pinned apk packages in the Alpine branch of the base image
+def update_renovate_alpine_branch():
+    alpine_branch = ".".join(ALPINE_VERSION.split(".")[:2])
+    with open(RENOVATE_CONFIG_FILE, "r", encoding="utf-8", newline="") as file:
+        content = file.read()
+    updated_content, replacements = re.subn(
+        r"(dl-cdn\.alpinelinux\.org/alpine\?branch=v)\d+\.\d+",
+        rf"\g<1>{alpine_branch}",
+        content,
+    )
+    if replacements == 0:
+        raise ValueError(f"No Alpine repository URL found in {RENOVATE_CONFIG_FILE}")
+    if updated_content != content:
+        with open(RENOVATE_CONFIG_FILE, "w", encoding="utf-8", newline="") as file:
+            file.write(updated_content)
+        logging.info(f"Updated Alpine branch to v{alpine_branch} in renovate.json5")
 
 
 # Generate one Dockerfile by MegaLinter flavor
@@ -352,18 +454,7 @@ branding:
         "    chmod u+x /usr/bin/setup-runtime-user.sh",
         'ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]',
     ]
-    build_dockerfile(
-        dockerfile,
-        descriptor_and_linters,
-        flavor,
-        extra_lines,
-        DEFAULT_DOCKERFILE_FLAVOR_ARGS.copy(),
-        {
-            "cargo": DEFAULT_DOCKERFILE_FLAVOR_CARGO_PACKAGES.copy(),
-            "from": DEFAULT_DOCKERFILE_FLAVOR_FROM_STAGES.copy(),
-            "copy": DEFAULT_DOCKERFILE_FLAVOR_COPY_LINES.copy(),
-        },
-    )
+    build_dockerfile(dockerfile, descriptor_and_linters, flavor, extra_lines)
     return dockerfile
 
 
@@ -372,17 +463,11 @@ def build_dockerfile(
     descriptor_and_linters,
     flavor,
     extra_lines,
-    extra_args=None,
-    extra_packages=None,
 ):
-    if extra_packages is None:
-        extra_packages = {}
     # Gather all dockerfile commands
-    docker_from = list(extra_packages.get("from", []))
+    docker_from = []
     docker_arg = DEFAULT_DOCKERFILE_ARGS.copy()
-    if extra_args is not None:
-        docker_arg += extra_args
-    docker_copy = list(extra_packages.get("copy", []))
+    docker_copy = []
     docker_other = []
     all_dockerfile_items = []
     apk_packages = DEFAULT_DOCKERFILE_APK_PACKAGES.copy()
@@ -391,7 +476,7 @@ def build_dockerfile(
     pip_packages = []
     pipvenv_packages = {}
     gem_packages = []
-    cargo_packages = [] if "cargo" not in extra_packages else extra_packages["cargo"]
+    cargo_packages = []
     is_docker_other_run = False
     for item in descriptor_and_linters:
         if "install" not in item:
@@ -823,8 +908,9 @@ def generate_linter_dockerfiles():
         shutil.rmtree(os.path.realpath(LINTERS_DIR))
     # Browse descriptors
     linters_md = "# Standalone linter docker images\n\n"
-    linters_md += "| Linter key | Docker image | Size |\n"
-    linters_md += "| :----------| :----------- | :--: |\n"
+    # Docker Hub (disabled): add the column "Size"
+    linters_md += "| Linter key | Docker image |\n"
+    linters_md += "| :----------| :----------- |\n"
     descriptor_files = megalinter.linter_factory.list_descriptor_files()
     active_linter_list_lower = []
     active_linter_list_lower_arm = []
@@ -899,13 +985,12 @@ def generate_linter_dockerfiles():
             docker_image = (
                 f"{ML_DOCKER_IMAGE_WITH_HOST}-only-{linter_lower_name}:{VERSION_V}"
             )
-            docker_image_badge = (
-                f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
-                f"{ML_DOCKER_IMAGE}-only-{linter_lower_name}/{VERSION_V})"
-            )
-            linters_md += (
-                f"| {linter.name} | {docker_image} | {docker_image_badge}  |\n"
-            )
+            # Docker Hub (disabled): add {docker_image_badge} in the column "Size"
+            # docker_image_badge = (
+            #     f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
+            #     f"{ML_DOCKER_IMAGE}-only-{linter_lower_name}/{VERSION_V})"
+            # )
+            linters_md += f"| {linter.name} | {docker_image} |\n"
             if not (hasattr(linter, "disabled") and linter.disabled is True):
                 active_linter_list_lower += [linter_lower_name]
 
@@ -935,6 +1020,90 @@ def generate_linter_dockerfiles():
     Path(f"{REPO_HOME}/docs/standalone-linters.md").write_text(
         linters_md + "\n", encoding="utf-8"
     )
+
+
+# Generate .automation/generated/linters_ci_map.json: the source files that impact
+# each standalone linter image, read by .automation/select_linters_matrix.py to
+# test in pull requests only the linter images that a change can affect
+def generate_linters_ci_map():
+    with open(
+        f"{REPO_HOME}/.automation/generated/linters_matrix.json", encoding="utf-8"
+    ) as file:
+        matrix_linters = set(json.load(file)["linux/amd64"])
+    descriptor_files_map = {}
+    shared_files_map = {}
+    class_files_map = {}
+    test_folders_map = {}
+    config_files_map = {}
+
+    def add(mapping, key, linter_key):
+        mapping.setdefault(key, [])
+        if linter_key not in mapping[key]:
+            mapping[key].append(linter_key)
+
+    for descriptor_file in megalinter.linter_factory.list_descriptor_files():
+        # Repository path, also when build.py runs in the MegaLinter image, where the
+        # descriptors are read from /megalinter-descriptors, outside the repository
+        descriptor_path = f"megalinter/descriptors/{os.path.basename(descriptor_file)}"
+        with open(descriptor_file, encoding="utf-8") as file:
+            raw_linters = yaml.load(file, Loader=DESCRIPTOR_YAML_LOADER).get(
+                "linters", []
+            )
+        linters = megalinter.linter_factory.build_descriptor_linters(
+            descriptor_file, {"request_id": "build"}
+        )
+        for raw_linter, linter in zip(raw_linters, linters, strict=True):
+            linter_key = linter.name.lower()
+            if linter_key not in matrix_linters:
+                continue
+            add(descriptor_files_map, descriptor_path, linter_key)
+            if "extends" in raw_linter:
+                shared_file = (
+                    "megalinter/descriptors/shared/"
+                    f"{raw_linter['extends']}.megalinter-linter.yml"
+                )
+                add(shared_files_map, shared_file, linter_key)
+            # Every class of megalinter/linters the linter inherits from
+            for linter_class in type(linter).__mro__:
+                if linter_class.__module__.startswith("megalinter.linters."):
+                    module_name = linter_class.__module__.split(".")[-1]
+                    add(
+                        class_files_map,
+                        f"megalinter/linters/{module_name}.py",
+                        linter_key,
+                    )
+            add(test_folders_map, linter.test_folder, linter_key)
+            for file_name in [linter.config_file_name, linter.ignore_file_name]:
+                if file_name is not None and file_name != "LINTER_DEFAULT":
+                    add(config_files_map, file_name, linter_key)
+
+    with open(f"{REPO_HOME}/.automation/ci-core-linters.yml", encoding="utf-8") as file:
+        core_subset = [item["key"] for item in yaml.safe_load(file)["linters"]]
+    unknown_core_linters = [key for key in core_subset if key not in matrix_linters]
+    assert not unknown_core_linters, (
+        ".automation/ci-core-linters.yml lists linters missing from "
+        f"linters_matrix.json: {unknown_core_linters}"
+    )
+
+    def sorted_map(mapping):
+        return {key: sorted(mapping[key]) for key in sorted(mapping)}
+
+    linters_ci_map_file = f"{REPO_HOME}/.automation/generated/linters_ci_map.json"
+    with open(linters_ci_map_file, "w", encoding="utf-8", newline="\n") as file:
+        json.dump(
+            {
+                "class_files": sorted_map(class_files_map),
+                "config_files": sorted_map(config_files_map),
+                "core_subset": sorted(core_subset),
+                "descriptor_files": sorted_map(descriptor_files_map),
+                "shared_files": sorted_map(shared_files_map),
+                "test_folders": sorted_map(test_folders_map),
+            },
+            file,
+            indent=2,
+        )
+        file.write("\n")
+    logging.info(f"Updated {linters_ci_map_file}")
 
 
 # Automatically generate a test class for each linter class
@@ -1008,7 +1177,7 @@ def generate_documentation():
     # Build descriptors documentation
     for descriptor in descriptors:
         generate_descriptor_documentation(descriptor)
-    # Build README linters table and linters documentation
+    # Build the linters tables and the linters documentation
     linters_tables_md = []
     process_type(linters_by_type, "language", "Languages", linters_tables_md)
     process_type(linters_by_type, "format", "Formats", linters_tables_md)
@@ -1017,12 +1186,11 @@ def generate_documentation():
     )
     process_type(linters_by_type, "other", "Other", linters_tables_md)
     linters_tables_md_str = "\n".join(linters_tables_md)
-    logging.info("Generated Linters table for README:\n" + linters_tables_md_str)
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- linters-table-start -->",
-        "<!-- linters-table-end -->",
-        linters_tables_md_str,
+    logging.info("Generated Linters table:\n" + linters_tables_md_str)
+    replace_in_doc_page(
+        "supported-linters",
+        "linters-table",
+        re.sub(r"^###", "##", linters_tables_md_str, flags=re.MULTILINE),
     )
     replace_in_file(
         f"{REPO_HOME}/mega-linter-runner/README.md",
@@ -1030,110 +1198,23 @@ def generate_documentation():
         "<!-- linters-table-end -->",
         linters_tables_md_str,
     )
-    # Update welcome phrase
-    welcome_phrase = (
-        "MegaLinter is an **open-source** tool for **CI/CD workflows** "
-        + "that analyzes the **consistency of your "
-        + "code**, **IaC**, **configuration**, and **scripts** in your repository "
-        + "to **ensure all your project sources are clean and formatted**, no matter which IDE or toolbox is used by "
-        + "your developers. Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
-        + f"Supports [**{count_active_linters(linters_by_type['language'])}** languages]"
-        + "(#languages), "
-        + f"[**{count_active_linters(linters_by_type['format'])}** formats](#formats), "
-        + f"[**{count_active_linters(linters_by_type['tooling_format'])}** tooling formats](#tooling-formats), "
-        + "and is **ready to use out of the box** as a GitHub Action or with any CI system. "
-        + "It is **highly configurable** and **free for all uses**.\n\n"
-        + "MegaLinter has **native integrations** with popular CI/CD tools "
-        + "and is compliant with most "
-        + "[**Coding Agents**](https://megalinter.io/latest/coding-agents/).\n\n"
-        + '<div align="center">\n'
-        + "\n".join(
-            '<a href="https://github.com/oxsecurity/megalinter/tree/main/docs/'
-            + doc_page
-            + '"><img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/integrations/'
-            + icon
-            + '.png?raw=true" alt="'
-            + label
-            + '" height="40" style="height:40px;vertical-align:middle;margin:4px"></a>'
-            for icon, label, doc_page in [
-                ("github", "GitHub", "reporters/GitHubCommentReporter.md"),
-                ("gitlab", "GitLab", "reporters/GitlabCommentReporter.md"),
-                ("azure", "Azure", "reporters/AzureCommentReporter.md"),
-                ("bitbucket", "Bitbucket", "reporters/BitbucketCommentReporter.md"),
-                ("jenkins", "Jenkins", "install-jenkins.md"),
-                ("drone", "Drone", "install-drone.md"),
-                ("concourse", "Concourse", "install-concourse.md"),
-                ("docker", "Docker", "install-docker.md"),
-                ("sarif", "SARIF", "reporters/SarifReporter.md"),
-                ("grafana", "Grafana", "observability/grafana.md"),
-                ("datadog", "Datadog", "observability/datadog.md"),
-                ("newrelic", "New Relic", "observability/newrelic.md"),
-                ("elastic", "Elastic", "observability/elastic.md"),
-            ]
-        )
-        + "\n</div>\n\n"
-        + '<div align="center">\n'
-        + "\n".join(
-            '<a href="https://github.com/oxsecurity/megalinter/tree/main/docs/coding-agents.md">'
-            + '<img src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/icons/agents/'
-            + icon
-            + '.png?raw=true" alt="'
-            + label
-            + '" height="40" style="height:40px;vertical-align:middle;margin:4px"></a>'
-            for icon, label in [
-                ("claude", "Claude Code"),
-                ("cursor", "Cursor"),
-                ("github-copilot", "GitHub Copilot CLI"),
-                ("codex", "Codex"),
-                ("antigravity", "Antigravity"),
-                ("opencode", "OpenCode"),
-                ("gemini-cli", "Gemini CLI"),
-                ("windsurf", "Windsurf"),
-                ("cline", "Cline"),
-                ("roo-code", "Roo Code"),
-                ("kilo-code", "Kilo Code"),
-                ("amp", "Amp"),
-                ("goose", "Goose"),
-                ("openhands", "OpenHands"),
-                ("qwen-code", "Qwen Code"),
-            ]
-        )
-        + "\n</div>\n\n"
-    )
-    # Update README.md file
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- welcome-phrase-start -->",
-        "<!-- welcome-phrase-end -->",
-        welcome_phrase,
-    )
-    # Update mkdocs.yml file
-    replace_in_file(
-        f"{REPO_HOME}/mkdocs.yml",
-        "# site_description-start",
-        "# site_description-end",
-        "site_description: " + md_to_text(welcome_phrase.replace("\n", "")),
-    )
+    update_welcome_phrase(linters_by_type)
+    generate_home_page(linters_by_type)
     # Build & Update flavors table
     flavors_table_md = build_flavors_md_table()
     flavors_table_md_str = "\n".join(flavors_table_md)
     logging.info("Generated Flavors table for README:\n" + flavors_table_md_str)
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- flavors-table-start -->",
-        "<!-- flavors-table-end -->",
-        flavors_table_md_str,
-    )
+    replace_in_doc_page("flavors", "flavors-table", flavors_table_md_str)
 
-    # Build & Update flavors table
-    plugins_table_md = build_plugins_md_table()
-    plugins_table_md_str = "\n".join(plugins_table_md)
-    logging.info("Generated Plugins table for README:\n" + plugins_table_md_str)
+    # Build & Update plugins tables, and the page of each plugin
+    replace_in_doc_page(
+        "plugins", "plugins-table", "\n".join(build_plugins_md_tables())
+    )
     replace_in_file(
         f"{REPO_HOME}/README.md",
         "<!-- plugins-table-start -->",
         "<!-- plugins-table-end -->",
-        plugins_table_md_str,
+        "\n".join(build_plugins_md_tables(compact=True)),
     )
     generate_plugins_documentation()
 
@@ -1141,7 +1222,6 @@ def generate_documentation():
     flavors = megalinter.flavor_factory.get_all_flavors()
     for flavor, flavor_info in flavors.items():
         generate_flavor_documentation(flavor, flavor_info, linters_tables_md)
-    # Automate generation of /docs items generated from README sections
     finalize_doc_build()
 
 
@@ -1313,16 +1393,17 @@ def generate_descriptor_documentation(descriptor):
 def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
     flavor_github_action = f"{ML_REPO}/flavors/{flavor_id}@{VERSION_V}"
     flavor_docker_image = f"{ML_DOCKER_IMAGE_WITH_HOST}-{flavor_id}:{VERSION_V}"
-    flavor_docker_image_dockerhub = (
-        f"docker.io/{ML_DOCKER_IMAGE}-{flavor_id}:{VERSION_V}"
-    )
-    docker_image_badge = (
-        f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
-        f"{ML_DOCKER_IMAGE}-{flavor_id}/{VERSION_V})"
-    )
-    docker_pulls_badge = (
-        f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/{ML_DOCKER_IMAGE}-{flavor_id})"
-    )
+    # Docker Hub (disabled)
+    # flavor_docker_image_dockerhub = (
+    #     f"docker.io/{ML_DOCKER_IMAGE}-{flavor_id}:{VERSION_V}"
+    # )
+    # docker_image_badge = (
+    #     f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
+    #     f"{ML_DOCKER_IMAGE}-{flavor_id}/{VERSION_V})"
+    # )
+    # docker_pulls_badge = (
+    #     f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/{ML_DOCKER_IMAGE}-{flavor_id})"
+    # )
     flavor_doc_md = [
         "---",
         f"title: {flavor_id} flavor in MegaLinter",
@@ -1331,9 +1412,9 @@ def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
         "---",
         f"# {flavor_id} MegaLinter Flavor",
         "",
-        docker_image_badge,
-        docker_pulls_badge,
-        "",
+        # docker_image_badge,
+        # docker_pulls_badge,
+        # "",
         "## Description",
         "",
         flavor["label"],
@@ -1345,7 +1426,7 @@ def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
         "- Docker images:",
         "",
         f"  - GitHub Packages: **{flavor_docker_image}**",
-        f"  - Docker Hub: **{flavor_docker_image_dockerhub}**",
+        # f"  - Docker Hub: **{flavor_docker_image_dockerhub}**",
         "",
         f"- [mega-linter-runner]({MKDOCS_URL_ROOT}/mega-linter-runner/): `mega-linter-runner --flavor {flavor_id}`",
         "",
@@ -1469,7 +1550,7 @@ def process_type(linters_by_type, type1, type_label, linters_tables_md):
 
 
 # Body of the documentation page of a linter, after its front matter. For a linter of a community
-# plugin (plugin = {"usage_md": [...], "audit": {...}}), the configuration JSON schema is not updated,
+# plugin (plugin = {"audit": {...}}), the configuration JSON schema is not updated,
 # and the sections built from MegaLinter files (version, help, flavors, default configuration and
 # ignore files, test logs, installation in the MegaLinter images) are replaced or skipped
 def build_linter_doc_body(linter, plugin=None):
@@ -1564,6 +1645,10 @@ def build_linter_doc_body(linter, plugin=None):
         linter_doc_md += [""]
         linter_doc_md += linter.linter_text.splitlines()
 
+    # How to fix its errors with a coding agent (community plugins have no fix guide)
+    if not is_plugin and getattr(linter, "disabled", False) is not True:
+        linter_doc_md += [""] + build_agent_fix_md(linter)
+
     # Linter-specific configuration
     linter_doc_md += ["", f"## {linter.linter_name} documentation", ""]
     # Linter URL & version
@@ -1592,9 +1677,20 @@ def build_linter_doc_body(linter, plugin=None):
     # Default rules
     if linter.config_file_name is not None and not is_plugin:
         config_file = f"TEMPLATES{os.path.sep}{linter.config_file_name}"
-        if os.path.isfile(f"{REPO_HOME}{os.path.sep}{config_file}"):
+        other_config_names = get_other_config_file_names(linter)
+        if other_config_names:
             linter_doc_md += [
-                f"  - If custom `{linter.config_file_name}` config file isn't found, "
+                f"- MegaLinter uses `{linter.config_file_name}` when found in the workspace "
+                f"or in its rules directories, otherwise the first of {other_config_names} found there"
+            ]
+        if os.path.isfile(f"{REPO_HOME}{os.path.sep}{config_file}"):
+            missing_config = (
+                "no custom config file is found"
+                if linter.config_file_names
+                else f"custom `{linter.config_file_name}` config file isn't found"
+            )
+            linter_doc_md += [
+                f"  - If {missing_config}, "
                 f"[{linter.config_file_name}]({TEMPLATES_URL_ROOT}/{linter.config_file_name}){{target=_blank}}"
                 " will be used"
             ]
@@ -1653,12 +1749,24 @@ def build_linter_doc_body(linter, plugin=None):
     else:
         logging.warning(f"Unable to find github repository for {linter.linter_name}")
     # Mega-linter variables
-    activation_url = MKDOCS_URL_ROOT + "/configuration/#activation-and-deactivation"
-    apply_fixes_url = MKDOCS_URL_ROOT + "/configuration/#apply-fixes"
+    activation_url = MKDOCS_URL_ROOT + "/config-activation/"
+    apply_fixes_url = MKDOCS_URL_ROOT + "/config-apply-fixes/"
+    if is_plugin:
+        enable_line = (
+            f"- With default activation, leave [ENABLE_LINTERS]({activation_url}) unset. "
+            "Listing only this linter turns off other default checks. "
+            "If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, "
+            f"keep existing and inherited entries and add `{linter.name}` to `ENABLE_LINTERS` if needed."
+        )
+    else:
+        enable_line = (
+            f"- Enable {linter.linter_name} by adding `{linter.name}` "
+            f"in [ENABLE_LINTERS variable]({activation_url})"
+        )
     linter_doc_md += [
         "## Configuration in MegaLinter",
         "",
-        f"- Enable {linter.linter_name} by adding `{linter.name}` in [ENABLE_LINTERS variable]({activation_url})",
+        enable_line,
         f"- Disable {linter.linter_name} by adding `{linter.name}` in [DISABLE_LINTERS variable]({activation_url})",
     ]
     if linter.cli_lint_fix_arg_name is not None:
@@ -2042,9 +2150,13 @@ def build_linter_doc_body(linter, plugin=None):
                     "description": (
                         f"{linter.name}: "
                         f"If the number of errors found is less than this value, {linter.name} doesn't "
-                        "make MegaLinter fail"
+                        "make MegaLinter fail. Set it to the current number of errors plus "
+                        "one to accept the errors you have today."
                     ),
-                    "title": f"{title_prefix}{linter.name}: Maximum number of errors allowed",
+                    "title": (
+                        f"{title_prefix}{linter.name}: Errors stop blocking "
+                        "when there are fewer than this number"
+                    ),
                 },
             ],
             [
@@ -2056,7 +2168,7 @@ def build_linter_doc_body(linter, plugin=None):
                         f"Maximum duration in seconds of the {linter.name} run. When elapsed, "
                         "the linter process and its child processes are killed and reported "
                         "as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS "
-                        "(default: 300). Set 0 to disable the timeout"
+                        f"(default: {linter.cli_lint_timeout_seconds}). Set 0 to disable the timeout"
                     ),
                     "title": f"{title_prefix}{linter.name}: Timeout in seconds",
                     "examples": [3600, 0],
@@ -2091,10 +2203,14 @@ def build_linter_doc_body(linter, plugin=None):
     )
 
     if linter.config_file_name is not None:
+        other_config_names = get_other_config_file_names(linter)
+        config_file_default = f"`{linter.config_file_name}`" + (
+            f", then {other_config_names}" if other_config_names else ""
+        )
         linter_doc_md += [
             f"| {linter.name}_CONFIG_FILE | {linter.linter_name} configuration file name</br>"
             f"Use `LINTER_DEFAULT` to let the linter find it | "
-            f"`{linter.config_file_name}` |",
+            f"{config_file_default} |",
             f"| {linter.name}_RULES_PATH | Path where to find linter configuration file | "
             + (
                 # MegaLinter has no default configuration file for the linters of plugins
@@ -2111,7 +2227,13 @@ def build_linter_doc_body(linter, plugin=None):
                         "type": "string",
                         "title": f"{title_prefix}{linter.name}: Custom config file name",
                         "default": linter.config_file_name,
-                        "description": f"{linter.name}: User custom config file name if different from default",
+                        "description": f"{linter.name}: User custom config file name if different from default"
+                        + (
+                            f" (without it, {other_config_names} are also searched after "
+                            f"`{linter.config_file_name}`)"
+                            if other_config_names
+                            else ""
+                        ),
                     },
                 ],
                 [
@@ -2129,12 +2251,13 @@ def build_linter_doc_body(linter, plugin=None):
     linter_doc_md += [
         f"| {linter.name}_DISABLE_ERRORS | Run linter but consider errors as warnings |"
         f" `{default_disable_errors}` |",
-        f"| {linter.name}_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed |"
+        f"| {linter.name}_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there "
+        f"are fewer than this number |"
         f" `0` |",
         f"| {linter.name}_TIMEOUT_SECONDS | Maximum duration in seconds of the linter run, "
         "after which the linter process and its child processes are killed and reported "
         "as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout |"
-        " `300` |",
+        f" `{linter.cli_lint_timeout_seconds}` |",
         f"| {linter.name}_CLI_EXECUTABLE | Override CLI executable |"
         f" `{str(linter.cli_executable)}` |",
     ]
@@ -2189,9 +2312,7 @@ def build_linter_doc_body(linter, plugin=None):
                     f"{install_link} |"
                 ]
     # Mega-linter flavors (a plugin is installed by MegaLinter when it loads it, in any flavor)
-    if is_plugin:
-        linter_doc_md += ["", "## Use this plugin", ""] + plugin["usage_md"]
-    else:
+    if not is_plugin:
         linter_doc_md += [
             "",
             "## MegaLinter Flavors",
@@ -2369,6 +2490,57 @@ AGENT_SKILLS_MARKER_START = "<!-- generated-descriptor-info-start -->"
 AGENT_SKILLS_MARKER_END = "<!-- generated-descriptor-info-end -->"
 
 
+# Box of a linter page: fix its errors with a coding agent, from its fix guide of the megalinter-fix
+# skill, and run it in native mode when it is fast enough for the agent loop
+def build_agent_fix_md(linter):
+    name = linter.linter_name
+    fix_guide_url = (
+        f"{ML_REPO_URL}/blob/{BRANCH}/skills/megalinter-fix/linters/"
+        f"{linter.name.lower()}.md"
+    )
+    if linter.cli_lint_fix_arg_name is not None or (
+        getattr(linter, "is_formatter", False) is True
+    ):
+        how = (
+            "it applies the safe fixes of the linter, "
+            "fixes the others from the rules documentation"
+        )
+    else:
+        how = "it fixes the errors from the rules documentation"
+    md = [
+        '<div class="ml-agent-fix" markdown>',
+        "",
+        f"**Fix {name} errors with your coding agent**",
+        "",
+        f'Ask your agent to _"fix the {name} errors"_. With the '
+        f"[MegaLinter plugin]({MKDOCS_URL_ROOT}/agent-plugins/), it follows the "
+        f"[{name} fix guide]({fix_guide_url}){{target=_blank}}: {how}, "
+        "and it asks you before disabling a rule.",
+    ]
+    native = getattr(linter, "native_install", None) or {}
+    if len(native.get("platforms", [])) > 0:
+        native_url = f"{MKDOCS_URL_ROOT}/install-native/"
+        speed = getattr(linter, "linter_speed", None)
+        if linter.cli_lint_mode == "project" or (speed is not None and speed <= 2):
+            reason = (
+                "it scans the whole repository"
+                if linter.cli_lint_mode == "project"
+                else "it is one of the slower linters"
+            )
+            md += [
+                "",
+                f"{name} also runs [without Docker]({native_url}), but {reason}: "
+                "it is usually left to CI, where every pull request is checked.",
+            ]
+        else:
+            md += [
+                "",
+                f"{name} runs [without Docker]({native_url}): add `{linter.name}` to "
+                "`NATIVE_LINTERS` so your agent checks its changes in seconds.",
+            ]
+    return md + ["", "</div>"]
+
+
 def build_agent_skills_descriptor_info_md(linter):
     lang_lower, linter_name_lower, _descriptor_label = get_linter_base_info(linter)
     doc_url = f"{MKDOCS_URL_ROOT}/descriptors/{lang_lower}_{linter_name_lower}/"
@@ -2392,9 +2564,15 @@ def build_agent_skills_descriptor_info_md(linter):
     else:
         md += ["- Auto-fix support: no (errors must be fixed manually)"]
     if linter.config_file_name is not None:
+        other_config_names = get_other_config_file_names(linter)
         md += [
             f"- Configuration file: `{linter.config_file_name}` "
-            f"(custom path can be defined with `{key}_CONFIG_FILE`)"
+            + (
+                f"(else {other_config_names}, in that order; "
+                if other_config_names
+                else "("
+            )
+            + f"custom path can be defined with `{key}_CONFIG_FILE`)"
         ]
     if linter.ignore_file_name is not None:
         md += [f"- Ignore file: `{linter.ignore_file_name}`"]
@@ -2534,9 +2712,10 @@ def generate_agent_skills_fix_files():
 
 
 def build_flavors_md_table(filter_linter_name=None, replace_link=False):
+    # Docker Hub (disabled): add the column "Info"
     md_table = [
-        "| <!-- --> | Flavor | Description | Embedded linters | Info |",
-        "| :------: | :----- | :---------- | :--------------: | ---: |",
+        "| <!-- --> | Flavor | Description | Embedded linters |",
+        "| :------: | :----- | :---------- | :--------------: |",
     ]
     icon_html = icon(
         f"{DOCS_URL_RAW_ROOT}/assets/images/mega-linter-square.png",
@@ -2552,11 +2731,12 @@ def build_flavors_md_table(filter_linter_name=None, replace_link=False):
         + count_active_linters(linters_by_type["tooling_format"])
         + count_active_linters(linters_by_type["other"])
     )
-    docker_image_badge = f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/{ML_DOCKER_IMAGE}/{VERSION_V})"
-    docker_pulls_badge = f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/{ML_DOCKER_IMAGE})"
+    # Docker Hub (disabled): add {docker_image_badge} {docker_pulls_badge} in the column "Info"
+    # docker_image_badge = f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/{ML_DOCKER_IMAGE}/{VERSION_V})"
+    # docker_pulls_badge = f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/{ML_DOCKER_IMAGE})"
     md_line_all = (
         f"| {icon_html} | [all]({MKDOCS_URL_ROOT}/supported-linters/) | "
-        f"Default MegaLinter Flavor | {str(linters_number)} | {docker_image_badge} {docker_pulls_badge} |"
+        f"Default MegaLinter Flavor | {str(linters_number)} |"
     )
     md_table += [md_line_all]
     all_flavors = megalinter.flavor_factory.get_all_flavors()
@@ -2575,17 +2755,18 @@ def build_flavors_md_table(filter_linter_name=None, replace_link=False):
         ):
             continue
         flavor_doc_url = f"{DOCS_URL_FLAVORS_ROOT}/{flavor_id}.md"
-        docker_image_badge = (
-            f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
-            f"{ML_DOCKER_IMAGE}-{flavor_id}/{VERSION_V})"
-        )
-        docker_pulls_badge = (
-            f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/"
-            f"{ML_DOCKER_IMAGE}-{flavor_id})"
-        )
+        # Docker Hub (disabled): add {docker_image_badge} {docker_pulls_badge} in the column "Info"
+        # docker_image_badge = (
+        #     f"![Docker Image Size (tag)]({BASE_SHIELD_IMAGE_LINK}/"
+        #     f"{ML_DOCKER_IMAGE}-{flavor_id}/{VERSION_V})"
+        # )
+        # docker_pulls_badge = (
+        #     f"![Docker Pulls]({BASE_SHIELD_COUNT_LINK}/"
+        #     f"{ML_DOCKER_IMAGE}-{flavor_id})"
+        # )
         md_line = (
             f"| {icon_html} | [{flavor_id}]({doc_url(flavor_doc_url)}) |"
-            f" {flavor['label']} | {str(linters_number)} | {docker_image_badge} {docker_pulls_badge} |"
+            f" {flavor['label']} | {str(linters_number)} |"
         )
         if replace_link is True:
             md_line = (
@@ -2652,29 +2833,84 @@ def plugin_sarif_cell(result):
     return "❌"
 
 
-# Build plugins table from .automation/plugins.yml and the results of the plugins audit
-def build_plugins_md_table():
-    plugins = read_plugins_catalog()
+# (category label, plugins) of each category having plugins, sorted by name
+def plugins_by_category(plugins):
+    by_category = []
+    for category, label in plugin_trust.PLUGIN_CATEGORIES.items():
+        category_plugins = sorted(
+            [plugin for plugin in plugins if plugin["category"] == category],
+            key=lambda plugin: plugin["name"].lower(),
+        )
+        if category_plugins:
+            by_category.append((label, category_plugins))
+    return by_category
+
+
+# Live badge: the audit does not store values changing every day
+def plugin_badge(kind, label, repository, link=""):
+    return (
+        f"[![{label}](https://img.shields.io/{kind}/{repository}?cacheSeconds=3600)]"
+        f"(https://github.com/{repository}{link})"
+    )
+
+
+def plugin_flags_cell(result):
+    if "flags" not in result:
+        return plugin_trust.TRUST_FLAGS["repository_unknown"]["label"]
+    labels = [plugin_trust.TRUST_FLAGS[flag]["label"] for flag in result["flags"]]
+    return ", ".join(labels) or "None found"
+
+
+# One table per category, from .automation/plugins.yml and the results of the plugins audit.
+# compact: tables of README.md
+def build_plugins_md_tables(compact=False):
     audit = plugin_audit.load_audit_file(PLUGINS_AUDIT_FILE)
-    md_table = [
-        "| Name | Description | Maintainer (community) | Native | SARIF | Checks |",
-        "| :----- | :---------- | :--------------: | :---: | :---: | :---: |",
-    ]
-    for plugin in plugins:
-        result = audit.get(plugin["name"])
-        if result is None:
-            name_cell = f"[**{plugin['name']}**]({plugin['docUrl']})"
-            native_cell = sarif_cell = status_cell = ""
+    lines = []
+    for label, plugins in plugins_by_category(read_plugins_catalog()):
+        lines += ["", f"### {label}", ""]
+        if compact:
+            lines += [
+                "| Name | Description | Created | Stars | Points to check |",
+                "| :--- | :---------- | :-----: | :---: | :-------------- |",
+            ]
         else:
-            name_cell = f"[**{plugin['name']}**]({plugin_page_url(plugin)})"
-            native_cell = plugin_native_cell(result, compact=True)
-            sarif_cell = plugin_sarif_cell(result)
-            status_cell = PLUGIN_STATUS_LABELS[result["status"]]
-        md_table += [
-            f"| {name_cell} | {plugin['description']} | {plugin['author']} | "
-            f"{native_cell} | {sarif_cell} | {status_cell} |",
-        ]
-    return md_table
+            lines += [
+                "| Name | Description | Maintainer (community) | Created | Stars "
+                "| Points to check | Descriptor |",
+                "| :--- | :---------- | :--------------------: | :-----: | :---: "
+                "| :-------------- | :--------: |",
+            ]
+        for plugin in plugins:
+            result = audit.get(plugin["name"]) or {}
+            info = result.get("repository_info") or {}
+            page_url = plugin["docUrl"]
+            if result:
+                page_url = (
+                    f"{MKDOCS_URL_ROOT}/plugins/"
+                    f"{plugin_audit.plugin_slug(plugin['name'])}/"
+                    if compact
+                    else plugin_page_url(plugin)
+                )
+            repository = info.get("name") or plugin_audit.github_repository(
+                plugin["pluginUrl"]
+            )
+            stars = (
+                plugin_badge("github/stars", "GitHub stars", repository)
+                if repository
+                else ""
+            )
+            cells = [f"[**{plugin['name']}**]({page_url})", plugin["description"]]
+            if not compact:
+                cells.append(plugin["author"])
+            cells += [
+                info.get("created_at", "")[:7],
+                stars,
+                plugin_flags_cell(result),
+            ]
+            if not compact:
+                cells.append(PLUGIN_STATUS_LABELS.get(result.get("status"), ""))
+            lines.append(f"| {' | '.join(cells)} |")
+    return lines + [""]
 
 
 # Values read from a community plugin descriptor: rendered as plain text, never as markdown or HTML
@@ -2744,8 +2980,9 @@ def plugin_linter_md(key, linter):
 
 
 PLUGIN_NATIVE_NOTE = (
-    "> **Native mode does not run plugins yet**: this section shows what the plugin declares "
-    "for native mode."
+    "> **Native mode** ignores `PLUGINS` by default. With "
+    "[explicit repository trust](../install-native.md#security-model), "
+    "MegaLinter loads the descriptor but never runs the plugin's install commands."
 )
 # Keys of a plugin descriptor rendered in code blocks or inline code, never as markdown
 PLUGIN_CODE_KEYS = [
@@ -2850,17 +3087,109 @@ def build_plugin_linters(plugin, result):
     return [linter for linter in linters if linter.name in result["linters"]]
 
 
-def plugin_usage_md(plugin, result):
-    url = (result or {}).get("raw_url") or plugin["pluginUrl"]
+def plugin_danger_md(plugin):
     return [
-        "Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. "
-        "MegaLinter installs the plugin when it starts, whatever the flavor:",
+        '!!! danger "Community plugin: use it at your own risk"',
+        "",
+        f"    {PLUGIN_TRUST_DISCLAIMER}",
+        "",
+        "    Being listed here is not an endorsement. Read "
+        "[Risks of community plugins](../plugins.md#risks-of-community-plugins) first.",
+        "",
+        f"    This plugin is maintained by {plugin['author']}.",
+        "",
+    ]
+
+
+# Facts about the repository of the plugin, and points to check before using it
+def plugin_trust_md(result):
+    lines = ["## Before using this plugin", ""]
+    info = result.get("repository_info")
+    if info is not None:
+        repository = info["name"]
+        owner = repository.split("/")[0]
+        license_id = info["license"]
+        if license_id == "NOASSERTION":
+            license_id = "Not recognized by GitHub"
+        lines += [
+            "These facts are about the repository hosting the plugin descriptor, which may not "
+            "be the one of the linter it runs.",
+            "",
+            "| Repository | " + f"[{repository}](https://github.com/{repository}) |",
+            "| :--------- | :----- |",
+            f"| Created | {info['created_at']} |",
+            f"| Owner | [{owner}](https://github.com/{owner}) ({info['owner_type']}, on GitHub "
+            f"since {info['owner_created_at']}) |",
+            f"| License | {license_id or 'None found'} |",
+            "| Activity | "
+            + plugin_badge(
+                "github/last-commit", "GitHub last commit", repository, "/commits"
+            )
+            + " |",
+            "| Popularity | "
+            + plugin_badge("github/stars", "GitHub stars", repository)
+            + " "
+            + plugin_badge("github/forks", "GitHub forks", repository, "/forks")
+            + " "
+            + plugin_badge(
+                "github/contributors",
+                "GitHub contributors",
+                repository,
+                "/graphs/contributors",
+            )
+            + " |",
+        ]
+        if info["scorecard"]:
+            lines.append(
+                "| Security practices | [![OpenSSF Scorecard]"
+                f"(https://api.scorecard.dev/projects/github.com/{repository}/badge)]"
+                f"(https://scorecard.dev/viewer/?uri=github.com/{repository}) |"
+            )
+        lines.append("")
+    lines += ["### Points to check", ""]
+    for flag in result.get("flags", ["repository_unknown"]):
+        definition = plugin_trust.TRUST_FLAGS[flag]
+        lines.append(f"- **{definition['label']}**: {definition['description']}")
+        if flag == "unverified_install":
+            # 2 spaces: mdx_truly_sane_lists does not nest a list indented by 4
+            lines += [
+                f"  - {plugin_trust.INSTALL_FINDINGS[finding]}"
+                for finding in result["install_findings"]
+            ]
+    if result.get("flags") == []:
+        lines.append("- No point found by the automatic checks")
+    return lines + [
+        "",
+        "These points come from automatic checks. **A plugin without any of them is not proven "
+        "to be safe**: read its descriptor and its install commands.",
+        "",
+    ]
+
+
+def plugin_usage_md(plugin, result):
+    raw_url = ((result or {}).get("raw_url") or plugin["pluginUrl"]).replace("`", "")
+    pinned_url = (result or {}).get("pinned_url")
+    lines = [
+        "Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. "
+        "In Docker, MegaLinter installs the plugin at startup. "
+        "Standalone single-linter images skip plugins.",
         "",
         "```yaml",
         "PLUGINS:",
-        f"  - {url.replace('`', '')}",
+        f"  - {(pinned_url or raw_url).replace('`', '')}",
         "```",
     ]
+    if pinned_url and pinned_url != raw_url:
+        lines += [
+            "",
+            "This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can "
+            "not change without you knowing it. Review the changes before moving to another "
+            "commit. What the install commands download is not pinned by this URL.",
+            "",
+            f"The descriptor followed by the catalog is [{raw_url}]({raw_url}): with this URL, "
+            "you run every change of its author, without review.",
+        ]
+    return lines
 
 
 def get_plugin_install_md(linter, linter_audit):
@@ -2891,9 +3220,13 @@ def get_plugin_install_md(linter, linter_audit):
     ]
     native_status = (linter_audit or {}).get("native", {}).get("status")
     if native_status not in ["ok", "partial"]:
-        lines += ["Not available: see the MegaLinter checks of the plugin."]
+        lines += [
+            "Native installation details are unavailable for this linter. "
+            "See [MegaLinter checks](#megalinter-checks)."
+        ]
         return lines
     spec = spec_from_linter(linter)
+    lines += ["The plugin declares the following installation details:", ""]
     return lines + get_native_install_md(vars(linter), linter.name, spec)
 
 
@@ -2908,6 +3241,20 @@ def shift_md_headings(lines):
             line = "#" + line
         shifted.append(line)
     return shifted
+
+
+def insert_before_first_h2(lines, section):
+    split = "\n".join(lines).split("\n")
+    in_fence = False
+    for index, line in enumerate(split):
+        if line.lstrip().startswith(("```", "~~~")):
+            in_fence = not in_fence
+        elif not in_fence and line.startswith("## "):
+            before = split[:index]
+            if before and before[-1] != "":
+                before += [""]
+            return before + section + split[index:]
+    return split + [""] + section
 
 
 def plugin_checks_md(result):
@@ -2972,10 +3319,7 @@ def build_plugin_linter_bodies(plugin, result):
         try:
             body = build_linter_doc_body(
                 linter,
-                plugin={
-                    "usage_md": plugin_usage_md(plugin, result),
-                    "audit": result["linters"].get(linter.name),
-                },
+                plugin={"audit": result["linters"].get(linter.name)},
             )
         except Exception as e:
             logging.warning(
@@ -3017,21 +3361,25 @@ def build_plugin_doc_md(plugin, result):
         "<!-- markdownlint-disable MD013 MD033 MD041 MD046 -->",
         "<!-- Generated by .automation/build.py, please do not update manually -->",
     ]
-    intro = [
-        f"> **Community plugin**: {PLUGIN_TRUST_DISCLAIMER} "
-        f"This plugin is maintained by {plugin['author']}: report its problems on "
-        f"{report_link}, not to MegaLinter.",
-        "",
+    intro = plugin_danger_md(plugin) + [
         plugin["description"],
         "",
         f"- Documentation: [{plugin['docUrl']}]({plugin['docUrl']})",
         f"- Descriptor: [{plugin['pluginUrl']}]({plugin['pluginUrl']})",
         f"- Maintainer: {plugin['author']}",
+        f"- Problems: report them on {report_link}, not to MegaLinter",
         "",
     ]
+    if result is not None:
+        intro += plugin_missing_notice(result)
+    usage = (
+        plugin_trust_md(result or {})
+        + ["## Use this plugin", ""]
+        + plugin_usage_md(plugin, result)
+        + [""]
+    )
     if result is None:
-        lines += [f"# {name}", ""] + intro
-        lines += ["## Use this plugin", ""] + plugin_usage_md(plugin, result) + [""]
+        lines += [f"# {name}", ""] + intro + usage
         lines += [
             "## MegaLinter checks",
             "",
@@ -3039,8 +3387,6 @@ def build_plugin_doc_md(plugin, result):
             "",
         ]
         return "\n".join(lines)
-    # The details of the checks are at the bottom of the page: a notice links to them
-    intro += plugin_missing_notice(result)
     bodies = build_plugin_linter_bodies(plugin, result)
     if len(bodies) == 1:
         # The header of the linter (title, banner, badges) is the title of the page
@@ -3049,18 +3395,17 @@ def build_plugin_doc_md(plugin, result):
         rest = body[header_size:]
         if rest and rest[0] == "":
             rest = rest[1:]
-        lines += body[:header_size] + [""] + intro + rest + [""]
+        # The usage section follows the text of the linter, before its first section
+        lines += body[:header_size] + [""] + intro
+        lines += insert_before_first_h2(rest, usage) + [""]
     else:
-        lines += [f"# {name}", ""] + intro
+        lines += [f"# {name}", ""] + intro + usage
         for _linter, body in bodies:
             lines += shift_md_headings(body) + [""]
-        if not bodies:
-            lines += ["## Use this plugin", ""] + plugin_usage_md(plugin, result)
-            lines += [""]
-            if result.get("linters"):
-                lines += ["## Linters", ""]
-                for key, linter in sorted(result["linters"].items()):
-                    lines += plugin_linter_md(key, linter)
+        if not bodies and result.get("linters"):
+            lines += ["## Linters", ""]
+            for key, linter in sorted(result["linters"].items()):
+                lines += plugin_linter_md(key, linter)
     lines += plugin_checks_md(result)
     lines += [
         "### Plugin authors",
@@ -3088,7 +3433,13 @@ def generate_plugins_documentation():
             f"{DOCS_PLUGINS_DIR}/{slug}.md", "w", encoding="utf-8", newline="\n"
         ) as f:
             f.write(build_plugin_doc_md(plugin, audit.get(plugin["name"])))
-        nav_lines.append(f'      - {json.dumps(plugin["name"])}: "plugins/{slug}.md"')
+    for label, category_plugins in plugins_by_category(plugins):
+        nav_lines.append(f"      - {json.dumps(label)}:")
+        nav_lines += [
+            f'          - {json.dumps(plugin["name"])}: '
+            f'"plugins/{plugin_audit.plugin_slug(plugin["name"])}.md"'
+            for plugin in category_plugins
+        ]
     for page in glob.glob(f"{DOCS_PLUGINS_DIR}/*.md"):
         if os.path.basename(page) not in page_names:
             os.remove(page)
@@ -3106,7 +3457,7 @@ def generate_plugins_documentation():
         newline="\n",
     ) as f:
         f.write(json.dumps(dict(sorted(doc_pages.items())), indent=2) + "\n")
-    logging.info(f"Generated {len(nav_lines)} plugin pages in {DOCS_PLUGINS_DIR}")
+    logging.info(f"Generated {len(page_names)} plugin pages in {DOCS_PLUGINS_DIR}")
 
 
 def update_mkdocs_and_workflow_yml_with_flavors():
@@ -3167,6 +3518,16 @@ def get_linter_base_info(linter):
         else f"**{linter.descriptor_id}**"
     )
     return lang_lower, linter_name_lower, descriptor_label
+
+
+# Other configuration file names searched after config_file_name, as markdown
+def get_other_config_file_names(linter):
+    other_names = [
+        f"`{name}`"
+        for name in (getattr(linter, "config_file_names", None) or [])
+        if name != linter.config_file_name
+    ]
+    return ", ".join(other_names)
 
 
 def get_install_md(item):
@@ -3996,84 +4357,158 @@ def copy_md_file(source_file, target_file):
         f.write(f"{comment}\n{content}")
 
 
-def move_to_file(file_path, start, end, target_file, keep_in_source=False):
-    # Read in the file
-    file_content = Path(file_path).read_text(encoding="utf-8")
-    # Replace the target string
-    replacement_content = ""
-    replacement = f"{start}\n{replacement_content}\n{end}"
-    regex = rf"{start}([\s\S]*?){end}"
-    bracket_contents = re.findall(regex, file_content, re.DOTALL)
-    if bracket_contents:
-        bracket_content = bracket_contents[0]
-    else:
-        bracket_content = ""
-    if keep_in_source is False:
-        file_content = re.sub(
-            regex, replacement, file_content, count=1, flags=re.DOTALL
+# Introduction of the README, and description of the documentation site
+def update_welcome_phrase(linters_by_type):
+    welcome_phrase = (
+        "MegaLinter is an **open-source** tool for **CI/CD workflows** "
+        + "that analyzes the **consistency of your "
+        + "code**, **IaC**, **configuration**, and **scripts** in your repository "
+        + "to **ensure all your project sources are clean and formatted**, no matter which IDE or toolbox is used by "
+        + "your developers. Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
+        + f"Supports [**{count_active_linters(linters_by_type['language'])}** languages]"
+        + f"({DOCS_URL_ROOT}/supported-linters.md#languages), "
+        + f"[**{count_active_linters(linters_by_type['format'])}** formats]"
+        + f"({DOCS_URL_ROOT}/supported-linters.md#formats), "
+        + f"[**{count_active_linters(linters_by_type['tooling_format'])}** tooling formats]"
+        + f"({DOCS_URL_ROOT}/supported-linters.md#tooling-formats), "
+        + "and is **ready to use out of the box** as a GitHub Action or with any CI system. "
+        + "It is **highly configurable** and **free for all uses**.\n\n"
+        + "MegaLinter has **native integrations** with popular CI/CD tools, and is "
+        + "**the guardrail your [coding agents](https://megalinter.io/latest/coding-agents/) need**, "
+        + "checking their changes in seconds and guiding their fixes.\n\n"
+        + logo_rows_html(f"{DOCS_URL_ROOT}/", f"{DOCS_URL_RAW_ROOT}/")
+    )
+    # Update README.md file
+    replace_in_file(
+        f"{REPO_HOME}/README.md",
+        "<!-- welcome-phrase-start -->",
+        "<!-- welcome-phrase-end -->",
+        welcome_phrase,
+    )
+    # Update mkdocs.yml file
+    replace_in_file(
+        f"{REPO_HOME}/mkdocs.yml",
+        "# site_description-start",
+        "# site_description-end",
+        "site_description: " + md_to_text(welcome_phrase.replace("\n", "")),
+    )
+
+
+# Generated block of a page of /docs: the links to the files of the repository become relative
+def replace_in_doc_page(page, marker, content):
+    replace_in_file(
+        f"{REPO_HOME}/docs/{page}.md",
+        f"<!-- {marker}-start -->",
+        f"<!-- {marker}-end -->",
+        content.replace(DOCS_URL_ROOT + "/", ""),
+    )
+
+
+def logo_row_html(items, link_root, image_root, folder):
+    return (
+        '<div align="center">\n'
+        + "\n".join(
+            f'<a href="{link_root}{doc_page}"><img src="{image_root}assets/icons/{folder}/{icon}.png" '
+            + f'alt="{label}" height="40" style="height:40px;vertical-align:middle;margin:4px" '
+            # off-glb: the documentation lightbox would wrap the image in a second link
+            + 'class="off-glb"></a>'
+            for icon, label, doc_page in items
         )
-    # Write the file out again
-    Path(file_path).write_text(file_content, encoding="utf-8")
-    logging.info("Updated " + file_path + " between " + start + " and " + end)
-    if "<!-- install-" in start or "<!-- config-" in start:
-        bracket_content = (
-            bracket_content.replace("####", "#TWO#")
-            .replace("###", "#ONE#")
-            .replace("#TWO#", "##")
-            .replace("#ONE#", "#")
+        + "\n</div>\n\n"
+    )
+
+
+# CI integrations and coding agents: links and images absolute in the README, relative in /docs
+def logo_rows_html(link_root, image_root):
+    return logo_row_html(
+        INTEGRATION_LOGOS, link_root, image_root, "integrations"
+    ) + logo_row_html(
+        [(icon, label, "coding-agents.md") for icon, label in AGENT_LOGOS],
+        link_root,
+        image_root,
+        "agents",
+    )
+
+
+# Blocks of the home page (docs/index.md) that follow the linters and the integrations
+def generate_home_page(linters_by_type):
+    home_page = "index"
+    linters_number = sum(
+        count_active_linters(linters_by_type[linter_type])
+        for linter_type in ["language", "format", "tooling_format", "other"]
+    )
+    languages_number = count_active_linters(linters_by_type["language"])
+    formats_number = count_active_linters(linters_by_type["format"])
+    tooling_formats_number = count_active_linters(linters_by_type["tooling_format"])
+    replace_in_doc_page(
+        home_page,
+        "home-counts",
+        f"**{linters_number} linters** for "
+        f"[**{languages_number} languages**](supported-linters.md#languages), "
+        f"[**{formats_number} formats**](supported-linters.md#formats) and "
+        f"[**{tooling_formats_number} tooling formats**](supported-linters.md#tooling-formats), "
+        "in one open-source tool. Run it in your CI, on your machine, "
+        "or let your coding agent run it and fix what it finds.",
+    )
+    with open(f"{REPO_HOME}/docs/used-by-stats.md", "r", encoding="utf-8") as f:
+        used_by_stats = f.read()
+    stats = [
+        (str(linters_number), "linters, and your own with plugins"),
+        (
+            str(languages_number),
+            f"languages, and {formats_number + tooling_formats_number} file formats",
+        ),
+        (re.search(r"pulls-([^-]+)-blue", DOCKER_PULLS_BADGE).group(1), "Docker pulls"),
+    ]
+    used_by_total = USED_BY_TOTAL_REGEX.search(used_by_stats)
+    if used_by_total is None:
+        logging.warning(
+            "No Used by badge in docs/used-by-stats.md: home page figure skipped"
         )
     else:
-        bracket_content = (
-            bracket_content.replace("####", "#THREE#")
-            .replace("###", "#TWO#")
-            .replace("##", "#ONE#")
-            .replace("#THREE#", "###")
-            .replace("#TWO#", "##")
-            .replace("#ONE#", "#")
+        stats.append((f"{int(used_by_total.group('total')):,}", "repositories use it"))
+    replace_in_doc_page(
+        home_page,
+        "home-stats",
+        '<div class="ml-stats" markdown="0">\n'
+        + "\n".join(
+            f'<div class="ml-stat"><strong>{value}</strong><span>{label}</span></div>'
+            for value, label in stats
         )
-
-    if not os.path.isfile(target_file):
-        mdl_disable = "<!-- markdownlint-disable MD013 -->"
-        comment = f"<!-- {'@'}generated by .automation/build.py, please don't update manually -->"
-        with open(target_file, "w", encoding="utf-8") as file2:
-            file2.write(
-                f"{mdl_disable}\n{comment}\n{start}\n{bracket_content}\n{end}\n"
-            )
-    else:
-        replace_in_file(target_file, start, end, bracket_content)
+        + "\n</div>",
+    )
+    replace_in_doc_page(home_page, "home-logos", logo_rows_html("", ""))
+    replace_in_doc_page(home_page, "home-users", used_by_carousel_html(used_by_stats))
 
 
-def replace_full_url_links(target_file, full_url__base, shorten_url=""):
-    with open(target_file, "r+", encoding="utf-8") as f:
-        content = f.read()
-        f.seek(0)
-        f.truncate()
-        f.write(content.replace(full_url__base, shorten_url))
-
-
-def replace_anchors_by_links(file_path, moves):
-    file_content = Path(file_path).read_text(encoding="utf-8")
-    file_content_new = file_content
-    for move in moves:
-        file_content_new = file_content_new.replace(f"(#{move})", f"({move}.md)")
-    for pair in [
-        ["languages", "supported-linters.md#languages"],
-        ["formats", "supported-linters.md#formats"],
-        ["tooling-formats", "supported-linters.md#tooling-formats"],
-        ["other", "supported-linters.md#other"],
-        ["apply-fixes", "config-apply-fixes.md"],
-        ["installation", "install-assisted.md"],
-        ["configuration", "config-file.md"],
-        ["activation-and-deactivation", "config-activation.md"],
-        ["filter-linted-files", "config-filtering.md"],
-        ["pre-commands", "config-precommands.md"],
-        ["post-commands", "config-postcommands.md"],
-        ["environment-variables-security", "config-variables-security.md"],
-    ]:
-        file_content_new = file_content_new.replace(f"(#{pair[0]})", f"({pair[1]})")
-    if file_content_new != file_content:
-        Path(file_path).write_text(file_content_new, encoding="utf-8")
-        logging.info(f"Updated links in {file_path}")
+# Most starred repository of each organization of USED_BY_ORGANIZATIONS using MegaLinter, in the
+# order of USED_BY_ORGANIZATIONS, scrolled twice in a row so the CSS animation loops without a jump
+def used_by_carousel_html(used_by_stats):
+    best_repos = {}
+    for match in USED_BY_STATS_ROW_REGEX.finditer(used_by_stats):
+        owner = match.group("owner")
+        if owner in USED_BY_ORGANIZATIONS and owner not in best_repos:
+            best_repos[owner] = match
+    items = []
+    for owner, label in USED_BY_ORGANIZATIONS.items():
+        if owner not in best_repos:
+            continue
+        match = best_repos[owner]
+        items.append(
+            f'<a class="ml-user" href="{match.group("url")}" target="_blank" '
+            f'title="{owner}/{match.group("repo")} ({int(match.group("stars"))} stars)">'
+            f'<img src="{match.group("avatar")}?s=96&v=4" alt="" loading="lazy">'
+            f"<span>{html_escape(label)}</span></a>"
+        )
+    track = "\n".join(items)
+    return (
+        '<div class="ml-users" markdown="0">\n<div class="ml-users-track">\n'
+        + track
+        # inert: the copy only makes the loop seamless, it is neither focused nor read
+        + '\n<div class="ml-users-copy" aria-hidden="true" inert>\n'
+        + track
+        + "\n</div>\n</div>\n</div>"
+    )
 
 
 # Apply descriptor JSON Schema to every descriptor file
@@ -4217,138 +4652,26 @@ def validate_sarif_support():
         )
 
 
-# README.md sections copied into their own page of /docs
-README_DOC_SECTIONS = [
-    "quick-start",
-    "coding-agents",
-    "supported-linters",
-    # 'languages',
-    # 'format',
-    # 'tooling-formats',
-    # 'other',
-    "install-agent-skills",
-    "agent-plugins",
-    "install-assisted",
-    "install-version",
-    "install-github",
-    "install-gitlab",
-    "install-azure",
-    "install-bitbucket",
-    "install-jenkins",
-    "install-concourse",
-    "install-drone",
-    "install-docker",
-    "install-locally",
-    "config-file",
-    "config-variables",
-    "config-activation",
-    "config-filtering",
-    "config-apply-fixes",
-    "config-linters",
-    "config-precommands",
-    "config-postcommands",
-    "config-variables-security",
-    "config-cli-lint-mode",
-    "reporters",
-    "flavors",
-    "badge",
-    "plugins",
-    "articles",
-    "frequently-asked-questions",
-    "how-to-contribute",
-    "special-thanks",
-    "license",
-    "mega-linter-vs-super-linter",
-]
+# Every active linter must be able to count its errors
+def validate_errors_count_support():
+    linters = megalinter.linter_factory.list_linters_without_errors_count(
+        {"request_id": "build"}
+    )
+    for linter in linters:
+        logging.error(
+            f"{linter.name} can not count its errors: declare cli_lint_errors_count "
+            "with regex_number, regex_count or regex_sum and cli_lint_errors_regex, "
+            "with sarif_conversion when the conversion to SARIF reads its default "
+            "output, or with single_error when a failure has nothing to count "
+            "(only a disabled linter is exempt)"
+        )
+    if len(linters) > 0:
+        raise ValueError(
+            "Errors have been found in errors count declarations, please check logs"
+        )
 
 
 def finalize_doc_build():
-    # Copy README.md into /docs/index.md
-    target_file = f"{REPO_HOME}{os.path.sep}docs{os.path.sep}index.md"
-    copy_md_file(
-        f"{REPO_HOME}{os.path.sep}README.md",
-        target_file,
-    )
-    # README.md has no level 1 heading, so the doc engine builds the home page
-    # title from the file name ("Index"). Front matter makes it "Home" again.
-    with open(target_file, "r+", encoding="utf-8") as f:
-        index_content = f.read()
-        f.seek(0)
-        f.truncate()
-        f.write(f"---\ntitle: Home\n---\n{index_content}")
-    # Split README sections into individual files
-    moves = README_DOC_SECTIONS
-    for move in moves:
-        section_page_md_file = f"{REPO_HOME}{os.path.sep}docs{os.path.sep}{move}.md"
-        move_to_file(
-            target_file,
-            f"<!-- {move}-section-start -->",
-            f"<!-- {move}-section-end -->",
-            section_page_md_file,
-            move in ["supported-linters", "demo"],
-        )
-        replace_anchors_by_links(section_page_md_file, moves)
-        replace_full_url_links(section_page_md_file, DOCS_URL_ROOT + "/", "")
-
-    # Replace hardcoded links into relative links
-    replace_full_url_links(target_file, DOCS_URL_ROOT + "/", "")
-    logging.info(f"Copied and updated {target_file}")
-    # Add header intro
-    replace_in_file(
-        target_file,
-        "<!-- header-intro-start -->",
-        "<!-- header-intro-end -->",
-        "<h2>Verify your code consistency with an open-source tool.<br/>"
-        + 'Powered by <a href="https://www.ox.security/?ref=megalinter" target="_blank">OX Security</a>.</h2>',
-    )
-    # Add header badges
-    replace_in_file(
-        target_file,
-        "<!-- mega-linter-badges-start -->",
-        "<!-- mega-linter-badges-end -->",
-        """![GitHub release](https://img.shields.io/github/v/release/oxsecurity/megalinter?sort=semver&color=%23FD80CD)
-[![Docker Pulls](https://img.shields.io/badge/docker%20pulls-29.8M-blue?color=%23FD80CD)](https://megalinter.io/flavors/)
-[![Downloads/week](https://img.shields.io/npm/dw/mega-linter-runner.svg?color=%23FD80CD)](https://npmjs.org/package/mega-linter-runner)
-[![Coding Agents](https://img.shields.io/badge/Coding%20Agents-compatible-%23FD80CD?logo=githubcopilot&logoColor=white)](https://megalinter.io/latest/coding-agents/)
-[![GitHub stars](https://img.shields.io/github/stars/oxsecurity/megalinter?cacheSeconds=3600&color=%23FD80CD)](https://github.com/oxsecurity/megalinter/stargazers/)
-[![Dependents](https://img.shields.io/static/v1?label=Used%20by&message=2180&color=%23FD80CD&logo=slickpic)](https://github.com/oxsecurity/megalinter/network/dependents)
-[![GitHub contributors](https://img.shields.io/github/contributors/oxsecurity/megalinter.svg?color=%23FD80CD)](https://github.com/oxsecurity/megalinter/graphs/contributors/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square&color=%23FD80CD)](http://makeapullrequest.com)""",  # noqa: E501
-    )
-
-    # Remove TOC in target file
-    replace_in_file(
-        target_file,
-        "<!-- mega-linter-title-start -->",
-        "<!-- mega-linter-title-end -->",
-        "",
-    )
-    replace_in_file(
-        target_file,
-        "<!-- table-of-contents-start -->",
-        "<!-- table-of-contents-end -->",
-        "",
-    )
-    replace_in_file(
-        target_file,
-        "<!-- configuration-section-start -->",
-        "<!-- configuration-section-end -->",
-        "",
-    )
-    replace_in_file(
-        target_file,
-        "<!-- installation-section-start -->",
-        "<!-- installation-section-end -->",
-        "",
-    )
-    # Remove link to online doc
-    replace_in_file(
-        target_file,
-        "<!-- online-doc-start -->",
-        "<!-- online-doc-end -->",
-        "",
-    )
-    replace_anchors_by_links(target_file, moves)
     # Copy mega-linter-runner/README.md into /docs/mega-linter-runner.md
     target_file_readme_runner = (
         f"{REPO_HOME}{os.path.sep}docs{os.path.sep}mega-linter-runner.md"
@@ -4732,14 +5055,9 @@ def generate_documentation_all_linters():
         logging.warning("Error during process: Don't regenerate list of linters")
         return
 
-    # Write referring linters to README
+    # Write referring linters in the articles page
     hearth_linters_md_str = "\n".join(hearth_linters_md)
-    replace_in_file(
-        f"{REPO_HOME}/README.md",
-        "<!-- referring-linters-start -->",
-        "<!-- referring-linters-end -->",
-        hearth_linters_md_str,
-    )
+    replace_in_doc_page("articles", "referring-linters", hearth_linters_md_str)
 
     # Write in file
     with open(REPO_HOME + "/docs/all_linters.md", "w", encoding="utf-8") as outfile:
@@ -5202,6 +5520,36 @@ def generate_version():
     repo.create_tag(RELEASE_TAG)
 
 
+# The auto-update pull request is the only one that commits a recalculated page: its commit date
+# is the date of the last refresh, whatever other commits (formatters, fixes) touched the file.
+# A shallow clone without such a commit returns False, like a page never refreshed
+def dependents_info_is_fresh() -> bool:
+    try:
+        last_refresh = git.Repo(REPO_HOME).git.log(
+            "-1",
+            "--format=%ct",
+            "--grep=^\\[automation\\] Auto-update linters",
+            "--",
+            "docs/used-by-stats.md",
+        )
+    except git.GitError as e:
+        logging.warning(f"Unable to read the last dependents info refresh: {e}")
+        return False
+    if last_refresh.strip() == "":
+        logging.info("No previous dependents info refresh found: recalculating")
+        return False
+    age_days = (time.time() - int(last_refresh)) / 86400
+    if age_days >= DEPENDENTS_MAX_AGE_DAYS:
+        logging.info(
+            f"Dependents info refreshed {age_days:.1f} days ago (>= {DEPENDENTS_MAX_AGE_DAYS}): recalculating"
+        )
+        return False
+    logging.info(
+        f"Dependents info refreshed {age_days:.1f} days ago (< {DEPENDENTS_MAX_AGE_DAYS}): skipping the recalculation"
+    )
+    return True
+
+
 def update_dependents_info():
     logging.info("Updating dependents info…")
     command = [
@@ -5365,10 +5713,19 @@ if __name__ == "__main__":
         validate_descriptors()
         validate_native_install()
         validate_sarif_support()
+        validate_errors_count_support()
         if UPDATE_DEPENDENTS is True:
-            update_dependents_info()
+            if FORCE_UPDATE_DEPENDENTS is True:
+                logging.info(
+                    "Dependents info refresh forced by FORCE_UPDATE_DEPENDENTS"
+                )
+                update_dependents_info()
+            elif dependents_info_is_fresh() is False:
+                update_dependents_info()
+        update_renovate_alpine_branch()
         generate_all_flavors()
         generate_linter_dockerfiles()
+        generate_linters_ci_map()
         generate_linter_test_classes()
         if UPDATE_DOC is True:
             logging.info("Running documentation generators…")

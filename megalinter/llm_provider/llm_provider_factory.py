@@ -54,6 +54,7 @@ class LLMProviderFactory:
             # Load configuration using the provider's own method
             config = provider.load_config(request_id)
             provider.config = config
+            provider.quiet_noisy_loggers()
 
             if provider.initialize():
                 return provider

@@ -12,7 +12,7 @@ import time
 import unittest
 from unittest.mock import MagicMock, patch
 
-from megalinter import config
+from megalinter import config, linter_processes
 from megalinter.Linter import DEFAULT_LINTER_TIMEOUT_SECONDS, Linter
 
 
@@ -36,6 +36,7 @@ def build_linter(request_id, workspace="."):
     linter.sarif_default_output_file = None
     linter.unsecured_env_variables = []
     linter.tips = []
+    linter.cli_lint_timeout_seconds = DEFAULT_LINTER_TIMEOUT_SECONDS
     linter.timeout_seconds = None
     linter.timeout_config_var = None
     # Pre-computed env so execute_lint_command doesn't call config.build_env
@@ -54,6 +55,19 @@ class LinterTimeoutConfigTest(unittest.TestCase):
         linter.load_timeout_config()
         self.assertEqual(linter.timeout_seconds, DEFAULT_LINTER_TIMEOUT_SECONDS)
         self.assertEqual(linter.timeout_config_var, "LINTER_TIMEOUT_SECONDS (default)")
+
+    def test_default_timeout_of_the_descriptor(self):
+        linter = build_linter(self.request_id)
+        linter.cli_lint_timeout_seconds = 900
+        linter.load_timeout_config()
+        self.assertEqual(linter.timeout_seconds, 900)
+        self.assertEqual(
+            linter.timeout_config_var, "REPOSITORY_CHECKOV_TIMEOUT_SECONDS (default)"
+        )
+        # The value of the user wins, even when it is lower
+        config.set(self.request_id, "LINTER_TIMEOUT_SECONDS", "60")
+        linter.load_timeout_config()
+        self.assertEqual(linter.timeout_seconds, 60)
 
     def test_zero_disables_timeout_globally(self):
         config.set(self.request_id, "LINTER_TIMEOUT_SECONDS", "0")
@@ -230,18 +244,44 @@ class LinterTimeoutExecutionTest(unittest.TestCase):
         self.assertIn("partial output before kill", return_stdout)
         self.assertIn("Timed out after 1 seconds and was killed", return_stdout)
 
-    def test_non_posix_kills_direct_child_only(self):
-        # Fallback outside POSIX: no process group, direct child kill only
+    def test_windows_kills_whole_process_tree(self):
+        # No process group on Windows: taskkill /T, then the direct child in any case
         linter = build_linter(self.request_id)
         linter.timeout_seconds = 1
-        fake_process = self._fake_timed_out_process((None, None))
-        return_stdout, popen_mock, killpg_mock = self._run_timed_out_subprocess(
-            linter, fake_process, "nt"
-        )
-        self.assertNotIn("start_new_session", popen_mock.call_args.kwargs)
-        killpg_mock.assert_not_called()
-        fake_process.kill.assert_called_once()
-        self.assertIn("Timed out after 1 seconds and was killed", return_stdout)
+        for error in (None, FileNotFoundError("taskkill.exe")):
+            with self.subTest(error=error):
+                fake_process = self._fake_timed_out_process((None, None))
+                # Windows refuses to stop a process that taskkill is already ending
+                fake_process.kill.side_effect = PermissionError("Access is denied")
+                known_when_killed = []
+
+                def taskkill(
+                    *_args,
+                    process=fake_process,
+                    known=known_when_killed,
+                    result=error,
+                    **_kwargs,
+                ):
+                    known.append(process in linter_processes.RUNNING)
+                    if result is not None:
+                        raise result
+
+                with patch(
+                    "megalinter.linter_processes.subprocess.run", side_effect=taskkill
+                ) as run_mock:
+                    return_stdout, popen_mock, killpg_mock = (
+                        self._run_timed_out_subprocess(linter, fake_process, "nt")
+                    )
+                self.assertEqual(
+                    ["/PID", "4242", "/T", "/F"], run_mock.call_args.args[0][1:]
+                )
+                # An interruption during taskkill must still find the linter
+                self.assertEqual([True], known_when_killed)
+                self.assertNotIn(fake_process, linter_processes.RUNNING)
+                self.assertNotIn("start_new_session", popen_mock.call_args.kwargs)
+                killpg_mock.assert_not_called()
+                fake_process.kill.assert_called_once()
+                self.assertIn("Timed out after 1 seconds and was killed", return_stdout)
 
 
 if __name__ == "__main__":

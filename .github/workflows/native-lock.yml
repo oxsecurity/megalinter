@@ -4,7 +4,8 @@ on:
   # Locks are regenerated when the descriptors change (linter or runtime version bump, new linter),
   # on a feature branch of this repository: the locks are committed on the branch.
   # On main, the "Auto-Update Linters" workflow refreshes them, in its own pull request: Renovate
-  # branches are skipped here, their locks are refreshed there after the merge
+  # branches are skipped here, their locks are refreshed there after the merge (and
+  # native-lock-pr.yml fails their pull request when a lock can not be generated)
   push:
     branches-ignore:
       - "main"
@@ -81,7 +82,7 @@ jobs:
       - name: Commit locks on the branch
         # Locks generated successfully are kept even when some linters failed (the run stays red)
         if: ${{ !cancelled() && github.ref != 'refs/heads/main' }}
-        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           branch: ${{ github.ref_name }}
           file_pattern: "megalinter/descriptors/native-locks/**"
@@ -91,7 +92,7 @@ jobs:
 
       - name: Create Pull Request
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
-        uses: peter-evans/create-pull-request@15733dbdfeedb4f7fdb73d13c6f5ac83b710fab8 # v8.1.2
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           # SECURITY NOTE: see auto-update-linters.yml (PAT only used so that the pull request triggers the CI)
           token: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}

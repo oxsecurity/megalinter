@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/spell_vale/>
 - Official documentation: <https://vale.sh/>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.vale.ini` (custom path can be defined with `SPELL_VALE_CONFIG_FILE`)
+- Configuration file: `.vale.ini` (else `vale.ini`, `_vale.ini`, in that order; custom path can be defined with `SPELL_VALE_CONFIG_FILE`)
 - Rules index: <https://vale.sh/hub/>
 - Rules configuration: <https://vale.sh/explorer/>
 - How to disable rules inline: <https://vale.sh/docs/topics/vocab/>

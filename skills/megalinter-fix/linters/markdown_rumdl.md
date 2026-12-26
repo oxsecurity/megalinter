@@ -6,10 +6,11 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/markdown_rumdl/>
 - Official documentation: <https://github.com/rvben/rumdl>
 - Auto-fix support: **yes** — add `MARKDOWN_RUMDL` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter MARKDOWN_RUMDL --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `.rumdl.toml` (custom path can be defined with `MARKDOWN_RUMDL_CONFIG_FILE`)
+- Configuration file: `.rumdl.toml` (else `rumdl.toml`, in that order; custom path can be defined with `MARKDOWN_RUMDL_CONFIG_FILE`)
 - Rules index: <https://github.com/rvben/rumdl/blob/main/docs/RULES.md>
 - Rules configuration: <https://github.com/rvben/rumdl/blob/main/docs/global-settings.md>
 - How to disable rules inline: <https://github.com/rvben/rumdl/blob/main/docs/inline-configuration.md>
+- Error line format (regex): `(?m)^.+?:[0-9]+:[0-9]+:? \[[^\]\n]+\] (?!.*\[fixed\]\s*$)`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `MARKDOWN_RUMDL` to fully disable this linter
   - `MARKDOWN_RUMDL_DISABLE_ERRORS: true`: keep the linter active but non-blocking

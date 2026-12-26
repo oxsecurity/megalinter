@@ -17,12 +17,23 @@ description: How to use ruff-format (configure, ignore files, ignore errors, hel
 - **Zero Configuration**: Works out of the box with sensible defaults, or customize via pyproject.toml
 - **Incremental Formatting**: Built-in caching avoids re-formatting unchanged files for maximum efficiency
 
+<div class="ml-agent-fix" markdown>
+
+**Fix ruff-format errors with your coding agent**
+
+Ask your agent to _"fix the ruff-format errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [ruff-format fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_ruff_format.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+ruff-format runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHON_RUFF_FORMAT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## ruff-format documentation
 
-- Version in MegaLinter: **0.17.5**
+- Version in MegaLinter: **0.17.7**
 - Visit [Official Web Site](https://github.com/astral-sh/ruff#readme){target=_blank}
 - See [How to configure ruff-format rules](https://docs.astral.sh/ruff/configuration/){target=_blank}
-  - If custom `.ruff.toml` config file isn't found, [.ruff.toml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.ruff.toml){target=_blank} will be used
+- MegaLinter uses `.ruff.toml` when found in the workspace or in its rules directories, otherwise the first of `ruff.toml` found there
+  - If no custom config file is found, [.ruff.toml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.ruff.toml){target=_blank} will be used
 - See [How to disable ruff-format rules in files](https://docs.astral.sh/ruff/linter/#error-suppression){target=_blank}
 - See [Index of problems detected by ruff-format](https://docs.astral.sh/ruff/rules/){target=_blank}
 
@@ -30,8 +41,8 @@ description: How to use ruff-format (configure, ignore files, ignore errors, hel
 
 ## Configuration in MegaLinter
 
-- Enable ruff-format by adding `PYTHON_RUFF_FORMAT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable ruff-format by adding `PYTHON_RUFF_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable ruff-format by adding `PYTHON_RUFF_FORMAT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable ruff-format by adding `PYTHON_RUFF_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                        | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -47,10 +58,10 @@ description: How to use ruff-format (configure, ignore files, ignore errors, hel
 | PYTHON_RUFF_FORMAT_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
 | PYTHON_RUFF_FORMAT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
 | PYTHON_RUFF_FORMAT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling PYTHON_RUFF_FORMAT and its pre/post commands                                                                                                                                                               | None                                            |
-| PYTHON_RUFF_FORMAT_CONFIG_FILE                  | ruff-format configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                  | `.ruff.toml`                                    |
+| PYTHON_RUFF_FORMAT_CONFIG_FILE                  | ruff-format configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                  | `.ruff.toml`, then `ruff.toml`                  |
 | PYTHON_RUFF_FORMAT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | PYTHON_RUFF_FORMAT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `true`                                          |
-| PYTHON_RUFF_FORMAT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| PYTHON_RUFF_FORMAT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | PYTHON_RUFF_FORMAT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | PYTHON_RUFF_FORMAT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['ruff']`                                      |
 
@@ -67,12 +78,12 @@ Use ruff-format in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                     | Embedded linters |                                                                                                                                                                                             Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                       |       135        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages |       100        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a>      | [formatters](https://megalinter.io/beta/flavors/formatters/) | Contains only formatters                        |        21        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-formatters/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-formatters) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)         | Optimized for PYTHON based projects             |        71        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages |        97        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a>      | [formatters](https://megalinter.io/beta/flavors/formatters/) | Contains only formatters                        |        20        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)         | Optimized for PYTHON based projects             |        69        |
 
 ## Behind the scenes
 
@@ -164,11 +175,11 @@ For help with a specific command, see: `ruff help <command>`.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=ruff
-ARG PIP_RUFF_VERSION=0.17.5
+ARG PIP_RUFF_VERSION=0.17.7
 ```
 
 - PIP packages (Python):
-  - [ruff==0.17.5](https://pypi.org/project/ruff/0.17.5)
+  - [ruff==0.17.7](https://pypi.org/project/ruff/0.17.7)
 
 ### Installation without Docker (native mode)
 
@@ -194,7 +205,7 @@ NATIVE_LINTERS: [PYTHON_RUFF_FORMAT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_RUFF_FORMAT"
     uv venv "$INSTALL_DIR" --python ">=3.7"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ruff==0.17.5"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ruff==0.17.7"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -203,7 +214,7 @@ NATIVE_LINTERS: [PYTHON_RUFF_FORMAT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/PYTHON_RUFF_FORMAT"
     uv venv "$INSTALL_DIR" --python ">=3.7"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ruff==0.17.5"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ruff==0.17.7"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

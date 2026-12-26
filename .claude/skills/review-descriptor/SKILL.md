@@ -35,6 +35,7 @@ For each linter entry, audit against the **full property list** below. Report a 
 - [ ] `supported_cli_lint_modes` — all modes the linter supports (must include `cli_lint_mode`); each listed mode gets its own success/failure test, so don't declare a mode the tool can't actually run in
 - [ ] `config_file_name` — set if linter uses a config file
 - [ ] `cli_config_arg_name` — set if config file is used
+- [ ] `cli_arguments_file_prefix` — set if the tool can read its arguments from a file, one per line (check its documentation or source)
 - [ ] `cli_lint_fix_arg_name` — set if linter supports auto-fix
 - [ ] `cli_lint_fix_remove_args` — set if fix mode requires removing args (e.g., `--check`)
 - [ ] `ignore_file_name` + `cli_lint_ignore_arg_name` — set if linter has ignore files
@@ -45,8 +46,9 @@ For each linter entry, audit against the **full property list** below. Report a 
 - [ ] `cli_help_arg_name` — set if not `--help`
 
 ## 4. Error Parsing
-- [ ] `cli_lint_errors_count` — set (`regex_count`, `regex_number`, `regex_sum`, `total_lines`, or `sarif`)
-- [ ] `cli_lint_errors_regex` — set and matches actual linter output format
+- [ ] `cli_lint_errors_count` — mandatory unless `disabled: true` (`regex_count`, `regex_number`, `regex_sum`, `total_lines`, `sarif`, `sarif_conversion` or `single_error`), see `.claude/rules/descriptors.md` → "Counting Errors"
+- [ ] `cli_lint_errors_regex` — set for the `regex_*` methods and matches actual linter output format
+- [ ] `cli_lint_errors_levels` — set when the linter also fails because of its warnings or notes, so that the number is the same with SARIF
 
 ## 5. SARIF Support
 - [ ] `can_output_sarif: true` (mandatory unless `disabled: true`): `cli_sarif_args` with `{{SARIF_OUTPUT_FILE}}` when the linter outputs SARIF, otherwise `sarif_text_regex` / `sarif_unified_diff` / `sarif_whole_output`

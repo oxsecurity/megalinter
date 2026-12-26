@@ -20,6 +20,8 @@ linters:
         - .markdownlint.yml
         - .markdownlintrc
         - .markdownlintignore
+      config_path_properties:
+        - extends
     can_output_sarif: true
     cli_sarif_args:
       - "--json"
@@ -61,6 +63,11 @@ linters:
     cli_lint_mode_project_extra_args_after:
       - .
     config_file_name: .markdownlint.json
+    config_file_names:
+      - .markdownlint.jsonc
+      - .markdownlint.json
+      - .markdownlint.yaml
+      - .markdownlint.yml
     cli_lint_fix_arg_name: "--fix"
     cli_lint_errors_count: total_lines
     common_linter_errors:
@@ -81,7 +88,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=markdownlint-cli
-          ARG NPM_MARKDOWNLINT_CLI_VERSION=0.50.0
+          ARG NPM_MARKDOWNLINT_CLI_VERSION=0.50.1
       npm:
         - markdownlint-cli@${NPM_MARKDOWNLINT_CLI_VERSION}
     supported_platforms:
@@ -140,6 +147,11 @@ linters:
     cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround for MegaLinter
     cli_lint_fix_remove_args:
       - "--check"
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_text_regex: "^- (?P<path>.+)$"
     sarif_text_default_level: note
@@ -178,6 +190,13 @@ linters:
           url: https://github.com/darkriszty/MarkdownTablePrettify-VSCodeExt
   # rumdl
   - linter_name: rumdl
+    # With --fix, the summary does not give the number of remaining issues
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^.+?:[0-9]+:[0-9]+:? \[[^\]\n]+\] (?!.*\[fixed\]\s*$)'
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     is_formatter: true
     activation_rules:
@@ -207,6 +226,9 @@ linters:
     linter_rules_configuration_url: https://github.com/rvben/rumdl/blob/main/docs/global-settings.md
     linter_rules_inline_disable_url: https://github.com/rvben/rumdl/blob/main/docs/inline-configuration.md
     config_file_name: .rumdl.toml
+    config_file_names:
+      - .rumdl.toml
+      - rumdl.toml
     test_folder: markdown_rumdl
     test_variables:
       MARKDOWN_DEFAULT_STYLE: rumdl
@@ -235,7 +257,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=rumdl
-          ARG PIP_RUMDL_VERSION=0.3.4
+          ARG PIP_RUMDL_VERSION=0.4.2
       pip:
         - rumdl==${PIP_RUMDL_VERSION}
     supported_platforms:

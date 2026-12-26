@@ -3,8 +3,9 @@
 # Prune GHA caches to stay under the 10 GB per-repo limit.               #
 #                                                                        #
 # Daily sweep — catch orphan branches and enforce a soft-limit eviction  #
-# of oldest non-main caches. PR builds are read-only (no cache-to), so  #
-# no PR-scoped caches are ever written and no per-PR cleanup is needed.  #
+# of oldest non-main caches. PR builds are read-only (no cache-to, and   #
+# the Trivy cache is only restored), so no PR-scoped caches are written. #
+# Only the newest Trivy database cache (trivy-db-cache.yml) is kept.     #
 ##########################################################################
 name: "Cache cleanup"
 
@@ -67,6 +68,24 @@ jobs:
               echo "  failed to delete id=${id}"
             fi
           }
+
+          # Pass 0: only trivy-db-cache.yml saves the Trivy database cache,
+          # on main. Keep its newest entry; delete the older ones and any
+          # entry of another ref (each one is a 1 GB copy).
+          newest_trivy=$(jq -r '
+            [ .[] | select(.ref == "refs/heads/main" and (.key | startswith("cache-trivy-"))) ]
+            | sort_by(.created_at) | last | .id // empty
+          ' <<<"$caches_json")
+          while IFS=$'\t' read -r id key ref size; do
+            [[ -z "$id" ]] && continue
+            delete_cache "$id" "stale Trivy cache ${ref}" "$key" "$size"
+          done < <(jq -r --arg keep "$newest_trivy" '
+            .[] | select((.key | startswith("cache-trivy-")) and ((.id | tostring) != $keep))
+            | [.id, .key, .ref, .size_in_bytes] | @tsv
+          ' <<<"$caches_json")
+          caches_json=$(jq --arg keep "$newest_trivy" '
+            [ .[] | select((.key | startswith("cache-trivy-") | not) or ((.id | tostring) == $keep)) ]
+          ' <<<"$caches_json")
 
           # Pass 1: drop caches tied to closed PRs or vanished branches.
           while IFS=$'\t' read -r id key ref size _; do

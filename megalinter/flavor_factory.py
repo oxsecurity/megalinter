@@ -165,12 +165,13 @@ def get_megalinter_flavor_suggestions(active_linters):
 
     results = []
 
-    # Propose user to request a new flavor for the list of linters
-    new_flavor_linters = filter(
-        lambda linter: linter.ignore_for_flavor_suggestions is False,
-        active_linters,
-    )
-    new_flavor_linters_names = map(lambda linter: linter.name, new_flavor_linters)
+    # Propose user to request a new flavor for the list of linters.
+    # A list, not a lazy iterator: the JSON reporter serializes it after removing linter fields
+    new_flavor_linters_names = [
+        linter.name
+        for linter in active_linters
+        if linter.ignore_for_flavor_suggestions is False
+    ]
     results += [{"new_flavor_linter_names": new_flavor_linters_names}]
 
     if len(matching_flavors) > 0:

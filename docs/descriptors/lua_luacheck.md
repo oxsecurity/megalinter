@@ -23,6 +23,16 @@ description: How to use luacheck (configure, ignore files, ignore errors, help &
 - **Project-wide config files** using `.luacheckrc`
 - **Detailed error reporting** with line numbers and suggestions
 
+<div class="ml-agent-fix" markdown>
+
+**Fix luacheck errors with your coding agent**
+
+Ask your agent to _"fix the luacheck errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [luacheck fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/lua_luacheck.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+luacheck runs [without Docker](https://megalinter.io/beta/install-native/): add `LUA_LUACHECK` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## luacheck documentation
 
 - Version in MegaLinter: **1.2.0**
@@ -36,8 +46,8 @@ description: How to use luacheck (configure, ignore files, ignore errors, help &
 
 ## Configuration in MegaLinter
 
-- Enable luacheck by adding `LUA_LUACHECK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable luacheck by adding `LUA_LUACHECK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable luacheck by adding `LUA_LUACHECK` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable luacheck by adding `LUA_LUACHECK` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                  | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |-------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -55,7 +65,7 @@ description: How to use luacheck (configure, ignore files, ignore errors, help &
 | LUA_LUACHECK_CONFIG_FILE                  | luacheck configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                     | `.luacheckrc`                                   |
 | LUA_LUACHECK_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | LUA_LUACHECK_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| LUA_LUACHECK_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| LUA_LUACHECK_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | LUA_LUACHECK_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | LUA_LUACHECK_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['luacheck']`                                  |
 
@@ -75,9 +85,9 @@ Use luacheck in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 

@@ -6,11 +6,12 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/repository_secretlint/>
 - Official documentation: <https://github.com/secretlint/secretlint>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.secretlintrc.json` (custom path can be defined with `REPOSITORY_SECRETLINT_CONFIG_FILE`)
+- Configuration file: `.secretlintrc.json` (else `.secretlintrc.yaml`, `.secretlintrc.yml`, `.secretlintrc.js`, `.secretlintrc`, in that order; custom path can be defined with `REPOSITORY_SECRETLINT_CONFIG_FILE`)
 - Ignore file: `.secretlintignore`
 - Rules index: <https://github.com/secretlint/secretlint#rule-packages>
 - Rules configuration: <https://github.com/secretlint/secretlint#configuration>
 - How to ignore files and directories: <https://github.com/secretlint/secretlint/blob/master/docs/configuration.md#secretlintignore>
+- Error line format (regex): `[0-9]+ problems? \(([0-9]+) errors?`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `REPOSITORY_SECRETLINT` to fully disable this linter
   - `REPOSITORY_SECRETLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

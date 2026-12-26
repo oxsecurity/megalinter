@@ -38,7 +38,7 @@ Keeping `.tofu` as the only default leaves `.tf` free for a future `terraform va
 
 Mind that the extensions select the **directories** to validate, not the files to report on. `tofu validate` always validates a whole module, so once a directory has been selected, every `.tf` and `.tofu` file it contains is parsed and can produce diagnostics.
 
-Do not add **`.tfvars`**, even though [tofu fmt](https://megalinter.io/latest/descriptors/terraform_tofu_fmt/) does format those files. `tofu validate` ignores variable definition files entirely, including auto-loaded ones, so a `.tfvars` file can never produce a diagnostic here. Worse, a directory holding only `.tfvars` files is an *empty directory* for OpenTofu, and `validate` reports it as valid: adding the extension would run a pointless initialization in every variables folder and report a misleading success.
+Do not add **`.tfvars`**, even though [tofu fmt](https://megalinter.io/latest/descriptors/terraform_tofu_fmt/) does format those files. `tofu validate` ignores variable definition files entirely, including auto-loaded ones, so a `.tfvars` file can never produce a diagnostic here. Worse, a directory holding only `.tfvars` files is an _empty directory_ for OpenTofu, and `validate` reports it as valid: adding the extension would run a pointless initialization in every variables folder and report a misleading success.
 
 ## Module initialization
 
@@ -68,9 +68,19 @@ TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS:
 
 Initialization writes a `.terraform` directory in every analyzed module directory, as any OpenTofu run does. Add `.terraform` to `EXCLUDED_DIRECTORIES` when your repository vendors modules there and you do not want their configuration validated as modules of their own.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix tofu-validate errors with your coding agent**
+
+Ask your agent to _"fix the tofu-validate errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [tofu-validate fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tofu_validate.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+tofu-validate runs [without Docker](https://megalinter.io/beta/install-native/): add `TERRAFORM_TOFU_VALIDATE` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## tofu-validate documentation
 
-- Version in MegaLinter: **1.13.2**
+- Version in MegaLinter: **1.13.13**
 - Visit [Official Web Site](https://opentofu.org/docs/cli/commands/validate/){target=_blank}
 - See [How to disable tofu-validate rules in files](https://opentofu.org/docs/language/expressions/custom-conditions/){target=_blank}
 - See [Index of problems detected by tofu-validate](https://opentofu.org/docs/cli/commands/validate/){target=_blank}
@@ -79,8 +89,8 @@ Initialization writes a `.terraform` directory in every analyzed module director
 
 ## Configuration in MegaLinter
 
-- Enable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                            | Description                                                                                                                                                                                                         | Default value                           |
 |-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------|
@@ -96,7 +106,7 @@ Initialization writes a `.terraform` directory in every analyzed module director
 | TERRAFORM_TOFU_VALIDATE_POST_COMMANDS               | List of bash commands to run after the linter                                                                                                                                                                       | None                                    |
 | TERRAFORM_TOFU_VALIDATE_UNSECURED_ENV_VARIABLES     | List of env variables explicitly not filtered before calling TERRAFORM_TOFU_VALIDATE and its pre/post commands                                                                                                      | None                                    |
 | TERRAFORM_TOFU_VALIDATE_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                                 |
-| TERRAFORM_TOFU_VALIDATE_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                     |
+| TERRAFORM_TOFU_VALIDATE_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                                     |
 | TERRAFORM_TOFU_VALIDATE_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                   |
 | TERRAFORM_TOFU_VALIDATE_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['tofu']`                              |
 
@@ -113,11 +123,11 @@ Use tofu-validate in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |                                                                                                                                                                                           Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       135        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |       100        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        58        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
+|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        |
 
 ## Behind the scenes
 
@@ -193,7 +203,7 @@ Global options (use these before the subcommand, if any)
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=ghcr.io/opentofu/opentofu
-ARG TERRAFORM_TOFU_FMT_VERSION=1.13.2-minimal
+ARG TERRAFORM_TOFU_FMT_VERSION=1.13.13-minimal
 FROM ghcr.io/opentofu/opentofu:${TERRAFORM_TOFU_FMT_VERSION} AS opentofu
 COPY --link --from=opentofu /usr/local/bin/tofu /usr/bin/
 ```
@@ -222,9 +232,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_linux_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_linux_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -233,9 +243,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_arm64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_linux_arm64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_arm64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_linux_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -244,9 +254,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_darwin_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_darwin_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -255,9 +265,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_arm64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_darwin_arm64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_arm64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_darwin_arm64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -266,9 +276,9 @@ NATIVE_LINTERS: [TERRAFORM_TOFU_VALIDATE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TOFU_VALIDATE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_windows_amd64.zip &&
-      unzip -q "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/tofu_1.13.9_windows_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_windows_amd64.zip &&
+      unzip -q "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/tofu_1.13.11_windows_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

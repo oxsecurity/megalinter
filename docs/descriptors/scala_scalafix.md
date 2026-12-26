@@ -20,6 +20,16 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 
 **Note**: In MegaLinter, only syntactic rules are applied as there is no prior compilation or semantic database generation. Semantic options cannot be used in this context.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix scalafix errors with your coding agent**
+
+Ask your agent to _"fix the scalafix errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [scalafix fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/scala_scalafix.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+scalafix runs [without Docker](https://megalinter.io/beta/install-native/): add `SCALA_SCALAFIX` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## scalafix documentation
 
 - Version in MegaLinter: **0.14.10**
@@ -33,8 +43,8 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 
 ## Configuration in MegaLinter
 
-- Enable scalafix by adding `SCALA_SCALAFIX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable scalafix by adding `SCALA_SCALAFIX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable scalafix by adding `SCALA_SCALAFIX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable scalafix by adding `SCALA_SCALAFIX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                    | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -52,7 +62,7 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 | SCALA_SCALAFIX_CONFIG_FILE                  | scalafix configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                     | `.scalafix.conf`                                |
 | SCALA_SCALAFIX_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | SCALA_SCALAFIX_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| SCALA_SCALAFIX_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| SCALA_SCALAFIX_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | SCALA_SCALAFIX_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | SCALA_SCALAFIX_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['scalafix']`                                  |
 
@@ -60,9 +70,9 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 
@@ -257,10 +267,15 @@ ENV PATH="$JAVA_HOME/bin:${PATH}"
 # renovate: datasource=github-tags depName=scalacenter/scalafix
 ARG SCALA_SCALAFIX_VERSION=0.14.10
 # renovate: datasource=github-tags depName=coursier/coursier
-ARG SCALA_COURSIER_VERSION=2.1.26
+ARG SCALA_COURSIER_VERSION=2.1.27
 RUN curl --retry-all-errors --retry 10 -fLo /tmp/coursier https://github.com/coursier/coursier/releases/download/v${SCALA_COURSIER_VERSION}/coursier.jar && \
     chmod +x /tmp/coursier && \
-    /tmp/coursier install scalafix:${SCALA_SCALAFIX_VERSION} --quiet --install-dir /usr/bin && \
+    for attempt in 1 2 3 4; do \
+      /tmp/coursier install scalafix:${SCALA_SCALAFIX_VERSION} --quiet --install-dir /usr/bin && break; \
+      if [ "$attempt" = 4 ]; then exit 1; fi; \
+      echo "coursier install of scalafix failed (attempt $attempt/4), retrying in 90s"; \
+      sleep 90; \
+    done && \
     rm -rf /tmp/coursier /root/.cache
 
 ```

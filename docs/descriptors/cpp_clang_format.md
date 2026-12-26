@@ -18,6 +18,16 @@ description: How to use clang-format (configure, ignore files, ignore errors, he
 - **Git Integration**: Built-in tools for formatting only changed lines in git commits and diffs
 - **In-Place Editing**: Can modify files directly or output formatted code to stdout
 
+<div class="ml-agent-fix" markdown>
+
+**Fix clang-format errors with your coding agent**
+
+Ask your agent to _"fix the clang-format errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [clang-format fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/cpp_clang_format.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+clang-format runs [without Docker](https://megalinter.io/beta/install-native/): add `CPP_CLANG_FORMAT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## clang-format documentation
 
 - Version in MegaLinter: **22.1.3**
@@ -30,10 +40,10 @@ description: How to use clang-format (configure, ignore files, ignore errors, he
 
 ## Configuration in MegaLinter
 
-- Enable clang-format by adding `CPP_CLANG_FORMAT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable clang-format by adding `CPP_CLANG_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable clang-format by adding `CPP_CLANG_FORMAT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable clang-format by adding `CPP_CLANG_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `CPP_CLANG_FORMAT` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `CPP_CLANG_FORMAT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                     | Description                                                                                                                                                                                                         | Default value                                                                         |
 |----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
@@ -50,7 +60,7 @@ description: How to use clang-format (configure, ignore files, ignore errors, he
 | CPP_CLANG_FORMAT_CONFIG_FILE                 | clang-format configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                             | `.clang-format`                                                                       |
 | CPP_CLANG_FORMAT_RULES_PATH                  | Path where to find linter configuration file                                                                                                                                                                        | Workspace folder, then MegaLinter default rules                                       |
 | CPP_CLANG_FORMAT_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                                                                               |
-| CPP_CLANG_FORMAT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                                                                   |
+| CPP_CLANG_FORMAT_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                                                                                   |
 | CPP_CLANG_FORMAT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                                                                 |
 | CPP_CLANG_FORMAT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['clang-format']`                                                                    |
 
@@ -67,10 +77,10 @@ Use clang-format in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description                       | Embedded linters |                                                                                                                                                                                   Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:----------------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor         |       135        |             ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/beta/flavors/c_cpp/)   | Optimized for pure C/C++ projects |        60        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-c_cpp/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-c_cpp) |
+|                                                                         <!-- -->                                                                         | Flavor                                               | Description                       | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:----------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor         |       129        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/beta/flavors/c_cpp/)   | Optimized for pure C/C++ projects |        58        |
 
 ## Behind the scenes
 

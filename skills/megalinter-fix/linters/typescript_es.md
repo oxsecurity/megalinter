@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/typescript_eslint/>
 - Official documentation: <https://typescript-eslint.io/>
 - Auto-fix support: **yes** — add `TYPESCRIPT_ES` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter TYPESCRIPT_ES --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `eslint.config.js` (custom path can be defined with `TYPESCRIPT_ES_CONFIG_FILE`)
+- Configuration file: `eslint.config.js` (else `eslint.config.mjs`, `eslint.config.cjs`, in that order; custom path can be defined with `TYPESCRIPT_ES_CONFIG_FILE`)
 - Rules index: <https://typescript-eslint.io/rules/>
 - Rules configuration: <https://typescript-eslint.io/getting-started/#configuration-values>
 - How to disable rules inline: <https://eslint.org/docs/latest/use/configure/rules#disabling-rules>

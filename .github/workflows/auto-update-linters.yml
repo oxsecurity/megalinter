@@ -24,8 +24,8 @@ concurrency:
 jobs:
 
   # Audits the community plugins of .automation/plugins.yml: build_help_versions generates their
-  # documentation pages from the results. Read-only and without secrets: it only downloads the
-  # public plugin descriptors. When it fails, the committed results are used
+  # documentation pages from the results. Read-only: it only downloads the public plugin
+  # descriptors and the public data of their repositories. When it fails, the committed results are used
   plugins_audit:
     name: Audit community plugins
     runs-on: ubuntu-latest
@@ -45,6 +45,8 @@ jobs:
       - name: Install MegaLinter
         run: python -m pip install -e . jsonschema
       - name: Audit plugins
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Rate limit of the GitHub API
         run: python .automation/plugins_audit.py
       - name: Upload audit results
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -84,6 +86,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+
+      # build.py recalculates the GitHub dependents info only when no [automation] Auto-update
+      # linters commit changed docs/used-by-stats.md during the last 7 days (dependents_info_is_fresh).
+      # Without this history, it recalculates
+      - name: Fetch the last days of git history
+        continue-on-error: true
+        env:
+          GITHUB_SHA_TO_FETCH: ${{ github.sha }}
+        run: |
+          git fetch --no-tags --shallow-since="8 days ago" origin "${GITHUB_SHA_TO_FETCH}"
+        shell: bash
 
       # Results of the plugins audit, read by build.py to generate the plugin pages
       - name: Download plugins audit
@@ -143,7 +156,9 @@ jobs:
       - name: Collect latest versions and help
         id: compute_versions
         shell: bash
-        run: docker run -e UPGRADE_LINTERS_VERSION=true -e GITHUB_SHA=${{ github.sha }} -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} -e GITHUB_OUTPUT="${GITHUB_OUTPUT}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "/home/runner/work/_temp/_runner_file_commands":"/github/file_commands" -v "${GITHUB_WORKSPACE}:/tmp/lint" oxsecurity/megalinter:auto_update_${{ github.sha }}
+        env:
+          FORCE_UPDATE_DEPENDENTS: ${{ github.event_name == 'workflow_dispatch' }}
+        run: docker run -e UPGRADE_LINTERS_VERSION=true -e FORCE_UPDATE_DEPENDENTS -e GITHUB_SHA=${{ github.sha }} -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} -e GITHUB_OUTPUT="${GITHUB_OUTPUT}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "/home/runner/work/_temp/_runner_file_commands":"/github/file_commands" -v "${GITHUB_WORKSPACE}:/tmp/lint" oxsecurity/megalinter:auto_update_${{ github.sha }}
         timeout-minutes: 60
 
       # The plugins audit keeps the date of unchanged results: its file changes only when the
@@ -294,7 +309,7 @@ jobs:
       - name: Create Pull Request
         id: cpr
         if: (github.event_name == 'workflow_dispatch' || needs.build_help_versions.outputs.has_updated_versions == '1' || needs.build_help_versions.outputs.plugins_changed == '1' || steps.stage.outputs.locks_changed == '1')
-        uses: peter-evans/create-pull-request@15733dbdfeedb4f7fdb73d13c6f5ac83b710fab8 # v8
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           # SECURITY NOTE: A Personal Access Token (PAT) is used here so the
           # auto-update PR can trigger downstream CI workflows. End-users
@@ -307,15 +322,16 @@ jobs:
           # the branch instead of configuring a PAT.
           token: ${{ secrets.PAT || secrets.GITHUB_TOKEN  }}
           author: "Nicolas Vuillamy <nicolas.vuillamy@gmail.com>"
+          # build.py (dependents_info_is_fresh) finds the last refresh of the dependents info by this subject
           commit-message: "[automation] Auto-update linters version, help, documentation and native locks"
           delete-branch: true
           title: "[automation] Auto-update linters version, help, documentation and native locks"
           body: |
             [automation] Auto-update linters version, help, documentation and native locks
             ${{ steps.stage.outputs.locks_changed == '1' && '
-            Native install locks changed: review the diff of `megalinter/descriptors/native-locks/` before merging (no automerge). Every artifact was verified with its declared provenance before being pinned, except the `unverified` ones, pinned on first download.' || '' }}
-          # Pinned hashes are reviewed by a maintainer: no automerge when the locks changed
-          labels: ${{ steps.stage.outputs.locks_changed == '1' && 'dependencies' || 'dependencies,automerge' }}
+            Native install locks changed: review the diff of `megalinter/descriptors/native-locks/` before merging. Every artifact was verified with its declared provenance before being pinned, except the `unverified` ones, pinned on first download.' || '' }}
+          # No automerge in this repository: a maintainer reviews and merges the pull request
+          labels: dependencies
       - name: Display Pull Request Info
         if: steps.cpr.outcome == 'success'
         run: |

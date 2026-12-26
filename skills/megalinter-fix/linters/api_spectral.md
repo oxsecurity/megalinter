@@ -6,9 +6,10 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/api_spectral/>
 - Official documentation: <https://github.com/stoplightio/spectral>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.spectral.yaml` (custom path can be defined with `API_SPECTRAL_CONFIG_FILE`)
+- Configuration file: `.spectral.yaml` (else `.spectral.yml`, `.spectral.json`, `.spectral.js`, `.spectral.mjs`, `spectral.yaml`, `spectral.yml`, `spectral.json`, `spectral.js`, `spectral.mjs`, in that order; custom path can be defined with `API_SPECTRAL_CONFIG_FILE`)
 - Rules index: <https://docs.stoplight.io/docs/spectral/4dec24461f3af-open-api-rules>
 - Rules configuration: <https://docs.stoplight.io/docs/spectral/9ffa04e052cc1-spectral-cli#using-a-ruleset-file>
+- Error line format (regex): `\d+ problems? \(([0-9]+) errors?`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `API_SPECTRAL` to fully disable this linter
   - `API_SPECTRAL_DISABLE_ERRORS: true`: keep the linter active but non-blocking

@@ -10,6 +10,12 @@ from megalinter import config, utils
 from megalinter.native.context import find_git_bash
 
 
+# Command added by a linter class of MegaLinter (tflint --init...). A configuration file can not
+# create this type: a key in the command could be written by the analyzed repository
+class InternalCommand(dict):
+    pass
+
+
 # User defined commands to run before running linters
 def run_pre_commands(mega_linter, tag="default"):
     return run_pre_post_commands("PRE_COMMANDS", "[Pre]", mega_linter, tag)
@@ -94,28 +100,21 @@ def run_commands(all_commands, log_key, mega_linter, linter=None):
     if all_commands is None:
         logging.debug(f"{log_key} No commands declared in user configuration")
         return pre_commands_results
-    if config.native_repo_untrusted():
-        # Commands added by MegaLinter linter classes (tflint --init...) are not repository content
-        repository_commands = [
+    if config.repository_commands_allowed() is False:
+        internal_commands = [
             command_info
             for command_info in all_commands
-            if not (
-                isinstance(command_info, dict)
-                and command_info.get("megalinter_internal") is True
-            )
+            if isinstance(command_info, InternalCommand)
         ]
-        if len(repository_commands) > 0:
+        skipped_number = len(all_commands) - len(internal_commands)
+        if skipped_number > 0:
             logging.warning(
-                f"{log_key} Skipped {len(repository_commands)} command(s) declared in the "
-                "repository configuration (native mode): trust the repository with "
-                "--trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the environment) "
-                "to run them on this machine"
+                f"{log_key} Skipped {skipped_number} command(s) declared in the "
+                "repository configuration (native mode): approve the repository with "
+                "--approve-repo, or trust it for this run with --trust-repo-commands (or "
+                "NATIVE_TRUST_REPO_COMMANDS=true in the environment), to run them on this machine"
             )
-        all_commands = [
-            command_info
-            for command_info in all_commands
-            if command_info not in repository_commands
-        ]
+        all_commands = internal_commands
     for command_info in all_commands:
         pre_command_result = run_command(command_info, log_key, mega_linter, linter)
         pre_commands_results += [pre_command_result]
@@ -177,7 +176,7 @@ def run_command(command_info, log_key, mega_linter, linter=None):
         add_in_logs(linter, log_key, [f"{log_key} error:\n{return_stdout}"])
     # If user defined command to fail in case of crash, stop running MegaLinter
     if return_code != 0 and command_info.get("continue_if_failed", True) is False:
-        raise Exception(
+        raise config.ConfigurationError(
             f"{log_key}: User command failed, stop running MegaLinter\n{return_stdout}"
         )
     # Get output variables if defined
@@ -253,9 +252,15 @@ def complete_command(command_info: dict):
     # Pip dependencies case
     elif command_info.get("venv", None) is not None:
         venv = command_info.get("venv")
-        command_info["command"] = (
-            f"cd /venvs/{venv} && source bin/activate && {command} && deactivate"
-        )
+        if command_info.get("cwd", "root") == "workspace":
+            # Activating the venv needs no cd: relative paths keep pointing to the workspace
+            command_info["command"] = (
+                f"source /venvs/{venv}/bin/activate && {command} && deactivate"
+            )
+        else:
+            command_info["command"] = (
+                f"cd /venvs/{venv} && source bin/activate && {command} && deactivate"
+            )
     # Handle output vars if present
     if command_info.get("output_variables", None) is not None:
         for output_variable in command_info["output_variables"]:

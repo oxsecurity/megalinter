@@ -8,6 +8,7 @@
 - Auto-fix support: no (errors must be fixed manually)
 - Rules configuration: <https://github.com/twolfson/restructuredtext-lint#cli-utility>
 - How to disable rules inline: <https://docutils.sourceforge.io/docs/ref/rst/directives.html#raw-data-pass-through>
+- Error line format (regex): `(?m)^(?:INFO|WARNING|ERROR|SEVERE) .+?:[0-9]+ `
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `RST_RST_LINT` to fully disable this linter
   - `RST_RST_LINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

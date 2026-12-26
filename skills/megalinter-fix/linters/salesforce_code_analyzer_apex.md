@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/salesforce_code_analyzer_apex/>
 - Official documentation: <https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `code-analyzer.yml` (custom path can be defined with `SALESFORCE_CODE_ANALYZER_APEX_CONFIG_FILE`)
+- Configuration file: `code-analyzer.yml` (else `code-analyzer.yaml`, in that order; custom path can be defined with `SALESFORCE_CODE_ANALYZER_APEX_CONFIG_FILE`)
 - Rules index: <https://docs.pmd-code.org/latest/pmd_rules_apex.html>
 - Rules configuration: <https://docs.pmd-code.org/latest/pmd_userdocs_making_rulesets.html>
 - How to disable rules inline: <https://docs.pmd-code.org/latest/pmd_userdocs_suppressing_warnings.html>

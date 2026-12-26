@@ -26,6 +26,16 @@ description: How to use perlcritic (configure, ignore files, ignore errors, help
 - **Detailed Reporting**: Comprehensive violation reports with explanations and suggested fixes
 - **Flexible Configuration**: Project-specific configuration files for team-wide standards enforcement
 
+<div class="ml-agent-fix" markdown>
+
+**Fix perlcritic errors with your coding agent**
+
+Ask your agent to _"fix the perlcritic errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [perlcritic fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/perl_perlcritic.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+perlcritic runs [without Docker](https://megalinter.io/beta/install-native/): add `PERL_PERLCRITIC` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## perlcritic documentation
 
 - Version in MegaLinter: **1.156**
@@ -38,8 +48,8 @@ description: How to use perlcritic (configure, ignore files, ignore errors, help
 
 ## Configuration in MegaLinter
 
-- Enable perlcritic by adding `PERL_PERLCRITIC` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable perlcritic by adding `PERL_PERLCRITIC` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable perlcritic by adding `PERL_PERLCRITIC` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable perlcritic by adding `PERL_PERLCRITIC` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                     | Description                                                                                                                                                                                                                                                             | Default value              |
 |----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------|
@@ -55,7 +65,7 @@ description: How to use perlcritic (configure, ignore files, ignore errors, help
 | PERL_PERLCRITIC_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                       |
 | PERL_PERLCRITIC_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling PERL_PERLCRITIC and its pre/post commands                                                                                                                                                                  | None                       |
 | PERL_PERLCRITIC_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                    |
-| PERL_PERLCRITIC_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                        |
+| PERL_PERLCRITIC_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                        |
 | PERL_PERLCRITIC_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                      |
 | PERL_PERLCRITIC_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['perlcritic']`           |
 
@@ -63,9 +73,9 @@ description: How to use perlcritic (configure, ignore files, ignore errors, help
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 
@@ -125,7 +135,7 @@ Usage:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-tags depName=skaji/cpm
-ARG PERL_PERLCRITIC_VERSION=v1.1.6
+ARG PERL_PERLCRITIC_VERSION=v1.1.7
 
 # cpm compiles XS modules during installation: the toolchain is only
 # needed within this RUN and evicted from the final layers

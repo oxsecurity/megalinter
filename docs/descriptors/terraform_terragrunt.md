@@ -21,6 +21,16 @@ description: How to use terragrunt (configure, ignore files, ignore errors, help
 - **Parallel Execution**: Runs Terraform operations in parallel where dependencies allow
 - **Error Handling**: Enhanced error handling and debugging capabilities for complex infrastructure deployments
 
+<div class="ml-agent-fix" markdown>
+
+**Fix terragrunt errors with your coding agent**
+
+Ask your agent to _"fix the terragrunt errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [terragrunt fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_terragrunt.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+terragrunt runs [without Docker](https://megalinter.io/beta/install-native/): add `TERRAFORM_TERRAGRUNT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## terragrunt documentation
 
 - Version in MegaLinter: **1.2.1**
@@ -31,10 +41,10 @@ description: How to use terragrunt (configure, ignore files, ignore errors, help
 
 ## Configuration in MegaLinter
 
-- Enable terragrunt by adding `TERRAFORM_TERRAGRUNT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable terragrunt by adding `TERRAFORM_TERRAGRUNT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable terragrunt by adding `TERRAFORM_TERRAGRUNT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable terragrunt by adding `TERRAFORM_TERRAGRUNT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `TERRAFORM_TERRAGRUNT` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `TERRAFORM_TERRAGRUNT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
 | Variable                                         | Description                                                                                                                                                                                                         | Default value                                   |
 |--------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -51,7 +61,7 @@ description: How to use terragrunt (configure, ignore files, ignore errors, help
 | TERRAFORM_TERRAGRUNT_CONFIG_FILE                 | terragrunt configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                               | `terragrunt.hcl`                                |
 | TERRAFORM_TERRAGRUNT_RULES_PATH                  | Path where to find linter configuration file                                                                                                                                                                        | Workspace folder, then MegaLinter default rules |
 | TERRAFORM_TERRAGRUNT_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                                         |
-| TERRAFORM_TERRAGRUNT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                             |
+| TERRAFORM_TERRAGRUNT_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                                             |
 | TERRAFORM_TERRAGRUNT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                           |
 | TERRAFORM_TERRAGRUNT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['terragrunt']`                                |
 
@@ -59,12 +69,12 @@ description: How to use terragrunt (configure, ignore files, ignore errors, help
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |                                                                                                                                                                                           Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       135        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |       100        |     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)   | Optimized for security                          |        24        |   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        58        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
+|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)   | Optimized for security                          |        23        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        |
 
 ## Behind the scenes
 
@@ -198,7 +208,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_linux_amd64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_linux_amd64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -208,7 +218,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_linux_arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_linux_arm64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -218,7 +228,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_darwin_amd64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_darwin_amd64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -228,7 +238,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_darwin_arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_darwin_arm64 &&
       chmod +x "$INSTALL_DIR/terragrunt" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -238,7 +248,7 @@ NATIVE_LINTERS: [TERRAFORM_TERRAGRUNT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/TERRAFORM_TERRAGRUNT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/terragrunt.exe" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.2/terragrunt_windows_amd64.exe &&
+    curl -fsSL -o "$INSTALL_DIR/terragrunt.exe" https://github.com/gruntwork-io/terragrunt/releases/download/v1.2.4/terragrunt_windows_amd64.exe &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

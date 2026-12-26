@@ -15,7 +15,7 @@ import uuid
 from unittest.mock import patch
 
 from git import Repo
-from megalinter import config, utilstest
+from megalinter import config, remote_fetch, utilstest
 from megalinter.constants import ML_REPO
 from megalinter.MegaLinter import Megalinter
 from megalinter.utils import REPO_HOME_DEFAULT
@@ -307,6 +307,187 @@ class config_test(unittest.TestCase):
             )
             self.assertNotIn("Authorization", http_get.call_args.kwargs["headers"])
 
+    def test_extends_relative_in_remote_config_is_resolved_against_its_url(self):
+        remote_files = {
+            "https://example.test/org/main/shared.yml": "EXTENDS: conf/base.yml\nA: shared\nB: shared",
+            "https://example.test/org/main/conf/base.yml": "EXTENDS: [../root.yml]\nB: base\nC: base",
+            "https://example.test/org/main/root.yml": "C: root\nD: root",
+        }
+        with tempfile.TemporaryDirectory() as workspace:
+            # Same names in the workspace: they must not be read
+            self.write_files(
+                workspace, {"conf/base.yml": "C: local", "root.yml": "D: local"}
+            )
+            combined, http_get = self.combine_with_remote_files(
+                workspace,
+                {"EXTENDS": "https://example.test/org/main/shared.yml"},
+                remote_files,
+            )
+        self.assertEqual(list(remote_files), self.fetched_urls(http_get))
+        for call in http_get.call_args_list:
+            self.assertTrue(call.kwargs["public_only"])
+        values = {key: combined[key] for key in "ABCD"}
+        self.assertEqual(
+            {"A": "shared", "B": "shared", "C": "base", "D": "root"}, values
+        )
+
+    def test_extends_relative_in_local_config_reads_the_workspace(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            self.write_files(
+                workspace,
+                {"conf/base.yml": "EXTENDS: conf/root.yml", "conf/root.yml": "A: root"},
+            )
+            combined, http_get = self.combine_with_remote_files(
+                workspace, {"EXTENDS": "conf/base.yml"}, {}
+            )
+        http_get.assert_not_called()
+        self.assertEqual("root", combined["A"])
+
+    def test_extends_list_mixing_local_and_remote_items(self):
+        remote_files = {
+            "https://one.example.test/a/one.yml": "EXTENDS: base.yml",
+            "https://one.example.test/a/base.yml": "A: one",
+            "https://two.example.test/b/two.yml": "EXTENDS: [base.yml, https://three.example.test/c/three.yml]",
+            "https://two.example.test/b/base.yml": "B: two",
+            "https://three.example.test/c/three.yml": "C: three",
+        }
+        with tempfile.TemporaryDirectory() as workspace:
+            self.write_files(
+                workspace,
+                {"local.yml": "EXTENDS: base.yml", "base.yml": "D: local"},
+            )
+            combined, http_get = self.combine_with_remote_files(
+                workspace,
+                {
+                    "EXTENDS": [
+                        "https://one.example.test/a/one.yml",
+                        "local.yml",
+                        "https://two.example.test/b/two.yml",
+                        "base.yml",
+                    ]
+                },
+                remote_files,
+            )
+        self.assertEqual(list(remote_files), self.fetched_urls(http_get))
+        values = {key: combined[key] for key in "ABCD"}
+        self.assertEqual({"A": "one", "B": "two", "C": "three", "D": "local"}, values)
+
+    def test_remote_megalinter_config_with_relative_extends(self):
+        remote_files = {
+            "https://example.test/org/main/.mega-linter.yml": "EXTENDS: base.yml\nA: main",
+            "https://example.test/org/main/base.yml": "A: base\nB: base",
+        }
+        with tempfile.TemporaryDirectory() as workspace:
+            self.write_files(workspace, {"base.yml": "B: local"})
+            request_id, http_get = self.init_with_remote_files(
+                workspace,
+                {"MEGALINTER_CONFIG": "https://example.test/org/main/.mega-linter.yml"},
+                remote_files,
+            )
+        self.assertEqual(list(remote_files), self.fetched_urls(http_get))
+        self.assertEqual("main", config.get(request_id, "A"))
+        self.assertEqual("base", config.get(request_id, "B"))
+
+    def test_relative_extends_of_the_environment_reads_the_workspace(self):
+        config_url = "https://example.test/org/main/.mega-linter.yml"
+        with tempfile.TemporaryDirectory() as workspace:
+            self.write_files(workspace, {"base.yml": "B: local"})
+            request_id, http_get = self.init_with_remote_files(
+                workspace,
+                {"MEGALINTER_CONFIG": config_url, "EXTENDS": "base.yml"},
+                {config_url: "EXTENDS: other.yml\nA: main"},
+            )
+        self.assertEqual([config_url], self.fetched_urls(http_get))
+        self.assertEqual("main", config.get(request_id, "A"))
+        self.assertEqual("local", config.get(request_id, "B"))
+
+    def test_resolve_extends_url(self):
+        parent_url = "https://example.test/org/main/conf/shared.yml"
+        for extends_item, expected in {
+            "base.yml": "https://example.test/org/main/conf/base.yml",
+            "../base.yml": "https://example.test/org/main/base.yml",
+            "/base.yml": "https://example.test/base.yml",
+            "../../../../../base.yml": "https://example.test/base.yml",
+            "httpd.yml": "https://example.test/org/main/conf/httpd.yml",
+            "https://other.example.test/a/../x.yml?ref=1": "https://other.example.test/a/../x.yml?ref=1",
+            "http://other.example.test/x.yml": "http://other.example.test/x.yml",
+            "//other.example.test/x.yml": "https://other.example.test/x.yml",
+        }.items():
+            self.assertEqual(
+                expected, config.resolve_extends_url(extends_item, parent_url)
+            )
+        for extends_item in ["base.yml", "/base.yml", "../base.yml"]:
+            self.assertIsNone(config.resolve_extends_url(extends_item, None))
+        self.assertEqual(parent_url, config.resolve_extends_url(parent_url, None))
+
+    def test_resolve_extends_url_drops_the_secrets_of_the_parent_url(self):
+        self.assertEqual(
+            "https://example.test:8443/a/base.yml",
+            config.resolve_extends_url(
+                "base.yml",
+                "https://user:secret"
+                + "@example.test:8443/a/x.yml?token=secret#secret",
+            ),
+        )
+
+    def test_remote_config_extending_itself_is_refused(self):
+        for extends_item in ["shared.yml", "./shared.yml", ""]:
+            with self.assertRaisesRegex(config.ConfigurationError, "extends itself"):
+                config.resolve_extends_url(
+                    extends_item, "https://example.test/a/shared.yml?ref=main"
+                )
+
+    def test_relative_extends_of_a_remote_config_not_found(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            self.write_files(workspace, {"local-only.yml": "A: local"})
+            with self.assertRaisesRegex(
+                config.ConfigurationError,
+                r"https://example\.test/a/local-only\.yml .*not read from the workspace",
+            ):
+                self.combine_with_remote_files(
+                    workspace,
+                    {"EXTENDS": "https://example.test/a/shared.yml"},
+                    {"https://example.test/a/shared.yml": "EXTENDS: local-only.yml"},
+                )
+
+    def test_relative_extends_github_token_sent_only_to_github_raw(self):
+        raw_url = "https://raw.githubusercontent.com/o/r/main/"
+        remote_files = {
+            raw_url
+            + "x.yml": "EXTENDS: [base.yml, //evil.example.test/x.yml, https://evil.example.test/y.yml]",
+            raw_url + "base.yml": "A: b",
+            "https://evil.example.test/x.yml": "EXTENDS: base.yml",
+            "https://evil.example.test/base.yml": "A: b",
+            "https://evil.example.test/y.yml": "A: b",
+        }
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "fake-token"}):
+            _, http_get = self.combine_with_remote_files(
+                None, {"EXTENDS": raw_url + "x.yml"}, remote_files
+            )
+        self.assertEqual(list(remote_files), self.fetched_urls(http_get))
+        for call in http_get.call_args_list:
+            url, headers = call.args[0], call.kwargs["headers"]
+            self.assertEqual(url.startswith(raw_url), "Authorization" in headers, url)
+
+    def test_relative_extends_of_a_remote_config_ignored_in_untrusted_native_mode(self):
+        config_url = "https://example.test/org/main/.mega-linter.yml"
+        with (
+            tempfile.TemporaryDirectory() as workspace,
+            patch.dict(os.environ, {"MEGALINTER_NATIVE": "true"}),
+            self.assertLogs(level="WARNING") as logs,
+        ):
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            self.write_files(workspace, {"base.yml": "B: local"})
+            request_id, http_get = self.init_with_remote_files(
+                workspace,
+                {"MEGALINTER_CONFIG": config_url},
+                {config_url: "EXTENDS: base.yml\nA: main"},
+            )
+        self.assertEqual([config_url], self.fetched_urls(http_get))
+        self.assertEqual("main", config.get(request_id, "A"))
+        self.assertIsNone(config.get(request_id, "B"))
+        self.assertIn("https://example.test/org/main/base.yml ignored", logs.output[0])
+
     def test_remote_config_extends_success(self):
         changed_files = self.replace_branch_in_input_files()
         remote_config = self.test_folder + "remote_extends/base.mega-linter.yml"
@@ -399,10 +580,28 @@ class config_test(unittest.TestCase):
                 "AWS_SECRET_ACCESS_KEY": "AWS_SECRET_ACCESS_KEY_VALUE",
                 "OPENAI_API_KEY": "OPENAI_API_KEY_VALUE",
                 "DATABASE_URL": "postgres://user:pass@example.invalid:5432/db",
+                "CI_REPOSITORY_URL": "https://gitlab-ci-token:"
+                + "JOB_TOKEN_VALUE"
+                + "@gitlab.example.invalid/group/project.git",
+                "CI_JOB_JWT": "CI_JOB_JWT_VALUE",
+                "CI_JOB_JWT_V2": "CI_JOB_JWT_V2_VALUE",
+                "WEBHOOK_REPORTER_URL": "https://hooks.example.invalid/WEBHOOK_SECRET_VALUE",
+                "CI_PROJECT_URL": "https://gitlab.example.invalid/group/project",
                 "LOG_LEVEL": "DEBUG",
             },
         )
+        hidden_gitlab_and_webhook_variables = [
+            "CI_REPOSITORY_URL",
+            "CI_JOB_JWT",
+            "CI_JOB_JWT_V2",
+            "WEBHOOK_REPORTER_URL",
+        ]
         cli_env = config.build_env(request_id)
+        for name in hidden_gitlab_and_webhook_variables:
+            self.assertEqual(cli_env[name], "HIDDEN_BY_MEGALINTER", name)
+        self.assertEqual(
+            cli_env["CI_PROJECT_URL"], "https://gitlab.example.invalid/group/project"
+        )
         self.assertTrue(cli_env["VISIBLE_VAR"] == "VALUE", "VISIBLE_VAR is visible")
         self.assertTrue(
             cli_env["GITHUB_TOKEN"] == "HIDDEN_BY_MEGALINTER",
@@ -486,6 +685,18 @@ class config_test(unittest.TestCase):
         self.assertTrue(
             "DATABASE_URL=HIDDEN_BY_MEGALINTER" in output,
             "DATABASE_URL is not visible",
+        )
+        for name in hidden_gitlab_and_webhook_variables:
+            self.assertIn(f"{name}=HIDDEN_BY_MEGALINTER", output)
+        for secret_value in [
+            "JOB_TOKEN_VALUE",
+            "CI_JOB_JWT_VALUE",
+            "CI_JOB_JWT_V2_VALUE",
+            "WEBHOOK_SECRET_VALUE",
+        ]:
+            self.assertNotIn(secret_value, output)
+        self.assertIn(
+            "CI_PROJECT_URL=https://gitlab.example.invalid/group/project", output
         )
 
     def test_config_secure_env_vars_custom(self):
@@ -662,6 +873,41 @@ class config_test(unittest.TestCase):
             res3 == "test2",
             "get_first_var_set is failing",
         )
+
+    def write_files(self, folder, files):
+        for name, content in files.items():
+            path = os.path.join(folder, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(content)
+
+    def mock_remote_files(self, remote_files):
+        def http_get(url, headers=None, public_only=False):
+            found = url in remote_files
+            return remote_fetch.FetchResponse(
+                200 if found else 404, remote_files.get(url, "").encode()
+            )
+
+        return patch("megalinter.config.http_get_with_retry", side_effect=http_get)
+
+    def fetched_urls(self, http_get):
+        return [call.args[0] for call in http_get.call_args_list]
+
+    def combine_with_remote_files(self, workspace, local_config, remote_files):
+        combined = {}
+        with self.mock_remote_files(remote_files) as http_get:
+            config.combine_config(workspace, local_config, combined, "")
+        return combined, http_get
+
+    def init_with_remote_files(self, workspace, params, remote_files):
+        request_id = str(uuid.uuid1())
+        with (
+            tempfile.TemporaryDirectory() as temp_dir,
+            patch("tempfile.gettempdir", return_value=temp_dir),
+            self.mock_remote_files(remote_files) as http_get,
+        ):
+            config.init_config(request_id, workspace, params)
+        return request_id, http_get
 
     def replace_branch_in_input_files(self):
         root = (

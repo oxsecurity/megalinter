@@ -59,6 +59,9 @@ linters:
     cli_lint_mode_project_config_paths_regex: "(?m)^[\"']?(?:directory|file)[\"']?[ \\t]*:"
     cli_config_arg_name: "--config-file"
     config_file_name: .checkov.yml
+    config_file_names:
+      - .checkov.yaml
+      - .checkov.yml
     cli_sarif_args:
       - --output
       - sarif
@@ -76,14 +79,14 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=checkov
-          ARG PIP_CHECKOV_VERSION=3.4.3
+          ARG PIP_CHECKOV_VERSION=3.4.14
       pip:
         - checkov==${PIP_CHECKOV_VERSION}
     native_install:
       method: pip
       requires:
         - runtime: python
-          version: ">=3.9"
+          version: ">=3.10"
       platforms:
         - linux/amd64
         - linux/arm64
@@ -186,7 +189,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=nuget depName=Microsoft.CST.DevSkim.CLI
-          ARG REPOSITORY_DEVSKIM_VERSION=1.0.70
+          ARG REPOSITORY_DEVSKIM_VERSION=1.0.103
         - RUN apk add --no-cache dotnet10-sdk && install -d /usr/local/dotnet-tools
         - ENV PATH="${PATH}:/usr/local/dotnet-tools"
         # Delete the tool nupkg archives and the target framework folders the
@@ -229,79 +232,9 @@ linters:
       vscode:
         - name: VSCode DevSkim
           url: https://marketplace.visualstudio.com/items?itemName=MS-CST-E.vscode-devskim
-  # DUSTILOCK
-  - class: DustilockLinter
-    linter_name: dustilock
-    linter_text: |
-      **Dustilock** is a dependency vulnerability scanner that analyzes your dependencies for known security vulnerabilities and checks if there are newer, safer versions available. It scans various dependency files (package.json, requirements.txt, etc.) and provides alerts about vulnerable packages in your project, helping you maintain secure dependencies by identifying outdated packages with known CVEs.
-
-      **Key Features:**
-
-      - **Multi-Package Manager Support**: Analyzes dependencies from npm, pip, composer, Maven, Gradle, and other popular package managers
-      - **Lock File Analysis**: Deep inspection of lock files to identify exact vulnerable versions and transitive dependencies
-      - **Real-Time Vulnerability Database**: Uses up-to-date vulnerability databases to detect the latest security issues
-      - **Supply Chain Security**: Identifies compromised or malicious packages in the dependency tree
-      - **SARIF Output**: Modern security report format for integration with development platforms and security tools
-      - **Detailed Reporting**: Comprehensive reports with vulnerability details, severity scores, and remediation guidance
-      - **Version Upgrade Suggestions**: Recommends safer, newer versions to resolve vulnerabilities
-      - **Transitive Dependency Analysis**: Scans both direct and indirect dependencies for comprehensive coverage
-      - **Policy Enforcement**: Configurable security policies to block builds with critical vulnerabilities
-    can_output_sarif: true
-    descriptor_flavors:
-      - all
-      - security
-    ignore_for_flavor_suggestions: true
-    linter_url: https://github.com/Checkmarx/dustilock
-    linter_repo: https://github.com/Checkmarx/dustilock
-    linter_megalinter_ref_url: https://github.com/Checkmarx/dustilock/pull/7
-    linter_banner_image_url: https://user-images.githubusercontent.com/1287098/142776854-83abf265-a1ba-485f-a8b6-995da7f7ef8b.png
-    linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/dustilock.png
-    linter_spdx_license: Apache-2.0
-    cli_lint_mode: project
-    supported_cli_lint_modes:
-      - project
-    cli_lint_mode_project_extra_args_after:
-      - --recursive
-    cli_lint_errors_count: regex_count
-    cli_lint_errors_regex: "(error )"
-    linter_version_cache: "1.2.0"
-    test_folder: dustilock
-    examples:
-      - "dustilock"
-    install:
-      dockerfile:
-        - |-
-          # renovate: datasource=github-tags depName=checkmarx/dustilock
-          ARG REPOSITORY_DUSTILOCK_VERSION=1.2.0
-        - |-
-          # renovate: datasource=docker depName=golang versioning=semver
-          ARG GO_IMAGE_VERSION=1.27.4
-        # The golang image used as a builder is a temporary workaround
-        # Dustilock is not released as a binary or container
-        - |-
-          FROM golang:${GO_IMAGE_VERSION}-alpine AS dustilock
-          ARG REPOSITORY_DUSTILOCK_VERSION
-          RUN GOBIN=/usr/bin go install github.com/checkmarx/dustilock@v${REPOSITORY_DUSTILOCK_VERSION}
-        - COPY --link --from=dustilock /usr/bin/dustilock /usr/bin/dustilock
-    native_install:
-      method: go
-      version: "${REPOSITORY_DUSTILOCK_VERSION}"
-      packages:
-        - "github.com/checkmarx/dustilock@v${REPOSITORY_DUSTILOCK_VERSION}"
-      requires:
-        - runtime: go
-      platforms:
-        - linux/amd64
-        - linux/arm64
-        - darwin/amd64
-        - darwin/arm64
-        - windows/amd64
-    supported_platforms:
-      platform:
-        - linux/amd64
-        - linux/arm64
   # GIT_DIFF
   - linter_name: git_diff
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_text_regex: '^(?P<path>[^+\s][^\n]*?):(?P<line>\d+): (?P<message>[^\n]+?)\.?$'
     sarif_text_rule_id: whitespace-error
@@ -361,9 +294,9 @@ linters:
     linter_megalinter_ref_url: https://github.com/betterleaks/betterleaks/pull/287
     linter_speed: 4
     linter_spdx_license: MIT
-    linter_rules_configuration_url: https://github.com/betterleaks/betterleaks#configuration
-    linter_rules_ignore_config_url: https://github.com/betterleaks/betterleaks#betterleaksignore
-    linter_rules_inline_disable_url: https://github.com/betterleaks/betterleaks#betterleaksallow
+    linter_rules_configuration_url: https://github.com/betterleaks/betterleaks/blob/main/docs/config.md
+    linter_rules_ignore_config_url: https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#ignore-exact-secret-values
+    linter_rules_inline_disable_url: https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#allow-signatures
     linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/betterleaks.png
     linter_text: |
       **betterleaks** is a next-generation SAST tool for detecting and preventing secrets like passwords, API keys, and tokens in git repositories and filesystems. Created by the author of gitleaks, betterleaks delivers significantly higher recall (98.6% vs 70.4% on the CredData benchmark), lower false-positive rates, and 4–5× faster scanning.
@@ -372,13 +305,11 @@ linters:
 
       - **BPE-based detection** using cl100k_base tokenization instead of Shannon entropy, dramatically reducing false positives on UUIDs, Base64 strings, and hashes
       - **Full git history scanning** including all branches and commits, plus filesystem-only mode
-      - **Live secret validation** via CEL-based async HTTP requests per rule
-      - **Custom rule support** using CEL (Common Expression Language) filter expressions
+      - **Live secret validation** (opt-in): `--validate` sends the secrets found to their providers to check if they still work
+      - **Custom rule support** using [Expr](https://expr-lang.org/) filter expressions
       - **Automatic encoding handling** — recursively decodes base64, hex, unicode, and nested archives
-      - **Multiple output formats** including JSON, SARIF, and custom Go templates. SARIF support is partial: findings are always reported at `warning` level rather than `error`, inherited from the same gitleaks behavior ([gitleaks/gitleaks#1858](https://github.com/gitleaks/gitleaks/issues/1858))
-      - **Backward compatible** — reads existing `.gitleaks.toml` and `.gitleaksignore` files
       - **Pre-commit hook integration** to prevent secrets from being committed
-      - **Baseline support** to ignore known secrets while catching new ones
+      - **Ignore known secrets by fingerprint**, wherever they appear, while catching new ones
       - **Pure Go** — no CGO or Hyperscan dependency, runs on any modern OS/arch
 
       ## Scan only Pull Request commits
@@ -409,7 +340,7 @@ linters:
 
       If the Pull Request commit range can not be determined (unsupported platform, shallow checkout, missing variables), betterleaks logs a warning and analyzes the whole repository instead.
 
-      The PR commits scan, when applicable, overrides the `--log-opts` argument if you set it in `REPOSITORY_BETTERLEAKS_ARGUMENTS`.
+      The PR commits scan, when applicable, overrides the `--revision` and `--commit-list-file` arguments if you set them in `REPOSITORY_BETTERLEAKS_ARGUMENTS`.
 
       ### Repository checkout on Pull Requests
 
@@ -455,9 +386,42 @@ linters:
           ghcr.io/oxsecurity/megalinter:v10
       ```
 
-      ## Migration from gitleaks
+      ## Migration from betterleaks v1 or gitleaks
 
-      `REPOSITORY_GITLEAKS` was removed in MegaLinter v10. betterleaks reads your existing `.gitleaks.toml` configuration and `.gitleaksignore` files unchanged, so no configuration changes are needed to migrate.
+      betterleaks v2 does not read the configuration written for betterleaks v1 or gitleaks. If you have no `.betterleaks.toml`, `.gitleaks.toml` nor ignore file, you have nothing to do.
+
+      - **Configuration file**: rename `.gitleaks.toml` to `.betterleaks.toml` (and the `GITLEAKS_CONFIG` variables to `BETTERLEAKS_CONFIG`), then replace the removed properties. Any unknown property makes betterleaks fail.
+
+      | Before                                | After                                                     |
+      |---------------------------------------|-----------------------------------------------------------|
+      | `paths` or `commits` of `[allowlist]` | `prefilter` expression                                    |
+      | Other properties of `[allowlist]`     | `filter` expression                                       |
+      | `entropy = 3.5` in a rule             | `filter = 'entropy(finding.secret) <= 3.5'`               |
+      | `secretGroup` in a rule               | `valueGroup`                                              |
+      | Rule redefining a few properties      | Complete rule: it replaces the default one, without merge |
+
+      For example, this configuration ignores a folder and a placeholder value:
+
+      ```toml
+      prefilter = '''
+      matchesAny(attributes["path"], [
+        `(^|/)tests/fixtures/`,
+      ])
+      '''
+
+      filter = '''
+      finding["secret"] in ["my-placeholder"]
+      '''
+
+      [extend]
+      useDefault = true
+      ```
+
+      - **Ignore file**: `.betterleaksignore` now contains one fingerprint of a secret per line, and `.gitleaksignore` is not read anymore. Entries like `file:rule:line` are ignored with a warning. Create the new ones with `printf '%s' "$SECRET" | betterleaks fingerprint`.
+      - **Arguments**: remove `--verbose` (findings are always displayed), `--baseline-path` (use `.betterleaksignore`), `--report-format` and `--report-template` from `REPOSITORY_BETTERLEAKS_ARGUMENTS`, and replace `--log-opts` by `--revision=A..B`.
+      - **Beware of `-v`**: it does not mean verbose anymore, but sends the secrets found to their providers to validate them.
+
+      `betterleaks:allow` and `gitleaks:allow` comments still work. See the [betterleaks v2 migration guide](https://github.com/betterleaks/betterleaks/blob/main/docs/v2_migration.md){target=_blank} for all the changes.
     config_file_name: .betterleaks.toml
     cli_config_arg_name: "-c"
     cli_lint_mode: project
@@ -466,32 +430,53 @@ linters:
       - list_of_files
       - project
     cli_lint_extra_args_after:
-      - dir
+      - fs
     cli_lint_mode_project_extra_args_after:
       - "."
     cli_lint_extra_args:
       - --redact
-      - --verbose
+      - --no-banner
+    # betterleaks can not output SARIF: BetterleaksLinter converts this report
     cli_sarif_args:
-      - --report-format
-      - sarif
-      - --report-path
-      - "{{SARIF_OUTPUT_FILE}}"
+      - --output
+      - "{{SARIF_OUTPUT_FILE}}.jsonl"
+    sarif_whole_output: true
     cli_help_arg_name: --help
     cli_version_arg_name: version
     ignore_file_name: .betterleaksignore
+    cli_lint_ignore_arg_name: --ignore-file
     cli_lint_errors_count: regex_sum
     cli_lint_errors_regex: "leaks found: ([0-9]+)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
+    common_linter_errors:
+      - identifier: REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG
+        regex: "unknown configuration fields: "
+        message: |-
+          The betterleaks configuration uses properties that do not exist in betterleaks v2, like the `allowlist` of betterleaks v1 and gitleaks.
+          Resolution: replace them by `prefilter` and `filter` expressions, see https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks
+      - identifier: REPOSITORY_BETTERLEAKS_ERROR_V1_ARGUMENT
+        regex: "unknown flag --(verbose|log-opts|report-|baseline-path|no-git|enable-rule|validation|gitleaks-ignore-path|ignore-gitleaks-allow|timeout)"
+        message: |-
+          REPOSITORY_BETTERLEAKS_ARGUMENTS contains an argument that does not exist in betterleaks v2.
+          Resolution: remove or replace it, see https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks
+      - identifier: REPOSITORY_BETTERLEAKS_ERROR_V1_IGNORE_FILE
+        regex: "warning: .*:[0-9]+: .*; entry ignored"
+        message: |-
+          Some entries of the betterleaks ignore file are not valid: betterleaks v2 only accepts fingerprints of secrets, not `file:rule:line` entries.
+          Resolution: create the new entries with `printf '%s' "$SECRET" | betterleaks fingerprint`
     test_folder: betterleaks
     examples:
-      - "betterleaks dir ."
+      - "betterleaks fs ."
       - "betterleaks git ."
-      - "betterleaks dir -c .betterleaks.toml --redact ."
+      - "betterleaks fs -c .betterleaks.toml --redact ."
     install:
       dockerfile:
         - |-
           # renovate: datasource=docker depName=ghcr.io/betterleaks/betterleaks
-          ARG REPOSITORY_BETTERLEAKS_VERSION=v1.10.1
+          ARG REPOSITORY_BETTERLEAKS_VERSION=v2.0.3
         - FROM ghcr.io/betterleaks/betterleaks:${REPOSITORY_BETTERLEAKS_VERSION} AS betterleaks
         - COPY --link --from=betterleaks /usr/bin/betterleaks /usr/bin/
     native_install:
@@ -589,10 +574,16 @@ linters:
       - dir:.
     cli_config_arg_name: "--config"
     config_file_name: .grype.yaml
+    config_file_names:
+      - .grype.yaml
+      - .grype.yml
     cli_sarif_args:
       - --output
       - sarif
     cli_version_arg_name: version
+    # Preparing the vulnerability database (download, then indexes) takes 80 seconds alone on
+    # a GitHub runner, and up to 5 minutes next to other linters
+    cli_lint_timeout_seconds: 900
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "(Low|Medium|High|Critical)"
     common_linter_errors:
@@ -625,8 +616,12 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-tags depName=anchore/grype
-          ARG REPOSITORY_GRYPE_VERSION=0.121.3
-        - RUN curl -sSfL https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh | sh -s -- -b /usr/local/bin
+          ARG REPOSITORY_GRYPE_VERSION=0.122.1
+        # The version is given to the script, that installs the latest one otherwise
+        - |
+          RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
+              && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
+              && rm /tmp/install-grype.sh
     native_install:
       method: binary
       version: "${REPOSITORY_GRYPE_VERSION}"
@@ -811,6 +806,7 @@ linters:
       - scan
       - source
     cli_lint_mode_project_exclude_arg_name: "--experimental-exclude"
+    cli_lint_mode_project_exclude_arg_value: "{{DIR_PATH}}"
     cli_lint_mode_project_extra_args_after:
       - --recursive
       - .
@@ -822,6 +818,10 @@ linters:
     cli_version_arg_name: --version
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "(osv\\.dev/GHSA-)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: REPOSITORY_OSV_SCANNER_ERROR_SERVICE_UNAVAILABLE
         regex: "rpc error: code = Unavailable"
@@ -855,7 +855,7 @@ linters:
     install:
       dockerfile:
         - |-
-          # renovate: datasource=repology depName=alpine_3_24/osv-scanner versioning=loose
+          # renovate: datasource=apk depName=osv-scanner
           ARG REPOSITORY_OSV_SCANNER_VERSION=2.3.8-r3
         - |-
           RUN apk add --no-cache \
@@ -911,6 +911,8 @@ linters:
   # SECRETLINT
   - class: SecretLintLinter
     linter_name: secretlint
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: '[0-9]+ problems? \(([0-9]+) errors?'
     can_output_sarif: true
     descriptor_flavors:
       - all_flavors # Applicable to CI in any language project
@@ -940,6 +942,12 @@ linters:
     linter_rules_ignore_config_url: https://github.com/secretlint/secretlint/blob/master/docs/configuration.md#secretlintignore
     linter_megalinter_ref_url: https://github.com/secretlint/secretlint#mega-linter
     config_file_name: .secretlintrc.json
+    config_file_names:
+      - .secretlintrc.json
+      - .secretlintrc.yaml
+      - .secretlintrc.yml
+      - .secretlintrc.js
+      - .secretlintrc
     cli_config_arg_name: "--secretlintrc"
     ignore_file_name: .secretlintignore
     cli_lint_ignore_arg_name: --secretlintignore
@@ -974,16 +982,12 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=secretlint
-          ARG NPM_SECRETLINT_VERSION=13.1.0
-        - |-
-          # renovate: datasource=npm depName=@secretlint/secretlint-rule-preset-recommend
-          ARG NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION=13.1.0
+          ARG NPM_SECRETLINT_VERSION=14.1.0
         - |-
           # renovate: datasource=npm depName=@secretlint/secretlint-formatter-sarif
-          ARG NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION=13.1.0
+          ARG NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION=14.1.0
       npm:
         - secretlint@${NPM_SECRETLINT_VERSION}
-        - "@secretlint/secretlint-rule-preset-recommend@${NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION}"
         - "@secretlint/secretlint-formatter-sarif@${NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION}"
     native_install:
       method: npm
@@ -1062,7 +1066,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=semgrep
-          ARG PIP_SEMGREP_VERSION=1.184.0
+          ARG PIP_SEMGREP_VERSION=1.189.0
         - |-
           # semgrep pins mcp==1.29.0 (CVE-2026-115563, fixed in 1.30.0): upgrade it in the
           # semgrep venv. Remove once semgrep depends on mcp >= 1.30.0.
@@ -1107,6 +1111,7 @@ linters:
   # SYFT
   - class: SyftLinter
     linter_name: syft
+    cli_lint_errors_count: single_error
     can_output_sarif: true
     is_sbom: true
     descriptor_flavors:
@@ -1140,6 +1145,9 @@ linters:
       #- list_of_files
       - project
     config_file_name: .syft.yaml
+    config_file_names:
+      - .syft.yaml
+      - .syft.yml
     cli_config_arg_name: --config
     cli_lint_extra_args:
       - scan
@@ -1162,8 +1170,12 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-tags depName=anchore/syft
-          ARG REPOSITORY_SYFT_VERSION=1.57.1
-        - RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh | sh -s -- -b /usr/local/bin
+          ARG REPOSITORY_SYFT_VERSION=1.57.2
+        # The version is given to the script, that installs the latest one otherwise
+        - |
+          RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-syft.sh https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh \
+              && sh /tmp/install-syft.sh -b /usr/local/bin "v${REPOSITORY_SYFT_VERSION}" \
+              && rm /tmp/install-syft.sh
     native_install:
       method: binary
       version: "${REPOSITORY_SYFT_VERSION}"
@@ -1204,6 +1216,12 @@ linters:
   # TRIVY
   - class: TrivyLinter
     linter_name: trivy
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: '(?m)^(?:Total|Failures): ([0-9]+) \('
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     descriptor_flavors:
       - all_flavors # Applicable to CI in any language project
@@ -1331,10 +1349,12 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-tags depName=aquasecurity/trivy
-          ARG REPOSITORY_TRIVY_VERSION=0.76.2
+          ARG REPOSITORY_TRIVY_VERSION=0.77.0
         - ARG TRIVY_DB_REPOSITORY=mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2
         - |
-          RUN wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_VERSION}" \
+          RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-trivy.sh https://raw.githubusercontent.com/aquasecurity/trivy/refs/tags/v${REPOSITORY_TRIVY_VERSION}/contrib/install.sh \
+              && sh /tmp/install-trivy.sh -b /usr/local/bin "v${REPOSITORY_TRIVY_VERSION}" \
+              && rm /tmp/install-trivy.sh \
               && for attempt in 1 2 3 4 5; do \
                    for db_repository in $(echo "${TRIVY_DB_REPOSITORY}" | tr ',' ' '); do \
                      trivy image --download-db-only --no-progress --db-repository "${db_repository}" && break 2; \
@@ -1409,6 +1429,7 @@ linters:
   # TRIVY SBOM
   - class: TrivySbomLinter
     linter_name: trivy-sbom
+    cli_lint_errors_count: single_error
     can_output_sarif: true
     is_sbom: true
     name: REPOSITORY_TRIVY_SBOM
@@ -1493,10 +1514,12 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-tags depName=aquasecurity/trivy
-          ARG REPOSITORY_TRIVY_SBOM_VERSION=0.76.2
+          ARG REPOSITORY_TRIVY_SBOM_VERSION=0.77.0
         - ARG TRIVY_DB_REPOSITORY=mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2
         - |
-          RUN wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
+          RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-trivy.sh https://raw.githubusercontent.com/aquasecurity/trivy/refs/tags/v${REPOSITORY_TRIVY_SBOM_VERSION}/contrib/install.sh \
+              && sh /tmp/install-trivy.sh -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
+              && rm /tmp/install-trivy.sh \
               && for attempt in 1 2 3 4 5; do \
                    for db_repository in $(echo "${TRIVY_DB_REPOSITORY}" | tr ',' ' '); do \
                      trivy image --download-db-only --no-progress --db-repository "${db_repository}" && break 2; \
@@ -1613,6 +1636,12 @@ linters:
       - .
     cli_help_arg_name: --help
     cli_version_arg_name: --version
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "Found (?:un)?verified result"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--sarif"
@@ -1622,7 +1651,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=docker depName=trufflesecurity/trufflehog
-          ARG REPOSITORY_TRUFFLEHOG_VERSION=3.99.9
+          ARG REPOSITORY_TRUFFLEHOG_VERSION=3.100.1
         - FROM trufflesecurity/trufflehog:${REPOSITORY_TRUFFLEHOG_VERSION} AS trufflehog
         - COPY --link --from=trufflehog /usr/bin/trufflehog /usr/bin/
     native_install:
@@ -1671,6 +1700,12 @@ linters:
   # kingfisher
   - class: KingfisherLinter
     linter_name: kingfisher
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^ \|Finding\.+: '
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     descriptor_flavors:
       - all
@@ -1745,10 +1780,10 @@ linters:
     install:
       dockerfile:
         - |-
-          # renovate: datasource=github-tags depName=mongodb/kingfisher
-          ARG REPOSITORY_KINGFISHER_VERSION=2.16.0
-        - |
-          RUN curl --silent --location https://raw.githubusercontent.com/mongodb/kingfisher/main/scripts/install-kingfisher.sh | bash -s -- /usr/local/bin --tag "v${REPOSITORY_KINGFISHER_VERSION}"
+          # renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
+          ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
+        - FROM ghcr.io/mongodb/kingfisher:${REPOSITORY_KINGFISHER_VERSION} AS kingfisher
+        - COPY --link --from=kingfisher /usr/local/bin/kingfisher /usr/local/bin/
     native_install:
       method: binary
       version: "${REPOSITORY_KINGFISHER_VERSION}"

@@ -17,8 +17,9 @@ ML_DOC_URL_DESCRIPTORS_ROOT = f"{ML_DOC_URL}/descriptors"
 
 # Shown everywhere a plugin is listed, loaded or documented
 PLUGIN_TRUST_DISCLAIMER = (
-    "Plugins are maintained by their community authors, not by the MegaLinter team. "
-    "Using a plugin means trusting its author."
+    "Plugins are maintained by their community authors, not by the MegaLinter team, which does "
+    "not review them. A plugin can run any command, read and change your repository, and use the "
+    "credentials it can reach. Using a plugin means trusting its author."
 )
 
 
@@ -32,6 +33,11 @@ ML_DOCKER_IMAGE_LEGACY = "nvuillam/mega-linter"
 ML_DOCKER_IMAGE_LEGACY_V5 = "megalinter/megalinter"
 
 DEFAULT_DOCKER_WORKSPACE_DIR = "/tmp/lint"
+# Without it, a server that accepts a connection and never answers blocks the run
+NETWORK_TIMEOUT_SECONDS = 60
+# The timeout of a TLS socket limits the whole sendall(), not the time without progress: sending
+# a big archive in one call needs more
+NETWORK_UPLOAD_TIMEOUT_SECONDS = 600
 DEFAULT_REPORT_FOLDER_NAME = "megalinter-reports"
 DEFAULT_SARIF_REPORT_FILE_NAME = "megalinter-report.sarif"
 DEFAULT_MARKDOWN_SUMMARY_REPORT_FILE_NAME = "megalinter-report.md"
@@ -42,10 +48,13 @@ DEFAULT_RELEASE = "v10"
 
 # Ruleset used to mask secrets in linter outputs. Vendored from the pinned tag
 # by .automation/vendor_betterleaks_ruleset.py during documentation builds.
+# The script adapts the v2 regexes, written for the linear-time engine of Go, to Python.
 BETTERLEAKS_RULESET_FILE_NAME = "betterleaks-default.toml"
 BETTERLEAKS_RULESET_REPO = "betterleaks/betterleaks"
 # renovate: datasource=github-tags depName=betterleaks/betterleaks
-BETTERLEAKS_RULESET_VERSION = "v1.10.1"
+BETTERLEAKS_RULESET_VERSION = "v2.0.3"
+# Last v1 ruleset: source of the rules that v2 removed or narrowed, still masked
+BETTERLEAKS_V1_RULESET_VERSION = "v1.10.1"
 
 DEFAULT_DOCKERFILE_ARGS: list[str] = [
     "ARG TARGETPLATFORM",
@@ -57,13 +66,13 @@ DEFAULT_DOCKERFILE_APK_PACKAGES = [
     "ca-certificates",
     "curl",
     # glibc compatibility shim so prebuilt linux-x86_64-unknown-linux-gnu
-    # binaries (zizmor, sarif-fmt, shellcheck-sarif, …) run on the Alpine
+    # binaries (zizmor, …) run on the Alpine
     # base, including in standalone per-linter images.
     "gcompat",
     "git",
     "git-lfs",
     # runtime libraries (libgcc_s.so.1, libstdc++.so.6) needed by Rust and C++
-    # prebuilt binaries (sarif-fmt, shellcheck-sarif, zizmor, vale, …); they
+    # prebuilt binaries (zizmor, vale, …); they
     # were previously pulled in transitively by the gcc package, which is now
     # evicted from final layers
     "libgcc",
@@ -105,41 +114,16 @@ DEFAULT_DOCKERFILE_GEM_APK_PACKAGES = [
 ]
 
 DEFAULT_DOCKERFILE_PIP_ARGS = [
-    "# renovate: datasource=pypi depName=pip\nARG PIP_PIP_VERSION=26.3",
+    "# renovate: datasource=pypi depName=pip\nARG PIP_PIP_VERSION=26.3.1",
 ]
 
 DEFAULT_DOCKERFILE_PIPENV_ARGS = [
-    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.15.6",
+    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.17.4",
 ]
 
 DEFAULT_DOCKERFILE_RUST_ARGS = [
-    "# renovate: datasource=github-tags depName=rust-lang/rust\nARG RUST_RUST_VERSION=1.99.1",
+    "# renovate: datasource=github-tags depName=rust-lang/rust\nARG RUST_RUST_VERSION=1.100.1",
 ]
-
-DEFAULT_DOCKERFILE_FLAVOR_ARGS = [
-    "# renovate: datasource=crate depName=sarif-fmt\nARG CARGO_SARIF_FMT_VERSION=0.8.0",
-]
-
-# sarif-fmt: always build from source on Alpine so the resulting binary is
-# linked against musl libc and runs reliably in the Alpine-based runtime image.
-# Upstream only ships a glibc x86_64 prebuilt, which segfaults under gcompat.
-DEFAULT_DOCKERFILE_FLAVOR_FROM_STAGES = [
-    "FROM alpine:3.24 AS cargo-bin-sarif-fmt\n"
-    "ARG CARGO_SARIF_FMT_VERSION\n"
-    "RUN set -eu; \\\n"
-    "    apk add --no-cache build-base musl-dev openssl-dev"
-    " openssl-libs-static pkgconfig bash perl rust cargo && \\\n"
-    "    mkdir -p /out/bin && \\\n"
-    "    cargo install --force --locked --root /out"
-    ' "sarif-fmt@${CARGO_SARIF_FMT_VERSION}"; \\\n'
-    "    chmod +x /out/bin/sarif-fmt",
-]
-
-DEFAULT_DOCKERFILE_FLAVOR_COPY_LINES = [
-    "COPY --link --from=cargo-bin-sarif-fmt /out/bin/sarif-fmt /usr/bin/sarif-fmt",
-]
-
-DEFAULT_DOCKERFILE_FLAVOR_CARGO_PACKAGES: list[str] = []
 
 OX_MARKDOWN_LINK = (
     "[![MegaLinter is provided by OX Security]"

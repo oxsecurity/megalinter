@@ -8,269 +8,253 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-linter.yml file, or with `oxsecurity/megalinter:beta` docker image
 
+- Highlights
+
+  - **Run MegaLinter without Docker** (native mode, beta), on Linux, macOS, WSL and Windows, with optional **git hooks**
+  - **Made for coding agents**: richer [agent skills](https://megalinter.io/latest/coding-agents/), a JSON report with findings, and fix guidance on every linter page
+  - **Smaller and faster**: the main Docker image download shrinks by **23%**, MegaLinter itself runs up to **3 times faster**, and **16 flavors** now also run on **linux/arm64**
+  - **Every linter supports SARIF** and shows its **real number of errors**
+  - **New linters** `typos` and `ty`, new **Jira reporter**, and a reworked [plugins catalog](https://megalinter.io/latest/plugins/)
+  - **Upgrading?** Read the breaking changes below
+
 - Breaking changes
 
-  - **stylelint-config-sass-guidelines** is no longer bundled in the MegaLinter images: it does not support **stylelint 18** yet
-    - If your stylelint configuration `extends` it, switch to another shared config such as `stylelint-config-standard-scss`
-    - Or install it yourself with `CSS_STYLELINT_PRE_COMMANDS` once a release supporting stylelint 18 is published
+  - **Error counts are now real**: many linters showed **1 error** whatever they had found ([#10143](https://github.com/oxsecurity/megalinter/issues/10143))
+    - A **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`** of 2 or more **can now fail**: set it to the number of errors displayed, plus one
+    - A linter that passed still passes
+  - **Remote configuration only reaches public addresses** (`EXTENDS`, `PLUGINS`, `LINTER_RULES_PATH`): for an internal server, set **`REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true`** in the environment of the job, see [Remote configuration fetches](https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches)
+  - **Relative `EXTENDS` in a remote configuration** now resolves against its URL, no longer against your workspace ([#2371](https://github.com/oxsecurity/megalinter/issues/2371))
+    - If you get `Unable to retrieve EXTENDS config file`, list your local file in the `EXTENDS` of your `.mega-linter.yml` (in the `EXTENDS` environment variable if you use a remote `MEGALINTER_CONFIG`), see [Extend another configuration file](https://megalinter.io/latest/config-file/#extend-another-configuration-file)
+  - **MegaLinter server** treats submitted repositories as untrusted: their commands, plugins, remote `EXTENDS` and rules files, custom executables, server URLs and settings acting on the server (such as `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`) are ignored. Set them in the environment of the server, or trust repositories with `NATIVE_TRUST_REPO_COMMANDS=true`
+  - **betterleaks 2** ignores configuration written for betterleaks 1 or gitleaks: follow the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)
+    - Remove **`-v`** from `REPOSITORY_BETTERLEAKS_ARGUMENTS`: it now **sends the secrets found to their providers** to check them
+  - **ktlint 2** enables new rules and renames others (`no-semi` → `semicolon`, `context-receiver-list-wrapping` → `context-parameter-list-wrapping`): update your `.editorconfig` and `@Suppress` annotations (#10009)
+  - **No longer bundled** in the images, if your configuration `extends` them:
+    - `stylelint-config-sass-guidelines` (no stylelint 18 support yet): use another shared config such as `stylelint-config-standard-scss`
+    - `npm-package-json-lint-config-default` (deprecated): copy the rules of the [MegaLinter default configuration](https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json)
+  - **8 unmaintained linters removed**, see Removed linters
 
 - Core
 
-  - **Faster repeated runs in native mode**, see [Faster repeated runs](https://megalinter.io/latest/install-native/#faster-repeated-runs):
-    - New **results cache**: the files that black, flake8, yamllint, markdownlint, jsonlint or prettier found without any problem are **not linted again** while they and the configuration stay the same, even when the run found problems in other files. Disable it with **`NATIVE_RESULTS_CACHE: false`**, or for one linter with `<LINTER_KEY>_NATIVE_RESULTS_CACHE: false`
-    - **eslint, prettier, stylelint and cspell keep their own cache** between runs, in `~/.megalinter/cache/linters`, and analyze again only the files that changed (not for eslint configurations enabling type-aware rules, whose results depend on other files). Disable it with **`NATIVE_LINTER_CACHE: false`**, or for one linter with `<LINTER_KEY>_NATIVE_CACHE: false`
-    - MegaLinter loads the libraries of its reporters and CI integrations (GitHub, GitLab, Jira, Redis...) **only when they are used**, so it **starts faster**, in native mode and in Docker
-    - Linters run in parallel **threads** instead of worker processes, in native mode and in Docker: a worker process loaded MegaLinter again (about a second each on Windows and macOS). Each linter still runs in its own process, so all the cores are used as before, and a Docker run takes the same time
+  - **Native mode (beta)**: lint without Docker, see [Native mode](https://megalinter.io/latest/install-native/)
+    - Start with **`npx mega-linter-runner@beta --native-setup`**: it proposes the linters for your machine, writes **`NATIVE_LINTERS`**, installs them and runs a first lint. **CI keeps running every active linter**
+    - Linters and missing language runtimes are installed in `~/.megalinter` from **verified downloads**, without administrator rights. Pin the MegaLinter version with **`NATIVE_VERSION`**
+    - **Unchanged files are not linted again** by the most common linters and formatters ([faster repeated runs](https://megalinter.io/latest/install-native/#faster-repeated-runs)). Disable these caches with `NATIVE_RESULTS_CACHE: false` and `NATIVE_LINTER_CACHE: false`
+    - Commands, plugins, remote `EXTENDS` and sensitive settings of the analyzed repository are **ignored** unless you pass `--trust-repo-commands` ([security model](https://megalinter.io/latest/install-native/#security-model)). Docker remains the recommended mode for code you do not fully trust
+    - Not available on **Intel Macs**: use Docker there
+    - Docker runs without `NATIVE_LINTERS` now suggest trying it: hide this with `NATIVE_SUGGESTIONS: false`
+  - **Git hooks** (native mode), without the pre-commit framework: `npx mega-linter-runner@beta --install-hooks` checks only your staged changes, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
+    - Linters able to run code of the repository are skipped until you approve it with `--approve-repo`
+    - [pre-commit](https://megalinter.io/latest/install-native/#pre-commit-hook) users get the `megalinter-native-*` hooks
+  - **Smaller Docker images**, compressed linux/amd64 download compared with v10.2.0:
 
-    | Native run, warm (4-core Linux)                                     | Before | After  | Delta |
-    |---------------------------------------------------------------------|--------|--------|-------|
-    | 7 Python, YAML, Markdown, JSON linters (220 files)                  | 3.49 s | 1.92 s | -45 % |
-    | Same, start method of Windows and macOS                             | 3.95 s | 1.92 s | -51 % |
-    | Same, Python 3.15                                                   | 4.09 s | 1.37 s | -67 % |
-    | Same, one file edited before the run, start method of Windows/macOS | 3.90 s | 2.08 s | -47 % |
-    | 4 JavaScript, CSS, spelling linters (56 files)                      | 5.93 s | 2.33 s | -61 % |
-    | Same, start method of Windows and macOS                             | 6.37 s | 2.29 s | -64 % |
+    | Image                   | v10.2.0 |     v11 |     Delta |
+    |-------------------------|--------:|--------:|----------:|
+    | `megalinter` (main)     | 4.30 GB | 3.32 GB |      -23% |
+    | `megalinter-formatters` | 0.92 GB | 0.60 GB |      -35% |
+    | `megalinter-rust`       | 1.96 GB | 1.61 GB |      -18% |
+    | `megalinter-dotnet`     | 2.08 GB | 1.75 GB |      -16% |
+    | `megalinter-dotnetweb`  | 2.13 GB | 1.80 GB |      -16% |
+    | `megalinter-salesforce` | 1.73 GB | 1.46 GB |      -16% |
+    | `megalinter-cupcake`    | 2.59 GB | 2.26 GB |      -13% |
+    | `megalinter-security`   | 1.29 GB | 1.15 GB |      -10% |
+    | Other flavors           |         |         | -3 to -6% |
 
-    | Detail (4-core Linux)                                           | Before | After  | Delta        |
-    |-----------------------------------------------------------------|--------|--------|--------------|
-    | MegaLinter startup until the linters run (Python 3.13)          | 0.57 s | 0.22 s | -61 %        |
-    | black on 121 unchanged files                                    | 1.81 s | 0.18 s | -90 %        |
-    | 4 JS, CSS, spelling linters: processes → threads, Windows/macOS | 2.93 s | 2.20 s | -25 %        |
-    | Docker, 32 linters: processes → threads (mean of 4 runs)        | 79.6 s | 81.4 s | +2 % (noise) |
+  - **Faster runs**: MegaLinter starts sooner, reads its linter definitions about 10 times faster, and black reuses its cache
+    - Docker runs with fast linters, both versions timed on the same CI machine. Runs dominated by slow linters gain less
 
-  - **Faster runs**, most visible in native mode and on Windows:
-    - MegaLinter reads its linter definitions with PyYAML's C parser, about 10 times faster
-    - Native mode reads the version of each installed linter once instead of running its `--version` command on every run, and looks for the language runtimes of the machine once per run instead of once per linter
-    - `mega-linter-runner --native` starts an installed exact `--release` without contacting PyPI, and keeps working offline with the beta it already installed
+    | Docker run                                                                           | v10.2.0 |    v11 | Delta |
+    |--------------------------------------------------------------------------------------|--------:|-------:|------:|
+    | Small project, 6 linters                                                             |  6.05 s | 1.87 s |  -69% |
+    | [Apache Superset](https://github.com/apache/superset) (about 7,500 files), 3 linters |  7.19 s | 2.88 s |  -60% |
+    | Apache Superset, changed files only, 3 linters                                       |  7.07 s | 2.80 s |  -60% |
 
-    | Native run on Windows (6 linters, 4-core laptop)  | Before      | After      | Delta       |
-    |---------------------------------------------------|-------------|------------|-------------|
-    | One Python file with fixes (pre-commit hook case) | 11.1–11.9 s | 2.9–3.3 s  | about -73 % |
-    | Whole demo repository                             | 11.7–14.8 s | 8.9–10.3 s | about -25 % |
-
-  - **Run MegaLinter without Docker (beta)**: pick the linters you need and lint directly on Linux, macOS, WSL or Windows (Git Bash), with no multi-GB image to pull. See [Native mode](https://megalinter.io/latest/install-native/)
-    - List the linters allowed to run natively in **`NATIVE_LINTERS`** (example: `[PYTHON_BLACK, JAVASCRIPT_ES]`). The value `all` exists but is discouraged: it is slower, and you must fully trust every matching linter
-    - Linters are installed in `~/.megalinter` from **verified downloads** pinned by sha256, without administrator rights
-    - Missing language runtimes can be installed for you with **`NATIVE_INSTALL_RUNTIMES`** (`ask`, `auto`, `never`)
-    - Commands, plugins and remote `EXTENDS` declared by the analyzed repository are **ignored** unless you pass `--trust-repo-commands`
-    - Docker remains the default and the recommended mode, especially for code you do not fully trust
-    - New **pre-commit hooks** `megalinter-native-incremental` and `megalinter-native-full` lint the files of each commit without Docker. They run the MegaLinter version of their `rev`, and pre-commit installs the runner once instead of calling npx on each commit
-    - Works behind **proxies inspecting HTTPS**: set `UV_NATIVE_TLS=1` (and `NODE_USE_SYSTEM_CA=1`) to trust the certificates of your system, see [Corporate proxies](https://megalinter.io/latest/install-native/#corporate-proxies)
-    - Linters installed by MegaLinter always run the version of its Docker image. For **tools provided by your machine** (SwiftLint, Raku, scalafix...), a warning shows when their version differs from the Docker image
-    - New `megalinter` command on PyPI: `run`, `install-linters`, `list-linters`, `doctor`
-    - Docker runs whose `.mega-linter.yml` has no `NATIVE_LINTERS` now **suggest trying native mode** on your machine, in the console log and in the summary posted to pull requests, with a link to the documentation and to the [MegaLinter agent plugin](https://megalinter.io/latest/agent-plugins/), whose `megalinter-setup` skill sets it up. Hide it with **`NATIVE_SUGGESTIONS: false`**
-    - Each linter page of the documentation now shows, for information, the **commands that install it** on each platform, in tabs (section "Installation without Docker (native mode)")
-    - Not available on **Intel Macs**: `cryptography`, needed to verify the MegaLinter package, no longer publishes builds for them, and `mega-linter-runner --native` says so instead of failing during the install. Use Docker there
-  - **Set up native mode in one command**: `npx mega-linter-runner@beta --native-setup` analyzes your repository, proposes the linters to run on your machine, writes **`NATIVE_LINTERS`** in `.mega-linter.yml`, installs them and runs a first lint. See [Native mode](https://megalinter.io/latest/install-native/#which-linters-to-run-natively)
-    - **CI keeps running every active linter**: the proposal only scopes your local runs, and leaves the slow linters (spell, type and link checkers) and the ones scanning the whole repository to CI
-    - A linter that took **10 seconds or more** on your previous run is left to CI, and one that is slow by design (`linter_speed` 2 or less) too, until it has run
-    - In a terminal it asks you to confirm or edit the list. Give the linter keys as arguments (`--native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT`) to skip the question
-    - `--native --prerun` shows the proposal without installing or running anything, and your comments and the rest of `.mega-linter.yml` are kept when it is written
-    - New `megalinter setup` and `megalinter prerun` commands, and `--json` / `--sarif` options of `megalinter run`
-
-    | Coding agent commands (Windows laptop, demo repository) | Before  | After   | Delta |
-    |---------------------------------------------------------|---------|---------|-------|
-    | Runner start                                            | 0.49 s  | 0.20 s  | -59 % |
-    | Choose, install the linters and first lint              | 61.70 s | 25.85 s | -58 % |
-    | Re-check one fixed file                                 | 5.58 s  | 2.06 s  | -63 % |
-    | **Total, 3 commands**                                   | 67.28 s | 27.92 s | -59 % |
-
-    Before: published beta, 6 linters chosen by the agent. After: 5 linters proposed, the one scanning the whole repository is left to CI. Measured once per flow, with an antivirus active.
-  - The native **results cache** now also works when the **SARIF** report is enabled: the files without any finding are still not linted again
-  - **Lighter Docker images**: the main image download shrinks by **21%**, with the same linters and the same behavior (#9497)
-    - The Rust toolchain used by `RUST_CLIPPY` is now installed once instead of twice
-    - Files never used at runtime are no longer shipped: leftover download archives, duplicate .NET tool packages and unused .NET framework builds, source maps and type declarations of Node.js linters and Salesforce CLI plugins, unused Rust and Dart runtime extras, and build caches
-    - Compressed download size on ghcr.io, linux/amd64 (before = previous beta):
-
-      | Image               |  Before |   After |          Delta |
-      |---------------------|--------:|--------:|---------------:|
-      | `megalinter` (main) | 4.31 GB | 3.42 GB | -894 MB (-21%) |
-
-  - **LLM Advisor no longer depends on LangChain**: it calls each provider's API directly, so MegaLinter installs **28 Python packages instead of 97** in every image, and the [LLM Advisor](https://megalinter.io/latest/llm-advisor/) now also works in standalone `megalinter-only-*` images (#9497)
-    - Configuration variables are unchanged
-    - The API endpoint of every provider can be overridden with a `<PROVIDER>_BASE_URL` variable: new **`ANTHROPIC_BASE_URL`** and **`GOOGLE_BASE_URL`**, joining the existing ones
-    - Suggestions are now returned for models whose answers were previously lost (Gemini 3+, Mistral reasoning models), and Claude 4.7+ models no longer fail on the temperature setting
-    - The default Anthropic model is now **`claude-sonnet-5-5`**: the previous default, `claude-3-7-sonnet-latest`, has been retired by Anthropic, so `LLM_PROVIDER: anthropic` without `LLM_MODEL_NAME` failed
-    - `ANTHROPIC_API_VERSION` is now applied, and `OLLAMA_API_KEY` enables Ollama cloud
-    - Local Hugging Face models: install them in `PRE_COMMANDS` with `pip install transformers torch` (`langchain-huggingface` is no longer needed)
+  - **SARIF for every active linter**, formatters included, with **`SARIF_REPORTER: true`**
+    - Findings are now readable in the console, one line each. Add the source line with **`SARIF_TO_HUMAN_STYLE: snippet`**
+    - Findings keep the severity given by the linter, so the error count can be lower than the number of findings
+  - **Your configuration files are found under all their standard names** (`ruff.toml`, `.stylelintrc`, `cspell.jsonc`, `.markdownlint.yaml`...), for more than 50 linters ([#2056](https://github.com/oxsecurity/megalinter/issues/2056))
+    - A file that was silently ignored is now used: results can change
+    - The MegaLinter default name still comes first. Each linter page lists the names searched
+  - **LLM Advisor** no longer depends on LangChain, and now also works in `megalinter-only-*` images
+    - New `ANTHROPIC_BASE_URL` and `GOOGLE_BASE_URL`. The default Anthropic model is now **`claude-sonnet-5-5`**
+    - For local Hugging Face models, run `pip install transformers torch` in `PRE_COMMANDS`
+  - **Community plugins**: each one has its [own documentation page](https://megalinter.io/latest/plugins/), with a URL **pinned to a commit** to use in `PLUGINS`
+    - A plugin can run any command and access your repository: read the [risks](https://megalinter.io/latest/plugins/#risks-of-community-plugins)
+  - Docker images run on **Python 3.14.11**, which fixes several CVEs
 
 - New linters
-  - **[typos](https://github.com/crate-ci/typos)**, a fast source-code spell checker written in Rust that catches low-false-positive misspellings across identifiers, comments, strings, and filenames, available as **SPELL_TYPOS**
-    - Supports **APPLY_FIXES** (`--write-changes` for unambiguous typos), `file`, `list_of_files`, and `project` lint modes, and forwards `EXCLUDED_DIRECTORIES` in project lint mode, and **SARIF output** with `SARIF_REPORTER: true`
 
-  - Add [ty](https://docs.astral.sh/ty/) linter for PYTHON — fast Python type checker and language server written in Rust
-
-- Disabled linters
-
-- Re-enabled linters
+  - **[typos](https://github.com/crate-ci/typos)** (`SPELL_TYPOS`): fast source-code spell checker with few false positives, able to fix typos with `APPLY_FIXES`
+  - **[ty](https://docs.astral.sh/ty/)** (`PYTHON_TY`): fast Python type checker written in Rust
 
 - Deprecated linters
-  - **SPELL_PROSELINT** (`proselint`) — deprecated because `proselint` is unmaintained with high false-positive rates and Python packaging conflicts. Migrate to **SPELL_VALE** (`vale`) for prose style checking or **SPELL_TYPOS** (`typos`) for fast source-code spell checking. Will be removed in a future major release; disable it by adding `SPELL_PROSELINT` to `DISABLE_LINTERS` in your `.mega-linter.yml`.
+
+  - **`SPELL_PROSELINT`**: unmaintained. Use **`SPELL_VALE`** for prose style or **`SPELL_TYPOS`** for spelling, and add `SPELL_PROSELINT` to `DISABLE_LINTERS`
 
 - Removed linters
 
-- Media
+  - Existing `.mega-linter.yml` files stay valid, see [Removed linters](https://megalinter.io/latest/removed-linters/) ([#9870](https://github.com/oxsecurity/megalinter/issues/9870))
+
+    | Removed linter                  | Use instead                                    |
+    |---------------------------------|------------------------------------------------|
+    | `CLOJURE_CLJSTYLE`              | `CLOJURE_CLJ_KONDO`                            |
+    | `COFFEE_COFFEELINT`             | None                                           |
+    | `GHERKIN_GHERKIN_LINT`          | None                                           |
+    | `GRAPHQL_GRAPHQL_SCHEMA_LINTER` | `GRAPHQL_BIOME`                                |
+    | `REPOSITORY_DUSTILOCK`          | `REPOSITORY_TRIVY` or `REPOSITORY_OSV_SCANNER` |
+    | `RST_RSTFMT`                    | `RST_RST_LINT` and `RST_RSTCHECK`              |
+    | `TEKTON_TEKTON_LINT`            | None                                           |
+    | `TYPESCRIPT_STANDARD`           | `TYPESCRIPT_ES` or `TYPESCRIPT_BIOME`          |
 
 - Linters enhancements
 
-  - **black** now uses its own cache, which it ignored because MegaLinter called it with `--diff`: it checks the files first, then computes the diff only for the files it would reformat. The report is unchanged
-    - Most visible in **native mode**, where black's cache is kept between runs (see the measures in Core)
-  - **djlint**: the descriptor points to the current repository (djlint/djLint), declares the GPL-3.0-or-later license and lists all supported template languages
-  - **SARIF output** is now available for 5 more linters: **actionlint**, **djlint**, **roslynator**, **rubocop** and **trufflehog**. Enable it with **`SARIF_REPORTER: true`** (optionally scoped with `SARIF_REPORTER_LINTERS`), see the [SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/) documentation
-    - **djlint** and **rubocop** report most findings as warnings or notes, so the **error count** shown with SARIF enabled is lower than the number of findings
-    - **trufflehog** reports a finding as an error only when the secret is **verified**
-    - **roslynator** gathers the findings of all your projects in a single SARIF report
-  - **SARIF output** is now available for 11 more linters: **pylint**, **flake8**, **codespell**, **yamllint**, **stylelint**, **markdownlint**, **cpplint**, **dartanalyzer**, **clippy**, **powershell** (PSScriptAnalyzer) and **vale**. Enable it with **`SARIF_REPORTER: true`**, in the Docker images and in **native mode**
-    - Findings keep the severity given by the linter (ex: pylint conventions are notes), so the **error count** shown with SARIF enabled can be lower than the number of findings
-    - **flake8**, **codespell** and **cpplint** have no severity: every finding is reported as an error
-  - **SARIF output** is now available for 38 more linters, in the Docker images and in **native mode**. Enable it with **`SARIF_REPORTER: true`**:
-    - **Code and config**: **mypy**, **pyright**, **nbqa**, **standard**, **ts-standard**, **jsonlint**, **v8r** (JSON and YAML), **npm-package-json-lint**, **gherkin-lint**, **tekton-lint**, **rst-lint**, **rstcheck**, **dotenv-linter**, **editorconfig-checker**, **ls-lint**, **xmllint**, **chktex**, **luacheck**, **perlcritic**, **raku**, **php-cs-fixer**, **snakemake**, **arm-ttk**
-    - **Infrastructure**: **kubeconform**, **helm**, **tofu validate**, **terragrunt**
-    - **Formatting checks**: **clang-format** (C and C++), **stylua**, **cljstyle**, **scalafix**
-    - **Spelling, links and files**: **cspell**, **proselint**, **lychee**, **git diff --check**, **bash-exec**
-    - Findings keep the severity given by the linter (ex: luacheck warnings, helm infos), so the **error count** shown with SARIF enabled can be lower than the number of findings
-    - When a linter fails without a finding MegaLinter can read (ex: invalid configuration), the SARIF report holds one result with the message of the linter
-    - **jsonlint** now reports all the invalid files with SARIF enabled, instead of stopping at the first one
-  - **SARIF output** is now available for the **17 remaining formatters**, so every active linter supports **`SARIF_REPORTER: true`**, in the Docker images and in **native mode**:
-    - **Python**: **black**, **isort**, **ruff format**
-    - **JavaScript, TypeScript, JSON and YAML**: **prettier**
-    - **Infrastructure**: **terraform fmt**, **tofu fmt**
-    - **Other languages**: **shfmt**, **snakefmt**, **rstfmt**, **csharpier**, **dotnet-format** (C# and VB.NET), **markdown-table-formatter**, **powershell formatter**
-    - Each unformatted file is a **note**, located at its first change when the tool reports one. Syntax and parse errors stay errors
-    - Notes are counted as warnings, so the **error count** shown with SARIF enabled is lower than the number of unformatted files
-    - **powershell formatter** has no check mode and never fails, so its SARIF report holds no result
-
-  - **Plugin pages**: each plugin of the [plugins catalog](https://megalinter.io/latest/plugins/) now has its **own documentation page, like the MegaLinter linters**: configuration variables, IDE extensions, files analyzed, example calls and installation
-    - Each page also shows whether the plugin supports **native mode** and **SARIF**, and which required or recommended properties are missing. MegaLinter checks the plugins every day
-    - Plugins are maintained by their **community authors**, not by the MegaLinter team: **using a plugin means trusting its author**. The catalog, each plugin page and the logs of every run loading a plugin now say so
-    - Plugin authors: see [Requirements checked by MegaLinter](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter)
+  - **Now on linux/arm64** (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180)): chktex, clj-kondo, dartanalyzer, jscpd, PowerShell (linter and formatter), ARM-TTK and Salesforce Code Analyzer
+    - On arm64, clj-kondo starts more slowly, and the PowerShell version follows Alpine
+  - **jsonlint** now reports all invalid files, instead of stopping at the first one
+  - **zizmor** 1.33.1 no longer stops its whole audit on workflows using `uses: $/...` ([#9651](https://github.com/oxsecurity/megalinter/issues/9651))
+    - Its new `self-repository` audit recommends this syntax, which **actionlint** does not support yet
+    - If you run both, keep `./` and add `rules: { self-repository: { disable: true } }` to your `zizmor.yml`
+  - **djlint** now lists all its supported template languages
 
 - Fixes
 
-  - Restore the **GitHub repository cards** on linter documentation pages and on the users page, after the `gh-card.dev` service shut down (#9433)
-  - **phplint**: the default configuration uses `file-extensions`, removing the deprecation warning printed by phplint 9.8 on every run
-  - Windows: the **Fixed** column of the summary counts the files fixed in subfolders (it showed 0 for them)
-  - **Linter notices** (such as checkov `--skip-framework secrets`) are now displayed inside the section of their linter in the console log, instead of out of context before the first linter
-  - Windows, native mode: linters no longer fail with **"The command line is too long"** on repositories with many files
-    - They still run in a **single command**: linters running on Node, Python, Java, PHP or Ruby read their long file list from a temporary file, with **no size limit** unless they relaunch another program
-    - Other linters go through **Git Bash** up to the Windows limit of 32,767 characters
-    - Above it, they lint **the files that fit** and show ⚠️: the console, the linter log and the report tips say how many were skipped, and `<LINTER_KEY>-files-not-linted.txt` lists them
-  - An absolute **`LINTER_RULES_PATH`** (example: `/rules`) is used as is: a folder with the same name in the linted repository no longer replaces it (#9606)
-  - **Spaces around the elements** of comma-separated variables are now ignored: `ENABLE_LINTERS: "BASH_SHELLCHECK, BASH_SHFMT"` (or a YAML folded scalar `>-`) enables both linters, instead of silently skipping `BASH_SHFMT`. Fixes [#9605](https://github.com/oxsecurity/megalinter/issues/9605)
-  - **SSH mode** (`MEGALINTER_SSH=true`) run as a non-root user no longer logs `Unsupported option UsePAM` when the SSH server starts. Fixes [#9578](https://github.com/oxsecurity/megalinter/issues/9578)
-  - **ENABLE_LINTERS** and **DISABLE_LINTERS** now log a **warning** (and show it in the tips of the reports) for names that match no linter, such as a misspelled linter key
-  - The **guidance for known linter errors** (such as `[PYTHON_TY_ERROR_IMPORT_NOT_FOUND]`) is now displayed only inside the section of its linter in the console log, instead of also out of context before the first linter
-  - **REPOSITORY_TRIVY** and **REPOSITORY_TRIVY_SBOM** do not end the run with `--skip-db-update cannot be specified on the first run` anymore when a registry rate-limits the download of the vulnerability database ([#8807](https://github.com/oxsecurity/megalinter/issues/8807))
-    - trivy is now pointed at **all official database mirrors** (`mirror.gcr.io`, `ghcr.io` and `public.ecr.aws`) and uses the first one that answers
-    - Download retries are **spaced with increasing waits** (10s, 20s, 40s, 60s), so they no longer all land within the same rate limit minute
-    - The final attempt against an already downloaded database now runs only when there is one, and an explicit message tells you what to do when there is not
-    - New variables to tune it: `REPOSITORY_TRIVY_DB_REPOSITORIES`, `REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES`, `REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS`, `REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY`, `REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY`, and their `REPOSITORY_TRIVY_SBOM_` counterparts
+  - **Reporters no longer stop or block a run** when their server refuses the request or does not answer ([#10121](https://github.com/oxsecurity/megalinter/issues/10121))
+  - **Pull request comments**
+    - GitHub keeps only one summary comment per pull request ([#9775](https://github.com/oxsecurity/megalinter/issues/9775))
+    - GitLab posts on the right merge request, including from forks ([#10144](https://github.com/oxsecurity/megalinter/issues/10144))
+    - Bitbucket reports a refused comment and no longer duplicates it
+  - **E-mail reporter** uses `EMAIL_REPORTER_SENDER` as the sender of the message
+  - **SARIF and JSON reports**
+    - No more rejection by GitHub code scanning when a linter fails without findings
+    - No more results left from a previous run ([#10108](https://github.com/oxsecurity/megalinter/issues/10108))
+    - zizmor findings are no longer lost with `APPLY_FIXES`, and `JSON_REPORTER` no longer crashes on flavor suggestions
+    - No more `falling back to raw SARIF` warnings ([#9826](https://github.com/oxsecurity/megalinter/issues/9826))
+  - **Security**
+    - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
+    - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
+    - Hiding private keys no longer removes the results located between them ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
+  - **Files analyzed**
+    - `VALIDATE_ALL_CODEBASE: false` now lints changed files with non-ASCII names, or in a `DEFAULT_WORKSPACE` folder ([#10125](https://github.com/oxsecurity/megalinter/issues/10125))
+    - `FILTER_REGEX_EXCLUDE` no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)
+    - osv-scanner skips nested excluded directories ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
+    - Broken symbolic links are ignored instead of failing linters ([#10137](https://github.com/oxsecurity/megalinter/issues/10137))
+  - **Configuration**
+    - Mistakes end with a clear message instead of a Python traceback ([#10139](https://github.com/oxsecurity/megalinter/issues/10139)), and unknown linter names or missing `<LINTER_KEY>_CONFIG_FILE` log a warning
+    - Spaces in comma-separated variables are ignored ([#9605](https://github.com/oxsecurity/megalinter/issues/9605))
+    - Relative `REPORT_OUTPUT_FOLDER` and `DEFAULT_WORKSPACE` start from your repository ([#10135](https://github.com/oxsecurity/megalinter/issues/10135)), and an absolute `LINTER_RULES_PATH` is used as is
+    - `SHOW_ELAPSED_TIME`, `CONSOLE_REPORTER_SECTIONS` and `LOG_LEVEL` follow their documentation, and documented default values are corrected ([#10131](https://github.com/oxsecurity/megalinter/issues/10131), [#10133](https://github.com/oxsecurity/megalinter/issues/10133))
+    - Pre-commands with `venv` and `cwd: workspace` run in your workspace
+    - A comment or trailing comma in `package.json` no longer stops the run
+    - Temporary server errors are retried when downloading remote plugins and rules ([#10122](https://github.com/oxsecurity/megalinter/issues/10122))
+  - **`skip fix`** in a commit message now also stops fixes on pull requests
+    - In an existing GitHub workflow, apply the change described in [GitHub Action installation](https://megalinter.io/latest/install-github/)
+  - **Linters**
+    - Warnings are counted correctly (phpcs, prettier, SARIF linters)
+    - clippy no longer ignores the first of `RUST_CLIPPY_ARGUMENTS`: remove any placeholder you added
+    - grype no longer times out while preparing its database (limit now 15 minutes, [#10141](https://github.com/oxsecurity/megalinter/issues/10141))
+    - trivy and trivy-sbom no longer stop the run when a registry limits the downloads of the vulnerability database ([#8807](https://github.com/oxsecurity/megalinter/issues/8807)): they try every official mirror, wait longer between retries, then use the last downloaded database. Settings: `REPOSITORY_TRIVY_DB_*` and `REPOSITORY_TRIVY_SBOM_DB_*`
+    - zizmor and TFLint no longer fail with a 401 when `GITHUB_TOKEN` is hidden from them. To give them the token, add it to `ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES` or `TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES`
+    - pylint (`suggestion-mode`, [#8419](https://github.com/oxsecurity/megalinter/issues/8419)) and sqlfluff (`--format`) no longer fail on an unknown option
+    - grype and syft now use the version pinned by MegaLinter
+  - **LLM Advisor** works with local models without an API key, and loads once per run
+  - **Custom flavors** including kingfisher build again ([#9992](https://github.com/oxsecurity/megalinter/issues/9992))
+  - **SSH mode** no longer logs `Unsupported option UsePAM` ([#9578](https://github.com/oxsecurity/megalinter/issues/9578))
 
 - Reporters
 
-  - Plugin linters show **(plugin)** after their name in the console and pull request summaries, and link to **their page in the [plugins catalog](https://megalinter.io/latest/plugins/)** (plugins out of the catalog link to the tool of their author)
-  - The **JSON report** (`JSON_REPORTER: true`) gives coding agents and tools what they need without parsing logs. Existing fields are unchanged
-    - Each linter has a **`blocking`** flag, and its **`findings`** (file, line, column, rule, level, message) when the **SARIF** report is enabled (`SARIF_REPORTER: true`)
-    - New **`skipped_linters`** with the reason of each linter that did not run, and **`tips`**: the performance, activation, deprecation and timeout advice met during the run
-    - **`native_first_run`** marks the first run of a freshly installed linter in native mode, which is far slower than the next ones (48 s instead of 1.5 s measured on Windows)
-  - Add **Jira reporter**: posts the lint summary as a comment on the Jira ticket(s) referenced by **labels** of a GitHub, GitLab or Azure DevOps Pull Request. Set `JIRA_URL` with `JIRA_API_TOKEN` or `JIRA_PERSONAL_ACCESS_TOKEN`, see [documentation](https://megalinter.io/latest/reporters/JiraReporter/)
-  - **PR/MR comments** now have cleaner headings and footers. Fixes [#9488](https://github.com/oxsecurity/megalinter/issues/9488)
+  - New **Jira reporter**: comments the lint summary on the tickets referenced by pull request labels, see [Jira Reporter](https://megalinter.io/latest/reporters/JiraReporter/)
+  - **SARIF report** uploads to GitHub Security again: it now holds a single **MegaLinter** run, as GitHub accepts at most 25
+    - Rule ids start with the linter key (`PYTHON_BANDIT/B311`). Set `SARIF_REPORTER_MERGE_RUNS: false` for one run per linter
+  - **JSON report** gives agents and tools each linter's `blocking` flag and `findings` (with SARIF enabled), plus `skipped_linters` and `tips`
+  - **PR/MR comments** have cleaner headings and footers ([#9488](https://github.com/oxsecurity/megalinter/issues/9488)), and plugin linters are flagged **(plugin)**
 
 - Flavors
 
+  - **Now also on linux/arm64** (related to [#1180](https://github.com/oxsecurity/megalinter/issues/1180)): **c_cpp**, **ci_light**, **cupcake**, **documentation**, **formatters**, **go**, **java**, **javascript**, **php**, **python**, **ruby**, **rust**, **salesforce**, **security**, **swift** and **terraform**
+
 - Doc
 
-  - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
-  - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
+  - New [home page](https://megalinter.io/latest/), shorter README, and a new [Configuration](https://megalinter.io/latest/configuration/) overview
+  - New [MegaLinter for coding agents](https://megalinter.io/latest/agentic-engineering/) page, and every linter page explains how to fix its errors with an agent
+  - The [SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/) page shows how to get findings in the **GitLab** Security tab ([#9981](https://github.com/oxsecurity/megalinter/issues/9981))
+  - Images are published on **ghcr.io only** (Docker Hub stays at v9.4.0), and pages no longer show Docker Hub badges ([#9752](https://github.com/oxsecurity/megalinter/issues/9752))
+  - New in the plugins catalog: [gawk](https://github.com/wesley-dean/mega-linter-plugin-gawk), [DocFlags](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags), [raivana](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) and [minutelint](https://github.com/kundan121/minutelint#install). `repolinter` is deprecated
 
 - mega-linter-runner
 
-  - **Starts about 1.2 s faster** on every command other than `--install`, `--upgrade` and `--custom-flavor-setup`, which are the only ones that need the generators
+  - **Native mode commands**: `--native`, `--native-setup`, `--install-linters`, `--uninstall-linters`, `--list-linters`, `--doctor`, `--prune-cache`
+  - **Git hooks commands**: `--install-hooks`, `--uninstall-hooks`, `--approve-repo`, `--revoke-repo`
+  - New **`--sarif`** option, and **`--check-plugin`** for plugin authors
+  - **`--install`** now writes files that pass MegaLinter on the first run, with third-party actions pinned to a commit SHA ([#9760](https://github.com/oxsecurity/megalinter/issues/9760))
+  - **`--custom-flavor-setup --no-prompt`** no longer asks anything
+  - **Starts about 1.2 s faster** on most commands
 
-    | `mega-linter-runner --version` (Windows laptop, median of 9) | Before | After  | Delta |
-    |--------------------------------------------------------------|--------|--------|-------|
-    | Start of the runner                                          | 1.40 s | 0.15 s | -89 % |
+    | `mega-linter-runner --version` (Windows laptop) | Before |  After | Delta |
+    |-------------------------------------------------|-------:|-------:|------:|
+    | Start of the runner                             | 1.40 s | 0.15 s |  -89% |
 
-  - New **`--native-setup`** option (see above) and new **`--sarif`** option (equivalent to `-e SARIF_REPORTER=true`)
-  - New **`--uninstall-linters`**, **`--list-linters`** (with `--json`), **`--doctor`** and **`--prune-cache`** options: **every native command** now goes through `mega-linter-runner`, so you do not need to install the `megalinter` engine yourself
-  - The runner README and the [native mode](https://megalinter.io/latest/install-native/) and [run locally](https://megalinter.io/latest/install-locally/) pages now explain **how `mega-linter-runner` and `megalinter` fit together** (with a diagram), the requirements of each mode, and the options that were missing from the table
-  - **`--native`** now honors **`--json`** and **`--prerun`**, which it ignored: `--native --prerun` ran a full lint
-  - **`--json`** writes the JSON report `megalinter-reports/mega-linter-report.json`: its description said it printed it on stdout
-  - `--native --release beta` looks for a new beta on PyPI **at most once an hour** instead of on every run (it downloaded the 345 KB list of all the releases each time), which speeds up frequent runs such as pre-commit hooks
-  - New **`--native`** option to run MegaLinter without Docker, and **`--install-linters`** to install the linters it needs (not to be confused with `--install`, which sets up MegaLinter in your repository)
-    - With `--native`, the files given as arguments are the only ones linted, and `--env` accepts the same quoted values as with Docker (`"'ENABLE=MARKDOWN,YAML'"`)
+  - **Fixes**
+    - The exit code is now 1 when the container engine can not start with `--nodockerpull`: CI jobs passed without checking anything
+    - `--no-remove-container` keeps the container ([#10146](https://github.com/oxsecurity/megalinter/issues/10146))
+    - `--path` refuses a missing folder, and wrong options show a message instead of a stack trace
+    - `--upload-dashboards` no longer reports success when the service refuses them ([#10150](https://github.com/oxsecurity/megalinter/issues/10150))
+    - Behind HTTPS inspection, the error now tells which variables to set ([#9761](https://github.com/oxsecurity/megalinter/issues/9761))
 
 - Agent Skills
 
-  - **megalinter-setup** now **offers pre-commit hooks** after setting up native mode: on commit only (recommended), on commit and push, or none
-  - **megalinter-check** now **lints natively, without asking, when `.mega-linter.yml` lists `NATIVE_LINTERS`**, and without a container engine when you decline Docker
-    - It re-checks fixes with **a single native run** restricted to the failing linters and the fixed files, instead of several Docker containers
-    - It reads the **findings of the JSON report** instead of parsing logs, and tells you which linters a native run skipped, which are left to CI
-    - It uses the `mega-linter-runner` of your `PATH` when it supports native mode, and `npx mega-linter-runner@beta` otherwise
-  - **megalinter-setup** now **proposes the linters to run natively**: it analyzes the repository, shows the linters proposed for your machine and the ones left to CI with the reason, asks you to confirm, then sets everything up with `--native-setup`
-    - It explains that CI keeps running every active linter, so `NATIVE_LINTERS` is a subset
-  - The **megalinter-runner** sub-agent runs native checks and returns the skipped linters
-  - **megalinter-setup** now **asks where MegaLinter should run**: in CI, natively on your machine, or both (recommended), and sets up what you chose. A native-only setup needs no CI workflow file
-  - **megalinter-check**, **megalinter-setup** and **megalinter-runner** now **diagnose a failing native setup with `--doctor`** and `--list-linters`, and always go through `mega-linter-runner` instead of installing the `megalinter` engine themselves
+  - **megalinter-setup** now asks where MegaLinter should run (CI, your machine or both), proposes the native linters and offers git or pre-commit hooks
+  - **megalinter-setup** can create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own tool or rules, and tests it
+  - **megalinter-fix** can make MegaLinter **pass today and pay the errors back later**, during setup only, never for security linters ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
+  - **megalinter-check** lints natively when `NATIVE_LINTERS` is set, re-checks fixes in one fast run, and tells you when an error threshold can go down
+  - **megalinter-check** no longer force-pushes after a MegaLinter fix commit
+  - Recommended install: the **agent plugin** (with Claude Code: `claude plugin marketplace add oxsecurity/megalinter`, then `claude plugin install megalinter@megalinter`)
 
 - Dev
 
-  - **Plugins audit**: new module `megalinter/plugin_audit.py` and script `.automation/plugins_audit.py` (`--check-added <base ref>` for pull requests), writing `.automation/generated/plugins-audit.json`
-    - Each descriptor of `.automation/plugins.yml` (and its optional `<name>.megalinter-native-lock.json`) is checked against the descriptor schema, `megalinter.native.spec.validate_spec`, the SARIF properties, the core linter keys and descriptor file names, and the required / recommended properties
-    - An unreachable descriptor keeps its last results, so an outage is never reported as a gap
-    - The audit stores each descriptor and keeps the dates of unchanged results, so `plugins-audit.json` changes only with the results
-    - `build.py` generates `docs/plugins/<name>.md`, the catalog table and the navigation between `# plugins-start` / `# plugins-end` in `mkdocs.yml`. The linter sections come from `build_linter_doc_body()`, extracted from `process_type()` and shared with the MegaLinter linter pages (unchanged output). In plugin mode it does not update the configuration JSON schema and skips the sections built from MegaLinter files. Descriptor values are sanitized first (`sanitize_plugin_value`: http(s) URLs only, HTML escaped, no backticks)
-    - `build.py` also writes `megalinter/descriptors/plugins-pages.json` (`<owner>/<repo>/<descriptor file name>` of each catalog plugin to its page). `plugin_factory.load_plugin` sets `plugin_doc_page` from it, so blob, raw and pinned URLs of the same descriptor link to the same page
-    - `plugins.yml` accepts `skip_issue` and `issueRepo`, the trust disclaimer is `constants.PLUGIN_TRUST_DISCLAIMER`, covered by `plugin_audit_test.py`
-  - The JSON report fields come from `JsonReporter.add_computed_fields`: findings are read from the SARIF of each linter by `utils_sarif.extract_findings` once it has been merged (a file lint mode linter writes one SARIF per file), and `Megalinter.tips` / `skipped_linters_details` are filled by `add_tip` and the native selection
-  - `megalinter/native/suggest.py` builds the `NATIVE_LINTERS` suggestion of the prerun report (rules: unsupported, missing host tool, project mode, measured time, then `linter_speed`), and `megalinter/native/config_writer.py` edits `NATIVE_LINTERS` as text then parses the file again, restoring it when the result is not the expected list. `config.CONFIG_FILE_CANDIDATES` is now shared with it
-  - A native prerun skips the native selection, so it never installs a linter. `Linter.native_first_run_marker` keeps a marker in the install folder to flag the first run
-  - The results cache reads the failing files of a SARIF run from its findings, and its key includes the SARIF arguments so SARIF and text runs do not share entries
-  - `runner.js` imports `yeoman-environment`, `upgrade.js` and `codetotal.js` when a command needs them
-  - New linter-level descriptor property **`native_results_cache`** (`config_files`, `failed_files_in_output`) and module `megalinter/native/results_cache.py`: `Linter.run()` lints only the files not recorded as successful for the current key (MegaLinter and linter versions, install folder, arguments, linter variables, config and ignore files, `config_files` found in the folders of the linted files and their parents), recognized by size and modification time, else by sha256. Files modified during the run are not recorded, nor recently modified ones by size and time (coarse timestamps). Never in project mode. Covered by `results_cache_test.py`
-  - `Megalinter.process_linters_parallel()` runs the linter groups in a `multiprocessing.pool.ThreadPool`, the only parallel architecture: the worker process pool, `init_worker()`, the log queue, the forkserver preload, the single-group shortcut and `parallel_logging_test.py` are removed. The linters run in place, so their objects are no longer pickled and copied back. `Linter.__init__` copies the list and dict values of the descriptor, so a linter class extending one in place (cpplint, cspell, checkov, jscpd, stylelint) no longer changes the definition shared with the other linters extending the same shared file. Covered by `parallel_pool_test.py`
-  - Heavy libraries used only by optional features (requests, PyGithub, python-gitlab, redis, pytablewriter, atlassian-python-api, jsonpickle) are imported inside the functions using them, an exception to the top-of-file rule documented in `.claude/rules/python-style.md`. `lazy_imports_test.py` checks, on every Python version, that importing MegaLinter and all its reporters loads none of them. Tests fake them through `sys.modules` or the library's own attributes
-  - New linter-level descriptor property **`cli_lint_cache_args`**: arguments enabling the linter's own cache, sent only in native mode, with `{{LINTER_CACHE_DIR}}` replaced by a folder of `MEGALINTER_HOME/cache/linters/<LINTER_KEY>/<workspace hash>`. Declared for eslint (shared, emptied for `TYPESCRIPT_ES` / `TSX_ES`), prettier (shared), stylelint and cspell. `BlackLinter` runs `black --check` first, then `--check --diff` only on the files to reformat (black skips its cache with `--diff`) `EslintLinter` sends no cache argument when the eslint configuration enables type-aware rules (`projectService`, `project:`, `*TypeChecked` configs)
-  - **`/pr-watch-fix-renovate`** fixes a MegaLinter error shared by several Renovate PRs **once**, in a carrier PR:
-    - fingerprints the blocking MegaLinter errors, the CVE/GHSA ids of failing security scans and the failing pytest node ids of test jobs (`.claude/skills/pr-watch-fix/fingerprint.py`), groups the PRs and picks the carrier (`sweep.py`)
-    - after you merge the carrier, asks Renovate to rebase only the group members (`/renovate-rebase --branches`) and watches them again; when Renovate does not run, falls back (with your approval) on `gh pr update-branch` and flags members superseded by the carrier
-    - `renovate/stability-days` is never counted as pending CI: such PRs are reported green but not mergeable yet
-    - `/pr-watch-fix` gains `--defer` / `--must-be-gone`, recovers fixes that Renovate force-pushes over, and its commit templates no longer carry any attribution trailer
-  - The release build pins the native pre-commit hooks to the released version. Contributor skills cover native mode: `/prepare-release` (PyPI publish, pinned hooks, smoke test), `/review-descriptor` (`native_install` checklist), `/fix-linter-test` (native test failures), `/diagnose-config` (`NATIVE_*` variables), `/update-linter-version` (lock commits)
-  - New linter-level descriptor property **`native_install`** (how a linter is installed without Docker, per platform), documented in `.claude/rules/native-install.md`, with the runtime catalog `native-runtimes.yml` and the generated `megalinter/descriptors/native-locks/`. The build fails when a linter does not declare it for the 5 native platforms. Generated Dockerfiles are unchanged
-  - New package `megalinter/native/` (verified downloads, safe archive extraction, per-method installers, runtime provisioning, environment allowlist, trust gating) and the `megalinter` command (`megalinter/cli.py`)
-  - `native_install.linter_overrides` replaces linter properties only in native mode (container paths, executables), with `{{NATIVE_INSTALL_DIR}}`
-  - Linter tests run unchanged against native installs (`MEGALINTER_NATIVE=true`)
-  - `.automation/native_lock.py` generates the locks and verifies upstream provenance (GitHub attestation, cosign, GPG, checksums files); `.automation/native_ci.py` computes the CI matrix
-  - Generated npm installs: the `.map` / `.d.ts` cleanup never ran, because an inline `# fix for ...` comment after `chown` commented out every following command once Docker joined the continued `RUN` lines. Fixed, and the cleanup now keeps `typescript/lib` and `@types` declarations used by type-aware linting
-  - Rust: `build.py` no longer runs `rustup default stable` after installing the pinned `RUST_RUST_VERSION` toolchain (it installed a second, identical toolchain of ~800 MB). `ClippyLinter` now reads the rustup settings from `RUSTUP_HOME`, so it no longer switches to `stable` at runtime
-  - Cleanups moved inside the `RUN` that creates the files (overlayfs never reclaims files deleted in a later layer): coursier now installs scalafix from `/tmp` in a single `RUN`, and the PowerShell tarball, detekt archive, luarocks cache, `sf` caches and npm logs are deleted where they are created
-  - .NET tools: each install deletes the tool `.nupkg` archives and the `tools/net*` folders other than the newest one supported by the SDK, which is the one the tool shims load
-  - The setuptools vendored `wheel` cleanup targeted `python3.13` paths while the images run Python 3.14: paths are now version-agnostic
-  - LLM providers rewritten on `requests`: shared `LLMProvider` HTTP helper (retries on connection errors, 429 and 5xx with `Retry-After`, masked API keys in errors, `SSL_CERT_FILE` / `SSL_CERT_DIR` support) and `llm_provider_openai_compatible.py` adapter, covered by offline tests in `test_llm_providers_http.py`. The `llm` extra is removed, and so is the `build.py` override that stripped it from standalone images
-  - SARIF for linters that can not output it: new helper `megalinter/sarif_builder.py` (`SarifBuilder`, `SarifRunBuilder`, `SarifRuleBuilder`, `SarifResultBuilder`, inspired by node-sarif-builder) and overridable `Linter.convert_output_to_sarif()` hook, used by the converters of the linter classes (pylint, flake8, codespell, yamllint, stylelint, markdownlint, cpplint, dartanalyzer, clippy, powershell). They are pure Python functions, covered by unit tests in `sarif_converters_test.py`. Vale uses its official SARIF template (`TEMPLATES/vale-sarif.tmpl`), reached with the new `{{DEFAULT_RULES_LOCATION}}` placeholder of `cli_sarif_args`
-  - Linters in `file` lint mode now gather the SARIF of all their files in `Linter.after_lint_files()` (reports are merged with their rules, `RoslynatorLinter` no longer has its own merge), and the log of a file is the readable version of its SARIF
-  - New `Linter.after_lint_files()` hook, called once after all the files are linted: the base class uses it to write the merged SARIF reports of the `file` lint mode. SARIF results without `locations` are now counted (as one finding) instead of making the count fail. The SARIF test runs linters restricted to a sub-directory (like actionlint) on their `bad` test folder, so they are active
-  - SARIF for the linters whose output is text: new descriptor properties **`sarif_text_regex`** (named groups `path`, `line`, `column`, `end_column`, `rule`, `severity`, `message`, `cell`), `sarif_text_levels`, `sarif_text_default_level`, `sarif_text_rule_id` and `sarif_whole_output`, read by the default `Linter.convert_output_to_sarif()` (17 linters need no Python code). `sarif_whole_output` adds one result without location holding the output when a failed run gives no result. New `sarif_builder` helpers (`regex_output_to_sarif`, `add_whole_output_result`, `unified_diff_to_results`, `to_one_based`, `file_uri_to_path`, `sarif_from_results`) and `utils.find_json_values()`. Linters with a JSON or structured output have a converter in their class (mypy, pyright, v8r, kubeconform, php-cs-fixer, gherkin-lint, tekton-lint, rst-lint, proselint, lychee, tofu validate, arm-ttk, stylua, npm-package-json-lint, helm, snakemake, scalafix, cljstyle). The regular expressions of the descriptors are tested as shipped in `sarif_text_converters_test.py`. The SARIF built by MegaLinter is validated against the **SARIF 2.1.0 JSON schema** (vendored in `.automation/test/sarif/`), by the unit tests of the converters and by `test_report_sarif` of each linter whose SARIF MegaLinter builds
-  - SARIF for the formatters: new descriptor properties **`sarif_unified_diff`** (one result per file of the unified diff printed by the linter, at its first hunk) and **`sarif_text_default_message`**, read by the default `Linter.convert_output_to_sarif()` and `sarif_builder.regex_output_to_sarif()`. `unified_diff_to_results()` reads the `<file>:before` sides of isort and the `<file>.orig` copy of shfmt. The regular expressions of the formatters are tested as shipped in `FormatterConvertersTest`
-  - SARIF is **mandatory** for every active linter: `build.py` fails (`validate_sarif_support()`, built on `linter_factory.list_linters_without_sarif()`) and `sarif_coverage_test.py` fails when one declares no `can_output_sarif`. Only a `disabled` linter is exempt. `test_report_sarif` checks that the SARIF of a formatter holds a result, as its notes are not counted as errors
+  - **Native mode engine**: new `megalinter/native/` package and `megalinter` command, published on PyPI, with the `native_install` descriptor property and generated locks (`.claude/rules/native-install.md`)
+  - **Error counting and SARIF are now mandatory** for every active linter
+  - **New descriptor properties**: `cli_lint_errors_levels`, `sarif_text_*`, `sarif_unified_diff`, `native_results_cache`, `cli_lint_cache_args`, `cli_lint_timeout_seconds`, `can_run_repository_code`, and `config_file_names` for 54 more linters
+  - **SARIF** conversion and rendering are pure Python (`sarif_builder.py`), replacing the `sarif-fmt` Rust binary
+  - **Linters run in threads** instead of worker processes, and heavy optional libraries are imported on use
+  - **LLM providers** rewritten on `requests`, without the `llm` extra
+  - **Remote downloads** go through `remote_fetch.py`, and server uploads are sanitized by `server/uploads.py`
+  - **Docker images**: single Rust toolchain, unused files removed in the `RUN` creating them, zizmor installed from PyPI wheels, `chktex` image pinned
+  - **Plugins audit** (`plugin_audit.py`) generates the plugin documentation pages and catalog
+  - **Documentation** pages are edited directly in `docs/`, no longer generated from `README.md`
+  - **Contributor skills**: new `/e2e`, `/implement` goes up to a green pull request, and linters are only run locally on request
+  - **Secrets masking** uses the betterleaks 2 rules
+  - **Salesforce CLI** 2.162.7 fixes a high severity vulnerability of `es-toolkit` (CVE-2026-144776)
 
 - CI
 
-  - **Check plugins catalog**: pull requests changing `.automation/plugins.yml` fail when an added or changed plugin descriptor is unreachable or breaks the plugin URL rules, and report its missing required and recommended properties as annotations. **Auto-Update Linters** audits the whole catalog (read-only job, no secrets) before generating the documentation
-  - **Test native long command lines**: runs every native linter on Windows with a file list above the command line limit, and reports which ones receive all the files, lint a reported part of them, or are broken
-  - The **Benchmark native mode** workflow has an **Agent loop** job on the 5 native platforms: it measures the commands of a coding agent that sets up native mode, lints and re-checks a fixed file, with the published beta and with this checkout, and adds the table to the summary (`benchmark_native.py agent-loop`)
-  - **Test native mode**: installs every linter natively, then runs the usual linter tests against the native installs: on Linux x86-64 for pull requests and pushes to main, on the 5 native platforms (Linux x86-64 and ARM64, macOS Intel and Apple Silicon, Windows) nightly, on manual runs and for pull requests labeled `native-full-matrix`. **Native locks** regenerates the install locks after descriptor changes. **Deploy MegaLinter to PyPI** publishes the package with Trusted Publishing and attestations, like mega-linter-runner: beta on each push to main, release on each GitHub release, both approved in the `release-runner` environment
-  - Renovate also bumps the pinned versions of native installs (`native_install` in descriptors, runtimes in `native-runtimes.yml`)
-  - The npm (mega-linter-runner) and PyPI (megalinter) publish jobs end only once the new version can be downloaded from the registry, with its dist-tag and provenance attestation: npm processes uploads for several minutes after accepting them
-  - The PyPI package includes the default configurations and the core dependencies lock generated at publish time (ignored by git, so skipped by hatchling)
-  - Dependency updates wait longer: Renovate (`minimumReleaseAge`) and Dependabot (`cooldown`) now propose an upgrade only once the release is **14 days old** (was 7). Security fixes are not delayed and still open immediately
-  - **Benchmark native mode**: manual workflow comparing native and Docker runs (install, run times, npx overhead, disk, memory, per-linter times and errors) on the 5 native platforms, with the published beta packages and a demo repository with planted problems
-  - Stale **native locks** no longer fail pull requests: a warning, and the native install tests are skipped until the locks are refreshed. They block the alpha, beta and release deploys instead (Docker images, mega-linter-runner, PyPI), through the reusable `check-native-locks.yml` workflow, and `/prepare-release` checks them before tagging
-  - `native_lock.py --check` also checks the **runtime locks** (`native-locks/runtimes/`), shipped in the PyPI package too
-  - **Auto-Update Linters** now also refreshes the native locks on main, in a job running in parallel with the versions and docs update, and opens a single pull request for both (without automerge when the locks changed, so pinned hashes are reviewed). **Native locks** only runs on feature branches and on manual runs; both share the `native-lock-setup` composite action
-  - The Auto-Update Linters container now gets a read-only token: only the pull request job writes
-  - ty no longer reports `jsonschema` as an unresolved import in `megalinter/native/spec.py` and `sarif_schema.py`: like `build.py`, they use this build/test dependency that the MegaLinter image does not ship
+  - **DEV linters** tests only the linter images a pull request can affect (label `full-linters` to run all)
+
+    | Linter image jobs (30 last merged pull requests) | Before | After | Delta |
+    |--------------------------------------------------|--------|-------|-------|
+    | Total jobs                                       | 1,554  | 90    | -94%  |
+    | Docs, catalog or workflow pull requests (6)      | 810    | 0     | -810  |
+    | Core Python pull requests (5)                    | 675    | 80    | -595  |
+    | Dependency updates (19)                          | 69     | 10    | -59   |
+
+  - **DEV jobs** only free disk space when the runner lacks it, and documentation changes no longer invalidate the Docker layers
+
+    | Disk preparation, per DEV job (2026-12-04) | Before | After | Delta  |
+    |--------------------------------------------|--------|-------|--------|
+    | Build Docker Image - DEV                   | 132 s  | 1 s   | -131 s |
+    | Run Test Cases - DEV                       | 95 s   | 0 s   | -95 s  |
+    | Run against all code base - DEV            | 118 s  | 0 s   | -118 s |
+    | mega-linter-runner tests - DEV             | 133 s  | 0 s   | -133 s |
+    | Trivy scan - DEV                           | 155 s  | 0 s   | -155 s |
+
+  - **Trivy database** is cached once a day, freeing 8.4 GB of Actions cache
+  - **BETA flavors** are built per platform, amd64 and arm64, and never published with a platform missing
+  - **Native mode**: new workflows to test it and the git hooks on 5 platforms, generate and check the locks, publish to PyPI and benchmark
+  - **Renovate**: 14-day release cooldown (security fixes excepted, `skip-release-cooldown` to bypass), no more automerge, and Alpine versions read from the Alpine index
+  - **Docker builds** stop at the first failed tool download, and retry the scalafix install
+  - **Publish jobs** wait until the version can be downloaded from npm and PyPI
+  - **Auto-Update Linters** also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly
+  - Pull requests changing `plugins.yml` fail on an unreachable or invalid plugin descriptor
+  - MegaLinter's own workflows pass **zizmor 1.33.1**
 
 - Linter versions upgrades (N)
   - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.58.0 to **1.59.0** on 2026-11-09
@@ -357,6 +341,136 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [bicep_linter](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter) from 0.48.1 to **0.49.2** on 2026-11-27
   - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.59.0 to **1.60.1** on 2026-11-27
   - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.4.1 to **10.5.0** on 2026-11-27
+  - [djlint](https://djlint.com/) from 1.49.10 to **1.54.0** on 2026-12-04
+  - [prettier](https://prettier.io/) from 3.9.10 to **3.10.1** on 2026-12-04
+  - [npm-package-json-lint](https://npmpackagejsonlint.org/) from 11.0.1 to **11.4.0** on 2026-12-04
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.4 to **0.3.5** on 2026-12-04
+  - [php-cs-fixer](https://cs.symfony.com/) from 3.95.30 to **3.95.32** on 2026-12-04
+  - [psalm](https://psalm.dev) from Psalm.7.0.5@ to **Psalm.7.12.0@** on 2026-12-04
+  - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.6.10 to **7.7.0** on 2026-12-04
+  - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.6.10 to **7.7.0** on 2026-12-04
+  - [nbqa](https://github.com/nbQA-dev/nbQA) from 1.9.1 to **1.10.0** on 2026-12-04
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.16.0 to **2.19.1** on 2026-12-04
+  - [semgrep](https://semgrep.dev/) from 1.184.0 to **1.186.0** on 2026-12-04
+  - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.1.2 to **9.4.0** on 2026-12-04
+  - [clippy](https://github.com/rust-lang/rust-clippy) from 0.1.99 to **0.1.100** on 2026-12-04
+  - [code-analyzer-apex](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [code-analyzer-apexguru](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-apexguru.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [code-analyzer-aura](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [code-analyzer-flow](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-flow.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [code-analyzer-lwc](https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html) from 5.16.0 to **5.17.0** on 2026-12-04
+  - [zizmor](https://zizmor.sh/) from 1.25.0 to **1.33.1** on 2026-12-05
+  - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.60.1 to **1.61.0** on 2026-12-05
+  - [biome](https://biomejs.dev) from 2.6.7 to **2.6.8** on 2026-12-05
+  - [stylelint](https://stylelint.io) from 18.0.0 to **18.1.0** on 2026-12-05
+  - [eslint](https://eslint.org) from 10.14.0 to **10.15.0** on 2026-12-05
+  - [phpstan](https://phpstan.org/) from 2.3.5 to **2.3.7** on 2026-12-05
+  - [psalm](https://psalm.dev) from Psalm.7.12.0@ to **Psalm.7.13.1@** on 2026-12-05
+  - [pylint](https://pylint.readthedocs.io) from 4.1.3 to **4.1.4** on 2026-12-05
+  - [ruff-format](https://github.com/astral-sh/ruff) from 0.17.5 to **0.17.6** on 2026-12-05
+  - [ruff](https://github.com/astral-sh/ruff) from 0.17.5 to **0.17.6** on 2026-12-05
+  - [raku](https://raku.org/) from 2026.09 to **2026.11** on 2026-12-05
+  - [checkov](https://www.checkov.io/) from 3.4.3 to **3.4.6** on 2026-12-05
+  - [secretlint](https://github.com/secretlint/secretlint) from 13.1.0 to **14.0.1** on 2026-12-05
+  - [trufflehog](https://github.com/trufflesecurity/trufflehog) from 3.99.9 to **3.100.0** on 2026-12-05
+  - [rubocop](https://rubocop.org/) from 1.92.2 to **1.92.3** on 2026-12-05
+  - [snakemake](https://snakemake.github.io/) from 9.27.1 to **9.27.2** on 2026-12-05
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.5.0 to **10.5.2** on 2026-12-05
+  - [vale](https://vale.sh/) from 3.26.0 to **3.28.1** on 2026-12-05
+  - [black](https://black.readthedocs.io/en/stable/) from 26.10.1 to **26.12.0** on 2026-12-06
+  - [checkov](https://www.checkov.io/) from 3.4.6 to **3.4.10** on 2026-12-09
+  - [markdownlint](https://github.com/DavidAnson/markdownlint) from 0.50.0 to **0.50.1** on 2026-12-09
+  - [psalm](https://psalm.dev) from Psalm.7.13.1@ to **Psalm.7.13.2@** on 2026-12-09
+  - [secretlint](https://github.com/secretlint/secretlint) from 14.0.1 to **14.1.0** on 2026-12-09
+  - [biome](https://biomejs.dev) from 2.6.8 to **2.6.9** on 2026-12-10
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.5 to **0.3.6** on 2026-12-10
+  - [ty](https://docs.astral.sh/ty/) from 0.0.103 to **0.0.111** on 2026-12-10
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.19.1 to **2.20.0** on 2026-12-10
+  - [semgrep](https://semgrep.dev/) from 1.186.0 to **1.187.0** on 2026-12-10
+  - [trufflehog](https://github.com/trufflesecurity/trufflehog) from 3.100.0 to **3.100.1** on 2026-12-10
+  - [ansible-lint](https://ansible-lint.readthedocs.io/) from 26.11.0 to **26.11.1** on 2026-12-11
+  - [psalm](https://psalm.dev) from Psalm.7.13.2@ to **Psalm.7.21.1@** on 2026-12-11
+  - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.0 to **7.7.1** on 2026-12-11
+  - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.0 to **7.7.1** on 2026-12-11
+  - [checkov](https://www.checkov.io/) from 3.4.10 to **3.4.11** on 2026-12-13
+  - [djlint](https://djlint.com/) from 1.54.0 to **1.54.2** on 2026-12-13
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.6 to **0.3.10** on 2026-12-14
+  - [pylint](https://pylint.readthedocs.io) from 4.1.4 to **4.1.5** on 2026-12-14
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.5.2 to **10.6.0** on 2026-12-14
+  - [eslint](https://eslint.org) from 10.15.0 to **10.16.0** on 2026-12-15
+  - [pmd](https://pmd.github.io/) from 7.29.0 to **7.30.0** on 2026-12-15
+  - [ty](https://docs.astral.sh/ty/) from 0.0.111 to **0.0.115** on 2026-12-15
+  - [rubocop](https://rubocop.org/) from 1.92.3 to **1.93.0** on 2026-12-15
+  - [typos](https://github.com/crate-ci/typos) from 1.52.2 to **1.53.0** on 2026-12-15
+  - [trivy-sbom](https://aquasecurity.github.io/trivy/) from 0.76.2 to **0.77.0** on 2026-12-15
+  - [trivy](https://aquasecurity.github.io/trivy/) from 0.76.2 to **0.77.0** on 2026-12-15
+  - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.4.0 to **9.5.0** on 2026-12-15
+  - [clj-kondo](https://github.com/clj-kondo/clj-kondo) from 2026.10.26 to **2026.12.01** on 2026-12-15
+  - [psalm](https://psalm.dev) from Psalm.7.21.1@ to **Psalm.7.24.1@** on 2026-12-15
+  - [powershell](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
+  - [powershell_formatter](https://github.com/PowerShell/PSScriptAnalyzer) from 7.7.1 to **7.6.10** on 2026-12-16
+  - [vale](https://vale.sh/) from 3.28.1 to **3.29.0** on 2026-12-16
+  - [syft](https://github.com/anchore/syft) from 1.57.2 to **1.58.0** on 2026-12-17
+  - [stylelint](https://stylelint.io) from 18.1.0 to **18.2.0** on 2026-12-17
+  - [djlint](https://djlint.com/) from 1.54.2 to **1.54.3** on 2026-12-17
+  - [checkov](https://www.checkov.io/) from 3.4.11 to **3.4.14** on 2026-12-17
+  - [cspell](https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell) from 10.6.0 to **10.7.0** on 2026-12-17
+  - [shellcheck](https://github.com/koalaman/shellcheck) from 0.11.0 to **0.12.0** on 2026-12-17
+  - [shfmt](https://github.com/mvdan/sh) from 3.14.1 to **3.15.0** on 2026-12-17
+  - [biome](https://biomejs.dev) from 2.6.9 to **2.6.10** on 2026-12-17
+  - [prettier](https://prettier.io/) from 3.10.1 to **3.10.2** on 2026-12-17
+  - [protolint](https://github.com/yoheimuta/protolint) from 0.58.0 to **0.59.1** on 2026-12-17
+  - [ty](https://docs.astral.sh/ty/) from 0.0.115 to **1.1.0** on 2026-12-17
+  - [grype](https://github.com/anchore/grype) from 0.122.1 to **0.124.0** on 2026-12-17
+  - [semgrep](https://semgrep.dev/) from 1.187.0 to **1.188.0** on 2026-12-17
+  - [djlint](https://djlint.com/) from 1.54.3 to **1.54.4** on 2026-12-18
+  - [php-cs-fixer](https://cs.symfony.com/) from 3.95.32 to **3.95.33** on 2026-12-18
+  - [sqlfluff](https://www.sqlfluff.com/) from 4.5.0 to **4.6.0** on 2026-12-18
+  - [psalm](https://psalm.dev) from Psalm.7.24.1@ to **Psalm.7.26.0@** on 2026-12-18
+  - [csharpier](https://csharpier.com/) from 1.2.6 to **1.4.2** on 2026-12-18
+  - [npm-groovy-lint](https://nvuillam.github.io/npm-groovy-lint/) from 19.0.1 to **19.0.2** on 2026-12-18
+  - [djlint](https://djlint.com/) from 1.54.4 to **1.54.5** on 2026-12-18
+  - [phpstan](https://phpstan.org/) from 2.3.7 to **2.4.0** on 2026-12-18
+  - [devskim](https://github.com/microsoft/DevSkim) from 1.0.70 to **1.0.103** on 2026-12-18
+  - [psalm](https://psalm.dev) from Psalm.7.26.0@ to **Psalm.7.27.0@** on 2026-12-18
+  - [phplint](https://github.com/overtrue/phplint) from 9.8.3 to **9.8.4** on 2026-12-19
+  - [ty](https://docs.astral.sh/ty/) from 1.1.0 to **1.2.0** on 2026-12-19
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.10 to **0.3.11** on 2026-12-19
+  - [psalm](https://psalm.dev) from Psalm.7.27.0@ to **Psalm.7.28.0@** on 2026-12-19
+  - [psalm](https://psalm.dev) from Psalm.7.28.0@ to **Psalm.7.29.0@** on 2026-12-20
+  - [vale](https://vale.sh/) from 3.29.0 to **3.30.0** on 2026-12-20
+  - [psalm](https://psalm.dev) from Psalm.7.29.0@ to **Psalm.7.30.0@** on 2026-12-22
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.20.0 to **2.21.0** on 2026-12-22
+  - [psalm](https://psalm.dev) from Psalm.7.30.0@ to **Psalm.7.31.0@** on 2026-12-23
+  - [hadolint](https://github.com/hadolint/hadolint) from 2.15.1 to **2.16.1** on 2026-12-24
+  - [ktlint](https://ktlint.github.io) from 1.8.0 to **2.0.0** on 2026-12-24
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.21.0 to **2.22.0** on 2026-12-24
+  - [clj-kondo](https://github.com/clj-kondo/clj-kondo) from 2026.12.01 to **2026.12.07** on 2026-12-24
+  - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.61.0 to **1.62.0** on 2026-12-24
+  - [djlint](https://djlint.com/) from 1.54.5 to **1.54.8** on 2026-12-24
+  - [ruff-format](https://github.com/astral-sh/ruff) from 0.17.6 to **0.17.7** on 2026-12-24
+  - [ruff](https://github.com/astral-sh/ruff) from 0.17.6 to **0.17.7** on 2026-12-24
+  - [robocop](https://github.com/MarketSquare/robotframework-robocop) from 9.5.0 to **9.5.1** on 2026-12-24
+  - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.62.0 to **1.63.0** on 2026-12-25
+  - [golangci-lint](https://golangci-lint.run/) from 2.15.0 to **2.16.0** on 2026-12-25
+  - [rumdl](https://github.com/rvben/rumdl) from 0.3.11 to **0.4.1** on 2026-12-25
+  - [psalm](https://psalm.dev) from Psalm.7.31.0@ to **Psalm.7.36.0@** on 2026-12-25
+  - [pylint](https://pylint.readthedocs.io) from 4.1.5 to **4.2.0** on 2026-12-25
+  - [semgrep](https://semgrep.dev/) from 1.188.0 to **1.189.0** on 2026-12-25
+  - [tflint](https://github.com/terraform-linters/tflint) from 0.65.0 to **0.66.0** on 2026-12-25
+  - [ty](https://docs.astral.sh/ty/) from 1.2.0 to **1.4.0** on 2026-12-25
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.22.0 to **2.25.0** on 2026-12-25
+  - [kingfisher](https://github.com/mongodb/kingfisher) from 2.25.0 to **2.22.0** on 2026-12-25
+  - [rumdl](https://github.com/rvben/rumdl) from 0.4.1 to **0.4.2** on 2026-12-25
+  - [betterleaks](https://github.com/betterleaks/betterleaks) from 1.10.1 to **2.0.3** on 2026-12-25
+  - [vale](https://vale.sh/) from 3.30.0 to **3.31.0** on 2026-12-25
+  - [eslint](https://eslint.org) from 10.16.0 to **10.17.0** on 2026-12-25
+  - [grype](https://github.com/anchore/grype) from 0.124.0 to **0.122.1** on 2026-12-25
+  - [syft](https://github.com/anchore/syft) from 1.58.0 to **1.57.2** on 2026-12-25
+  - [tofu-fmt](https://opentofu.org/docs/cli/commands/fmt/) from 1.13.2 to **1.13.13** on 2026-12-25
+  - [tofu-validate](https://opentofu.org/docs/cli/commands/validate/) from 1.13.2 to **1.13.13** on 2026-12-25
+  - [psalm](https://psalm.dev) from Psalm.7.36.0@ to **Psalm.7.37.0@** on 2026-12-26
+  - [npm-package-json-lint](https://npmpackagejsonlint.org/) from 11.4.0 to **11.6.0** on 2026-12-26
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
@@ -902,7 +1016,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Doc
   - **Home page**: mention Coding Agents compliance in the welcome phrase, display the supported coding agent icons next to the CI/CD integrations, and add a "Coding Agents compatible" badge (#8625)
   - **Home page banner** refreshed: highlights **v10**, compliance with **AI coding agents**, and up-to-date download (16 million+) and usage (6,000+ public repos) figures (#8692)
-  - **Quick Start**: setting up MegaLinter with a coding agent (`npx skills add oxsecurity/megalinter` then _"setup megalinter"_) is now the first suggested option (#8625)
+  - **Quick Start**: setting up MegaLinter with a coding agent (`npx skills add oxsecurity/megalinter` then *"setup megalinter"*) is now the first suggested option (#8625)
   - **Coding Agents page**: add Gemini CLI, Windsurf, Cline, Roo Code, Kilo Code, Amp, Goose, OpenHands and Qwen Code to the compatible coding agents (#8625)
   - **megalinter-setup skill**: after install or upgrade, suggest either running MegaLinter locally or creating a pull request and then watching its CI results with megalinter-check (#8625)
   - **megalinter-setup skill**: upgrade mode now systematically migrates CI Docker image references from **Docker Hub to ghcr.io** (images are only published on GitHub Container Registry since v9.5.0), with precise rules on what to rewrite and what to leave untouched (#8694)
@@ -1038,7 +1152,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Linters can no longer be run via a sibling Docker image at runtime.** The `cli_docker_image`, `cli_docker_image_version` and `cli_docker_args` descriptor properties (and the matching `<LINTER>_DOCKER_IMAGE_VERSION` variable) have been removed, and MegaLinter no longer mounts `/var/run/docker.sock` (in `mega-linter-runner`, the GitHub Action `action.yml` files, and the Docker daemon previously bundled in flavor images). This closes the host-privilege escalation surface that the mounted Docker socket exposed. The only linter that used this mechanism was `SWIFT_SWIFTLINT`, now installed natively (see below). (#8216)
   - **`SWIFT_SWIFTLINT` is now installed from the static `swiftlint-static` binary** instead of running the `ghcr.io/realm/swiftlint` container. It runs natively on the Alpine image with no Docker socket required. SourceKit-dependent rules are disabled in this build and reported to the console when encountered; pure-syntax style rules are unaffected. (#8216)
   - **`@eslint/eslintrc` shim removed** from JavaScript/TypeScript/JSX/TSX Docker images (was only needed for legacy `FlatCompat`); MegaLinter's bundled test fixtures use native flat config. (#7869)
-  - **ESLint linters now force migration off `.eslintrc.*`**: `JAVASCRIPT_ES`, `TYPESCRIPT_ES`, `JSX_ESLINT`, `TSX_ESLINT` activate when they find any `eslint.config.*` _or_ any deprecated `.eslintrc.*` / `package.json#eslintConfig`. In the legacy case the linter does not call ESLint at all — it emits a single hard failure with a migration message so the build stays red until the config is migrated to flat config. See the [ESLint flat-config migration guide](https://eslint.org/docs/latest/use/configure/migration-guide). To opt out, set `DISABLE_LINTERS` or `DISABLE` to exclude the affected linter/descriptor. (#7869)
+  - **ESLint linters now force migration off `.eslintrc.*`**: `JAVASCRIPT_ES`, `TYPESCRIPT_ES`, `JSX_ESLINT`, `TSX_ESLINT` activate when they find any `eslint.config.*` *or* any deprecated `.eslintrc.*` / `package.json#eslintConfig`. In the legacy case the linter does not call ESLint at all — it emits a single hard failure with a migration message so the build stays red until the config is migrated to flat config. See the [ESLint flat-config migration guide](https://eslint.org/docs/latest/use/configure/migration-guide). To opt out, set `DISABLE_LINTERS` or `DISABLE` to exclude the affected linter/descriptor. (#7869)
   - **`JSON_ESLINT_PLUGIN_JSONC` removed**: upstream bug [ota-meshi/eslint-plugin-jsonc#328](https://github.com/ota-meshi/eslint-plugin-jsonc/issues/328) blocks ESLint v10 compatibility and will not be fixed. Use `JSON_JSONLINT`, `JSON_PRETTIER`, or `JSON_V8R` for JSON validation instead. (#7869)
 
 - Core
@@ -4534,7 +4648,7 @@ To upgrade to MegaLinter v7, run `npx mega-linter-runner@latest --upgrade` , com
   - [terraform-fmt](https://www.terraform.io/docs/cli/commands/fmt.html) from 1.2.8 to **1.2.9**
   - [tflint](https://github.com/terraform-linters/tflint) from 0.39.3 to **0.40.0**
 
-_Note: MegaLinter 6.9.0 release has been cancelled: it was fine but the docker image sizes were not optimized enough._
+*Note: MegaLinter 6.9.0 release has been cancelled: it was fine but the docker image sizes were not optimized enough.*
 
 ## [v6.8.0] - 2022-09-04
 
@@ -5923,7 +6037,7 @@ _Note: MegaLinter 6.9.0 release has been cancelled: it was fine but the docker i
 - Add openssh apk for git repos using ssh
 - Change default yamllint config file name from `.yaml-lint.yml` to `.yamllint.yml`
 - Allow to disable console reporter using `CONSOLE_REPORTER: false`
-- Override `cli_lint_mode` of linters using configuration : _LINTER_\_CLI_LINT_MODE
+- Override `cli_lint_mode` of linters using configuration : *LINTER*\_CLI_LINT_MODE
 - Performances
   - Use list_of_files linting mode for yamllint , black and prettier
 - Fixes

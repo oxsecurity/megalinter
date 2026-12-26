@@ -19,9 +19,19 @@ description: How to use pmd (configure, ignore files, ignore errors, help & vers
 - **Custom Rule Support**: Extensible with custom rules written in Java or XPath queries
 - **Comprehensive Reporting**: Supports multiple output formats including SARIF for modern toolchain integration
 
+<div class="ml-agent-fix" markdown>
+
+**Fix pmd errors with your coding agent**
+
+Ask your agent to _"fix the pmd errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [pmd fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/java_pmd.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+pmd runs [without Docker](https://megalinter.io/beta/install-native/): add `JAVA_PMD` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## pmd documentation
 
-- Version in MegaLinter: **7.29.0**
+- Version in MegaLinter: **7.30.0**
 - Visit [Official Web Site](https://pmd.github.io/){target=_blank}
 - See [How to configure pmd rules](https://docs.pmd-code.org/pmd-doc-6.55.0/pmd_userdocs_configuring_rules.html){target=_blank}
   - If custom `java-pmd-ruleset.xml` config file isn't found, [java-pmd-ruleset.xml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/java-pmd-ruleset.xml){target=_blank} will be used
@@ -32,8 +42,8 @@ description: How to use pmd (configure, ignore files, ignore errors, help & vers
 
 ## Configuration in MegaLinter
 
-- Enable pmd by adding `JAVA_PMD` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable pmd by adding `JAVA_PMD` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable pmd by adding `JAVA_PMD` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable pmd by adding `JAVA_PMD` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                              | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |---------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -51,7 +61,7 @@ description: How to use pmd (configure, ignore files, ignore errors, help & vers
 | JAVA_PMD_CONFIG_FILE                  | pmd configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                          | `java-pmd-ruleset.xml`                          |
 | JAVA_PMD_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | JAVA_PMD_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| JAVA_PMD_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| JAVA_PMD_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | JAVA_PMD_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | JAVA_PMD_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['/usr/bin/pmd/bin/pmd']`                      |
 
@@ -59,11 +69,11 @@ description: How to use pmd (configure, ignore files, ignore errors, help & vers
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)       | Optimized for JAVA based projects               |        58        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-java/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-java) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)       | Optimized for JAVA based projects               |        55        |
 
 ## Behind the scenes
 
@@ -126,13 +136,13 @@ ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 ENV PATH="$JAVA_HOME/bin:${PATH}"
 # Linter install
 # renovate: datasource=github-tags depName=pmd/pmd extractVersion=^pmd_releases/(?<version>.*)$
-ARG PMD_VERSION=7.29.0
+ARG PMD_VERSION=7.30.0
 
-RUN wget --quiet https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-dist-${PMD_VERSION}-bin.zip && \
-    unzip pmd-dist-${PMD_VERSION}-bin.zip || echo "Error unzipping" && \
-    rm pmd-dist-${PMD_VERSION}-bin.zip || echo "Error rm" && \
-    mv pmd-bin-${PMD_VERSION} /usr/bin/pmd || echo "Error mv" && \
-    chmod +x /usr/bin/pmd/bin/pmd || echo "Error chmod"
+RUN curl --retry 5 --retry-delay 5 -fsSLO https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-dist-${PMD_VERSION}-bin.zip && \
+    unzip -q pmd-dist-${PMD_VERSION}-bin.zip && \
+    rm pmd-dist-${PMD_VERSION}-bin.zip && \
+    mv pmd-bin-${PMD_VERSION} /usr/bin/pmd && \
+    chmod +x /usr/bin/pmd/bin/pmd
 
 ```
 
@@ -161,11 +171,11 @@ NATIVE_LINTERS: [JAVA_PMD]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JAVA_PMD"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/pmd-dist-7.29.0-bin.zip" https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.29.0/pmd-dist-7.29.0-bin.zip &&
-      unzip -q "$INSTALL_DIR/pmd-dist-7.29.0-bin.zip" -d "$INSTALL_DIR/extract" &&
+    curl -fsSL -o "$INSTALL_DIR/pmd-dist-7.30.0-bin.zip" https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.30.0/pmd-dist-7.30.0-bin.zip &&
+      unzip -q "$INSTALL_DIR/pmd-dist-7.30.0-bin.zip" -d "$INSTALL_DIR/extract" &&
       mv "$INSTALL_DIR/extract"/*/* "$INSTALL_DIR"/ &&
       rm -r "$INSTALL_DIR/extract" &&
-      rm "$INSTALL_DIR/pmd-dist-7.29.0-bin.zip" &&
+      rm "$INSTALL_DIR/pmd-dist-7.30.0-bin.zip" &&
       export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 

@@ -24,6 +24,16 @@ description: How to use chktex (configure, ignore files, ignore errors, help & v
 - **\input command support** for multi-file LaTeX projects
 - **CWEB document support** for literate programming workflows
 
+<div class="ml-agent-fix" markdown>
+
+**Fix chktex errors with your coding agent**
+
+Ask your agent to _"fix the chktex errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [chktex fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/latex_chktex.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+chktex runs [without Docker](https://megalinter.io/beta/install-native/): add `LATEX_CHKTEX` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+
+</div>
+
 ## chktex documentation
 
 - Version in MegaLinter: **1.7.8**
@@ -35,8 +45,8 @@ description: How to use chktex (configure, ignore files, ignore errors, help & v
 
 ## Configuration in MegaLinter
 
-- Enable chktex by adding `LATEX_CHKTEX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable chktex by adding `LATEX_CHKTEX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable chktex by adding `LATEX_CHKTEX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable chktex by adding `LATEX_CHKTEX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                         | Default value                                   |
 |------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -53,7 +63,7 @@ description: How to use chktex (configure, ignore files, ignore errors, help & v
 | LATEX_CHKTEX_CONFIG_FILE                 | chktex configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                   | `.chktexrc`                                     |
 | LATEX_CHKTEX_RULES_PATH                  | Path where to find linter configuration file                                                                                                                                                                        | Workspace folder, then MegaLinter default rules |
 | LATEX_CHKTEX_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                                         |
-| LATEX_CHKTEX_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                             |
+| LATEX_CHKTEX_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                                             |
 | LATEX_CHKTEX_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                           |
 | LATEX_CHKTEX_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['chktex']`                                    |
 
@@ -69,9 +79,9 @@ Use chktex in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       135        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 
@@ -179,7 +189,9 @@ chktexrc file (~/.chktexrc).
 
 - Dockerfile commands :
 ```dockerfile
-FROM ghcr.io/assignuser/chktex-alpine:latest AS chktex
+# renovate: datasource=docker depName=ghcr.io/assignuser/chktex-alpine
+ARG LATEX_CHKTEX_IMAGE_VERSION=v0.2.0
+FROM ghcr.io/assignuser/chktex-alpine:${LATEX_CHKTEX_IMAGE_VERSION} AS chktex
 COPY --link --from=chktex /usr/bin/chktex /usr/bin/
 RUN cd ~ && touch .chktexrc && cd /
 ```

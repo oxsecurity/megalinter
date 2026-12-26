@@ -29,20 +29,19 @@ When you don't know what option to select, please use default values`,
 
     // Verify that the repo name contains "megalinter-custom-flavor"
     if (!getFirstRemoteFetchUrl().includes("megalinter-custom-flavor")) {
-      const errorMessage = `
-ERROR: This generator must be run in a repository whose name includes 'megalinter-custom-flavor'
-Example: 'megalinter-custom-flavor-python-light'
-`;
-      this.log(c.red(c.bold(errorMessage)));
-      throw new Error(errorMessage);
+      throw new Error(
+        "This generator must be run in a repository whose name includes 'megalinter-custom-flavor'\nExample: 'megalinter-custom-flavor-python-light'",
+      );
     }
-    // Fetch https://raw.githubusercontent.com/megalinter/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json
+    // Fetch https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json
     this.log("Fetching MegaLinter configuration schema...");
     const url =
-      "https://raw.githubusercontent.com/megalinter/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json";
+      "https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json";
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error(`Failed to fetch schema from ${url}`);
+      throw new Error(
+        `Failed to fetch schema from ${url}: HTTP ${response.status} ${response.statusText}`,
+      );
     }
     const schema = await response.json();
     const linterKeys = schema.definitions.enum_linter_keys.enum || [];
@@ -77,6 +76,27 @@ Example: 'megalinter-custom-flavor-python-light'
           );
         }
       }
+    }
+
+    if (this.options.noPrompt === true) {
+      if (defaultSelectedLinters.length === 0) {
+        throw new Error(
+          "--no-prompt needs --custom-flavor-linters, or an existing megalinter-custom-flavor.yml listing the linters",
+        );
+      }
+      // Without prompts, the label is the existing one, else the end of the repository name
+      const repoSuffix = getFirstRemoteFetchUrl()
+        .replace(/\.git$/, "")
+        .split("megalinter-custom-flavor-")[1];
+      this.props = {
+        customFlavorLabel:
+          defaultFlavorLabel === "MyCustomFlavor" && repoSuffix
+            ? repoSuffix
+            : defaultFlavorLabel,
+        selectedLinters: defaultSelectedLinters,
+      };
+      await this._computeValues();
+      return;
     }
 
     const prompts = [

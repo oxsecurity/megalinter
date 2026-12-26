@@ -8,8 +8,14 @@ from os import fdopen
 from shutil import move
 from tempfile import mkstemp
 
-from megalinter import config
+from megalinter import config, logger
 from megalinter.utils_reporter import get_linter_doc_url
+
+HUMAN_STYLES = ["compact", "snippet"]
+HUMAN_LEVELS = {"error": "error", "warning": "warning", "note": "note", "none": "info"}
+HUMAN_NO_MESSAGE = "(no message)"
+HUMAN_SNIPPET_MAX_LINE_LENGTH = 240
+HUMAN_SNIPPET_MAX_FILE_BYTES = 5_000_000
 
 
 def normalize_sarif_files(linter):
@@ -102,6 +108,82 @@ def merge_sarif_logs(target: dict, source: dict):
             target_run["artifacts"] = (
                 target_run.get("artifacts", []) + source_run["artifacts"]
             )
+
+
+# GitHub code scanning accepts at most 25 runs in one upload: the combined report holds
+# one run, "MegaLinter", whose rule ids are prefixed with the linter key
+def merge_linter_runs(runs_by_linter: list, driver: dict) -> dict:
+    rules: list = []
+    results: list = []
+    invocations: list = []
+    uri_base_ids: dict = {}
+    linters: list = []
+    for linter_key, run in runs_by_linter:
+        linter_driver = run.get("tool", {}).get("driver", {})
+        linters.append(
+            {
+                key: value
+                for key, value in {
+                    "key": linter_key,
+                    "name": linter_driver.get("name"),
+                    "version": linter_driver.get("version")
+                    or linter_driver.get("semanticVersion"),
+                    "informationUri": linter_driver.get("informationUri"),
+                }.items()
+                if value
+            }
+        )
+        rule_offset = len(rules)
+        linter_rules = linter_driver.get("rules", [])
+        for rule in linter_rules:
+            rules.append({**rule, "id": f"{linter_key}/{rule.get('id', '')}"})
+        artifacts = run.get("artifacts", [])
+        for result in run.get("results", []):
+            result = dict(result)
+            rule_index = result.pop("ruleIndex", None)
+            rule_ref = result.pop("rule", None) or {}
+            rule_id = result.get("ruleId") or rule_ref.get("id")
+            if (
+                rule_id is None
+                and isinstance(rule_index, int)
+                and rule_index < len(linter_rules)
+            ):
+                rule_id = linter_rules[rule_index].get("id")
+            result["ruleId"] = f"{linter_key}/{rule_id}" if rule_id else linter_key
+            if (
+                isinstance(rule_index, int)
+                and rule_index < len(linter_rules)
+                and "toolComponent" not in rule_ref
+            ):
+                result["ruleIndex"] = rule_offset + rule_index
+            for location in result.get("locations", []) + result.get(
+                "relatedLocations", []
+            ):
+                _resolve_artifact_index(location, artifacts)
+            results.append(result)
+        invocations += run.get("invocations", [])
+        uri_base_ids.update(run.get("originalUriBaseIds", {}))
+    merged: dict = {
+        "tool": {"driver": {**driver, "rules": rules}},
+        "results": results,
+        "properties": {"megalinterLinters": linters},
+    }
+    if len(invocations) > 0:
+        merged["invocations"] = invocations
+    if len(uri_base_ids) > 0:
+        merged["originalUriBaseIds"] = uri_base_ids
+    return merged
+
+
+# Results of the merged run can not point at the artifacts of their own run: write the uri
+def _resolve_artifact_index(location: dict, artifacts: list):
+    artifact_location = location.get("physicalLocation", {}).get("artifactLocation")
+    if artifact_location is None or "index" not in artifact_location:
+        return
+    index = artifact_location.pop("index")
+    if "uri" not in artifact_location and isinstance(index, int):
+        if index < len(artifacts):
+            artifact_location.update(artifacts[index].get("location", {}))
 
 
 def clear_default_workspace_prefix(file_path, default_workspace):
@@ -234,10 +316,81 @@ def fix_sarif(linter_sarif_obj, linter):
             else:
                 # make sure that there is a results entry so GitHub's SARIF validator doesn't cry
                 run["results"] = []
+            add_missing_result_locations(run, linter)
 
             # Update run in full list
             linter_sarif_obj["runs"][id_run] = run
     return linter_sarif_obj
+
+
+# GitHub code scanning rejects a whole SARIF upload as soon as one result has no
+# location. A result without one (ex: a failed run reported as a whole) is located at
+# line 1 of the linter configuration, else of the MegaLinter configuration, else of
+# the first analyzed file: the failure message stays visible. Without any of them,
+# the result is dropped
+def add_missing_result_locations(run: dict, linter):
+    results = run.get("results") or []
+    if all(_has_physical_location(result) for result in results):
+        return
+    uri = _fallback_result_uri(linter)
+    kept_results = []
+    for result in results:
+        if not _has_physical_location(result):
+            if uri is None:
+                continue
+            result["locations"] = [
+                {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": uri},
+                        "region": {"startLine": 1},
+                    }
+                }
+            ] + (result.get("locations") or [])
+        kept_results.append(result)
+    if len(kept_results) < len(results):
+        logging.warning(
+            f"[SARIF] {len(results) - len(kept_results)} result(s) of {linter.name} "
+            "removed from the SARIF report: they have no location, and no file of the "
+            "workspace can hold them"
+        )
+    run["results"] = kept_results
+
+
+def _has_physical_location(result: dict) -> bool:
+    return any(
+        (location.get("physicalLocation") or {}).get("artifactLocation")
+        for location in result.get("locations") or []
+    )
+
+
+def _fallback_result_uri(linter):
+    megalinter_config_file = config.get(linter.request_id, "MEGALINTER_CONFIG") or next(
+        (
+            candidate
+            for candidate in config.CONFIG_FILE_CANDIDATES
+            if os.path.isfile(os.path.join(linter.workspace, candidate))
+        ),
+        None,
+    )
+    for path in [linter.config_file, megalinter_config_file, *(linter.files or [])[:1]]:
+        uri = _workspace_file_uri(path, linter.workspace)
+        if uri is not None:
+            return uri
+    return None
+
+
+# Workspace-relative URI of a file of the workspace (path absolute or relative to the
+# workspace), with forward slashes, or None when it is not a file of the workspace
+def _workspace_file_uri(path, workspace):
+    if not path:
+        return None
+    workspace_prefix = os.path.join(os.path.abspath(workspace), "")
+    absolute_path = os.path.abspath(os.path.join(workspace_prefix, path))
+    if not os.path.isfile(absolute_path) or not os.path.normcase(
+        absolute_path
+    ).startswith(os.path.normcase(workspace_prefix)):
+        return None
+    return os.path.relpath(absolute_path, workspace_prefix).replace("\\", "/")
 
 
 # A result is suppressed (ex: # nosemgrep) when all its suppressions are accepted:
@@ -249,32 +402,6 @@ def is_suppressed(result: dict) -> bool:
         suppression.get("status", "accepted") == "accepted"
         for suppression in suppressions
     )
-
-
-# Returns a copy of the SARIF without its suppressed results. The SARIF report
-# itself keeps them, so SARIF consumers still see the suppressions
-def remove_suppressed_results(sarif_obj: dict) -> dict:
-    runs = []
-    for run in sarif_obj.get("runs") or []:
-        results = run.get("results")
-        if isinstance(results, list):
-            run = {
-                **run,
-                "results": [result for result in results if not is_suppressed(result)],
-            }
-        runs.append(run)
-    return {**sarif_obj, "runs": runs}
-
-
-def remove_suppressed_results_from_text(sarif_text: str) -> str:
-    try:
-        sarif_obj = json.loads(sarif_text)
-    except JSONDecodeError:
-        # Invalid SARIF has already been reported by normalize_sarif_files
-        return sarif_text
-    if not isinstance(sarif_obj, dict):
-        return sarif_text
-    return json.dumps(remove_suppressed_results(sarif_obj), indent=2)
 
 
 # Replace startLine and endLine in region or contextRegion
@@ -345,3 +472,169 @@ def relative_finding_path(uri: str, workspace=None) -> str:
             if candidate.startswith(prefix):
                 return candidate.removeprefix(prefix)
     return path
+
+
+def convert_sarif_to_human(sarif_text, request_id, workspace=None) -> str:
+    style = config.get(request_id, "SARIF_TO_HUMAN_STYLE", "compact")
+    if style not in HUMAN_STYLES:
+        logging.warning(
+            f"Unknown SARIF_TO_HUMAN_STYLE '{style}' (allowed: "
+            f"{', '.join(HUMAN_STYLES)}): using 'compact'"
+        )
+        style = "compact"
+    try:
+        sarif_obj = json.loads(sarif_text)
+    except JSONDecodeError:
+        sarif_obj = None
+    if not isinstance(sarif_obj, dict):
+        logging.warning("SARIF is not valid JSON: using its raw content as output")
+        return sarif_text
+    try:
+        human_text = format_sarif_for_humans(sarif_obj, style, workspace)
+    except (AttributeError, TypeError, ValueError, KeyError, IndexError) as e:
+        # A SARIF file is written by a linter: an unexpected structure must not
+        # stop the run, its raw content stays readable
+        logging.warning(
+            f"Unable to read the findings of the SARIF ({e}): using its raw content as output"
+        )
+        return sarif_text
+    # An empty output is normal: the linter found nothing to report
+    return logger.sanitize_string(human_text) if human_text else ""
+
+
+def format_sarif_for_humans(sarif_obj: dict, style: str, workspace=None) -> str:
+    lines_cache: dict[str, list | None] = {}
+    blocks: list[str] = []
+    for run in sarif_obj.get("runs") or []:
+        rules = ((run.get("tool") or {}).get("driver") or {}).get("rules") or []
+        rules_by_id = {rule.get("id"): rule for rule in rules}
+        for result in run.get("results") or []:
+            if is_suppressed(result):
+                continue
+            finding = build_human_finding(result, rules_by_id, workspace)
+            if style == "snippet":
+                blocks.append(format_snippet_finding(finding, workspace, lines_cache))
+            else:
+                blocks.append(format_compact_finding(finding))
+    return ("\n\n" if style == "snippet" else "\n").join(blocks)
+
+
+def build_human_finding(result: dict, rules_by_id: dict, workspace=None) -> dict:
+    rule_id = result.get("ruleId") or (result.get("rule") or {}).get("id")
+    locations = result.get("locations") or []
+    physical = (locations[0].get("physicalLocation") or {}) if locations else {}
+    uri = (physical.get("artifactLocation") or {}).get("uri")
+    region = physical.get("region") or {}
+    return {
+        "level": HUMAN_LEVELS.get(result.get("level") or "warning", "warning"),
+        "rule": rule_id,
+        "message": build_human_message(result, rules_by_id.get(rule_id)),
+        "file": relative_finding_path(uri, workspace) if uri else None,
+        "line": region.get("startLine"),
+        "column": region.get("startColumn"),
+        "end_line": region.get("endLine"),
+        "end_column": region.get("endColumn"),
+        "snippet": (region.get("snippet") or {}).get("text"),
+    }
+
+
+def build_human_message(result: dict, rule: dict | None) -> str:
+    message = result.get("message") or {}
+    text = message.get("text") or message.get("markdown")
+    if text:
+        for index, argument in enumerate(message.get("arguments") or []):
+            text = text.replace("{" + str(index) + "}", str(argument))
+    elif rule:
+        text = (rule.get("shortDescription") or {}).get("text") or (
+            rule.get("fullDescription") or {}
+        ).get("text")
+    return text.strip() if text and text.strip() else HUMAN_NO_MESSAGE
+
+
+def human_location(finding: dict) -> str:
+    location = finding["file"] or ""
+    if location and finding["line"]:
+        location += f":{finding['line']}"
+        if finding["column"]:
+            location += f":{finding['column']}"
+    return location
+
+
+def format_compact_finding(finding: dict) -> str:
+    location = human_location(finding)
+    prefix = f"{location}: " if location else ""
+    rule = f" [{finding['rule']}]" if finding["rule"] else ""
+    message = finding["message"].replace("\n", "\n    ")
+    return f"{prefix}{finding['level']}: {message}{rule}"
+
+
+def format_snippet_finding(finding: dict, workspace, lines_cache: dict) -> str:
+    rule = f"[{finding['rule']}]" if finding["rule"] else ""
+    lines = [f"{finding['level']}{rule}: {finding['message']}"]
+    location = human_location(finding)
+    if location == "":
+        return lines[0]
+    source = find_source_line(finding, workspace, lines_cache)
+    if source is None:
+        lines.append(f"--> {location}")
+        return "\n".join(lines)
+    gutter = " " * len(str(finding["line"]))
+    if len(source) > HUMAN_SNIPPET_MAX_LINE_LENGTH:
+        source = source[:HUMAN_SNIPPET_MAX_LINE_LENGTH] + "..."
+    start, end = find_caret_span(finding, source)
+    # Tabs are kept in front of the carets so they stay aligned with the source line
+    indent = "".join("\t" if char == "\t" else " " for char in source[:start])
+    lines += [
+        f"{gutter}--> {location}",
+        f"{gutter} |",
+        f"{finding['line']} | {source}",
+        f"{gutter} | {indent}{'^' * max(end - start, 1)}",
+    ]
+    return "\n".join(lines)
+
+
+def find_caret_span(finding: dict, source: str) -> tuple:
+    if not finding["column"]:
+        return len(source) - len(source.lstrip()), len(source.rstrip())
+    start = min(finding["column"] - 1, len(source))
+    end_column = finding["end_column"]
+    one_line = finding["end_line"] in [None, finding["line"]]
+    if end_column and one_line and end_column > finding["column"]:
+        return start, min(end_column - 1, len(source))
+    return start, len(source.rstrip())
+
+
+def find_source_line(finding: dict, workspace, lines_cache: dict) -> str | None:
+    line = finding["line"]
+    if finding["file"] and isinstance(line, int) and line > 0:
+        if finding["file"] not in lines_cache:
+            # Only the file of the previous finding is kept: the findings of a file
+            # usually follow each other, and keeping every file would hold them all
+            # in memory
+            lines_cache.clear()
+            lines_cache[finding["file"]] = read_workspace_lines(
+                finding["file"], workspace
+            )
+        source_lines = lines_cache[finding["file"]]
+        if source_lines is not None and line <= len(source_lines):
+            return source_lines[line - 1].rstrip("\r")
+    # The linter may have embedded the line in its result
+    snippet = finding["snippet"]
+    return snippet.splitlines()[0] if snippet else None
+
+
+# Never read outside the workspace: a path coming from a SARIF file is not trusted
+def read_workspace_lines(file: str, workspace) -> list | None:
+    root = os.path.realpath(workspace or ".")
+    path = os.path.realpath(os.path.join(root, file))
+    if (
+        not path.startswith(root.rstrip(os.sep) + os.sep)
+        or not os.path.isfile(path)
+        or os.path.getsize(path) > HUMAN_SNIPPET_MAX_FILE_BYTES
+    ):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as source_file:
+            return source_file.read().split("\n")
+    except OSError:
+        return None

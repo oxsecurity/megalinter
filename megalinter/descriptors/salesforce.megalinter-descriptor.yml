@@ -12,13 +12,13 @@ install:
   dockerfile:
     - |-
       # renovate: datasource=npm depName=@salesforce/cli
-      ARG NPM_SALESFORCE_CLI_VERSION=2.157.7
+      ARG NPM_SALESFORCE_CLI_VERSION=2.162.7
     - |-
       # renovate: datasource=npm depName=@salesforce/plugin-packaging
       ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
     - |-
       # renovate: datasource=npm depName=sfdx-hardis
-      ARG SFDX_HARDIS_VERSION=8.22.0
+      ARG SFDX_HARDIS_VERSION=8.28.1
     - ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
     - ENV PATH="$JAVA_HOME/bin:${PATH}"
     - ENV XDG_DATA_HOME=/usr/local/share
@@ -79,6 +79,9 @@ linters:
     linter_rules_inline_disable_url: https://docs.pmd-code.org/latest/pmd_userdocs_suppressing_warnings.html
     linter_spdx_license: BSD-3-Clause
     config_file_name: code-analyzer.yml
+    config_file_names:
+      - code-analyzer.yaml
+      - code-analyzer.yml
     cli_executable: sf
     cli_config_arg_name: "--config-file"
     cli_lint_extra_args:
@@ -140,7 +143,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -149,8 +152,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       eclipse:
         - name: pmd-eclipse-plugin
@@ -212,6 +214,9 @@ linters:
     # (5 minutes default timeout): by far the slowest Code Analyzer engine
     linter_speed: 1
     config_file_name: code-analyzer.yml
+    config_file_names:
+      - code-analyzer.yaml
+      - code-analyzer.yml
     cli_executable: sf
     cli_config_arg_name: "--config-file"
     cli_lint_extra_args:
@@ -295,7 +300,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -304,8 +309,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Code Analyzer
@@ -348,6 +352,9 @@ linters:
     linter_rules_inline_disable_url: https://eslint.org/docs/latest/use/configure/rules#disabling-rules
     linter_spdx_license: BSD-3-Clause
     config_file_name: code-analyzer.yml
+    config_file_names:
+      - code-analyzer.yaml
+      - code-analyzer.yml
     cli_executable: sf
     cli_config_arg_name: "--config-file"
     cli_lint_extra_args:
@@ -379,6 +386,10 @@ linters:
     version_extract_regex: "(?<=code-analyzer )\\d+(\\.\\d+)+"
     cli_lint_errors_count: regex_number
     cli_lint_errors_regex: "Found ([0-9]+) violation\\(s\\)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: SALESFORCE_CODE_ANALYZER_AURA_ERROR_CONFIG_INVALID
         regex: "(Failed to parse the configuration content|The specified configuration file .* does not exist|The specified configuration file .* has an unsupported file extension|The configuration content is invalid)"
@@ -416,7 +427,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -425,8 +436,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack
@@ -468,6 +478,9 @@ linters:
     linter_rules_inline_disable_url: https://eslint.org/docs/latest/use/configure/rules#disabling-rules
     linter_spdx_license: BSD-3-Clause
     config_file_name: code-analyzer.yml
+    config_file_names:
+      - code-analyzer.yaml
+      - code-analyzer.yml
     cli_executable: sf
     cli_config_arg_name: "--config-file"
     cli_lint_extra_args:
@@ -536,7 +549,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -545,8 +558,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack
@@ -657,7 +669,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=@salesforce/plugin-code-analyzer
-          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.16.0
+          ARG SALESFORCE_CODE_ANALYZER_VERSION=5.17.0
         - |-
           RUN sf plugins install code-analyzer@${SALESFORCE_CODE_ANALYZER_VERSION} \
               && (npm cache clean --force || true) \
@@ -667,8 +679,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack

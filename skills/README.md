@@ -48,12 +48,12 @@ Code), which refreshes the skills and the sub-agents together.
 
 ## Skills
 
-| Skill                                         | Purpose                                                                                                                                                                                                                                                                                                                             |
-|:----------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [megalinter](megalinter/SKILL.md)             | Entry point: detects the repository state and orchestrates setup, check and fix in a loop until the repository is clean                                                                                                                                                                                                             |
-| [megalinter-setup](megalinter-setup/SKILL.md) | Install or upgrade MegaLinter on a repository with `npx mega-linter-runner --install` / `--upgrade`, choose where MegaLinter runs (CI, native without Docker, or both) and the linters to run natively (`--native-setup`, beta), and scaffold a [custom flavor](https://megalinter.io/latest/custom-flavors/) repository on request |
-| [megalinter-check](megalinter-check/SKILL.md) | Collect lint errors: watch a running CI job (GitHub, GitLab, Azure, Bitbucket) or run MegaLinter locally: natively when `NATIVE_LINTERS` is set (seconds per run), otherwise with docker or podman                                                                                                                                  |
-| [megalinter-fix](megalinter-fix/SKILL.md)     | Fix the collected errors using per-linter fix guides, or disable rules/linters when fixing is not relevant                                                                                                                                                                                                                          |
+| Skill                                         | Purpose                                                                                                                                                                                                                                                                                                                                                                                         |
+|:----------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [megalinter](megalinter/SKILL.md)             | Entry point: detects the repository state and orchestrates setup, check and fix in a loop until the repository is clean                                                                                                                                                                                                                                                                         |
+| [megalinter-setup](megalinter-setup/SKILL.md) | Install or upgrade MegaLinter on a repository with `npx mega-linter-runner --install` / `--upgrade`, choose where MegaLinter runs (CI, native without Docker, or both) and the linters to run natively (`--native-setup`, beta), and scaffold a [custom flavor](https://megalinter.io/latest/custom-flavors/) repository or create a [plugin](https://megalinter.io/latest/plugins/) on request |
+| [megalinter-check](megalinter-check/SKILL.md) | Collect lint errors: watch a running CI job (GitHub, GitLab, Azure, Bitbucket) or run MegaLinter locally: natively when `NATIVE_LINTERS` is set (seconds per run), otherwise with docker or podman                                                                                                                                                                                              |
+| [megalinter-fix](megalinter-fix/SKILL.md)     | Fix the collected errors using per-linter fix guides, make exceptions for false positives, and, during the setup only, accept today's remaining errors as debt with per-linter thresholds (never for security linters)                                                                                                                                                                          |
 
 ## Sub-agents optimization
 
@@ -80,12 +80,21 @@ repository and runs the generator. It also covers publishing (including the opti
 `PAT_TOKEN`), AGPL-3.0 obligations, consuming the published image, and keeping the flavor in sync with new
 MegaLinter releases.
 
+## Plugins
+
+`megalinter-setup` can also create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin):
+a linter that MegaLinter does not embed, or a script checking the rules of your own project.
+Ask for it explicitly ("create a MegaLinter plugin for ...") and the skill loads its `plugin.md` guide: it writes the
+descriptor, tests it with MegaLinter on good and bad files, enables it in your repository and, if you want, publishes it
+and proposes it for the plugins catalog.
+
 ## Safety rules
 
 - Fixes are applied automatically only when safe; ambiguous cases are asked to the user
-- Disabling a linter or a rule always requires user confirmation
+- A rule exception for a false positive always requires user confirmation
+- Disabling a linter, making it non-blocking and accepting errors as debt (`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` set to the current count plus one) are offered **only while MegaLinter is being set up** (install or upgrade, or MegaLinter not on the default branch yet), always with user confirmation; accepting errors is never proposed for security linters. Afterwards errors are fixed, not bypassed; `megalinter-check` proposes lowering the thresholds as errors get fixed
 - Commits are never pushed to the default branch (`main`/`master`)
-- Force-push is never used, with a single exception: when the MegaLinter CI job pushed its own `[MegaLinter] Apply linters fixes` commit, `megalinter-check` amends it with a 🤖 prefix and re-pushes it with `--force-with-lease`, which re-triggers the CI checks that a token-authored push does not trigger (on the default branch, the user is asked first)
+- Force-push is never used. When the MegaLinter CI job pushed its own `[MegaLinter] Apply linters fixes` commit, `megalinter-check` pulls it and pushes an empty commit, which re-triggers the CI checks that a token-authored push does not trigger (on the default branch, the user is asked first)
 
 ## Maintenance
 

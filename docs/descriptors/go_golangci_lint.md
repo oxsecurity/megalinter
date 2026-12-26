@@ -53,12 +53,23 @@ description: How to use golangci-lint (configure, ignore files, ignore errors, h
 
 Golangci-lint is the industry standard for Go code quality and is used by thousands of Go projects for maintaining high code standards and catching issues early in the development process.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix golangci-lint errors with your coding agent**
+
+Ask your agent to _"fix the golangci-lint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [golangci-lint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/go_golangci_lint.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+
+golangci-lint also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+
+</div>
+
 ## golangci-lint documentation
 
-- Version in MegaLinter: **2.15.0**
+- Version in MegaLinter: **2.16.0**
 - Visit [Official Web Site](https://golangci-lint.run/){target=_blank}
 - See [How to configure golangci-lint rules](https://golangci-lint.run/usage/configuration/#config-file){target=_blank}
-  - If custom `.golangci.yml` config file isn't found, [.golangci.yml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.golangci.yml){target=_blank} will be used
+- MegaLinter uses `.golangci.yml` when found in the workspace or in its rules directories, otherwise the first of `.golangci.yaml`, `.golangci.toml`, `.golangci.json` found there
+  - If no custom config file is found, [.golangci.yml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.golangci.yml){target=_blank} will be used
 - See [How to disable golangci-lint rules in files](https://golangci-lint.run/usage/false-positives/#nolint){target=_blank}
 - See [Index of problems detected by golangci-lint](https://golangci-lint.run/usage/linters/){target=_blank}
 
@@ -66,30 +77,30 @@ Golangci-lint is the industry standard for Go code quality and is used by thousa
 
 ## Configuration in MegaLinter
 
-- Enable golangci-lint by adding `GO_GOLANGCI_LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable golangci-lint by adding `GO_GOLANGCI_LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable golangci-lint by adding `GO_GOLANGCI_LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable golangci-lint by adding `GO_GOLANGCI_LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-- Enable **autofixes** by adding `GO_GOLANGCI_LINT` in [APPLY_FIXES variable](https://megalinter.io/beta/configuration/#apply-fixes)
+- Enable **autofixes** by adding `GO_GOLANGCI_LINT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
 
-| Variable                                      | Description                                                                                                                                                                                                                                                             | Default value                                   |
-|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| GO_GOLANGCI_LINT_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                 |
-| GO_GOLANGCI_LINT_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                 |
-| GO_GOLANGCI_LINT_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with GO_GOLANGCI_LINT_CLI_LINT_MODE = project                                                                                                                                                   | Exclude no file                                 |
-| GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with GO_GOLANGCI_LINT_CLI_LINT_MODE = project                                                                                                                                             | Exclude no file                                 |
-| GO_GOLANGCI_LINT_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `list_of_files`: Call the linter with the list of files as argument<br/>- `project`: Call the linter from the root of the project                                                     | `project`                                       |
-| GO_GOLANGCI_LINT_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                          |
-| GO_GOLANGCI_LINT_FILE_EXTENSIONS              | Allowed file extensions. `"*"` matches any extension, `""` matches empty extension. Empty list excludes all files<br/>Ex: `[".py", ""]`                                                                                                                                 | `[".go"]`                                       |
-| GO_GOLANGCI_LINT_FILE_NAMES_REGEX             | File name regex filters. Regular expression list for filtering files by their base names using regex full match. Empty list includes all files<br/>Ex: `["Dockerfile(-.+)?", "Jenkinsfile"]`                                                                            | Include every file                              |
-| GO_GOLANGCI_LINT_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
-| GO_GOLANGCI_LINT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
-| GO_GOLANGCI_LINT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling GO_GOLANGCI_LINT and its pre/post commands                                                                                                                                                                 | None                                            |
-| GO_GOLANGCI_LINT_CONFIG_FILE                  | golangci-lint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                | `.golangci.yml`                                 |
-| GO_GOLANGCI_LINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
-| GO_GOLANGCI_LINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| GO_GOLANGCI_LINT_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
-| GO_GOLANGCI_LINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
-| GO_GOLANGCI_LINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['golangci-lint']`                             |
+| Variable                                      | Description                                                                                                                                                                                                                                                             | Default value                                                              |
+|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| GO_GOLANGCI_LINT_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                                            |
+| GO_GOLANGCI_LINT_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                                            |
+| GO_GOLANGCI_LINT_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with GO_GOLANGCI_LINT_CLI_LINT_MODE = project                                                                                                                                                   | Exclude no file                                                            |
+| GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with GO_GOLANGCI_LINT_CLI_LINT_MODE = project                                                                                                                                             | Exclude no file                                                            |
+| GO_GOLANGCI_LINT_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `list_of_files`: Call the linter with the list of files as argument<br/>- `project`: Call the linter from the root of the project                                                     | `project`                                                                  |
+| GO_GOLANGCI_LINT_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                                                     |
+| GO_GOLANGCI_LINT_FILE_EXTENSIONS              | Allowed file extensions. `"*"` matches any extension, `""` matches empty extension. Empty list excludes all files<br/>Ex: `[".py", ""]`                                                                                                                                 | `[".go"]`                                                                  |
+| GO_GOLANGCI_LINT_FILE_NAMES_REGEX             | File name regex filters. Regular expression list for filtering files by their base names using regex full match. Empty list includes all files<br/>Ex: `["Dockerfile(-.+)?", "Jenkinsfile"]`                                                                            | Include every file                                                         |
+| GO_GOLANGCI_LINT_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                                                       |
+| GO_GOLANGCI_LINT_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                                                       |
+| GO_GOLANGCI_LINT_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling GO_GOLANGCI_LINT and its pre/post commands                                                                                                                                                                 | None                                                                       |
+| GO_GOLANGCI_LINT_CONFIG_FILE                  | golangci-lint configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                | `.golangci.yml`, then `.golangci.yaml`, `.golangci.toml`, `.golangci.json` |
+| GO_GOLANGCI_LINT_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                            |
+| GO_GOLANGCI_LINT_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                                    |
+| GO_GOLANGCI_LINT_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                                        |
+| GO_GOLANGCI_LINT_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                                      |
+| GO_GOLANGCI_LINT_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['golangci-lint']`                                                        |
 
 ## IDE Integration
 
@@ -108,11 +119,11 @@ Use golangci-lint in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |                                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       135        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |       100        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a>          | [go](https://megalinter.io/beta/flavors/go/)           | Optimized for GO based projects                 |        55        |           ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-go/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-go) |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a>          | [go](https://megalinter.io/beta/flavors/go/)           | Optimized for GO based projects                 |        54        |
 
 ## Behind the scenes
 
@@ -163,10 +174,10 @@ Available Commands:
   version     Display the golangci-lint version.
 
 Flags:
-      --color string   Use color when printing; can be 'always', 'auto', or 'never' (default "auto")
-  -h, --help           Help for a command
-  -v, --verbose        Verbose output
-      --version        Print version
+      --color string           Use color when printing; can be 'always', 'auto', or 'never' (default "auto")
+  -h, --help[=true|false]      Help for a command
+  -v, --verbose[=true|false]   Verbose output
+      --version[=true|false]   Print version
 
 Use "golangci-lint [command] --help" for more information about a command.
 ```
@@ -176,14 +187,16 @@ Use "golangci-lint [command] --help" for more information about a command.
 - Dockerfile commands :
 ```dockerfile
 # Parent descriptor install
-# renovate: datasource=repology depName=alpine_3_24/go versioning=loose
-ARG GO_ALPINE_VERSION=1.26.11-r0
+# renovate: datasource=apk depName=go
+ARG GO_ALPINE_VERSION=1.26.12-r0
 RUN apk add --no-cache \
     go=${GO_ALPINE_VERSION}
 # Linter install
 # renovate: datasource=github-tags depName=golangci/golangci-lint
-ARG GO_GOLANGCI_LINT_VERSION=2.15.0
-RUN wget -O- -nv https://golangci-lint.run/install.sh | sh -s "v${GO_GOLANGCI_LINT_VERSION}" \
+ARG GO_GOLANGCI_LINT_VERSION=2.16.0
+RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-golangci-lint.sh https://raw.githubusercontent.com/golangci/golangci-lint/refs/tags/v${GO_GOLANGCI_LINT_VERSION}/install.sh \
+    && sh /tmp/install-golangci-lint.sh -b /usr/local/bin "v${GO_GOLANGCI_LINT_VERSION}" \
+    && rm /tmp/install-golangci-lint.sh \
     && golangci-lint --version
 
 ```
@@ -194,7 +207,7 @@ RUN wget -O- -nv https://golangci-lint.run/install.sh | sh -s "v${GO_GOLANGCI_LI
 This linter can run without Docker, see [native mode](https://megalinter.io/latest/install-native/).
 
 - Install method: Verified release download
-- Requires the go runtime
+- Requires the go runtime >=1.26
 
 ```yaml
 NATIVE_LINTERS: [GO_GOLANGCI_LINT]
@@ -213,9 +226,9 @@ NATIVE_LINTERS: [GO_GOLANGCI_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/GO_GOLANGCI_LINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.15.0-linux-amd64.tar.gz" https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/golangci-lint-2.15.0-linux-amd64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
-      rm "$INSTALL_DIR/golangci-lint-2.15.0-linux-amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.16.0-linux-amd64.tar.gz" https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/golangci-lint-2.16.0-linux-amd64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
+      rm "$INSTALL_DIR/golangci-lint-2.16.0-linux-amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -224,9 +237,9 @@ NATIVE_LINTERS: [GO_GOLANGCI_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/GO_GOLANGCI_LINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.15.0-linux-arm64.tar.gz" https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/golangci-lint-2.15.0-linux-arm64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
-      rm "$INSTALL_DIR/golangci-lint-2.15.0-linux-arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.16.0-linux-arm64.tar.gz" https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/golangci-lint-2.16.0-linux-arm64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
+      rm "$INSTALL_DIR/golangci-lint-2.16.0-linux-arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -235,9 +248,9 @@ NATIVE_LINTERS: [GO_GOLANGCI_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/GO_GOLANGCI_LINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.15.0-darwin-amd64.tar.gz" https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-darwin-amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/golangci-lint-2.15.0-darwin-amd64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
-      rm "$INSTALL_DIR/golangci-lint-2.15.0-darwin-amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.16.0-darwin-amd64.tar.gz" https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-darwin-amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/golangci-lint-2.16.0-darwin-amd64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
+      rm "$INSTALL_DIR/golangci-lint-2.16.0-darwin-amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -246,9 +259,9 @@ NATIVE_LINTERS: [GO_GOLANGCI_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/GO_GOLANGCI_LINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.15.0-darwin-arm64.tar.gz" https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-darwin-arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/golangci-lint-2.15.0-darwin-arm64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
-      rm "$INSTALL_DIR/golangci-lint-2.15.0-darwin-arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.16.0-darwin-arm64.tar.gz" https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-darwin-arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/golangci-lint-2.16.0-darwin-arm64.tar.gz" -C "$INSTALL_DIR" --strip-components=1 &&
+      rm "$INSTALL_DIR/golangci-lint-2.16.0-darwin-arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -257,11 +270,11 @@ NATIVE_LINTERS: [GO_GOLANGCI_LINT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/GO_GOLANGCI_LINT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.15.0-windows-amd64.zip" https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-windows-amd64.zip &&
-      unzip -q "$INSTALL_DIR/golangci-lint-2.15.0-windows-amd64.zip" -d "$INSTALL_DIR/extract" &&
+    curl -fsSL -o "$INSTALL_DIR/golangci-lint-2.16.0-windows-amd64.zip" https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-windows-amd64.zip &&
+      unzip -q "$INSTALL_DIR/golangci-lint-2.16.0-windows-amd64.zip" -d "$INSTALL_DIR/extract" &&
       mv "$INSTALL_DIR/extract"/*/* "$INSTALL_DIR"/ &&
       rm -r "$INSTALL_DIR/extract" &&
-      rm "$INSTALL_DIR/golangci-lint-2.15.0-windows-amd64.zip" &&
+      rm "$INSTALL_DIR/golangci-lint-2.16.0-windows-amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -269,6 +282,23 @@ NATIVE_LINTERS: [GO_GOLANGCI_LINT]
 ## Known errors and resolutions
 
 When this linter fails for a known non-lint reason (remote service unavailable, malformed config, missing credentials, etc.), MegaLinter detects the pattern below in the linter output and surfaces the matching guidance.
+
+### GO_GOLANGCI_LINT_ERROR_MISSING_GO_MOD
+
+**Detection pattern (regex):**
+
+```text
+(go\.mod file not found in current directory or any parent directory|cannot find main module)
+```
+
+**Resolution guidance:**
+
+```text
+golangci-lint could not find a `go.mod` file for the Go files being linted.
+Resolutions:
+  - Initialize a Go module (`go mod init <module-path>`) in the Go project directory.
+  - If your repository contains standalone Go scripts without a module, configure `GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE` or disable `GO_GOLANGCI_LINT` in `.mega-linter.yml`.
+```
 
 ### GO_GOLANGCI_LINT_ERROR_MODULE_DOWNLOAD
 

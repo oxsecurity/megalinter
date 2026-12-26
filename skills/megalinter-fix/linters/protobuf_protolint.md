@@ -6,10 +6,11 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/protobuf_protolint/>
 - Official documentation: <https://github.com/yoheimuta/protolint>
 - Auto-fix support: **yes** — add `PROTOBUF_PROTOLINT` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter PROTOBUF_PROTOLINT --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
-- Configuration file: `.protolintrc.yml` (custom path can be defined with `PROTOBUF_PROTOLINT_CONFIG_FILE`)
+- Configuration file: `.protolintrc.yml` (else `.protolint.yaml`, `.protolint.yml`, `protolint.yaml`, `protolint.yml`, in that order; custom path can be defined with `PROTOBUF_PROTOLINT_CONFIG_FILE`)
 - Rules index: <https://github.com/yoheimuta/protolint#rules>
 - Rules configuration: <https://github.com/yoheimuta/protolint#rules>
 - How to disable rules inline: <https://github.com/yoheimuta/protolint#configuring>
+- Error line format (regex): `(?m)^\[.+?:[0-9]+:[0-9]+\] `
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `PROTOBUF_PROTOLINT` to fully disable this linter
   - `PROTOBUF_PROTOLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

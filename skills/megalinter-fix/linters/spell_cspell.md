@@ -6,7 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/spell_cspell/>
 - Official documentation: <https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell>
 - Auto-fix support: no (errors must be fixed manually)
-- Configuration file: `.cspell.json` (custom path can be defined with `SPELL_CSPELL_CONFIG_FILE`)
+- Configuration file: `.cspell.json` (else `cspell.json`, `.cSpell.json`, `cSpell.json`, `.cspell.jsonc`, `cspell.jsonc`, in that order; custom path can be defined with `SPELL_CSPELL_CONFIG_FILE`)
 - Rules configuration: <https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#customization>
 - How to disable rules inline: <https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell#enable--disable-checking-sections-of-code>
 - Error line format (regex): `Issues found: ([0-9]+) in .* file`

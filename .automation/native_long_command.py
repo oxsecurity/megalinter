@@ -8,8 +8,8 @@
 #   summary  gathers the results in the job summary, and fails if a linter is broken
 #
 # The workspace holds a failing file first, many passing files, and a failing file last:
-#   all_files  the linter reports the last file: it received the whole list
-#   truncated  the linter reports the first file, and MegaLinter says what it skipped
+#   all_files  the linter reports the last file: it received the whole list, in one or
+#              several commands
 #   unclear    the linter failed on the list, but its output names no file
 #   broken     the linter did not start, or found nothing: a run that looks clean is a lie
 import argparse
@@ -43,7 +43,7 @@ LIST_MIN_CHARS = 36000
 LINTER_TIMEOUT_SECONDS = 900
 PROCESS_TIMEOUT_SECONDS = 1200
 OUTPUT_SAMPLE_CHARS = 300
-OUTCOMES = ["all_files", "truncated", "unclear", "skipped", "broken"]
+OUTCOMES = ["all_files", "unclear", "skipped", "broken"]
 
 
 def list_of_files_keys():
@@ -102,13 +102,6 @@ def copy_configuration_files(linter, workspace):
         if os.path.isfile(path):
             shutil.copy(path, os.path.join(workspace, name))
     shutil.copytree(bad_folder, workspace, ignore=ignored, dirs_exist_ok=True)
-    # v8r matches fileMatch on the whole path, and the generated files are in sub-folders
-    v8r_config = os.path.join(workspace, ".v8rrc.yml")
-    if os.path.isfile(v8r_config):
-        with open(v8r_config, "r", encoding="utf-8") as f:
-            content = f.read()
-        with open(v8r_config, "w", encoding="utf-8") as f:
-            f.write(content.replace('fileMatch: ["', 'fileMatch: ["**/'))
 
 
 # Copies keep the name of the fixture: some linters select files by their exact name
@@ -161,27 +154,25 @@ def classify(linter):
 
 def classify_output(linter):
     output = f"{linter.stdout_human or ''}\n{linter.stdout or ''}".replace("\\", "/")
-    not_linted = len(linter.windows_files_not_linted)
     categories = [tip.get("category") for tip in linter.tips]
-    if long_command.is_launch_failure(output) or (
-        not_linted == 0 and "windows_command_line" in categories
-    ):
+    if long_command.is_launch_failure(output) or "windows_command_line" in categories:
         return "broken", "the linter could not start"
-    if not_linted > 0:
-        if FIRST_FILE_FOLDER in output:
-            return "truncated", f"{not_linted} files skipped and reported"
-        if linter.number_errors > 0:
-            return "unclear", f"{not_linted} files skipped, output names no file"
-        return "broken", "truncated run found nothing in the failing first file"
+    commands = len(linter.lint_command_log)
     if LAST_FILE_FOLDER in output:
-        return "all_files", "last file of the list reported"
+        # A tool stopping at its first problem would only report the last command
+        if commands > 1 and FIRST_FILE_FOLDER not in output:
+            return (
+                "broken",
+                f"first file missing from the results of {commands} commands",
+            )
+        return "all_files", f"last file of the list reported ({commands} command(s))"
     if linter.number_errors > 0:
         return "unclear", "the linter failed, but its output names no file"
     return "broken", "the linter found nothing in the failing files"
 
 
 def run_one(key, output_file):
-    result = {"key": key, "files": 0, "not_linted": 0}
+    result = {"key": key, "files": 0, "commands": 0}
     try:
         result.update(lint_generated_workspace(key))
     except unittest.SkipTest as e:
@@ -248,7 +239,7 @@ def lint_generated_workspace(key):
         "outcome": outcome,
         "detail": detail,
         "files": generated,
-        "not_linted": len(linted.windows_files_not_linted),
+        "commands": len(linted.lint_command_log),
     }
 
 
@@ -279,7 +270,7 @@ def run(keys, output_folder):
                         "outcome": "broken",
                         "detail": "the run did not complete",
                         "files": 0,
-                        "not_linted": 0,
+                        "commands": 0,
                     },
                     f,
                 )
@@ -304,13 +295,13 @@ def summary(input_folder):
         "",
         counts,
         "",
-        "| Linter | Outcome | Files | Skipped | Detail |",
+        "| Linter | Outcome | Files | Commands | Detail |",
         "|:--|:--|--:|--:|:--|",
     ]
     for r in results:
         detail = str(r.get("detail", "")).replace("|", "\\|").replace("\n", " ")
         lines.append(
-            f"| {r['key']} | {r['outcome']} | {r['files']} | {r['not_linted']} | {detail[:420]} |"
+            f"| {r['key']} | {r['outcome']} | {r['files']} | {r['commands']} | {detail[:420]} |"
         )
     text = "\n".join(lines) + "\n"
     logging.info(text)

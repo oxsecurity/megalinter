@@ -22,11 +22,22 @@ Beyond the built-in style guides, the community maintains additional Vale packag
 To be active within MegaLinter, you need to [initialize a .vale.ini configuration file](https://vale.sh/docs/vale-cli/structure/) at the root of your repository.
 MegaLinter analyze markdown and restructuredText files by default, you can change that using SPELL_VALE_FILE_EXTENSIONS variable.
 
+<div class="ml-agent-fix" markdown>
+
+**Fix vale errors with your coding agent**
+
+Ask your agent to _"fix the vale errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [vale fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/spell_vale.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+
+vale also runs [without Docker](https://megalinter.io/beta/install-native/), but it is one of the slower linters: it is usually left to CI, where every pull request is checked.
+
+</div>
+
 ## vale documentation
 
-- Version in MegaLinter: **3.26.0**
+- Version in MegaLinter: **3.31.0**
 - Visit [Official Web Site](https://vale.sh/){target=_blank}
 - See [How to configure vale rules](https://vale.sh/explorer/){target=_blank}
+- MegaLinter uses `.vale.ini` when found in the workspace or in its rules directories, otherwise the first of `vale.ini`, `_vale.ini` found there
 - See [How to disable vale rules in files](https://vale.sh/docs/topics/vocab/){target=_blank}
 - See [Index of problems detected by vale](https://vale.sh/hub/){target=_blank}
 
@@ -34,8 +45,8 @@ MegaLinter analyze markdown and restructuredText files by default, you can chang
 
 ## Configuration in MegaLinter
 
-- Enable vale by adding `SPELL_VALE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
-- Disable vale by adding `SPELL_VALE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/configuration/#activation-and-deactivation)
+- Enable vale by adding `SPELL_VALE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Disable vale by adding `SPELL_VALE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -50,10 +61,10 @@ MegaLinter analyze markdown and restructuredText files by default, you can chang
 | SPELL_VALE_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
 | SPELL_VALE_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
 | SPELL_VALE_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling SPELL_VALE and its pre/post commands                                                                                                                                                                       | None                                            |
-| SPELL_VALE_CONFIG_FILE                  | vale configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                         | `.vale.ini`                                     |
+| SPELL_VALE_CONFIG_FILE                  | vale configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                         | `.vale.ini`, then `vale.ini`, `_vale.ini`       |
 | SPELL_VALE_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | SPELL_VALE_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| SPELL_VALE_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| SPELL_VALE_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | SPELL_VALE_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | SPELL_VALE_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['vale']`                                      |
 
@@ -72,29 +83,29 @@ Use vale in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                             | Description                                              | Embedded linters |                                                                                                                                                                                                   Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------------|:---------------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)               | Default MegaLinter Flavor                                |       135        |                             ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/beta/flavors/c_cpp/)                 | Optimized for pure C/C++ projects                        |        60        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-c_cpp/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-c_cpp) |
-|    <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" alt="" height="32px" class="megalinter-icon"></a>    | [documentation](https://megalinter.io/beta/flavors/documentation/) | MegaLinter for documentation projects                    |        53        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-documentation/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-documentation) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)               | Optimized for C, C++, C# or VB based projects            |        67        |               ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnet/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnet) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)         | Optimized for C, C++, C# or VB based projects with JS/TS |        82        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a>          | [go](https://megalinter.io/beta/flavors/go/)                       | Optimized for GO based projects                          |        55        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-go/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-go) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)                   | Optimized for JAVA based projects                        |        58        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-java/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-java) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/)       | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        69        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-javascript/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-javascript) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)                     | Optimized for PHP based projects                         |        58        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)               | Optimized for PYTHON based projects                      |        71        |               ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a>         | [ruby](https://megalinter.io/beta/flavors/ruby/)                   | Optimized for RUBY based projects                        |        54        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-ruby/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-ruby) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/rust.ico" alt="" height="32px" class="megalinter-icon"></a>         | [rust](https://megalinter.io/beta/flavors/rust/)                   | Optimized for RUST based projects                        |        54        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-rust/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-rust) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/)       | Optimized for Salesforce based projects                  |        59        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-salesforce/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-salesforce) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" alt="" height="32px" class="megalinter-icon"></a>        | [swift](https://megalinter.io/beta/flavors/swift/)                 | Optimized for SWIFT based projects                       |        54        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-swift/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-swift) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/)         | Optimized for TERRAFORM based projects                   |        58        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
+|                                                                         <!-- -->                                                                         | Flavor                                                             | Description                                              | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)               | Default MegaLinter Flavor                                |       129        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/beta/flavors/c_cpp/)                 | Optimized for pure C/C++ projects                        |        58        |
+|    <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" alt="" height="32px" class="megalinter-icon"></a>    | [documentation](https://megalinter.io/beta/flavors/documentation/) | MegaLinter for documentation projects                    |        52        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)               | Optimized for C, C++, C# or VB based projects            |        65        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)         | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a>          | [go](https://megalinter.io/beta/flavors/go/)                       | Optimized for GO based projects                          |        54        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)                   | Optimized for JAVA based projects                        |        55        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/)       | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        67        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)                     | Optimized for PHP based projects                         |        57        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)               | Optimized for PYTHON based projects                      |        69        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a>         | [ruby](https://megalinter.io/beta/flavors/ruby/)                   | Optimized for RUBY based projects                        |        53        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/rust.ico" alt="" height="32px" class="megalinter-icon"></a>         | [rust](https://megalinter.io/beta/flavors/rust/)                   | Optimized for RUST based projects                        |        53        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/)       | Optimized for Salesforce based projects                  |        58        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" alt="" height="32px" class="megalinter-icon"></a>        | [swift](https://megalinter.io/beta/flavors/swift/)                 | Optimized for SWIFT based projects                       |        53        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/)         | Optimized for TERRAFORM based projects                   |        57        |
 
 ## Behind the scenes
 
 ### How are identified applicable files
 
-- Activated only if one of these files is found: `.vale.ini`
+- Activated only if one of these files is found: `vale.ini, .vale.ini, _vale.ini`
 - File extensions: `.md`, `.rst`
 
 <!-- markdownlint-disable -->
@@ -153,8 +164,10 @@ Flags:
 
 More flags:
 
+ --cache           Keep each file's alerts and lint only the files that changed (in $VALE_CACHE_DIR, or the user's cache folder).
  --coverage        With `vale test`: fail when a rule produced no alert in any case.
  --ext             An extension to associate with stdin (--ext=.md).
+ --if-needed       With `vale sync`: skip the sync when nothing has changed since the last one.
  --ignore-syntax   Lint all files line-by-line.
  --no-color        Don't colorize CLI output.
  --no-exit         Don't return a nonzero exit code on errors.
@@ -168,8 +181,9 @@ Commands:
 
  ls-config   Print the current configuration to stdout.
  ls-dirs     Print the default configuration directories to stdout.
- ls-metrics  Print the given file's internal metrics to stdout.
+ ls-metrics  Print the metrics of the given files to stdout.
  ls-vars     Print the supported environment variables to stdout.
+ mcp         Run a Model Context Protocol server for linting and writing rules.
  sync        Download and install external configuration sources.
  test        Run the test cases kept beside a configuration's rules.
 
@@ -182,7 +196,7 @@ Run vale <command> --help for a command's own help.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=jdkato/vale
-ARG SPELL_VALE_VERSION=v3.26.0
+ARG SPELL_VALE_VERSION=v3.31.0
 FROM jdkato/vale:${SPELL_VALE_VERSION} AS vale
 COPY --link --from=vale /bin/vale /bin/vale
 ```
@@ -211,9 +225,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.26.0_Linux_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.26.0/vale_3.26.0_Linux_64-bit.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.26.0_Linux_64-bit.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.26.0_Linux_64-bit.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_Linux_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_Linux_64-bit.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.31.0_Linux_64-bit.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.31.0_Linux_64-bit.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -222,9 +236,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.26.0_Linux_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.26.0/vale_3.26.0_Linux_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.26.0_Linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.26.0_Linux_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_Linux_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_Linux_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.31.0_Linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.31.0_Linux_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -233,9 +247,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.26.0_macOS_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.26.0/vale_3.26.0_macOS_64-bit.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.26.0_macOS_64-bit.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.26.0_macOS_64-bit.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_macOS_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_macOS_64-bit.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.31.0_macOS_64-bit.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.31.0_macOS_64-bit.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -244,9 +258,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.26.0_macOS_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.26.0/vale_3.26.0_macOS_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.26.0_macOS_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.26.0_macOS_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_macOS_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_macOS_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.31.0_macOS_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.31.0_macOS_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -255,9 +269,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.26.0_Windows_64-bit.zip" https://github.com/vale-cli/vale/releases/download/v3.26.0/vale_3.26.0_Windows_64-bit.zip &&
-      unzip -q "$INSTALL_DIR/vale_3.26.0_Windows_64-bit.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.26.0_Windows_64-bit.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_Windows_64-bit.zip" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_Windows_64-bit.zip &&
+      unzip -q "$INSTALL_DIR/vale_3.31.0_Windows_64-bit.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.31.0_Windows_64-bit.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

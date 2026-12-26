@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import http.client
 import json
 import logging
 import os
@@ -6,19 +7,65 @@ import re
 import shlex
 import tempfile
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import yaml
+from megalinter import remote_fetch
+from megalinter.native.host_env import is_machine_env_name
+
+
+# Wrong configuration or failing command of the user: the message is enough to fix it,
+# so it is displayed without the traceback of a crash
+class ConfigurationError(ValueError):
+    pass
+
 
 RUN_CONFIGS = {}  # type: ignore[var-annotated]
 SKIP_DELETE_CONFIG = False
 _ENV_CACHE = None  # Cached copy of os.environ to avoid repeated copies
+PRIVATE_HOSTS_VARIABLE = "REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS"
+# Variables naming a server MegaLinter sends data or credentials to
+# (SYSTEM_COLLECTIONURI of Azure Pipelines has no underscore before URI,
+# OPENAI_API_BASE is the legacy name of OPENAI_BASE_URL)
+ENDPOINT_VARIABLE_REGEX = re.compile(r"(_URL|URI|_HOST|_SITE|_ENDPOINT|_API_BASE)$")
+EXECUTABLE_VARIABLE_REGEX = re.compile(r"_CLI_EXECUTABLE$")
+# Variables acting on the machine that runs MegaLinter: where the installed linters are read
+# from, which secrets the linters receive, which folders are used
+HOST_VARIABLES = frozenset(
+    [
+        # Branch the updated sources reporter commits and pushes the fixes to
+        "BITBUCKET_BRANCH",
+        "SYSTEM_PULLREQUEST_SOURCEBRANCH",
+        "DEFAULT_WORKSPACE",
+        "GITHUB_OUTPUT",
+        # Where the GitHub reporters publish with the token of the environment
+        "GITHUB_REF",
+        "GITHUB_REPOSITORY",
+        "GITHUB_SHA",
+        "GITHUB_STEP_SUMMARY",
+        "GITHUB_WORKSPACE",
+        # Installed in the certificates of the machine by the GitLab comment reporter
+        "GITLAB_CERTIFICATE_PATH",
+        "GITLAB_CUSTOM_CERTIFICATE",
+        "MEGALINTER_HOME",
+        "MEGALINTER_NATIVE",
+        "NATIVE_ENV_ALLOWLIST",
+        "NATIVE_INSTALL_RUNTIMES",
+        "SECURED_ENV_VARIABLES_DEFAULT",
+    ]
+)
+HOST_VARIABLE_REGEX = re.compile(r"(_UNSECURED_ENV_VARIABLES|_SECURED_ENV)$")
+REPORT_FOLDER_VARIABLES = ("REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER")
+# Files and folders written inside the report folder
+REPORT_PATH_VARIABLE_REGEX = re.compile(
+    r"^LOG_FILE$|_REPORTER_(SUB_FOLDER|FILE_NAME|DIR)$"
+)
 DEFAULT_SECURED_ENV_VARIABLES = (
     "(^|_)(PAT)($|_)",
     "SYSTEM_ACCESSTOKEN",
     "(^|_)(USERNAME)($|_)",
     "(^|_)(PASSWORD|PASSWD|PASS|PWD)($|_)",
-    "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER)($|_)",
+    "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)",
     "(^|_)(SECRET|SECRETS)($|_)",
     "(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|"
     "PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|_)",
@@ -29,7 +76,9 @@ DEFAULT_SECURED_ENV_VARIABLES = (
     "(GCP_SERVICE_ACCOUNT.*)",
     "(SFDX_CLIENT_ID_.*)",
     "(SFDX_CLIENT_KEY_.*)",
-    "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)_URL($|_)",
+    "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)",
+    # GitLab embeds the CI_JOB_TOKEN in the clone URL
+    "CI_REPOSITORY_URL",
 )
 
 
@@ -57,7 +106,11 @@ CONFIG_FILE_CANDIDATES = [
 # requests.get with no timeout/retry turns any such blip into a hard failure.
 # Retries cover network exceptions and every non-200; the last response is
 # returned so callers keep their own specific status-code error messages.
-def http_get_with_retry(url, headers=None, retries=3, timeout=30, backoff_base=2):
+# public_only: the URL comes from the analyzed repository, it must not reach an
+# internal address unless the environment allows it
+def http_get_with_retry(
+    url, headers=None, retries=3, timeout=30, backoff_base=2, public_only=False
+):
     # Imported on use: loading this library at startup slows down every run
     import requests
 
@@ -65,13 +118,26 @@ def http_get_with_retry(url, headers=None, retries=3, timeout=30, backoff_base=2
     last_error = None
     for attempt in range(retries):
         try:
-            last_response = requests.get(
-                url, allow_redirects=True, headers=headers or {}, timeout=timeout
-            )
+            if public_only:
+                last_response = remote_fetch.get(
+                    url, headers, private_hosts_allowed(), timeout
+                )
+            else:
+                last_response = requests.get(
+                    url, allow_redirects=True, headers=headers or {}, timeout=timeout
+                )
             if last_response.status_code == 200:
                 return last_response
             last_error = f"HTTP {last_response.status_code}"
-        except requests.RequestException as e:
+        except remote_fetch.RemoteFetchBlocked as e:
+            message = f"Unable to retrieve {url}: {e}"
+            if not private_hosts_allowed():
+                message += (
+                    " (a server of a private network needs "
+                    f"{PRIVATE_HOSTS_VARIABLE}=true in the environment)"
+                )
+            raise ConfigurationError(message) from e
+        except (requests.RequestException, OSError, http.client.HTTPException) as e:
             last_response = None
             last_error = str(e)
         if attempt < retries - 1:
@@ -83,7 +149,7 @@ def http_get_with_retry(url, headers=None, retries=3, timeout=30, backoff_base=2
             time.sleep(delay)
     if last_response is not None:
         return last_response
-    raise RuntimeError(
+    raise ConfigurationError(
         f"Unable to retrieve {url} after {retries} attempts: {last_error}"
     )
 
@@ -131,10 +197,12 @@ def init_config(request_id, workspace=None, params=None):
         ] = "TEMPORARY VAL THAT SHOULD NOT REMAIN"
     # Search for config file
     config_file = None
+    config_url = None
     if "MEGALINTER_CONFIG" in env_plus_params:
         config_file_name = env_plus_params.get("MEGALINTER_CONFIG")
         if config_file_name.startswith("https://"):
             # Remote configuration file
+            config_url = config_file_name
             config_file = (
                 tempfile.gettempdir()
                 + os.path.sep
@@ -142,7 +210,10 @@ def init_config(request_id, workspace=None, params=None):
             )
             r = http_get_with_retry(config_file_name)
             if r.status_code != 200:
-                raise RuntimeError(f"Unable to retrieve config file {config_file_name}")
+                raise ConfigurationError(
+                    f"Unable to retrieve config file {config_file_name}: "
+                    f"HTTP {r.status_code}"
+                )
             with open(config_file, "wb") as f:
                 f.write(r.content)
         # Hardcoded path to config file
@@ -160,16 +231,13 @@ def init_config(request_id, workspace=None, params=None):
                 break
     # if config file is found, merge its values with environment variables (with priority to env values)
     if os.path.isfile(config_file):
-        with open(config_file, "r", encoding="utf-8") as config_file_stream:
-            config_data = yaml.safe_load(config_file_stream)
-            if config_data is None:  # .mega-linter.yml existing but empty
-                runtime_config = env_plus_params
-            else:
-                # append config file variables to env variables, with priority to env variables
-                runtime_config = config_data | env_plus_params
-            RUN_CONFIGS[request_id][
-                "CONFIG_SOURCE"
-            ] = f"{config_file} + Environment variables"
+        with open(config_file, "rb") as config_file_stream:
+            config_data = parse_config(config_file_stream.read(), config_file)
+        # append config file variables to env variables, with priority to env variables
+        runtime_config = config_data | env_plus_params
+        RUN_CONFIGS[request_id][
+            "CONFIG_SOURCE"
+        ] = f"{config_file} + Environment variables"
     else:
         runtime_config = env_plus_params
         RUN_CONFIGS[request_id][
@@ -183,24 +251,242 @@ def init_config(request_id, workspace=None, params=None):
             runtime_config,
             combined_config,
             RUN_CONFIGS[request_id]["CONFIG_SOURCE"],
+            # An EXTENDS set in the environment is not written in the remote file
+            parent_url=None if "EXTENDS" in env_plus_params else config_url,
         )
         runtime_config = combined_config
+    warn_private_hosts_in_config_file(runtime_config)
+    if native_repo_untrusted():
+        runtime_config = drop_repository_endpoints(runtime_config, env_plus_params)
+        runtime_config = drop_repository_executables(runtime_config, env_plus_params)
+        runtime_config = drop_repository_host_settings(
+            runtime_config, env_plus_params, workspace
+        )
     # Print & set config in cache
     print(f"[config] {RUN_CONFIGS[request_id]['CONFIG_SOURCE']}")
     set_config(request_id, runtime_config)
 
 
-# Native mode runs on the host: commands, plugins and remote configuration coming from the
-# analyzed repository are only used when the user trusts it explicitly from the environment
+# Native mode runs on the host, and server mode analyzes the workspace of anyone
+# submitting one: commands, plugins, executables and remote configuration coming from
+# the analyzed repository are only used when trusted explicitly from the environment
 # (never from .mega-linter.yml, which belongs to the analyzed repository)
 def native_repo_untrusted():
     return (
         os.environ.get("MEGALINTER_NATIVE", "false") == "true"
-        and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
+        or os.environ.get("MEGALINTER_SERVER", "false") == "true"
+    ) and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
+
+
+# Commands of the repository (PRE_COMMANDS, POST_COMMANDS): also allowed when the user of
+# this machine approved the repository (mega-linter-runner --approve-repo). The variable is
+# set by the command line of native mode, from the approvals stored in MEGALINTER_HOME
+def repository_commands_allowed():
+    return not native_repo_untrusted() or (
+        os.environ.get("MEGALINTER_NATIVE", "false") == "true"
+        and os.environ.get("NATIVE_REPO_APPROVED", "false") == "true"
     )
 
 
-def combine_config(workspace, config, combined_config, config_source):
+# Only the environment can allow remote configuration on private addresses:
+# .mega-linter.yml belongs to the analyzed repository, which must not be able to
+# allow it for itself
+def private_hosts_allowed():
+    return os.environ.get(PRIVATE_HOSTS_VARIABLE, "false").lower() == "true"
+
+
+def warn_private_hosts_in_config_file(runtime_config):
+    if (
+        str(runtime_config.get(PRIVATE_HOSTS_VARIABLE, "false")).lower() == "true"
+        and not private_hosts_allowed()
+    ):
+        logging.warning(
+            f"[config] {PRIVATE_HOSTS_VARIABLE} ignored in the configuration file: "
+            "set it in the environment of the job"
+        )
+
+
+# In native mode, the analyzed repository could otherwise send the credentials of
+# the environment (LLM API keys, reporter tokens...) to a server of its choice
+def drop_repository_endpoints(runtime_config, trusted_values):
+    dropped = sorted(
+        key
+        for key in runtime_config
+        if ENDPOINT_VARIABLE_REGEX.search(key) and key not in trusted_values
+    )
+    if len(dropped) > 0:
+        logging.warning(
+            f"[native] {', '.join(dropped)} ignored: servers declared by the repository "
+            "configuration are used only when you trust it with --trust-repo-commands "
+            "(or NATIVE_TRUST_REPO_COMMANDS=true in the environment). You can also set "
+            "them in the environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+# <LINTER>_CLI_EXECUTABLE replaces the command run for a linter: the analyzed repository
+# could otherwise run any program on the machine
+def drop_repository_executables(runtime_config, trusted_values):
+    dropped = sorted(
+        key
+        for key in runtime_config
+        if EXECUTABLE_VARIABLE_REGEX.search(key) and key not in trusted_values
+    )
+    if len(dropped) > 0:
+        logging.warning(
+            f"[native] {', '.join(dropped)} ignored: executables declared by the repository "
+            "configuration are used only when you trust it with --trust-repo-commands "
+            "(or NATIVE_TRUST_REPO_COMMANDS=true in the environment). You can also set "
+            "them in the environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+# The analyzed repository could otherwise choose the folder the installed linters are run
+# from, change the PATH of the linters, give them the secrets of the environment, or have
+# reports written (and CLEAR_REPORT_FOLDER applied) anywhere on the machine
+def drop_repository_host_settings(runtime_config, trusted_values, workspace):
+    # Folder initialize_output resolves a relative report folder from
+    report_base = trusted_values.get("GITHUB_WORKSPACE", workspace)
+    dropped = sorted(
+        key
+        for key, value in runtime_config.items()
+        if key not in trusted_values
+        and is_host_setting(key, value, workspace, report_base)
+    )
+    if len(dropped) > 0:
+        logging.warning(
+            f"[native] {', '.join(dropped)} ignored: settings of the repository "
+            "configuration acting on this machine are used only when you trust it with "
+            "--trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the environment). "
+            "You can also set them in the environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+def is_host_setting(key, value, workspace, report_base=None):
+    if (
+        key.upper() in HOST_VARIABLES
+        or HOST_VARIABLE_REGEX.search(key)
+        or is_machine_env_name(key)
+    ):
+        return True
+    if key in REPORT_FOLDER_VARIABLES:
+        return not is_safe_report_folder(value, workspace, report_base)
+    if REPORT_PATH_VARIABLE_REGEX.search(key):
+        return not is_relative_inside(value)
+    return False
+
+
+# Strictly inside the workspace, symbolic links resolved, and not in a .git folder (its
+# own one, or the one of a repository cloned in a subfolder). A relative folder starts from
+# report_base, which can be another folder than the workspace (GITHUB_WORKSPACE)
+def is_safe_report_folder(value, workspace, report_base=None):
+    if str(value).lower() in ("none", "false"):
+        return True
+    if workspace is None:
+        return False
+    root = os.path.realpath(workspace)
+    base = workspace if report_base is None else report_base
+    folder = os.path.realpath(os.path.join(base, str(value)))
+    try:
+        relative = os.path.relpath(folder, root)
+    except ValueError:  # Another drive on Windows
+        return False
+    parts = relative.replace("\\", "/").lower().split("/")
+    return parts[0] not in (".", "..") and ".git" not in parts
+
+
+# Repository of the workspace, which can be one of its subfolders
+def find_repository_root(workspace):
+    root = os.path.realpath(workspace)
+    folder = root
+    while not os.path.exists(os.path.join(folder, ".git")):
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return root
+        folder = parent
+    return folder
+
+
+# Symbolic links resolved: a repository can commit a link to any file of the machine
+def is_inside_repository(path, workspace):
+    return is_inside_folder(path, find_repository_root(workspace))
+
+
+def is_inside_folder(path, folder):
+    root = os.path.normcase(os.path.realpath(folder)).rstrip(os.sep)
+    return os.path.normcase(os.path.realpath(path)).startswith(root + os.sep)
+
+
+def is_relative_inside(value):
+    path = str(value).replace("\\", "/")
+    return (
+        not path.startswith("/")
+        and re.match(r"^[A-Za-z]:", path) is None
+        and not {"..", ".git"} & {*path.lower().split("/")}
+    )
+
+
+# Symbolic link committed in the analyzed repository that would make the reports written
+# outside of the report folder, None when there is none. A report folder outside of the
+# repository was chosen in the environment: its links belong to the user
+def find_report_folder_link(report_folder, repository):
+    folder = os.path.abspath(report_folder)
+    path = os.path.abspath(repository)
+    try:
+        parts = os.path.relpath(folder, path).split(os.sep)
+    except ValueError:  # Another drive on Windows
+        return None
+    if parts[0] in (os.curdir, os.pardir):
+        return None
+    for part in parts:
+        path = os.path.join(path, part)
+        if os.path.islink(path) and not is_safe_report_folder(folder, repository):
+            return path
+    real_folder = os.path.realpath(folder)
+    for parent, directories, files in os.walk(folder):
+        for name in directories + files:
+            path = os.path.join(parent, name)
+            if os.path.islink(path) and not os.path.realpath(path).startswith(
+                real_folder + os.sep
+            ):
+                return path
+    return None
+
+
+# The lines of the file are not displayed: they can hold secrets. "from None", as the
+# error of the YAML parser quotes them in the traceback
+def parse_config(content, source):
+    try:
+        config_data = yaml.safe_load(content)
+    except yaml.MarkedYAMLError as e:
+        position = ""
+        if e.problem_mark is not None:
+            position = f" at line {e.problem_mark.line + 1}, column {e.problem_mark.column + 1}"
+        # An unquoted secret starting with * or ! is read as an alias or a tag
+        problem = re.sub(
+            r"\b(alias|anchor|tag|handle) (['\"]).*\2",
+            r"\1",
+            e.problem or e.context or "",
+        )
+        raise ConfigurationError(
+            f"{source} is not a valid YAML file{position}: {problem}"
+        ) from None
+    # ValueError: a value that looks like a date but is not one (2024-02-30)
+    except (yaml.YAMLError, ValueError) as e:
+        raise ConfigurationError(f"{source} is not a valid YAML file: {e}") from None
+    if config_data is None:
+        return {}
+    if not isinstance(config_data, dict):
+        raise ConfigurationError(
+            f"{source} must contain variables, written as VARIABLE: value"
+        )
+    return config_data
+
+
+# parent_url: URL the config was downloaded from, None for a local config
+def combine_config(workspace, config, combined_config, config_source, parent_url=None):
     config_properties_to_append = []
 
     if "CONFIG_PROPERTIES_TO_APPEND" in config:
@@ -210,39 +496,71 @@ def combine_config(workspace, config, combined_config, config_source):
     if isinstance(extends, str):
         extends = extends.split(",")
     for extends_item in extends:
-        if extends_item.startswith("http") and native_repo_untrusted():
+        extends_url = resolve_extends_url(extends_item, parent_url)
+        if extends_url is not None and native_repo_untrusted():
             logging.warning(
-                f"[native] Remote EXTENDS {extends_item} ignored: trust the repository "
+                f"[native] Remote EXTENDS {extends_url} ignored: trust the repository "
                 "with --trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the "
                 "environment) to use it"
             )
             continue
-        if extends_item.startswith("http"):
+        if extends_url is not None:
             headers = {}
-            if is_github_raw_url(extends_item) and "GITHUB_TOKEN" in os.environ:
+            if is_github_raw_url(extends_url) and "GITHUB_TOKEN" in os.environ:
                 github_token = os.environ["GITHUB_TOKEN"]
                 headers["Authorization"] = f"token {github_token}"
-            r = http_get_with_retry(extends_item, headers=headers)
-            assert (
-                r.status_code == 200
-            ), f"Unable to retrieve EXTENDS config file {extends_item}"
-            extends_config_data = yaml.safe_load(r.content)
+            r = http_get_with_retry(extends_url, headers=headers, public_only=True)
+            error_message = f"Unable to retrieve EXTENDS config file {extends_url}"
+            if extends_url != extends_item:
+                error_message += (
+                    f" ({extends_item} is written in a remote config: it is resolved "
+                    "against the URL of that config, not read from the workspace)"
+                )
+            if r.status_code != 200:
+                raise ConfigurationError(f"{error_message}: HTTP {r.status_code}")
+            content = r.content
         else:
-            with open(
-                workspace + os.path.sep + extends_item, "r", encoding="utf-8"
-            ) as f:
-                extends_config_data = yaml.safe_load(f)
+            # Not os.path.join: "/base.yml" is a file of the workspace, as in the
+            # approvals of native mode (approval.list_megalinter_config_files)
+            extends_file = workspace + os.path.sep + extends_item
+            if not os.path.isfile(extends_file):
+                raise ConfigurationError(
+                    f"EXTENDS config file {extends_item} not found in {workspace}"
+                )
+            with open(extends_file, "rb") as f:
+                content = f.read()
+        extends_config_data = parse_config(content, extends_url or extends_item)
         merge_dicts(combined_config, extends_config_data, config_properties_to_append)
-        config_source += f"\n[config] - extends from: {extends_item}"
+        config_source += f"\n[config] - extends from: {extends_url or extends_item}"
         if "EXTENDS" in extends_config_data:
             combine_config(
                 workspace,
                 extends_config_data,
                 combined_config,
                 config_source,
+                parent_url=extends_url,
             )
     merge_dicts(combined_config, config, config_properties_to_append)
     return config_source
+
+
+# URL to download an EXTENDS item from, None when it is a file of the workspace.
+# An item of a remote config never designates a file of the workspace: a relative one
+# belongs to the server of its parent. The credentials and the query string of the
+# parent URL are left out, as the resolved URL is displayed in the log
+def resolve_extends_url(extends_item, parent_url):
+    if extends_item.startswith(("http://", "https://")):
+        return extends_item
+    if parent_url is None:
+        return extends_item if extends_item.startswith("http") else None
+    parent = urlsplit(parent_url)
+    base_url = parent._replace(
+        netloc=parent.netloc.rpartition("@")[2], query="", fragment=""
+    ).geturl()
+    extends_url = urljoin(base_url, extends_item)
+    if extends_url == base_url:
+        raise ConfigurationError(f"EXTENDS config file {extends_url} extends itself")
+    return extends_url
 
 
 def merge_dicts(first, second, config_properties_to_append):
@@ -265,6 +583,16 @@ def is_initialized_for(request_id):
     if request_id in RUN_CONFIGS:
         return True
     return False
+
+
+def get_int(request_id, config_var):
+    value = get(request_id, config_var)
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError) as e:
+        raise ConfigurationError(
+            f"{config_var} must be a whole number (current value: {value})"
+        ) from e
 
 
 def refresh_env_snapshot():
@@ -424,6 +752,10 @@ def delete(request_id=None, key=None):
     clear_registered_caches(request_id)
 
 
+# Value given to linters instead of a secured variable
+HIDDEN_VALUE = "HIDDEN_BY_MEGALINTER"
+
+
 def build_env(request_id, secured=True, allow_list=[]):
     secured_env_variables = []
     secured_env_variables_regex = []
@@ -445,7 +777,7 @@ def build_env(request_id, secured=True, allow_list=[]):
             key in secured_plain_vars
             or match_variable_regexes(key, secured_env_variables_regex)
         ):
-            env_dict[key] = "HIDDEN_BY_MEGALINTER"
+            env_dict[key] = HIDDEN_VALUE
         elif not isinstance(value, str):
             env_dict[key] = str(value)
         else:
