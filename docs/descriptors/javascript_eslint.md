@@ -146,7 +146,7 @@ eslint runs [without Docker](https://megalinter.io/beta/install-native/): add `J
 
 ## eslint documentation
 
-- Version in MegaLinter: **10.16.0**
+- Version in MegaLinter: **10.17.0**
 - Visit [Official Web Site](https://eslint.org){target=_blank}
 - See [How to configure eslint rules](https://eslint.org/docs/latest/use/configure){target=_blank}
 - MegaLinter uses `eslint.config.js` when found in the workspace or in its rules directories, otherwise the first of `eslint.config.mjs`, `eslint.config.cjs` found there
@@ -321,7 +321,7 @@ Miscellaneous:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=eslint
-ARG NPM_ESLINT_VERSION=10.16.0
+ARG NPM_ESLINT_VERSION=10.17.0
 # renovate: datasource=npm depName=@eslint/js
 ARG NPM_ESLINT_JS_VERSION=10.0.1
 # renovate: datasource=npm depName=eslint-config-prettier
@@ -343,7 +343,7 @@ ARG NPM_MICROSOFT_ESLINT_FORMATTER_SARIF_VERSION=3.1.0
 ```
 
 - NPM packages (node.js):
-  - [eslint@10.16.0](https://www.npmjs.com/package/eslint/v/10.16.0)
+  - [eslint@10.17.0](https://www.npmjs.com/package/eslint/v/10.17.0)
   - [@eslint/js@10.0.1](https://www.npmjs.com/package/@eslint/js/v/10.0.1)
   - [eslint-config-prettier@10.2.0](https://www.npmjs.com/package/eslint-config-prettier/v/10.2.0)
   - [eslint-plugin-import-x@4.19.1](https://www.npmjs.com/package/eslint-plugin-import-x/v/4.19.1)
@@ -377,7 +377,7 @@ NATIVE_LINTERS: [JAVASCRIPT_ES]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/JAVASCRIPT_ES"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.16.0" "@eslint/js@10.0.1" "eslint-config-prettier@10.2.0" "eslint-plugin-import-x@4.19.1" "eslint-plugin-jest@29.17.5" "eslint-plugin-n@18.6.0" "eslint-plugin-prettier@5.5.7" "eslint-plugin-promise@7.3.0" "eslint-plugin-vue@10.13.0" "@microsoft/eslint-formatter-sarif@3.1.0" "typescript-eslint@8.75.0" "typescript@6.0.3"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "eslint@10.17.0" "@eslint/js@10.0.1" "eslint-config-prettier@10.2.0" "eslint-plugin-import-x@4.19.1" "eslint-plugin-jest@29.17.5" "eslint-plugin-n@18.6.0" "eslint-plugin-prettier@5.5.7" "eslint-plugin-promise@7.3.0" "eslint-plugin-vue@10.13.0" "@microsoft/eslint-formatter-sarif@3.1.0" "typescript-eslint@8.75.0" "typescript@6.0.3"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
