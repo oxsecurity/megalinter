@@ -13746,7 +13746,7 @@ Example fix:
 <li><strong>Rate Limits</strong>: Providers may have request limits</li>
 <li><strong>Token Limits</strong>: Large files may be truncated for analysis</li>
 <li><strong>Accuracy</strong>: AI suggestions should be reviewed before applying</li>
-<li><strong>Privacy</strong>: Code snippets are sent to the LLM provider for analysis (use local Ollama for private code)</li>
+<li><strong>Privacy</strong>: Code snippets are sent to the LLM provider for analysis (use local Ollama for private code). The secrets that MegaLinter recognizes (API keys, tokens...) are hidden before sending, even with <code>SKIP_LINTER_OUTPUT_SANITIZATION: true</code></li>
 </ul>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <h3 id="common-issues">Common Issues</h3>
