@@ -159,7 +159,7 @@ ARG NPM_V8R_VERSION=6.1.0
 # renovate: datasource=npm depName=npm-package-json-lint
 ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
 # renovate: datasource=npm depName=@eslint-react/eslint-plugin
-ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.8
+ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.9
 # renovate: datasource=github-tags depName=pinterest/ktlint
 ARG KTLINT_VERSION=2.0.0
 
