@@ -218,6 +218,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Native mode**: the download of a linter or runtime is **tried again** when the server limits the rate, is unavailable for a moment, or cuts the connection. Before, a single error stopped the installation of all the linters. Fixes [#10129](https://github.com/oxsecurity/megalinter/issues/10129)
     - When a file can not be downloaded, the message gives its address, and the other linters are still installed
+    - With `NATIVE_LINTERS: all` too, the run then **ends with an error** instead of succeeding without the missing linter
   - **grype** and **syft**: the Docker images contain the version pinned by MegaLinter, the same as in native mode, instead of the latest one available on the day of the build. They can go back to a slightly older version until the next upgrade
   - **Secrets hidden in logs and reports**: passwords inside URLs, GoCardless and PlanetScale tokens are now replaced by `HIDDEN_BY_MEGALINTER` too, as well as the new kinds of secrets known by betterleaks 2
     - When several secrets follow each other, all of them are hidden: before, one out of two could stay readable

@@ -18,7 +18,15 @@ ATTEMPTS = 4
 MAX_DELAY_SECONDS = 60
 
 
-class TruncatedDownloadError(NativeError):
+# Hosts that did not answer after all the attempts: their next files are tried only once
+unreachable_hosts = set()
+
+
+class DownloadError(NativeError):
+    pass
+
+
+class TruncatedDownloadError(DownloadError):
     pass
 
 
@@ -72,30 +80,44 @@ def fetch_verified(
                 raise
             logging.info(f"[native] {url} not found, trying {fallback_url}")
             check_https(fallback_url)
-            download_with_retry(
-                fallback_url, sha256, size, cache_folder, cached, opener
-            )
+            url = fallback_url
+            download_with_retry(url, sha256, size, cache_folder, cached, opener)
     # The other linters are still installed after a NativeError
     except (OSError, http.client.HTTPException) as e:
-        raise NativeError(f"Unable to download {url}: {e}") from e
+        raise DownloadError(f"Unable to download {url}: {e}") from e
     return cached
 
 
 # Many files are downloaded in a row: servers limit the rate, or are unavailable for a moment
 def download_with_retry(url, sha256, size, cache_folder, target, opener):
-    for attempt in range(1, ATTEMPTS + 1):
+    host = urlparse(url).netloc
+    attempts = 1 if host in unreachable_hosts else ATTEMPTS
+    for attempt in range(1, attempts + 1):
         try:
             download_verified(url, sha256, size, cache_folder, target, opener)
+            unreachable_hosts.discard(host)
             return
         except (OSError, http.client.HTTPException, TruncatedDownloadError) as e:
-            if attempt == ATTEMPTS or not is_transient_error(e):
+            if not is_transient_error(e):
+                raise
+            if attempt == attempts:
+                if is_unreachable_error(e):
+                    unreachable_hosts.add(host)
+                else:
+                    unreachable_hosts.discard(host)
                 raise
             delay = retry_delay(e, attempt)
             logging.warning(
                 f"[native] Download of {url} failed ({e}): "
-                f"attempt {attempt + 1}/{ATTEMPTS} in {delay} s"
+                f"attempt {attempt + 1}/{attempts} in {delay} s"
             )
             time.sleep(delay)
+
+
+def is_unreachable_error(error):
+    return isinstance(error, (urllib.error.URLError, TimeoutError)) and not isinstance(
+        error, urllib.error.HTTPError
+    )
 
 
 def is_transient_error(error):
@@ -122,7 +144,10 @@ def is_transient_error(error):
 def retry_delay(error, attempt):
     headers = getattr(error, "headers", None)
     asked = str(headers.get("Retry-After", "")) if headers else ""
-    delay = int(asked) if asked.isdecimal() else 2**attempt
+    delay = 2**attempt
+    # Some servers answer 0: the attempts would follow each other without any delay
+    if asked.isdecimal():
+        delay = max(delay, int(asked))
     return min(delay, MAX_DELAY_SECONDS)
 
 

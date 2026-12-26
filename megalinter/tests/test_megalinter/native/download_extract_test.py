@@ -1,6 +1,7 @@
 import hashlib
 import io
 import os
+import re
 import ssl
 import stat
 import tarfile
@@ -8,11 +9,19 @@ import tempfile
 import unittest
 import urllib.error
 import zipfile
+from types import SimpleNamespace
 from unittest import mock
 
+from megalinter import MegaLinter
 from megalinter.native import extract
 from megalinter.native.context import NativeError
-from megalinter.native.download import ATTEMPTS, fetch_verified, sha256_of_file
+from megalinter.native.download import (
+    ATTEMPTS,
+    DownloadError,
+    fetch_verified,
+    sha256_of_file,
+    unreachable_hosts,
+)
 
 
 class FakeResponse(io.BytesIO):
@@ -181,6 +190,11 @@ class FallbackUrlTest(unittest.TestCase):
         with self.assertRaisesRegex(NativeError, "Unable to download"):
             self.fetch(FakeSite({self.url: 404}), fallback_url=None)
 
+    def test_the_error_gives_the_address_of_the_failed_fallback(self):
+        site = FakeSite({self.url: 404, self.fallback_url: 403})
+        with self.assertRaisesRegex(NativeError, re.escape(self.fallback_url)):
+            self.fetch(site)
+
     def test_http_fallback_is_rejected(self):
         with self.assertRaisesRegex(NativeError, "non-HTTPS"):
             self.fetch(FakeSite({self.url: 404}), fallback_url="http://example.com/a")
@@ -207,6 +221,7 @@ class RetryTest(unittest.TestCase):
         patcher = mock.patch("megalinter.native.download.time.sleep")
         self.sleep = patcher.start()
         self.addCleanup(patcher.stop)
+        self.addCleanup(unreachable_hosts.clear)
 
     def fetch(self, site):
         sha256 = hashlib.sha256(self.content).hexdigest()
@@ -253,12 +268,55 @@ class RetryTest(unittest.TestCase):
         self.assertEqual(os.listdir(self.folder), [])
 
     def test_the_delay_asked_by_the_server_is_used(self):
-        for asked, expected in (("7", 7), ("3600", 60), ("Wed, 21 Oct 2026", 2)):
+        for asked, expected in (
+            ("7", 7),
+            ("0", 2),
+            ("3600", 60),
+            ("Wed, 21 Oct 2026", 2),
+        ):
             with self.subTest(asked):
                 self.folder = tempfile.mkdtemp()
                 error = self.http_error(429, {"Retry-After": asked})
                 self.fetch(FlakySite(error, self.content))
                 self.sleep.assert_called_with(expected)
+
+    def test_an_unreachable_host_is_tried_once_for_the_next_files(self):
+        error = urllib.error.URLError("unreachable")
+        with self.assertRaises(DownloadError):
+            self.fetch(FlakySite(*[error] * ATTEMPTS))
+        self.sleep.reset_mock()
+        with self.assertRaises(DownloadError):
+            self.fetch(FlakySite(error))
+        self.sleep.assert_not_called()
+        self.fetch(FlakySite(self.content))
+        self.folder = tempfile.mkdtemp()
+        self.fetch(FlakySite(error, self.content))
+
+    def test_a_failed_download_is_an_error_when_all_linters_are_wanted(self):
+        linters = [SimpleNamespace(name=name) for name in ("A", "B", "C")]
+        selection = SimpleNamespace(
+            selected=linters, not_listed=[], listed_not_active=[], wants_all=True
+        )
+        run = mock.Mock(request_id=None, skipped_linters_details=[])
+        with (
+            mock.patch.object(
+                MegaLinter.native_selection,
+                "select_native_linters",
+                return_value=selection,
+            ),
+            mock.patch.object(MegaLinter, "spec_from_linter"),
+            mock.patch.object(MegaLinter, "NativeInstaller") as installer,
+        ):
+            installer.return_value.status.return_value = ("not installed", None)
+            installer.return_value.install.side_effect = [
+                NativeError("runtime not found"),
+                DownloadError("Unable to download"),
+                None,
+            ]
+            with self.assertRaisesRegex(NativeError, "^B: Unable to download$"):
+                MegaLinter.Megalinter.apply_native_selection(run, set())
+        self.assertEqual(installer.return_value.install.call_count, 3)
+        self.assertEqual([d["key"] for d in run.skipped_linters_details], ["A"])
 
 
 class ExtractTest(unittest.TestCase):
