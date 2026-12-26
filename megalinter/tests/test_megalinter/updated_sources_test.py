@@ -231,12 +231,7 @@ class updated_sources_test(unittest.TestCase):
     def run_without_active_linter(self, ci_variables):
         files = ["before.txt", "post.txt"]
         with tempfile.TemporaryDirectory() as root_dir:
-            remote = git.Repo.init(os.path.join(root_dir, "remote"), bare=True)
-            repo_dir = os.path.join(root_dir, "repo")
-            repo = git.Repo.init(repo_dir)
-            self.write_files(repo_dir, files, "initial")
-            repo.index.add(files)
-            repo.index.commit("init")
+            remote, repo, repo_dir = self.init_repositories(root_dir, files)
             repo.create_remote("origin", remote.git_dir)
             repo.git.push("origin", "HEAD:feature")
             self.write_files(repo_dir, ["before.txt"], "changed")
@@ -468,12 +463,7 @@ class updated_sources_test(unittest.TestCase):
             **attributes,
         }
         with tempfile.TemporaryDirectory() as root_dir:
-            remote = git.Repo.init(os.path.join(root_dir, "remote"), bare=True)
-            repo_dir = os.path.join(root_dir, "repo")
-            repo = git.Repo.init(repo_dir)
-            self.write_files(repo_dir, files, "initial")
-            repo.index.add(list(files))
-            repo.index.commit("init")
+            remote, repo, repo_dir = self.init_repositories(root_dir, files)
             repo.create_remote(
                 "origin",
                 remote.git_dir if remote_exists else os.path.join(root_dir, "missing"),
@@ -508,6 +498,15 @@ class updated_sources_test(unittest.TestCase):
             repo.close()
             remote.close()
         return result
+
+    def init_repositories(self, root_dir, files):
+        remote = git.Repo.init(os.path.join(root_dir, "remote"), bare=True)
+        repo_dir = os.path.join(root_dir, "repo")
+        repo = git.Repo.init(repo_dir)
+        self.write_files(repo_dir, files, "initial")
+        repo.index.add(list(files))
+        repo.index.commit("init")
+        return remote, repo, repo_dir
 
     def write_files(self, folder, names, content):
         for name in names:
