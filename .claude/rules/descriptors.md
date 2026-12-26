@@ -8,6 +8,20 @@ globs: ["megalinter/descriptors/*.megalinter-descriptor.yml"]
 ## Schema
 Descriptor files conform to `megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json`. Only `descriptor_id`, `descriptor_type`, `linters` are required at descriptor level, and only `linter_name`, `linter_url`, `examples` at linter level (`linter_url`/`examples` may come from an extended shared definition instead) — but **aim to fill every applicable property**.
 
+## No Hardcoded Linter Information
+
+Everything specific to a linter lives in its descriptor. Core code (`megalinter/*.py`, `megalinter/native/`, reporters), `.automation/` scripts, workflows, templates and the runner stay generic: no `if linter_name == "ruff"`, no list of linter names or keys, no table of options per tool.
+
+When a behavior depends on the linter:
+
+1. Look for an existing descriptor property that already says it
+2. Otherwise add one to `megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json`, named after the **capability** (`cli_arguments_file_prefix`), not after the tool, with a default in `Linter.py` that suits the linters not declaring it
+3. Set it in the descriptors (in the shared file when the linter is shared)
+4. Read it from the linter instance at runtime. When a file outside of the Python core needs it (workflow, runner, documentation, JSON schema), let `.automation/build.py` generate that part from the descriptors
+5. Document it below and in `.claude/agents/descriptor-expert.md`
+
+A behavior that a property can not express goes to the class of the linter in `megalinter/linters/`, never to the core. If a hardcoded list can really not be avoided, say why in a comment and add a test comparing it with the descriptors.
+
 ## Shared Linter Definitions (extends)
 
 A linter defined in **several descriptors** (eslint, prettier, v8r, dotnet-format, cpplint, cppcheck, clang-format, biome…) is factorized in `megalinter/descriptors/shared/<name>.megalinter-linter.yml` and referenced from each descriptor with the linter-level `extends` property:
@@ -40,7 +54,7 @@ When creating or modifying a linter entry, **search the internet** to gather all
 - **Identity**: `linter_name`, `linter_url`, `name`, `linter_text`, `linter_repo`, `examples`
 - **Documentation URLs**: `linter_rules_url`, `linter_rules_configuration_url`, `linter_rules_inline_disable_url`, `linter_rules_ignore_config_url`
 - **Metadata**: `linter_spdx_license`, `linter_speed` (1-5), `linter_image_url`, `linter_icon_png_url`, `linter_banner_image_url`
-- **CLI config**: `cli_lint_mode` (default mode), `supported_cli_lint_modes` (all modes the linter can run in — `file`, `list_of_files`, `project`; defaults to `["file"]`, must include `cli_lint_mode`), `cli_executable`, `config_file_name`, `cli_config_arg_name`, `cli_lint_extra_args`, `cli_lint_fix_arg_name`, `cli_lint_fix_remove_args`, `ignore_file_name`, `cli_lint_ignore_arg_name`, `cli_lint_mode_file_extra_args_after` / `cli_lint_mode_list_of_files_extra_args_after` / `cli_lint_mode_project_extra_args_after` (per-mode trailing args), `cli_lint_timeout_seconds` (default time limit of a linter that regularly needs more than 300 seconds)
+- **CLI config**: `cli_lint_mode` (default mode), `supported_cli_lint_modes` (all modes the linter can run in — `file`, `list_of_files`, `project`; defaults to `["file"]`, must include `cli_lint_mode`), `cli_executable`, `cli_arguments_file_prefix` (the tool reads its arguments, one per line, from a file: `"@"` for ruff), `config_file_name`, `cli_config_arg_name`, `cli_lint_extra_args`, `cli_lint_fix_arg_name`, `cli_lint_fix_remove_args`, `ignore_file_name`, `cli_lint_ignore_arg_name`, `cli_lint_mode_file_extra_args_after` / `cli_lint_mode_list_of_files_extra_args_after` / `cli_lint_mode_project_extra_args_after` (per-mode trailing args), `cli_lint_timeout_seconds` (default time limit of a linter that regularly needs more than 300 seconds)
 - **Project-mode directory exclusions**: `cli_lint_mode_project_exclude_arg_name`, `cli_lint_mode_project_exclude_arg_value`, `cli_lint_mode_project_exclude_separator` (see below)
 - **Error parsing**: `cli_lint_errors_count`, `cli_lint_errors_regex`
 - **Known non-lint failures**: `common_linter_errors` — list of `{identifier, regex, message}` entries for config/environment errors (service unavailable, missing credentials, malformed config, etc.) that should surface guidance to the user. Only evaluated on non-success. Each entry MUST have an `identifier` starting with the linter key followed by `_ERROR_` (e.g. `REPOSITORY_OSV_SCANNER_ERROR_SERVICE_UNAVAILABLE`). Each `regex` must be specific enough not to match normal lint output; avoid `.*` or single-word patterns. Entries are rendered as a "Known errors and resolutions" section at the end of the generated linter doc page.

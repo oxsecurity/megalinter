@@ -78,10 +78,11 @@ class Linter:
     TEMPLATES_DIR = "/action/lib/.automation/"
     # Native mode (MegaLinter without Docker): toolchain of the installed linter
     native_toolchain = None
+    # Prefix of a file holding arguments, one per line, that the tool reads (ex: @)
+    cli_arguments_file_prefix = None
     # Windows: state of a list of files too long for the command line
     windows_launch_failed = False
-    windows_files_not_linted = ()
-    windows_truncation_message = None
+    windows_batches: tuple[tuple[int, str], ...] = ()
     # Token variables removed from the linter environment when MegaLinter hides them
     hidden_token_variables: tuple[str, ...] = GITHUB_TOKEN_VARIABLES
 
@@ -1235,16 +1236,26 @@ class Linter:
             return_code, stdout = self.process_linter()
             self.stdout = stdout
             # Count warnings regardless of return code
-            self.total_number_warnings += self.get_total_number_warnings(stdout)
+            self.total_number_warnings += sum(
+                self.get_total_number_warnings(output)
+                for output in self.outputs_to_count(stdout)
+            )
             if return_code != 0:
                 self.status = "warning" if self.disable_errors is True else "error"
                 self.return_code = 0 if self.disable_errors is True else 1
                 self.number_errors += 1
-                self.total_number_errors += self.get_total_number_errors(stdout)
-            elif self.total_number_warnings > 0 or self.windows_files_not_linted:
+                self.total_number_errors += sum(
+                    self.get_total_number_errors(output)
+                    for output in self.outputs_to_count(stdout, only_failed=True)
+                )
+            elif self.total_number_warnings > 0:
                 self.status = "warning"
             if results_cache is not None:
-                if return_code == 0 and self.total_number_warnings == 0:
+                if (
+                    return_code == 0
+                    and self.total_number_warnings == 0
+                    and self.output_incomplete is False
+                ):
                     results_cache.record_successful_run(self.files, stdout)
                 # A stopped linter did not check the files its output does not name
                 elif self.output_incomplete is False:
@@ -1257,10 +1268,7 @@ class Linter:
             self.update_files_lint_results(
                 results_cache.unchanged_files, 0, "success", "", 0, 0
             )
-            not_linted = set(self.windows_files_not_linted)
-            self.files = [file for file in all_files if file not in not_linted]
-            if len(not_linted) > 0:
-                self.files_number = len(self.files)
+            self.files = all_files
             try:
                 results_cache.save()
             except OSError as e:
@@ -1512,17 +1520,16 @@ class Linter:
         self.remove_file(self.sarif_output_file)
         # Build command using method locally defined on Linter class
         command = self.build_lint_command(file)
-        if file is None:
-            command = self.fit_files_in_windows_limit(command)
+        if file is None and self.is_too_long_for_windows(command):
+            return self.process_linter_in_batches(command)
         # Output command if debug mode
         logging.debug(f"[{self.linter_name}] command: {str(command)}")
         # Run command via CLI
         self.stdout_human = None
         return_code, return_output = self.execute_lint_command(command)
         if self.windows_launch_failed:
-            return_code, return_output = self.retry_with_fewer_files(
-                command, return_code, return_output
-            )
+            self.lint_command_log.pop()
+            return self.process_linter_in_batches(command)
         logging.debug(
             f"[{self.linter_name}] result: {str(return_code)} {return_output}"
         )
@@ -1534,9 +1541,8 @@ class Linter:
                 return_output = self.stdout_human
         return return_code, return_output
 
-    # Windows: a linter always runs in one command. When no route can pass all its
-    # files, native mode lints the ones that fit and says which ones were left out
-    def fit_files_in_windows_limit(self, command):
+    # Windows: no route can pass all the files to the tool in one command
+    def is_too_long_for_windows(self, command):
         if (
             sys.platform != "win32"
             or self.cli_lint_mode != "list_of_files"
@@ -1544,14 +1550,15 @@ class Linter:
             or len(subprocess.list2cmdline(command))
             <= long_command.WINDOWS_SCRIPT_COMMAND_LINE_MAX_CHARS
         ):
-            return command
+            return False
         executable = self.find_windows_executable(command)
-        if executable is None:
-            return command
-        route = long_command.find_route([executable, *command[1:]])
-        if route != long_command.ROUTE_TOO_LONG:
-            return command
-        return self.truncate_files_to_windows_limit(command, executable)
+        return (
+            executable is not None
+            and long_command.find_route(
+                [executable, *command[1:]], self.cli_arguments_file_prefix
+            )
+            == long_command.ROUTE_TOO_LONG
+        )
 
     def find_windows_executable(self, command):
         return shutil.which(
@@ -1559,94 +1566,107 @@ class Linter:
             path=self.native_search_path(getattr(self, "_cached_subprocess_env", None)),
         )
 
-    def truncate_files_to_windows_limit(self, command, executable):
-        if not is_native_mode(self.request_id) or len(self.files) < 2:
-            self.report_windows_command_limit()
-            return command
+    # Windows: lints all the files with as many commands as needed, one after the other,
+    # and gathers their results as if there was a single one
+    def process_linter_in_batches(self, command):
+        executable = self.find_windows_executable(command) or command[0]
+        max_chars = long_command.max_chars_for(executable)
         all_files = self.files
-        fitted_command, kept = self.shrink_files(
-            command, executable, long_command.max_chars_for(executable)
+        remaining = list(all_files)
+        batches = []
+        human_outputs = []
+        incomplete = False
+        while len(remaining) > 0 and not incomplete:
+            batch_command, batch_size = self.build_batch_command(
+                remaining, executable, max_chars
+            )
+            if batch_command is None:
+                self.files = all_files
+                batches.append((1, self.report_windows_command_limit()))
+                human_outputs.append(None)
+                break
+            self.remove_file(self.sarif_output_file)
+            self.stdout_human = None
+            self.windows_launch_failed = False
+            return_code, output = self.execute_lint_command(batch_command)
+            if self.windows_launch_failed:
+                # The tool started, but not the program it wraps, which can receive a
+                # longer command (ex: nbqa adds temporary paths)
+                self.lint_command_log.pop()
+                max_chars //= 2
+                if max_chars < long_command.WINDOWS_MIN_RETRY_CHARS:
+                    max_chars = 0
+                continue
+            if self.output_sarif is True:
+                self.merge_file_sarif()
+            batches.append((return_code, output))
+            human_outputs.append(self.stdout_human)
+            remaining = remaining[batch_size:]
+            # Timeout or interruption: the other batches would have the same one
+            incomplete = self.output_incomplete or linter_processes.INTERRUPTED.is_set()
+        # Interrupted between two commands: files are not linted, that is not a success
+        if len(remaining) > 0 and all(code == 0 for code, _output in batches):
+            batches.append((130, f"[{self.linter_name}] Not run: interrupted"))
+            human_outputs.append(None)
+        self.files = all_files
+        self.windows_launch_failed = False
+        self.output_incomplete = incomplete or len(remaining) > 0
+        self.windows_batches = tuple(batches)
+        self.write_merged_sarif()
+        if len(remaining) == 0:
+            self.log_linter_notice(
+                f"[{self.linter_name}] Windows command line limit: {len(all_files)} "
+                f"files linted with {len(batches)} commands"
+            )
+        outputs = [output for _return_code, output in batches]
+        # "" is the human output of a command that found nothing
+        texts = [
+            output if human is None else human
+            for human, output in zip(human_outputs, outputs)
+        ]
+        self.stdout_human = (
+            "\n".join(text for text in texts if text)
+            if any(human is not None for human in human_outputs)
+            else None
         )
-        if fitted_command is None or len(kept) == len(all_files):
-            self.files = all_files
-            self.report_windows_command_limit()
-            return command
-        self.record_files_not_linted(all_files, kept)
-        return fitted_command
+        # The most severe one: 1 is often lint errors, and above a failure of the tool
+        self.last_return_code = max((code for code, _output in batches), key=abs)
+        return self.last_return_code, "\n".join(outputs)
 
-    # Removes files from the end of the list until the command fits in max_chars
-    def shrink_files(self, command, executable, max_chars):
-        kept = list(self.files)
-        fitted_command = command
-        while len(kept) > 1:
+    # Command linting the first files, as many as max_chars allows: self.files are the
+    # ones it contains. The command is None when even a single file does not fit
+    def build_batch_command(self, files, executable, max_chars):
+        kept = []
+        chars = 0
+        for file in files:
+            chars += len(subprocess.list2cmdline([file])) + 1
+            if len(kept) > 0 and chars > max_chars:
+                break
+            kept.append(file)
+        while True:
+            self.files = list(kept)
+            command = self.build_lint_command()
             overflow = (
-                len(subprocess.list2cmdline([executable, *fitted_command[1:]]))
-                - max_chars
+                len(subprocess.list2cmdline([executable, *command[1:]])) - max_chars
             )
             if overflow <= 0:
-                break
+                return command, len(kept)
+            if len(kept) == 1:
+                return None, 0
             removed_chars = 0
             while len(kept) > 1 and removed_chars < overflow:
                 removed_chars += len(subprocess.list2cmdline([kept.pop()])) + 1
-            self.files = list(kept)
-            fitted_command = self.build_lint_command()
-        if len(subprocess.list2cmdline([executable, *fitted_command[1:]])) > max_chars:
-            return None, kept
-        return fitted_command, kept
 
-    def record_files_not_linted(self, all_files, kept):
-        self.windows_files_not_linted = all_files[len(kept) :]
-        self.files_number = len(kept)
-        not_linted_file = self.write_report_generated_file(
-            f"{self.name}-files-not-linted.txt", self.windows_files_not_linted
-        )
-        self.windows_truncation_message = (
-            f"[{self.linter_name}] Windows command line limit: linted {len(kept)} of "
-            f"{len(all_files)} files. {len(self.windows_files_not_linted)} files were "
-            f"NOT linted, they are listed in {not_linted_file}. Lint fewer files with "
-            "FILTER_REGEX_EXCLUDE, or use Docker to lint them all"
-        )
-        self.log_linter_notice(self.windows_truncation_message)
-        self.tips.append(
-            {
-                "category": "windows_command_line",
-                "message": self.windows_truncation_message,
-            }
-        )
-
-    # The tool started, but could not start the program it wraps with all the files.
-    # That program can receive a longer command than the tool (ex: nbqa adds temporary
-    # paths), so the list is halved until it starts
-    def retry_with_fewer_files(self, command, return_code, return_output):
-        self.windows_launch_failed = False
-        executable = self.find_windows_executable(command)
-        if (
-            executable is None
-            or not is_native_mode(self.request_id)
-            or len(self.files) < 2
-        ):
-            self.report_windows_command_limit()
-            return return_code, return_output
-        all_files = self.files
-        max_chars = long_command.max_chars_for(executable)
-        while max_chars >= long_command.WINDOWS_MIN_RETRY_CHARS:
-            files_before = len(self.files)
-            fitted_command, kept = self.shrink_files(command, executable, max_chars)
-            max_chars //= 2
-            if fitted_command is None or len(kept) == files_before:
-                continue
-            command = fitted_command
-            self.lint_command_log.pop()
-            self.remove_file(self.sarif_output_file)
-            self.stdout_human = None
-            return_code, return_output = self.execute_lint_command(fitted_command)
-            if not self.windows_launch_failed:
-                self.record_files_not_linted(all_files, kept)
-                return return_code, return_output
-            self.windows_launch_failed = False
-        self.files = all_files
-        self.report_windows_command_limit()
-        return return_code, return_output
+    # Outputs whose errors and warnings are added up. The SARIF file already holds the
+    # results of all the commands
+    def outputs_to_count(self, stdout, only_failed=False):
+        if len(self.windows_batches) == 0 or self.output_sarif is True:
+            return [stdout]
+        return [
+            output
+            for return_code, output in self.windows_batches
+            if return_code != 0 or only_failed is False
+        ]
 
     # No file could be linted: that must fail the run, even for a non-blocking linter
     def report_windows_command_limit(self):
@@ -1659,9 +1679,10 @@ class Linter:
         self.tips.append({"category": "windows_command_line", "message": message})
         self.disable_errors = False
         self.disable_errors_if_less_than = None
+        return message
 
     def run_windows_lint_subprocess(self, command, subprocess_env, cwd):
-        route = long_command.find_route(command)
+        route = long_command.find_route(command, self.cli_arguments_file_prefix)
         if route in (long_command.ROUTE_DIRECT, long_command.ROUTE_TOO_LONG):
             return_code, return_stdout = self._run_lint_subprocess(
                 command, {"env": subprocess_env, "cwd": cwd}
@@ -1675,7 +1696,12 @@ class Linter:
         # A background process of the tool can keep the folder open after the run
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             launch_command, launch_env = long_command.build_launch(
-                route, command, subprocess_env, folder, self.files
+                route,
+                command,
+                subprocess_env,
+                folder,
+                self.files,
+                self.cli_arguments_file_prefix,
             )
             return_code, return_stdout = self._run_lint_subprocess(
                 launch_command, {"env": launch_env, "cwd": cwd}
@@ -2207,8 +2233,12 @@ class Linter:
     def before_lint_files(self):
         pass
 
-    # Writes the SARIF merged from the results of each file (linter in file lint mode)
     def after_lint_files(self):
+        self.write_merged_sarif()
+
+    # Writes the SARIF merged from the results of each file (linter in file lint mode),
+    # or of each command
+    def write_merged_sarif(self):
         if self.merged_sarif is not None:
             with open(self.sarif_output_file, "w", encoding="utf-8") as sarif_file:
                 json.dump(self.merged_sarif, sarif_file, sort_keys=True, indent=2)

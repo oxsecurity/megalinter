@@ -47,6 +47,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
      ```
    - For new linters, **search the internet** to gather: rules URL, configuration URL, inline-disable URL, ignore-file URL, SPDX license, IDE extensions, SARIF support, latest version, supported platforms.
 4. **Python changes** (`megalinter/`):
+   - **No hardcoded linter information**: never a linter name, list of linters or tool option in core code, `.automation/` scripts, workflows or the runner. Add a descriptor property (schema, `Linter.py` default, descriptors), read it at runtime, and let `.automation/build.py` propagate it to the generated files. See `.claude/rules/descriptors.md`.
    - PEP 8 + type hints where possible.
    - **No docstrings** on classes/methods.
    - Imports at the top only — no inline / conditional / `try/except ImportError`.

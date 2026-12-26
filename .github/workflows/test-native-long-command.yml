@@ -1,7 +1,7 @@
 ---
 name: "Test native long command lines"
 # Runs every native linter working on a list of files with a list above the Windows command line
-# limit, and reports which ones receive all the files, which ones lint a reported part of them,
+# limit, and reports which ones receive all the files, which ones name no file in their output,
 # and which ones are broken. Windows runners are expensive: only when this code changes, and weekly
 on:
   pull_request:
