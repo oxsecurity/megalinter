@@ -80,7 +80,7 @@ tofu-validate runs [without Docker](https://megalinter.io/beta/install-native/):
 
 ## tofu-validate documentation
 
-- Version in MegaLinter: **1.13.2**
+- Version in MegaLinter: **1.13.13**
 - Visit [Official Web Site](https://opentofu.org/docs/cli/commands/validate/){target=_blank}
 - See [How to disable tofu-validate rules in files](https://opentofu.org/docs/language/expressions/custom-conditions/){target=_blank}
 - See [Index of problems detected by tofu-validate](https://opentofu.org/docs/cli/commands/validate/){target=_blank}
@@ -203,7 +203,7 @@ Global options (use these before the subcommand, if any)
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=ghcr.io/opentofu/opentofu
-ARG TERRAFORM_TOFU_FMT_VERSION=1.13.2-minimal
+ARG TERRAFORM_TOFU_FMT_VERSION=1.13.13-minimal
 FROM ghcr.io/opentofu/opentofu:${TERRAFORM_TOFU_FMT_VERSION} AS opentofu
 COPY --link --from=opentofu /usr/local/bin/tofu /usr/bin/
 ```
