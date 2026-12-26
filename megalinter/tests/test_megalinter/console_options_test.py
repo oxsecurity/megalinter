@@ -18,6 +18,7 @@ from megalinter.utils_reporter import log_section_end, log_section_start
 class ConsoleOptionsTest(unittest.TestCase):
     def setUp(self):
         self.request_id = str(uuid.uuid1())
+        config.set_config(self.request_id, {})
         self.addCleanup(config.delete, self.request_id)
         root = logging.getLogger()
         handlers, level = list(root.handlers), root.level
@@ -80,15 +81,16 @@ class ConsoleOptionsTest(unittest.TestCase):
     def test_elapsed_time(self):
         for value, expected in ((None, True), ("true", True), ("false", False)):
             values = {} if value is None else {"SHOW_ELAPSED_TIME": value}
+            request_id = str(uuid.uuid1())
+            self.addCleanup(config.delete, request_id)
             with tempfile.TemporaryDirectory() as folder, self.subTest(value):
                 env = {**values, "REPORT_OUTPUT_FOLDER": "none", "ENABLE": "YAML"}
                 with mock.patch.dict(os.environ, env):
                     config.refresh_env_snapshot()
                     mega_linter = Megalinter(
-                        {"workspace": folder, "request_id": self.request_id}
+                        {"workspace": folder, "request_id": request_id}
                     )
                 config.refresh_env_snapshot()
-                config.delete(self.request_id)
                 self.assertIs(expected, mega_linter.show_elapsed_time)
 
 
