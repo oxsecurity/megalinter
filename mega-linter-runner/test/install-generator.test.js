@@ -89,6 +89,23 @@ describe("Install generator (--install)", function () {
     }
   });
 
+  // Without a status function, GitHub skips these steps when MegaLinter finds other errors
+  it("applies the fixes even when MegaLinter fails on other errors", async () => {
+    const tmpDir = await runGenerator({ applyFixes: true });
+    const workflow = await fs.promises.readFile(
+      path.join(tmpDir, ".github", "workflows", "mega-linter.yml"),
+      "utf8",
+    );
+    const conditions = workflow.match(/if: >-\n(?: {10}.*\n)+/g) || [];
+    const fixConditions = conditions.filter((condition) =>
+      condition.includes("has_updated_sources"),
+    );
+    assert.strictEqual(fixConditions.length, 4);
+    for (const condition of fixConditions) {
+      assert.match(condition, /\(success\(\) \|\| failure\(\)\) &&/);
+    }
+  });
+
   it("indents the DISABLE entries of .mega-linter.yml only when DISABLE is active", async () => {
     const readConfig = async (answers) =>
       fs.promises.readFile(

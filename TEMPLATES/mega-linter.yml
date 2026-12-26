@@ -123,6 +123,7 @@ jobs:
 
       # Set APPLY_FIXES_IF var for use in future steps
       - name: Set APPLY_FIXES_IF var
+        if: success() || failure()
         run: |
           printf 'APPLY_FIXES_IF=%s\n' "${{
             steps.ml.outputs.has_updated_sources == 1 &&
@@ -138,6 +139,7 @@ jobs:
 
       # Set APPLY_FIXES_IF_* vars for use in future steps
       - name: Set APPLY_FIXES_IF_* vars
+        if: success() || failure()
         run: |
           printf 'APPLY_FIXES_IF_PR=%s\n' "${{
             env.APPLY_FIXES_IF == 'true' &&
@@ -154,7 +156,7 @@ jobs:
       - name: Create Pull Request with applied fixes
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         id: cpr
-        if: env.APPLY_FIXES_IF_PR == 'true'
+        if: (success() || failure()) && env.APPLY_FIXES_IF_PR == 'true'
         with:
           # SECURITY NOTE: see the warning on the checkout step above —
           # using `secrets.PAT` is NOT recommended for security reasons.
@@ -166,7 +168,7 @@ jobs:
           labels: bot
 
       - name: Create PR output
-        if: env.APPLY_FIXES_IF_PR == 'true'
+        if: (success() || failure()) && env.APPLY_FIXES_IF_PR == 'true'
         env:
           PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
           PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
@@ -177,12 +179,12 @@ jobs:
       # Push new commit if applicable
       # (for now works only on PR from same repository, not from forks)
       - name: Prepare commit
-        if: env.APPLY_FIXES_IF_COMMIT == 'true'
+        if: (success() || failure()) && env.APPLY_FIXES_IF_COMMIT == 'true'
         run: sudo chown -Rc $UID .git/
 
       - name: Commit and push applied linter fixes
         uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
-        if: env.APPLY_FIXES_IF_COMMIT == 'true'
+        if: (success() || failure()) && env.APPLY_FIXES_IF_COMMIT == 'true'
         with:
           branch: >-
             ${{
