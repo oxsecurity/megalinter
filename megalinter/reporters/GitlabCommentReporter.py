@@ -186,14 +186,14 @@ class GitlabCommentReporter(Reporter):
                     existing_comment.save()
                     logging.debug(f"Updated Gitlab comment: {p_r_msg}")
                     logging.info(
-                        f"[Gitlab Comment Reporter] Updated existing comment summary on {gitlab_repo} #MR{mr.id}"
+                        f"[Gitlab Comment Reporter] Updated existing comment summary on {gitlab_repo} #MR{mr.iid}"
                     )
                 # Or create a new PR comment
                 else:
                     mr.notes.create({"body": p_r_msg})
                     logging.debug(f"Posted Gitlab comment: {p_r_msg}")
                     logging.info(
-                        f"[Gitlab Comment Reporter] Posted summary as comment on {gitlab_repo} #MR{mr.id}"
+                        f"[Gitlab Comment Reporter] Posted summary as comment on {gitlab_repo} #MR{mr.iid}"
                     )
             except gitlab.GitlabError as e:
                 logging.warning(
