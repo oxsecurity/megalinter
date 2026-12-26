@@ -41,14 +41,14 @@ class FakeRequests:
         self.write_status = write_status
         self.writes = []
 
-    def get(self, url, headers=None):
+    def get(self, url, headers=None, timeout=None):
         return self.pages[url]
 
-    def put(self, url, headers=None, json=None):
+    def put(self, url, headers=None, json=None, timeout=None):
         self.writes.append(("PUT", url))
         return FakeResponse(status_code=self.write_status)
 
-    def post(self, url, headers=None, json=None):
+    def post(self, url, headers=None, json=None, timeout=None):
         self.writes.append(("POST", url))
         return FakeResponse(status_code=self.write_status)
 

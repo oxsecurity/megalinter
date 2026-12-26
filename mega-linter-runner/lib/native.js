@@ -69,6 +69,11 @@ const DOCKER_ONLY_OPTIONS = [
   ["noUserMap", "--no-user-map"],
   ["flavor", "--flavor"],
 ];
+// The command line parses --no-x as x: false
+const DOCKER_ONLY_NEGATED_OPTIONS = [
+  ["removeContainer", "--no-remove-container"],
+  ["userMap", "--no-user-map"],
+];
 // Options that each select one command of the `megalinter` Python CLI (`--native` is `run`)
 const LEGACY_COMMAND_KEYS = ["nativeSetup", "installLinters"];
 const NATIVE_COMMAND_OPTIONS = [
@@ -149,12 +154,13 @@ export class NativeRunner {
   }
 
   assertSupportedOptions(options) {
-    for (const [key, flag] of DOCKER_ONLY_OPTIONS) {
-      if (options[key]) {
-        throw new Error(
-          `${flag} is only available with Docker: it can not be used with --native or --install-linters`,
-        );
-      }
+    const dockerOnly =
+      DOCKER_ONLY_OPTIONS.find(([key]) => options[key]) ||
+      DOCKER_ONLY_NEGATED_OPTIONS.find(([key]) => options[key] === false);
+    if (dockerOnly) {
+      throw new Error(
+        `${dockerOnly[1]} is only available with Docker: it can not be used with --native or --install-linters`,
+      );
     }
     if (options.containerEngine && options.containerEngine !== "docker") {
       throw new Error(
