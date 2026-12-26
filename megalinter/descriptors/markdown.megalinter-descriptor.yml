@@ -147,6 +147,11 @@ linters:
     cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround for MegaLinter
     cli_lint_fix_remove_args:
       - "--check"
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_text_regex: "^- (?P<path>.+)$"
     sarif_text_default_level: note
@@ -185,6 +190,13 @@ linters:
           url: https://github.com/darkriszty/MarkdownTablePrettify-VSCodeExt
   # rumdl
   - linter_name: rumdl
+    # With --fix, the summary does not give the number of remaining issues
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^.+?:[0-9]+:[0-9]+:? \[[^\]\n]+\] (?!.*\[fixed\]\s*$)'
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     is_formatter: true
     activation_rules:

@@ -46,8 +46,9 @@ For each linter entry, audit against the **full property list** below. Report a 
 - [ ] `cli_help_arg_name` — set if not `--help`
 
 ## 4. Error Parsing
-- [ ] `cli_lint_errors_count` — set (`regex_count`, `regex_number`, `regex_sum`, `total_lines`, or `sarif`)
-- [ ] `cli_lint_errors_regex` — set and matches actual linter output format
+- [ ] `cli_lint_errors_count` — mandatory unless `disabled: true` (`regex_count`, `regex_number`, `regex_sum`, `total_lines`, `sarif`, `sarif_conversion` or `single_error`), see `.claude/rules/descriptors.md` → "Counting Errors"
+- [ ] `cli_lint_errors_regex` — set for the `regex_*` methods and matches actual linter output format
+- [ ] `cli_lint_errors_levels` — set when the linter also fails because of its warnings or notes, so that the number is the same with SARIF
 
 ## 5. SARIF Support
 - [ ] `can_output_sarif: true` (mandatory unless `disabled: true`): `cli_sarif_args` with `{{SARIF_OUTPUT_FILE}}` when the linter outputs SARIF, otherwise `sarif_text_regex` / `sarif_unified_diff` / `sarif_whole_output`

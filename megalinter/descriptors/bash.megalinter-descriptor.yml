@@ -26,6 +26,11 @@ linters:
   # Bash Built in Linter
   - class: BashBashExecLinter
     linter_name: bash-exec
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_text_regex: '^Error: File:\[(?P<path>.+)\] is not executable$'
     sarif_text_rule_id: not-executable
@@ -240,6 +245,10 @@ linters:
       - "-d"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "---.*\\n.*\\+\\+\\+.*"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_unified_diff: true
     sarif_text_default_level: note

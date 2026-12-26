@@ -38,6 +38,18 @@ def list_linters_without_sarif(linters_init_params=None):
     ]
 
 
+# Active linters that would report one error whatever the number of their findings:
+# errors counting is mandatory too for the linters of MegaLinter, not for plugins
+def list_linters_without_errors_count(linters_init_params=None):
+    return [
+        linter
+        for linter in list_all_linters(linters_init_params)
+        if linter.disabled is not True
+        and linter.is_plugin is not True
+        and linter.can_count_errors() is not True
+    ]
+
+
 # List flavor linters
 def list_flavor_linters(linters_init_params=None, flavor_id="all"):
     all_linters = list_all_linters(linters_init_params)

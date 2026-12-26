@@ -45,6 +45,10 @@ linters:
       - .
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "[A-Z][0-9]{3} "
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--sarif"

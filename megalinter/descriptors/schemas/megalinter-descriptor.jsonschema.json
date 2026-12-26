@@ -967,23 +967,50 @@
             "type": "array"
           },
           "cli_lint_errors_count": {
-            "description": "Defines how to count errors from log file. regex_number, regex_count, regex_sum, total_lines or sarif",
+            "description": "Defines how to count errors from the log of a failed linter. Without it, a failure is one error. regex_number: number found by cli_lint_errors_regex. regex_count: number of matches of cli_lint_errors_regex. regex_sum: sum of the numbers found by cli_lint_errors_regex. total_lines: number of lines. sarif: results of the SARIF printed in the log. sarif_conversion: results of the conversion of the log to SARIF (sarif_text_regex, sarif_unified_diff or the linter class), only when it reads the default output of the linter. single_error: a failure has nothing to count, it is one error. With SARIF_REPORTER, errors are counted from the SARIF of the linter (except with single_error)",
             "enum": [
               "regex_number",
               "regex_count",
               "regex_sum",
               "total_lines",
-              "sarif"
+              "sarif",
+              "sarif_conversion",
+              "single_error"
             ],
             "examples": [
               "regex_number",
               "regex_count",
               "regex_sum",
               "total_lines",
-              "sarif"
+              "sarif",
+              "sarif_conversion",
+              "single_error"
             ],
             "title": "Lint errors count mode",
             "type": "string"
+          },
+          "cli_lint_errors_levels": {
+            "default": [
+              "error"
+            ],
+            "description": "Levels of the SARIF results counted as errors when the linter fails (return code different from 0), with SARIF_REPORTER and with cli_lint_errors_count: sarif_conversion. Results of the other levels are counted as warnings. Declare all the levels when the linter fails because of its warnings or notes too, so that the number of errors is the number of problems. The error level is always counted as an error",
+            "examples": [
+              [
+                "error",
+                "warning",
+                "note"
+              ]
+            ],
+            "items": {
+              "enum": [
+                "error",
+                "warning",
+                "note"
+              ],
+              "type": "string"
+            },
+            "title": "SARIF levels counted as errors when the linter fails",
+            "type": "array"
           },
           "cli_lint_errors_regex": {
             "description": "Regex allowing to extract the number of errors from linter output logs",

@@ -85,6 +85,8 @@ class Linter:
     windows_batches: tuple[tuple[int, str], ...] = ()
     # Token variables removed from the linter environment when MegaLinter hides them
     hidden_token_variables: tuple[str, ...] = GITHUB_TOKEN_VARIABLES
+    # SARIF levels counted as errors when the linter fails
+    cli_lint_errors_levels: tuple[str, ...] | list[str] = (sarif_builder.LEVEL_ERROR,)
 
     # Constructor: Initialize Linter instance with name and config variables
     def __init__(self, params=None, linter_config=None):
@@ -1539,6 +1541,8 @@ class Linter:
             # The log of the file is the readable version of its SARIF
             if self.stdout_human:
                 return_output = self.stdout_human
+        # Some linter classes compute their own return code
+        self.last_return_code = return_code
         return return_code, return_output
 
     # Windows: no route can pass all the files to the tool in one command
@@ -2990,8 +2994,28 @@ class Linter:
             return self.cli_sarif_args
         return []
 
+    # Mandatory for the active linters of MegaLinter: a linter that finds nothing to count
+    # says so with single_error
+    def can_count_errors(self) -> bool:
+        linter_class = type(self)
+        if linter_class.get_total_number_errors is not Linter.get_total_number_errors:
+            return True
+        if self.cli_lint_errors_count in ("regex_number", "regex_count", "regex_sum"):
+            return self.cli_lint_errors_regex is not None
+        if self.cli_lint_errors_count == "sarif_conversion":
+            return (
+                self.sarif_text_regex is not None
+                or self.sarif_unified_diff is True
+                or linter_class.convert_output_to_sarif
+                is not Linter.convert_output_to_sarif
+            )
+        return self.cli_lint_errors_count is not None
+
     # Find number of errors in linter stdout log
     def get_total_number_errors(self, stdout: str):
+        # Nothing to count in the log nor in the SARIF: a failure is one error
+        if self.cli_lint_errors_count == "single_error":
+            return 0 if self.status == "success" else 1
         total_errors = self.get_result_count(
             stdout, "error", "cli_lint_errors_count", "cli_lint_errors_regex"
         )
@@ -3037,6 +3061,9 @@ class Linter:
         # Count using SARIF output file
         if self.output_sarif is True:
             return self.get_sarif_result_count(stdout, level)
+        # Count the results of the conversion of the linter log to SARIF
+        elif self.cli_lint_errors_count == "sarif_conversion":
+            return self.get_converted_result_count(stdout, level)
         # Get number with a single regex. Used when linter prints out Found _ errors/warnings
         elif getattr(self, count_property) == "regex_number":
             reg = self.get_regex(getattr(self, regex_property))
@@ -3051,7 +3078,10 @@ class Linter:
         # Sum of all numbers found in linter logs with a regex.
         # Found when each file prints out total number of errors or warnings
         elif getattr(self, count_property) == "regex_sum":
-            reg = self.get_regex(self.cli_lint_errors_regex)
+            # A plugin may count its warnings with its errors regex only
+            reg = self.get_regex(
+                getattr(self, regex_property) or self.cli_lint_errors_regex
+            )
             matches = re.findall(reg, utils.normalize_log_string(stdout))
             total_result = sum(int(m) for m in matches)
         # Count all lines of the linter log
@@ -3077,6 +3107,32 @@ class Linter:
             else:
                 logging.warning("Unable to find results in:" + stdout)
         return total_result
+
+    # The warnings of a successful run are only counted with SARIF_REPORTER: most of the
+    # converted linters report them on every run, which would never be a success anymore
+    def get_converted_result_count(self, stdout: str, level: str):
+        if level == sarif_builder.LEVEL_WARNING and self.last_return_code in (0, None):
+            return 0
+        sarif_log = self.convert_output_to_sarif(stdout)
+        if sarif_log is None:
+            return 0
+        return sum(
+            self.get_counted_level(result["level"]) == level
+            for run in sarif_log.runs
+            for result in run.results
+        )
+
+    # Level under which a SARIF result is counted. When a linter fails because of its
+    # warnings or notes too (cli_lint_errors_levels), they are errors
+    def get_counted_level(self, result_level: str) -> str:
+        if result_level == sarif_builder.LEVEL_ERROR or (
+            result_level in self.cli_lint_errors_levels
+            and self.last_return_code not in (0, None)
+        ):
+            return sarif_builder.LEVEL_ERROR
+        # "note" and "none" levels are counted as warnings
+        # https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html#_Toc141790898
+        return sarif_builder.LEVEL_WARNING
 
     def get_sarif_result_count(self, stdout: str, level: str):
         total_result = 0
@@ -3117,29 +3173,13 @@ class Linter:
                 for result in run["results"]:
                     if utils_sarif.is_suppressed(result):
                         continue
-                    count_results = False
-
-                    if "level" in result:
-                        # Check if the level matches. Otherwise, if the level to be checked is "warning",
-                        # counts them as if they were to cover "note" and "none" levels
-                        # https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html#_Toc141790898
-                        if result["level"] == level or (
-                            result["level"] not in ["error", "warning"]
-                            and level == "warning"
-                        ):
-                            count_results = True
-                    elif (
-                        "ruleId" in result
-                        and result["ruleId"] in rule_default_level_map
-                        and rule_default_level_map[result["ruleId"]] == level
-                    ):
-                        count_results = True
-                    # If the level property does not exist, the default value is warning
+                    # If the level property does not exist, the default value is the one
+                    # of the rule, then warning
                     # https://json.schemastore.org/sarif-2.1.0.json
-                    elif level == "warning":
-                        count_results = True
-
-                    if count_results is True:
+                    result_level = result.get("level") or rule_default_level_map.get(
+                        result.get("ruleId"), sarif_builder.LEVEL_WARNING
+                    )
+                    if self.get_counted_level(result_level) == level:
                         # A result may have no location (ex: roslynator compiler diagnostics)
                         total_result += (
                             len(result["locations"]) if "locations" in result else 1

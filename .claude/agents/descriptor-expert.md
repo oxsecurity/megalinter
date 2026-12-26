@@ -108,15 +108,18 @@ Fill in as many as applicable when creating or reviewing a descriptor:
 | `cli_help_extra_args`                                | Extra args for help command                                                                                                                                                                                                       |
 | `cli_help_extra_commands`                            | Extra commands for help                                                                                                                                                                                                           |
 
-### Error Parsing (fill for accurate error counts)
+### Error Parsing (mandatory: the build fails when an active linter can not count its errors)
 
-| Property                  | Description                                                           |
-|---------------------------|-----------------------------------------------------------------------|
-| `cli_lint_errors_count`   | `regex_count`, `regex_number`, `regex_sum`, `total_lines`, or `sarif` |
-| `cli_lint_errors_regex`   | Regex to extract error count from output                              |
-| `cli_lint_warnings_count` | Same options as errors_count but for warnings                         |
-| `cli_lint_warnings_regex` | Regex to extract warning count                                        |
-| `common_linter_errors`    | List of `{regex, message}` for known non-lint failures (see below)    |
+See "Counting Errors" in `.claude/rules/descriptors.md` to choose the method.
+
+| Property                  | Description                                                                                              |
+|---------------------------|----------------------------------------------------------------------------------------------------------|
+| `cli_lint_errors_count`   | `regex_count`, `regex_number`, `regex_sum`, `total_lines`, `sarif`, `sarif_conversion` or `single_error` |
+| `cli_lint_errors_regex`   | Regex to extract error count from output (`regex_*` methods)                                             |
+| `cli_lint_errors_levels`  | SARIF levels counted as errors when the linter fails (default: `error` only)                             |
+| `cli_lint_warnings_count` | `regex_count`, `regex_number`, `regex_sum`, `total_lines` or `sarif`, for warnings                       |
+| `cli_lint_warnings_regex` | Regex to extract warning count                                                                           |
+| `common_linter_errors`    | List of `{regex, message}` for known non-lint failures (see below)                                       |
 
 ### Known Non-Lint Failures (`common_linter_errors`)
 

@@ -140,6 +140,12 @@ linters:
           url: https://marketplace.visualstudio.com/items?itemName=shengchen.vscode-checkstyle
   # PMD for java
   - class: JavaPmdLinter
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "Found ([0-9]+) violations?"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     linter_name: pmd
     linter_text: |

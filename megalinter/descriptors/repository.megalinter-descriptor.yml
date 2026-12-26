@@ -234,6 +234,7 @@ linters:
           url: https://marketplace.visualstudio.com/items?itemName=MS-CST-E.vscode-devskim
   # GIT_DIFF
   - linter_name: git_diff
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_text_regex: '^(?P<path>[^+\s][^\n]*?):(?P<line>\d+): (?P<message>[^\n]+?)\.?$'
     sarif_text_rule_id: whitespace-error
@@ -446,6 +447,10 @@ linters:
     cli_lint_ignore_arg_name: --ignore-file
     cli_lint_errors_count: regex_sum
     cli_lint_errors_regex: "leaks found: ([0-9]+)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG
         regex: "unknown configuration fields: "
@@ -813,6 +818,10 @@ linters:
     cli_version_arg_name: --version
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "(osv\\.dev/GHSA-)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: REPOSITORY_OSV_SCANNER_ERROR_SERVICE_UNAVAILABLE
         regex: "rpc error: code = Unavailable"
@@ -902,6 +911,8 @@ linters:
   # SECRETLINT
   - class: SecretLintLinter
     linter_name: secretlint
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: '[0-9]+ problems? \(([0-9]+) errors?'
     can_output_sarif: true
     descriptor_flavors:
       - all_flavors # Applicable to CI in any language project
@@ -1100,6 +1111,7 @@ linters:
   # SYFT
   - class: SyftLinter
     linter_name: syft
+    cli_lint_errors_count: single_error
     can_output_sarif: true
     is_sbom: true
     descriptor_flavors:
@@ -1204,6 +1216,12 @@ linters:
   # TRIVY
   - class: TrivyLinter
     linter_name: trivy
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: '(?m)^(?:Total|Failures): ([0-9]+) \('
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     descriptor_flavors:
       - all_flavors # Applicable to CI in any language project
@@ -1377,6 +1395,7 @@ linters:
   # TRIVY SBOM
   - class: TrivySbomLinter
     linter_name: trivy-sbom
+    cli_lint_errors_count: single_error
     can_output_sarif: true
     is_sbom: true
     name: REPOSITORY_TRIVY_SBOM
@@ -1564,6 +1583,12 @@ linters:
       - .
     cli_help_arg_name: --help
     cli_version_arg_name: --version
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "Found (?:un)?verified result"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--sarif"
@@ -1622,6 +1647,12 @@ linters:
   # kingfisher
   - class: KingfisherLinter
     linter_name: kingfisher
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^ \|Finding\.+: '
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     descriptor_flavors:
       - all

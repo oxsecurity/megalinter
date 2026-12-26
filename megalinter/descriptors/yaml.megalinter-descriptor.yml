@@ -26,10 +26,6 @@ linters:
       - **Fast Performance**: High-speed formatting suitable for large YAML files
       - **Team Standardization**: Eliminates style discussions and ensures consistent formatting across team members
     linter_rules_inline_disable_url: https://prettier.io/docs/en/ignore.html#yaml
-    cli_lint_errors_count: regex_count
-    cli_lint_errors_regex: "\\[error\\]"
-    cli_lint_warnings_count: regex_count
-    cli_lint_warnings_regex: "\\[warn\\]"
     common_linter_errors:
       - identifier: YAML_PRETTIER_ERROR_PLUGIN_NOT_FOUND
         regex: "(Cannot find (package|module) '[^']+' imported from|Directory import '[^']+' is not supported resolving ES modules)"
