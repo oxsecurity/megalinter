@@ -135,3 +135,9 @@ One guide per linter: load a guide only when the related linter reports errors.
 | SPELL_LYCHEE                      | SPELL          | [spell_lychee.md](spell_lychee.md)                                           |
 | SPELL_CODESPELL                   | SPELL          | [spell_codespell.md](spell_codespell.md)                                     |
 | SPELL_TYPOS                       | SPELL          | [spell_typos.md](spell_typos.md)                                             |
+| CLOJURE_CLJSTYLE                  | CLOJURE        | [clojure_cljstyle.md](clojure_cljstyle.md)                                   |
+| GHERKIN_GHERKIN_LINT              | GHERKIN        | [gherkin_gherkin_lint.md](gherkin_gherkin_lint.md)                           |
+| REPOSITORY_DUSTILOCK              | REPOSITORY     | [repository_dustilock.md](repository_dustilock.md)                           |
+| RST_RSTFMT                        | RST            | [rst_rstfmt.md](rst_rstfmt.md)                                               |
+| TEKTON_TEKTON_LINT                | TEKTON         | [tekton_tekton_lint.md](tekton_tekton_lint.md)                               |
+| TYPESCRIPT_STANDARD               | TYPESCRIPT     | [typescript_standard.md](typescript_standard.md)                             |

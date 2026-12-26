@@ -49,7 +49,7 @@ Only when the repository uses native mode:
   curl -fsSL https://pypi.org/pypi/megalinter/json | grep -o '"version": *"[^"]*"' | head -1
   ```
 
-  Do not add `NATIVE_VERSION` when it is not defined: native mode then already follows the latest version.
+  When it is not defined, native mode already follows its latest version: see "Same version as CI" in the Native mode section of `SKILL.md` before adding it.
 - **Git hooks installed with `--install-hooks`**: they keep the version they were installed with. Run `<runner> --install-hooks` again with the same hooks (`<runner>` is defined in the Native mode section of `SKILL.md`), and tell the user that each teammate has to do it.
 - **`.pre-commit-config.yaml`** with the `oxsecurity/megalinter` repository: update its `rev` to the newest tag, as described in the Native mode section of `SKILL.md`.
 

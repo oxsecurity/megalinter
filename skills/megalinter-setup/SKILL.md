@@ -59,7 +59,7 @@ Notes:
 
 - The whole codebase is validated on each run (default). Pass `--setup-validate-all-code-base diff` only if the user explicitly asks to lint updated files only.
 - Add `--release beta` only if the user asks for the beta version (the installer then writes `MEGALINTER_VERSION: beta` in `.mega-linter.yml`).
-- **Version rule (all skills)**: runner and Docker image versions always follow `MEGALINTER_VERSION` from `.mega-linter.yml` — invoke `npx mega-linter-runner@beta` when it is `beta`, plain `npx mega-linter-runner` in every other case, and never pass `--release` outside of this install step. Only `--upgrade` differs: it needs `@latest`, see `upgrade.md`.
+- **Version rule (all skills)**: runner and Docker image versions always follow `MEGALINTER_VERSION` from `.mega-linter.yml` — invoke `npx mega-linter-runner@beta` when it is `beta`, plain `npx mega-linter-runner` in every other case, and do not pass `--release` outside of this install step. Two exceptions: `--upgrade` needs `@latest` (see `upgrade.md`), and a repository without `MEGALINTER_VERSION` uses the version of its CI file (see "Version rule" in `megalinter-check`). These skills support MegaLinter `10.2.0` and every later version, betas included.
 - `--fix` enables auto-fixes (`APPLY_FIXES: all`); omit it if the user doesn't want automatic formatting.
 - If the user is present and wants to choose interactively, run plain `npx mega-linter-runner --install` instead and let them answer.
 
@@ -95,7 +95,9 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
 **Only the linters of the CI flavor are proposed.** A linter missing from the `MEGALINTER_FLAVOR` image (a Python linter with the `javascript` flavor, for example) is never proposed: CI does not run it, so a native run would report errors or apply fixes on files that CI never checks. Tell the user which ones were left out and why. They can still add any of them on purpose: it then runs only on their machine.
 
-**Runner command**: always `npx mega-linter-runner@beta` while native mode is in beta (until MegaLinter v11), even when `mega-linter-runner` is on the `PATH`: that one can be older than this skill, or linked to a development checkout. `<runner>` below stands for this command. Never pass `--release` for native commands: `beta` is the default.
+**Runner command**: `npx mega-linter-runner@latest` when `MEGALINTER_VERSION` is not `beta` and its `--help` lists `--native`, else `npx mega-linter-runner@beta`. Do not use a `mega-linter-runner` found on the `PATH`: that one can be older than this skill, or linked to a development checkout. `<runner>` below stands for this command. Never pass `--release` for native commands: the runner uses `NATIVE_VERSION` of `.mega-linter.yml`, else its own default.
+
+**Same version as CI**: when `MEGALINTER_VERSION` is `v11` or later, propose to add `NATIVE_VERSION` to `.mega-linter.yml`, with the same version between quotes (`"11.0.0"` for `v11.0.0`, the latest version of that major on PyPI for `v11`), so that local runs do not use another MegaLinter than CI. MegaLinter v10 has no native mode: with it, native runs use a newer MegaLinter than CI, tell the user that both can report different errors.
 
 1. **Analyze** (no linter is run, nothing is installed):
 
@@ -233,7 +235,7 @@ Offer this to the user only if they seem interested in monitoring or already use
 - Show the user the generated/updated files.
 - Propose the two ways to see MegaLinter in action (first install and upgrade alike), and offer to do it for them. A local run is **resource-consuming** (Docker-based, downloads an image of several GB on first run, then loads CPU/RAM/disk), so **running in CI is usually the recommended option** — ask the user which one they want (use your platform's structured question mechanism if it has one, with the CI option first/recommended) instead of picking silently:
   - **Create a pull request** (recommended) with the generated/updated files (commit on the current branch if it is already a feature branch, otherwise on a new branch — never on the default branch —, push, open the PR), then run the `megalinter-check` skill (watch mode) on the created PR to watch the CI job results and fix the errors.
-  - **Run MegaLinter locally** through the `megalinter-check` skill (local mode) to preview and fix errors before pushing anything. Its first run starts with a prerun analysis (`--prerun`, MegaLinter v10 or beta) that suggests `.mega-linter.yml` performance tuning (directories to exclude, flavor) before the real lint.
+  - **Run MegaLinter locally** through the `megalinter-check` skill (local mode) to preview and fix errors before pushing anything. Its first run starts with a prerun analysis (`--prerun`, MegaLinter v10 or later) that suggests `.mega-linter.yml` performance tuning (directories to exclude, flavor) before the real lint.
 - **When the first run is red**, which is normal on an existing codebase, the setup does not have to wait for a clean repository. This is **the moment to accept today's errors**: the skills offer it only while MegaLinter is being set up (install or upgrade) and never afterwards, so tell the user that once the setup pull request is merged, new errors are fixed and not bypassed. Ask the user (a structured question when your platform has one):
   - **Fix the security findings now, accept the rest as debt** (recommended): `megalinter-fix` fixes the secrets, vulnerable dependencies and insecure code, then proposes a threshold per remaining linter, `<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` set to its current error count plus one: the linter keeps reporting, today's errors pass, one more fails
   - **Fix everything now**: the `megalinter-fix` loop

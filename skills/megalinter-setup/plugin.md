@@ -6,6 +6,21 @@ Do not confuse it with the MegaLinter _agent plugin_, which installs these skill
 
 Full documentation: <https://megalinter.io/latest/plugins/#create-your-own-plugin>
 
+## Required version: MegaLinter v11 or beta
+
+The plugins created with this guide need **MegaLinter v11 or later, or the beta**: v10 does not know `sarif_text_regex`, `sarif_unified_diff` nor `native_install`. Check the version of the repository using the plugin before anything else (`MEGALINTER_VERSION` in `.mega-linter.yml`, else the version in its CI file):
+
+- **`beta`, `v11` or later**: continue
+- **`v10` or older**: do not create the plugin yet. Ask the user to choose between an upgrade to v11 when it is released (`upgrade.md`), and the beta (`MEGALINTER_VERSION: beta`, and the `beta` tag in the CI file)
+- **`latest`, or no version** (dedicated repository): continue with `beta` as long as v11 is not released
+
+v11 is released when `npx mega-linter-runner@latest --version` prints `11` or more. In the commands below:
+
+| Repository version               | `<runner>`                      | `<release>`                                  |
+|:---------------------------------|:--------------------------------|:---------------------------------------------|
+| `beta`, or v11 not released yet  | `npx mega-linter-runner@beta`   | `beta`                                       |
+| `v11` or later, `latest` or none | `npx mega-linter-runner@latest` | the version of the repository, else `latest` |
+
 ## 1. Check that a plugin is needed
 
 1. Look for the tool in the [linters list](https://megalinter.io/latest/all_linters/): when it is embedded, enable it instead.
@@ -148,7 +163,7 @@ Use the first one that fits:
 ## 4. Validate the descriptor
 
 ```bash
-npx mega-linter-runner@beta --check-plugin mega-linter-plugin-<name>/<name>.megalinter-descriptor.yml
+<runner> --check-plugin mega-linter-plugin-<name>/<name>.megalinter-descriptor.yml
 ```
 
 It runs the checks of the plugins catalog on the local file (or on an `https://` URL), without Docker. It needs `uv`. Add `--json` for a machine-readable result.
@@ -157,7 +172,7 @@ It runs the checks of the plugins catalog on the local file (or on an `https://`
 - `[install]`: pin the version or verify the download
 - `[recommended]`: fill the properties that exist for the tool, and never invent a URL
 
-If the command is not available (`Invalid option` or `invalid choice: 'check-plugin'` with an older version, Intel Mac, no `uv`), check the descriptor against the JSON schema with `pipx run check-jsonschema --schemafile https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json <descriptor>`, then go through the [requirements checked by MegaLinter](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter) yourself.
+If the command is not available (Intel Mac, no `uv`), check the descriptor against the JSON schema with `pipx run check-jsonschema --schemafile https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json <descriptor>`, then go through the [requirements checked by MegaLinter](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter) yourself.
 
 ## 5. Test it with MegaLinter
 
@@ -177,7 +192,7 @@ FLAVOR_SUGGESTIONS: false
 From the root of the repository, run it on the good files, then on the bad files (replace both `good` by `bad`):
 
 ```bash
-npx mega-linter-runner@latest --flavor ci_light --remove-container \
+<runner> --release <release> --flavor ci_light --remove-container \
   -e "MEGALINTER_CONFIG=mega-linter-plugin-<name>/test.mega-linter.yml" \
   -e "FILTER_REGEX_INCLUDE=mega-linter-plugin-<name>/tests/good/" \
   -e "REPORT_OUTPUT_FOLDER=/tmp/lint/megalinter-reports/good"
@@ -211,7 +226,7 @@ A local plugin is finished here.
 Ask the user before creating a repository and before each push.
 
 1. Push the `mega-linter-plugin-<name>/` folder to a **public** repository with a license. For a dedicated repository, confirm its owner and name (`mega-linter-plugin-<name>`) first.
-2. Add to its README what the linter checks, and the `PLUGINS` example.
+2. Add to its README what the linter checks, the `PLUGINS` example, and that it needs MegaLinter v11 or the beta.
 3. Give the user the URL **pinned to a commit**. A branch URL lets the plugin change without its users knowing, and MegaLinter logs a warning:
 
    ```yaml

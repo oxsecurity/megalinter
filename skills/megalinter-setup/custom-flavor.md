@@ -62,6 +62,7 @@ npx mega-linter-runner --custom-flavor-setup --no-prompt \
 ```
 
 - `--no-prompt` makes the generator ask nothing: the label is the end of the repository name (`patchwork` for `megalinter-custom-flavor-patchwork`), and the linters are the ones given. Never pipe keystrokes into its prompts
+- **Runner `10.2.0` ignores `--no-prompt` here**, and waits for answers. Check `npx mega-linter-runner --version` first: when it prints `10.2.0` or older, use `npx mega-linter-runner@beta` for this command, here and in section 10
 - Omit `--no-prompt` and `--custom-flavor-linters` to pick the linters interactively (the generator prompts for the flavor label and a checkbox list of all linter keys).
 - Invalid linter keys make the generator throw — take them from the [linters list](https://megalinter.io/latest/all_linters/) or from a `FLAVOR_SUGGESTIONS` output.
 - If the runner rejects the option ("Invalid option" error), the resolved version is outdated: re-run with `npx mega-linter-runner@latest --custom-flavor-setup ...`.
@@ -138,6 +139,6 @@ image: ghcr.io/<owner>/<flavor-repo>/megalinter-custom-flavor:latest
 
 ## 10. Maintenance
 
-**Change the linter list**: edit the `linters` entries of `megalinter-custom-flavor.yml`, re-run `npx mega-linter-runner --custom-flavor-setup` so the other generated files pick up the change, commit and push, then create a release (or push on a branch) to rebuild.
+**Change the linter list**: edit the `linters` entries of `megalinter-custom-flavor.yml`, re-run `npx mega-linter-runner --custom-flavor-setup --no-prompt` (it reads the linters from this file) so the other generated files pick up the change, commit and push, then create a release (or push on a branch) to rebuild.
 
 **Follow new MegaLinter versions**: the `check-new-megalinter-version` workflow does it daily and creates the matching release automatically, each release triggering a rebuild. To upgrade immediately, or if no `PAT_TOKEN` was configured, create a GitHub Release in the flavor repository with the same tag as the [upstream release](https://github.com/oxsecurity/megalinter/releases) (e.g. `v10.0.0`) — the builder then produces the flavor for that MegaLinter version. If automatic releases stop working, the `PAT_TOKEN` secret is the first thing to check (missing, expired, or wrongly scoped).
