@@ -15,7 +15,6 @@ This page compares **Qlty CLI v0.682.1** with **MegaLinter v11** (in beta at the
 - You want to see **only the issues of the lines you changed**, which `qlty check` does by default
 - You want **code metrics** (duplication, complexity, code smells), **coverage** tracking and quality gates
 - You want a **hosted dashboard** with ratings and trends, and AI fixes from it
-- You want tools installed on demand, without any Docker image
 
 ## When to choose MegaLinter
 
@@ -26,22 +25,22 @@ This page compares **Qlty CLI v0.682.1** with **MegaLinter v11** (in beta at the
 
 ## Side by side
 
-| Feature               | Qlty                                         | MegaLinter                                                                    |
-|-----------------------|----------------------------------------------|-------------------------------------------------------------------------------|
-| Tools                 | About 70 plugins                             | More than 100 linters                                                         |
-| Installation          | Tools installed on demand, without Docker    | A Docker image, or [native mode](install-native.md) (beta) without Docker     |
-| New issues only       | By default, on changed lines                 | Changed files, or [error thresholds](config-linters.md); not filtered by line |
-| Fixes and formatting  | `qlty check --fix`, `qlty fmt`               | [`APPLY_FIXES`](config-apply-fixes.md)                                        |
-| Git hooks             | Yes                                          | Yes, in [native mode](install-native.md#git-hooks)                            |
-| SARIF                 | Yes                                          | Yes                                                                           |
-| Pull request comments | GitHub, with Qlty Cloud                      | GitHub, GitLab, Azure and Bitbucket                                           |
-| Price                 | Free CLI; Qlty Cloud has free and paid plans | Free                                                                          |
+| Feature               | Qlty                                         | MegaLinter                                                                                                     |
+|-----------------------|----------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| Tools                 | About 70 plugins                             | More than 100 linters                                                                                          |
+| Installation          | Tools installed on demand                    | On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image |
+| New issues only       | By default, on changed lines                 | Changed files, or [error thresholds](config-linters.md); not filtered by line                                  |
+| Fixes and formatting  | `qlty check --fix`, `qlty fmt`               | [`APPLY_FIXES`](config-apply-fixes.md)                                                                         |
+| Git hooks             | Yes                                          | Yes, in [native mode](install-native.md#git-hooks)                                                             |
+| SARIF                 | Yes                                          | Yes                                                                                                            |
+| Pull request comments | GitHub, with Qlty Cloud                      | GitHub, GitLab, Azure and Bitbucket                                                                            |
+| Price                 | Free CLI; Qlty Cloud has free and paid plans | Free                                                                                                           |
 
 ## Tools MegaLinter no longer ships
 
 MegaLinter [removes tools](removed-linters.md) that are no longer maintained or that carry security risks. Qlty still offers these ones:
 
-| Tool       | Why MegaLinter removed it                                                                                                   | In MegaLinter                                        |
-|------------|-----------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
-| Gitleaks   | Its author now only releases security patches, and moved to [Betterleaks](https://github.com/betterleaks/betterleaks) (v10) | [Betterleaks](descriptors/repository_betterleaks.md) |
-| coffeelint | CoffeeScript tooling is discontinued (v11)                                                                                  | None                                                 |
+| Tool       | Why MegaLinter removed it                                                                                                          | In MegaLinter                                        |
+|------------|------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| Gitleaks   | Its author now only releases security patches, and moved to [Betterleaks](https://github.com/betterleaks/betterleaks) (v10)        | [Betterleaks](descriptors/repository_betterleaks.md) |
+| coffeelint | CoffeeScript tooling is discontinued, and coffeelint can not skip excluded directories (v11). coffeelint itself still has releases | None                                                 |

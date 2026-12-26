@@ -16,7 +16,6 @@ This page compares **Trunk CLI 1.31.0** with **MegaLinter v11** (in beta at the 
 
 - You want to see **only the new issues**, filtered by changed line ("hold the line")
 - You want **inline annotations** on GitHub pull requests
-- You want tools downloaded on demand, without any Docker image
 - You want an official **VS Code extension** running the checks while you type
 
 ## When to choose MegaLinter
@@ -29,14 +28,14 @@ This page compares **Trunk CLI 1.31.0** with **MegaLinter v11** (in beta at the 
 
 ## Side by side
 
-| Feature              | Trunk Code Quality               | MegaLinter                                                                    |
-|----------------------|----------------------------------|-------------------------------------------------------------------------------|
-| Tools                | More than 100                    | More than 100                                                                 |
-| Installation         | Tools downloaded on demand       | A Docker image, or [native mode](install-native.md) (beta) without Docker     |
-| New issues only      | By default, on changed lines     | Changed files, or [error thresholds](config-linters.md); not filtered by line |
-| Fixes and formatting | `trunk check --fix`, `trunk fmt` | [`APPLY_FIXES`](config-apply-fixes.md)                                        |
-| Git hooks            | Yes                              | Yes, in [native mode](install-native.md#git-hooks)                            |
-| Pull request reports | Inline annotations, on GitHub    | Comments on GitHub, GitLab, Azure and Bitbucket                               |
+| Feature              | Trunk Code Quality               | MegaLinter                                                                                                     |
+|----------------------|----------------------------------|----------------------------------------------------------------------------------------------------------------|
+| Tools                | More than 100                    | More than 100                                                                                                  |
+| Installation         | Tools downloaded on demand       | On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image |
+| New issues only      | By default, on changed lines     | Changed files, or [error thresholds](config-linters.md); not filtered by line                                  |
+| Fixes and formatting | `trunk check --fix`, `trunk fmt` | [`APPLY_FIXES`](config-apply-fixes.md)                                                                         |
+| Git hooks            | Yes                              | Yes, in [native mode](install-native.md#git-hooks)                                                             |
+| Pull request reports | Inline annotations, on GitHub    | Comments on GitHub, GitLab, Azure and Bitbucket                                                                |
 
 ## Tools MegaLinter no longer ships
 

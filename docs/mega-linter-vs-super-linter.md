@@ -20,7 +20,7 @@ This page compares **Super-Linter v9.0.0** with **MegaLinter v11** (in beta at t
 - Include or exclude files with regular expressions, and skip generated or git-ignored files
 - Use your own linter configuration files, or provide default ones
 - Report on GitHub with **pull request comments**, **status checks** and a **job summary**
-- Run on your computer with a container engine such as Docker
+- Run in CI jobs with a container image, and on your machine
 
 ## When to choose Super-Linter
 
@@ -38,7 +38,7 @@ This page compares **Super-Linter v9.0.0** with **MegaLinter v11** (in beta at t
 
 - You want **more linters**: more languages, more infrastructure as code tools, spell checkers and [security scanners](supported-linters.md)
 - You want images **tailored to your project** ([flavors](flavors.md), [custom flavors](custom-flavors.md)) or **arm64** support
-- You want to lint **without Docker** ([native mode](install-native.md), beta)
+- You want to lint on your machine **without Docker**: [native mode](install-native.md) (beta) installs the linters you need on demand. Super-Linter needs a container engine
 - You use **GitLab, Azure Pipelines or Bitbucket**, and want comments and fixes there
 - You need **SARIF** output
 - You want to **adopt linting progressively** on an existing project, with error thresholds
@@ -57,10 +57,10 @@ The full list is in [supported linters](supported-linters.md). More linters can 
 
 MegaLinter [removes tools](removed-linters.md) that are no longer maintained or that carry security risks. Super-Linter v9.0.0 still ships these ones:
 
-| Tool       | Why MegaLinter removed it                                                                                                   | In MegaLinter                                        |
-|------------|-----------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
-| Gitleaks   | Its author now only releases security patches, and moved to [Betterleaks](https://github.com/betterleaks/betterleaks) (v10) | [Betterleaks](descriptors/repository_betterleaks.md) |
-| coffeelint | CoffeeScript tooling is discontinued (v11)                                                                                  | None                                                 |
+| Tool       | Why MegaLinter removed it                                                                                                          | In MegaLinter                                        |
+|------------|------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| Gitleaks   | Its author now only releases security patches, and moved to [Betterleaks](https://github.com/betterleaks/betterleaks) (v10)        | [Betterleaks](descriptors/repository_betterleaks.md) |
+| coffeelint | CoffeeScript tooling is discontinued, and coffeelint can not skip excluded directories (v11). coffeelint itself still has releases | None                                                 |
 
 ## Image sizes
 
@@ -137,8 +137,4 @@ You can also replace `super-linter/super-linter@v9` by `oxsecurity/megalinter@v1
 
 Expect different results on the first run: linters, default rules and configuration file names are not all the same.
 
-## Other comparisons
-
-- [MegaLinter vs pre-commit and prek](mega-linter-vs-pre-commit.md)
-- [MegaLinter vs Qlty](mega-linter-vs-qlty.md)
-- [MegaLinter vs Trunk Code Quality](mega-linter-vs-trunk.md)
+See also the [comparisons with other tools](comparisons.md).

@@ -12,7 +12,6 @@ This page compares **pre-commit 4.7.0** and **prek 0.6.2** with **MegaLinter v11
 
 ## When to choose pre-commit or prek
 
-- You want a **light setup**: most hooks need neither Docker nor a large image
 - You want to **pick every tool**, and pin each one to its own version
 - You want any script of your repository to be a hook, on **every git hook stage** (commit message, push...)
 - You want hosted fixes on GitHub pull requests with [pre-commit.ci](https://pre-commit.ci/), free for open source repositories
@@ -29,14 +28,14 @@ Both tools are under the MIT license. prek reads pre-commit configuration files.
 
 ## Side by side
 
-| Feature           | pre-commit and prek                                                   | MegaLinter                                                                                                 |
-|-------------------|-----------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
-| Tools             | The hooks you declare                                                 | Embedded, activated according to your files                                                                |
-| Installation      | An environment by hook, cached on the machine                         | A Docker image, or [native mode](install-native.md) (beta) without Docker                                  |
-| Files checked     | Staged files by default, all files or a range of refs                 | Whole repository by default, or changed files; [git hooks](install-native.md#git-hooks) check staged files |
-| Automatic fixes   | By the hooks that can fix                                             | By the linters that can fix, see [`APPLY_FIXES`](config-apply-fixes.md)                                    |
-| Hooks in parallel | pre-commit runs hooks one after another, prek can run several at once | Linters run in parallel                                                                                    |
-| Hosted service    | pre-commit.ci (GitHub only)                                           | None                                                                                                       |
+| Feature           | pre-commit and prek                                                   | MegaLinter                                                                                                     |
+|-------------------|-----------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| Tools             | The hooks you declare                                                 | Embedded, activated according to your files                                                                    |
+| Installation      | Hooks installed on demand, an environment by hook                     | On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image |
+| Files checked     | Staged files by default, all files or a range of refs                 | Whole repository by default, or changed files; [git hooks](install-native.md#git-hooks) check staged files     |
+| Automatic fixes   | By the hooks that can fix                                             | By the linters that can fix, see [`APPLY_FIXES`](config-apply-fixes.md)                                        |
+| Hooks in parallel | pre-commit runs hooks one after another, prek can run several at once | Linters run in parallel                                                                                        |
+| Hosted service    | pre-commit.ci (GitHub only)                                           | None                                                                                                           |
 
 ## Security
 
@@ -51,9 +50,9 @@ MegaLinter provides hooks for pre-commit, so you can keep your own hooks and add
 ```yaml
 repos:
   - repo: https://github.com/oxsecurity/megalinter
-    rev: vX.Y.Z # Git tag of a MegaLinter version
+    rev: vX.Y.Z # Git tag of a MegaLinter version that includes native mode
     hooks:
-      - id: megalinter-incremental # Changed files only, with Docker
+      - id: megalinter-native-incremental # Changed files only, without Docker
 ```
 
-See [pre-commit hooks](install-native.md#pre-commit-hook) for the hooks running without Docker.
+See [pre-commit hook](install-native.md#pre-commit-hook) for the setup and the other hooks. In your CI jobs, run MegaLinter with its [Docker image](install-assisted.md).

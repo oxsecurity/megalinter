@@ -486,10 +486,16 @@ nav:
   - "Sponsoring": 'sponsor.md'
   - "Badge": "badge.md"
   - "Comparisons":
+      - "Overview": "comparisons.md"
       - "MegaLinter vs Super-Linter": "mega-linter-vs-super-linter.md"
       - "MegaLinter vs pre-commit and prek": "mega-linter-vs-pre-commit.md"
+      - "MegaLinter vs reviewdog": "mega-linter-vs-reviewdog.md"
       - "MegaLinter vs Qlty": "mega-linter-vs-qlty.md"
       - "MegaLinter vs Trunk Code Quality": "mega-linter-vs-trunk.md"
+      - "MegaLinter vs CodeRabbit": "mega-linter-vs-coderabbit.md"
+      - "MegaLinter vs SonarQube": "mega-linter-vs-sonarqube.md"
+      - "MegaLinter vs Codacy": "mega-linter-vs-codacy.md"
+      - "MegaLinter vs DeepSource": "mega-linter-vs-deepsource.md"
   - "FAQ": "frequently-asked-questions.md"
   - "Contribute":
       - "How-to Contribute": "how-to-contribute.md"

@@ -191,7 +191,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - The [SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/) page shows how to get findings in the **GitLab** Security tab ([#9981](https://github.com/oxsecurity/megalinter/issues/9981))
   - Images are published on **ghcr.io only** (Docker Hub stays at v9.4.0), and pages no longer show Docker Hub badges ([#9752](https://github.com/oxsecurity/megalinter/issues/9752))
   - New in the plugins catalog: [gawk](https://github.com/wesley-dean/mega-linter-plugin-gawk), [DocFlags](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags), [raivana](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) and [minutelint](https://github.com/kundan121/minutelint#install). `repolinter` is deprecated
-  - **Comparison pages**: [Super-Linter](https://megalinter.io/latest/mega-linter-vs-super-linter/) (rewritten), [pre-commit and prek](https://megalinter.io/latest/mega-linter-vs-pre-commit/), [Qlty](https://megalinter.io/latest/mega-linter-vs-qlty/) and [Trunk Code Quality](https://megalinter.io/latest/mega-linter-vs-trunk/)
+  - **[Comparison pages](https://megalinter.io/latest/comparisons/)** say when to choose MegaLinter or another tool: Super-Linter (rewritten), pre-commit and prek, reviewdog, Qlty, Trunk, CodeRabbit, SonarQube, Codacy and DeepSource
 
 - mega-linter-runner
 
