@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- Banner of the comments of MegaLinter v8.4 to v10, which load it from the main branch. Rendered by render_banners.py, see README.md -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="description" content="Invitation to upgrade to MegaLinter v11, rendered by render_banners.py" />
+    <title>Upgrade to MegaLinter v11</title>
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+      .banner {
+        justify-content: space-between;
+        padding: 0 56px;
+        color: #fff;
+      }
+      /* Darkens the pink and mint of the gradient behind the small texts */
+      .banner::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgb(40 20 200 / 24%);
+      }
+      .banner > div {
+        position: relative;
+      }
+      h1 {
+        margin: 0;
+        font-size: 58px;
+        font-weight: 700;
+        line-height: 68px;
+      }
+      h1 span {
+        color: #c6f43c;
+      }
+      p {
+        margin: 4px 0 0;
+        font-size: 35px;
+        line-height: 46px;
+      }
+      .by {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        margin-bottom: 14px;
+        font-size: 32px;
+      }
+      .by img {
+        height: 36px;
+      }
+      /* Not a button: a click on the banner opens ox.security in these versions */
+      .url {
+        font-size: 36px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner hero">
+      <div>
+        <h1>Upgrade to MegaLinter <span>v11</span></h1>
+        <p>Native mode without Docker, made for coding agents</p>
+      </div>
+      <div>
+        <div class="by">by <img src="ox-logo-white.svg" alt="OX Security" /></div>
+        <div class="url">megalinter.io/latest/install-native</div>
+      </div>
+    </div>
+  </body>
+</html>
