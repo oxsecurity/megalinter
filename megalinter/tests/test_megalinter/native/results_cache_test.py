@@ -154,6 +154,13 @@ class ResultsCacheTest(NativeHomeTestCase):
         self.write("src/setup.cfg", "[flake8]\n")
         self.assertEqual(self.files_to_lint(self.linter()), self.files)
 
+    def assert_change_invalidates(self, extended):
+        self.write(extended, "a: 1\n")
+        self.run_success(self.linter())
+        self.assertEqual([], self.files_to_lint(self.linter()))
+        self.write(extended, "a: 2\n")
+        self.assertEqual(self.files, self.files_to_lint(self.linter()))
+
     # A stricter rule in the extended file can find a problem in an unchanged file
     def test_extended_config_file_invalidates(self):
         os.makedirs(os.path.join(self.workspace, "rules"), exist_ok=True)
@@ -170,11 +177,7 @@ class ResultsCacheTest(NativeHomeTestCase):
             with self.subTest(name):
                 self.write("setup.cfg", content)
                 extended = "rules/base.js" if "Java" in name else "rules/base.yml"
-                self.write(extended, "a: 1\n")
-                self.run_success(self.linter())
-                self.assertEqual([], self.files_to_lint(self.linter()))
-                self.write(extended, "a: 2\n")
-                self.assertEqual(self.files, self.files_to_lint(self.linter()))
+                self.assert_change_invalidates(extended)
 
     def test_extended_config_file_forms_invalidate(self):
         os.makedirs(os.path.join(self.workspace, "my rules"), exist_ok=True)
@@ -197,11 +200,7 @@ class ResultsCacheTest(NativeHomeTestCase):
         ]:
             with self.subTest(name):
                 self.write("setup.cfg", content)
-                self.write(extended, "a: 1\n")
-                self.run_success(self.linter())
-                self.assertEqual([], self.files_to_lint(self.linter()))
-                self.write(extended, "a: 2\n")
-                self.assertEqual(self.files, self.files_to_lint(self.linter()))
+                self.assert_change_invalidates(extended)
 
     def test_extended_config_file_in_the_home_folder_invalidates(self):
         self.write("setup.cfg", '{"extends": "~/base.json"}')
