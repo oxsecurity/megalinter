@@ -482,7 +482,7 @@ class BlackLinterSarifTest(unittest.TestCase):
             linter.run()
 
         self.assertEqual(linter.last_return_code, 123)
-        self.assertEqual(linter.total_number_errors, 1)
+        self.assertEqual(linter.total_number_errors, 2)
         self.assertIn("error: cannot parse: broken.py:1:11", linter.stdout)
         sarif_content = self.read_sarif(linter)
         findings = self.produce_json_findings(master, linter)
@@ -509,6 +509,34 @@ class BlackLinterSarifTest(unittest.TestCase):
             text_log,
             ["first_bad.py"],
             expected_always=["cannot parse: broken.py:1:11"],
+        )
+
+    # The diff completes the SARIF, not the check: the results cache must still know that
+    # some files were not checked
+    def test_stopped_check_stays_incomplete_and_locates_its_findings(self):
+        self.write_workspace_file("first_bad.py", "x=1\n")
+        self.write_workspace_file("not_reached.py", "y=1\n")
+        _master, linter = self.build_real_black_linter(
+            ["first_bad.py", "not_reached.py"]
+        )
+        diff_stdout = "--- first_bad.py\n+++ first_bad.py\n@@ -1 +1 @@\n-x=1\n+x = 1\n"
+
+        def fake_subprocess(cmd, _kwargs):
+            linter.output_incomplete = "--diff" not in cmd
+            if linter.output_incomplete:
+                return 124, "would reformat first_bad.py\n\nTimed out after 1 seconds"
+            return 1, diff_stdout
+
+        with patch.object(
+            linter, "_run_lint_subprocess", side_effect=fake_subprocess
+        ) as run_sub:
+            linter.run()
+
+        self.assertEqual(run_sub.call_count, 2)
+        self.assertTrue(linter.output_incomplete)
+        self.assertEqual(linter.last_return_code, 124)
+        self.assertEqual(
+            self.sarif_locations(self.read_sarif(linter)), [("first_bad.py", 1)]
         )
 
     def test_mixed_reformat_and_internal_error_keeps_error_diagnostic(self):
@@ -708,7 +736,7 @@ class BlackLinterSarifTest(unittest.TestCase):
             {"first_bad.py": "x=1\n", "broken.py": "def broken(:\n"}
         )
         self.assertEqual(black_linter.last_return_code, 123)
-        self.assertEqual(black_linter.total_number_errors, 1)
+        self.assertEqual(black_linter.total_number_errors, 2)
         self.assertEqual(len(black_linter.lint_command_log), 2)
         self.assertIn("first_bad.py", black_linter.lint_command_log[1])
         self.assertNotIn("broken.py", black_linter.lint_command_log[1])

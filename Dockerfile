@@ -16,8 +16,6 @@ ARG TARGETARCH
 ARG ACTION_ACTIONLINT_VERSION=1.7.12
 # renovate: datasource=docker depName=koalaman/shellcheck
 ARG BASH_SHELLCHECK_VERSION=v0.12.0
-# renovate: datasource=crate depName=shellcheck-sarif
-ARG CARGO_SHELLCHECK_SARIF_VERSION=0.8.0
 # renovate: datasource=docker depName=koalaman/shellcheck-alpine
 ARG BASH_SHELLCHECK_VERSION=v0.12.0
 # renovate: datasource=docker depName=mvdan/shfmt
@@ -39,21 +37,21 @@ ARG CARGO_STYLUA_VERSION=2.6.0
 # renovate: datasource=docker depName=yoheimuta/protolint
 ARG PROTOBUF_PROTOLINT_VERSION=0.59.1
 # renovate: datasource=docker depName=ghcr.io/betterleaks/betterleaks
-ARG REPOSITORY_BETTERLEAKS_VERSION=v1.10.1
+ARG REPOSITORY_BETTERLEAKS_VERSION=v2.0.3
 # renovate: datasource=docker depName=trufflesecurity/trufflehog
 ARG REPOSITORY_TRUFFLEHOG_VERSION=3.100.1
-# renovate: datasource=github-tags depName=mongodb/kingfisher
+# renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
 ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
 # renovate: datasource=docker depName=jdkato/vale
-ARG SPELL_VALE_VERSION=v3.30.0
+ARG SPELL_VALE_VERSION=v3.31.0
 # renovate: datasource=docker depName=lycheeverse/lychee
 ARG SPELL_LYCHEE_VERSION=0.24.2-alpine
 # renovate: datasource=docker depName=ghcr.io/terraform-linters/tflint
-ARG TERRAFORM_TFLINT_VERSION=0.65.0
+ARG TERRAFORM_TFLINT_VERSION=0.66.0
 # renovate: datasource=docker depName=alpine/terragrunt
 ARG TERRAFORM_TERRAGRUNT_VERSION=1.17.1
 # renovate: datasource=docker depName=ghcr.io/opentofu/opentofu
-ARG TERRAFORM_TOFU_FMT_VERSION=1.13.2-minimal
+ARG TERRAFORM_TOFU_FMT_VERSION=1.13.13-minimal
 #ARGTOP__END
 
 #############################################################################################
@@ -63,12 +61,6 @@ ARG TERRAFORM_TOFU_FMT_VERSION=1.13.2-minimal
 FROM rhysd/actionlint:${ACTION_ACTIONLINT_VERSION} AS actionlint
 # shellcheck is a dependency for actionlint
 FROM koalaman/shellcheck:${BASH_SHELLCHECK_VERSION} AS shellcheck
-FROM alpine:3.24 AS cargo-bin-shellcheck-sarif
-ARG CARGO_SHELLCHECK_SARIF_VERSION
-RUN set -eu; mkdir -p /out/bin; \
-    apk add --no-cache build-base musl-dev openssl-dev openssl-libs-static pkgconfig bash perl rust cargo; \
-    cargo install --force --locked --root /out "shellcheck-sarif@${CARGO_SHELLCHECK_SARIF_VERSION}"; \
-    chmod +x /out/bin/shellcheck-sarif
 # Next FROM line commented because already managed by another linter
 # FROM koalaman/shellcheck:${BASH_SHELLCHECK_VERSION} AS shellcheck
 FROM mvdan/shfmt:${BASH_SHFMT_VERSION} AS shfmt
@@ -115,8 +107,8 @@ FROM ghcr.io/opentofu/opentofu:${TERRAFORM_TOFU_FMT_VERSION} AS opentofu
 ##################
 # Build wheel for megalinter python package
 ##################
-FROM ghcr.io/astral-sh/uv:0.12.3 AS uv
-FROM python:3.14.9-alpine3.24 AS build-ml-core
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+FROM python:3.14.11-alpine3.24 AS build-ml-core
 RUN python -m pip install --no-cache-dir "wheel>=0.46.2" "setuptools>=75.8.0" \
     && rm -rf /usr/local/lib/python3*/site-packages/setuptools/_vendor/wheel*
 WORKDIR /
@@ -140,7 +132,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 ##################
 # Get base image #
 ##################
-FROM python:3.14.9-alpine3.24
+FROM python:3.14.11-alpine3.24
 # Python 3.14.7 is the first release fixing the CPython stack limit check and the
 # 128 KiB default thread stack size on musl (https://github.com/python/cpython/issues/148260),
 # without which deep recursion in a thread segfaults MegaLinter instead of raising
@@ -159,7 +151,7 @@ ARG TARGETPLATFORM
 ARG POWERSHELL_VERSION=7.7.1
 # renovate: datasource=github-tags depName=sgerrand/alpine-pkg-glibc
 ARG ALPINE_GLIBC_PACKAGE_VERSION=2.34-r0
-# renovate: datasource=repology depName=alpine_3_24/go versioning=loose
+# renovate: datasource=apk depName=go
 ARG GO_ALPINE_VERSION=1.26.12-r0
 # renovate: datasource=github-tags depName=PowerShell/PowerShell
 ARG POWERSHELL_VERSION=7.7.1
@@ -189,10 +181,10 @@ ARG BICEP_DIR='/usr/local/bin'
 # renovate: datasource=pypi depName=cpplint
 ARG PIP_CPPLINT_VERSION=2.0.2
 # renovate: datasource=github-tags depName=clj-kondo/clj-kondo extractVersion=^v(?<version>.+)$
-ARG CLJ_KONDO_VERSION=2026.12.01
+ARG CLJ_KONDO_VERSION=2026.12.07
 
 # renovate: datasource=pypi depName=cfn-lint
-ARG PIP_CFN_LINT_VERSION=1.61.0
+ARG PIP_CFN_LINT_VERSION=1.63.0
 # renovate: datasource=npm depName=jscpd
 ARG NPM_JSCPD_VERSION=5.4.3
 # renovate: datasource=nuget depName=csharpier
@@ -212,7 +204,7 @@ ARG DART_VERSION='3.12.2'
 # renovate: datasource=github-releases depName=dotenv-linter/dotenv-linter extractVersion=^v(?<version>.+)$
 ARG DOTENV_LINTER_VERSION=4.0.0
 # renovate: datasource=github-tags depName=golangci/golangci-lint
-ARG GO_GOLANGCI_LINT_VERSION=2.15.0
+ARG GO_GOLANGCI_LINT_VERSION=2.16.0
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.2
 # renovate: datasource=pypi depName=djlint
@@ -225,15 +217,15 @@ ARG JAVA_CHECKSTYLE_VERSION=12.1.0
 ARG PMD_VERSION=7.30.0
 
 # renovate: datasource=npm depName=eslint
-ARG NPM_ESLINT_VERSION=10.16.0
+ARG NPM_ESLINT_VERSION=10.17.0
 # renovate: datasource=npm depName=@eslint/js
 ARG NPM_ESLINT_JS_VERSION=10.0.1
 # renovate: datasource=npm depName=eslint-config-prettier
-ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.1.9
+ARG NPM_ESLINT_CONFIG_PRETTIER_VERSION=10.2.0
 # renovate: datasource=npm depName=eslint-plugin-import-x
-ARG NPM_ESLINT_PLUGIN_IMPORT_X_VERSION=4.19.0
+ARG NPM_ESLINT_PLUGIN_IMPORT_X_VERSION=4.20.0
 # renovate: datasource=npm depName=eslint-plugin-jest
-ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.2
+ARG NPM_ESLINT_PLUGIN_JEST_VERSION=29.17.5
 # renovate: datasource=npm depName=eslint-plugin-n
 ARG NPM_ESLINT_PLUGIN_N_VERSION=18.6.0
 # renovate: datasource=npm depName=eslint-plugin-prettier
@@ -253,11 +245,9 @@ ARG NPM_PRANTLF_JSONLINT_VERSION=17.0.1
 # renovate: datasource=npm depName=v8r
 ARG NPM_V8R_VERSION=6.1.0
 # renovate: datasource=npm depName=npm-package-json-lint
-ARG NPM_PACKAGE_JSON_LINT_VERSION=11.4.0
-# renovate: datasource=npm depName=npm-package-json-lint-config-default
-ARG NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION=10.0.0
+ARG NPM_PACKAGE_JSON_LINT_VERSION=11.6.0
 # renovate: datasource=npm depName=@eslint-react/eslint-plugin
-ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.8
+ARG NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION=5.30.9
 # renovate: datasource=github-tags depName=pinterest/ktlint
 ARG KTLINT_VERSION=2.0.0
 
@@ -274,7 +264,7 @@ ARG NPM_MARKDOWNLINT_CLI_VERSION=0.50.1
 # renovate: datasource=npm depName=markdown-table-formatter
 ARG NPM_MARKDOWN_TABLE_FORMATTER_VERSION=2.1.0
 # renovate: datasource=pypi depName=rumdl
-ARG PIP_RUMDL_VERSION=0.3.11
+ARG PIP_RUMDL_VERSION=0.4.2
 # renovate: datasource=github-tags depName=skaji/cpm
 ARG PERL_PERLCRITIC_VERSION=v1.1.7
 
@@ -287,7 +277,7 @@ ARG PHP_PHPSTAN_PHPSTAN_VERSION=2.4.0
 # renovate: datasource=packagist depName=phpstan/extension-installer
 ARG PHP_PHPSTAN_EXTENSION_INSTALLER_VERSION=1.4.4
 # renovate: datasource=packagist depName=vimeo/psalm
-ARG PHP_VIMEO_PSALM_VERSION=7.31.0
+ARG PHP_VIMEO_PSALM_VERSION=7.37.0
 # renovate: datasource=packagist depName=overtrue/phplint
 ARG PHP_OVERTRUE_PHPLINT_VERSION=9.8.4
 # renovate: datasource=packagist depName=friendsofphp/php-cs-fixer
@@ -296,7 +286,7 @@ ARG PHP_FRIENDSOFPHP_PHP_CS_FIXER_VERSION=v3.95.33
 ARG PSSA_VERSION='1.25.0'
 
 # renovate: datasource=pypi depName=pylint
-ARG PIP_PYLINT_VERSION=4.1.5
+ARG PIP_PYLINT_VERSION=4.2.0
 # renovate: datasource=pypi depName=typing-extensions
 ARG PIP_TYPING_EXTENSIONS_VERSION=4.16.0
 # renovate: datasource=pypi depName=black
@@ -316,9 +306,9 @@ ARG PIP_NBQA_VERSION=1.10.0
 # renovate: datasource=npm depName=pyright
 ARG NPM_PYRIGHT_VERSION=1.1.414
 # renovate: datasource=pypi depName=ruff
-ARG PIP_RUFF_VERSION=0.17.6
+ARG PIP_RUFF_VERSION=0.17.7
 # renovate: datasource=pypi depName=ty
-ARG PIP_TY_VERSION=1.2.0
+ARG PIP_TY_VERSION=1.4.0
 # renovate: datasource=github-tags depName=nxadm/rakudo-pkg extractVersion=^v(?<version>.+)$
 ARG RAKU_RAKU_VERSION=2026.11
 ARG RAKU_RAKU_ALPINE_VERSION=3.23
@@ -331,16 +321,14 @@ ARG REPOSITORY_DEVSKIM_VERSION=1.0.103
 ARG REPOSITORY_GRYPE_VERSION=0.122.1
 # renovate: datasource=github-releases depName=loeffel-io/ls-lint extractVersion=^v(?<version>.+)$
 ARG REPOSITORY_LS_LINT_VERSION=2.3.2
-# renovate: datasource=repology depName=alpine_3_24/osv-scanner versioning=loose
+# renovate: datasource=apk depName=osv-scanner
 ARG REPOSITORY_OSV_SCANNER_VERSION=2.3.8-r3
 # renovate: datasource=npm depName=secretlint
 ARG NPM_SECRETLINT_VERSION=14.1.0
-# renovate: datasource=npm depName=@secretlint/secretlint-rule-preset-recommend
-ARG NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION=13.1.0
 # renovate: datasource=npm depName=@secretlint/secretlint-formatter-sarif
 ARG NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION=14.1.0
 # renovate: datasource=pypi depName=semgrep
-ARG PIP_SEMGREP_VERSION=1.188.0
+ARG PIP_SEMGREP_VERSION=1.189.0
 # renovate: datasource=github-tags depName=anchore/syft
 ARG REPOSITORY_SYFT_VERSION=1.57.2
 # renovate: datasource=github-tags depName=aquasecurity/trivy
@@ -349,7 +337,7 @@ ARG TRIVY_DB_REPOSITORY=mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/tr
 # renovate: datasource=github-tags depName=aquasecurity/trivy
 ARG REPOSITORY_TRIVY_SBOM_VERSION=0.77.0
 # renovate: datasource=pypi depName=robotframework-robocop
-ARG PIP_ROBOT_FRAMEWORK_ROBOCOP_VERSION=9.5.0
+ARG PIP_ROBOT_FRAMEWORK_ROBOCOP_VERSION=9.5.1
 # renovate: datasource=pypi depName=Pygments
 ARG PIP_PYGMENTS_VERSION=2.21.0
 # renovate: datasource=pypi depName=restructuredtext_lint
@@ -403,16 +391,15 @@ ARG NPM_TYPESCRIPT_ESLINT_VERSION=8.75.0
 # renovate: datasource=pypi depName=yamllint
 ARG PIP_YAMLLINT_VERSION=1.38.0
 # renovate: datasource=pypi depName=pip
-ARG PIP_PIP_VERSION=26.3
+ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.16.0
+ARG PIP_VIRTUALENV_VERSION=21.17.4
 # renovate: datasource=github-tags depName=rust-lang/rust
 ARG RUST_RUST_VERSION=1.100.1
 
 ARG TARGETARCH
 ARG ACTION_ACTIONLINT_VERSION
 ARG BASH_SHELLCHECK_VERSION
-ARG CARGO_SHELLCHECK_SARIF_VERSION
 ARG BASH_SHFMT_VERSION
 ARG DOCKERFILE_HADOLINT_VERSION
 ARG EDITORCONFIG_EDITORCONFIG_CHECKER_VERSION
@@ -540,7 +527,6 @@ COPY --link --from=composer/composer:2-bin /composer /usr/bin/composer
 COPY --link --from=actionlint /usr/local/bin/actionlint /usr/bin/actionlint
 # shellcheck is a dependency for actionlint
 COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
-COPY --link --from=cargo-bin-shellcheck-sarif /out/bin/shellcheck-sarif /usr/bin/shellcheck-sarif
 # Next COPY line commented because already managed by another linter
 # COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
 COPY --link --from=shfmt /bin/shfmt /usr/bin/
@@ -743,13 +729,11 @@ RUN npm config set prefix /usr/local \
                 @prantlf/jsonlint@${NPM_PRANTLF_JSONLINT_VERSION} \
                 v8r@${NPM_V8R_VERSION} \
                 npm-package-json-lint@${NPM_PACKAGE_JSON_LINT_VERSION} \
-                npm-package-json-lint-config-default@${NPM_PACKAGE_JSON_LINT_CONFIG_DEFAULT_VERSION} \
                 @eslint-react/eslint-plugin@${NPM_ESLINT_REACT_ESLINT_PLUGIN_VERSION} \
                 markdownlint-cli@${NPM_MARKDOWNLINT_CLI_VERSION} \
                 markdown-table-formatter@${NPM_MARKDOWN_TABLE_FORMATTER_VERSION} \
                 pyright@${NPM_PYRIGHT_VERSION} \
                 secretlint@${NPM_SECRETLINT_VERSION} \
-                @secretlint/secretlint-rule-preset-recommend@${NPM_SECRETLINT_SECRETLINT_RULE_PRESET_RECOMMEND_VERSION} \
                 @secretlint/secretlint-formatter-sarif@${NPM_SECRETLINT_SECRETLINT_FORMATTER_SARIF_VERSION} \
                 cspell@${NPM_CSPELL_VERSION} \
                 prettyjson@${NPM_PRETTYJSON_VERSION} \
@@ -902,7 +886,7 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
     && rm -rf /root/.npm
 # arm-ttk installation
 ENV ARM_TTK_PSD1="${ARM_TTK_DIRECTORY}/arm-ttk/arm-ttk/arm-ttk.psd1"
-RUN curl --retry 5 --retry-delay 5 -sLO "https://github.com/Azure/arm-ttk/releases/download/${ARM_TTK_VERSION}/${ARM_TTK_NAME}" \
+RUN curl --retry 5 --retry-delay 5 -fsSLO "https://github.com/Azure/arm-ttk/releases/download/${ARM_TTK_VERSION}/${ARM_TTK_NAME}" \
     && unzip "${ARM_TTK_NAME}" -d "${ARM_TTK_DIRECTORY}" \
     && rm "${ARM_TTK_NAME}" \
     && ln -sTf "${ARM_TTK_PSD1}" /usr/bin/arm-ttk \
@@ -911,7 +895,6 @@ RUN curl --retry 5 --retry-delay 5 -sLO "https://github.com/Azure/arm-ttk/releas
     && printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: File:[$1] is not executable"; exit 1; fi' > /usr/bin/bash-exec \
     && chmod +x /usr/bin/bash-exec \
 # shellcheck installation
-# Managed with COPY --link --from=cargo-bin-shellcheck-sarif /out/bin/shellcheck-sarif /usr/bin/shellcheck-sarif
 # Managed with # Next COPY line commented because already managed by another linter
 #              # COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
 # shfmt installation
@@ -935,7 +918,7 @@ esac \
         && printf '#!/bin/sh\nexec /usr/lib/jvm/java-21-openjdk/bin/java -jar /opt/clj-kondo/clj-kondo.jar "$@"\n' > /usr/local/bin/clj-kondo \
         && chmod +x /usr/local/bin/clj-kondo ;; \
       *) \
-        curl --retry 5 --retry-delay 5 -sLO https://raw.githubusercontent.com/clj-kondo/clj-kondo/refs/tags/v${CLJ_KONDO_VERSION}/script/install-clj-kondo \
+        curl --retry 5 --retry-delay 5 -fsSLO https://raw.githubusercontent.com/clj-kondo/clj-kondo/refs/tags/v${CLJ_KONDO_VERSION}/script/install-clj-kondo \
         && chmod +x install-clj-kondo \
         && ./install-clj-kondo --version "$CLJ_KONDO_VERSION" ;; \
     esac \
@@ -1016,7 +999,9 @@ RUN set -eu; \
       "https://github.com/dotenv-linter/dotenv-linter/releases/download/v${DOTENV_LINTER_VERSION}/dotenv-linter-alpine-${ARCH}.tar.gz" \
       | tar -xz -C /usr/local/bin \
 # golangci-lint installation
-    && wget -O- -nv https://golangci-lint.run/install.sh | sh -s "v${GO_GOLANGCI_LINT_VERSION}" \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-golangci-lint.sh https://raw.githubusercontent.com/golangci/golangci-lint/refs/tags/v${GO_GOLANGCI_LINT_VERSION}/install.sh \
+    && sh /tmp/install-golangci-lint.sh -b /usr/local/bin "v${GO_GOLANGCI_LINT_VERSION}" \
+    && rm /tmp/install-golangci-lint.sh \
     && golangci-lint --version \
 # revive installation
 # Managed with COPY --link --from=revive /usr/bin/revive /usr/bin/revive
@@ -1033,11 +1018,11 @@ RUN set -eu; \
     "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-${JAVA_CHECKSTYLE_VERSION}/checkstyle-${JAVA_CHECKSTYLE_VERSION}-all.jar" \
     --output /usr/bin/checkstyle \
 # pmd installation
-    && wget --quiet https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-dist-${PMD_VERSION}-bin.zip && \
-    unzip pmd-dist-${PMD_VERSION}-bin.zip || echo "Error unzipping" && \
-    rm pmd-dist-${PMD_VERSION}-bin.zip || echo "Error rm" && \
-    mv pmd-bin-${PMD_VERSION} /usr/bin/pmd || echo "Error mv" && \
-    chmod +x /usr/bin/pmd/bin/pmd || echo "Error chmod" \
+    && curl --retry 5 --retry-delay 5 -fsSLO https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-dist-${PMD_VERSION}-bin.zip && \
+    unzip -q pmd-dist-${PMD_VERSION}-bin.zip && \
+    rm pmd-dist-${PMD_VERSION}-bin.zip && \
+    mv pmd-bin-${PMD_VERSION} /usr/bin/pmd && \
+    chmod +x /usr/bin/pmd/bin/pmd \
 # eslint installation
 # standard installation
 # prettier installation
@@ -1050,11 +1035,11 @@ RUN set -eu; \
 # eslint installation
 # biome installation
 # ktlint installation
-    && curl --retry 5 --retry-delay 5 -sSLO https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint && \
+    && curl --retry 5 --retry-delay 5 -fsSLO https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint && \
     chmod a+x ktlint && \
     mv "ktlint" /usr/bin/ \
 # detekt installation
-    && curl --retry 5 --retry-delay 5 -sSLO https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}.zip && \
+    && curl --retry 5 --retry-delay 5 -fsSLO https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}.zip && \
     unzip detekt-cli-${DETEKT_VERSION}.zip && \
     chmod a+x detekt-cli-${DETEKT_VERSION}/bin/* && \
     chmod a+x detekt-cli-${DETEKT_VERSION}/lib/* && \
@@ -1189,7 +1174,9 @@ RUN dotnet tool install --allow-roll-forward --tool-path /usr/local/dotnet-tools
 # betterleaks installation
 # Managed with COPY --link --from=betterleaks /usr/bin/betterleaks /usr/bin/
 # grype installation
-    && curl -sSfL https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh | sh -s -- -b /usr/local/bin \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
+    && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
+    && rm /tmp/install-grype.sh \
 # ls-lint installation
     && set -eu; \
     case "$TARGETPLATFORM" in \
@@ -1216,9 +1203,13 @@ RUN mv /venvs/semgrep/bin/semgrep /venvs/semgrep/bin/semgrep-bin \
     && printf '#!/bin/sh\ncase "$(ulimit -s)" in unlimited) ulimit -s 65536 ;; esac\nexec /venvs/semgrep/bin/semgrep-bin "$@"\n' > /venvs/semgrep/bin/semgrep \
     && chmod +x /venvs/semgrep/bin/semgrep
 # syft installation
-RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh | sh -s -- -b /usr/local/bin \
+RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-syft.sh https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh \
+    && sh /tmp/install-syft.sh -b /usr/local/bin "v${REPOSITORY_SYFT_VERSION}" \
+    && rm /tmp/install-syft.sh \
 # trivy installation
-    && wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_VERSION}" \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-trivy.sh https://raw.githubusercontent.com/aquasecurity/trivy/refs/tags/v${REPOSITORY_TRIVY_VERSION}/contrib/install.sh \
+    && sh /tmp/install-trivy.sh -b /usr/local/bin "v${REPOSITORY_TRIVY_VERSION}" \
+    && rm /tmp/install-trivy.sh \
     && for attempt in 1 2 3 4 5; do \
          for db_repository in $(echo "${TRIVY_DB_REPOSITORY}" | tr ',' ' '); do \
            trivy image --download-db-only --no-progress --db-repository "${db_repository}" && break 2; \
@@ -1227,7 +1218,9 @@ RUN curl -sSfL https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOS
        done \
     && test -f "${HOME}/.cache/trivy/db/trivy.db" \
 # trivy-sbom installation
-    && wget --tries=5 -q -O - https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-trivy.sh https://raw.githubusercontent.com/aquasecurity/trivy/refs/tags/v${REPOSITORY_TRIVY_SBOM_VERSION}/contrib/install.sh \
+    && sh /tmp/install-trivy.sh -b /usr/local/bin "v${REPOSITORY_TRIVY_SBOM_VERSION}" \
+    && rm /tmp/install-trivy.sh \
     && for attempt in 1 2 3 4 5; do \
          for db_repository in $(echo "${TRIVY_DB_REPOSITORY}" | tr ',' ' '); do \
            trivy image --download-db-only --no-progress --db-repository "${db_repository}" && break 2; \

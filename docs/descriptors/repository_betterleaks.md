@@ -13,13 +13,11 @@ description: How to use betterleaks (configure, ignore files, ignore errors, hel
 
 - **BPE-based detection** using cl100k_base tokenization instead of Shannon entropy, dramatically reducing false positives on UUIDs, Base64 strings, and hashes
 - **Full git history scanning** including all branches and commits, plus filesystem-only mode
-- **Live secret validation** via CEL-based async HTTP requests per rule
-- **Custom rule support** using CEL (Common Expression Language) filter expressions
+- **Live secret validation** (opt-in): `--validate` sends the secrets found to their providers to check if they still work
+- **Custom rule support** using [Expr](https://expr-lang.org/) filter expressions
 - **Automatic encoding handling** — recursively decodes base64, hex, unicode, and nested archives
-- **Multiple output formats** including JSON, SARIF, and custom Go templates. SARIF support is partial: findings are always reported at `warning` level rather than `error`, inherited from the same gitleaks behavior ([gitleaks/gitleaks#1858](https://github.com/gitleaks/gitleaks/issues/1858))
-- **Backward compatible** — reads existing `.gitleaks.toml` and `.gitleaksignore` files
 - **Pre-commit hook integration** to prevent secrets from being committed
-- **Baseline support** to ignore known secrets while catching new ones
+- **Ignore known secrets by fingerprint**, wherever they appear, while catching new ones
 - **Pure Go** — no CGO or Hyperscan dependency, runs on any modern OS/arch
 
 ## Scan only Pull Request commits
@@ -50,7 +48,7 @@ git rev-parse refs/remotes/origin/<target_branch>
 
 If the Pull Request commit range can not be determined (unsupported platform, shallow checkout, missing variables), betterleaks logs a warning and analyzes the whole repository instead.
 
-The PR commits scan, when applicable, overrides the `--log-opts` argument if you set it in `REPOSITORY_BETTERLEAKS_ARGUMENTS`.
+The PR commits scan, when applicable, overrides the `--revision` and `--commit-list-file` arguments if you set them in `REPOSITORY_BETTERLEAKS_ARGUMENTS`.
 
 ### Repository checkout on Pull Requests
 
@@ -96,9 +94,42 @@ docker run -v $(System.DefaultWorkingDirectory):/tmp/lint \
     ghcr.io/oxsecurity/megalinter:v10
 ```
 
-## Migration from gitleaks
+## Migration from betterleaks v1 or gitleaks
 
-`REPOSITORY_GITLEAKS` was removed in MegaLinter v10. betterleaks reads your existing `.gitleaks.toml` configuration and `.gitleaksignore` files unchanged, so no configuration changes are needed to migrate.
+betterleaks v2 does not read the configuration written for betterleaks v1 or gitleaks. If you have no `.betterleaks.toml`, `.gitleaks.toml` nor ignore file, you have nothing to do.
+
+- **Configuration file**: rename `.gitleaks.toml` to `.betterleaks.toml` (and the `GITLEAKS_CONFIG` variables to `BETTERLEAKS_CONFIG`), then replace the removed properties. Any unknown property makes betterleaks fail.
+
+| Before                                | After                                                     |
+|---------------------------------------|-----------------------------------------------------------|
+| `paths` or `commits` of `[allowlist]` | `prefilter` expression                                    |
+| Other properties of `[allowlist]`     | `filter` expression                                       |
+| `entropy = 3.5` in a rule             | `filter = 'entropy(finding.secret) <= 3.5'`               |
+| `secretGroup` in a rule               | `valueGroup`                                              |
+| Rule redefining a few properties      | Complete rule: it replaces the default one, without merge |
+
+For example, this configuration ignores a folder and a placeholder value:
+
+```toml
+prefilter = '''
+matchesAny(attributes["path"], [
+  `(^|/)tests/fixtures/`,
+])
+'''
+
+filter = '''
+finding["secret"] in ["my-placeholder"]
+'''
+
+[extend]
+useDefault = true
+```
+
+- **Ignore file**: `.betterleaksignore` now contains one fingerprint of a secret per line, and `.gitleaksignore` is not read anymore. Entries like `file:rule:line` are ignored with a warning. Create the new ones with `printf '%s' "$SECRET" | betterleaks fingerprint`.
+- **Arguments**: remove `--verbose` (findings are always displayed), `--baseline-path` (use `.betterleaksignore`), `--report-format` and `--report-template` from `REPOSITORY_BETTERLEAKS_ARGUMENTS`, and replace `--log-opts` by `--revision=A..B`.
+- **Beware of `-v`**: it does not mean verbose anymore, but sends the secrets found to their providers to validate them.
+
+`betterleaks:allow` and `gitleaks:allow` comments still work. See the [betterleaks v2 migration guide](https://github.com/betterleaks/betterleaks/blob/main/docs/v2_migration.md){target=_blank} for all the changes.
 
 <div class="ml-agent-fix" markdown>
 
@@ -112,11 +143,11 @@ betterleaks also runs [without Docker](https://megalinter.io/beta/install-native
 
 ## betterleaks documentation
 
-- Version in MegaLinter: **1.10.1**
+- Version in MegaLinter: **2.0.3**
 - Visit [Official Web Site](https://github.com/betterleaks/betterleaks#readme){target=_blank}
-- See [How to configure betterleaks rules](https://github.com/betterleaks/betterleaks#configuration){target=_blank}
-- See [How to disable betterleaks rules in files](https://github.com/betterleaks/betterleaks#betterleaksallow){target=_blank}
-- See [How to ignore files and directories with betterleaks](https://github.com/betterleaks/betterleaks#betterleaksignore){target=_blank}
+- See [How to configure betterleaks rules](https://github.com/betterleaks/betterleaks/blob/main/docs/config.md){target=_blank}
+- See [How to disable betterleaks rules in files](https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#allow-signatures){target=_blank}
+- See [How to ignore files and directories with betterleaks](https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#ignore-exact-secret-values){target=_blank}
   - You can define a `.betterleaksignore` file to ignore files and folders
 
 [![betterleaks - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=betterleaks&repo=betterleaks&show_owner=true)](https://github.com/betterleaks/betterleaks){target=_blank}
@@ -143,7 +174,7 @@ betterleaks also runs [without Docker](https://megalinter.io/beta/install-native
 | REPOSITORY_BETTERLEAKS_CONFIG_FILE                  | betterleaks configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                  | `.betterleaks.toml`                             |
 | REPOSITORY_BETTERLEAKS_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
 | REPOSITORY_BETTERLEAKS_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| REPOSITORY_BETTERLEAKS_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                                             |
+| REPOSITORY_BETTERLEAKS_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
 | REPOSITORY_BETTERLEAKS_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
 | REPOSITORY_BETTERLEAKS_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['betterleaks']`                               |
 
@@ -151,26 +182,26 @@ betterleaks also runs [without Docker](https://megalinter.io/beta/install-native
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                             | Description                                                            | Embedded linters |                                                                                                                                                                                                   Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------------|:-----------------------------------------------------------------------|:----------------:|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)               | Default MegaLinter Flavor                                              |       129        |                             ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/beta/flavors/c_cpp/)                 | Optimized for pure C/C++ projects                                      |        58        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-c_cpp/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-c_cpp) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ci_light.ico" alt="" height="32px" class="megalinter-icon"></a>       | [ci_light](https://megalinter.io/beta/flavors/ci_light/)           | Optimized for CI items (Dockerfile, Jenkinsfile, JSON/YAML schemas,XML |        23        |           ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-ci_light/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-ci_light) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)             | MegaLinter for the most commonly used languages                        |        97        |             ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-cupcake/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-cupcake) |
-|    <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" alt="" height="32px" class="megalinter-icon"></a>    | [documentation](https://megalinter.io/beta/flavors/documentation/) | MegaLinter for documentation projects                                  |        52        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-documentation/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-documentation) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)               | Optimized for C, C++, C# or VB based projects                          |        65        |               ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnet/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnet) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)         | Optimized for C, C++, C# or VB based projects with JS/TS               |        79        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-dotnetweb/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-dotnetweb) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a>          | [go](https://megalinter.io/beta/flavors/go/)                       | Optimized for GO based projects                                        |        54        |                       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-go/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-go) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)                   | Optimized for JAVA based projects                                      |        55        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-java/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-java) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/)       | Optimized for JAVASCRIPT or TYPESCRIPT based projects                  |        67        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-javascript/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-javascript) |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)                     | Optimized for PHP based projects                                       |        57        |                     ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-php/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-php) |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)               | Optimized for PYTHON based projects                                    |        69        |               ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-python/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-python) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a>         | [ruby](https://megalinter.io/beta/flavors/ruby/)                   | Optimized for RUBY based projects                                      |        53        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-ruby/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-ruby) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/rust.ico" alt="" height="32px" class="megalinter-icon"></a>         | [rust](https://megalinter.io/beta/flavors/rust/)                   | Optimized for RUST based projects                                      |        53        |                   ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-rust/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-rust) |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/)       | Optimized for Salesforce based projects                                |        58        |       ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-salesforce/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-salesforce) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)           | Optimized for security                                                 |        23        |           ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-security/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-security) |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" alt="" height="32px" class="megalinter-icon"></a>        | [swift](https://megalinter.io/beta/flavors/swift/)                 | Optimized for SWIFT based projects                                     |        53        |                 ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-swift/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-swift) |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/)         | Optimized for TERRAFORM based projects                                 |        57        |         ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-terraform/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-terraform) |
+|                                                                         <!-- -->                                                                         | Flavor                                                             | Description                                                            | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------------|:-----------------------------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)               | Default MegaLinter Flavor                                              |       129        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/beta/flavors/c_cpp/)                 | Optimized for pure C/C++ projects                                      |        58        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ci_light.ico" alt="" height="32px" class="megalinter-icon"></a>       | [ci_light](https://megalinter.io/beta/flavors/ci_light/)           | Optimized for CI items (Dockerfile, Jenkinsfile, JSON/YAML schemas,XML |        23        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)             | MegaLinter for the most commonly used languages                        |        97        |
+|    <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" alt="" height="32px" class="megalinter-icon"></a>    | [documentation](https://megalinter.io/beta/flavors/documentation/) | MegaLinter for documentation projects                                  |        52        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)               | Optimized for C, C++, C# or VB based projects                          |        65        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)         | Optimized for C, C++, C# or VB based projects with JS/TS               |        79        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a>          | [go](https://megalinter.io/beta/flavors/go/)                       | Optimized for GO based projects                                        |        54        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)                   | Optimized for JAVA based projects                                      |        55        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/)       | Optimized for JAVASCRIPT or TYPESCRIPT based projects                  |        67        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)                     | Optimized for PHP based projects                                       |        57        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)               | Optimized for PYTHON based projects                                    |        69        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a>         | [ruby](https://megalinter.io/beta/flavors/ruby/)                   | Optimized for RUBY based projects                                      |        53        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/rust.ico" alt="" height="32px" class="megalinter-icon"></a>         | [rust](https://megalinter.io/beta/flavors/rust/)                   | Optimized for RUST based projects                                      |        53        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/)       | Optimized for Salesforce based projects                                |        58        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)           | Optimized for security                                                 |        23        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" alt="" height="32px" class="megalinter-icon"></a>        | [swift](https://megalinter.io/beta/flavors/swift/)                 | Optimized for SWIFT based projects                                     |        53        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/)         | Optimized for TERRAFORM based projects                                 |        57        |
 
 ## Behind the scenes
 
@@ -190,7 +221,7 @@ betterleaks is called once on the whole project directory (`project` CLI lint mo
 ### Example calls
 
 ```shell
-betterleaks dir .
+betterleaks fs .
 ```
 
 ```shell
@@ -198,81 +229,134 @@ betterleaks git .
 ```
 
 ```shell
-betterleaks dir -c .betterleaks.toml --redact .
+betterleaks fs -c .betterleaks.toml --redact .
 ```
 
 
 ### Help content
 
 ```shell
+Usage: betterleaks <command> [flags]
+
 Betterleaks scans code, past or present, for secrets
 
-Usage:
-  betterleaks [command]
+Scan a target directly with betterleaks <path-or-url>, or choose a command
+below.
 
-Available Commands:
-  completion  Generate the autocompletion script for the specified shell
-  config      validate and inspect betterleaks configs
-  dir         scan directories or files for secrets
-  git         scan git repositories for secrets
-  github      scan GitHub repositories and resources for secrets
-  gitlab      scan GitLab projects and resources for secrets
-  help        Help about any command
-  huggingface scan Hugging Face repositories and community resources for secrets
-  s3          scan an S3 (or S3-compatible) bucket for secrets
-  stdin       detect secrets from stdin
-  validate    validate a known secret without running detection
-  version     display betterleaks version
+Options:
+  -h, --help                  Show context-sensitive help.
+  -c, --config=STRING         config file path order of precedence: 1.
+                              --config/-c 2. env var BETTERLEAKS_CONFIG 3.
+                              env var BETTERLEAKS_CONFIG_TOML with the file
+                              content If none of these options are used,
+                              the embedded default config is used. Config files
+                              in scan targets or the current directory are not
+                              loaded automatically.
+  -l, --log-level="info"      Log level: trace, debug, info, warn, error, fatal.
+      --no-color              Turn off color in terminal output.
+      --regex-engine="re2"    Regex engine: stdlib or re2.
+  -V, --version               Print version information and quit.
 
-Flags:
-  -b, --baseline-path string          path to baseline with issues that can be ignored
-      --confidence string             minimum confidence to include (low, medium, high)
-  -c, --config string                 config file path
-                                      order of precedence:
-                                      1. --config/-c
-                                      2. env var BETTERLEAKS_CONFIG or GITLEAKS_CONFIG
-                                      3. env var BETTERLEAKS_CONFIG_TOML or GITLEAKS_CONFIG_TOML with the file content
-                                      4. (target path)/.betterleaks.toml or .gitleaks.toml (only with --unsafe-auto-load-config)
-                                      If none of the four options are used, then the default config will be used
-      --diagnostics string            enable diagnostics (http OR comma-separated list: cpu,mem,trace,rules,rules-csv). cpu=CPU prof, mem=memory prof, trace=exec tracing, rules=rule timings text, rules-csv=rule timings CSV, http=serve via net/http/pprof
-      --diagnostics-dir string        directory to store diagnostics output files when not using http mode (defaults to ./diagnostics)
-      --disable-rule strings          disable specific rules by id (repeatable; shorthand: -dr)
-      --enable-rule strings           only enable specific rules by id
-      --exit-code int                 exit code when leaks have been encountered (default 1)
-      --experiments string            comma-separated list of experimental features to enable
-  -i, --gitleaks-ignore-path string   path to .betterleaksignore or .gitleaksignore file or folder containing one (default ".")
-  -h, --help                          help for betterleaks
-      --ignore-gitleaks-allow         ignore gitleaks:allow and betterleaks:allow comments
-      --isolate-rule strings          only enable specific rules by id (repeatable; shorthand: -ir)
-      --legacy-print                  use legacy key/value verbose finding format (requires --verbose)
-  -l, --log-level string              log level (trace, debug, info, warn, error, fatal) (default "info")
-      --match-context string          context around match: L (lines), C (columns/characters). e.g. 10L, 100C, -2C,+4C
-      --max-archive-depth int         allow scanning into nested archives up to this depth (default 8)
-      --max-decode-depth int          allow recursive decoding up to this depth (default 5)
-      --max-target-megabytes int      files larger than this will be skipped
-      --no-banner                     suppress banner
-      --no-color                      turn off color in terminal output
-      --redact uint[=100]             redact secrets from logs and stdout. To redact only parts of the secret just apply a percent value from 0..100. For example --redact=20 (default 100%)
-      --regex-engine string           regex engine (stdlib, re2) (default "re2")
-  -f, --report-format string          output format (json, csv, junit, sarif, template; validate supports pretty or jsonl)
-  -r, --report-path string            report file (use "-" for stdout)
-      --report-template string        template file used to generate the report (implies --report-format=template)
-      --timeout int                   set a timeout for gitleaks commands in seconds (default "0", no timeout is set)
-      --unsafe-auto-load-config       automatically load .betterleaks.toml or .gitleaks.toml from the target directory (unsafe for untrusted targets)
-      --validation                    enable validation of findings against live APIs
-      --validation-debug              include validation HTTP debug metadata in output
-      --validation-env-vars strings   comma-separated env var names the validation env(...) binding may read (repeat flag to add more); unset means env() is disabled
-      --validation-extract-empty      include empty values from extractors in output
-      --validation-max-requests int   maximum validation requests sent to each provider target (0 = unlimited)
-      --validation-rps float          global validation requests per second (0 = unlimited)
-      --validation-rps-rule strings   rule-specific validation request rate as RULE=RPS (repeatable)
-      --validation-status string      comma-separated list of validation statuses to include: valid, needs_validation, invalid, revoked, error, unknown, none (none = rules without validation)
-      --validation-timeout duration   per-request timeout for validation (default 10s)
-      --validation-workers int        number of concurrent validation workers (default 10)
-  -v, --verbose                       show verbose output from scan
-      --version                       version for betterleaks
+Scanning Options:
+      --hmac-key=KEY           HMAC fingerprint key; overrides
+                               BETTERLEAKS_FINGERPRINT_HMAC_KEY.
+  -j, --jobs=INT               Detection concurrency (0 = 4 * GOMAXPROCS).
+      --max-decode-depth=5     Allow recursive decoding up to this depth.
+      --disable-rule=DISABLE-RULE,...
+                               Disable specific rules by id (repeatable;
+                               shorthand: -dr).
+      --isolate-rule=ISOLATE-RULE,...
+                               Only enable specific rules by id (repeatable;
+                               shorthand: -ir).
+      --ignore-file=PATH       Read value fingerprints from PATH (never
+                               auto-loaded) ($BETTERLEAKS_IGNORE_FILE).
+      --allow-signature=ALLOW-SIGNATURE
+                               Allow marker matched literally on finding lines
+                               (repeatable; replaces default markers).
+      --no-allow-signatures    Disable all allow markers.
+      --max-archive-depth=8    Allow scanning into nested archives up to this
+                               depth.
+      --max-target-megabytes=INT
+                               Files larger than this will be skipped.
+      --follow-symlinks        Follow symlinks when scanning local paths.
 
-Use "betterleaks [command] --help" for more information about a command.
+Output Options:
+  -o, --output=PATH             Write findings to PATH (.json or .jsonl; use '-'
+                                for stdout).
+      --jsonl                   Print findings as JSONL.
+  -s, --silent                  Suppress terminal findings and the banner.
+      --no-banner               Suppress banner.
+      --confidence=STRING       Minimum confidence to include (low, medium,
+                                high).
+      --redact                  Redact secrets in findings, including report
+                                files. With no value, redact 100%; otherwise
+                                specify 0..100.
+      --match-context=STRING    Context around match: L (lines),
+                                C (columns/characters), e.g. 10L, 100C, -2C,+4C.
+      --exit-code=1             Exit code when leaks have been encountered.
+
+Validation & Analysis Options:
+  -v, --validate                 Validate detected credentials against provider
+                                 APIs ($BETTERLEAKS_VALIDATE).
+  -a, --analyze                  Analyze credential identity and permissions;
+                                 implies --validate ($BETTERLEAKS_ANALYZE).
+      --status=STRING            Comma-separated validation statuses to include:
+                                 valid, needs_validation, invalid, revoked,
+                                 error, unknown, none (requires --validate or
+                                 --analyze).
+      --provider-workers=10      Concurrent credential validation/analysis
+                                 workers, independent of --jobs (0 = default).
+      --provider-debug           Include provider HTTP debug metadata in output.
+      --provider-timeout=10s     Per-request timeout for provider checks.
+      --provider-max-requests=INT
+                                 Maximum requests sent to each provider target
+                                 (0 = unlimited).
+      --provider-rps=FLOAT-64    Global provider requests per second (0 =
+                                 unlimited).
+      --provider-rps-rule=PROVIDER-RPS-RULE,...
+                                 Rule-specific provider request rate as RULE=RPS
+                                 (repeatable).
+      --provider-env-vars=PROVIDER-ENV-VARS,...
+                                 Environment variable names provider Expr
+                                 programs may read (repeatable).
+
+Diagnostics Options:
+  --diagnostics=STRING        Enable diagnostics: http or a comma-separated list
+                              of cpu,mem,trace,rules.
+  --diagnostics-dir=STRING    Directory for diagnostics output (default:
+                              ./diagnostics).
+
+Commands:
+  auto                  Detect and scan a local path or remote URL (auto may be
+                        omitted).
+  filesystem (fs)       Scan files and directories.
+  url                   Download and scan one HTTP(S) URL for secrets.
+  git                   Scan Git repositories for secrets.
+  github                Scan GitHub repositories and resources for secrets.
+  gitlab                Scan GitLab projects and resources for secrets.
+  huggingface (hf)      Scan Hugging Face repositories and community resources
+                        for secrets.
+  s3                    Scan an S3 or S3-compatible bucket for secrets.
+  container (docker)    Scan container images, every platform, historical
+                        layers, and metadata.
+  redact                Redact detected secrets from a file or stdin.
+  stdin                 Detect secrets from stdin.
+  fingerprint           Generate a value fingerprint from stdin (SHA-256,
+                        or HMAC-SHA-256 with a key).
+  validate              Validate a known secret without running detection.
+  analyze               Check credential validity, identity, permissions,
+                        and severity.
+  revoke                Revoke a known credential using its rule's revoke
+                        expression.
+  config check          Validate configs and run embedded rule tests.
+  config show toml      Print the resolved config as TOML (toml may be omitted
+                        before a path).
+  config show ids       List rule IDs from the resolved config.
+  config path           Print the selected config source.
+  config hash           Print the hash of the resolved config or one rule.
+  version               Display betterleaks version.
+
+Run "betterleaks <command> --help" for more information on a command.
 ```
 
 ### Installation on mega-linter Docker image
@@ -280,7 +364,7 @@ Use "betterleaks [command] --help" for more information about a command.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=ghcr.io/betterleaks/betterleaks
-ARG REPOSITORY_BETTERLEAKS_VERSION=v1.10.1
+ARG REPOSITORY_BETTERLEAKS_VERSION=v2.0.3
 FROM ghcr.io/betterleaks/betterleaks:${REPOSITORY_BETTERLEAKS_VERSION} AS betterleaks
 COPY --link --from=betterleaks /usr/bin/betterleaks /usr/bin/
 ```
@@ -309,9 +393,9 @@ NATIVE_LINTERS: [REPOSITORY_BETTERLEAKS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_BETTERLEAKS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/betterleaks_1.10.1_linux_x64.tar.gz" https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_x64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/betterleaks_1.10.1_linux_x64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/betterleaks_1.10.1_linux_x64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/betterleaks_2.0.3_linux_x64.tar.gz" https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_x64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/betterleaks_2.0.3_linux_x64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/betterleaks_2.0.3_linux_x64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -320,9 +404,9 @@ NATIVE_LINTERS: [REPOSITORY_BETTERLEAKS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_BETTERLEAKS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/betterleaks_1.10.1_linux_arm64.tar.gz" https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/betterleaks_1.10.1_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/betterleaks_1.10.1_linux_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/betterleaks_2.0.3_linux_arm64.tar.gz" https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/betterleaks_2.0.3_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/betterleaks_2.0.3_linux_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -331,9 +415,9 @@ NATIVE_LINTERS: [REPOSITORY_BETTERLEAKS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_BETTERLEAKS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/betterleaks_1.10.1_darwin_x64.tar.gz" https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_darwin_x64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/betterleaks_1.10.1_darwin_x64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/betterleaks_1.10.1_darwin_x64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/betterleaks_2.0.3_darwin_x64.tar.gz" https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_darwin_x64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/betterleaks_2.0.3_darwin_x64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/betterleaks_2.0.3_darwin_x64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -342,9 +426,9 @@ NATIVE_LINTERS: [REPOSITORY_BETTERLEAKS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_BETTERLEAKS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/betterleaks_1.10.1_darwin_arm64.tar.gz" https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_darwin_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/betterleaks_1.10.1_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/betterleaks_1.10.1_darwin_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/betterleaks_2.0.3_darwin_arm64.tar.gz" https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_darwin_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/betterleaks_2.0.3_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/betterleaks_2.0.3_darwin_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -353,9 +437,59 @@ NATIVE_LINTERS: [REPOSITORY_BETTERLEAKS]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_BETTERLEAKS"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/betterleaks_1.10.1_windows_x64.zip" https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_windows_x64.zip &&
-      unzip -q "$INSTALL_DIR/betterleaks_1.10.1_windows_x64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/betterleaks_1.10.1_windows_x64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/betterleaks_2.0.3_windows_x64.zip" https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_windows_x64.zip &&
+      unzip -q "$INSTALL_DIR/betterleaks_2.0.3_windows_x64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/betterleaks_2.0.3_windows_x64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
+
+
+## Known errors and resolutions
+
+When this linter fails for a known non-lint reason (remote service unavailable, malformed config, missing credentials, etc.), MegaLinter detects the pattern below in the linter output and surfaces the matching guidance.
+
+### REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG
+
+**Detection pattern (regex):**
+
+```text
+unknown configuration fields: 
+```
+
+**Resolution guidance:**
+
+```text
+The betterleaks configuration uses properties that do not exist in betterleaks v2, like the `allowlist` of betterleaks v1 and gitleaks.
+Resolution: replace them by `prefilter` and `filter` expressions, see https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks
+```
+
+### REPOSITORY_BETTERLEAKS_ERROR_V1_ARGUMENT
+
+**Detection pattern (regex):**
+
+```text
+unknown flag --(verbose|log-opts|report-|baseline-path|no-git|enable-rule|validation|gitleaks-ignore-path|ignore-gitleaks-allow|timeout)
+```
+
+**Resolution guidance:**
+
+```text
+REPOSITORY_BETTERLEAKS_ARGUMENTS contains an argument that does not exist in betterleaks v2.
+Resolution: remove or replace it, see https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks
+```
+
+### REPOSITORY_BETTERLEAKS_ERROR_V1_IGNORE_FILE
+
+**Detection pattern (regex):**
+
+```text
+warning: .*:[0-9]+: .*; entry ignored
+```
+
+**Resolution guidance:**
+
+```text
+Some entries of the betterleaks ignore file are not valid: betterleaks v2 only accepts fingerprints of secrets, not `file:rule:line` entries.
+Resolution: create the new entries with `printf '%s' "$SECRET" | betterleaks fingerprint`
+```
 

@@ -29,7 +29,6 @@ import logging
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -38,6 +37,7 @@ from time import perf_counter
 import yaml
 from megalinter import (
     config,
+    linter_processes,
     pre_post_factory,
     remote_fetch,
     sarif_builder,
@@ -78,12 +78,15 @@ class Linter:
     TEMPLATES_DIR = "/action/lib/.automation/"
     # Native mode (MegaLinter without Docker): toolchain of the installed linter
     native_toolchain = None
+    # Prefix of a file holding arguments, one per line, that the tool reads (ex: @)
+    cli_arguments_file_prefix = None
     # Windows: state of a list of files too long for the command line
     windows_launch_failed = False
-    windows_files_not_linted = ()
-    windows_truncation_message = None
+    windows_batches: tuple[tuple[int, str], ...] = ()
     # Token variables removed from the linter environment when MegaLinter hides them
     hidden_token_variables: tuple[str, ...] = GITHUB_TOKEN_VARIABLES
+    # SARIF levels counted as errors when the linter fails
+    cli_lint_errors_levels: tuple[str, ...] | list[str] = (sarif_builder.LEVEL_ERROR,)
 
     # Constructor: Initialize Linter instance with name and config variables
     def __init__(self, params=None, linter_config=None):
@@ -179,11 +182,15 @@ class Linter:
         self.last_return_code = None
         self.no_config_if_fix = False
         self.cli_lint_extra_args = []  # Extra arguments to send to cli every time
+        # Replaces DEFAULT_LINTER_TIMEOUT_SECONDS for a linter that needs more time
+        self.cli_lint_timeout_seconds = DEFAULT_LINTER_TIMEOUT_SECONDS
         # Native mode: arguments enabling the linter's own cache ({{LINTER_CACHE_DIR}})
         self.cli_lint_cache_args = []
         # Native mode: the files linted without any problem are not linted again while
         # unchanged ({config_files: [...]}: files the linter finds by itself)
         self.native_results_cache = None
+        # False only when no configuration of the repository can make the linter run code
+        self.can_run_repository_code = True
         # Native mode: True when this run is the first one of the installed linter, which
         # is much slower than the next ones (fresh install being scanned and compiled)
         self.native_first_run = None
@@ -511,6 +518,7 @@ class Linter:
             # Runtime items
             self.files = []
             self.try_fix = False
+            self.output_incomplete = False
             self.status = "success"
             self.stdout = None
             self.stdout_human = None
@@ -701,6 +709,30 @@ class Linter:
             )
         )
 
+    # An analyzed repository that is not trusted chooses only its own files: a linter shows, and
+    # the reports contain, a part of the configuration file it reads
+    def can_use_repository_file(self, path, option):
+        if (
+            config.repository_commands_allowed()
+            or config.is_inside_repository(path, self.workspace)
+            # Files of MegaLinter
+            or config.is_inside_folder(path, self.default_rules_location)
+            or (option is not None and option in os.environ)
+            or (
+                self.rules_path_from_environment()
+                and os.path.abspath(path).startswith(
+                    os.path.abspath(self.linter_rules_path) + os.path.sep
+                )
+            )
+        ):
+            return True
+        logging.warning(
+            f"[native] {self.name}: {path} ignored, as it is outside of the repository. Set "
+            "LINTER_RULES_PATH in the environment, or trust the repository with "
+            "--trust-repo-commands, to use it"
+        )
+        return False
+
     # Rules path as the user wrote it: relative to the repository when inside it
     def describe_rules_path(self):
         rules_path = os.path.abspath(self.linter_rules_path)
@@ -806,7 +838,13 @@ class Linter:
                 ),
             )
             self.config_file = next(
-                (path for path in config_candidates if os.path.isfile(path)), None
+                (
+                    path
+                    for path in config_candidates
+                    if os.path.isfile(path)
+                    and self.can_use_repository_file(path, config_name_option)
+                ),
+                None,
             )
             if self.config_file is None:
                 # The bundled configuration has a single name, with an
@@ -821,6 +859,11 @@ class Linter:
                     self.config_file = native_path
                 elif os.path.isfile(default_path):
                     self.config_file = default_path
+                # The name is chosen by the repository: it can contain "../"
+                if self.config_file is not None and not self.can_use_repository_file(
+                    self.config_file, config_name_option
+                ):
+                    self.config_file = None
             # A configuration file named by the user but found nowhere would be
             # silently ignored: the linter would run with its own defaults
             if (
@@ -915,6 +958,10 @@ class Linter:
                 self.ignore_file = (
                     self.default_rules_location + os.path.sep + self.ignore_file_name
                 )
+            if self.ignore_file is not None and not self.can_use_repository_file(
+                self.ignore_file, self.name + "_IGNORE_FILE"
+            ):
+                self.ignore_file = None
             # Set ignore file label if not set by remote rule
             if self.ignore_file is not None and self.ignore_file_label is None:
                 self.ignore_file_label = self.ignore_file.replace(
@@ -934,7 +981,7 @@ class Linter:
                     if len(self.supported_cli_lint_modes) > 0
                     else [self.descriptor_cli_lint_mode]
                 )
-                raise ValueError(
+                raise config.ConfigurationError(
                     f"[Configuration] {self.name}_CLI_LINT_MODE is set to "
                     f"'{cli_lint_mode_config}', which is not supported by {self.name}. "
                     f"Supported lint mode(s): {', '.join(supported_modes)}"
@@ -943,13 +990,13 @@ class Linter:
 
         # Include regex :try first NAME + _FILTER_REGEX_INCLUDE, then LANGUAGE + _FILTER_REGEX_INCLUDE
         if config.exists(self.request_id, self.name + "_FILTER_REGEX_INCLUDE"):
-            self.filter_regex_include = config.get(
+            self.filter_regex_include = utils.get_regex_filter(
                 self.request_id, self.name + "_FILTER_REGEX_INCLUDE"
             )
         elif config.exists(
             self.request_id, self.descriptor_id + "_FILTER_REGEX_INCLUDE"
         ):
-            self.filter_regex_include = config.get(
+            self.filter_regex_include = utils.get_regex_filter(
                 self.request_id, self.descriptor_id + "_FILTER_REGEX_INCLUDE"
             )
 
@@ -990,8 +1037,8 @@ class Linter:
 
         # Disable errors for this linter NAME + _DISABLE_ERRORS, then LANGUAGE + _DISABLE_ERRORS
         if config.get(self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN"):
-            self.disable_errors_if_less_than = int(
-                config.get(self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN")
+            self.disable_errors_if_less_than = config.get_int(
+                self.request_id, self.name + "_DISABLE_ERRORS_IF_LESS_THAN"
             )
         if self.disable_errors_if_less_than is not None:
             self.disable_errors = False
@@ -1025,18 +1072,18 @@ class Linter:
             self.disable_errors = True
         # Exclude regex: descriptor level
         if config.exists(self.request_id, self.descriptor_id + "_FILTER_REGEX_EXCLUDE"):
-            self.filter_regex_exclude_descriptor = config.get(
+            self.filter_regex_exclude_descriptor = utils.get_regex_filter(
                 self.request_id, self.descriptor_id + "_FILTER_REGEX_EXCLUDE"
             )
         # Exclude regex: linter level
         if config.exists(self.request_id, self.name + "_FILTER_REGEX_EXCLUDE"):
-            self.filter_regex_exclude_linter = config.get(
+            self.filter_regex_exclude_linter = utils.get_regex_filter(
                 self.request_id, self.name + "_FILTER_REGEX_EXCLUDE"
             )
 
     # Resolve the maximum lint command duration from <LINTER_KEY>_TIMEOUT_SECONDS,
     # falling back to the global LINTER_TIMEOUT_SECONDS, then to
-    # DEFAULT_LINTER_TIMEOUT_SECONDS (300). An explicit 0 disables the timeout
+    # cli_lint_timeout_seconds of the descriptor (300 when not declared). An explicit 0 disables the timeout
     # entirely (for repositories that legitimately need very long linter runs).
     # An invalid value (not a positive integer or 0) is ignored with a warning,
     # and the next variable in the list is tried
@@ -1063,8 +1110,12 @@ class Linter:
                 self.timeout_seconds = timeout_value
             self.timeout_config_var = timeout_var
             return
-        self.timeout_seconds = DEFAULT_LINTER_TIMEOUT_SECONDS
-        self.timeout_config_var = "LINTER_TIMEOUT_SECONDS (default)"
+        self.timeout_seconds = self.cli_lint_timeout_seconds
+        self.timeout_config_var = (
+            "LINTER_TIMEOUT_SECONDS (default)"
+            if self.timeout_seconds == DEFAULT_LINTER_TIMEOUT_SECONDS
+            else f"{self.name}_TIMEOUT_SECONDS (default)"
+        )
 
     # If linter is activated only if some file is found, and config file has been overridden
     # ->  add it to the files to check
@@ -1132,6 +1183,11 @@ class Linter:
             results_cache = ResultsCache(self)
             self.files = results_cache.select_files_to_lint(all_files)
 
+        # Results of the previous run: they would be taken for the ones of this run when the
+        # linter has nothing to lint, or writes no SARIF by itself
+        if self.output_sarif is True:
+            self.remove_file(self.get_sarif_output_file())
+
         # Lint each file one by one
         if self.cli_lint_mode == "file":
             index = 0
@@ -1182,18 +1238,29 @@ class Linter:
             return_code, stdout = self.process_linter()
             self.stdout = stdout
             # Count warnings regardless of return code
-            self.total_number_warnings += self.get_total_number_warnings(stdout)
+            self.total_number_warnings += sum(
+                self.get_total_number_warnings(output)
+                for output in self.outputs_to_count(stdout)
+            )
             if return_code != 0:
                 self.status = "warning" if self.disable_errors is True else "error"
                 self.return_code = 0 if self.disable_errors is True else 1
                 self.number_errors += 1
-                self.total_number_errors += self.get_total_number_errors(stdout)
-            elif self.total_number_warnings > 0 or self.windows_files_not_linted:
+                self.total_number_errors += sum(
+                    self.get_total_number_errors(output)
+                    for output in self.outputs_to_count(stdout, only_failed=True)
+                )
+            elif self.total_number_warnings > 0:
                 self.status = "warning"
             if results_cache is not None:
-                if return_code == 0 and self.total_number_warnings == 0:
+                if (
+                    return_code == 0
+                    and self.total_number_warnings == 0
+                    and self.output_incomplete is False
+                ):
                     results_cache.record_successful_run(self.files, stdout)
-                else:
+                # A stopped linter did not check the files its output does not name
+                elif self.output_incomplete is False:
                     results_cache.record_files_absent_from_output(self.files, stdout)
             # Build result for list of files
             if self.cli_lint_mode == "list_of_files":
@@ -1203,10 +1270,7 @@ class Linter:
             self.update_files_lint_results(
                 results_cache.unchanged_files, 0, "success", "", 0, 0
             )
-            not_linted = set(self.windows_files_not_linted)
-            self.files = [file for file in all_files if file not in not_linted]
-            if len(not_linted) > 0:
-                self.files_number = len(self.files)
+            self.files = all_files
             try:
                 results_cache.save()
             except OSError as e:
@@ -1424,6 +1488,10 @@ class Linter:
             lint_all_other_linters_files=self.lint_all_other_linters_files,
             workspace=self.workspace,
         )
+        # A file name must not be read as an option, or as a file of arguments
+        self.files = [
+            f"./{file}" if file.startswith(("-", "@")) else file for file in self.files
+        ]
         self.files_number = len(self.files)
         logging.debug(
             f"{self.name} linter kept {self.files_number} files after applying linter filters:"
@@ -1445,26 +1513,25 @@ class Linter:
         self.files = safe_files
         self.files_number = len(self.files)
 
+    def remove_file(self, file):
+        if file is not None and os.path.isfile(file):
+            os.remove(file)
+
     # lint a single file or whole project
     def process_linter(self, file=None):
-        # Remove previous run SARIF file if necessary
-        if self.sarif_output_file is not None and os.path.isfile(
-            self.sarif_output_file
-        ):
-            os.remove(self.sarif_output_file)
+        self.remove_file(self.sarif_output_file)
         # Build command using method locally defined on Linter class
         command = self.build_lint_command(file)
-        if file is None:
-            command = self.fit_files_in_windows_limit(command)
+        if file is None and self.is_too_long_for_windows(command):
+            return self.process_linter_in_batches(command)
         # Output command if debug mode
         logging.debug(f"[{self.linter_name}] command: {str(command)}")
         # Run command via CLI
         self.stdout_human = None
         return_code, return_output = self.execute_lint_command(command)
         if self.windows_launch_failed:
-            return_code, return_output = self.retry_with_fewer_files(
-                command, return_code, return_output
-            )
+            self.lint_command_log.pop()
+            return self.process_linter_in_batches(command)
         logging.debug(
             f"[{self.linter_name}] result: {str(return_code)} {return_output}"
         )
@@ -1474,11 +1541,12 @@ class Linter:
             # The log of the file is the readable version of its SARIF
             if self.stdout_human:
                 return_output = self.stdout_human
+        # Some linter classes compute their own return code
+        self.last_return_code = return_code
         return return_code, return_output
 
-    # Windows: a linter always runs in one command. When no route can pass all its
-    # files, native mode lints the ones that fit and says which ones were left out
-    def fit_files_in_windows_limit(self, command):
+    # Windows: no route can pass all the files to the tool in one command
+    def is_too_long_for_windows(self, command):
         if (
             sys.platform != "win32"
             or self.cli_lint_mode != "list_of_files"
@@ -1486,14 +1554,15 @@ class Linter:
             or len(subprocess.list2cmdline(command))
             <= long_command.WINDOWS_SCRIPT_COMMAND_LINE_MAX_CHARS
         ):
-            return command
+            return False
         executable = self.find_windows_executable(command)
-        if executable is None:
-            return command
-        route = long_command.find_route([executable, *command[1:]])
-        if route != long_command.ROUTE_TOO_LONG:
-            return command
-        return self.truncate_files_to_windows_limit(command, executable)
+        return (
+            executable is not None
+            and long_command.find_route(
+                [executable, *command[1:]], self.cli_arguments_file_prefix
+            )
+            == long_command.ROUTE_TOO_LONG
+        )
 
     def find_windows_executable(self, command):
         return shutil.which(
@@ -1501,97 +1570,107 @@ class Linter:
             path=self.native_search_path(getattr(self, "_cached_subprocess_env", None)),
         )
 
-    def truncate_files_to_windows_limit(self, command, executable):
-        if not is_native_mode(self.request_id) or len(self.files) < 2:
-            self.report_windows_command_limit()
-            return command
+    # Windows: lints all the files with as many commands as needed, one after the other,
+    # and gathers their results as if there was a single one
+    def process_linter_in_batches(self, command):
+        executable = self.find_windows_executable(command) or command[0]
+        max_chars = long_command.max_chars_for(executable)
         all_files = self.files
-        fitted_command, kept = self.shrink_files(
-            command, executable, long_command.max_chars_for(executable)
+        remaining = list(all_files)
+        batches = []
+        human_outputs = []
+        incomplete = False
+        while len(remaining) > 0 and not incomplete:
+            batch_command, batch_size = self.build_batch_command(
+                remaining, executable, max_chars
+            )
+            if batch_command is None:
+                self.files = all_files
+                batches.append((1, self.report_windows_command_limit()))
+                human_outputs.append(None)
+                break
+            self.remove_file(self.sarif_output_file)
+            self.stdout_human = None
+            self.windows_launch_failed = False
+            return_code, output = self.execute_lint_command(batch_command)
+            if self.windows_launch_failed:
+                # The tool started, but not the program it wraps, which can receive a
+                # longer command (ex: nbqa adds temporary paths)
+                self.lint_command_log.pop()
+                max_chars //= 2
+                if max_chars < long_command.WINDOWS_MIN_RETRY_CHARS:
+                    max_chars = 0
+                continue
+            if self.output_sarif is True:
+                self.merge_file_sarif()
+            batches.append((return_code, output))
+            human_outputs.append(self.stdout_human)
+            remaining = remaining[batch_size:]
+            # Timeout or interruption: the other batches would have the same one
+            incomplete = self.output_incomplete or linter_processes.INTERRUPTED.is_set()
+        # Interrupted between two commands: files are not linted, that is not a success
+        if len(remaining) > 0 and all(code == 0 for code, _output in batches):
+            batches.append((130, f"[{self.linter_name}] Not run: interrupted"))
+            human_outputs.append(None)
+        self.files = all_files
+        self.windows_launch_failed = False
+        self.output_incomplete = incomplete or len(remaining) > 0
+        self.windows_batches = tuple(batches)
+        self.write_merged_sarif()
+        if len(remaining) == 0:
+            self.log_linter_notice(
+                f"[{self.linter_name}] Windows command line limit: {len(all_files)} "
+                f"files linted with {len(batches)} commands"
+            )
+        outputs = [output for _return_code, output in batches]
+        # "" is the human output of a command that found nothing
+        texts = [
+            output if human is None else human
+            for human, output in zip(human_outputs, outputs)
+        ]
+        self.stdout_human = (
+            "\n".join(text for text in texts if text)
+            if any(human is not None for human in human_outputs)
+            else None
         )
-        if fitted_command is None or len(kept) == len(all_files):
-            self.files = all_files
-            self.report_windows_command_limit()
-            return command
-        self.record_files_not_linted(all_files, kept)
-        return fitted_command
+        # The most severe one: 1 is often lint errors, and above a failure of the tool
+        self.last_return_code = max((code for code, _output in batches), key=abs)
+        return self.last_return_code, "\n".join(outputs)
 
-    # Removes files from the end of the list until the command fits in max_chars
-    def shrink_files(self, command, executable, max_chars):
-        kept = list(self.files)
-        fitted_command = command
-        while len(kept) > 1:
+    # Command linting the first files, as many as max_chars allows: self.files are the
+    # ones it contains. The command is None when even a single file does not fit
+    def build_batch_command(self, files, executable, max_chars):
+        kept = []
+        chars = 0
+        for file in files:
+            chars += len(subprocess.list2cmdline([file])) + 1
+            if len(kept) > 0 and chars > max_chars:
+                break
+            kept.append(file)
+        while True:
+            self.files = list(kept)
+            command = self.build_lint_command()
             overflow = (
-                len(subprocess.list2cmdline([executable, *fitted_command[1:]]))
-                - max_chars
+                len(subprocess.list2cmdline([executable, *command[1:]])) - max_chars
             )
             if overflow <= 0:
-                break
+                return command, len(kept)
+            if len(kept) == 1:
+                return None, 0
             removed_chars = 0
             while len(kept) > 1 and removed_chars < overflow:
                 removed_chars += len(subprocess.list2cmdline([kept.pop()])) + 1
-            self.files = list(kept)
-            fitted_command = self.build_lint_command()
-        if len(subprocess.list2cmdline([executable, *fitted_command[1:]])) > max_chars:
-            return None, kept
-        return fitted_command, kept
 
-    def record_files_not_linted(self, all_files, kept):
-        self.windows_files_not_linted = all_files[len(kept) :]
-        self.files_number = len(kept)
-        not_linted_file = self.write_report_generated_file(
-            f"{self.name}-files-not-linted.txt", self.windows_files_not_linted
-        )
-        self.windows_truncation_message = (
-            f"[{self.linter_name}] Windows command line limit: linted {len(kept)} of "
-            f"{len(all_files)} files. {len(self.windows_files_not_linted)} files were "
-            f"NOT linted, they are listed in {not_linted_file}. Lint fewer files with "
-            "FILTER_REGEX_EXCLUDE, or use Docker to lint them all"
-        )
-        self.log_linter_notice(self.windows_truncation_message)
-        self.tips.append(
-            {
-                "category": "windows_command_line",
-                "message": self.windows_truncation_message,
-            }
-        )
-
-    # The tool started, but could not start the program it wraps with all the files.
-    # That program can receive a longer command than the tool (ex: nbqa adds temporary
-    # paths), so the list is halved until it starts
-    def retry_with_fewer_files(self, command, return_code, return_output):
-        self.windows_launch_failed = False
-        executable = self.find_windows_executable(command)
-        if (
-            executable is None
-            or not is_native_mode(self.request_id)
-            or len(self.files) < 2
-        ):
-            self.report_windows_command_limit()
-            return return_code, return_output
-        all_files = self.files
-        max_chars = long_command.max_chars_for(executable)
-        while max_chars >= long_command.WINDOWS_MIN_RETRY_CHARS:
-            files_before = len(self.files)
-            fitted_command, kept = self.shrink_files(command, executable, max_chars)
-            max_chars //= 2
-            if fitted_command is None or len(kept) == files_before:
-                continue
-            command = fitted_command
-            self.lint_command_log.pop()
-            if self.sarif_output_file is not None and os.path.isfile(
-                self.sarif_output_file
-            ):
-                os.remove(self.sarif_output_file)
-            self.stdout_human = None
-            return_code, return_output = self.execute_lint_command(fitted_command)
-            if not self.windows_launch_failed:
-                self.record_files_not_linted(all_files, kept)
-                return return_code, return_output
-            self.windows_launch_failed = False
-        self.files = all_files
-        self.report_windows_command_limit()
-        return return_code, return_output
+    # Outputs whose errors and warnings are added up. The SARIF file already holds the
+    # results of all the commands
+    def outputs_to_count(self, stdout, only_failed=False):
+        if len(self.windows_batches) == 0 or self.output_sarif is True:
+            return [stdout]
+        return [
+            output
+            for return_code, output in self.windows_batches
+            if return_code != 0 or only_failed is False
+        ]
 
     # No file could be linted: that must fail the run, even for a non-blocking linter
     def report_windows_command_limit(self):
@@ -1604,9 +1683,10 @@ class Linter:
         self.tips.append({"category": "windows_command_line", "message": message})
         self.disable_errors = False
         self.disable_errors_if_less_than = None
+        return message
 
     def run_windows_lint_subprocess(self, command, subprocess_env, cwd):
-        route = long_command.find_route(command)
+        route = long_command.find_route(command, self.cli_arguments_file_prefix)
         if route in (long_command.ROUTE_DIRECT, long_command.ROUTE_TOO_LONG):
             return_code, return_stdout = self._run_lint_subprocess(
                 command, {"env": subprocess_env, "cwd": cwd}
@@ -1620,7 +1700,12 @@ class Linter:
         # A background process of the tool can keep the folder open after the run
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             launch_command, launch_env = long_command.build_launch(
-                route, command, subprocess_env, folder, self.files
+                route,
+                command,
+                subprocess_env,
+                folder,
+                self.files,
+                self.cli_arguments_file_prefix,
             )
             return_code, return_stdout = self._run_lint_subprocess(
                 launch_command, {"env": launch_env, "cwd": cwd}
@@ -1661,6 +1746,7 @@ class Linter:
                 self.native_toolchain,
                 self.request_id,
                 self.unsecured_env_variables,
+                isolated=self.can_run_repository_code is False,
             )
         # A token hidden by MegaLinter reaches the tool as "HIDDEN_BY_MEGALINTER": sent to
         # GitHub, it gets a 401 (zizmor online audits, tflint --init plugin downloads).
@@ -1770,15 +1856,16 @@ class Linter:
     # A plain subprocess timeout only kills the direct child: linters like
     # checkov spawn worker sub-processes (and git cat-file children) that
     # would survive the kill and keep the stall alive inside the container.
-    # On POSIX (MegaLinter always runs inside Linux containers), the child is
-    # started in its own process group (start_new_session=True) and the whole
-    # group is killed with SIGKILL when the timeout fires. On other platforms
-    # (local dev/test runs), only the direct child is killed.
+    # On POSIX, the child is started in its own process group
+    # (start_new_session=True) and the whole group is killed with SIGKILL when
+    # the timeout fires. On Windows (native mode), taskkill stops the whole tree.
     # Returns (return_code, cleaned stdout); return code 124 (GNU timeout
     # convention) on timeout, with whatever partial output is available
     def _run_lint_subprocess(self, command, subprocess_kwargs):
         timeout_seconds = self.timeout_seconds
-        if timeout_seconds is None:
+        # The git hooks must be able to stop every linter, also without timeout: an
+        # interrupted run puts the unstaged changes of the user back
+        if timeout_seconds is None and not utils.is_git_hook():
             # No timeout configured (default): keep the historical
             # subprocess.run call, with no behavior change
             process = subprocess.run(
@@ -1793,27 +1880,26 @@ class Linter:
         use_process_group = os.name == "posix"
         if use_process_group:
             subprocess_kwargs = {**subprocess_kwargs, "start_new_session": True}
-        process = subprocess.Popen(
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            **subprocess_kwargs,
+        process = linter_processes.start(
+            lambda: subprocess.Popen(
+                command,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                **subprocess_kwargs,
+            )
         )
+        if process is None:
+            return 130, f"[{self.linter_name}] Not run: MegaLinter was interrupted"
         try:
             stdout, _ = process.communicate(timeout=timeout_seconds)
+            linter_processes.forget(process)
+            self.output_incomplete = linter_processes.INTERRUPTED.is_set()
             return process.returncode, utils.clean_string(stdout, not self.is_formatter)
         except subprocess.TimeoutExpired:
-            if use_process_group:
-                try:
-                    # The process group id is the pid of the group leader:
-                    # kill the leader and all its descendants at once.
-                    # getattr: signal.SIGKILL is missing on Windows, and this
-                    # module must stay importable and testable everywhere
-                    os.killpg(process.pid, getattr(signal, "SIGKILL", 9))
-                except (ProcessLookupError, PermissionError, OSError):
-                    process.kill()
-            else:
-                process.kill()
+            self.output_incomplete = True
+            # Forgotten only once killed: an interruption meanwhile must wait for its end
+            linter_processes.kill(process)
+            linter_processes.forget(process)
             # Collect whatever the linter wrote before being killed. All
             # writers are dead so the pipe closes quickly; keep a bound anyway
             try:
@@ -2151,8 +2237,12 @@ class Linter:
     def before_lint_files(self):
         pass
 
-    # Writes the SARIF merged from the results of each file (linter in file lint mode)
     def after_lint_files(self):
+        self.write_merged_sarif()
+
+    # Writes the SARIF merged from the results of each file (linter in file lint mode),
+    # or of each command
+    def write_merged_sarif(self):
         if self.merged_sarif is not None:
             with open(self.sarif_output_file, "w", encoding="utf-8") as sarif_file:
                 json.dump(self.merged_sarif, sarif_file, sort_keys=True, indent=2)
@@ -2892,19 +2982,40 @@ class Linter:
         )
         return exclude_file
 
+    def get_sarif_output_file(self):
+        return self.report_folder + os.sep + "sarif" + os.sep + self.name + ".sarif"
+
     # Manage SARIF arguments
     def get_sarif_arguments(self):
         if self.can_output_sarif is True and self.output_sarif is True:
-            self.sarif_output_file = (
-                self.report_folder + os.sep + "sarif" + os.sep + self.name + ".sarif"
-            )
+            self.sarif_output_file = self.get_sarif_output_file()
             os.makedirs(os.path.dirname(self.sarif_output_file), exist_ok=True)
             self.cli_sarif_args = self.replace_vars(self.cli_sarif_args)
             return self.cli_sarif_args
         return []
 
+    # Mandatory for the active linters of MegaLinter: a linter that finds nothing to count
+    # says so with single_error
+    def can_count_errors(self) -> bool:
+        linter_class = type(self)
+        if linter_class.get_total_number_errors is not Linter.get_total_number_errors:
+            return True
+        if self.cli_lint_errors_count in ("regex_number", "regex_count", "regex_sum"):
+            return self.cli_lint_errors_regex is not None
+        if self.cli_lint_errors_count == "sarif_conversion":
+            return (
+                self.sarif_text_regex is not None
+                or self.sarif_unified_diff is True
+                or linter_class.convert_output_to_sarif
+                is not Linter.convert_output_to_sarif
+            )
+        return self.cli_lint_errors_count is not None
+
     # Find number of errors in linter stdout log
     def get_total_number_errors(self, stdout: str):
+        # Nothing to count in the log nor in the SARIF: a failure is one error
+        if self.cli_lint_errors_count == "single_error":
+            return 0 if self.status == "success" else 1
         total_errors = self.get_result_count(
             stdout, "error", "cli_lint_errors_count", "cli_lint_errors_regex"
         )
@@ -2950,6 +3061,9 @@ class Linter:
         # Count using SARIF output file
         if self.output_sarif is True:
             return self.get_sarif_result_count(stdout, level)
+        # Count the results of the conversion of the linter log to SARIF
+        elif self.cli_lint_errors_count == "sarif_conversion":
+            return self.get_converted_result_count(stdout, level)
         # Get number with a single regex. Used when linter prints out Found _ errors/warnings
         elif getattr(self, count_property) == "regex_number":
             reg = self.get_regex(getattr(self, regex_property))
@@ -2964,7 +3078,10 @@ class Linter:
         # Sum of all numbers found in linter logs with a regex.
         # Found when each file prints out total number of errors or warnings
         elif getattr(self, count_property) == "regex_sum":
-            reg = self.get_regex(self.cli_lint_errors_regex)
+            # A plugin may count its warnings with its errors regex only
+            reg = self.get_regex(
+                getattr(self, regex_property) or self.cli_lint_errors_regex
+            )
             matches = re.findall(reg, utils.normalize_log_string(stdout))
             total_result = sum(int(m) for m in matches)
         # Count all lines of the linter log
@@ -2990,6 +3107,32 @@ class Linter:
             else:
                 logging.warning("Unable to find results in:" + stdout)
         return total_result
+
+    # The warnings of a successful run are only counted with SARIF_REPORTER: most of the
+    # converted linters report them on every run, which would never be a success anymore
+    def get_converted_result_count(self, stdout: str, level: str):
+        if level == sarif_builder.LEVEL_WARNING and self.last_return_code in (0, None):
+            return 0
+        sarif_log = self.convert_output_to_sarif(stdout)
+        if sarif_log is None:
+            return 0
+        return sum(
+            self.get_counted_level(result["level"]) == level
+            for run in sarif_log.runs
+            for result in run.results
+        )
+
+    # Level under which a SARIF result is counted. When a linter fails because of its
+    # warnings or notes too (cli_lint_errors_levels), they are errors
+    def get_counted_level(self, result_level: str) -> str:
+        if result_level == sarif_builder.LEVEL_ERROR or (
+            result_level in self.cli_lint_errors_levels
+            and self.last_return_code not in (0, None)
+        ):
+            return sarif_builder.LEVEL_ERROR
+        # "note" and "none" levels are counted as warnings
+        # https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html#_Toc141790898
+        return sarif_builder.LEVEL_WARNING
 
     def get_sarif_result_count(self, stdout: str, level: str):
         total_result = 0
@@ -3030,29 +3173,13 @@ class Linter:
                 for result in run["results"]:
                     if utils_sarif.is_suppressed(result):
                         continue
-                    count_results = False
-
-                    if "level" in result:
-                        # Check if the level matches. Otherwise, if the level to be checked is "warning",
-                        # counts them as if they were to cover "note" and "none" levels
-                        # https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html#_Toc141790898
-                        if result["level"] == level or (
-                            result["level"] not in ["error", "warning"]
-                            and level == "warning"
-                        ):
-                            count_results = True
-                    elif (
-                        "ruleId" in result
-                        and result["ruleId"] in rule_default_level_map
-                        and rule_default_level_map[result["ruleId"]] == level
-                    ):
-                        count_results = True
-                    # If the level property does not exist, the default value is warning
+                    # If the level property does not exist, the default value is the one
+                    # of the rule, then warning
                     # https://json.schemastore.org/sarif-2.1.0.json
-                    elif level == "warning":
-                        count_results = True
-
-                    if count_results is True:
+                    result_level = result.get("level") or rule_default_level_map.get(
+                        result.get("ruleId"), sarif_builder.LEVEL_WARNING
+                    )
+                    if self.get_counted_level(result_level) == level:
                         # A result may have no location (ex: roslynator compiler diagnostics)
                         total_result += (
                             len(result["locations"]) if "locations" in result else 1

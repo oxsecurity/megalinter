@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 import yaml
-from megalinter import plugin_audit, plugin_factory, utilstest
+from megalinter import cli, config, plugin_audit, plugin_factory, utilstest
 from megalinter.native.lock import LOCK_FORMAT_VERSION, compute_spec_hash
 from megalinter.native.resolve import NativeLinterSpec, resolve_native_install
 
@@ -57,6 +57,15 @@ def audit_complete_variant(old, new):
     return plugin_audit.audit_plugin(
         entry("complete", COMPLETE_URL), get=fake_get({COMPLETE_URL: (200, text)})
     )
+
+
+def write_complete_plugin(root, text):
+    folder = os.path.join(root, "mega-linter-plugin-complete")
+    os.mkdir(folder)
+    path = os.path.join(folder, "complete.megalinter-descriptor.yml")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return path
 
 
 def complete_lock(descriptor_text, spec_hash=None):
@@ -290,7 +299,7 @@ class plugin_audit_test(unittest.TestCase):
             mock.patch.object(
                 plugin_factory, "list_plugins", return_value=[COMPLETE_URL]
             ),
-            mock.patch.object(plugin_factory.remote_fetch, "get") as fetch,
+            mock.patch.object(config.remote_fetch, "get") as fetch,
         ):
             fetch.return_value = mock.Mock(status_code=200, content=text.encode())
             os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
@@ -301,6 +310,24 @@ class plugin_audit_test(unittest.TestCase):
             plugin_factory.initialize_plugins("test")
             self.assertTrue(os.path.isfile(os.path.join(folder, name)))
             install.assert_not_called()
+
+    def test_plugin_download_is_retried(self):
+        name = "complete.megalinter-descriptor.yml"
+        text = read_fixture("mega-linter-plugin-complete", name)
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(
+                plugin_factory.utils, "get_descriptor_dir", return_value=folder
+            ),
+            mock.patch.object(config.time, "sleep"),
+            mock.patch.object(config.remote_fetch, "get") as fetch,
+        ):
+            fetch.side_effect = [
+                mock.Mock(status_code=503, content=b""),
+                mock.Mock(status_code=200, content=text.encode()),
+            ]
+            plugin_factory.load_plugin(COMPLETE_URL)
+            self.assertTrue(os.path.isfile(os.path.join(folder, name)))
 
     def test_unreachable_keeps_previous_results(self):
         text = read_fixture(
@@ -400,3 +427,92 @@ class plugin_audit_test(unittest.TestCase):
         )
         self.assertEqual(result["descriptor"], yaml.safe_load(text))
         json.dumps(result, sort_keys=True)
+
+
+class CheckPluginCommandTest(unittest.TestCase):
+    def check(self, *arguments):
+        with self.assertLogs(level="INFO") as logs:
+            exit_code = cli.main(["check-plugin", *arguments])
+        return exit_code, "\n".join(record.getMessage() for record in logs.records)
+
+    def check_complete_variant(self, install):
+        descriptor = yaml.safe_load(
+            read_fixture(
+                "mega-linter-plugin-complete", "complete.megalinter-descriptor.yml"
+            )
+        )
+        linter = descriptor["linters"][0]
+        linter["install"] = install
+        linter["native_install"]["packages"] = ["audit-lint==1.2.3"]
+        with tempfile.TemporaryDirectory() as root:
+            return self.check(write_complete_plugin(root, yaml.safe_dump(descriptor)))
+
+    def test_complete_local_plugin(self):
+        exit_code, output = self.check_complete_variant(
+            {"dockerfile": ["RUN pip install audit-lint==1.2.3"]}
+        )
+        self.assertEqual(exit_code, 0, output)
+        self.assertIn("complete.megalinter-descriptor.yml: ok", output)
+        self.assertNotIn("[required]", output)
+        self.assertNotIn("[error]", output)
+
+    def test_install_not_working_in_a_plugin(self):
+        for install, message in [
+            (
+                {"dockerfile": ["ARG VERSION=1.2.3", "RUN pip install a==${VERSION}"]},
+                "only supports RUN, not ARG",
+            ),
+            ({"pip": ["audit-lint==1.2.3"]}, "install.pip ignored for a plugin"),
+        ]:
+            with self.subTest(message):
+                exit_code, output = self.check_complete_variant(install)
+                self.assertEqual(exit_code, 1)
+                self.assertIn(message, output)
+
+    def test_missing_requirements_fail(self):
+        path = os.path.join(
+            FIXTURES_DIR,
+            "mega-linter-plugin-minimal",
+            "minimal.megalinter-descriptor.yml",
+        )
+        exit_code, output = self.check(f"file://{path}")
+        self.assertEqual(exit_code, 1)
+        self.assertIn("incomplete", output)
+        self.assertIn("[required] MINIMAL_TEST_MINIMAL_LINT: SARIF output", output)
+        self.assertIn("[install] A package is installed without", output)
+
+    def test_wrong_folder_and_file_name(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "plugin.yml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(
+                    read_fixture(
+                        "mega-linter-plugin-complete",
+                        "complete.megalinter-descriptor.yml",
+                    )
+                )
+            exit_code, output = self.check("--json", path)
+        result = json.loads(output)[0]
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(result["status"], "invalid")
+        self.assertEqual(result["required_missing"], ["url"])
+        self.assertEqual(len(result["errors"]), 2)
+
+    def test_stale_local_lock(self):
+        text = read_fixture(
+            "mega-linter-plugin-complete", "complete.megalinter-descriptor.yml"
+        )
+        with tempfile.TemporaryDirectory() as root:
+            path = write_complete_plugin(root, text)
+            with open(plugin_audit.plugin_lock_url(path), "w", encoding="utf-8") as f:
+                json.dump(complete_lock(text, "wrong"), f)
+            result = plugin_audit.audit_local_plugin(path)
+        self.assertEqual(result["lock"], "stale")
+        self.assertEqual(result["status"], "incomplete")
+
+    def test_missing_file(self):
+        exit_code, output = self.check(
+            "mega-linter-plugin-x/x.megalinter-descriptor.yml"
+        )
+        self.assertEqual(exit_code, 1)
+        self.assertIn("unreachable", output)

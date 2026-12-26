@@ -1,7 +1,7 @@
 ---
 name: megalinter-setup
-description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), update MegaLinter configuration or version, change .mega-linter.yml (exclude files or folders from MegaLinter, configure a linter), or says "install megalinter", "setup linting", "add code quality checks", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a MegaLinter custom flavor repository when the user explicitly asks for one.
-argument-hint: "[install|upgrade|native|custom-flavor] [flavor, e.g. python|javascript|all]"
+description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), update MegaLinter configuration or version, change .mega-linter.yml (exclude files or folders from MegaLinter, configure a linter), or says "install megalinter", "setup linting", "add code quality checks", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a MegaLinter custom flavor repository, or creates a MegaLinter plugin (own linter), when the user explicitly asks for one.
+argument-hint: "[install|upgrade|native|custom-flavor|plugin] [flavor, e.g. python|javascript|all]"
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, WebFetch, Skill, AskUserQuestion
 user-invocable: true
 license: MegaLinter by OX Security, Copyright 2026 - https://megalinter.io/
@@ -12,6 +12,8 @@ license: MegaLinter by OX Security, Copyright 2026 - https://megalinter.io/
 Install or upgrade MegaLinter on the current repository. **Always use `npx mega-linter-runner` to scaffold or upgrade the configuration — never write `.mega-linter.yml` or CI workflow files from scratch.** Only refine the generated files afterwards.
 
 **Custom flavor repositories**: if — and only if — the user explicitly asks to create or maintain a **custom MegaLinter flavor** (their own image with just the linters they need, published from a dedicated `megalinter-custom-flavor-*` repository), this is a different job from the install flow below: load `custom-flavor.md` from this skill's directory and follow it instead. Everything else on this page targets a project that *consumes* MegaLinter.
+
+**Plugins**: if — and only if — the user explicitly asks to create or maintain a **MegaLinter plugin** (their own linter, or a tool MegaLinter does not embed, loaded with `PLUGINS`), load `plugin.md` from this skill's directory and follow it instead of the install flow below.
 
 ## 1. Analyze the repository
 
@@ -200,9 +202,14 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
    - **On commit and push**: `megalinter-native-incremental`, plus `megalinter-native-full` on push
    - **No hooks**: skip the rest of this step
 
-   Say before they answer that the hooks run `NATIVE_LINTERS`, **apply fixes** to the committed files, block the commit or push on an error, and that each teammate has to run `pre-commit install` once.
+   Say before they answer that the hooks run `NATIVE_LINTERS`, **apply fixes** to the committed files, block the commit or push on an error, and that each teammate has to install them once.
 
-   If they accept:
+   When the repository has no `.pre-commit-config.yaml` and `<runner> --help` lists `--install-hooks`, use the git hooks of MegaLinter, without the pre-commit framework, then stop here:
+
+   - Run `<runner> --install-hooks` (`<runner> --install-hooks pre-commit pre-push` for the commit and push choice). Each teammate runs it once. When it says that a hook already exists, ask the user before adding `--force`
+   - The hooks skip the linters able to run code of the repository until the user approves it. **Never approve it yourself**: ask the user to review the configuration, then to run `<runner> --approve-repo` in their own terminal
+
+   With an existing `.pre-commit-config.yaml` (or an older runner), use pre-commit:
 
    1. Take the newest `vX.Y.Z` tag, and check that it ships the native hooks:
 

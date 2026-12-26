@@ -377,7 +377,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=packagist depName=vimeo/psalm
-          ARG PHP_VIMEO_PSALM_VERSION=7.31.0
+          ARG PHP_VIMEO_PSALM_VERSION=7.37.0
         - |
           RUN GITHUB_AUTH_TOKEN="$(cat /run/secrets/GITHUB_TOKEN)" && export GITHUB_AUTH_TOKEN && composer global require vimeo/psalm:${PHP_VIMEO_PSALM_VERSION}
     supported_platforms:
@@ -407,6 +407,8 @@ linters:
       - **SARIF Support**: Modern report formats for seamless integration with development tools and platforms
       - **Memory Efficient**: Minimal memory footprint for scanning large PHP projects
       - **Configurable Scanning**: Flexible file inclusion/exclusion patterns and custom validation rules
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "[0-9]+ files?, ([0-9]+) (?:failures?|errors?)"
     can_output_sarif: true
     linter_url: https://github.com/overtrue/phplint
     linter_repo: https://github.com/overtrue/phplint
@@ -498,6 +500,9 @@ linters:
   - class: PhpCsFixerLinter
     linter_name: php-cs-fixer
     name: PHP_PHPCSFIXER
+    cli_lint_errors_count: regex_count
+    # The number is padded to 4 characters: no space before it from the 1000th file
+    cli_lint_errors_regex: '(?m)^ *[0-9]+\) '
     can_output_sarif: true
     cli_sarif_args:
       - "--format=json"

@@ -104,8 +104,8 @@ REMOVED_LINTERS = {
     "REPOSITORY_GITLEAKS": {
         "removed_in": "10.0.0",
         "replacement": "REPOSITORY_BETTERLEAKS",
-        "reason": "Superseded by betterleaks, created by the same author, which"
-        " reads existing .gitleaks.toml and .gitleaksignore files unchanged",
+        "reason": "Superseded by betterleaks, created by the same author."
+        " Its configuration must be converted from .gitleaks.toml",
     },
     "REPOSITORY_KICS": {
         "removed_in": "10.0.0",

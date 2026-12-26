@@ -3,7 +3,8 @@
 # Plugins are maintained by their community authors, not by the MegaLinter team.
 # Using a plugin means trusting its author.
 #
-# Each entry: name, description, docUrl, pluginUrl (descriptor URL), author.
+# Each entry: name, category, description, docUrl, pluginUrl (descriptor URL), author.
+# category: security, code_quality, formats, infrastructure, ai or other
 # Optional:
 # - skip_issue: true   the plugin audit never opens issues on the plugin repository
 # - issueRepo: owner/repo   repository receiving the audit issues (default: the one of pluginUrl)
@@ -11,97 +12,134 @@
 plugins:
   # Jupyfmt
   - name: jupyfmt
+    category: formats
     description: The uncompromising Jupyter notebook formatter
     docUrl: https://github.com/kpj/jupyfmt#mega-linter-integration
     pluginUrl: https://raw.githubusercontent.com/kpj/jupyfmt/master/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml
     author: "[Kim Philipp Jablonski](https://github.com/kpj)"
   # linkcheck
   - name: linkcheck
+    category: formats
     description: Plugin to check and validate markdown links exist and working
     docUrl: https://github.com/shiranr/linkcheck
     pluginUrl: https://raw.githubusercontent.com/shiranr/linkcheck/main/mega-linter-plugin-linkcheck/linkcheck.megalinter-descriptor.yml
     author: "[Shiran Rubin](https://github.com/shiranr)"
   # nitpick
   - name: nitpick
+    category: code_quality
     description: Command-line tool and flake8 plugin to enforce the same settings across multiple language-independent projects
     docUrl: https://github.com/andreoliwa/nitpick#run-as-a-megalinter-plugin
     pluginUrl: https://raw.githubusercontent.com/andreoliwa/nitpick/master/mega-linter-plugin-nitpick/nitpick.megalinter-descriptor.yml
     author: "[W. Augusto Andreoli](https://github.com/andreoliwa)"
   # mustache
   - name: mustache
+    category: infrastructure
     description: Plugin to validate [Logstash](https://www.elastic.co/guide/en/logstash/current/configuration.html) pipeline definition files using [mustache](https://github.com/breml/logstash-config)
     docUrl: https://github.com/one-acre-fund/mega-linter-plugin-logstash
     pluginUrl: https://raw.githubusercontent.com/one-acre-fund/mega-linter-plugin-logstash/main/mega-linter-plugin-logstash/logstash.megalinter-descriptor.yml
     author: "[Yann Jouanique](https://github.com/Yann-J)"
   # salt-lint
   - name: salt-lint
+    category: infrastructure
     description: Checks Salt State files (SLS) for best practices and behavior that could potentially be improved.
     docUrl: https://github.com/ssc-services/mega-linter-plugin-salt
     pluginUrl: https://raw.githubusercontent.com/ssc-services/mega-linter-plugin-salt/main/mega-linter-plugin-salt/salt.megalinter-descriptor.yml
     author: "[Joachim Grimm](https://github.com/grimmjo)"
   # Sergey Kupletsky's (@zavoloklom) docker-compose-linter
   - name: docker-compose-linter
+    category: infrastructure
     description: Plugin to lint docker-compose files
     docUrl: https://github.com/wesley-dean/mega-linter-plugin-dclint/blob/main/README.md
     pluginUrl: https://github.com/wesley-dean/mega-linter-plugin-dclint/blob/main/mega-linter-plugin-dclint/dclint.megalinter-descriptor.yml
     author: "[Wesley Dean](https://github.com/wesley-dean)"
   # TODO Group's (@todogroup) repolinter
   - name: repolinter
+    category: code_quality
     description: Plugin to run TODO Group's repolinter to look for repository best practices (deprecated)
     docUrl: https://github.com/wesley-dean/mega-linter-plugin-repolinter/blob/main/README.md
     pluginUrl: https://github.com/wesley-dean/mega-linter-plugin-repolinter/blob/main/mega-linter-plugin-repolinter/repolinter.megalinter-descriptor.yml
     author: "[Wesley Dean](https://github.com/wesley-dean)"
   # Arista Networks' (@aristanetworks) j2lint
   - name: j2lint
+    category: formats
     description: Plugin to lint Jinja2 files
     docUrl: https://github.com/wesley-dean/mega-linter-plugin-j2lint/blob/main/README.md
     pluginUrl: https://github.com/wesley-dean/mega-linter-plugin-j2lint/blob/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml
     author: "[Wesley Dean](https://github.com/wesley-dean)"
   # YAML Front Matter in Markdown document linting with Yamllint by (@adrienverge)
   - name: fmlint
+    category: formats
     description: Plugin to lint YAML frontmatter in Markdown documents
     docUrl: https://github.com/wesley-dean/mega-linter-plugin-fmlint/blob/main/README.md
     pluginUrl: https://github.com/wesley-dean/mega-linter-plugin-fmlint/blob/main/mega-linter-plugin-fmlint/fmlint.megalinter-descriptor.yml
     author: "[Wesley Dean](https://github.com/wesley-dean)"
   # GNU Awk linting
   - name: gawk
+    category: code_quality
     description: Plugin to lint GNU Awk files
     docUrl: https://github.com/wesley-dean/mega-linter-plugin-gawk/blob/main/README.md
     pluginUrl: https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-gawk/refs/heads/main/mega-linter-plugin-gawk/gawk.megalinter-descriptor.yml
     author: "[Wesley Dean](https://github.com/wesley-dean)"
   # LintLang for AI agent instructions, tool definitions and prompts
   - name: lintlang
+    category: ai
     description: Deterministic offline linter for AI agent instructions, tool definitions and prompt files (AI_LINTLANG)
     docUrl: https://github.com/hermes-labs-ai/lintlang/blob/main/mega-linter-plugin-lintlang/README.md
     pluginUrl: https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
     author: "[Rolando Bosch](https://github.com/roli-lpci)"
   # Blinter for Windows batch files
   - name: blinter
+    category: code_quality
     description: Static analysis linter for Windows batch files (.bat and .cmd)
     docUrl: https://github.com/BatchLang/Blinter/blob/main/docs/MegaLinter.md
     pluginUrl: https://raw.githubusercontent.com/BatchLang/Blinter/main/mega-linter-plugin-blinter/blinter.megalinter-descriptor.yml
     author: "[tboy1337](https://github.com/tboy1337)"
   # glsec for GitLab CI/CD security
   - name: glsec
+    category: security
     description: Static security linter for GitLab CI/CD configuration files (GITLAB_GLSEC)
     docUrl: https://github.com/glsec/glsec#megalinter
     pluginUrl: https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml
     author: "[Nicolai Ehrhardt](https://github.com/predictor2718)"
   # onpush-census for Angular OnPush readiness
   - name: onpush-census
+    category: code_quality
     description: Angular OnPush readiness check, one verdict per component with the line of code behind it, from the [OnPush readiness census](https://frontendatlas.com/research/angular-onpush-readiness) (ANGULAR_ONPUSH_CENSUS)
     docUrl: https://github.com/MuslumYilmaz/onpush-census#megalinter-plugin
     pluginUrl: https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml
     author: "[Müslim Yılmaz](https://github.com/MuslumYilmaz)"
   # compose-lint for Docker Compose security
   - name: compose-lint
+    category: security
     description: Security linter for Docker Compose files (COMPOSE_COMPOSE_LINT)
     docUrl: https://tmatens.github.io/compose-lint/megalinter/
     pluginUrl: https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml
     author: "[Todd Matens](https://github.com/tmatens)"
   # cve-lite-cli for dependency vulnerabilities in lockfiles
   - name: cve-lite-cli
+    category: security
     description: OWASP dependency vulnerability scanner for npm, pnpm, Yarn and Bun lockfiles that prints the upgrade fixing each finding (REPOSITORY_CVE_LITE_CLI)
     docUrl: https://owasp.org/cve-lite-cli/docs/workflow-integration#megalinter
     pluginUrl: https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml
     author: "[Sonu Kapoor](https://github.com/sonukapoor)"
+  # DocFlags documentation CLI verification
+  - name: docflags
+    category: code_quality
+    description: Checks CLI flags in documentation against versioned help catalogs without executing examples (DOCFLAGS_DOCFLAGS)
+    docUrl: https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags
+    pluginUrl: https://raw.githubusercontent.com/KronossAi/docflags/main/mega-linter-plugin-docflags/docflags.megalinter-descriptor.yml
+    author: "[KronossAi](https://github.com/KronossAi)"
+  # raivana for MCP server configs used by AI coding agents
+  - name: raivana
+    category: ai
+    description: Checks the MCP server configs that AI coding agents read from a repository for servers that together give an agent the lethal trifecta for prompt injection, plus plaintext secrets and unpinned packages (REPOSITORY_RAIVANA)
+    docUrl: https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md
+    pluginUrl: https://raw.githubusercontent.com/michaelcgood/raivana/main/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml
+    author: "[Michael Good](https://github.com/michaelcgood)"
+  # minutelint
+  - name: minutelint
+    category: infrastructure
+    description: Finds the GitHub Actions minutes your workflows waste (ACTION_MINUTELINT)
+    docUrl: https://github.com/kundan121/minutelint#install
+    pluginUrl: https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml
+    author: "[Kundan Singh Sorout](https://github.com/kundan121)"

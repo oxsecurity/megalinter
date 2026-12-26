@@ -5,10 +5,10 @@
       "dependencies": {
         "@eslint/js": "10.0.1",
         "@microsoft/eslint-formatter-sarif": "3.1.0",
-        "eslint": "10.16.0",
-        "eslint-config-prettier": "10.1.9",
-        "eslint-plugin-import-x": "4.19.0",
-        "eslint-plugin-jest": "29.17.2",
+        "eslint": "10.17.0",
+        "eslint-config-prettier": "10.2.0",
+        "eslint-plugin-import-x": "4.20.0",
+        "eslint-plugin-jest": "29.17.5",
         "eslint-plugin-n": "18.6.0",
         "eslint-plugin-prettier": "5.5.7",
         "eslint-plugin-promise": "7.3.0",
@@ -28,10 +28,10 @@
           "dependencies": {
             "@eslint/js": "10.0.1",
             "@microsoft/eslint-formatter-sarif": "3.1.0",
-            "eslint": "10.16.0",
-            "eslint-config-prettier": "10.1.9",
-            "eslint-plugin-import-x": "4.19.0",
-            "eslint-plugin-jest": "29.17.2",
+            "eslint": "10.17.0",
+            "eslint-config-prettier": "10.2.0",
+            "eslint-plugin-import-x": "4.20.0",
+            "eslint-plugin-jest": "29.17.5",
             "eslint-plugin-n": "18.6.0",
             "eslint-plugin-prettier": "5.5.7",
             "eslint-plugin-promise": "7.3.0",
@@ -63,16 +63,6 @@
           "license": "MIT",
           "resolved": "https://registry.npmjs.org/@cacheable/utils/-/utils-2.5.2.tgz",
           "version": "2.5.2"
-        },
-        "node_modules/@dual-bundle/import-meta-resolve": {
-          "funding": {
-            "type": "github",
-            "url": "https://github.com/sponsors/JounQin"
-          },
-          "integrity": "sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==",
-          "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@dual-bundle/import-meta-resolve/-/import-meta-resolve-4.2.1.tgz",
-          "version": "4.2.1"
         },
         "node_modules/@eslint-community/eslint-utils": {
           "dependencies": {
@@ -428,10 +418,10 @@
           "version": "0.4.3"
         },
         "node_modules/@isaacs/nonrecursive-glob-match": {
-          "integrity": "sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==",
+          "integrity": "sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.10.tgz",
-          "version": "1.1.10"
+          "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz",
+          "version": "1.1.13"
         },
         "node_modules/@keyv/bigmap": {
           "dependencies": {
@@ -1390,10 +1380,10 @@
           "version": "8.77.0"
         },
         "node_modules/@ungap/structured-clone": {
-          "integrity": "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==",
+          "integrity": "sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA==",
           "license": "ISC",
-          "resolved": "https://registry.npmjs.org/@ungap/structured-clone/-/structured-clone-1.4.0.tgz",
-          "version": "1.4.0"
+          "resolved": "https://registry.npmjs.org/@ungap/structured-clone/-/structured-clone-1.4.1.tgz",
+          "version": "1.4.1"
         },
         "node_modules/@unrs/resolver-binding-android-arm-eabi": {
           "cpu": [
@@ -1730,10 +1720,10 @@
             "type": "github",
             "url": "https://github.com/sponsors/epoberezkin"
           },
-          "integrity": "sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==",
+          "integrity": "sha512-mKs4JNcB+u0Oc33E0AWfBgLCy4SCWKhJHBgpwxem9SwAR4x7AOPWdz/3qhAOQdyNMDMgyE6TttQD7uacwzYj3w==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/ajv/-/ajv-6.15.0.tgz",
-          "version": "6.15.0"
+          "resolved": "https://registry.npmjs.org/ajv/-/ajv-6.15.1.tgz",
+          "version": "6.15.1"
         },
         "node_modules/ansi-regex": {
           "engines": {
@@ -1978,7 +1968,7 @@
             "cross-spawn": "^7.0.6",
             "debug": "^4.3.2",
             "escape-string-regexp": "^4.0.0",
-            "eslint-scope": "^9.1.2",
+            "eslint-scope": "^9.1.3",
             "eslint-visitor-keys": "^5.0.1",
             "espree": "^11.2.0",
             "esquery": "^1.7.0",
@@ -2001,7 +1991,7 @@
           "funding": {
             "url": "https://eslint.org/donate"
           },
-          "integrity": "sha512-Xu3PRLG/wCaZWZ20gkExUcNqL2mWWsXTR+Lln3Sof4Y9WuA678fH9hrlQ8B6UNwbTnsKdDdBYOd2jxtycXVTGQ==",
+          "integrity": "sha512-R1P81bAAOJ6qFbOHejCVcrTNSYJkXGLeCbl5Uv6nCUmJwZ5VhCMp/69aFerVxFLe2hfD14vudMFsI9JeLmoMgQ==",
           "license": "MIT",
           "peerDependencies": {
             "jiti": "*"
@@ -2011,8 +2001,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint/-/eslint-10.16.0.tgz",
-          "version": "10.16.0",
+          "resolved": "https://registry.npmjs.org/eslint/-/eslint-10.17.0.tgz",
+          "version": "10.17.0",
           "workspaces": [
             "packages/*"
           ]
@@ -2039,13 +2029,13 @@
           "funding": {
             "url": "https://opencollective.com/eslint-config-prettier"
           },
-          "integrity": "sha512-JnOR0K4u67CWOiSS3vaduGlLUWS32lGiyglMIV6AyvK9DBRpS+QhR2ESKaUe2eWGRsdVmrxy77yaOk2hzDa4Bg==",
+          "integrity": "sha512-cHIX3FC55lfB6ZTW6Gim/z4/y5kXu+GMGvlU8TJ6QzZFMs3M4SPiUvTx1jp8F7lE/hPv0pXAB3J7AcBo/DINvA==",
           "license": "MIT",
           "peerDependencies": {
             "eslint": ">=7.0.0"
           },
-          "resolved": "https://registry.npmjs.org/eslint-config-prettier/-/eslint-config-prettier-10.1.9.tgz",
-          "version": "10.1.9"
+          "resolved": "https://registry.npmjs.org/eslint-config-prettier/-/eslint-config-prettier-10.2.0.tgz",
+          "version": "10.2.0"
         },
         "node_modules/eslint-import-context": {
           "dependencies": {
@@ -2116,7 +2106,7 @@
           "funding": {
             "url": "https://opencollective.com/eslint-plugin-import-x"
           },
-          "integrity": "sha512-s02TswBLKaJML77vJAUNJuB1BUKbXJUzvdWXN5tiWrSfJ7m43vpPkEh2TsgUP5UR8gTL+Ywuydcw4ndkun5vAQ==",
+          "integrity": "sha512-wTzblHd5CxJMHVeVixJPw6RcKdnadqcr2Wmb8HRCZ+uMsQochCBKSV30FnvfkaXjBipFzTHTB11nUvdvDdAIVA==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript-eslint/parser": "*",
@@ -2135,8 +2125,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-import-x/-/eslint-plugin-import-x-4.19.0.tgz",
-          "version": "4.19.0"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-import-x/-/eslint-plugin-import-x-4.20.0.tgz",
+          "version": "4.20.0"
         },
         "node_modules/eslint-plugin-jest": {
           "dependencies": {
@@ -2145,7 +2135,7 @@
           "engines": {
             "node": "^20.12.0 || ^22.0.0 || >=24.0.0"
           },
-          "integrity": "sha512-PkDicB9njFXWby0rfpHSMGLkNf37c6EavIDUPNXVv1BGRLyr1nnea4jRc1EFOlUTZCW5iGzVGGHXb/siEf+QmQ==",
+          "integrity": "sha512-OLUne2sUHLATr5pCOf8JqlKFD0g17A1V8YF6UgfIzxq9ZAHgOq4kfhwHbDUxoWhNe4N1hEsLv/bbyJEzOu2H8Q==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript-eslint/eslint-plugin": "^8.0.0",
@@ -2164,8 +2154,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-jest/-/eslint-plugin-jest-29.17.2.tgz",
-          "version": "29.17.2"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-jest/-/eslint-plugin-jest-29.17.5.tgz",
+          "version": "29.17.5"
         },
         "node_modules/eslint-plugin-n": {
           "dependencies": {
@@ -2370,10 +2360,10 @@
           "version": "2.0.3"
         },
         "node_modules/fast-deep-equal": {
-          "integrity": "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==",
+          "integrity": "sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
-          "version": "3.1.3"
+          "resolved": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.5.tgz",
+          "version": "3.1.5"
         },
         "node_modules/fast-diff": {
           "integrity": "sha512-VxPP4NqbUjj6MaAOafWeUn2cXWLcCtljklUtZf0Ind4XQ+QPtmA0b18zZy0jIQx+ExRVCR/ZQpBmik5lXshNsw==",
@@ -2790,7 +2780,7 @@
         },
         "node_modules/minimatch": {
           "dependencies": {
-            "@isaacs/nonrecursive-glob-match": "^1.1.10",
+            "@isaacs/nonrecursive-glob-match": "^1.1.13",
             "brace-expansion": "^5.1.6"
           },
           "engines": {
@@ -2799,10 +2789,10 @@
           "funding": {
             "url": "https://github.com/sponsors/isaacs"
           },
-          "integrity": "sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==",
+          "integrity": "sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.22.tgz",
-          "version": "11.0.22"
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.27.tgz",
+          "version": "11.0.27"
         },
         "node_modules/ms": {
           "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
@@ -3188,7 +3178,6 @@
         },
         "node_modules/synckit": {
           "dependencies": {
-            "@dual-bundle/import-meta-resolve": "^4.2.1",
             "@pkgr/core": "^0.3.6"
           },
           "engines": {
@@ -3197,10 +3186,10 @@
           "funding": {
             "url": "https://opencollective.com/synckit"
           },
-          "integrity": "sha512-U+/AXT6LWsxnj2vz9HeUuPWBNgdWxjyIEjEPdbJARC9txmgPzo2VEdqnFo4hHaNyMPtycyVJrSaQYeQv/PoyyA==",
+          "integrity": "sha512-2OzFh+skG6WSFgMyTZQJk0POi7SBzsf4mCj3zPzxNrpMg/bDVg3d0bnq6w4P+UNg7WKbGufevjg9eqwcpRQphA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/synckit/-/synckit-0.12.3.tgz",
-          "version": "0.12.3"
+          "resolved": "https://registry.npmjs.org/synckit/-/synckit-0.12.5.tgz",
+          "version": "0.12.5"
         },
         "node_modules/tapable": {
           "engines": {
@@ -3589,5 +3578,5 @@
   "generator": 2,
   "linter": "JAVASCRIPT_ES",
   "method": "npm",
-  "spec_hash": "15cbbe462d1932e3f68f26b17807a4afee37cead290ed27a4d6244bc924438a3"
+  "spec_hash": "045f8633cc116ce109cb527e1403389e820f3750d4dacc7be75c4eb7d8c23358"
 }

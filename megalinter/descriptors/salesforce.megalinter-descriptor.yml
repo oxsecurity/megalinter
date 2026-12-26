@@ -386,6 +386,10 @@ linters:
     version_extract_regex: "(?<=code-analyzer )\\d+(\\.\\d+)+"
     cli_lint_errors_count: regex_number
     cli_lint_errors_regex: "Found ([0-9]+) violation\\(s\\)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: SALESFORCE_CODE_ANALYZER_AURA_ERROR_CONFIG_INVALID
         regex: "(Failed to parse the configuration content|The specified configuration file .* does not exist|The specified configuration file .* has an unsupported file extension|The configuration content is invalid)"

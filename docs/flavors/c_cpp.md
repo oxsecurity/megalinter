@@ -4,9 +4,6 @@ description: c_cpp flavor is an optimized MegaLinter with only linters related t
 ---
 # c_cpp MegaLinter Flavor
 
-![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter-c_cpp/beta)
-![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter-c_cpp)
-
 ## Description
 
 Optimized for pure C/C++ projects
@@ -18,7 +15,6 @@ Optimized for pure C/C++ projects
 - Docker images:
 
   - GitHub Packages: **ghcr.io/oxsecurity/megalinter-c_cpp:beta**
-  - Docker Hub: **docker.io/oxsecurity/megalinter-c_cpp:beta**
 
 - [mega-linter-runner](https://megalinter.io/beta/mega-linter-runner/): `mega-linter-runner --flavor c_cpp`
 

@@ -12,6 +12,11 @@ linters:
   # Internal snakemake linter
   - class: SnakemakeLinter
     linter_name: snakemake
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_whole_output: true
     linter_text: |
@@ -120,6 +125,11 @@ linters:
     cli_lint_fix_remove_args:
       - "--check"
       - "--compact-diff"
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_text_regex: '^=====> Diff for (?P<path>.+?) <=====\s+--- original\s+\+\+\+ new\s+@@ -(?P<line>\d+)'
     sarif_text_default_level: note

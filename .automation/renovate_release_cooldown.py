@@ -16,6 +16,9 @@
 # Like Renovate's own `vulnerabilityAlerts`, security updates ("[SECURITY]" in the title) are
 # not delayed. The `skip-release-cooldown` label lets a maintainer accept an update anyway.
 #
+# While this check blocks a pull request, it has the `release-cooldown` label: its red check comes
+# from the age of the release (or its unknown date), not from the update itself.
+#
 #   check --pr <number>   evaluate one pull request, exit code 1 while it must wait
 #   recheck               re-run the failed checks of open Renovate pull requests that now pass
 import argparse
@@ -36,6 +39,8 @@ GITHUB_API = "https://api.github.com"
 WORKFLOW_FILE = "renovate-release-cooldown.yml"
 RENOVATE_LOGIN = "renovate[bot]"
 OVERRIDE_LABEL = "skip-release-cooldown"
+# Created by hand in the repository, with its color and description
+WAITING_LABEL = "release-cooldown"
 SECURITY_TITLE_MARKER = "[SECURITY]"
 USER_AGENT = "megalinter-renovate-release-cooldown"
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -116,10 +121,11 @@ class GitHub:
         self.token = token
         self.repository = repository
 
-    def request(self, method: str, path: str) -> Any:
+    def request(self, method: str, path: str, payload: dict | None = None) -> Any:
         url = path if path.startswith("https://") else f"{GITHUB_API}{path}"
         request = urllib.request.Request(
             url,
+            data=json.dumps(payload).encode("utf-8") if payload else None,
             method=method,
             headers={
                 "Accept": "application/vnd.github+json",
@@ -528,6 +534,26 @@ def report(evaluation: Evaluation, cooldown: datetime.timedelta) -> None:
             summary.write("\n".join(lines) + "\n")
 
 
+def update_waiting_label(github: GitHub, pull_request: dict, waiting: bool) -> None:
+    labels = [label["name"] for label in pull_request.get("labels", [])]
+    if waiting == (WAITING_LABEL in labels):
+        return
+    number = pull_request["number"]
+    labels_path = f"/repos/{github.repository}/issues/{number}/labels"
+    try:
+        if waiting:
+            github.request("POST", labels_path, {"labels": [WAITING_LABEL]})
+        else:
+            github.request("DELETE", f"{labels_path}/{WAITING_LABEL}")
+    except OSError as error:  # HTTP errors and timeouts
+        # The label is only informative: it must not change the result of the check
+        logger.warning(
+            f"::warning::Could not update the {WAITING_LABEL} label of #{number}: {error}"
+        )
+        return
+    logger.info(f"#{number}: label {WAITING_LABEL} {'added' if waiting else 'removed'}")
+
+
 def command_check(github: GitHub, pr_number: int) -> int:
     cooldown = read_cooldown()
     pull_request = github.get(f"/repos/{github.repository}/pulls/{pr_number}")
@@ -537,6 +563,7 @@ def command_check(github: GitHub, pr_number: int) -> int:
         github, pull_request, cooldown, datetime.datetime.now(datetime.timezone.utc)
     )
     report(evaluation, cooldown)
+    update_waiting_label(github, pull_request, evaluation.blocked)
     return 1 if evaluation.blocked else 0
 
 
@@ -554,20 +581,24 @@ def command_recheck(github: GitHub) -> int:
             f"?head_sha={head_sha}&event=pull_request&per_page=1"
         )
         latest = (runs or {}).get("workflow_runs", [])
-        if (
-            not latest
-            or latest[0]["status"] != "completed"
-            or latest[0]["conclusion"] != "failure"
-        ):
+        if not latest or latest[0]["status"] != "completed":
+            continue
+        if latest[0]["conclusion"] == "success":
+            # The label stays when the check could not remove it
+            update_waiting_label(github, pull_request, False)
+        if latest[0]["conclusion"] != "failure":
             continue
         evaluation = evaluate(github, pull_request, cooldown, now)
         if evaluation.blocked:
+            update_waiting_label(github, pull_request, True)
             logger.info(f"#{number}: still waiting ({evaluation.reason})")
             continue
         github.request(
             "POST",
             f"/repos/{github.repository}/actions/runs/{latest[0]['id']}/rerun-failed-jobs",
         )
+        # After the re-run request: if it fails, the check stays red and needs its label
+        update_waiting_label(github, pull_request, False)
         logger.info(f"#{number}: cooldown over, check re-run ({latest[0]['html_url']})")
     return 0
 

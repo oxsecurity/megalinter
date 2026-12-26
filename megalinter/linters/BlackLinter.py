@@ -88,9 +88,15 @@ class BlackLinter(Linter):
                 if diff_command is None:
                     output = return_stdout
                 else:
+                    check_incomplete = getattr(self, "output_incomplete", False)
                     _diff_return_code, diff_stdout = super().execute_lint_command(
                         diff_command
                     )
+                    # A complete diff does not complete a check stopped before its end:
+                    # the results cache would record the files it did not reach as
+                    # successful
+                    if check_incomplete:
+                        self.output_incomplete = True
                     output = merge_black_outputs(diff_stdout, return_stdout)
         finally:
             self._defer_sarif_output = False
@@ -147,10 +153,25 @@ def merge_black_outputs(diff_stdout, check_stdout):
 
 
 def add_black_parse_errors(run, stdout, workspace, rule_id):
-    clean_stdout = strip_ansi(stdout or "")
-    matched_spans = []
-    for match in BLACK_PARSE_ERROR_REGEX.finditer(clean_stdout):
-        matched_spans.append(match.span())
+    clean_stdout = strip_ansi(stdout or "").replace("\r\n", "\n")
+    matches = list(BLACK_PARSE_ERROR_REGEX.finditer(clean_stdout))
+    matched_spans = [match.span() for match in matches]
+    # sarif_text_regex locates some of these errors too: report each of them once
+    locations = {
+        (
+            to_sarif_uri(match.group("path").strip(), workspace),
+            int(match.group("line")),
+            int(match.group("column")),
+        )
+        for match in matches
+    }
+    run.results = [
+        result
+        for result in run.results
+        if result["level"] != LEVEL_ERROR
+        or get_result_location(result) not in locations
+    ]
+    for match in matches:
         path = match.group("path").strip()
         file_uri = to_sarif_uri(path, workspace)
         line = int(match.group("line"))
@@ -182,3 +203,13 @@ def add_black_parse_errors(run, stdout, workspace, rule_id):
                 run.add_result(
                     SarifResultBuilder().init_simple(LEVEL_ERROR, diagnostic, rule_id)
                 )
+
+
+def get_result_location(result):
+    location = (result.get("locations") or [{}])[0].get("physicalLocation", {})
+    region = location.get("region", {})
+    return (
+        location.get("artifactLocation", {}).get("uri"),
+        region.get("startLine"),
+        region.get("startColumn"),
+    )

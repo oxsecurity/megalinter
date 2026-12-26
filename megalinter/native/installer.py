@@ -24,7 +24,12 @@ from megalinter.native.resolve import (
     unsupported_reason,
 )
 from megalinter.native.runtimes import POLICIES, resolve_requirements
-from megalinter.native.state import read_state, update_state
+from megalinter.native.state import (
+    install_key,
+    install_lock,
+    read_state,
+    update_state,
+)
 from megalinter.native.toolchain import (
     Toolchain,
     build_subprocess_env,
@@ -120,9 +125,11 @@ class NativeInstaller:
         resolved, effective = self.prepare(spec)
         lock = load_lock(spec.key)
         check_lock_fresh(spec.key, resolved, lock)
-        if not force and installed_toolchain(self.home, spec.key, resolved) is not None:
-            logging.info(f"[native] {spec.key} is already installed")
+        # Nothing to write: no lock, which would wait for the other runs and fail when the
+        # folder is read-only
+        if not force and self.is_already_installed(spec, resolved):
             return
+        # Before the lock: the other runs must not wait for the answer to a question
         requirements = [
             requirement
             for requirement in effective.get("requires", [])
@@ -131,6 +138,19 @@ class NativeInstaller:
         runtimes = resolve_requirements(
             requirements, self.home, self.policy, self.offline
         )
+        with install_lock(self.home):
+            # Installed by another run while this one was waiting
+            if not force and self.is_already_installed(spec, resolved):
+                return
+            self.install_locked(spec, resolved, effective, lock, runtimes)
+
+    def is_already_installed(self, spec, resolved):
+        if installed_toolchain(self.home, spec.key, resolved) is None:
+            return False
+        logging.info(f"[native] {spec.key} is already installed")
+        return True
+
+    def install_locked(self, spec, resolved, effective, lock, runtimes):
         path_dirs = []
         runtime_env = {}
         for runtime in runtimes:
@@ -141,16 +161,24 @@ class NativeInstaller:
         install_env = build_subprocess_env(
             dict(os.environ), Toolchain(path_dirs, runtime_env), self.request_id
         )
-        destination = linter_install_dir(self.home, spec.key, resolved)
-        if os.path.isdir(destination):
-            shutil.rmtree(destination)
-        os.makedirs(destination)
         platform_entry = (lock.get("platforms") or {}).get(self.platform, {})
         if effective["method"] == "binary" and not platform_entry:
             raise NativeError(
                 f"The native lock of {spec.key} has no {self.platform} entry"
             )
         names = tool_names(spec, effective)
+        destination = linter_install_dir(self.home, spec.key, resolved)
+        spec_hash = compute_spec_hash(resolved)
+        # Put back when the new install fails, for example with --force and NATIVE_OFFLINE
+        previous = destination + ".previous"
+        previous_state = {}
+        if os.path.isdir(previous):
+            shutil.rmtree(previous)
+        if os.path.isdir(destination):
+            os.replace(destination, previous)
+            # The other runs would use a folder which is not complete
+            previous_state = self.forget_install(spec, spec_hash)
+        os.makedirs(destination)
         context = InstallContext(
             spec.key,
             effective,
@@ -177,32 +205,54 @@ class NativeInstaller:
                 )
         except Exception:
             shutil.rmtree(destination, ignore_errors=True)
+            if os.path.isdir(previous) and not os.path.isdir(destination):
+                os.replace(previous, destination)
+                for (section, name), entry in previous_state.items():
+                    update_state(self.home, section, name, entry)
             raise
-        update_state(
-            self.home,
-            "linters",
-            spec.key,
-            {
-                "dir": destination,
-                "spec_hash": compute_spec_hash(resolved),
-                "platform": self.platform,
-                "path_dirs": result.path_dirs,
-                # A host-provided tool keeps its own version: the pinned one is only compared with it
-                "version": (
-                    None
-                    if effective["method"] == "runtime_provided"
-                    else effective.get("version")
-                ),
-                "env": result.env,
-                "os": current_os_family(),
-            },
-        )
+        shutil.rmtree(previous, ignore_errors=True)
+        entry = {
+            "dir": destination,
+            "spec_hash": spec_hash,
+            "platform": self.platform,
+            "path_dirs": result.path_dirs,
+            # A host-provided tool keeps its own version: the pinned one is only compared with it
+            "version": (
+                None
+                if effective["method"] == "runtime_provided"
+                else effective.get("version")
+            ),
+            "env": result.env,
+            "os": current_os_family(),
+        }
+        update_state(self.home, "installs", install_key(spec.key, spec_hash), entry)
+        update_state(self.home, "linters", spec.key, entry)
+
+    def forget_install(self, spec, spec_hash):
+        state = read_state(self.home)
+        forgotten = {}
+        for section, name in (
+            ("installs", install_key(spec.key, spec_hash)),
+            ("linters", spec.key),
+        ):
+            entry = state[section].get(name)
+            if entry is not None and entry.get("spec_hash") == spec_hash:
+                forgotten[(section, name)] = entry
+                update_state(self.home, section, name, None)
+        return forgotten
 
     def uninstall(self, spec):
+        with install_lock(self.home):
+            return self.uninstall_locked(spec)
+
+    def uninstall_locked(self, spec):
         entry = read_state(self.home)["linters"].get(spec.key)
         if entry is None:
             return False
         shutil.rmtree(os.path.dirname(entry["dir"]), ignore_errors=True)
+        for name in read_state(self.home)["installs"]:
+            if name.startswith(f"{spec.key}/"):
+                update_state(self.home, "installs", name, None)
         update_state(self.home, "linters", spec.key, None)
         return True
 

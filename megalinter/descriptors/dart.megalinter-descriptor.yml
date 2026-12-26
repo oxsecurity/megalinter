@@ -58,6 +58,12 @@ linters:
   # Dart Analyzer
   - class: DartAnalyzerLinter
     linter_name: dartanalyzer
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "([0-9]+) issues? found"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--format=json"

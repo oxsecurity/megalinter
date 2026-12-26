@@ -11,7 +11,12 @@ import unittest
 from unittest.mock import Mock, patch
 
 from megalinter import config
-from megalinter.llm_advisor import LLMAdvisor, clear_run_providers
+from megalinter.llm_advisor import (
+    DROPPED_END_LENGTH,
+    MAX_SEARCHED_LENGTH,
+    LLMAdvisor,
+    clear_run_providers,
+)
 
 # Add megalinter to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -135,6 +140,25 @@ script.js:8:1: no-undef 'console' is not defined"""
 
             advisor = LLMAdvisor()
             self.assertFalse(advisor.is_available())
+
+    @patch(
+        "megalinter.llm_provider.llm_provider_factory.LLMProviderFactory.create_provider"
+    )
+    def test_api_key_needed_only_by_cloud_providers(self, mock_create_provider):
+        for provider_name, expected in [
+            ("ollama", True),
+            ("huggingface", True),
+            ("openai", False),
+        ]:
+            with (
+                self.subTest(provider=provider_name),
+                patch("megalinter.config.get") as mock_config,
+            ):
+                mock_config.side_effect = lambda req_id, key, default: {
+                    "LLM_ADVISOR_ENABLED": "true",
+                    "LLM_PROVIDER": provider_name,
+                }.get(key, default)
+                self.assertEqual(expected, LLMAdvisor("test-request").enabled)
 
     @patch("megalinter.config.get")
     def test_ai_suggestions_not_available_when_disabled(self, mock_config):
@@ -293,6 +317,56 @@ script.js:8:1: no-undef 'console' is not defined"""
 
         # Verify the provider was called for each test case
         self.assertEqual(mock_provider.invoke.call_count, len(test_cases))
+
+    def test_prompt_has_a_limited_number_of_commands(self):
+        mock_linter = Mock()
+        mock_linter.linter_name = "shellcheck"
+        mock_linter.lint_command_log = [f"shellcheck {i}.sh" for i in range(5000)]
+        config.set_config("commands-request", {})
+        self.addCleanup(config.delete, "commands-request")
+        advisor = LLMAdvisor("commands-request")
+        prompt = advisor._build_raw_output_prompt(mock_linter, "error")
+        self.assertIn("`shellcheck 4.sh`\n...and 4995 more\n", prompt)
+        self.assertNotIn("shellcheck 5.sh", prompt)
+
+    # The output of the formatters is not sanitized by MegaLinter: it can contain source code.
+    # The variable is about the logs: it must not let secrets reach the provider
+    @patch.dict(os.environ, {"SKIP_LINTER_OUTPUT_SANITIZATION": "true"})
+    def test_secrets_are_not_sent_to_the_provider(self):
+        # Built here: the linters of the repository would report a token written as is
+        token = "ghp_" + "x7Kd92LmQp4RtVw8" + "Zb3NcYh6JfGs1Ae5UoTi"
+        mock_linter = Mock()
+        mock_linter.linter_name = "black"
+        config.set_config("secrets-request", {})
+        self.addCleanup(config.delete, "secrets-request")
+        advisor = LLMAdvisor("secrets-request")
+        for label, commands, output in [
+            ("output", ["black --diff a.py"], f"-token = '{token}'"),
+            ("command", [f"black --token {token} a.py"], "would reformat a.py"),
+            ("commands", ["black a.py", f"black --token {token}"], "error"),
+            ("truncated output", ["black a.py"], "a " * 4990 + f"'{token}'"),
+            ("truncated command", ["b " * 115 + f"'{token}'"], "error"),
+        ]:
+            with self.subTest(label):
+                mock_linter.lint_command_log = commands
+                prompt = advisor._build_raw_output_prompt(mock_linter, output)
+                self.assertNotIn(token[:12], prompt)
+                self.assertIn("HIDDEN_BY_MEGALINTER"[:8], prompt)
+
+    # Hiding long secrets brings the end of the searched text into the prompt
+    def test_secret_cut_at_the_end_of_the_searched_text(self):
+        kind = "RSA PRIVATE" + " KEY-----"
+        key = f"-----BEGIN {kind}\n" + "Ab3dEf7h" * 1500 + f"\n-----END {kind}\n"
+        output = key * 10
+        self.assertGreater(len(output), MAX_SEARCHED_LENGTH)
+        self.assertNotEqual(MAX_SEARCHED_LENGTH % len(key), 0)
+        self.assertNotIn("Ab3dEf7h", LLMAdvisor._hide_secrets(output))
+
+    def test_only_the_beginning_of_a_long_output_is_searched(self):
+        with patch("megalinter.logger.find_secrets", return_value=([], [])) as find:
+            hidden = LLMAdvisor._hide_secrets("a " * 2000000)
+        self.assertEqual(len(find.call_args.args[0]), MAX_SEARCHED_LENGTH)
+        self.assertEqual(len(hidden), MAX_SEARCHED_LENGTH - DROPPED_END_LENGTH)
 
     @patch("megalinter.config.get")
     @patch(

@@ -10,6 +10,7 @@
 - Rules index: <https://luacheck.readthedocs.io/en/stable/warnings.html>
 - Rules configuration: <https://luacheck.readthedocs.io/en/stable/config.html>
 - How to disable rules inline: <https://luacheck.readthedocs.io/en/stable/inline.html>
+- Error line format (regex): `([0-9]+) (?:warnings? / |errors? in )`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `LUA_LUACHECK` to fully disable this linter
   - `LUA_LUACHECK_DISABLE_ERRORS: true`: keep the linter active but non-blocking

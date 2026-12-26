@@ -7,15 +7,44 @@ description: "The uncompromising Jupyter notebook formatter"
 # jupyfmt
 ![formatter](https://shields.io/badge/-format-yellow)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Kim Philipp Jablonski](https://github.com/kpj): report its problems on [its repository](https://github.com/kpj/jupyfmt/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Kim Philipp Jablonski](https://github.com/kpj).
 
 The uncompromising Jupyter notebook formatter
 
 - Documentation: [https://github.com/kpj/jupyfmt#mega-linter-integration](https://github.com/kpj/jupyfmt#mega-linter-integration)
 - Descriptor: [https://raw.githubusercontent.com/kpj/jupyfmt/master/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml](https://raw.githubusercontent.com/kpj/jupyfmt/master/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml)
 - Maintainer: [Kim Philipp Jablonski](https://github.com/kpj)
+- Problems: report them on [its repository](https://github.com/kpj/jupyfmt/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output, `cli_lint_mode`): see [MegaLinter checks](#megalinter-checks).
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository         | [kpj/jupyfmt](https://github.com/kpj/jupyfmt)                                                                                                                                                                                                                                                                                                                                                          |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created            | 2021-01-23                                                                                                                                                                                                                                                                                                                                                                                             |
+| Owner              | [kpj](https://github.com/kpj) (User, on GitHub since 2011-03-01)                                                                                                                                                                                                                                                                                                                                       |
+| License            | MIT                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Activity           | [![GitHub last commit](https://img.shields.io/github/last-commit/kpj/jupyfmt?cacheSeconds=3600)](https://github.com/kpj/jupyfmt/commits)                                                                                                                                                                                                                                                               |
+| Popularity         | [![GitHub stars](https://img.shields.io/github/stars/kpj/jupyfmt?cacheSeconds=3600)](https://github.com/kpj/jupyfmt) [![GitHub forks](https://img.shields.io/github/forks/kpj/jupyfmt?cacheSeconds=3600)](https://github.com/kpj/jupyfmt/forks) [![GitHub contributors](https://img.shields.io/github/contributors/kpj/jupyfmt?cacheSeconds=3600)](https://github.com/kpj/jupyfmt/graphs/contributors) |
+| Security practices | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/kpj/jupyfmt/badge)](https://scorecard.dev/viewer/?uri=github.com/kpj/jupyfmt)                                                                                                                                                                                                                                                      |
+
+### Points to check
+
+- **💤 Inactive**: Nothing was pushed to the repository for more than 18 months
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+- **🔓 Unverified install**: The install commands get software without a pinned version or without checking what they download
+  - A package is installed without an exact version
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
 
 ## Use this plugin
 
@@ -23,8 +52,12 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/kpj/jupyfmt/master/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/kpj/jupyfmt/d4f05baf2ce83427f5161d3f37f748660a0d6de4/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml
 ```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/kpj/jupyfmt/master/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml](https://raw.githubusercontent.com/kpj/jupyfmt/master/mega-linter-plugin-jupyfmt/jupyfmt.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## jupyfmt documentation
 
@@ -52,7 +85,7 @@ PLUGINS:
 | JUPYTER_JUPYFMT_POST_COMMANDS               | List of bash commands to run after the linter                                                                                                                                                                       | None               |
 | JUPYTER_JUPYFMT_UNSECURED_ENV_VARIABLES     | List of env variables explicitly not filtered before calling JUPYTER_JUPYFMT and its pre/post commands                                                                                                              | None               |
 | JUPYTER_JUPYFMT_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `true`             |
-| JUPYTER_JUPYFMT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                |
+| JUPYTER_JUPYFMT_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                |
 | JUPYTER_JUPYFMT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`              |
 | JUPYTER_JUPYFMT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['jupyfmt']`      |
 
@@ -91,7 +124,7 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

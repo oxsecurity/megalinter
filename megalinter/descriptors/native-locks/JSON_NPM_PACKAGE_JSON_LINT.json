@@ -3,8 +3,7 @@
   "common": {
     "package_json": {
       "dependencies": {
-        "npm-package-json-lint": "11.4.0",
-        "npm-package-json-lint-config-default": "10.0.0"
+        "npm-package-json-lint": "11.6.0"
       },
       "name": "megalinter-native-json_npm_package_json_lint",
       "private": true,
@@ -16,40 +15,39 @@
       "packages": {
         "": {
           "dependencies": {
-            "npm-package-json-lint": "11.4.0",
-            "npm-package-json-lint-config-default": "10.0.0"
+            "npm-package-json-lint": "11.6.0"
           },
           "name": "megalinter-native-json_npm_package_json_lint",
           "version": "0.0.0"
         },
         "node_modules/@babel/code-frame": {
           "dependencies": {
-            "@babel/helper-validator-identifier": "^7.29.17",
+            "@babel/helper-validator-identifier": "^7.29.20",
             "js-tokens": "^4.0.0",
             "picocolors": "^1.1.1"
           },
           "engines": {
             "node": ">=6.9.0"
           },
-          "integrity": "sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==",
+          "integrity": "sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.17.tgz",
-          "version": "7.29.17"
+          "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.20.tgz",
+          "version": "7.29.20"
         },
         "node_modules/@babel/helper-validator-identifier": {
           "engines": {
             "node": ">=6.9.0"
           },
-          "integrity": "sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==",
+          "integrity": "sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.17.tgz",
-          "version": "7.29.17"
+          "resolved": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.20.tgz",
+          "version": "7.29.20"
         },
         "node_modules/@isaacs/nonrecursive-glob-match": {
-          "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+          "integrity": "sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
-          "version": "1.1.0"
+          "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz",
+          "version": "1.1.13"
         },
         "node_modules/@nodelib/fs.scandir": {
           "dependencies": {
@@ -124,10 +122,10 @@
               "url": "https://github.com/sponsors/nodeca"
             }
           ],
-          "integrity": "sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==",
+          "integrity": "sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==",
           "license": "PSF-2.0",
-          "resolved": "https://registry.npmjs.org/argparse/-/argparse-3.0.4.tgz",
-          "version": "3.0.4"
+          "resolved": "https://registry.npmjs.org/argparse/-/argparse-3.0.5.tgz",
+          "version": "3.0.5"
         },
         "node_modules/array-union": {
           "engines": {
@@ -163,10 +161,10 @@
           "engines": {
             "node": "20 || >=22"
           },
-          "integrity": "sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==",
+          "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.2.tgz",
-          "version": "5.1.2"
+          "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+          "version": "5.1.6"
         },
         "node_modules/braces": {
           "dependencies": {
@@ -366,10 +364,10 @@
           "dependencies": {
             "reusify": "^1.0.4"
           },
-          "integrity": "sha512-XKv5nnLs6nLF71NgiKJLIZFLkPyIEuOselLG7ujZnGrRfQK8HpvY+WqKhAJUAdLomwVHErVS4LfxFlPq0/FTAw==",
+          "integrity": "sha512-+dv5giXJKX0KDuv811PTv40wzmuwvan6gane0VJdtiThfHRFUzPIKp+Q9e1kT/oanUDCgj7ppIp8X2E2JWt8KQ==",
           "license": "ISC",
-          "resolved": "https://registry.npmjs.org/fastq/-/fastq-1.20.3.tgz",
-          "version": "1.20.3"
+          "resolved": "https://registry.npmjs.org/fastq/-/fastq-1.20.5.tgz",
+          "version": "1.20.5"
         },
         "node_modules/fill-range": {
           "dependencies": {
@@ -522,10 +520,10 @@
           "funding": {
             "url": "https://github.com/sponsors/ljharb"
           },
-          "integrity": "sha512-qyax9fgaKOEC4qK8WZn7Q4IcoZC9RC1O1fFxRcRTq/oMMkWT/uXpqpXa12kzWR409zAt1drYN9N9BO26UmBCmw==",
+          "integrity": "sha512-9RFA8t3DI4yJRmG7MC+rbUmT7pRwW+YdIUdHqSmXgsjNdFNRqqWmlZm8iVxqL6SvuGXFK+MUhGZVPa68KUbZHw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/is-core-module/-/is-core-module-2.18.0.tgz",
-          "version": "2.18.0"
+          "resolved": "https://registry.npmjs.org/is-core-module/-/is-core-module-2.19.0.tgz",
+          "version": "2.19.0"
         },
         "node_modules/is-extglob": {
           "engines": {
@@ -589,10 +587,10 @@
               "url": "https://github.com/sponsors/nodeca"
             }
           ],
-          "integrity": "sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==",
+          "integrity": "sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.5.0.tgz",
-          "version": "5.5.0"
+          "resolved": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.6.1.tgz",
+          "version": "5.6.1"
         },
         "node_modules/json-parse-even-better-errors": {
           "integrity": "sha512-xyFwyhro/JEof6Ghe2iz2NcXoj2sloNsWr/XsERDK/oiPCfaNhl5ONfp+jQdAZRQQ0IJWNzH9zIZF7li91kh2w==",
@@ -737,10 +735,10 @@
           "funding": {
             "url": "https://github.com/sponsors/isaacs"
           },
-          "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==",
+          "integrity": "sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==",
           "license": "BlueOak-1.0.0",
-          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
-          "version": "11.0.9"
+          "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.12.tgz",
+          "version": "11.0.12"
         },
         "node_modules/minimist-options": {
           "dependencies": {
@@ -789,7 +787,7 @@
             "ignore": "7.0.17",
             "jsonc-parser": "3.3.1",
             "meow": "9.0.0",
-            "minimatch": "11.0.9",
+            "minimatch": "11.0.12",
             "semver": "7.8.6",
             "strip-json-comments": "3.1.1",
             "type-fest": "6.0.3",
@@ -799,24 +797,10 @@
             "node": ">=22.0.0",
             "npm": ">=10.0.0"
           },
-          "integrity": "sha512-KXWKEnr+Lai5BsT8o1l6Hsz4oYazzn1QzOQwCV0moJTb49LgY3CvdaEXkupxone+bIWRjmHrlVGir2HFEHfXlA==",
+          "integrity": "sha512-AqZF3I6dvXeTgIHi0K1VKtR0kKmwsw0Xw7aegRFr0e8RGoSrW+3IMfX07ayA9yN43e/+TUX5n8UsHeyydzNYQw==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/npm-package-json-lint/-/npm-package-json-lint-11.4.0.tgz",
-          "version": "11.4.0"
-        },
-        "node_modules/npm-package-json-lint-config-default": {
-          "deprecated": "Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.",
-          "engines": {
-            "node": ">=22.0.0",
-            "npm": ">=10.0.0"
-          },
-          "integrity": "sha512-mCrl03ddAtbVVPbBZNuIamN73nD5PyHl7rmeJ/B5Moc1moVJwKLHE06hRFi+xLZqeCUDn+R6rye+neZxSTv+Jw==",
-          "license": "MIT",
-          "peerDependencies": {
-            "npm-package-json-lint": "^11.0.0"
-          },
-          "resolved": "https://registry.npmjs.org/npm-package-json-lint-config-default/-/npm-package-json-lint-config-default-10.0.0.tgz",
-          "version": "10.0.0"
+          "resolved": "https://registry.npmjs.org/npm-package-json-lint/-/npm-package-json-lint-11.6.0.tgz",
+          "version": "11.6.0"
         },
         "node_modules/p-limit": {
           "dependencies": {
@@ -1279,5 +1263,5 @@
   "generator": 2,
   "linter": "JSON_NPM_PACKAGE_JSON_LINT",
   "method": "npm",
-  "spec_hash": "b48ce1a2b0d4cd4471ad63da3fc5144235284519591dfc6d2ee4c73258ee311d"
+  "spec_hash": "36bbc72acf6c2d00a256c45b8e79f805de87b6c54607591ecb44761a035eb5a2"
 }

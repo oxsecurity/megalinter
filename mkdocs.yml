@@ -39,6 +39,7 @@ plugins:
   - glightbox
   - search
 markdown_extensions:
+  - admonition
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -456,22 +457,30 @@ nav:
   - "Linter Plugins":
       - "Plugins catalog": "plugins.md"
       # plugins-start
-      - "jupyfmt": "plugins/jupyfmt.md"
-      - "linkcheck": "plugins/linkcheck.md"
-      - "nitpick": "plugins/nitpick.md"
-      - "mustache": "plugins/mustache.md"
-      - "salt-lint": "plugins/salt-lint.md"
-      - "docker-compose-linter": "plugins/docker-compose-linter.md"
-      - "repolinter": "plugins/repolinter.md"
-      - "j2lint": "plugins/j2lint.md"
-      - "fmlint": "plugins/fmlint.md"
-      - "gawk": "plugins/gawk.md"
-      - "lintlang": "plugins/lintlang.md"
-      - "blinter": "plugins/blinter.md"
-      - "glsec": "plugins/glsec.md"
-      - "onpush-census": "plugins/onpush-census.md"
-      - "compose-lint": "plugins/compose-lint.md"
-      - "cve-lite-cli": "plugins/cve-lite-cli.md"
+      - "Security":
+          - "compose-lint": "plugins/compose-lint.md"
+          - "cve-lite-cli": "plugins/cve-lite-cli.md"
+          - "glsec": "plugins/glsec.md"
+      - "Code quality":
+          - "blinter": "plugins/blinter.md"
+          - "docflags": "plugins/docflags.md"
+          - "gawk": "plugins/gawk.md"
+          - "nitpick": "plugins/nitpick.md"
+          - "onpush-census": "plugins/onpush-census.md"
+          - "repolinter": "plugins/repolinter.md"
+      - "Formats and documents":
+          - "fmlint": "plugins/fmlint.md"
+          - "j2lint": "plugins/j2lint.md"
+          - "jupyfmt": "plugins/jupyfmt.md"
+          - "linkcheck": "plugins/linkcheck.md"
+      - "Infrastructure and CI/CD":
+          - "docker-compose-linter": "plugins/docker-compose-linter.md"
+          - "minutelint": "plugins/minutelint.md"
+          - "mustache": "plugins/mustache.md"
+          - "salt-lint": "plugins/salt-lint.md"
+      - "AI":
+          - "lintlang": "plugins/lintlang.md"
+          - "raivana": "plugins/raivana.md"
 # plugins-end
   - "Special thanks": "special-thanks.md"
   - "Sponsoring": 'sponsor.md'

@@ -10,6 +10,7 @@
 - Rules index: <https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/rules.md>
 - Rules configuration: <https://github.com/aws-cloudformation/cfn-lint#configuration>
 - How to disable rules inline: <https://github.com/aws-cloudformation/cfn-lint#metadata>
+- Error line format (regex): `(?m)^[EWI][0-9]{4} `
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `CLOUDFORMATION_CFN_LINT` to fully disable this linter
   - `CLOUDFORMATION_CFN_LINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

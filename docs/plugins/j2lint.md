@@ -7,15 +7,41 @@ description: "Plugin to lint Jinja2 files"
 # j2lint
 [![GitHub stars](https://img.shields.io/github/stars/aristanetworks/j2lint?cacheSeconds=3600)](https://github.com/aristanetworks/j2lint) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/aristanetworks/j2lint?sort=semver)](https://github.com/aristanetworks/j2lint/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/aristanetworks/j2lint)](https://github.com/aristanetworks/j2lint/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/aristanetworks/j2lint)](https://github.com/aristanetworks/j2lint/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/aristanetworks/j2lint)](https://github.com/aristanetworks/j2lint/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Wesley Dean](https://github.com/wesley-dean): report its problems on [its repository](https://github.com/wesley-dean/mega-linter-plugin-j2lint/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Wesley Dean](https://github.com/wesley-dean).
 
 Plugin to lint Jinja2 files
 
 - Documentation: [https://github.com/wesley-dean/mega-linter-plugin-j2lint/blob/main/README.md](https://github.com/wesley-dean/mega-linter-plugin-j2lint/blob/main/README.md)
 - Descriptor: [https://github.com/wesley-dean/mega-linter-plugin-j2lint/blob/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml](https://github.com/wesley-dean/mega-linter-plugin-j2lint/blob/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml)
 - Maintainer: [Wesley Dean](https://github.com/wesley-dean)
+- Problems: report them on [its repository](https://github.com/wesley-dean/mega-linter-plugin-j2lint/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode, SARIF output): see [MegaLinter checks](#megalinter-checks).
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository         | [wesley-dean/mega-linter-plugin-j2lint](https://github.com/wesley-dean/mega-linter-plugin-j2lint)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created            | 2025-04-05                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Owner              | [wesley-dean](https://github.com/wesley-dean) (User, on GitHub since 2014-11-11)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| License            | CC0-1.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Activity           | [![GitHub last commit](https://img.shields.io/github/last-commit/wesley-dean/mega-linter-plugin-j2lint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-j2lint/commits)                                                                                                                                                                                                                                                                                                                                                                       |
+| Popularity         | [![GitHub stars](https://img.shields.io/github/stars/wesley-dean/mega-linter-plugin-j2lint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-j2lint) [![GitHub forks](https://img.shields.io/github/forks/wesley-dean/mega-linter-plugin-j2lint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-j2lint/forks) [![GitHub contributors](https://img.shields.io/github/contributors/wesley-dean/mega-linter-plugin-j2lint?cacheSeconds=3600)](https://github.com/wesley-dean/mega-linter-plugin-j2lint/graphs/contributors) |
+| Security practices | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/wesley-dean/mega-linter-plugin-j2lint/badge)](https://scorecard.dev/viewer/?uri=github.com/wesley-dean/mega-linter-plugin-j2lint)                                                                                                                                                                                                                                                                                                                                                              |
+
+### Points to check
+
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
 
 ## Use this plugin
 
@@ -23,8 +49,12 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-j2lint/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-j2lint/761f90d179082700e5aefd33d2a8a849156a2233/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml
 ```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-j2lint/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml](https://raw.githubusercontent.com/wesley-dean/mega-linter-plugin-j2lint/main/mega-linter-plugin-j2lint/j2lint.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## j2lint documentation
 
@@ -52,7 +82,7 @@ PLUGINS:
 | PYTHON_J2LINT_POST_COMMANDS               | List of bash commands to run after the linter                                                                                                                                                                       | None                           |
 | PYTHON_J2LINT_UNSECURED_ENV_VARIABLES     | List of env variables explicitly not filtered before calling PYTHON_J2LINT and its pre/post commands                                                                                                                | None                           |
 | PYTHON_J2LINT_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                        |
-| PYTHON_J2LINT_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                            |
+| PYTHON_J2LINT_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                            |
 | PYTHON_J2LINT_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                          |
 | PYTHON_J2LINT_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['j2lint']`                   |
 
@@ -91,7 +121,7 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-28, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-26, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

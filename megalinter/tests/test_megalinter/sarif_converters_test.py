@@ -20,6 +20,7 @@ from megalinter.linters.Flake8Linter import flake8_output_to_sarif
 from megalinter.linters.MarkdownlintLinter import markdownlint_json_to_sarif
 from megalinter.linters.PowershellLinter import powershell_json_to_sarif
 from megalinter.linters.PylintLinter import pylint_json2_to_sarif
+from megalinter.linters.ShellcheckLinter import shellcheck_json_to_sarif
 from megalinter.linters.StyleLintLinter import stylelint_json_to_sarif
 from megalinter.linters.TyposLinter import typos_output_to_sarif
 from megalinter.linters.YamllintLinter import yamllint_parsable_to_sarif
@@ -485,6 +486,43 @@ class ConvertersTest(unittest.TestCase):
         rules = run["tool"]["driver"]["rules"]
         self.assertTrue(rules[0]["helpUri"].endswith("#needless_return"))
         self.assertTrue(rules[1]["helpUri"].endswith("/E0308.html"))
+
+    def test_shellcheck_json(self):
+        comments = [
+            {
+                "file": os.path.join(WORKSPACE, "scripts", "deploy.sh"),
+                "line": 3,
+                "endLine": 3,
+                "column": 13,
+                "endColumn": 20,
+                "level": level,
+                "code": code,
+                "message": "Double quote to prevent globbing.",
+                "fix": None,
+            }
+            for level, code in [("info", 2086), ("warning", 2034), ("error", 1009)]
+        ]
+        run = first_run(
+            shellcheck_json_to_sarif(f"a log line\n{json.dumps(comments)}\n", WORKSPACE)
+        )
+        results = run["results"]
+        self.assertEqual([r["level"] for r in results], ["note", "warning", "error"])
+        self.assertEqual([r["ruleId"] for r in results], ["2086", "2034", "1009"])
+        self.assertEqual(
+            location(results[0]),
+            {
+                "artifactLocation": {"uri": "scripts/deploy.sh"},
+                "region": {
+                    "startLine": 3,
+                    "startColumn": 13,
+                    "endLine": 3,
+                    "endColumn": 20,
+                },
+            },
+        )
+        rule = run["tool"]["driver"]["rules"][0]
+        self.assertEqual(rule["helpUri"], "https://www.shellcheck.net/wiki/SC2086")
+        self.assertEqual(first_run(shellcheck_json_to_sarif("[]"))["results"], [])
 
     def test_powershell_json(self):
         findings = [

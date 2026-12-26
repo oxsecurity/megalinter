@@ -14,6 +14,7 @@ from megalinter import Reporter, config, utils
 class JsonReporter(Reporter):
     name = "JSON"
     scope = "mega-linter"
+    is_local = True
     report_type = "simple"
     max_depth = 5
     megalinter_fields = [
