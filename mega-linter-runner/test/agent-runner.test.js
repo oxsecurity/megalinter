@@ -2,6 +2,8 @@ import assert from "assert";
 import * as path from "path";
 import os from "os";
 import fs from "fs";
+import { spawnSync } from "child_process";
+import { fileURLToPath } from "url";
 import { MegaLinterRunner } from "../lib/runner.js";
 import { optionsDefinition } from "../lib/options.js";
 import { DEFAULT_RELEASE } from "../lib/config.js";
@@ -408,6 +410,49 @@ describe("Timeout handling", () => {
       false,
     );
   });
+});
+
+describe("Container removal and mistakes in the options", () => {
+  const entry = fileURLToPath(new URL("../lib/index.js", import.meta.url));
+
+  async function dockerRunArgs(argv) {
+    const r = new MegaLinterRunner();
+    const calls = [];
+    r.spawnSyncFn = (_command, args) => {
+      calls.push(args);
+      return { status: 0 };
+    };
+    await r.run(parse(["--nodockerpull", ...argv]));
+    return calls.find((args) => args[0] === "run");
+  }
+
+  it("removes the container, unless --no-remove-container is given", async () => {
+    assert.ok((await dockerRunArgs([])).includes("--rm"));
+    assert.ok((await dockerRunArgs(["--remove-container"])).includes("--rm"));
+    assert.ok(
+      !(await dockerRunArgs(["--no-remove-container"])).includes("--rm"),
+    );
+  });
+
+  // Nothing is pulled or run: each one is refused before
+  for (const [name, argv, message] of [
+    ["exclusive options", ["--image", "x", "--flavor", "python"], /exclusive/],
+    ["a timeout that is not a number", ["--timeout", "many"], /timeout/],
+    ["an unknown engine", ["--container-engine", "x"], /container engine: x/],
+    ["a missing folder", ["--path", "./missing"], /--path .*missing/],
+    ["a file as folder", ["--path", entry], /--path .*index\.js/],
+  ]) {
+    it(`displays only a message for ${name}`, () => {
+      const result = spawnSync(process.execPath, [entry, ...argv], {
+        encoding: "utf8",
+        windowsHide: true,
+      });
+      assert.strictEqual(result.status, 1);
+      assert.match(result.stderr, message);
+      assert.match(result.stderr, /^ERROR: /);
+      assert.doesNotMatch(result.stderr, /\n\s+at /);
+    });
+  }
 });
 
 describe("Setup answers from CLI options", () => {

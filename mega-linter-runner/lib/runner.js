@@ -1,6 +1,7 @@
 import {
   optionsDefinition,
   KNOWN_CONTAINER_ENGINES,
+  KNOWN_FLAVORS,
   KNOWN_SETUP_CI_SYSTEMS,
 } from "./options.js";
 import { expandEnvEntries } from "./env-parser.js";
@@ -152,6 +153,8 @@ export class MegaLinterRunner {
       return { status: 0 };
     }
 
+    this.assertLintFolder(options);
+
     // Run without Docker (beta): hand over to the `megalinter` Python command
     if (
       options.native === true ||
@@ -280,6 +283,12 @@ export class MegaLinterRunner {
       );
       // Manage case when unable to pull docker image
       if (spawnResPull.status !== 0) {
+        console.error(`ERROR: Unable to pull ${dockerImage}`);
+        if (options.flavor && !KNOWN_FLAVORS.includes(options.flavor)) {
+          console.error(
+            `${options.flavor} is not a MegaLinter flavor. Allowed values: ${KNOWN_FLAVORS.join(", ")}`,
+          );
+        }
         return {
           status: 2,
           errorMsg: `Unable to pull [${dockerImage}]: \n${JSON.stringify(
@@ -349,12 +358,8 @@ export class MegaLinterRunner {
       await fs.promises.writeFile(emptyEnvFile, "");
     }
     const commandArgs = ["run", "--platform", imagePlatform];
-    const removeContainer = options["removeContainer"]
-      ? true
-      : options["noRemoveContainer"]
-        ? false
-        : true;
-    if (removeContainer) {
+    // --no-remove-container is parsed as removeContainer: false
+    if (options.removeContainer !== false && options.noRemoveContainer !== true) {
       commandArgs.push("--rm");
     }
     const timeoutSeconds = this.resolveTimeoutSeconds(options);
@@ -507,6 +512,14 @@ export class MegaLinterRunner {
       );
     }
     return timeoutSeconds;
+  }
+
+  // Docker creates a missing folder, owned by root, then lints it: nothing is wrong in it
+  assertLintFolder(options) {
+    const lintPath = path.resolve(options.path || ".");
+    if (!fs.statSync(lintPath, { throwIfNoEntry: false })?.isDirectory()) {
+      throw new Error(`--path must be an existing folder: ${lintPath}`);
+    }
   }
 
   // The run exceeded --timeout: the CLI child process has been killed, but the
