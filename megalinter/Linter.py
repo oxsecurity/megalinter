@@ -1177,7 +1177,8 @@ class Linter:
 
         # Results of the previous run: they would be taken for the ones of this run when the
         # linter has nothing to lint, or writes no SARIF by itself
-        self.remove_file(self.get_sarif_output_file())
+        if self.output_sarif is True:
+            self.remove_file(self.get_sarif_output_file())
 
         # Lint each file one by one
         if self.cli_lint_mode == "file":

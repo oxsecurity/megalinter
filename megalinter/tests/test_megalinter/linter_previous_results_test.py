@@ -37,7 +37,7 @@ class LinterPreviousResultsTest(unittest.TestCase):
         with open(self.sarif_file, "w", encoding="utf-8") as file:
             json.dump(PREVIOUS_SARIF, file)
 
-    def run_linter(self, files, output):
+    def run_linter(self, files, output, output_sarif=True):
         config.set_config(self.request_id, {"default_workspace": self.workspace})
         params = {
             "default_linter_activation": True,
@@ -51,7 +51,7 @@ class LinterPreviousResultsTest(unittest.TestCase):
             "linter_rules_path": self.workspace,
             "default_rules_location": utils.get_default_rules_location(),
             "report_folder": self.report_folder,
-            "output_sarif": True,
+            "output_sarif": output_sarif,
             "post_linter_status": False,
             "request_id": self.request_id,
         }
@@ -83,6 +83,12 @@ class LinterPreviousResultsTest(unittest.TestCase):
         linter = self.run_linter([], "")
         self.assertFalse(linter.sarif_findings)
         self.assertFalse(os.path.isfile(self.sarif_file))
+
+    def test_sarif_disabled_keeps_previous_sarif_file(self):
+        linter = self.run_linter(["a.yml"], "", output_sarif=False)
+        self.assertEqual("success", linter.status)
+        self.assertFalse(linter.sarif_findings)
+        self.assertTrue(os.path.isfile(self.sarif_file))
 
 
 if __name__ == "__main__":
