@@ -133,6 +133,10 @@ If **No / not sure**: stop. Guide the user:
 2. Wait for it to finish green.
 3. Re-invoke `/prepare-release RELEASE_VERSION`.
 
+## Step 4a — Check the last end to end run
+
+The last line of `.claude/skills/e2e/history/runs.jsonl` and its report in `.claude/skills/e2e/reports/` tell when `beta` was last tested, and its result. A run can cover only some scenarios: compare its `scenarios` with the **Levels** table of `.claude/skills/e2e/SKILL.md`. When the run is older than the last user-facing changes of `CHANGELOG.md`, does not cover the `standard` level, or has a `FAIL` without a merged fix, tell the user and propose to stop here to call `/e2e` first. Only the user can call it: never run it from here.
+
 ## Step 4b — Check the native locks
 
 Every release deploy (Docker images, flavors, linters, mega-linter-runner, PyPI) needs the `check-native-locks.yml` job, which checks the **tagged commit**. A stale lock found after tagging can only be fixed with a new tag, so check before tagging:
