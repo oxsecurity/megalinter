@@ -267,11 +267,7 @@ class filters_test(unittest.TestCase):
                         "disable_descriptors": [],
                         "disable_linters": [],
                         "disable_errors_linters": [],
-                        "github_workspace": workspace,
                         "workspace": workspace,
-                        "linter_rules_path": workspace,
-                        "default_rules_location": utils.get_default_rules_location(),
-                        "post_linter_status": False,
                         "request_id": request_id,
                     },
                 )
