@@ -19,7 +19,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
 
 - `descriptors.md` — YAML descriptor schema and property coverage
 - `python-style.md` — Python conventions
-- `documentation.md` — Zensical markdown rules
+- `documentation.md` — Zensical markdown rules, and `docs/llms.txt` to regenerate when a documentation page changes
 - `generated-files.md` — what NOT to edit
 - `testing.md` — test structure and fixtures
 

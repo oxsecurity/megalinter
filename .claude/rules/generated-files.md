@@ -7,6 +7,7 @@ globs:
   - "flavors/*/flavor.json"
   - "docs/descriptors/**"
   - "docs/supported-linters.md"
+  - "docs/llms.txt"
   - ".automation/generated/**"
 ---
 

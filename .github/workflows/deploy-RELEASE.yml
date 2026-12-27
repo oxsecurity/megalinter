@@ -360,7 +360,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          # Keep the GITHUB_TOKEN in the git config so `mike deploy --push` can push to gh-pages.
+          # Keep the GITHUB_TOKEN in the git config so the documentation can be pushed to gh-pages.
           persist-credentials: true
       - name: Get release version
         id: version
@@ -419,6 +419,9 @@ jobs:
           mike delete latest || true
           mike delete "${MAJOR}" || true
           mike deploy "${MAJOR}"
-          mike deploy --push latest "${STEPS_VERSION_OUTPUTS_CVERSION}"
+          mike deploy latest "${STEPS_VERSION_OUTPUTS_CVERSION}"
+          # Markdown pages for coding agents
+          python .automation/publish_docs_markdown.py latest
+          git push origin gh-pages
         env:
           STEPS_VERSION_OUTPUTS_CVERSION: ${{ steps.version.outputs.cversion }}

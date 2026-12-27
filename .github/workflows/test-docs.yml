@@ -4,12 +4,14 @@ on:
     paths:
       - "**/mkdocs.yml"
       - "docs/**"
+      - ".automation/generate_llms_txt.py"
       - ".config/python/dev/requirements.txt"
       - ".github/workflows/test-docs.yml"
   pull_request:
     paths:
       - "**/mkdocs.yml"
       - "docs/**"
+      - ".automation/generate_llms_txt.py"
       - ".config/python/dev/requirements.txt"
       - ".github/workflows/test-docs.yml"
 
@@ -32,5 +34,7 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install --upgrade -r .config/python/dev/requirements.txt
+      - name: Check that docs/llms.txt is up to date
+        run: python .automation/generate_llms_txt.py --check
       - run: cd .automation && bash build_schemas_doc.sh && cd ..
       - run: zensical build

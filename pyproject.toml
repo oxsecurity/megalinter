@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "MegaLinter"
 readme = "README.md"
 requires-python = ">=3.12"
-license = "MIT"
+license = "AGPL-3.0-only"
 keywords = []
 authors = [{ name = "Nicolas Vuillamy", email = "nicolas.vuillamy@gmail.com" }]
 classifiers = [

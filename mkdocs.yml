@@ -5,7 +5,7 @@ repo_url: https://github.com/oxsecurity/megalinter
 edit_uri: tree/main/docs
 site_author: Nicolas Vuillamy
 # site_description-start
-site_description: MegaLinter is an open-source tool for CI/CD workflows that analyzes the consistency of your code, IaC, configuration, and scripts in your repository to ensure all your project sources are clean and formatted, no matter which IDE or toolbox is used by your developers. Powered by OX Security.Supports 66 languages, 22 formats, 20 tooling formats, and is ready to use out of the box as a GitHub Action or with any CI system. It is highly configurable and free for all uses.MegaLinter has native integrations with popular CI/CD tools, and is the guardrail your coding agents need, checking their changes in seconds and guiding their fixes.
+site_description: One command to lint your whole repository, for you and your coding agent.MegaLinter is a free and open-source tool that lints and formats code, IaC, configuration and scripts, in your CI or on your machine. Powered by OX Security.Supports 66 languages, 22 formats, 20 tooling formats, and is ready to use out of the box as a GitHub Action or with any CI system. It is highly configurable and free for all uses.MegaLinter has native integrations with popular CI/CD tools, and is the guardrail your coding agents need, checking their changes in seconds and guiding their fixes.
 # site_description-end
 copyright: Copyright &copy; 2026 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
 theme:
@@ -485,7 +485,17 @@ nav:
   - "Special thanks": "special-thanks.md"
   - "Sponsoring": 'sponsor.md'
   - "Badge": "badge.md"
-  - "MegaLinter vs Super-Linter": "mega-linter-vs-super-linter.md"
+  - "Comparisons":
+      - "Overview": "comparisons.md"
+      - "MegaLinter vs Super-Linter": "mega-linter-vs-super-linter.md"
+      - "MegaLinter vs pre-commit and prek": "mega-linter-vs-pre-commit.md"
+      - "MegaLinter vs reviewdog": "mega-linter-vs-reviewdog.md"
+      - "MegaLinter vs Qlty": "mega-linter-vs-qlty.md"
+      - "MegaLinter vs Trunk Code Quality": "mega-linter-vs-trunk.md"
+      - "MegaLinter vs CodeRabbit": "mega-linter-vs-coderabbit.md"
+      - "MegaLinter vs SonarQube": "mega-linter-vs-sonarqube.md"
+      - "MegaLinter vs Codacy": "mega-linter-vs-codacy.md"
+      - "MegaLinter vs DeepSource": "mega-linter-vs-deepsource.md"
   - "FAQ": "frequently-asked-questions.md"
   - "Contribute":
       - "How-to Contribute": "how-to-contribute.md"

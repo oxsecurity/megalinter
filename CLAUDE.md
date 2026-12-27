@@ -126,6 +126,7 @@ In CI, filter tests via commit message body: `TEST_KEYWORDS=python_ruff_test`. U
 - Use `megalinter.config.get(request_id, "VAR", default)` for config access, never `os.environ` directly
 - Use `logging` module for output, never `print()`
 - Documentation files must be Zensical-compliant: always have a blank line after headers and before bulleted lists
+- **Keep `docs/llms.txt` up to date, always**: after adding, renaming or removing a documentation page, or changing its description, run `python .automation/generate_llms_txt.py` and commit the result (CI checks it). See `.claude/rules/documentation.md`
 - Auto-generated docs come from descriptors - update descriptor metadata to improve docs
 
 ## Git & PR Conventions
