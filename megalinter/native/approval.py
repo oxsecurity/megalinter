@@ -139,7 +139,7 @@ def list_megalinter_config_files(workspace):
     pending = [find_config_file(workspace)]
     files = []
     while pending:
-        path = os.path.normpath(pending.pop())
+        path = simplify_path(pending.pop())
         if path in files or not os.path.isfile(path):
             continue
         files.append(path)
@@ -152,6 +152,15 @@ def list_megalinter_config_files(workspace):
             if not str(item).startswith("http")
         ]
     return files
+
+
+# When link is a symbolic link, "link/../base.yml" is not "base.yml": the path is then kept as
+# it is written, so that the watched file is the one MegaLinter opens
+def simplify_path(path):
+    simplified = os.path.normpath(path)
+    return (
+        simplified if os.path.realpath(simplified) == os.path.realpath(path) else path
+    )
 
 
 def read_yaml(path):
