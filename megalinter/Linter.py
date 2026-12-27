@@ -72,6 +72,8 @@ MAX_PROJECT_EXCLUDE_ARG_BYTES = 64 * 1024
 
 # Variables holding the GitHub token that tools send to the GitHub API
 GITHUB_TOKEN_VARIABLES = ("GH_TOKEN", "GITHUB_TOKEN")
+# Docker images: folder of the venv of each Python linter, created by .automation/build.py
+VENVS_DIR = "/venvs"
 
 
 class Linter:
@@ -1152,7 +1154,7 @@ class Linter:
 
         # Pre-compute subprocess environment once per linter run to avoid
         # rebuilding secured-variable regexes on every file
-        self._cached_subprocess_env = self.native_environment(
+        self._cached_subprocess_env = self.linter_environment(
             {
                 **config.build_env(self.request_id, True, self.unsecured_env_variables),
                 "FORCE_COLOR": "0",
@@ -1739,6 +1741,16 @@ class Linter:
         else:
             utils_sarif.merge_sarif_logs(self.merged_sarif, file_sarif)
 
+    # Docker images: every Python linter has its own venv, and all of them are in the PATH.
+    # Some also contain the executable of another linter (ansible-lint depends on black and
+    # yamllint, pylint on isort): the venv of the linter must come first
+    def linter_environment(self, env):
+        env = self.native_environment(env)
+        venv_bin = os.path.join(VENVS_DIR, self.linter_name, "bin")
+        if self.native_toolchain is not None or not os.path.isdir(venv_bin):
+            return env
+        return {**env, "PATH": os.pathsep.join([venv_bin, env.get("PATH", "")])}
+
     def native_environment(self, env):
         if self.native_toolchain is not None:
             env = native_toolchain.build_subprocess_env(
@@ -1775,7 +1787,7 @@ class Linter:
         # Use pre-computed env from run(), fall back to building it if called standalone
         subprocess_env = getattr(self, "_cached_subprocess_env", None)
         if subprocess_env is None:
-            subprocess_env = self.native_environment(
+            subprocess_env = self.linter_environment(
                 {
                     **config.build_env(
                         self.request_id, True, self.unsecured_env_variables
@@ -2139,7 +2151,7 @@ class Linter:
         command = self.build_version_command()
         logging.debug("Linter version command: " + str(command))
         cwd = os.getcwd() if command[0] != "npm" else "~/"
-        subprocess_env = self.native_environment(
+        subprocess_env = self.linter_environment(
             {
                 **config.build_env(self.request_id, True, self.unsecured_env_variables),
                 "FORCE_COLOR": "0",
@@ -2185,7 +2197,7 @@ class Linter:
             try:
                 if isinstance(command, str):
                     command = command.split(" ")
-                subprocess_env = self.native_environment(
+                subprocess_env = self.linter_environment(
                     {
                         **config.build_env(
                             self.request_id, True, self.unsecured_env_variables
