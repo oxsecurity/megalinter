@@ -280,6 +280,25 @@ rows with the `remove` and `setText` steps of `capture-web.mjs` (with the check 
 an agent picture that quotes it is cropped or painted over. After a walk, OCR every picture
 (`Windows.Media.Ocr` on Windows) for `Socket`.
 
+## What each level is for
+
+The course teaches first how to embed MegaLinter in the **agentic delivery of an existing repository**: the
+CI job and the native mode, set up then tuned. Before adding or moving a lab, check where it belongs:
+
+- **Level 1**: the basic setup that suits every repository, in CI and natively, with the result read in the
+  comment of the pull request, and agents that check their own work
+- **Level 2**: the advanced setup of one repository (native list, exclusions, configuration, secrets, fixes,
+  git hooks, reports, AI suggestions, upgrades)
+- **Level 3**: the features a team may never need (shared configuration, plugins, custom flavor, Grafana,
+  legacy rollout). The **features** are optional, never the **labs**: learners do them all, and each lab says
+  "When you need this"
+- **One repository**: the learner's fork of the course, never "your own repository". Its start state is an
+  existing repository, with tests in CI and an `AGENTS.md` that `CLAUDE.md` and `GEMINI.md` point to
+
+**No random friction.** A lab must not depend on a download that can fail or take minutes at each run. The
+linters that do (grype, tflint, kubeconform, v8r) are left out in Lab 1.3, with their reason. Measure the time
+of a lab again after a change of its linters: the announced time follows.
+
 ## Technical debt in the labs
 
 Level 1 reaches a green baseline **without fixing everything**: the setup accepts today's debt with

@@ -61,7 +61,7 @@ A lab ends only when the three passes and the check are done. Record the result 
 
 ## 4. Notes per level
 
-**Level 1 (Setup basics).**
+**Level 1 (Embed MegaLinter in your delivery).**
 
 - Lab 1.2 starts from a brand-new fork. The Actions banner of a fork has no API: click it over CDP, and
   record that the learner has to do the same. `init` is expected to wait for it, up to ten minutes
@@ -69,7 +69,8 @@ A lab ends only when the three passes and the check are done. Record the result 
   MegaLinter workflow do **not** exist, and that the course content is on the `course` branch
 - Lab 1.3 is the heart of the course: the agent must use `megalinter-setup` (plugin installed in Lab
   1.1) and end with a working workflow, `NATIVE_LINTERS` and a first native run. Check the files, not the
-  agent's words
+  agent's words. The last prompt of its step 1 leaves five linters out (grype, tflint, kubeconform, v8r): the
+  next labs assume it
 - Lab 1.4: the first CI run can take several minutes. Wait for it, do not skip
 - Level 1 is walked with **every installed agent**, not only Claude Code, and at least twice with Claude
   Code before a release
@@ -80,18 +81,22 @@ A lab ends only when the three passes and the check are done. Record the result 
   audit of Level 1 accepts
 - Labs 2.3, 2.4, 2.5 depend on **seeded issues**: before each, assert with the report JSON that the seeds
   fire, and after, that the right ones are resolved and the `justify` ones are justified, not removed
-- Lab 2.6 (`APPLY_FIXES`) needs a Pull Request from the same repository: a bot commit on a fork's Pull
+- Lab 2.7 (`APPLY_FIXES`) needs a Pull Request from the same repository: a bot commit on a fork's Pull
   Request to the same fork works, but a Pull Request to the upstream course must never be opened
-- Lab 2.7 needs code scanning, which is on for public repositories only
-- Lab 2.8 installs pre-commit hooks: run the hook once for real with a deliberately failing commit
+- Lab 2.8 installs the git hooks (`--install-hooks`), then the learner approves the repository in a terminal
+  (`--approve-repo`), which no agent can do. The approval is stored in `~/.megalinter` of this computer: ask
+  the user before giving it, and revoke it at the end of the walk (`--revoke-repo`). Each change of the
+  configuration asks for it again
+- Lab 2.9 needs code scanning, which is on for public repositories only
+- Lab 2.10 needs a Google AI Studio key: report it as not covered without one
 
-**Level 3 (Platform setup).**
+**Level 3 (Advanced features).** Every lab is walked: only the features are optional for a team.
 
-- Needs a Grafana Cloud stack (3.7), a Google AI Studio key (3.8) and ghcr (3.6). Report each as not
+- Needs a Grafana Cloud stack (3.7) and ghcr (3.6). Report each as not
   covered when its account or quota is missing. Everything else runs on the same GitHub account as the fork
 - Level 3 creates repositories next to the fork: `megalinter-training-config` (3.1),
   `megalinter-training-cli` (3.2), `megalinter-custom-flavor-patchwork` (3.6) and
-  `megalinter-training-legacy` (3.9). Right after the agent creates one, mark it as a throwaway with
+  `megalinter-training-legacy` (3.8). Right after the agent creates one, mark it as a throwaway with
   `gh repo edit <login>/<name> --description "megalinter-training e2e throwaway repository"`, so
   `reset-fork.sh` can delete it before the next walk. A name already taken makes the lab's
   `gh repo create` fail
@@ -104,9 +109,10 @@ A lab ends only when the three passes and the check are done. Record the result 
 - Lab 3.3: verify the ruleset with `gh api repos/<login>/megalinter-training-cli/rules/branches/main`
   (a `required_status_checks` rule naming `MegaLinter`), and that the merge box shows the check
   **Required** while red. `rulesets/main.json` must be in `megalinter-training-config`
-- Lab 3.6 (custom flavor) builds an image: start it first, read on while it runs, expect 15 to 25
-  minutes, and delete the ghcr package at the end
-- Labs 3.9 to 3.13 build on the same legacy repository: keep its state between labs, and verify each
+- Lab 3.6 (custom flavor) builds an image: start it first, read on while it runs, expect about
+  5 minutes. A package left by an older repository of the same name gives `permission_denied: write_package`:
+  rename the flavor repository, and audit with a copy of the course whose `training-universe.json` has that name
+- Labs 3.8 and 3.9 build on the same legacy repository: keep its state between labs, and verify each
   step's outcome before the next
 
 ## 5. Driving the agent

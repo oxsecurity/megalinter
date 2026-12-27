@@ -48,8 +48,9 @@ can not do it itself:
   others (`codex`, `gemini`, `copilot`) walk Level 1. Preflight reports which are present
 - a **Chrome signed in to GitHub**, started with `--remote-debugging-port=9222`, for the captures and
   the clicks with no API (the Actions banner of a new fork)
-- for Level 3: a free **Grafana Cloud** stack and a **Google AI Studio** key in the environment
-  (`E2E_GRAFANA_*`, `E2E_GOOGLE_API_KEY`), or those two labs are reported as not covered
+- a **Google AI Studio** key for Lab 2.10 and a free **Grafana Cloud** stack for Lab 3.7 in the environment
+  (`E2E_GOOGLE_API_KEY`, `E2E_GRAFANA_*`), or those two labs are reported as not covered. Accounts made for
+  tests only: they become secrets of a public repository
 
 Decide with the user, if they have not said: which **levels** to walk (Level 1 alone is the quick pass,
 about an hour of wall clock; Level 3 is the long one), which **agents**, and whether to **reset the
@@ -282,7 +283,7 @@ Add each one as it is found, with the date.
 
 - **2026-12-08, the learner agent starts Docker by itself.** Sonnet started Docker Desktop and ran
   `ghcr.io/oxsecurity/megalinter:beta` containers to test a plugin (Lab 3.4), a pre-command (Lab 3.5) and
-  to list the failing linters of a new repository (Lab 3.9). Docker never runs on the maintainer's
+  to list the failing linters of a new repository (now Lab 3.8). Docker never runs on the maintainer's
   computer: before a walk, add `permissions.deny` rules for `docker` to the learner Claude config
   (`%LOCALAPPDATA%\megalinter-e2e-claude\settings.json`) and keep Docker Desktop stopped. If a reply
   mentions an image download or a container, `drive.mjs stop`, `docker stop` the containers, quit Docker
@@ -294,9 +295,31 @@ Add each one as it is found, with the date.
   once: `status` shows 0 running instances right after `start`, with no log. The user restarts their own
   VS Code to apply the update. The new agent session has no memory of the lab: resend the goal, the
   decisions already taken and where the work stopped, without asking for a plan again
-- **2026-12-09, the course audit reads the committed skills.** Lab 3.11 commits about 100 skill files whose
+- **2026-12-09, the course audit reads the committed skills.** Lab 1.5 commits about 100 skill files whose
   documentation shows suppression comments; a repository-wide audit must skip installed skill folders
   (`INSTALLED_SKILLS` in `scripts/verify/rules.mjs`)
+- **2026-12-27, walk a course branch before its merge.** The labs call `npx -y
+  github:oxsecurity/megalinter-training`: add `#<branch>` to the command in the prompt, the only change made
+  to a prompt, and log it as a deviation. The walk of a repository that is not a fork needs
+  `MEGALINTER_TRAINING_WALK=1` for the audit
+- **2026-12-27, the learner agent remembers the previous walk.** Its memory (`projects/<clone>/memory` of the
+  learner Claude configuration) named the next steps of the course before the learner asked. Clear it before a
+  walk
+- **2026-12-27, a question of the agent is lost** when a file is opened while it waits, or by `drive.mjs
+  command`, which presses Escape. Answer first, then open the file for the picture. A question with several
+  tabs needs one answer per tab
+- **2026-12-27, the practice commits carry an AI signature** when the learner configuration does not say
+  otherwise: `vscode.ps1` now writes an empty `attribution` in its settings
+- **2026-12-27, pictures get stale without failing any test** when a lab moves or a linter leaves the course.
+  Read the text of every picture (OCR), and compare the prompts and linter names they show with the labs. An
+  old session reopens from the "Session history" button of the panel: a picture can be taken again without
+  sending the prompt again
+- **2026-12-27, replay one lab in a repository already further.** Create a base branch at the commit where the
+  lab started (`git log --merges main`), open the teammate's branch as a pull request on that base, send the
+  prompt, then close the pull request
+- **2026-12-27, random failures come from the linters that download something at each run** (tflint plugins,
+  kubeconform and v8r schemas, the grype database): the course leaves them out. Never add a linter of this kind
+  to a lab
 
 ## Known gaps to state in every report, unless you close them
 

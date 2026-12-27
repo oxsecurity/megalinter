@@ -496,6 +496,11 @@ export class Driver {
     const frame = await this.waitPanel();
     const box = frame.locator(SELECTORS.input);
     await box.click();
+    // Text left by a key that went to the wrong place
+    if ((await box.evaluate((node) => node.innerText)).trim()) {
+      await this.page.keyboard.press("Control+A");
+      await this.page.keyboard.press("Backspace");
+    }
     // Line by line: insertText of a whole prompt drops its new lines in this plaintext-only box ("it,\nand"
     // arrived as "it,and"), and Enter would send half of it. Shift+Enter is the new line a learner types
     const lines = prompt.split(/\r?\n/);

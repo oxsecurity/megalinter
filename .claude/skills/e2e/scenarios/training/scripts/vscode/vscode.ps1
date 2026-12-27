@@ -136,6 +136,8 @@ function Set-LearnerModel {
     $path = Join-Path $ClaudeConfig 'settings.json'
     $json = if (Test-Path $path) { Get-Content -Raw $path | ConvertFrom-Json } else { New-Object PSObject }
     $json | Add-Member -NotePropertyName 'model' -NotePropertyValue $Model -Force
+    # No attribution line in the commits and pull requests of the learner's agent
+    $json | Add-Member -NotePropertyName 'attribution' -NotePropertyValue ([PSCustomObject]@{ commit = ''; pr = '' }) -Force
     [IO.File]::WriteAllText($path, ($json | ConvertTo-Json -Depth 20))
     Write-Output "learner model: $Model"
 }

@@ -286,7 +286,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - Each **linter page** explains how to fix its errors with your coding agent, and whether it is fast enough to run in the agent loop without Docker
   - Add the [GNU Awk (`gawk`) plugin](https://github.com/wesley-dean/mega-linter-plugin-gawk) to the external plugins catalog.
   - Mark the `repolinter` plugin as deprecated in the external plugins catalog.
-  - New **[free training](https://megalinter.io/latest/training/)**: hands-on labs to set MegaLinter up with your coding agent, in native mode and in CI
+  - New **[free training](https://megalinter.io/latest/training/)**: hands-on labs to embed MegaLinter in the delivery of an existing repository with your coding agent, in CI and in native mode
     - **28 labs** in 3 levels, in English, French and Spanish, with a **badge** per level
     - Works with **Claude Code, Codex, GitHub Copilot, Gemini CLI and Cursor**
 
