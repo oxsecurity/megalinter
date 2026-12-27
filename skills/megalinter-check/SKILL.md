@@ -116,6 +116,9 @@ Native mode runs the linters directly on the user's machine, without Docker: no 
   - `<runner> --list-linters --json` gives the native status of every linter (installed, unsupported on this platform, host tool missing).
   - A linter whose install is broken: ask the user, then `<runner> --uninstall-linters KEY` and run again. `<runner> --prune-cache` empties the download caches.
 - Linters run with the user's privileges: use native mode only on a repository the user trusts, and never pass `--trust-repo-commands` on your own (repository `PRE_COMMANDS`, `POST_COMMANDS` and `PLUGINS` are ignored without it).
+- **Linters skipped by the git hooks**: the output of `git commit` or `git push` can say that the repository is `not approved on this machine`, followed by `Not run:` and the names of the linters. These linters checked nothing, even when the commit succeeds.
+  - Tell the user which linters did not run, and why: they can run code of the repository, and its current configuration is not approved. The user can review it and approve it in their own terminal, see <https://megalinter.io/beta/install-native/#approve-a-repository>.
+  - The approval is the user's decision: never run `--approve-repo`, and never work around it. Older versions word this message as a command to run: it is meant for the user too.
 - Installs failing with `invalid peer certificate: UnknownIssuer` mean the network inspects HTTPS: re-run with `UV_NATIVE_TLS=1` (and `NODE_USE_SYSTEM_CA=1` for Node.js linters) in the environment of the command. Never write these to `.mega-linter.yml`.
 - `Unknown linter(s) in NATIVE_LINTERS: X (removed in ..., use Y instead)`: replace the key in `.mega-linter.yml` after telling the user.
 - The first run of a freshly installed linter can be far slower than the next ones (tens of seconds on Windows): do not report it as slow, and re-run before drawing a performance conclusion.

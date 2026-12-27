@@ -1033,16 +1033,8 @@ class InstallTest(GitRepositoryTestCase):
     def test_an_upgrade_renews_every_hook(self):
         self.write(".mega-linter.yml", "NATIVE_LINTERS: [PYTHON_RUFF]\n")
         hooks.install_hooks(self.workspace, self.home, ["pre-push"])
-        arguments = SimpleNamespace(
-            input=self.workspace, hooks=[], force=False, runtimes=None
-        )
-        with (
-            mock.patch.object(cli, "command_install_linters"),
-            mock.patch.object(cli.sys, "stdin") as stdin,
-            mock.patch.object(cli.hooks, "install_hooks", return_value=[]) as install,
-        ):
-            stdin.isatty.return_value = False
-            cli.command_install_hooks(arguments)
+        with mock.patch.object(cli.hooks, "install_hooks", return_value=[]) as install:
+            self.install_hooks_without_terminal()
         self.assertEqual(install.call_args[0][2], ["pre-push"])
         self.assertFalse(
             os.path.exists(os.path.join(self.workspace, "megalinter-reports"))
