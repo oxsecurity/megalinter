@@ -175,7 +175,7 @@ Your custom flavor will be built and published automatically in two ways:
    - Push to any branch (except main) to build a `beta` tagged image
    - Manually run the `megalinter-custom-flavor-builder` workflow
 
-The generated `action.yml` uses the `latest` tag of your image. **Your first build publishes `latest`**, so you can use your flavor right away. Then only releases (and manual runs with **Mark this version as latest** checked) update it: other builds update `beta` only.
+**The `latest` tag is published only by a release** (or a manual run with **Mark this version as latest** checked) **built from the latest MegaLinter version**. A build from `beta`, or from an older version, never publishes it. The generated `action.yml` uses `latest`: create this release first, or [use the `beta` tag](#use-a-beta-build) meanwhile.
 
 ![Creating a GitHub release checks](assets/images/custom-flavor-release-1.png)
 
@@ -220,6 +220,26 @@ mega-linter:
   # You can override MegaLinter flavor used to have faster performances
   # More info at https://megalinter.io/latest/flavors/
   image: ghcr.io/nvuillam/megalinter-custom-flavor-npm-groovy-lint/megalinter-custom-flavor:latest
+```
+
+### Use a beta build
+
+Before your first release, or to test a build made from a branch, use the `beta` tag of your image. `action.yml` does not need any change.
+
+In a GitHub workflow, call the image instead of your repository (owner and repository names in lowercase):
+
+```yaml
+      - name: Mega-Linter
+        id: ml
+        uses: docker://ghcr.io/nvuillam/megalinter-custom-flavor-npm-groovy-lint/megalinter-custom-flavor:beta
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+On your computer:
+
+```bash
+npx mega-linter-runner --image ghcr.io/nvuillam/megalinter-custom-flavor-npm-groovy-lint/megalinter-custom-flavor:beta
 ```
 
 ## Licensing

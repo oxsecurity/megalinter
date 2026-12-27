@@ -8,7 +8,7 @@
 # Usage:
 # - Triggers on push, release, or manual dispatch.
 # - Tags the image with the release tag (on release) or 'beta' (otherwise).
-# - Releases also update the 'latest' tag. The first image gets it too, when no 'latest' exists yet.
+# - Releases also publish the 'latest' tag, only when they are built from the latest MegaLinter version.
 # - Pushes to ghcr.io and, if credentials are set, to Docker Hub.
 #
 # Required repository secrets:
@@ -37,7 +37,7 @@ on:
         required: false
         type: string
       is-latest:
-        description: "Mark this version as latest"
+        description: "Mark this version as latest (ignored if it is not the latest MegaLinter version)"
         required: false
         type: boolean
         default: false

@@ -11,7 +11,7 @@ inputs:
     required: true
     default: "linux/amd64"
   is-latest:
-    description: "Is this the latest version of the custom flavor?"
+    description: "Publish the latest tag too. Ignored when the image is not built from the latest MegaLinter version"
     required: true
     default: "false"
   upload-to-ghcr:
@@ -45,6 +45,8 @@ runs:
       shell: bash
     
     - name: Tag and Push Docker Image
+      env:
+        BUILDER_TAG: ${{ inputs.megalinter-custom-flavor-builder-tag }}
       run: |
         # TAG AND PUSH DOCKER IMAGE
         REPO_OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
@@ -54,35 +56,40 @@ runs:
         echo "Custom flavor Image Name: $IMAGE_NAME"
         echo "Custom flavor Image Version: $IMAGE_VERSION"
 
-        # The action.yml of the flavor uses latest: give this tag to the first image, without waiting for a release.
-        # An existing latest is never replaced: only the "not found" answer of the registry means that it is missing.
-        # Do not use "docker manifest inspect": it says "no such manifest" for other registry errors too.
-        push_latest_if_missing() {
-          local latest_image="$1:latest"
-          local lookup
-          if lookup=$(timeout 60 docker buildx imagetools inspect --raw "$latest_image" 2>&1); then
-            echo "Kept the existing $latest_image"
-          elif [[ "$lookup" == *"$latest_image: not found"* ]]; then
-            if docker tag "$IMAGE_NAME" "$latest_image" && docker push "$latest_image"; then
-              echo "Pushed custom flavor image: $latest_image (first image, the next release will replace it)"
-            else
-              echo "::warning::Unable to push $latest_image"
+        # latest is only for an image built from the MegaLinter version that is latest: never from beta or an older version.
+        # Both tags of the builder image have then the same digest in the registry. In doubt, latest is not published.
+        BUILDER_IMAGE="ghcr.io/oxsecurity/megalinter-custom-flavor-builder"
+        get_builder_digest() {
+          local attempt digest
+          for attempt in 1 2 3; do
+            if [ "$attempt" != "1" ]; then sleep 10; fi
+            digest=$(timeout 60 docker buildx imagetools inspect "$BUILDER_IMAGE:$1" | awk '$1 == "Digest:" {print $2}') || digest=""
+            if [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "$digest"
+              return 0
             fi
-          else
-            echo "Unable to know if $latest_image exists, so it is left as it is: $lookup"
-          fi
+          done
+          return 1
         }
+        PUBLISH_LATEST="false"
+        if [ "${{ inputs.is-latest }}" = "true" ]; then
+          if ! BUILT_DIGEST=$(get_builder_digest "$BUILDER_TAG") || ! LATEST_DIGEST=$(get_builder_digest latest); then
+            echo "::warning::The latest tag is not published: unable to check that $BUILDER_TAG is the latest MegaLinter version. Run this job again to retry"
+          elif [ "$BUILT_DIGEST" != "$LATEST_DIGEST" ]; then
+            echo "::warning::The latest tag is not published: $BUILDER_TAG is not the latest MegaLinter version. Use the $IMAGE_VERSION tag of this image"
+          else
+            PUBLISH_LATEST="true"
+          fi
+        fi
 
         if [ "${{ inputs.upload-to-ghcr }}" = "true" ]; then
           echo "Pushing to GitHub Container Registry (GHCR)..."
           docker tag $IMAGE_NAME ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:$IMAGE_VERSION
           docker push ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:$IMAGE_VERSION
-          if [ "${{ inputs.is-latest }}" = "true" ]; then
+          if [ "$PUBLISH_LATEST" = "true" ]; then
             docker tag $IMAGE_NAME ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:latest
             docker push ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:latest
             echo "Pushed custom flavor image: ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:latest"
-          else
-            push_latest_if_missing "ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor"
           fi
           echo "Pushed custom flavor image: ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:$IMAGE_VERSION"
         else
@@ -94,12 +101,10 @@ runs:
           DOCKERHUB_IMAGE="$REPO_OWNER/$REPO_NAME-megalinter-custom-flavor"
           docker tag $IMAGE_NAME $DOCKERHUB_IMAGE:$IMAGE_VERSION
           docker push $DOCKERHUB_IMAGE:$IMAGE_VERSION
-          if [ "${{ inputs.is-latest }}" = "true" ]; then
+          if [ "$PUBLISH_LATEST" = "true" ]; then
             docker tag $IMAGE_NAME $DOCKERHUB_IMAGE:latest
             docker push $DOCKERHUB_IMAGE:latest
             echo "Pushed custom flavor image: $DOCKERHUB_IMAGE:latest"
-          else
-            push_latest_if_missing "$DOCKERHUB_IMAGE"
           fi
           echo "Pushed custom flavor image: $DOCKERHUB_IMAGE:$IMAGE_VERSION"
         else

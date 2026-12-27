@@ -11,27 +11,26 @@ from megalinter import utilstest
 ACTION_FILE = os.path.join(
     utilstest.get_root_dir(), "flavors", "custom-builder", "action.yml"
 )
+BUILDER_IMAGE = "ghcr.io/oxsecurity/megalinter-custom-flavor-builder"
 GHCR_IMAGE = "ghcr.io/example/megalinter-custom-flavor-x/megalinter-custom-flavor"
 DOCKERHUB_IMAGE = "example/megalinter-custom-flavor-x-megalinter-custom-flavor"
-ONLY_BETA = [f"{GHCR_IMAGE}:beta", f"{DOCKERHUB_IMAGE}:beta"]
-BETA_AND_LATEST = [
-    f"{GHCR_IMAGE}:beta",
-    f"{GHCR_IMAGE}:latest",
-    f"{DOCKERHUB_IMAGE}:beta",
-    f"{DOCKERHUB_IMAGE}:latest",
-]
-# Logs its arguments, and fails to find latest with the text of LOOKUP_ERROR (REF = image)
+LATEST_DIGEST = "sha256:" + "a" * 64
+OTHER_DIGEST = "sha256:" + "b" * 64
+# Logs its arguments. BUILT and LATEST: digests of the builder images, or an error
 FAKE_DOCKER = """#!/usr/bin/env bash
 echo "$*" >> calls.log
-case "$1" in
-  inspect) echo "beta" ;;
-  buildx)
-    if [ -n "$LOOKUP_ERROR" ]; then
-      echo "ERROR: ${LOOKUP_ERROR/REF/${*: -1}}" >&2
-      exit 1
-    fi ;;
-  push) if [[ "$2" == *":latest" && -n "$PUSH_LATEST_FAILS" ]]; then exit 1; fi ;;
-esac
+if [ "$1" = "inspect" ]; then echo "$VERSION"; fi
+if [ "$1" = "buildx" ]; then
+  if [[ "${*: -1}" == *":latest" ]]; then digest="$LATEST"; else digest="$BUILT"; fi
+  if [[ "$digest" != "sha256:"* ]]; then
+    echo "ERROR: $digest" >&2
+    exit 1
+  fi
+  echo "Name:      ${*: -1}"
+  echo "Digest:    $digest"
+  echo "Manifests:"
+  echo "  Name:      ${*: -1}@sha256:0000"
+fi
 """
 
 
@@ -56,13 +55,17 @@ def tag_and_push_script(is_latest):
     os.path.isfile(ACTION_FILE), "the action is not in the Docker image"
 )
 class CustomFlavorBuilderTest(unittest.TestCase):
-    def tag_and_push(self, is_latest="false", **variables):
+    def tag_and_push(self, version, built, latest=LATEST_DIGEST, is_latest="true"):
         folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
-        docker = os.path.join(folder, "docker")
-        with open(docker, "w", encoding="utf-8", newline="\n") as file:
-            file.write(FAKE_DOCKER)
-        os.chmod(docker, 0o755)
+        for name, content in (
+            ("docker", FAKE_DOCKER),
+            ("sleep", "#!/usr/bin/env bash\n"),
+        ):
+            command = os.path.join(folder, name)
+            with open(command, "w", encoding="utf-8", newline="\n") as file:
+                file.write(content)
+            os.chmod(command, 0o755)
         # Same options as "shell: bash" in GitHub Actions
         result = subprocess.run(
             [shutil.which("bash"), "--noprofile", "--norc", "-eo", "pipefail"]
@@ -71,54 +74,69 @@ class CustomFlavorBuilderTest(unittest.TestCase):
             env={
                 **os.environ,
                 "PATH": folder + os.pathsep + os.environ["PATH"],
-                **variables,
+                "BUILDER_TAG": version,
+                "VERSION": version,
+                "BUILT": built,
+                "LATEST": latest,
             },
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
         )
-        # Whatever the registry answers, the build must not fail
+        # Without latest, the build must still succeed
         self.assertEqual(0, result.returncode, result.stdout)
         with open(os.path.join(folder, "calls.log"), encoding="utf-8") as file:
             calls = file.read().splitlines()
-        pushed = [call.removeprefix("push ") for call in calls if call.startswith("push ")]
-        lookups = [call for call in calls if call.startswith("buildx ")]
+        pushed = [call.split()[1] for call in calls if call.startswith("push ")]
+        lookups = [call.split()[-1] for call in calls if call.startswith("buildx ")]
         return pushed, lookups, result.stdout
 
-    def test_first_image_is_also_latest(self):
-        for error in ("REF: not found", "docker.io/REF: not found"):
-            with self.subTest(error):
-                pushed, _lookups, _log = self.tag_and_push(LOOKUP_ERROR=error)
-                self.assertEqual(BETA_AND_LATEST, pushed)
-
-    def test_existing_latest_is_never_replaced(self):
-        pushed, lookups, _log = self.tag_and_push()
-        self.assertEqual(ONLY_BETA, pushed)
-        self.assertEqual(2, len(lookups))
-
-    def test_lookup_error_leaves_latest_as_it_is(self):
-        url = "https://ghcr.io/v2/x/manifests/latest"
-        for error in (
-            f"unexpected status from HEAD request to {url}: 503 Service Unavailable",
-            f"unexpected status from HEAD request to {url}: 429 Too Many Requests",
-            "failed to authorize: unexpected status: 404 Not Found",
-            "REF: pull access denied, repository does not exist",
-            "dial tcp: lookup ghcr.io: no such host",
-            "no such manifest: REF",
-            "docker: 'buildx' is not a docker command",
-        ):
-            with self.subTest(error):
-                pushed, _lookups, log = self.tag_and_push(LOOKUP_ERROR=error)
-                self.assertEqual(ONLY_BETA, pushed)
-                self.assertIn("Unable to know if", log)
-
-    def test_failed_push_of_the_first_latest_is_a_warning(self):
-        _pushed, _lookups, log = self.tag_and_push(
-            LOOKUP_ERROR="REF: not found", PUSH_LATEST_FAILS="true"
+    def assert_only_version(self, version, pushed):
+        self.assertEqual(
+            [f"{GHCR_IMAGE}:{version}", f"{DOCKERHUB_IMAGE}:{version}"], pushed
         )
-        self.assertIn("::warning::Unable to push", log)
 
-    def test_release_always_updates_latest(self):
-        pushed, lookups, _log = self.tag_and_push(is_latest="true")
-        self.assertEqual(BETA_AND_LATEST, pushed)
-        self.assertEqual([], lookups)
+    def test_latest_version_publishes_latest(self):
+        pushed, lookups, log = self.tag_and_push("v10.2.0", LATEST_DIGEST)
+        self.assertEqual(
+            [
+                f"{GHCR_IMAGE}:v10.2.0",
+                f"{GHCR_IMAGE}:latest",
+                f"{DOCKERHUB_IMAGE}:v10.2.0",
+                f"{DOCKERHUB_IMAGE}:latest",
+            ],
+            pushed,
+        )
+        self.assertEqual(
+            [f"{BUILDER_IMAGE}:v10.2.0", f"{BUILDER_IMAGE}:latest"], lookups
+        )
+        self.assertNotIn("::warning::", log)
+
+    def test_beta_and_older_versions_never_publish_latest(self):
+        for version in ("beta", "v10.1.0"):
+            with self.subTest(version):
+                pushed, _lookups, log = self.tag_and_push(version, OTHER_DIGEST)
+                self.assert_only_version(version, pushed)
+                self.assertIn(f"{version} is not the latest MegaLinter version", log)
+
+    def test_unknown_digest_never_publishes_latest(self):
+        for built, latest, attempts in (
+            ("503 Service Unavailable", LATEST_DIGEST, 3),
+            (LATEST_DIGEST, "429 Too Many Requests", 4),
+            ("dial tcp: no such host", "dial tcp: no such host", 3),
+            ("sha256:", "sha256:", 3),
+        ):
+            with self.subTest(built=built, latest=latest):
+                pushed, lookups, log = self.tag_and_push("v10.2.0", built, latest)
+                self.assert_only_version("v10.2.0", pushed)
+                self.assertEqual(attempts, len(lookups))
+                self.assertIn("::warning::The latest tag is not published", log)
+
+    def test_without_is_latest_nothing_is_looked_for(self):
+        for version, digest in (("beta", OTHER_DIGEST), ("v10.2.0", LATEST_DIGEST)):
+            with self.subTest(version):
+                pushed, lookups, _log = self.tag_and_push(
+                    version, digest, is_latest="false"
+                )
+                self.assert_only_version(version, pushed)
+                self.assertEqual([], lookups)
