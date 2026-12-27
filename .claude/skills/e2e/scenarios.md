@@ -96,6 +96,7 @@ Once the fix is in the tested version, make the check strict and remove the line
 | With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763  | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
 | In the images with ansible-lint, black skips the notebooks                                        | #10197 | `EDGE-NOTEBOOK` in `edge_cases.py`                                             |
 | black counts one error by cell of a notebook, instead of one by file                              | #10198 | `EDGE-NOTEBOOK` in `edge_cases.py`                                             |
+| The end of a native run does not name the settings of the repository that were ignored            | #10212 | `UNTRUSTED-COMMANDS-REPORTED` in `native_mode.py`                              |
 
 ## Expected behaviors
 

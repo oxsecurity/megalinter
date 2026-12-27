@@ -34,6 +34,8 @@ def build_megalinter(request_id, linters=None, **attributes):
     mega_linter.updated_sources_failure = False
     mega_linter.fail_if_updated_sources = True
     mega_linter.cli = True
+    mega_linter.native_mode = False
+    mega_linter.ignored_settings = []
     for key, value in attributes.items():
         setattr(mega_linter, key, value)
     return mega_linter
