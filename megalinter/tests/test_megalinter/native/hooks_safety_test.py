@@ -339,7 +339,7 @@ class HarmlessChangeTest(GitRepositoryTestCase):
             [
                 "# comment\n\n---\n" + COMMANDS + "\n# end\n",
                 COMMANDS.replace("\n", "\r\n"),
-                "\ufeff" + COMMANDS,
+                "\N{ZERO WIDTH NO-BREAK SPACE}" + COMMANDS,
                 "PRE_COMMANDS: [{command: 'make a'}, {\"command\": make b}]\n",
             ],
         )
