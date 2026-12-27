@@ -28,7 +28,7 @@ Set up native mode in one command:
 npx mega-linter-runner@beta --native-setup
 ```
 
-It analyzes your repository, proposes the linters to run on your machine, writes them in `NATIVE_LINTERS` (your comments and the rest of `.mega-linter.yml` are kept), installs them and runs a first lint. In a terminal, it asks you to confirm or edit the proposed list. Give the linter keys as arguments to skip the question (`--native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT`).
+It analyzes your repository, proposes the linters to run on your machine, writes them in `NATIVE_LINTERS` (your comments and the rest of `.mega-linter.yml` are kept), installs them and runs a first lint. In a terminal, it asks you to confirm or edit the proposed list. Give the linter keys as arguments to skip the question (`--native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT`). The keys you give **replace** the `NATIVE_LINTERS` already in `.mega-linter.yml`: to add a linter, list the existing ones too. The log names the linters that were removed from the list.
 
 Then lint whenever you want:
 

@@ -86,6 +86,25 @@ class SetupTest(unittest.TestCase):
         self.assertEqual(self.installed, [["PYTHON_BLACK", "SPELL_CSPELL"]])
         self.assertEqual(len(self.runs), 1)
 
+    def test_given_linters_replace_the_configured_ones_and_say_which(self):
+        with open(self.config_file, "w", encoding="utf-8") as file:
+            file.write("NATIVE_LINTERS:\n  - PYTHON_BLACK\n  - SPELL_CSPELL\n")
+        with self.assertLogs(level="WARNING") as logs:
+            cli.command_setup(arguments(linters="SPELL_CSPELL,YAML_YAMLLINT"))
+        self.assertEqual(
+            self.written(), {"NATIVE_LINTERS": ["SPELL_CSPELL", "YAML_YAMLLINT"]}
+        )
+        message = "\n".join(logs.output)
+        self.assertIn("PYTHON_BLACK", message)
+        self.assertNotIn("SPELL_CSPELL are", message)
+
+    def test_nothing_is_said_when_no_configured_linter_is_dropped(self):
+        with open(self.config_file, "w", encoding="utf-8") as file:
+            file.write("NATIVE_LINTERS:\n  - PYTHON_BLACK\n")
+        with self.assertLogs(level="INFO") as logs:
+            cli.command_setup(arguments(linters="PYTHON_BLACK,YAML_YAMLLINT"))
+        self.assertNotIn("no longer run", "\n".join(logs.output))
+
     def test_no_run_only_installs(self):
         cli.command_setup(arguments(linters="PYTHON_BLACK", no_run=True))
         self.assertEqual(self.installed, [["PYTHON_BLACK"]])
