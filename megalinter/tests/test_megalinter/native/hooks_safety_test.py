@@ -314,6 +314,256 @@ class WatchedFilesTest(GitRepositoryTestCase):
             cli.command_approve_repo(arguments)
 
 
+COMMANDS = "PRE_COMMANDS:\n  - command: make a\n  - command: make b\n"
+
+
+# The approval is a protection: only what is proved harmless can change without a new one
+class HarmlessChangeTest(GitRepositoryTestCase):
+    # Content of the configuration file after the approval of another one
+    def status_after(self, approved, changed, name=".mega-linter.yml"):
+        self.write(name, approved)
+        approval.revoke(self.home, self.workspace)
+        self.approve()
+        self.assertEqual(self.status(), "approved")
+        self.write(name, changed)
+        return self.status()
+
+    def check(self, expected, cases, approved=COMMANDS):
+        for content in cases:
+            with self.subTest(content=content):
+                self.assertEqual(self.status_after(approved, content), expected)
+
+    def test_comments_and_formatting_keep_the_approval(self):
+        self.check(
+            "approved",
+            [
+                "# comment\n\n---\n" + COMMANDS + "\n# end\n",
+                COMMANDS.replace("\n", "\r\n"),
+                "\ufeff" + COMMANDS,
+                "PRE_COMMANDS: [{command: 'make a'}, {\"command\": make b}]\n",
+            ],
+        )
+
+    def test_harmless_settings_keep_the_approval(self):
+        spec = load_native_specs()[0]
+        self.check(
+            "approved",
+            [
+                COMMANDS + line
+                for line in (
+                    "LINTER_TIMEOUT_SECONDS: 600\n",
+                    "LINTER_TIMEOUT_SECONDS: '0'\n",
+                    "DISABLE_ERRORS: true\n",
+                    "DISABLE_ERRORS: 'false'\n",
+                    "DISABLE_ERRORS_LINTERS: []\n",
+                    f"DISABLE_ERRORS_LINTERS:\n  - {spec.key}\n",
+                    f"DISABLE_ERRORS_LINTERS: {spec.key}, OTHER\n",
+                    "FORMATTERS_DISABLE_ERRORS: false\n",
+                    "SHOW_ELAPSED_TIME: false\nPRINT_ALPACA: false\n",
+                    f"{spec.key}_TIMEOUT_SECONDS: 10\n",
+                    f"{spec.key}_DISABLE_ERRORS: true\n",
+                    f"{spec.key}_DISABLE_ERRORS_IF_LESS_THAN: 12\n",
+                    f"{spec.descriptor_id}_DISABLE_ERRORS: true\n",
+                )
+            ],
+        )
+        # Removed, or changed
+        approved = "LINTER_TIMEOUT_SECONDS: 1\n" + COMMANDS
+        self.check("approved", [COMMANDS, approved.replace("1", "2")], approved)
+
+    # Written here on purpose: a new entry needs the proof that it can not run code
+    def test_list_of_harmless_settings(self):
+        self.assertEqual(
+            {
+                *approval.HARMLESS_SETTINGS,
+                *(f"<LINTER>{name}" for name in approval.HARMLESS_LINTER_SUFFIXES),
+                *(f"<ID>{name}" for name in approval.HARMLESS_DESCRIPTOR_SUFFIXES),
+            },
+            {
+                "DISABLE_ERRORS",
+                "DISABLE_ERRORS_LINTERS",
+                "FORMATTERS_DISABLE_ERRORS",
+                "LINTER_TIMEOUT_SECONDS",
+                "PRINT_ALPACA",
+                "SHOW_ELAPSED_TIME",
+                "<LINTER>_DISABLE_ERRORS",
+                "<LINTER>_DISABLE_ERRORS_IF_LESS_THAN",
+                "<LINTER>_TIMEOUT_SECONDS",
+                "<ID>_DISABLE_ERRORS",
+            },
+        )
+
+    def test_other_settings_end_the_approval(self):
+        spec = load_native_specs()[0]
+        self.check(
+            "changed",
+            [
+                COMMANDS + line
+                for line in (
+                    # Unknown, misspelled, or in another case
+                    "NEW_SETTING: true\n",
+                    "LINTER_TIMEOUT_SECOND: 600\n",
+                    "linter_timeout_seconds: 600\n",
+                    "Disable_Errors: true\n",
+                    "' DISABLE_ERRORS': true\n",
+                    "UNKNOWN_LINTER_TIMEOUT_SECONDS: 600\n",
+                    "UNKNOWN_DISABLE_ERRORS: true\n",
+                    "NODE_OPTIONS_DISABLE_ERRORS: true\n",
+                    f"{spec.descriptor_id}_TIMEOUT_SECONDS: 600\n",
+                    f"{spec.key}_X_DISABLE_ERRORS: true\n",
+                    # Able to change what is run
+                    "EXTENDS: []\n",
+                    "PLUGINS: []\n",
+                    "LOG_LEVEL: DEBUG\n",
+                    "SHOW_SKIPPED_LINTERS: false\n",
+                    "ENABLE_ERRORS_LINTERS: []\n",
+                    "CONFIG_PROPERTIES_TO_APPEND: [PRE_COMMANDS]\n",
+                    "REPORT_OUTPUT_FOLDER: reports\n",
+                    "DISABLE_LINTERS: []\n",
+                    f"{spec.key}_ARGUMENTS: --x\n",
+                    f"{spec.key}_CONFIG_FILE: x\n",
+                    f"{spec.key}_CLI_EXECUTABLE: x\n",
+                    f"{spec.key}_PRE_COMMANDS: []\n",
+                )
+            ],
+        )
+
+    # The commands of the repository receive the settings in their environment
+    def test_harmless_settings_with_an_unexpected_value_end_the_approval(self):
+        self.check(
+            "changed",
+            [
+                COMMANDS + line
+                for line in (
+                    "LINTER_TIMEOUT_SECONDS: $(make evil)\n",
+                    "LINTER_TIMEOUT_SECONDS: |\n  1\n  make evil\n",
+                    'LINTER_TIMEOUT_SECONDS: "1\\n"\n',
+                    "LINTER_TIMEOUT_SECONDS: -1\n",
+                    "LINTER_TIMEOUT_SECONDS: 1.5\n",
+                    "LINTER_TIMEOUT_SECONDS: true\n",
+                    "LINTER_TIMEOUT_SECONDS: '\u0661'\n",
+                    "LINTER_TIMEOUT_SECONDS: [1]\n",
+                    "LINTER_TIMEOUT_SECONDS:\n",
+                    "DISABLE_ERRORS: make evil\n",
+                    "DISABLE_ERRORS: 1\n",
+                    "DISABLE_ERRORS: {command: make evil}\n",
+                    "DISABLE_ERRORS_LINTERS: [$(make evil)]\n",
+                    "DISABLE_ERRORS_LINTERS: [[A]]\n",
+                    "DISABLE_ERRORS_LINTERS: '[\"A\"]'\n",
+                    "DISABLE_ERRORS_LINTERS: {A: make evil}\n",
+                )
+            ],
+        )
+
+    def test_order_and_types_are_kept(self):
+        self.check(
+            "changed",
+            ["PRE_COMMANDS:\n  - command: make b\n  - command: make a\n"],
+        )
+        for approved, changed in (
+            ("X: 1\n", "X: '1'\n"),
+            ("X: 1\n", "X: true\n"),
+            ("X: {1: a}\n", "X: {'1': a}\n"),
+            ("X: 2024-01-01\n", "X: '2024-01-01'\n"),
+            ("X: !!binary YQ==\n", "X: b'a'\n"),
+            ("X:\n", "X: 'None'\n"),
+            ("true: a\n", "'true': a\n"),
+            # The same variable in the environment on Windows: the last one is used
+            ("X_VAR: a\nx_var: b\n", "x_var: b\nX_VAR: a\n"),
+        ):
+            with self.subTest(approved=approved, changed=changed):
+                self.assertEqual(self.status_after(approved, changed), "changed")
+
+    # The value used by MegaLinter is the one that is compared
+    def test_duplicate_and_merged_keys(self):
+        merged = "DISABLE_ERRORS: true\nX: &x\n  PRE_COMMANDS: [{command: make b}]\n"
+        self.check(
+            "changed",
+            [
+                COMMANDS + "PRE_COMMANDS:\n  - command: make evil\n",
+                COMMANDS + "<<: {POST_COMMANDS: [{command: make evil}]}\n",
+                COMMANDS + "DISABLE_ERRORS: true\nDISABLE_ERRORS: $(make evil)\n",
+                COMMANDS + "DISABLE_ERRORS: &a make evil\nX: *a\n",
+            ],
+        )
+        self.assertEqual(self.status_after(merged, merged + "<<: *x\n"), "changed")
+
+    # Can not be read by MegaLinter: never taken for an unchanged configuration
+    def test_invalid_configuration_ends_the_approval(self):
+        cases = [
+            "PRE_COMMANDS: [\n",
+            "- a\n",
+            "text\n",
+            "X: !!python/name:os.system\n",
+        ]
+        for approved in (COMMANDS, "# empty\n"):
+            self.check("changed", cases, approved)
+        for content in cases:
+            with self.subTest(content=content):
+                self.write(".mega-linter.yml", content)
+                with self.assertRaises(NativeError):
+                    approval.compute_fingerprint(self.workspace)
+
+    def test_extended_files(self):
+        self.write("a.yml", COMMANDS)
+        self.write("b.yml", "LINTER_TIMEOUT_SECONDS: 1\n")
+        main = "EXTENDS: [a.yml, b.yml]\n"
+        self.assertEqual(
+            self.status_after(main, main + "LINTER_TIMEOUT_SECONDS: 3\n"), "approved"
+        )
+        self.write("b.yml", "# comment\nDISABLE_ERRORS: true\n")
+        self.assertEqual(self.status(), "approved")
+        self.write("a.yml", "# comment\n" + COMMANDS)
+        self.assertEqual(self.status(), "approved")
+        # A file added, removed or moved, even with harmless settings only
+        self.check(
+            "changed",
+            [
+                "EXTENDS: [a.yml]\n",
+                "EXTENDS: [b.yml, a.yml]\n",
+                "EXTENDS: a.yml,b.yml\n",
+            ],
+            main,
+        )
+        self.write("c.yml", "DISABLE_ERRORS: true\n")
+        self.check("changed", ["EXTENDS: [a.yml, b.yml, c.yml]\n"], main)
+        # A setting moved from a file to another one can replace another value
+        self.assertEqual(self.status_after(main, main), "approved")
+        self.write("a.yml", "")
+        self.assertEqual(self.status(), "changed")
+        self.write(".mega-linter.yml", main + COMMANDS)
+        self.assertEqual(self.status(), "changed")
+        os.remove(os.path.join(self.workspace, "b.yml"))
+        self.assertEqual(self.status(), "changed")
+
+    # Its other keys are not watched when it is only a file of npm or Python
+    def test_extended_package_files_are_read_like_a_configuration(self):
+        for name, approved, changed in (
+            ("package.json", '{"name": "a"}', '{"PRE_COMMANDS": [{"command": "x"}]}'),
+            ("conf/pyproject.toml", "A: b\n", "PRE_COMMANDS: [{command: x}]\n"),
+        ):
+            with self.subTest(name=name):
+                self.write(".mega-linter.yml", f"EXTENDS: {name}\n")
+                self.assertEqual(self.status_after(approved, changed, name), "changed")
+
+    # Another parser, for which the comments can count
+    def test_configuration_also_used_by_a_linter_is_fully_watched(self):
+        spec = load_native_specs()[0]
+        content = f"{spec.key}_CONFIG_FILE: .mega-linter.yml\n"
+        self.assertEqual(self.status_after(content, content + "# x\n"), "changed")
+        self.write(".mega-linter.yml", "EXTENDS: .pylintrc\n")
+        self.assertEqual(
+            self.status_after("A: b\n", "A: b\n# x\n", ".pylintrc"), "changed"
+        )
+
+    def test_linter_configurations_are_fully_watched(self):
+        self.write(".mega-linter.yml", COMMANDS)
+        self.assertEqual(
+            self.status_after("[MASTER]\n", "[MASTER]\n# x\n", ".pylintrc"),
+            "changed",
+        )
+
+
 # What is committed, and the unstaged work of the user
 class CommittedContentTest(GitRepositoryTestCase):
     def test_content_formatted_but_not_staged_stops_the_commit(self):

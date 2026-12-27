@@ -47,6 +47,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Docker runs without `NATIVE_LINTERS` now suggest trying it: hide this with `NATIVE_SUGGESTIONS: false`
   - **Git hooks** (native mode), without the pre-commit framework: `npx mega-linter-runner@beta --install-hooks` checks only your staged changes, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
     - Linters able to run code of the repository are skipped until you approve it with `--approve-repo`
+    - The approval is **kept when only comments, timeouts or error thresholds change** in `.mega-linter.yml` ([#10209](https://github.com/oxsecurity/megalinter/issues/10209)), see [Approve a repository](https://megalinter.io/latest/install-native/#approve-a-repository). Repositories already approved with the beta must be **approved once more**
     - [pre-commit](https://megalinter.io/latest/install-native/#pre-commit-hook) users get the `megalinter-native-*` hooks
   - **Smaller Docker images**, compressed linux/amd64 download compared with v10.2.0:
 

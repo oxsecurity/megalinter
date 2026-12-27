@@ -560,7 +560,9 @@ def command_approve_repo(arguments, optional=False):
     logging.info(f"Approve {workspace} on this machine?")
     logging.info(
         "The linters able to run its code (eslint, pylint...) will run in the git hooks, "
-        "with your rights. An approval is asked again when one of these files changes:"
+        "with your rights. An approval is asked again when one of these files changes, "
+        "except the comments and the timeout, error blocking and display settings of the "
+        "MegaLinter configuration:"
     )
     logging.info(
         "\n".join(

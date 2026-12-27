@@ -289,6 +289,15 @@ PRE_COMMANDS:
 
 The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes, also in a submodule: you are told to review it and to approve it again. Going back to a configuration that you already approved does not ask again. Remove it with `--revoke-repo`.
 
+In the MegaLinter configuration (`.mega-linter.yml` and the local files it `EXTENDS`), these changes keep the approval, because they can not run anything:
+
+- Comments, blank lines and formatting
+- Timeouts: `LINTER_TIMEOUT_SECONDS`, `<LINTER>_TIMEOUT_SECONDS`
+- Errors that block or not: `DISABLE_ERRORS`, `DISABLE_ERRORS_LINTERS`, `FORMATTERS_DISABLE_ERRORS`, `<LINTER>_DISABLE_ERRORS`, `<DESCRIPTOR>_DISABLE_ERRORS`, `<LINTER>_DISABLE_ERRORS_IF_LESS_THAN`
+- Display: `SHOW_ELAPSED_TIME`, `PRINT_ALPACA`
+
+Any other setting ends it, also an unknown or misspelled one, one of these with an unexpected value (such as a text instead of a number), or settings written in another order. In the linter configurations, comments count too.
+
 The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the [security model](#security-model) stay active (servers, executables, remote configuration, plugins).
 
 ## Pin the version

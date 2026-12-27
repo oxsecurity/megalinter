@@ -59,6 +59,46 @@ PYPROJECT_NAME = "pyproject.toml"
 PACKAGE_MANAGER_TOOLS = ("hatch", "pdm", "poetry", "setuptools", "uv")
 
 
+# Values of the MegaLinter settings that can change without a new approval. They are checked
+# too: the commands of the repository receive every setting in their environment
+def is_boolean_value(value):
+    return isinstance(value, bool) or value in ("true", "false")
+
+
+def is_number_value(value):
+    return re.fullmatch(r"[0-9]{1,9}", str(value)) is not None
+
+
+def is_linter_keys_value(value):
+    keys = value.split(",") if isinstance(value, str) else value
+    return isinstance(keys, list) and all(
+        isinstance(key, str) and re.fullmatch(r" *[A-Z0-9_]+ *", key) is not None
+        for key in keys
+    )
+
+
+# Harmless settings: they only change how long a linter can run, whether its errors block, or
+# what is displayed. Never add one without reading all the code that uses it: it must not
+# choose what is run, with which arguments, on which files, nor what is watched here.
+# Any setting that is not listed ends the approval
+HARMLESS_SETTINGS = {
+    "DISABLE_ERRORS": is_boolean_value,
+    "DISABLE_ERRORS_LINTERS": is_linter_keys_value,
+    "FORMATTERS_DISABLE_ERRORS": is_boolean_value,
+    "LINTER_TIMEOUT_SECONDS": is_number_value,
+    "PRINT_ALPACA": is_boolean_value,
+    "SHOW_ELAPSED_TIME": is_boolean_value,
+}
+# After the key of a linter
+HARMLESS_LINTER_SUFFIXES = {
+    "_DISABLE_ERRORS": is_boolean_value,
+    "_DISABLE_ERRORS_IF_LESS_THAN": is_number_value,
+    "_TIMEOUT_SECONDS": is_number_value,
+}
+# After the identifier of a descriptor
+HARMLESS_DESCRIPTOR_SUFFIXES = {"_DISABLE_ERRORS": is_boolean_value}
+
+
 def approvals_path(home):
     return os.path.join(home, APPROVALS_FILE_NAME)
 
@@ -205,9 +245,9 @@ def list_repository_files(workspace, excluded=()):
 
 # Configuration files of the linters able to run code: a new linter is watched as soon as it
 # has a descriptor
-def list_declared_config_names():
+def list_declared_config_names(specs):
     names = set()
-    for spec in load_native_specs():
+    for spec in specs:
         linter = spec.linter
         if linter.get("can_run_repository_code") is False:
             continue
@@ -225,8 +265,15 @@ def list_declared_config_names():
 def list_watched_files(workspace):
     # Absolute paths: MEGALINTER_CONFIG can name a file outside of the repository
     config_files = list_megalinter_config_files(workspace)
-    watched = set(config_files)
-    declared_names = list_declared_config_names()
+    specs = load_native_specs()
+    return sorted(
+        {*config_files, *list_linter_config_files(workspace, config_files, specs)}
+    )
+
+
+def list_linter_config_files(workspace, config_files, specs):
+    watched = set()
+    declared_names = list_declared_config_names(specs)
     # Some names have a folder: .clj-kondo/config.edn
     declared_paths = tuple(f"/{name}" for name in declared_names if "/" in name)
     chosen_names = {
@@ -246,7 +293,7 @@ def list_watched_files(workspace):
             or CODE_CONFIG_FILE_REGEX.match(base_name) is not None
         ):
             watched.add(os.path.normpath(os.path.join(workspace, name)))
-    return sorted(watched)
+    return watched
 
 
 def watched_content(path):
@@ -283,15 +330,54 @@ def watched_content(path):
     return content
 
 
+def list_harmless_settings(specs):
+    settings = dict(HARMLESS_SETTINGS)
+    for spec in specs:
+        for suffix, is_harmless_value in HARMLESS_LINTER_SUFFIXES.items():
+            settings[spec.key + suffix] = is_harmless_value
+        for suffix, is_harmless_value in HARMLESS_DESCRIPTOR_SUFFIXES.items():
+            settings[spec.descriptor_id + suffix] = is_harmless_value
+    return settings
+
+
+# Settings of a MegaLinter configuration file, without the comments, the formatting and the
+# harmless settings. Read by the same parser as when MegaLinter runs, on the same bytes. The
+# order is kept: names differing only by their case are the same variable on Windows
+def watched_settings(path, harmless_settings):
+    try:
+        with open(path, "rb") as file:
+            settings = config.parse_config(file.read(), path)
+    except (OSError, config.ConfigurationError) as e:
+        raise NativeError(f"Unable to read {path}: {e}") from e
+    watched = [
+        (name, value)
+        for name, value in settings.items()
+        if name not in harmless_settings or not harmless_settings[name](value)
+    ]
+    # Not JSON, which writes a date like a text, and the number 1 like the text "1" in a key
+    return repr(watched).encode("utf-8")
+
+
 def compute_fingerprint(workspace):
     # Git starts the hooks in the real folder, whatever the path the user typed
     workspace = os.path.realpath(workspace)
+    specs = load_native_specs()
+    harmless_settings = list_harmless_settings(specs)
+    config_files = list_megalinter_config_files(workspace)
+    contents = [
+        (b"megalinter", path, watched_settings(path, harmless_settings))
+        for path in sorted(config_files)
+    ]
+    # Also when it is one of the files above: a linter does not read it like MegaLinter
+    contents += [
+        (b"linter", path, watched_content(path))
+        for path in sorted(list_linter_config_files(workspace, config_files, specs))
+    ]
     digest = hashlib.sha256()
-    for path in list_watched_files(workspace):
-        content = watched_content(path)
+    for role, path, content in contents:
         if content is None:
             continue
-        digest.update(os.fsencode(os.path.normcase(path)) + b"\0")
+        digest.update(role + b"\0" + os.fsencode(os.path.normcase(path)) + b"\0")
         digest.update(hashlib.sha256(content).digest())
     return digest.hexdigest()
 
