@@ -115,10 +115,11 @@ Native mode runs the linters directly on the user's machine, without Docker: no 
   - `<runner> --doctor` checks the prerequisites: relay what it reports.
   - `<runner> --list-linters --json` gives the native status of every linter (installed, unsupported on this platform, host tool missing).
   - A linter whose install is broken: ask the user, then `<runner> --uninstall-linters KEY` and run again. `<runner> --prune-cache` empties the download caches.
-- Linters run with the user's privileges: use native mode only on a repository the user trusts, and never pass `--trust-repo-commands` on your own, nor run or propose `--always-approve-repo` (repository `PRE_COMMANDS`, `POST_COMMANDS` and `PLUGINS` are ignored without it).
+- Linters run with the user's privileges: use native mode only on a repository the user trusts, and never pass `--trust-repo-commands` on your own (repository `PRE_COMMANDS`, `POST_COMMANDS` and `PLUGINS` are ignored without it).
 - Installs failing with `invalid peer certificate: UnknownIssuer` mean the network inspects HTTPS: re-run with `UV_NATIVE_TLS=1` (and `NODE_USE_SYSTEM_CA=1` for Node.js linters) in the environment of the command. Never write these to `.mega-linter.yml`.
 - `Unknown linter(s) in NATIVE_LINTERS: X (removed in ..., use Y instead)`: replace the key in `.mega-linter.yml` after telling the user.
 - The first run of a freshly installed linter can be far slower than the next ones (tens of seconds on Windows): do not report it as slow, and re-run before drawing a performance conclusion.
+- Never run `--always-approve-repo` nor propose it by yourself: any future commit of the repository could then run code on the user's machine.
 - `PARALLEL_PROCESS_NUMBER` and the time bound apply too. For a hung run, wrap the command with `timeout <seconds>`, or pass `--timeout <seconds>` when `--help` lists it.
 
 **Docker commands.** Flavor and version are resolved automatically from `MEGALINTER_FLAVOR` / `MEGALINTER_VERSION` in `.mega-linter.yml` — do not pass `--flavor` or `--release` yourself, unless `MEGALINTER_VERSION` is missing (see "Version rule" below).
