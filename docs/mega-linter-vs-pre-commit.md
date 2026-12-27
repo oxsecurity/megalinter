@@ -28,14 +28,16 @@ Both tools are under the MIT license. prek reads pre-commit configuration files.
 
 ## Side by side
 
-| Feature           | pre-commit and prek                                                   | MegaLinter                                                                                                     |
-|-------------------|-----------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| Tools             | The hooks you declare                                                 | Embedded, activated according to your files                                                                    |
-| Installation      | Hooks installed on demand, an environment by hook                     | On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image |
-| Files checked     | Staged files by default, all files or a range of refs                 | Whole repository by default, or changed files; [git hooks](install-native.md#git-hooks) check staged files     |
-| Automatic fixes   | By the hooks that can fix                                             | By the linters that can fix, see [`APPLY_FIXES`](config-apply-fixes.md)                                        |
-| Hooks in parallel | pre-commit runs hooks one after another, prek can run several at once | Linters run in parallel                                                                                        |
-| Hosted service    | pre-commit.ci (GitHub only)                                           | None                                                                                                           |
+Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span>
+
+| Feature           | pre-commit and prek                                                                                       | MegaLinter                                                                                                                                     |
+|-------------------|-----------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| Tools             | <span class="ml-cmp-na">The hooks you declare</span>                                                      | <span class="ml-cmp-yes">Embedded, activated according to your files</span>                                                                    |
+| Installation      | <span class="ml-cmp-yes">Hooks installed on demand, an environment by hook</span>                         | <span class="ml-cmp-yes">On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image</span> |
+| Files checked     | <span class="ml-cmp-yes">Staged files by default, all files or a range of refs</span>                     | <span class="ml-cmp-yes">Whole repository by default, or changed files; [git hooks](install-native.md#git-hooks) check staged files</span>     |
+| Automatic fixes   | <span class="ml-cmp-yes">By the hooks that can fix</span>                                                 | <span class="ml-cmp-yes">By the linters that can fix, see [`APPLY_FIXES`](config-apply-fixes.md)</span>                                        |
+| Hooks in parallel | <span class="ml-cmp-partial">pre-commit runs hooks one after another, prek can run several at once</span> | <span class="ml-cmp-yes">Linters run in parallel</span>                                                                                        |
+| Hosted service    | pre-commit.ci (GitHub only)                                                                               | None                                                                                                                                           |
 
 ## Security
 

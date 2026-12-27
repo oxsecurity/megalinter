@@ -27,16 +27,18 @@ This page compares the **Codacy documentation** with **MegaLinter v11** (in beta
 
 ## Side by side
 
-| Feature                   | Codacy                                                                                                             | MegaLinter                                                                                              |
-|---------------------------|--------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| Tools                     | [About 50 analyzers](https://docs.codacy.com/getting-started/supported-languages-and-tools/), some to run yourself | More than 100 linters                                                                                   |
-| Where it runs             | Codacy servers, self-hosted on Kubernetes, or a local command line tool                                            | Your CI or your machine, [without external server](comparisons.md#no-external-server-easier-compliance) |
-| Installation on a machine | Tools installed by its command line tool                                                                           | Linters installed on demand by [native mode](install-native.md) (beta)                                  |
-| New issues only           | Yes                                                                                                                | Changed files, or [error thresholds](config-linters.md); not filtered by line                           |
-| Pull request reports      | Annotations on GitHub, GitLab and Bitbucket, summary on GitHub in paid plans                                       | One summary comment on GitHub, GitLab, Azure and Bitbucket                                              |
-| Coverage, history         | Included                                                                                                           | Not included. Results can be sent to [Grafana, Datadog, New Relic or Elastic](observability.md)         |
-| SARIF                     | Yes, with its command line tool                                                                                    | Yes                                                                                                     |
-| Price                     | [Free and paid plans](https://www.codacy.com/pricing)                                                              | Free                                                                                                    |
+Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span>
+
+| Feature                   | Codacy                                                                                                             | MegaLinter                                                                                                                              |
+|---------------------------|--------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| Tools                     | [About 50 analyzers](https://docs.codacy.com/getting-started/supported-languages-and-tools/), some to run yourself | <span class="ml-cmp-yes">More than 100 linters</span>                                                                                   |
+| Where it runs             | <span class="ml-cmp-partial">Codacy servers, self-hosted on Kubernetes, or a local command line tool</span>        | <span class="ml-cmp-yes">Your CI or your machine, [without external server](comparisons.md#no-external-server-easier-compliance)</span> |
+| Installation on a machine | <span class="ml-cmp-yes">Tools installed by its command line tool</span>                                           | <span class="ml-cmp-yes">Linters installed on demand by [native mode](install-native.md) (beta)</span>                                  |
+| New issues only           | <span class="ml-cmp-yes">Yes</span>                                                                                | <span class="ml-cmp-partial">Changed files, or [error thresholds](config-linters.md); not filtered by line</span>                       |
+| Pull request reports      | <span class="ml-cmp-partial">Annotations on GitHub, GitLab and Bitbucket, summary on GitHub in paid plans</span>   | <span class="ml-cmp-partial">One summary comment on GitHub, GitLab, Azure and Bitbucket</span>                                          |
+| Coverage, history         | <span class="ml-cmp-yes">Included</span>                                                                           | <span class="ml-cmp-no">Not included. Results can be sent to [Grafana, Datadog, New Relic or Elastic](observability.md)</span>          |
+| SARIF                     | <span class="ml-cmp-partial">Yes, with its command line tool</span>                                                | <span class="ml-cmp-yes">Yes</span>                                                                                                     |
+| Price                     | <span class="ml-cmp-partial">[Free and paid plans](https://www.codacy.com/pricing)</span>                          | <span class="ml-cmp-yes">Free</span>                                                                                                    |
 
 ## Tools MegaLinter no longer ships
 
