@@ -1743,13 +1743,25 @@ class Linter:
 
     # Docker images: every Python linter has its own venv, and all of them are in the PATH.
     # Some also contain the executable of another linter (ansible-lint depends on black and
-    # yamllint, pylint on isort): the venv of the linter must come first
+    # yamllint, pylint on isort): the venv of the linter must come before the other ones.
+    # What precedes the venvs keeps its priority: python, and what users install with pip
     def linter_environment(self, env):
         env = self.native_environment(env)
-        venv_bin = os.path.join(VENVS_DIR, self.linter_name, "bin")
+        venv_bin = f"{VENVS_DIR}/{self.linter_name}/bin"
         if self.native_toolchain is not None or not os.path.isdir(venv_bin):
             return env
-        return {**env, "PATH": os.pathsep.join([venv_bin, env.get("PATH", "")])}
+        folders = [
+            folder
+            for folder in env.get("PATH", "").split(os.pathsep)
+            if folder != venv_bin
+        ]
+        venvs = [
+            index
+            for index, folder in enumerate(folders)
+            if folder.startswith(VENVS_DIR + "/")
+        ]
+        folders.insert(venvs[0] if venvs else len(folders), venv_bin)
+        return {**env, "PATH": os.pathsep.join(folders)}
 
     def native_environment(self, env):
         if self.native_toolchain is not None:
@@ -3211,7 +3223,11 @@ class Linter:
     # Build the CLI command to get linter version (can be overridden if --version is not the way to get the version)
     def build_version_command(self):
         cmd = [*self.cli_executable_version]
-        cli_absolute = shutil.which(cmd[0], path=self.native_search_path())
+        if self.native_toolchain is not None:
+            search_path = self.native_search_path()
+        else:
+            search_path = self.linter_environment(os.environ).get("PATH")
+        cli_absolute = shutil.which(cmd[0], path=search_path)
         if cli_absolute is not None:
             cmd[0] = cli_absolute
         cmd += self.cli_version_extra_args

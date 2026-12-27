@@ -9,8 +9,6 @@ from unittest import mock
 
 from megalinter.Linter import Linter
 
-PATH_OF_THE_IMAGE = os.pathsep.join(["/usr/bin", "/venvs/other/bin", "/venvs/tool/bin"])
-
 
 class LinterOwnVenvTest(unittest.TestCase):
     def setUp(self):
@@ -26,31 +24,52 @@ class LinterOwnVenvTest(unittest.TestCase):
         self.linter.linter_name = "tool"
         self.linter.native_toolchain = None
         self.linter.hidden_token_variables = []
+        self.own = self.venv_bin("tool")
+        self.path = ["/usr/local/bin", self.venv_bin("other"), self.own, "/opt/bin"]
 
-    def create_venv(self):
-        venv_bin = os.path.join(self.venvs, "tool", "bin")
-        os.makedirs(venv_bin)
-        return venv_bin
+    def venv_bin(self, name):
+        return f"{self.venvs}/{name}/bin"
 
-    def test_own_venv_comes_first(self):
-        venv_bin = self.create_venv()
-        source = {"PATH": PATH_OF_THE_IMAGE, "OTHER": "kept"}
+    def linter_path(self, folders):
+        source = {"PATH": os.pathsep.join(folders), "OTHER": "kept"}
         env = self.linter.linter_environment(source)
-        self.assertEqual(
-            {
-                "PATH": os.pathsep.join([venv_bin, PATH_OF_THE_IMAGE]),
-                "OTHER": "kept",
-            },
-            env,
-        )
-        self.assertEqual(PATH_OF_THE_IMAGE, source["PATH"])
+        self.assertEqual(os.pathsep.join(folders), source["PATH"])
+        self.assertEqual("kept", env["OTHER"])
+        return env["PATH"].split(os.pathsep)
 
-    def test_path_is_unchanged_without_venv(self):
-        env = self.linter.linter_environment({"PATH": PATH_OF_THE_IMAGE})
-        self.assertEqual({"PATH": PATH_OF_THE_IMAGE}, env)
+    # python, and what the users install with pip, are before the venvs: still the case
+    def test_own_venv_comes_before_the_other_ones(self):
+        os.makedirs(self.own)
+        self.assertEqual(
+            ["/usr/local/bin", self.own, self.venv_bin("other"), "/opt/bin"],
+            self.linter_path(self.path),
+        )
+
+    def test_own_venv_is_added_to_a_path_without_venv(self):
+        os.makedirs(self.own)
+        self.assertEqual(["/usr/bin", self.own], self.linter_path(["/usr/bin"]))
+
+    def test_path_is_unchanged_without_own_venv(self):
+        self.assertEqual(self.path, self.linter_path(self.path))
+
+    def test_version_command_calls_the_executable_of_the_own_venv(self):
+        other_bin = self.venv_bin("other")
+        for folder in (other_bin, self.own):
+            os.makedirs(folder)
+            executable = os.path.join(folder, "tool.exe")
+            with open(executable, "w", encoding="utf-8"):
+                pass
+            os.chmod(executable, 0o755)
+        self.linter.cli_executable_version = ["tool.exe"]
+        self.linter.cli_version_extra_args = []
+        self.linter.cli_version_arg_name = "--version"
+        path = os.pathsep.join([other_bin, self.own])
+        with mock.patch.dict(os.environ, {"PATH": path}):
+            command = self.linter.build_version_command()
+        self.assertEqual([os.path.join(self.own, "tool.exe"), "--version"], command)
 
     def test_native_mode_only_uses_its_toolchain(self):
-        self.create_venv()
+        os.makedirs(self.own)
         self.linter.native_toolchain = mock.Mock()
         env = {"PATH": "/home/user/.megalinter/tool/bin"}
         with mock.patch.object(self.linter, "native_environment", return_value=env):
