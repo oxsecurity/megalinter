@@ -100,7 +100,7 @@ ARG PIP_ISORT_VERSION=9.0.2
 # renovate: datasource=pypi depName=ruff
 ARG PIP_RUFF_VERSION=0.17.7
 # renovate: datasource=pypi depName=snakefmt
-ARG PIP_SNAKEFMT_VERSION=2.1.0
+ARG PIP_SNAKEFMT_VERSION=2.1.1
 # renovate: datasource=github-releases depName=crate-ci/typos extractVersion=^v(?<version>.+)$
 ARG SPELL_TYPOS_VERSION=1.53.0
 # renovate: datasource=pypi depName=pip
