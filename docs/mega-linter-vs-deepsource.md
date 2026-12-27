@@ -20,20 +20,20 @@ This page compares the **DeepSource documentation** with **MegaLinter v11** (in 
 ## When to choose MegaLinter
 
 - You want a **free and open source** tool, also for private repositories. DeepSource is free for public repositories only, according to its pricing page
-- You want your code **analyzed in your CI**, not on the servers of a service
+- You want your code **analyzed in your CI or on your machine**, not on an external server, which makes [compliance easier](comparisons.md#no-external-server-easier-compliance)
 - You want to run the same checks **on your machine**: we found no local analysis in the DeepSource documentation
 - You want to use **the linters you know with their configuration files and plugins**
 - You want to lint **more formats**: Markdown, YAML, spelling, and [many others](supported-linters.md)
 
 ## Side by side
 
-| Feature              | DeepSource                                                                                                                                 | MegaLinter                                                                                      |
-|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| Analysis             | [Its own analyzers](https://docs.deepsource.com/docs/platform/reference/core-analyzers) for 16 languages and formats, AI review for others | More than 100 open-source linters                                                               |
-| Where it runs        | DeepSource servers, or self-hosted in its Enterprise plan                                                                                  | Your CI or your machine                                                                         |
-| New issues only      | By default, on changed lines                                                                                                               | Changed files, or [error thresholds](config-linters.md); not filtered by line                   |
-| Pull request reports | Comments by line and summary                                                                                                               | One summary comment on GitHub, GitLab, Azure and Bitbucket                                      |
-| Git hosts            | GitHub, GitLab, Bitbucket and Azure DevOps                                                                                                 | Any                                                                                             |
-| Fixes and formatting | [Formatters](https://docs.deepsource.com/docs/platform/reference/code-formatters) and AI fixes                                             | [Applied by the linters](config-apply-fixes.md)                                                 |
-| Coverage, history    | Included                                                                                                                                   | Not included. Results can be sent to [Grafana, Datadog, New Relic or Elastic](observability.md) |
-| Price                | [Free for public repositories, paid plans](https://deepsource.com/pricing)                                                                 | Free                                                                                            |
+| Feature              | DeepSource                                                                                                                                 | MegaLinter                                                                                              |
+|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| Analysis             | [Its own analyzers](https://docs.deepsource.com/docs/platform/reference/core-analyzers) for 16 languages and formats, AI review for others | More than 100 open-source linters                                                                       |
+| Where it runs        | DeepSource servers, or self-hosted in its Enterprise plan                                                                                  | Your CI or your machine, [without external server](comparisons.md#no-external-server-easier-compliance) |
+| New issues only      | By default, on changed lines                                                                                                               | Changed files, or [error thresholds](config-linters.md); not filtered by line                           |
+| Pull request reports | Comments by line and summary                                                                                                               | One summary comment on GitHub, GitLab, Azure and Bitbucket                                              |
+| Git hosts            | GitHub, GitLab, Bitbucket and Azure DevOps                                                                                                 | Any                                                                                                     |
+| Fixes and formatting | [Formatters](https://docs.deepsource.com/docs/platform/reference/code-formatters) and AI fixes                                             | [Applied by the linters](config-apply-fixes.md)                                                         |
+| Coverage, history    | Included                                                                                                                                   | Not included. Results can be sent to [Grafana, Datadog, New Relic or Elastic](observability.md)         |
+| Price                | [Free for public repositories, paid plans](https://deepsource.com/pricing)                                                                 | Free                                                                                                    |

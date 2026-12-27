@@ -20,23 +20,23 @@ This page compares the **Codacy documentation** with **MegaLinter v11** (in beta
 ## When to choose MegaLinter
 
 - You want a **free and open source** tool, also for private repositories. Codacy is free for open source projects and for local analysis
-- You want your code **analyzed in your CI**, not on the servers of a service
+- You want your code **analyzed in your CI or on your machine**, not on an external server, which makes [compliance easier](comparisons.md#no-external-server-easier-compliance)
 - You use **Azure Pipelines**, or a self-hosted Git server without buying a platform
 - You want **more linters and formats**: see [supported linters](supported-linters.md)
 - You want **formatting and fixes** [committed to your branch](config-apply-fixes.md)
 
 ## Side by side
 
-| Feature                   | Codacy                                                                                                             | MegaLinter                                                                                      |
-|---------------------------|--------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| Tools                     | [About 50 analyzers](https://docs.codacy.com/getting-started/supported-languages-and-tools/), some to run yourself | More than 100 linters                                                                           |
-| Where it runs             | Codacy servers, self-hosted on Kubernetes, or a local command line tool                                            | Your CI or your machine                                                                         |
-| Installation on a machine | Tools installed by its command line tool                                                                           | Linters installed on demand by [native mode](install-native.md) (beta)                          |
-| New issues only           | Yes                                                                                                                | Changed files, or [error thresholds](config-linters.md); not filtered by line                   |
-| Pull request reports      | Annotations on GitHub, GitLab and Bitbucket, summary on GitHub in paid plans                                       | One summary comment on GitHub, GitLab, Azure and Bitbucket                                      |
-| Coverage, history         | Included                                                                                                           | Not included. Results can be sent to [Grafana, Datadog, New Relic or Elastic](observability.md) |
-| SARIF                     | Yes, with its command line tool                                                                                    | Yes                                                                                             |
-| Price                     | [Free and paid plans](https://www.codacy.com/pricing)                                                              | Free                                                                                            |
+| Feature                   | Codacy                                                                                                             | MegaLinter                                                                                              |
+|---------------------------|--------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| Tools                     | [About 50 analyzers](https://docs.codacy.com/getting-started/supported-languages-and-tools/), some to run yourself | More than 100 linters                                                                                   |
+| Where it runs             | Codacy servers, self-hosted on Kubernetes, or a local command line tool                                            | Your CI or your machine, [without external server](comparisons.md#no-external-server-easier-compliance) |
+| Installation on a machine | Tools installed by its command line tool                                                                           | Linters installed on demand by [native mode](install-native.md) (beta)                                  |
+| New issues only           | Yes                                                                                                                | Changed files, or [error thresholds](config-linters.md); not filtered by line                           |
+| Pull request reports      | Annotations on GitHub, GitLab and Bitbucket, summary on GitHub in paid plans                                       | One summary comment on GitHub, GitLab, Azure and Bitbucket                                              |
+| Coverage, history         | Included                                                                                                           | Not included. Results can be sent to [Grafana, Datadog, New Relic or Elastic](observability.md)         |
+| SARIF                     | Yes, with its command line tool                                                                                    | Yes                                                                                                     |
+| Price                     | [Free and paid plans](https://www.codacy.com/pricing)                                                              | Free                                                                                                    |
 
 ## Tools MegaLinter no longer ships
 

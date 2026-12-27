@@ -21,7 +21,7 @@ This page compares **Qlty CLI v0.682.1** with **MegaLinter v11** (in beta at the
 - You want an **open source** tool: MegaLinter is under [AGPL-3.0](license.md). Qlty CLI is under the [Business Source License 1.1](https://github.com/qltysh/qlty/blob/main/LICENSE.md), which is not an open source license, forbids some commercial services, and changes to GPLv3 in December 2028
 - You use **GitLab, Azure Pipelines or Bitbucket** and want pull request comments: Qlty Cloud supports GitHub only, though its CLI runs in any CI
 - You want **more linters**: see [supported linters](supported-linters.md)
-- You want everything to stay in your CI, **without an account or a hosted service**
+- You want everything to stay in your CI or on your machine, **without an account or an external server**, which makes [compliance easier](comparisons.md#no-external-server-easier-compliance). Qlty CLI also runs without Qlty Cloud, but pull request comments need it
 
 ## Side by side
 

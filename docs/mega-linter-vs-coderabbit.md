@@ -22,7 +22,7 @@ This page compares the **CodeRabbit documentation** with **MegaLinter v11** (in 
 - You want **every finding reported**: CodeRabbit lets its AI model decide which findings of the linters become comments
 - You want a **pass or fail result** given by the rules of your linters, not by an AI model
 - You want to lint the **whole repository**, not only pull requests
-- You want your **code to stay in your CI or on your machine**: CodeRabbit sends it to its service and to AI providers. It can be self-hosted from 500 seats, still with an AI provider
+- You want your **code to stay in your CI or on your machine**, without external server, which makes [compliance easier](comparisons.md#no-external-server-easier-compliance): CodeRabbit sends it to its service and to AI providers. It can be self-hosted from 500 seats, still with an AI provider
 - You want a **free and open source** tool, also for private repositories
 
 ## Side by side
@@ -34,7 +34,7 @@ This page compares the **CodeRabbit documentation** with **MegaLinter v11** (in 
 | Scope                | Changes of the pull request, optional security scan of the repository                                                                                     | Whole repository or changed files                                                                                      |
 | Pull request reports | Comments by line and summary, on GitHub, GitLab, Azure DevOps and Bitbucket                                                                               | One summary comment on GitHub, GitLab, Azure and Bitbucket                                                             |
 | Fixes                | Suggested or committed by AI                                                                                                                              | [Applied by the linters](config-apply-fixes.md), and [AI suggestions](llm-advisor.md) with the provider of your choice |
-| Where it runs        | CodeRabbit service, self-hosted for large customers                                                                                                       | Your CI or your machine                                                                                                |
+| Where it runs        | CodeRabbit service, self-hosted for large customers                                                                                                       | Your CI or your machine, [without external server](comparisons.md#no-external-server-easier-compliance)                |
 | Price                | [Paid plans](https://docs.coderabbit.ai/management/plans), including for its linters. Free for open source, and summaries only for the other repositories | Free                                                                                                                   |
 
 ## Tools MegaLinter no longer ships
