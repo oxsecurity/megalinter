@@ -17,6 +17,7 @@ from demo import (
     FIXED_PYTHON,
     LINTERS,
     config,
+    misplaced_findings,
     yaml_list,
 )
 
@@ -82,6 +83,8 @@ def default_run(context):
     context.check(
         "JSON-FINDINGS", not without_findings, f"no findings: {without_findings}"
     )
+    misplaced = misplaced_findings(linters)
+    context.check("FINDINGS-FILES", not misplaced, f"wrong files: {misplaced}", WARN)
     reports = os.path.join(folder, "megalinter-reports")
     names = [
         os.path.relpath(os.path.join(root, name), reports).replace(os.sep, "/")

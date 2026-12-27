@@ -15,6 +15,7 @@ from demo import (
     FIXED_PYTHON,
     UNFIXABLE_PYTHON,
     config,
+    misplaced_findings,
     yaml_list,
 )
 
@@ -107,6 +108,10 @@ def lint(context, native):
         name for name in failing(linters) if not linters[name].get("findings")
     ]
     context.check("NATIVE-FINDINGS", not without_findings, without_findings)
+    misplaced = misplaced_findings(linters)
+    context.check(
+        "NATIVE-FINDINGS-FILES", not misplaced, f"wrong files: {misplaced}", WARN
+    )
     context.metric("native-run", statistics.median(seconds[1:]), "s")
     result = native.run("fix", folder, "--native", "--fix")
     context.check(
