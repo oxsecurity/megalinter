@@ -137,11 +137,19 @@ def repository_commands(context, native):
         "PRE_COMMANDS:\n  - command: echo pre > pre-command.txt\n    cwd: workspace\n"
     )
     folder = context.workspace("commands", CLEAN_FILES, NATIVE_CONFIG + extra)
-    native.run("commands-untrusted", folder, "--native")
+    result = native.run("commands-untrusted", folder, "--native", "--json")
     context.check(
         "UNTRUSTED-COMMANDS",
         read_file(folder, "pre-command.txt") == "",
         "PRE_COMMANDS ignored",
+    )
+    report, _linters = read_report(folder)
+    context.check(
+        "UNTRUSTED-COMMANDS-REPORTED",
+        {"key": "PRE_COMMANDS"} in report.get("ignored_settings", [])
+        and "ignored in native mode: PRE_COMMANDS" in result.log,
+        "PRE_COMMANDS named at the end of the run and in the JSON report",
+        WARN,
     )
     native.run("commands-trusted", folder, "--native", "--trust-repo-commands")
     context.check(

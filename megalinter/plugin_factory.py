@@ -35,7 +35,8 @@ def list_plugins(request_id):
     return plugins
 
 
-# Load & install plugins from external URLs
+# Load & install plugins from external URLs. False when the repository is not trusted to
+# load the ones it declares
 def initialize_plugins(request_id):
     plugins = list_plugins(request_id)
     if len(plugins) > 0 and config.native_repo_untrusted():
@@ -44,10 +45,11 @@ def initialize_plugins(request_id):
             "(or NATIVE_TRUST_REPO_COMMANDS=true in the environment) to load them. "
             "Plugin install commands are never run natively."
         )
-        return
+        return False
     for plugin in plugins:
         descriptor_file = load_plugin(plugin)
         install_plugin(descriptor_file, request_id)
+    return True
 
 
 # Load plugin descriptor

@@ -109,13 +109,14 @@ Native mode runs the linters directly on the user's machine, without Docker: no 
 - Read `megalinter-reports/mega-linter-report.json`, not the console:
   - `linters[]`: `name`, `status`, `blocking`, `total_number_errors` (the error count; `number_errors` counts the files in error), `elapsed_time_s`, and `findings` (`file`, `line`, `column`, `rule`, `level`, `message`). `findings` is present when SARIF output was on; without it (a core older than the field, or a linter that did not produce SARIF) read `megalinter-reports/linters_logs/ERROR-*.log`.
   - `skipped_linters[]`: `key` and `reason` of the linters that did not run (not in `NATIVE_LINTERS`, not installed, disabled, excluded CLI lint mode).
+  - `ignored_settings[]`: `key`, and `url` when remote, of the repository settings that were not used because the repository is not trusted (remote `EXTENDS`, `PLUGINS`, `PRE_COMMANDS`...). When it is not empty, tell the user which ones, that the result can differ from CI in both ways, and that `--trust-repo-commands` applies them: the user decides, you never add it. When the field is absent (older version), look for `[native] ... ignored` and `Skipped ... command(s)` in the console output (not in the log file, which misses some of them), except the lines about servers or settings acting on the machine: they do not change the result.
   - `tips[]`: `category` and `message` of the advice met during the run (performance, activation, deprecation, timeout, host tool version).
 - Requirements: `uv` and Node.js, plus Git Bash on Windows. A missing `uv` is reported with the command that installs it.
 - **Diagnose with the runner, never with the engine**: always go through `<runner>`, and never call `megalinter` or install it (`uv tool install megalinter`) yourself: the runner is the only entry that verifies it. When a native run fails before linting (missing `uv`, Git Bash or language runtime, broken install), and `--help` lists `--doctor`:
   - `<runner> --doctor` checks the prerequisites: relay what it reports.
   - `<runner> --list-linters --json` gives the native status of every linter (installed, unsupported on this platform, host tool missing).
   - A linter whose install is broken: ask the user, then `<runner> --uninstall-linters KEY` and run again. `<runner> --prune-cache` empties the download caches.
-- Linters run with the user's privileges: use native mode only on a repository the user trusts, and never pass `--trust-repo-commands` on your own (repository `PRE_COMMANDS`, `POST_COMMANDS` and `PLUGINS` are ignored without it).
+- Linters run with the user's privileges: use native mode only on a repository the user trusts, and never pass `--trust-repo-commands` on your own (repository `PRE_COMMANDS`, `POST_COMMANDS`, `PLUGINS` and remote `EXTENDS` are ignored without it).
 - **Linters skipped by the git hooks**: the output of `git commit` or `git push` can say that the repository is `not approved on this machine`, followed by `Not run:` and the names of the linters. These linters checked nothing, even when the commit succeeds.
   - Tell the user which linters did not run, and why: they can run code of the repository, and its current configuration is not approved. The user can review it and approve it in their own terminal, see <https://megalinter.io/beta/install-native/#approve-a-repository>.
   - The approval is the user's decision: never run `--approve-repo`, and never work around it. Older versions word this message as a command to run: it is meant for the user too.
@@ -239,12 +240,14 @@ Whatever the mode, summarize the result in this shape (this is what `megalinter-
       "samples": ["src/a.py:10:5 E501 line too long"]
     }
   ],
-  "skipped_linters": [{"key": "SPELL_CSPELL", "reason": "not listed in NATIVE_LINTERS"}]
+  "skipped_linters": [{"key": "SPELL_CSPELL", "reason": "not listed in NATIVE_LINTERS"}],
+  "ignored_settings": [{"key": "EXTENDS", "url": "https://example.com/base.yml"}]
 }
 ```
 
 - `samples`: at most 10 lines per linter. In native mode, build them from the report `findings` as `file:line:column rule message`.
 - `skipped_linters`: native mode only. These linters did not run, and CI still runs them: tell the user the result is not a full equivalent of the CI job.
+- `ignored_settings`: native mode only, omitted when empty. Relay it even when the run is green.
 
 Distinguish **blocking** linters (❌, fail the job) from non-blocking ones (⚠️, `DISABLE_ERRORS: true`, and ☑️, errors accepted as debt below their threshold). `errors` is the error count (`Errors` column, `total_number_errors` of the JSON report). A `failure` status means the job/run itself broke (container engine, network, configuration): include a `"failure_reason"` field with a short cause excerpt instead of linter errors. In watch mode, a `"job_url"` field may be added for reference. Add the optional `"tips"` field when console tips were found (see below).
 

@@ -173,6 +173,8 @@ class Linter:
         self.sarif_findings = None
         # Actionable advice met while linting: [{"category": ..., "message": ...}]
         self.tips = []
+        # Remote rules path of an untrusted repository, not used
+        self.ignored_settings = []
         self.merged_sarif = None
         self.sarif_text_regex = None
         self.sarif_text_levels = {}
@@ -680,10 +682,23 @@ class Linter:
         local_file = self.workspace + os.path.sep + file_name
         fallback = f" fallback to repository config or MegaLinter default {file_kind}"
         if config.native_repo_untrusted() and not self.rules_path_from_environment():
+            config.add_ignored_setting(
+                self.ignored_settings,
+                next(
+                    (
+                        variable
+                        for variable in self.rules_path_variables()
+                        if config.exists(self.request_id, variable)
+                    ),
+                    "LINTER_RULES_PATH",
+                ),
+                self.linter_rules_path,
+            )
             return (
                 None,
                 None,
-                f"[native] Remote rules path {remote_file} ignored: trust the "
+                "[native] Remote rules path "
+                f"{config.hide_url_credentials(remote_file)} ignored: trust the "
                 "repository with --trust-repo-commands (or "
                 f"NATIVE_TRUST_REPO_COMMANDS=true in the environment) to use it\n{fallback}",
             )
@@ -704,11 +719,15 @@ class Linter:
         rules_path = self.linter_rules_path.rstrip("/")
         return any(
             os.environ.get(variable, "").rstrip("/") == rules_path
-            for variable in (
-                self.name + "_RULES_PATH",
-                self.descriptor_id + "_RULES_PATH",
-                "LINTER_RULES_PATH",
-            )
+            for variable in self.rules_path_variables()
+        )
+
+    # By priority
+    def rules_path_variables(self):
+        return (
+            self.name + "_RULES_PATH",
+            self.descriptor_id + "_RULES_PATH",
+            "LINTER_RULES_PATH",
         )
 
     # An analyzed repository that is not trusted chooses only its own files: a linter shows, and
