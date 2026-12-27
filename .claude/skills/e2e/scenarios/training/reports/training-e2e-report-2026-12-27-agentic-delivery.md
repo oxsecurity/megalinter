@@ -9,16 +9,16 @@ native), Level 2 tunes the setup, Level 3 teaches the advanced features. This wa
 
 ## Result
 
-| Lab         | Status      | Notes                                                                                             |
-|:------------|:------------|:--------------------------------------------------------------------------------------------------|
-| 1.1         | READ (F1)   | The tools were already installed                                                                  |
-| 1.2 to 1.6  | OK or FIXED | Level 1 audit passes. The creation of the fork was not walked: the repository was a standalone copy |
-| 2.1 to 2.9  | OK or FIXED | Each audit passes                                                                                 |
-| 2.10        | NOT COVERED | No Google AI Studio key                                                                           |
-| 2.11 to 2.13 | OK or FIXED | Each audit passes                                                                                |
-| 3.1 to 3.6  | OK or FIXED | 3.6 audited with another name for the flavor repository                                           |
-| 3.7         | NOT COVERED | No Grafana Cloud account made for tests                                                           |
-| 3.8, 3.9    | OK or FIXED | Legacy repository made green in 8 pull requests, about 40 minutes                                 |
+| Lab          | Status      | Notes                                                                                               |
+|:-------------|:------------|:----------------------------------------------------------------------------------------------------|
+| 1.1          | READ (F1)   | The tools were already installed                                                                    |
+| 1.2 to 1.6   | OK or FIXED | Level 1 audit passes. The creation of the fork was not walked: the repository was a standalone copy |
+| 2.1 to 2.9   | OK or FIXED | Each audit passes                                                                                   |
+| 2.10         | NOT COVERED | No Google AI Studio key                                                                             |
+| 2.11 to 2.13 | OK or FIXED | Each audit passes                                                                                   |
+| 3.1 to 3.6   | OK or FIXED | 3.6 audited with another name for the flavor repository                                             |
+| 3.7          | NOT COVERED | No Grafana Cloud account made for tests                                                             |
+| 3.8, 3.9     | OK or FIXED | Legacy repository made green in 8 pull requests, about 40 minutes                                   |
 
 Announced times, measured again: 1 h 35, 4 h 55 and 5 h 20.
 
