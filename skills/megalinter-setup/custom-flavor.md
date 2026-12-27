@@ -109,6 +109,8 @@ If the user still wants automatic sync, create a **fine-grained** token (Setting
 
 **Build triggers**: a GitHub Release builds that version; a push on any branch except `main` builds a `beta` tagged image; the builder workflow can also be run manually.
 
+**`latest` tag**: the generated `action.yml` uses it. The first build publishes it when it does not exist yet, then only releases, and manual runs with `is-latest` checked, update it: later `beta` builds do not. If a project can not pull `:latest`, look for the tag in the packages of the flavor repository, and create a release when it is missing.
+
 ## 8. Licensing (mandatory)
 
 A custom flavor is still MegaLinter, so it is covered by the **AGPL-3.0 license** — both the generated files and the published image, which is built from the official MegaLinter image.

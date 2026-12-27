@@ -29,7 +29,7 @@ This custom flavor is automatically kept up to date with MegaLinter releases:
 3. **Available image tags**:
    - Release tags (e.g., `v9.0.0`): Built from MegaLinter releases
    - `beta` tag: Built from non-main branch pushes for testing
-   - `latest` tag: Points to the most recent release
+   - `latest` tag: Points to the most recent release. Before the first release, it is the first image built, and later `beta` builds do not update it
 
 ## Configuration requirements
 

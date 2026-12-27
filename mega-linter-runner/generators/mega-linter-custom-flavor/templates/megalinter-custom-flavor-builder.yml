@@ -7,7 +7,8 @@
 #
 # Usage:
 # - Triggers on push, release, or manual dispatch.
-# - Tags the image with the release tag (on release) or 'alpha' (otherwise).
+# - Tags the image with the release tag (on release) or 'beta' (otherwise).
+# - Releases also update the 'latest' tag. The first image gets it too, when no 'latest' exists yet.
 # - Pushes to ghcr.io and, if credentials are set, to Docker Hub.
 #
 # Required repository secrets:

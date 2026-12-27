@@ -54,6 +54,25 @@ runs:
         echo "Custom flavor Image Name: $IMAGE_NAME"
         echo "Custom flavor Image Version: $IMAGE_VERSION"
 
+        # The action.yml of the flavor uses latest: give this tag to the first image, without waiting for a release.
+        # An existing latest is never replaced: only the "not found" answer of the registry means that it is missing.
+        # Do not use "docker manifest inspect": it says "no such manifest" for other registry errors too.
+        push_latest_if_missing() {
+          local latest_image="$1:latest"
+          local lookup
+          if lookup=$(timeout 60 docker buildx imagetools inspect --raw "$latest_image" 2>&1); then
+            echo "Kept the existing $latest_image"
+          elif [[ "$lookup" == *"$latest_image: not found"* ]]; then
+            if docker tag "$IMAGE_NAME" "$latest_image" && docker push "$latest_image"; then
+              echo "Pushed custom flavor image: $latest_image (first image, the next release will replace it)"
+            else
+              echo "::warning::Unable to push $latest_image"
+            fi
+          else
+            echo "Unable to know if $latest_image exists, so it is left as it is: $lookup"
+          fi
+        }
+
         if [ "${{ inputs.upload-to-ghcr }}" = "true" ]; then
           echo "Pushing to GitHub Container Registry (GHCR)..."
           docker tag $IMAGE_NAME ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:$IMAGE_VERSION
@@ -62,6 +81,8 @@ runs:
             docker tag $IMAGE_NAME ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:latest
             docker push ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:latest
             echo "Pushed custom flavor image: ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:latest"
+          else
+            push_latest_if_missing "ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor"
           fi
           echo "Pushed custom flavor image: ghcr.io/$REPO_OWNER/$REPO_NAME/megalinter-custom-flavor:$IMAGE_VERSION"
         else
@@ -77,6 +98,8 @@ runs:
             docker tag $IMAGE_NAME $DOCKERHUB_IMAGE:latest
             docker push $DOCKERHUB_IMAGE:latest
             echo "Pushed custom flavor image: $DOCKERHUB_IMAGE:latest"
+          else
+            push_latest_if_missing "$DOCKERHUB_IMAGE"
           fi
           echo "Pushed custom flavor image: $DOCKERHUB_IMAGE:$IMAGE_VERSION"
         else

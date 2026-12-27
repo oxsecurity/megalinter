@@ -175,6 +175,8 @@ Your custom flavor will be built and published automatically in two ways:
    - Push to any branch (except main) to build a `beta` tagged image
    - Manually run the `megalinter-custom-flavor-builder` workflow
 
+The generated `action.yml` uses the `latest` tag of your image. **Your first build publishes `latest`**, so you can use your flavor right away. Then only releases (and manual runs with **Mark this version as latest** checked) update it: other builds update `beta` only.
+
 ![Creating a GitHub release checks](assets/images/custom-flavor-release-1.png)
 
 ![Creating a GitHub release form](assets/images/custom-flavor-release-2.png)

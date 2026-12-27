@@ -83,6 +83,7 @@ The scenarios run on published versions. A check of something that is not releas
 - CI systems other than GitHub Actions: only their generated files, and their comments on fake servers
 - The Hugging Face provider of the LLM Advisor: it needs libraries that are not in the images
 - Server mode: its worker image is not published
+- Publication of a custom flavor image, and its `latest` tag: the scenario publishes nothing. `megalinter/tests/test_megalinter/custom_flavor_builder_test.py` runs this step with a fake `docker`
 - Native mode on Intel Macs: not supported
 - `--approve-repo`: it needs an interactive terminal
 - The plugin in other coding agents than Claude Code, and its CI and Docker modes
