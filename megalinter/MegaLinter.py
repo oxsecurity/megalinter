@@ -1093,8 +1093,7 @@ class Megalinter:
                 {"key": linter.name, "reason": "repository not approved"}
             )
         logging.warning(
-            native_selection.NOT_APPROVED_MESSAGE
-            + ", ".join(sorted(linter.name for linter in skipped))
+            native_selection.not_approved_message([linter.name for linter in skipped])
         )
 
     # A tool taken from the host can differ from the one of the Docker image used in CI

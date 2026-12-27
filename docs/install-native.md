@@ -287,7 +287,7 @@ PRE_COMMANDS:
     continue_if_failed: false
 ```
 
-The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes, also in a submodule: you are told to review it and to approve it again. Going back to a configuration that you already approved does not ask again. Remove it with `--revoke-repo`.
+The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes, also in a submodule. The hooks then name the linters they skip, until you review the change and approve the repository again. Going back to a configuration that you already approved does not ask again. Remove it with `--revoke-repo`.
 
 The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the [security model](#security-model) stay active (servers, executables, remote configuration, plugins).
 

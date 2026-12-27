@@ -225,6 +225,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **megalinter-fix** can make MegaLinter **pass today and pay the errors back later**, during setup only, never for security linters ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
   - **megalinter-check** lints natively when `NATIVE_LINTERS` is set, re-checks fixes in one fast run, and tells you when an error threshold can go down
   - **megalinter-check** no longer force-pushes after a MegaLinter fix commit
+  - **megalinter-check** tells you which linters the **git hooks skipped** because the repository is not approved, and leaves the approval to you ([#10208](https://github.com/oxsecurity/megalinter/issues/10208))
   - The skills work with **MegaLinter 10.2.0 and every later version**, betas included, except the creation of plugins, which needs v11 or the beta
   - Recommended install: the **agent plugin** (with Claude Code: `claude plugin marketplace add oxsecurity/megalinter`, then `claude plugin install megalinter@megalinter`)
 

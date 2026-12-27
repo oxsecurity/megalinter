@@ -135,7 +135,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
    When the repository has no `.pre-commit-config.yaml` and `<runner> --help` lists `--install-hooks`, use the git hooks of MegaLinter, without the pre-commit framework, then stop here:
 
    - Run `<runner> --install-hooks` (`<runner> --install-hooks pre-commit pre-push` for the commit and push choice). Each teammate runs it once. When it says that a hook already exists, ask the user before adding `--force`
-   - The hooks skip the linters able to run code of the repository until the user approves it. **Never approve it yourself**: ask the user to review the configuration, then to run `<runner> --approve-repo` in their own terminal
+   - The hooks skip the linters able to run code of the repository until the user approves it. **Never approve it yourself**: ask the user to review the configuration, then to run `<runner> --approve-repo` in their own terminal. Until then, tell them which linters each hook names after `Not run:`
 
    With an existing `.pre-commit-config.yaml` (or an older runner), use pre-commit:
 

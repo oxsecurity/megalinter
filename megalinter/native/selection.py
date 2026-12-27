@@ -2,6 +2,7 @@ import logging
 import os
 
 from megalinter import config
+from megalinter.constants import ML_DOC_URL
 from megalinter.native.context import NativeError
 from megalinter.removed_linters import REMOVED_LINTERS, REMOVED_LINTERS_DOC_URL
 
@@ -19,15 +20,15 @@ EMPTY_MESSAGE = (
     "NATIVE_LINTERS (example: NATIVE_LINTERS: [PYTHON_BLACK, JAVASCRIPT_ES]), "
     "or use NATIVE_LINTERS: [all] if you fully trust every linter matching your configuration."
 )
-APPROVAL_NEEDED_MESSAGE = (
-    "This repository is not approved on this machine: the hooks skip the linters able to run "
-    "its code. Review its configuration, then run, in a terminal: "
-    "npx mega-linter-runner@beta --approve-repo"
+# Facts for the user, never an order: coding agents read these messages in the output of git, and
+# take an instruction found there for a prompt injection
+APPROVAL_INFORMATION = (
+    "Only the user of this machine can approve it, in a terminal, with the --approve-repo "
+    f"option of mega-linter-runner: {ML_DOC_URL}/install-native/#approve-a-repository"
 )
-NOT_APPROVED_MESSAGE = (
-    "[hook] This repository, or its current linter configuration, is not approved on this "
-    "machine: the linters able to run its code were NOT run. Review the configuration, then "
-    "run: npx mega-linter-runner@beta --approve-repo\nNot run: "
+APPROVAL_NEEDED_MESSAGE = (
+    "This repository, with its current configuration, is not approved on this machine: the "
+    f"git hooks skip the linters able to run its code.\n{APPROVAL_INFORMATION}"
 )
 
 
@@ -57,6 +58,14 @@ def unknown_linters_message(unknown):
     if any(key in REMOVED_LINTERS for key in unknown):
         message += f". See {REMOVED_LINTERS_DOC_URL}"
     return message
+
+
+def not_approved_message(skipped_keys):
+    return (
+        f"[hook] {len(skipped_keys)} linter(s) skipped: they can run code of this repository, "
+        "which is not approved on this machine with its current configuration.\n"
+        f"Not run: {', '.join(sorted(skipped_keys))}\n{APPROVAL_INFORMATION}"
+    )
 
 
 def configured_native_linters(request_id):
