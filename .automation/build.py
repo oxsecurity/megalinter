@@ -5775,5 +5775,8 @@ if __name__ == "__main__":
         from generate_runner_vars import generate as generate_runner_vars
 
         generate_runner_vars()
+        from generate_llms_txt import generate as generate_llms_txt
+
+        generate_llms_txt()
         if RELEASE is True:
             generate_version()

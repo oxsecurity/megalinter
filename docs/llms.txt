@@ -1,0 +1,354 @@
+# MegaLinter
+
+> MegaLinter is a free and open source tool (AGPL-3.0) that runs more than 100 linters, formatters and security scanners on a whole repository, in CI jobs or on a machine.
+
+- **In CI jobs**, MegaLinter is recommended with its Docker images: GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines, Jenkins and others
+- **On a machine**, it is recommended in native mode (beta), without Docker: the linters are installed on demand
+- It has no server: everything runs on the machine of the user or in their own CI
+- To set it up in a repository: `npx mega-linter-runner --install`
+- Its configuration is in the file `.mega-linter.yml`, at the root of the repository
+- Source code: <https://github.com/oxsecurity/megalinter>
+
+## Main pages
+
+- [Home](https://megalinter.io/latest/): MegaLinter analyzes your code, infrastructure as code, configuration and scripts with more than 100 linters, in your CI with Docker, on your machine without Docker, or from your coding agent. Open source and free for all uses.
+- [Quick Start](https://megalinter.io/latest/quick-start/): Setup MegaLinter in 5 minutes thanks to its assisted installation tool
+- [Run locally](https://megalinter.io/latest/mega-linter-runner/)
+- [FAQ](https://megalinter.io/latest/frequently-asked-questions/): List of recurrent questions about MegaLinter
+
+## Coding Agents
+
+- [MegaLinter for coding agents](https://megalinter.io/latest/agentic-engineering/): Why linters matter even more with coding agents, and how to set MegaLinter up so your agent checks and fixes its code in seconds, then CI checks every pull request
+- [Skills and sub-agents](https://megalinter.io/latest/coding-agents/): Setup, run and fix MegaLinter errors from Claude Code, Cursor, GitHub Copilot CLI, Codex, Gemini CLI, Antigravity, OpenCode and other coding agents, with token-efficient sub-agents orchestration
+
+## Installation
+
+- [Coding Agents (Plugins)](https://megalinter.io/latest/agent-plugins/): Install the MegaLinter skills and sub-agents as a native plugin on Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity
+- [Coding Agents (Skills)](https://megalinter.io/latest/install-agent-skills/): Setup and drive MegaLinter from Claude Code, Cursor, GitHub Copilot CLI, Codex, OpenCode and other coding agents thanks to MegaLinter agent skills
+- [Assisted Installation](https://megalinter.io/latest/install-assisted/): Setup MegaLinter in 5 minutes thanks to its assisted installation tool
+- [Which version to use ?](https://megalinter.io/latest/install-version/): You can use latest release or beta version of MegaLinter, know the differences !
+- [GitHub Actions](https://megalinter.io/latest/install-github/): Manual instructions to setup MegaLinter in a GitHub Action Workflow
+- [Gitlab CI](https://megalinter.io/latest/install-gitlab/): Manual instructions to setup MegaLinter as a Gitlab Pipeline job
+- [Azure Pipelines](https://megalinter.io/latest/install-azure/): Manual instructions to setup MegaLinter as an Azure Pipelines job
+- [Bitbucket Pipelines](https://megalinter.io/latest/install-bitbucket/): Manual instructions to setup MegaLinter as a Bitbucket Pipelines job
+- [Jenkins](https://megalinter.io/latest/install-jenkins/): Manual instructions to setup MegaLinter as a Jenkins job
+- [Concourse CI](https://megalinter.io/latest/install-concourse/): Manual instructions to setup MegaLinter as a Concourse job
+- [Drone CI](https://megalinter.io/latest/install-drone/): Manual instructions to setup MegaLinter as a Drone CI job
+- [Docker (CLI)](https://megalinter.io/latest/install-docker/): Manual instructions to run MegaLinter as a docker image
+- [Without Docker (beta)](https://megalinter.io/latest/install-native/): Run MegaLinter directly on your machine, without Docker, with the linters you choose
+- [Run locally](https://megalinter.io/latest/install-locally/): Manual instructions to run MegaLinter locally on your computer
+
+## Configuration
+
+- [Overview](https://megalinter.io/latest/configuration/): Configure MegaLinter with a .mega-linter.yml file or environment variables - activation, filtering, fixes, linter variables, pre and post commands
+- [.mega-linter.yml file](https://megalinter.io/latest/config-file/): Use config file with auto-completion to customize MegaLinter behaviour
+- [Common Variables](https://megalinter.io/latest/config-variables/): List of common variables that you can use to customize MegaLinter behaviour
+- [Activation / Deactivation](https://megalinter.io/latest/config-activation/): You can enable, disable, make not blocking, allow a minimum number of errors...
+- [Filtering files](https://megalinter.io/latest/config-filtering/): Exclude files from linting
+- [Apply fixes](https://megalinter.io/latest/config-apply-fixes/): Use MegaLinter to auto apply corrections on your repository files
+- [Linter scopes variables](https://megalinter.io/latest/config-linters/): Every linters has its own variables that can be customized
+- [Pre-commands](https://megalinter.io/latest/config-precommands/): Customize your MegaLinter run by installing linters extensions with npm, pip, or even raw bash before linters are run
+- [Post-commands](https://megalinter.io/latest/config-postcommands/): Customize your MegaLinter run by running commands after linters are run
+- [ENV variables security](https://megalinter.io/latest/config-variables-security/): Hide from linter executables the environment variables that can contain secrets
+- [CLI lint mode](https://megalinter.io/latest/config-cli-lint-mode/): Cli lint mode can be list_of_files, project or files
+
+## Linters
+
+- [All supported linters](https://megalinter.io/latest/supported-linters/): Full list of all linters for all languages and formats that are available in MegaLinter
+- [Removed linters](https://megalinter.io/latest/removed-linters/)
+- [BASH: All BASH linters](https://megalinter.io/latest/descriptors/bash/): bash-exec, shellcheck, shfmt are available to analyze BASH files in MegaLinter
+- [BASH: bash-exec](https://megalinter.io/latest/descriptors/bash_bash_exec/): How to use bash-exec (configure, ignore files, ignore errors, help & version documentations) to analyze BASH files
+- [BASH: shellcheck](https://megalinter.io/latest/descriptors/bash_shellcheck/): How to use shellcheck (configure, ignore files, ignore errors, help & version documentations) to analyze BASH files
+- [BASH: shfmt](https://megalinter.io/latest/descriptors/bash_shfmt/): How to use shfmt (configure, ignore files, ignore errors, help & version documentations) to analyze BASH files
+- [C: All C linters](https://megalinter.io/latest/descriptors/c/): cppcheck, cpplint, clang-format are available to analyze C files in MegaLinter
+- [C: cppcheck](https://megalinter.io/latest/descriptors/c_cppcheck/): How to use cppcheck (configure, ignore files, ignore errors, help & version documentations) to analyze C files
+- [C: cpplint](https://megalinter.io/latest/descriptors/c_cpplint/): How to use cpplint (configure, ignore files, ignore errors, help & version documentations) to analyze C files
+- [C: clang-format](https://megalinter.io/latest/descriptors/c_clang_format/): How to use clang-format (configure, ignore files, ignore errors, help & version documentations) to analyze C files
+- [CLOJURE: All CLOJURE linters](https://megalinter.io/latest/descriptors/clojure/): clj-kondo is available to analyze CLOJURE files in MegaLinter
+- [CLOJURE: clj-kondo](https://megalinter.io/latest/descriptors/clojure_clj_kondo/): How to use clj-kondo (configure, ignore files, ignore errors, help & version documentations) to analyze CLOJURE files
+- [C++ (CPP): All C++ (CPP) linters](https://megalinter.io/latest/descriptors/cpp/): cppcheck, cpplint, clang-format are available to analyze CPP files in MegaLinter
+- [C++ (CPP): cppcheck](https://megalinter.io/latest/descriptors/cpp_cppcheck/): How to use cppcheck (configure, ignore files, ignore errors, help & version documentations) to analyze CPP files
+- [C++ (CPP): cpplint](https://megalinter.io/latest/descriptors/cpp_cpplint/): How to use cpplint (configure, ignore files, ignore errors, help & version documentations) to analyze CPP files
+- [C++ (CPP): clang-format](https://megalinter.io/latest/descriptors/cpp_clang_format/): How to use clang-format (configure, ignore files, ignore errors, help & version documentations) to analyze CPP files
+- [C# (CSHARP): All C# (CSHARP) linters](https://megalinter.io/latest/descriptors/csharp/): dotnet-format, csharpier, roslynator are available to analyze CSHARP files in MegaLinter
+- [C# (CSHARP): dotnet-format](https://megalinter.io/latest/descriptors/csharp_dotnet_format/): How to use dotnet-format (configure, ignore files, ignore errors, help & version documentations) to analyze CSHARP files
+- [C# (CSHARP): csharpier](https://megalinter.io/latest/descriptors/csharp_csharpier/): How to use csharpier (configure, ignore files, ignore errors, help & version documentations) to analyze CSHARP files
+- [C# (CSHARP): roslynator](https://megalinter.io/latest/descriptors/csharp_roslynator/): How to use roslynator (configure, ignore files, ignore errors, help & version documentations) to analyze CSHARP files
+- [DART: All DART linters](https://megalinter.io/latest/descriptors/dart/): dartanalyzer is available to analyze DART files in MegaLinter
+- [DART: dartanalyzer](https://megalinter.io/latest/descriptors/dart_dartanalyzer/): How to use dartanalyzer (configure, ignore files, ignore errors, help & version documentations) to analyze DART files
+- [GO: All GO linters](https://megalinter.io/latest/descriptors/go/): golangci-lint, revive are available to analyze GO files in MegaLinter
+- [GO: golangci-lint](https://megalinter.io/latest/descriptors/go_golangci_lint/): How to use golangci-lint (configure, ignore files, ignore errors, help & version documentations) to analyze GO files
+- [GO: revive](https://megalinter.io/latest/descriptors/go_revive/): How to use revive (configure, ignore files, ignore errors, help & version documentations) to analyze GO files
+- [GROOVY: All GROOVY linters](https://megalinter.io/latest/descriptors/groovy/): npm-groovy-lint is available to analyze GROOVY files in MegaLinter
+- [GROOVY: npm-groovy-lint](https://megalinter.io/latest/descriptors/groovy_npm_groovy_lint/): How to use npm-groovy-lint (configure, ignore files, ignore errors, help & version documentations) to analyze GROOVY files
+- [JAVA: All JAVA linters](https://megalinter.io/latest/descriptors/java/): checkstyle, pmd are available to analyze JAVA files in MegaLinter
+- [JAVA: checkstyle](https://megalinter.io/latest/descriptors/java_checkstyle/): How to use checkstyle (configure, ignore files, ignore errors, help & version documentations) to analyze JAVA files
+- [JAVA: pmd](https://megalinter.io/latest/descriptors/java_pmd/): How to use pmd (configure, ignore files, ignore errors, help & version documentations) to analyze JAVA files
+- [JAVASCRIPT: All JAVASCRIPT linters](https://megalinter.io/latest/descriptors/javascript/): eslint, standard, prettier, biome are available to analyze JAVASCRIPT files in MegaLinter
+- [JAVASCRIPT: eslint](https://megalinter.io/latest/descriptors/javascript_eslint/): How to use eslint (configure, ignore files, ignore errors, help & version documentations) to analyze JAVASCRIPT files
+- [JAVASCRIPT: standard](https://megalinter.io/latest/descriptors/javascript_standard/): How to use standard (configure, ignore files, ignore errors, help & version documentations) to analyze JAVASCRIPT files
+- [JAVASCRIPT: prettier](https://megalinter.io/latest/descriptors/javascript_prettier/): How to use prettier (configure, ignore files, ignore errors, help & version documentations) to analyze JAVASCRIPT files
+- [JAVASCRIPT: biome](https://megalinter.io/latest/descriptors/javascript_biome/): How to use biome (configure, ignore files, ignore errors, help & version documentations) to analyze JAVASCRIPT files
+- [JSX: All JSX linters](https://megalinter.io/latest/descriptors/jsx/): eslint, biome are available to analyze JSX files in MegaLinter
+- [JSX: eslint](https://megalinter.io/latest/descriptors/jsx_eslint/): How to use eslint (configure, ignore files, ignore errors, help & version documentations) to analyze JSX files
+- [JSX: biome](https://megalinter.io/latest/descriptors/jsx_biome/): How to use biome (configure, ignore files, ignore errors, help & version documentations) to analyze JSX files
+- [KOTLIN: All KOTLIN linters](https://megalinter.io/latest/descriptors/kotlin/): ktlint, detekt are available to analyze KOTLIN files in MegaLinter
+- [KOTLIN: ktlint](https://megalinter.io/latest/descriptors/kotlin_ktlint/): How to use ktlint (configure, ignore files, ignore errors, help & version documentations) to analyze KOTLIN files
+- [KOTLIN: detekt](https://megalinter.io/latest/descriptors/kotlin_detekt/): How to use detekt (configure, ignore files, ignore errors, help & version documentations) to analyze KOTLIN files
+- [LUA: All LUA linters](https://megalinter.io/latest/descriptors/lua/): luacheck, stylua are available to analyze LUA files in MegaLinter
+- [LUA: luacheck](https://megalinter.io/latest/descriptors/lua_luacheck/): How to use luacheck (configure, ignore files, ignore errors, help & version documentations) to analyze LUA files
+- [LUA: stylua](https://megalinter.io/latest/descriptors/lua_stylua/): How to use stylua (configure, ignore files, ignore errors, help & version documentations) to analyze LUA files
+- [PERL: All PERL linters](https://megalinter.io/latest/descriptors/perl/): perlcritic is available to analyze PERL files in MegaLinter
+- [PERL: perlcritic](https://megalinter.io/latest/descriptors/perl_perlcritic/): How to use perlcritic (configure, ignore files, ignore errors, help & version documentations) to analyze PERL files
+- [PHP: All PHP linters](https://megalinter.io/latest/descriptors/php/): phpcs, phpstan, psalm, phplint, php-cs-fixer are available to analyze PHP files in MegaLinter
+- [PHP: phpcs](https://megalinter.io/latest/descriptors/php_phpcs/): How to use phpcs (configure, ignore files, ignore errors, help & version documentations) to analyze PHP files
+- [PHP: phpstan](https://megalinter.io/latest/descriptors/php_phpstan/): How to use phpstan (configure, ignore files, ignore errors, help & version documentations) to analyze PHP files
+- [PHP: psalm](https://megalinter.io/latest/descriptors/php_psalm/): How to use psalm (configure, ignore files, ignore errors, help & version documentations) to analyze PHP files
+- [PHP: phplint](https://megalinter.io/latest/descriptors/php_phplint/): How to use phplint (configure, ignore files, ignore errors, help & version documentations) to analyze PHP files
+- [PHP: php-cs-fixer](https://megalinter.io/latest/descriptors/php_php_cs_fixer/): How to use php-cs-fixer (configure, ignore files, ignore errors, help & version documentations) to analyze PHP files
+- [POWERSHELL: All POWERSHELL linters](https://megalinter.io/latest/descriptors/powershell/): powershell, powershell_formatter are available to analyze POWERSHELL files in MegaLinter
+- [POWERSHELL: powershell](https://megalinter.io/latest/descriptors/powershell_powershell/): How to use powershell (configure, ignore files, ignore errors, help & version documentations) to analyze POWERSHELL files
+- [POWERSHELL: powershell_formatter](https://megalinter.io/latest/descriptors/powershell_powershell_formatter/): How to use powershell_formatter (configure, ignore files, ignore errors, help & version documentations) to analyze POWERSHELL files
+- [PYTHON: All PYTHON linters](https://megalinter.io/latest/descriptors/python/): pylint, black, flake8, isort, bandit, mypy, nbqa, pyright, ruff, ruff-format, ty are available to analyze PYTHON files in MegaLinter
+- [PYTHON: pylint](https://megalinter.io/latest/descriptors/python_pylint/): How to use pylint (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: black](https://megalinter.io/latest/descriptors/python_black/): How to use black (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: flake8](https://megalinter.io/latest/descriptors/python_flake8/): How to use flake8 (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: isort](https://megalinter.io/latest/descriptors/python_isort/): How to use isort (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: bandit](https://megalinter.io/latest/descriptors/python_bandit/): How to use bandit (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: mypy](https://megalinter.io/latest/descriptors/python_mypy/): How to use mypy (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: nbqa](https://megalinter.io/latest/descriptors/python_nbqa/): How to use nbqa (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: pyright](https://megalinter.io/latest/descriptors/python_pyright/): How to use pyright (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: ruff](https://megalinter.io/latest/descriptors/python_ruff/): How to use ruff (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: ruff-format](https://megalinter.io/latest/descriptors/python_ruff_format/): How to use ruff-format (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [PYTHON: ty](https://megalinter.io/latest/descriptors/python_ty/): How to use ty (configure, ignore files, ignore errors, help & version documentations) to analyze PYTHON files
+- [R: All R linters](https://megalinter.io/latest/descriptors/r/): lintr is available to analyze R files in MegaLinter
+- [R: lintr](https://megalinter.io/latest/descriptors/r_lintr/): How to use lintr (configure, ignore files, ignore errors, help & version documentations) to analyze R files
+- [RAKU: All RAKU linters](https://megalinter.io/latest/descriptors/raku/): raku is available to analyze RAKU files in MegaLinter
+- [RAKU: raku](https://megalinter.io/latest/descriptors/raku_raku/): How to use raku (configure, ignore files, ignore errors, help & version documentations) to analyze RAKU files
+- [RUBY: All RUBY linters](https://megalinter.io/latest/descriptors/ruby/): rubocop is available to analyze RUBY files in MegaLinter
+- [RUBY: rubocop](https://megalinter.io/latest/descriptors/ruby_rubocop/): How to use rubocop (configure, ignore files, ignore errors, help & version documentations) to analyze RUBY files
+- [RUST: All RUST linters](https://megalinter.io/latest/descriptors/rust/): clippy is available to analyze RUST files in MegaLinter
+- [RUST: clippy](https://megalinter.io/latest/descriptors/rust_clippy/): How to use clippy (configure, ignore files, ignore errors, help & version documentations) to analyze RUST files
+- [SALESFORCE: All SALESFORCE linters](https://megalinter.io/latest/descriptors/salesforce/): code-analyzer-apex, code-analyzer-apexguru, code-analyzer-aura, code-analyzer-lwc, code-analyzer-flow are available to analyze SALESFORCE files in MegaLinter
+- [SALESFORCE: code-analyzer-apex](https://megalinter.io/latest/descriptors/salesforce_code_analyzer_apex/): How to use code-analyzer-apex (configure, ignore files, ignore errors, help & version documentations) to analyze SALESFORCE files
+- [SALESFORCE: code-analyzer-apexguru](https://megalinter.io/latest/descriptors/salesforce_code_analyzer_apexguru/): How to use code-analyzer-apexguru (configure, ignore files, ignore errors, help & version documentations) to analyze SALESFORCE files
+- [SALESFORCE: code-analyzer-aura](https://megalinter.io/latest/descriptors/salesforce_code_analyzer_aura/): How to use code-analyzer-aura (configure, ignore files, ignore errors, help & version documentations) to analyze SALESFORCE files
+- [SALESFORCE: code-analyzer-lwc](https://megalinter.io/latest/descriptors/salesforce_code_analyzer_lwc/): How to use code-analyzer-lwc (configure, ignore files, ignore errors, help & version documentations) to analyze SALESFORCE files
+- [SALESFORCE: code-analyzer-flow](https://megalinter.io/latest/descriptors/salesforce_code_analyzer_flow/): How to use code-analyzer-flow (configure, ignore files, ignore errors, help & version documentations) to analyze SALESFORCE files
+- [SCALA: All SCALA linters](https://megalinter.io/latest/descriptors/scala/): scalafix is available to analyze SCALA files in MegaLinter
+- [SCALA: scalafix](https://megalinter.io/latest/descriptors/scala_scalafix/): How to use scalafix (configure, ignore files, ignore errors, help & version documentations) to analyze SCALA files
+- [SQL: All SQL linters](https://megalinter.io/latest/descriptors/sql/): sqlfluff is available to analyze SQL files in MegaLinter
+- [SQL: sqlfluff](https://megalinter.io/latest/descriptors/sql_sqlfluff/): How to use sqlfluff (configure, ignore files, ignore errors, help & version documentations) to analyze SQL files
+- [SWIFT: All SWIFT linters](https://megalinter.io/latest/descriptors/swift/): swiftlint is available to analyze SWIFT files in MegaLinter
+- [SWIFT: swiftlint](https://megalinter.io/latest/descriptors/swift_swiftlint/): How to use swiftlint (configure, ignore files, ignore errors, help & version documentations) to analyze SWIFT files
+- [TSX: All TSX linters](https://megalinter.io/latest/descriptors/tsx/): eslint, biome are available to analyze TSX files in MegaLinter
+- [TSX: eslint](https://megalinter.io/latest/descriptors/tsx_eslint/): How to use eslint (configure, ignore files, ignore errors, help & version documentations) to analyze TSX files
+- [TSX: biome](https://megalinter.io/latest/descriptors/tsx_biome/): How to use biome (configure, ignore files, ignore errors, help & version documentations) to analyze TSX files
+- [TYPESCRIPT: All TYPESCRIPT linters](https://megalinter.io/latest/descriptors/typescript/): eslint, prettier, biome are available to analyze TYPESCRIPT files in MegaLinter
+- [TYPESCRIPT: eslint](https://megalinter.io/latest/descriptors/typescript_eslint/): How to use eslint (configure, ignore files, ignore errors, help & version documentations) to analyze TYPESCRIPT files
+- [TYPESCRIPT: prettier](https://megalinter.io/latest/descriptors/typescript_prettier/): How to use prettier (configure, ignore files, ignore errors, help & version documentations) to analyze TYPESCRIPT files
+- [TYPESCRIPT: biome](https://megalinter.io/latest/descriptors/typescript_biome/): How to use biome (configure, ignore files, ignore errors, help & version documentations) to analyze TYPESCRIPT files
+- [Visual Basic .NET (VBDOTNET): All Visual Basic .NET (VBDOTNET) linters](https://megalinter.io/latest/descriptors/vbdotnet/): dotnet-format is available to analyze VBDOTNET files in MegaLinter
+- [Visual Basic .NET (VBDOTNET): dotnet-format](https://megalinter.io/latest/descriptors/vbdotnet_dotnet_format/): How to use dotnet-format (configure, ignore files, ignore errors, help & version documentations) to analyze VBDOTNET files
+- [CSS: All CSS linters](https://megalinter.io/latest/descriptors/css/): stylelint, biome are available to analyze CSS files in MegaLinter
+- [CSS: stylelint](https://megalinter.io/latest/descriptors/css_stylelint/): How to use stylelint (configure, ignore files, ignore errors, help & version documentations) to analyze CSS files
+- [CSS: biome](https://megalinter.io/latest/descriptors/css_biome/): How to use biome (configure, ignore files, ignore errors, help & version documentations) to analyze CSS files
+- [ENV: All ENV linters](https://megalinter.io/latest/descriptors/env/): dotenv-linter is available to analyze ENV files in MegaLinter
+- [ENV: dotenv-linter](https://megalinter.io/latest/descriptors/env_dotenv_linter/): How to use dotenv-linter (configure, ignore files, ignore errors, help & version documentations) to analyze ENV files
+- [GRAPHQL: All GRAPHQL linters](https://megalinter.io/latest/descriptors/graphql/): biome is available to analyze GRAPHQL files in MegaLinter
+- [GRAPHQL: biome](https://megalinter.io/latest/descriptors/graphql_biome/): How to use biome (configure, ignore files, ignore errors, help & version documentations) to analyze GRAPHQL files
+- [HTML: All HTML linters](https://megalinter.io/latest/descriptors/html/): djlint, htmlhint are available to analyze HTML files in MegaLinter
+- [HTML: djlint](https://megalinter.io/latest/descriptors/html_djlint/): How to use djlint (configure, ignore files, ignore errors, help & version documentations) to analyze HTML files
+- [HTML: htmlhint](https://megalinter.io/latest/descriptors/html_htmlhint/): How to use htmlhint (configure, ignore files, ignore errors, help & version documentations) to analyze HTML files
+- [JSON: All JSON linters](https://megalinter.io/latest/descriptors/json/): jsonlint, v8r, prettier, npm-package-json-lint, biome are available to analyze JSON files in MegaLinter
+- [JSON: jsonlint](https://megalinter.io/latest/descriptors/json_jsonlint/): How to use jsonlint (configure, ignore files, ignore errors, help & version documentations) to analyze JSON files
+- [JSON: v8r](https://megalinter.io/latest/descriptors/json_v8r/): How to use v8r (configure, ignore files, ignore errors, help & version documentations) to analyze JSON files
+- [JSON: prettier](https://megalinter.io/latest/descriptors/json_prettier/): How to use prettier (configure, ignore files, ignore errors, help & version documentations) to analyze JSON files
+- [JSON: npm-package-json-lint](https://megalinter.io/latest/descriptors/json_npm_package_json_lint/): How to use npm-package-json-lint (configure, ignore files, ignore errors, help & version documentations) to analyze JSON files
+- [JSON: biome](https://megalinter.io/latest/descriptors/json_biome/): How to use biome (configure, ignore files, ignore errors, help & version documentations) to analyze JSON files
+- [LATEX: All LATEX linters](https://megalinter.io/latest/descriptors/latex/): chktex is available to analyze LATEX files in MegaLinter
+- [LATEX: chktex](https://megalinter.io/latest/descriptors/latex_chktex/): How to use chktex (configure, ignore files, ignore errors, help & version documentations) to analyze LATEX files
+- [MARKDOWN: All MARKDOWN linters](https://megalinter.io/latest/descriptors/markdown/): markdownlint, markdown-table-formatter, rumdl are available to analyze MARKDOWN files in MegaLinter
+- [MARKDOWN: markdownlint](https://megalinter.io/latest/descriptors/markdown_markdownlint/): How to use markdownlint (configure, ignore files, ignore errors, help & version documentations) to analyze MARKDOWN files
+- [MARKDOWN: markdown-table-formatter](https://megalinter.io/latest/descriptors/markdown_markdown_table_formatter/): How to use markdown-table-formatter (configure, ignore files, ignore errors, help & version documentations) to analyze MARKDOWN files
+- [MARKDOWN: rumdl](https://megalinter.io/latest/descriptors/markdown_rumdl/): How to use rumdl (configure, ignore files, ignore errors, help & version documentations) to analyze MARKDOWN files
+- [PROTOBUF: All PROTOBUF linters](https://megalinter.io/latest/descriptors/protobuf/): protolint is available to analyze PROTOBUF files in MegaLinter
+- [PROTOBUF: protolint](https://megalinter.io/latest/descriptors/protobuf_protolint/): How to use protolint (configure, ignore files, ignore errors, help & version documentations) to analyze PROTOBUF files
+- [RST: All RST linters](https://megalinter.io/latest/descriptors/rst/): rst-lint, rstcheck are available to analyze RST files in MegaLinter
+- [RST: rst-lint](https://megalinter.io/latest/descriptors/rst_rst_lint/): How to use rst-lint (configure, ignore files, ignore errors, help & version documentations) to analyze RST files
+- [RST: rstcheck](https://megalinter.io/latest/descriptors/rst_rstcheck/): How to use rstcheck (configure, ignore files, ignore errors, help & version documentations) to analyze RST files
+- [XML: All XML linters](https://megalinter.io/latest/descriptors/xml/): xmllint is available to analyze XML files in MegaLinter
+- [XML: xmllint](https://megalinter.io/latest/descriptors/xml_xmllint/): How to use xmllint (configure, ignore files, ignore errors, help & version documentations) to analyze XML files
+- [YAML: All YAML linters](https://megalinter.io/latest/descriptors/yaml/): prettier, yamllint, v8r are available to analyze YAML files in MegaLinter
+- [YAML: prettier](https://megalinter.io/latest/descriptors/yaml_prettier/): How to use prettier (configure, ignore files, ignore errors, help & version documentations) to analyze YAML files
+- [YAML: yamllint](https://megalinter.io/latest/descriptors/yaml_yamllint/): How to use yamllint (configure, ignore files, ignore errors, help & version documentations) to analyze YAML files
+- [YAML: v8r](https://megalinter.io/latest/descriptors/yaml_v8r/): How to use v8r (configure, ignore files, ignore errors, help & version documentations) to analyze YAML files
+- [ACTION: All ACTION linters](https://megalinter.io/latest/descriptors/action/): actionlint, zizmor are available to analyze ACTION files in MegaLinter
+- [ACTION: actionlint](https://megalinter.io/latest/descriptors/action_actionlint/): How to use actionlint (configure, ignore files, ignore errors, help & version documentations) to analyze ACTION files
+- [ACTION: zizmor](https://megalinter.io/latest/descriptors/action_zizmor/): How to use zizmor (configure, ignore files, ignore errors, help & version documentations) to analyze ACTION files
+- [ANSIBLE: All ANSIBLE linters](https://megalinter.io/latest/descriptors/ansible/): ansible-lint is available to analyze ANSIBLE files in MegaLinter
+- [ANSIBLE: ansible-lint](https://megalinter.io/latest/descriptors/ansible_ansible_lint/): How to use ansible-lint (configure, ignore files, ignore errors, help & version documentations) to analyze ANSIBLE files
+- [API: All API linters](https://megalinter.io/latest/descriptors/api/): spectral is available to analyze API files in MegaLinter
+- [API: spectral](https://megalinter.io/latest/descriptors/api_spectral/): How to use spectral (configure, ignore files, ignore errors, help & version documentations) to analyze API files
+- [ARM: All ARM linters](https://megalinter.io/latest/descriptors/arm/): arm-ttk is available to analyze ARM files in MegaLinter
+- [ARM: arm-ttk](https://megalinter.io/latest/descriptors/arm_arm_ttk/): How to use arm-ttk (configure, ignore files, ignore errors, help & version documentations) to analyze ARM files
+- [BICEP: All BICEP linters](https://megalinter.io/latest/descriptors/bicep/): bicep_linter is available to analyze BICEP files in MegaLinter
+- [BICEP: bicep_linter](https://megalinter.io/latest/descriptors/bicep_bicep_linter/): How to use bicep_linter (configure, ignore files, ignore errors, help & version documentations) to analyze BICEP files
+- [CLOUDFORMATION: All CLOUDFORMATION linters](https://megalinter.io/latest/descriptors/cloudformation/): cfn-lint is available to analyze CLOUDFORMATION files in MegaLinter
+- [CLOUDFORMATION: cfn-lint](https://megalinter.io/latest/descriptors/cloudformation_cfn_lint/): How to use cfn-lint (configure, ignore files, ignore errors, help & version documentations) to analyze CLOUDFORMATION files
+- [DOCKERFILE: All DOCKERFILE linters](https://megalinter.io/latest/descriptors/dockerfile/): hadolint is available to analyze DOCKERFILE files in MegaLinter
+- [DOCKERFILE: hadolint](https://megalinter.io/latest/descriptors/dockerfile_hadolint/): How to use hadolint (configure, ignore files, ignore errors, help & version documentations) to analyze DOCKERFILE files
+- [EDITORCONFIG: All EDITORCONFIG linters](https://megalinter.io/latest/descriptors/editorconfig/): editorconfig-checker is available to analyze EDITORCONFIG files in MegaLinter
+- [EDITORCONFIG: editorconfig-checker](https://megalinter.io/latest/descriptors/editorconfig_editorconfig_checker/): How to use editorconfig-checker (configure, ignore files, ignore errors, help & version documentations) to analyze EDITORCONFIG files
+- [KUBERNETES: All KUBERNETES linters](https://megalinter.io/latest/descriptors/kubernetes/): kubeconform, helm, kubescape are available to analyze KUBERNETES files in MegaLinter
+- [KUBERNETES: kubeconform](https://megalinter.io/latest/descriptors/kubernetes_kubeconform/): How to use kubeconform (configure, ignore files, ignore errors, help & version documentations) to analyze KUBERNETES files
+- [KUBERNETES: helm](https://megalinter.io/latest/descriptors/kubernetes_helm/): How to use helm (configure, ignore files, ignore errors, help & version documentations) to analyze KUBERNETES files
+- [KUBERNETES: kubescape](https://megalinter.io/latest/descriptors/kubernetes_kubescape/): How to use kubescape (configure, ignore files, ignore errors, help & version documentations) to analyze KUBERNETES files
+- [ROBOTFRAMEWORK: All ROBOTFRAMEWORK linters](https://megalinter.io/latest/descriptors/robotframework/): robocop is available to analyze ROBOTFRAMEWORK files in MegaLinter
+- [ROBOTFRAMEWORK: robocop](https://megalinter.io/latest/descriptors/robotframework_robocop/): How to use robocop (configure, ignore files, ignore errors, help & version documentations) to analyze ROBOTFRAMEWORK files
+- [SNAKEMAKE: All SNAKEMAKE linters](https://megalinter.io/latest/descriptors/snakemake/): snakemake, snakefmt are available to analyze SNAKEMAKE files in MegaLinter
+- [SNAKEMAKE: snakemake](https://megalinter.io/latest/descriptors/snakemake_snakemake/): How to use snakemake (configure, ignore files, ignore errors, help & version documentations) to analyze SNAKEMAKE files
+- [SNAKEMAKE: snakefmt](https://megalinter.io/latest/descriptors/snakemake_snakefmt/): How to use snakefmt (configure, ignore files, ignore errors, help & version documentations) to analyze SNAKEMAKE files
+- [TERRAFORM: All TERRAFORM linters](https://megalinter.io/latest/descriptors/terraform/): tflint, terragrunt, terraform-fmt, tofu-fmt, tofu-validate are available to analyze TERRAFORM files in MegaLinter
+- [TERRAFORM: tflint](https://megalinter.io/latest/descriptors/terraform_tflint/): How to use tflint (configure, ignore files, ignore errors, help & version documentations) to analyze TERRAFORM files
+- [TERRAFORM: terragrunt](https://megalinter.io/latest/descriptors/terraform_terragrunt/): How to use terragrunt (configure, ignore files, ignore errors, help & version documentations) to analyze TERRAFORM files
+- [TERRAFORM: terraform-fmt](https://megalinter.io/latest/descriptors/terraform_terraform_fmt/): How to use terraform-fmt (configure, ignore files, ignore errors, help & version documentations) to analyze TERRAFORM files
+- [TERRAFORM: tofu-fmt](https://megalinter.io/latest/descriptors/terraform_tofu_fmt/): How to use tofu-fmt (configure, ignore files, ignore errors, help & version documentations) to analyze TERRAFORM files
+- [TERRAFORM: tofu-validate](https://megalinter.io/latest/descriptors/terraform_tofu_validate/): How to use tofu-validate (configure, ignore files, ignore errors, help & version documentations) to analyze TERRAFORM files
+- [COPYPASTE: All COPYPASTE linters](https://megalinter.io/latest/descriptors/copypaste/): jscpd is available to analyze COPYPASTE files in MegaLinter
+- [COPYPASTE: jscpd](https://megalinter.io/latest/descriptors/copypaste_jscpd/): How to use jscpd (configure, ignore files, ignore errors, help & version documentations) to analyze COPYPASTE files
+- [REPOSITORY: All REPOSITORY linters](https://megalinter.io/latest/descriptors/repository/): checkov, devskim, git_diff, betterleaks, grype, ls-lint, osv-scanner, secretlint, semgrep, syft, trivy, trivy-sbom, trufflehog, kingfisher are available to analyze REPOSITORY files in MegaLinter
+- [REPOSITORY: checkov](https://megalinter.io/latest/descriptors/repository_checkov/): How to use checkov (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: devskim](https://megalinter.io/latest/descriptors/repository_devskim/): How to use devskim (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: git_diff](https://megalinter.io/latest/descriptors/repository_git_diff/): How to use git_diff (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: betterleaks](https://megalinter.io/latest/descriptors/repository_betterleaks/): How to use betterleaks (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: grype](https://megalinter.io/latest/descriptors/repository_grype/): How to use grype (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: ls-lint](https://megalinter.io/latest/descriptors/repository_ls_lint/): How to use ls-lint (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: osv-scanner](https://megalinter.io/latest/descriptors/repository_osv_scanner/): How to use osv-scanner (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: secretlint](https://megalinter.io/latest/descriptors/repository_secretlint/): How to use secretlint (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: semgrep](https://megalinter.io/latest/descriptors/repository_semgrep/): How to use semgrep (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: syft](https://megalinter.io/latest/descriptors/repository_syft/): How to use syft (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: trivy](https://megalinter.io/latest/descriptors/repository_trivy/): How to use trivy (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: trivy-sbom](https://megalinter.io/latest/descriptors/repository_trivy_sbom/): How to use trivy-sbom (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: trufflehog](https://megalinter.io/latest/descriptors/repository_trufflehog/): How to use trufflehog (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [REPOSITORY: kingfisher](https://megalinter.io/latest/descriptors/repository_kingfisher/): How to use kingfisher (configure, ignore files, ignore errors, help & version documentations) to analyze REPOSITORY files
+- [SPELL: All SPELL linters](https://megalinter.io/latest/descriptors/spell/): cspell, proselint, vale, lychee, codespell, typos are available to analyze SPELL files in MegaLinter
+- [SPELL: cspell](https://megalinter.io/latest/descriptors/spell_cspell/): How to use cspell (configure, ignore files, ignore errors, help & version documentations) to analyze SPELL files
+- [SPELL: proselint](https://megalinter.io/latest/descriptors/spell_proselint/): How to use proselint (configure, ignore files, ignore errors, help & version documentations) to analyze SPELL files
+- [SPELL: vale](https://megalinter.io/latest/descriptors/spell_vale/): How to use vale (configure, ignore files, ignore errors, help & version documentations) to analyze SPELL files
+- [SPELL: lychee](https://megalinter.io/latest/descriptors/spell_lychee/): How to use lychee (configure, ignore files, ignore errors, help & version documentations) to analyze SPELL files
+- [SPELL: codespell](https://megalinter.io/latest/descriptors/spell_codespell/): How to use codespell (configure, ignore files, ignore errors, help & version documentations) to analyze SPELL files
+- [SPELL: typos](https://megalinter.io/latest/descriptors/spell_typos/): How to use typos (configure, ignore files, ignore errors, help & version documentations) to analyze SPELL files
+
+## Observability
+
+- [Observability home](https://megalinter.io/latest/observability/)
+- [Grafana](https://megalinter.io/latest/observability/grafana/)
+- [Datadog](https://megalinter.io/latest/observability/datadog/)
+- [Elastic](https://megalinter.io/latest/observability/elastic/)
+- [New Relic](https://megalinter.io/latest/observability/newrelic/)
+
+## Reporters
+
+- [All reporters](https://megalinter.io/latest/reporters/): List of all available reporters: Text, SARIF, TAP, GitHub, Gitlab, Azure, IDE, File.io, Email, JSON…
+- [Text files](https://megalinter.io/latest/reporters/TextReporter/): Generate SAST results as text logs for each linter
+- [GitHub Pull Request comments](https://megalinter.io/latest/reporters/GitHubCommentReporter/): Posts MegaLinter SAST results summary in the comments of the related GitHub Pull Request (if existing)
+- [Gitlab Merge Request comments](https://megalinter.io/latest/reporters/GitlabCommentReporter/): Posts MegaLinter SAST results summary in the comments of the related Gitlab Merge Request (if existing)
+- [Azure Pull Request comments](https://megalinter.io/latest/reporters/AzureCommentReporter/): Posts MegaLinter SAST results summary in the comments of the related Azure Pipelines pull request (if existing)
+- [Bitbucket Pull Request comments](https://megalinter.io/latest/reporters/BitbucketCommentReporter/): Posts MegaLinter SAST results summary in the comments of the related Bitbucket Pull Request (if existing)
+- [Jira ticket comments](https://megalinter.io/latest/reporters/JiraReporter/): Posts MegaLinter results summary as a comment on the Jira tickets referenced by labels of the related GitHub, GitLab or Azure DevOps Pull Request
+- [API / Observability](https://megalinter.io/latest/reporters/ApiReporter/): Sends MegaLinter results (quality gate, errors, linters, top rules & files) to Grafana, Datadog, Elastic or New Relic, with ready-to-use dashboards
+- [GitHub Status](https://megalinter.io/latest/reporters/GitHubStatusReporter/): Posts a job status on the Github Pull Request for each processed linter
+- [SARIF Reporter](https://megalinter.io/latest/reporters/SarifReporter/): Generates SAST results in SARIF format within a file named megalinter-report.sarif, located in report folder
+- [Updated sources](https://megalinter.io/latest/reporters/UpdatedSourcesReporter/): Posts a pack of files containing only the source files fixed by linters. Can be applied automatically or manually extracted in the repository root.
+- [E-mail](https://megalinter.io/latest/reporters/EmailReporter/): If you don't use artifacts upload to read MegaLinter reports, you can receive them by e-mail
+- [File.io](https://megalinter.io/latest/reporters/FileIoReporter/): If you don't use artifacts upload to read MegaLinter reports, you can access them with an hyperlink to file.io
+- [IDE Configuration](https://megalinter.io/latest/reporters/ConfigReporter/): Generates a folder IDE-config located in report folder that contains configuration files used by MegaLinter so they can be reused locally
+- [TAP files](https://megalinter.io/latest/reporters/TapReporter/): Generates SAST results in TAP output files in report folder
+- [Console](https://megalinter.io/latest/reporters/ConsoleReporter/): Posts MegaLinter SAST results execution logs in the terminal console
+- [JSON](https://megalinter.io/latest/reporters/JsonReporter/): Generates a full execution and SAST results log in JSON format within a file named mega-linter-report.json, located in report folder
+- [Markdown Summary](https://megalinter.io/latest/reporters/MarkdownSummaryReporter/): Generates a summary of SAST results in Markdown within a file named 'megalinter-report.md', located in the report folder.
+
+## LLM Advisor
+
+- [LLM Advisor](https://megalinter.io/latest/llm-advisor/)
+- [All LLM providers](https://megalinter.io/latest/llm-providers/)
+- [Anthropic](https://megalinter.io/latest/llm-provider/llm_provider_anthropic/)
+- [DeepSeek](https://megalinter.io/latest/llm-provider/llm_provider_deepseek/)
+- [Google GenAI](https://megalinter.io/latest/llm-provider/llm_provider_google_genai/)
+- [MistralAI](https://megalinter.io/latest/llm-provider/llm_provider_mistralai/)
+- [OpenAI](https://megalinter.io/latest/llm-provider/llm_provider_openai/)
+- [OrcaRouter](https://megalinter.io/latest/llm-provider/llm_provider_orcarouter/)
+- [Ollama](https://megalinter.io/latest/llm-provider/llm_provider_ollama/)
+- [Hugging Face](https://megalinter.io/latest/llm-provider/llm_provider_huggingface/)
+
+## Comparisons
+
+- [Overview](https://megalinter.io/latest/comparisons/): MegaLinter compared with Super-Linter, pre-commit, prek, reviewdog, Qlty, Trunk, CodeRabbit, SonarQube, Codacy and DeepSource
+- [MegaLinter vs Super-Linter](https://megalinter.io/latest/mega-linter-vs-super-linter/): A fair comparison of MegaLinter and Super-Linter (linters, fixes, reports, image sizes, security, license) and how to switch from one to the other
+- [MegaLinter vs pre-commit and prek](https://megalinter.io/latest/mega-linter-vs-pre-commit/): A fair comparison of MegaLinter with the pre-commit and prek hook managers, when to choose each of them, and how to use them together
+- [MegaLinter vs reviewdog](https://megalinter.io/latest/mega-linter-vs-reviewdog/): A fair comparison of MegaLinter and reviewdog, when to choose each of them, and how to use them together
+- [MegaLinter vs Qlty](https://megalinter.io/latest/mega-linter-vs-qlty/): A fair comparison of MegaLinter and Qlty (linters, new issues, reports, licenses) and when to choose each of them
+- [MegaLinter vs Trunk Code Quality](https://megalinter.io/latest/mega-linter-vs-trunk/): A fair comparison of MegaLinter and Trunk Code Quality (linters, new issues, reports, licenses) and when to choose each of them
+- [MegaLinter vs CodeRabbit](https://megalinter.io/latest/mega-linter-vs-coderabbit/): A fair comparison of MegaLinter and CodeRabbit (linters, AI code review, data, prices), when to choose each of them, and how to use them together
+- [MegaLinter vs SonarQube](https://megalinter.io/latest/mega-linter-vs-sonarqube/): A fair comparison of MegaLinter and SonarQube (analysis, quality gates, dashboards, editions), when to choose each of them, and how to use them together
+- [MegaLinter vs Codacy](https://megalinter.io/latest/mega-linter-vs-codacy/): A fair comparison of MegaLinter and Codacy (tools, pull requests, coverage, dashboards, prices) and when to choose each of them
+- [MegaLinter vs DeepSource](https://megalinter.io/latest/mega-linter-vs-deepsource/): A fair comparison of MegaLinter and DeepSource (analyzers, pull requests, fixes, coverage, prices) and when to choose each of them
+
+## License
+
+- [AGPL V3 License](https://megalinter.io/latest/license/)
+- [License explanations](https://megalinter.io/latest/license-explanations/): What you can do and can not do with MegaLinter
+
+## Optional
+
+- [All flavors](https://megalinter.io/latest/flavors/): Use one of the numerous MegaLinter flavors to run MegaLinter even faster with only the linters you need
+- [Custom flavors](https://megalinter.io/latest/custom-flavors/): Optimize your Megalinter performances with custom flavors !
+- [c_cpp](https://megalinter.io/latest/flavors/c_cpp/): c_cpp flavor is an optimized MegaLinter with only linters related to c_cpp projects
+- [ci_light](https://megalinter.io/latest/flavors/ci_light/): ci_light flavor is an optimized MegaLinter with only linters related to ci_light projects
+- [cupcake](https://megalinter.io/latest/flavors/cupcake/): cupcake flavor is an optimized MegaLinter with only linters related to cupcake projects
+- [documentation](https://megalinter.io/latest/flavors/documentation/): documentation flavor is an optimized MegaLinter with only linters related to documentation projects
+- [dotnet](https://megalinter.io/latest/flavors/dotnet/): dotnet flavor is an optimized MegaLinter with only linters related to dotnet projects
+- [dotnetweb](https://megalinter.io/latest/flavors/dotnetweb/): dotnetweb flavor is an optimized MegaLinter with only linters related to dotnetweb projects
+- [formatters](https://megalinter.io/latest/flavors/formatters/): formatters flavor is an optimized MegaLinter with only linters related to formatters projects
+- [go](https://megalinter.io/latest/flavors/go/): go flavor is an optimized MegaLinter with only linters related to go projects
+- [java](https://megalinter.io/latest/flavors/java/): java flavor is an optimized MegaLinter with only linters related to java projects
+- [javascript](https://megalinter.io/latest/flavors/javascript/): javascript flavor is an optimized MegaLinter with only linters related to javascript projects
+- [php](https://megalinter.io/latest/flavors/php/): php flavor is an optimized MegaLinter with only linters related to php projects
+- [python](https://megalinter.io/latest/flavors/python/): python flavor is an optimized MegaLinter with only linters related to python projects
+- [ruby](https://megalinter.io/latest/flavors/ruby/): ruby flavor is an optimized MegaLinter with only linters related to ruby projects
+- [rust](https://megalinter.io/latest/flavors/rust/): rust flavor is an optimized MegaLinter with only linters related to rust projects
+- [salesforce](https://megalinter.io/latest/flavors/salesforce/): salesforce flavor is an optimized MegaLinter with only linters related to salesforce projects
+- [security](https://megalinter.io/latest/flavors/security/): security flavor is an optimized MegaLinter with only linters related to security projects
+- [swift](https://megalinter.io/latest/flavors/swift/): swift flavor is an optimized MegaLinter with only linters related to swift projects
+- [terraform](https://megalinter.io/latest/flavors/terraform/): terraform flavor is an optimized MegaLinter with only linters related to terraform projects
+- [Flavors statistics](https://megalinter.io/latest/flavors-stats/)
+- [They talk about MegaLinter](https://megalinter.io/latest/articles/): List of all known articles, blog posts and videos that talk about MegaLinter usage
+- [They use MegaLinter](https://megalinter.io/latest/used-by-stats/)
+- [List of linters](https://megalinter.io/latest/all_linters/)
+- [Plugins catalog](https://megalinter.io/latest/plugins/): Build and use your own linter plugins for MegaLinter, like jupyfmt, nitpick, mustache and linkcheck
+- [compose-lint](https://megalinter.io/latest/plugins/compose-lint/): Security linter for Docker Compose files (COMPOSE_COMPOSE_LINT)
+- [cve-lite-cli](https://megalinter.io/latest/plugins/cve-lite-cli/): OWASP dependency vulnerability scanner for npm, pnpm, Yarn and Bun lockfiles that prints the upgrade fixing each finding (REPOSITORY_CVE_LITE_CLI)
+- [glsec](https://megalinter.io/latest/plugins/glsec/): Static security linter for GitLab CI/CD configuration files (GITLAB_GLSEC)
+- [blinter](https://megalinter.io/latest/plugins/blinter/): Static analysis linter for Windows batch files (.bat and .cmd)
+- [docflags](https://megalinter.io/latest/plugins/docflags/): Checks CLI flags in documentation against versioned help catalogs without executing examples (DOCFLAGS_DOCFLAGS)
+- [gawk](https://megalinter.io/latest/plugins/gawk/): Plugin to lint GNU Awk files
+- [nitpick](https://megalinter.io/latest/plugins/nitpick/): Command-line tool and flake8 plugin to enforce the same settings across multiple language-independent projects
+- [onpush-census](https://megalinter.io/latest/plugins/onpush-census/): Angular OnPush readiness check, one verdict per component with the line of code behind it, from the OnPush readiness census (ANGULAR_ONPUSH_CENSUS)
+- [repolinter](https://megalinter.io/latest/plugins/repolinter/): Plugin to run TODO Group's repolinter to look for repository best practices (deprecated)
+- [fmlint](https://megalinter.io/latest/plugins/fmlint/): Plugin to lint YAML frontmatter in Markdown documents
+- [j2lint](https://megalinter.io/latest/plugins/j2lint/): Plugin to lint Jinja2 files
+- [jupyfmt](https://megalinter.io/latest/plugins/jupyfmt/): The uncompromising Jupyter notebook formatter
+- [linkcheck](https://megalinter.io/latest/plugins/linkcheck/): Plugin to check and validate markdown links exist and working
+- [docker-compose-linter](https://megalinter.io/latest/plugins/docker-compose-linter/): Plugin to lint docker-compose files
+- [minutelint](https://megalinter.io/latest/plugins/minutelint/): Finds the GitHub Actions minutes your workflows waste (ACTION_MINUTELINT)
+- [mustache](https://megalinter.io/latest/plugins/mustache/): Plugin to validate Logstash pipeline definition files using mustache
+- [salt-lint](https://megalinter.io/latest/plugins/salt-lint/): Checks Salt State files (SLS) for best practices and behavior that could potentially be improved.
+- [lintlang](https://megalinter.io/latest/plugins/lintlang/): Deterministic offline linter for AI agent instructions, tool definitions and prompt files (AI_LINTLANG)
+- [raivana](https://megalinter.io/latest/plugins/raivana/): Checks the MCP server configs that AI coding agents read from a repository for servers that together give an agent the lethal trifecta for prompt injection, plus plaintext secrets and unpinned packages (REPOSITORY_RAIVANA)
+- [Special thanks](https://megalinter.io/latest/special-thanks/): List of all contributors, websites and linters that help MegaLinter to grow and be better everyday
+- [Sponsoring](https://megalinter.io/latest/sponsor/): Help MegaLinter open-source by sponsoring it
+- [Badge](https://megalinter.io/latest/badge/): Show that your repositories are cleaned and secured with MegaLinter with a badge
+- [How-to Contribute](https://megalinter.io/latest/how-to-contribute/): Help MegaLinter by starring the repo, post issues and Pull Requests, or even sponsor the author
+- [Contributing Guide](https://megalinter.io/latest/contributing/)
+- [Changelog](https://megalinter.io/latest/CHANGELOG/)
