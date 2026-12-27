@@ -12,6 +12,8 @@ file_extensions:
   - ".json"
 file_contains_regex:
   - "apiVersion:"
+  # JSON manifests. A version starting with "v" leaves Azure ARM templates out
+  - '"apiVersion"\s*:\s*"([a-z0-9.-]+/)?v[0-9]'
   - 'kustomize\.config\.k8s\.io'
   - "tekton"
 linters:

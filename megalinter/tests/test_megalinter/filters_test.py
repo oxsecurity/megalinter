@@ -4,10 +4,13 @@ Unit tests for utils class
 
 """
 
+import os
 import re
+import tempfile
 import unittest
+import uuid
 
-from megalinter import utils
+from megalinter import config, linter_factory, utils
 
 
 class filters_test(unittest.TestCase):
@@ -234,4 +237,53 @@ class filters_test(unittest.TestCase):
             sorted(filtered_files),
             sorted(["src/foo.ext"]),
             "check regex_exclude nested list flattens",
+        )
+
+    def test_kubernetes_json_manifests_are_collected(self):
+        files = {
+            "kubernetes/deployment.json": '{\n  "apiVersion": "apps/v1",\n'
+            '  "kind": "Deployment"\n}\n',
+            "kubernetes/service.json": '{"apiVersion":"v1","kind":"Service"}\n',
+            "kubernetes/pod.yaml": "apiVersion: v1\nkind: Pod\n",
+            "kubernetes/settings.json": '{"replicas": 1}\n',
+            # Azure ARM templates have dated API versions
+            "kubernetes/azure.json": '{"apiVersion": "2025-04-01"}\n',
+        }
+        request_id = str(uuid.uuid1())
+        with tempfile.TemporaryDirectory() as workspace:
+            os.makedirs(os.path.join(workspace, "kubernetes"))
+            for name, content in files.items():
+                with open(os.path.join(workspace, name), "w", encoding="utf-8") as f:
+                    f.write(content)
+            config.set_config(request_id, {"DEFAULT_WORKSPACE": workspace})
+            try:
+                linter = linter_factory.build_linter(
+                    "KUBERNETES",
+                    "kubeconform",
+                    {
+                        "default_linter_activation": True,
+                        "enable_descriptors": [],
+                        "enable_linters": [],
+                        "disable_descriptors": [],
+                        "disable_linters": [],
+                        "disable_errors_linters": [],
+                        "github_workspace": workspace,
+                        "workspace": workspace,
+                        "linter_rules_path": workspace,
+                        "default_rules_location": utils.get_default_rules_location(),
+                        "post_linter_status": False,
+                        "request_id": request_id,
+                    },
+                )
+                linter.collect_files(list(files))
+            finally:
+                config.delete(request_id)
+
+        self.assertListEqual(
+            sorted(linter.files),
+            [
+                "kubernetes/deployment.json",
+                "kubernetes/pod.yaml",
+                "kubernetes/service.json",
+            ],
         )
