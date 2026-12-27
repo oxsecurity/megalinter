@@ -16852,6 +16852,8 @@
 <li>zizmor and TFLint no longer fail with a 401 when <code>GITHUB_TOKEN</code> is hidden from them. To give them the token, add it to <code>ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES</code> or <code>TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES</code></li>
 <li>pylint (<code>suggestion-mode</code>, <a href="https://github.com/oxsecurity/megalinter/issues/8419">#8419</a>) and sqlfluff (<code>--format</code>) no longer fail on an unknown option</li>
 <li>grype and syft now use the version pinned by MegaLinter</li>
+<li><strong>black checks Jupyter notebooks</strong> in the main, <code>python</code> and <code>cupcake</code> images: it can find new errors in your <code>.ipynb</code> files (<a href="https://github.com/oxsecurity/megalinter/issues/10197">#10197</a>)</li>
+<li>black, isort and yamllint use the version pinned by MegaLinter, and see the packages added to their environment with <code>PRE_COMMANDS</code></li>
 <li>An image is no longer built without a linter, or with a broken one, when a download fails (perlcritic, golangci-lint, ktlint, detekt, checkstyle, PMD, grype, bicep...)</li>
 </ul>
 </li>
