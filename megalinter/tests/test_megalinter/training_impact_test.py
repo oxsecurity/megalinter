@@ -2,19 +2,22 @@ import importlib.util
 import os
 import unittest
 
-MODULE_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "..", "..", ".automation", "training_impact.py"
-)
+from megalinter import utilstest
+
+# The repository root: /tmp/lint in the Docker test image, the git checkout locally
+AUTOMATION_DIR = os.path.join(utilstest.get_root_dir(), ".automation")
+HAS_AUTOMATION_DIR = os.path.isdir(AUTOMATION_DIR)
 
 
 def load_training_impact():
-    spec = importlib.util.spec_from_file_location("training_impact", MODULE_PATH)
+    path = os.path.join(AUTOMATION_DIR, "training_impact.py")
+    spec = importlib.util.spec_from_file_location("training_impact", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-training_impact = load_training_impact()
+training_impact = load_training_impact() if HAS_AUTOMATION_DIR else None
 
 MANIFEST = {
     "labs": [
@@ -62,6 +65,7 @@ diff --git a/.pre-commit-hooks.yaml b/.pre-commit-hooks.yaml
 """
 
 
+@unittest.skipUnless(HAS_AUTOMATION_DIR, "the repository is not in this image")
 class TrainingImpactTest(unittest.TestCase):
     def test_extract_touched_names(self):
         touched = training_impact.extract_touched(DIFF)

@@ -188,6 +188,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - **[Free training](https://megalinter.io/latest/training/)**: 28 hands-on labs to embed MegaLinter in the delivery of an existing repository with your coding agent, in English, French and Spanish, with a **badge** for each of the 3 levels
   - New [home page](https://megalinter.io/latest/), shorter README, and a new [Configuration](https://megalinter.io/latest/configuration/) overview
   - New [MegaLinter for coding agents](https://megalinter.io/latest/agentic-engineering/) page, and every linter page explains how to fix its errors with an agent
   - The [SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/) page shows how to get findings in the **GitLab** Security tab ([#9981](https://github.com/oxsecurity/megalinter/issues/9981))
@@ -195,9 +196,6 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - New in the plugins catalog: [gawk](https://github.com/wesley-dean/mega-linter-plugin-gawk), [DocFlags](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags), [raivana](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) and [minutelint](https://github.com/kundan121/minutelint#install). `repolinter` is deprecated
   - **[Comparison pages](https://megalinter.io/latest/comparisons/)** say when to choose MegaLinter or another tool: Super-Linter (rewritten), pre-commit and prek, reviewdog, Qlty, Trunk, CodeRabbit, SonarQube, Codacy and DeepSource
   - **[llms.txt](https://megalinter.io/llms.txt)** lists the pages of the documentation for AI assistants, with links to their **Markdown version**, now published too: replace the `/` at the end of a URL with `.md`
-  - New **[free training](https://megalinter.io/latest/training/)**: hands-on labs to embed MegaLinter in the delivery of an existing repository with your coding agent, in CI and in native mode
-    - **28 labs** in 3 levels, in English, French and Spanish, with a **badge** per level
-    - Works with **Claude Code, Codex, GitHub Copilot, Gemini CLI and Cursor**
 
 - mega-linter-runner
 
@@ -245,11 +243,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Plugins audit** (`plugin_audit.py`) generates the plugin documentation pages and catalog
   - **Documentation** pages are edited directly in `docs/`, no longer generated from `README.md`
   - **Contributor skills**: new `/e2e`, `/implement` goes up to a green pull request, and linters are only run locally on request
+  - **Training skills**: `training-impact`, `training-update`, `training-publish`, `training-feedback` and the `training` scenario of `/e2e`. `/analyze`, `/design` and `/implement` state the training impact of a change, and `training_impact.py` names the labs it touches
   - **Secrets masking** uses the betterleaks 2 rules
   - **Salesforce CLI** 2.162.7 fixes a high severity vulnerability of `es-toolkit` (CVE-2026-144776)
-  - Training: new maintainer skills **`training-impact`**, **`training-update`**, **`training-publish`** and **`training-feedback`**, and the **`e2e`** skill with its `training` scenario, which walks the course with real headless coding agents on a throwaway fork
-    - `.automation/training_impact.py` names the labs a change touches from the `training-manifest.json` of the sibling `megalinter-training` clone, with `training_impact_test.py`
-    - `/analyze`, `/design` and `/implement` now state the training impact of every change, and `/prepare-release` checks it (new `.claude/rules/training.md`)
 
 - CI
 

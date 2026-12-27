@@ -182,7 +182,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/diagnose-config` - Debug `.mega-linter.yml` configuration issues
 - `/fix-security-issue [CVE or description]` - Handle CVE/vulnerability reports from trivy, osv-scanner, etc.
 - `/fix-issue [issue URL or #number]` - End-to-end GitHub issue fix: gather context, implement on a branch, commit under the user's git identity (no AI attribution), open a PR, and watch CI until green
-- `/e2e [quick|standard|full | scenarios]` - Only when called by the user: end to end tests of the published versions in a throwaway GitHub repository (features, flavors, native mode, hooks, reporters, big real project, agent plugin, sizes, durations), then issues and fix pull requests for the regressions
+- `/e2e [quick|standard|full | scenarios | training]` - Only when called by the user: end to end tests of the published versions in a throwaway GitHub repository (features, flavors, native mode, hooks, reporters, big real project, agent plugin, sizes, durations), then issues and fix pull requests for the regressions
 - `/prepare-release [vX.Y.Z]` - Full release ceremony: update CHANGELOG (prune empty sections, collapse linter versions, backfill PR numbers), run release build, check the training, push commit and tag, guide GitHub release creation
 
 **Training skills** (the free course [megalinter-training](https://github.com/oxsecurity/megalinter-training), a sibling repository at `../megalinter-training`; the skills live here so every MegaLinter evolution handles its training impact):
@@ -191,7 +191,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/training-update [change]` - Edit the course: labs (English first, then French and Spanish by agent), story, practice code and seeded issues, audit rules, screenshots, pre-PR checks
 - `/training-publish` - Badges, claim workflow, LinkedIn wording, the "Free training" page, course statistics
 - `/training-feedback` - Read what learners report (Discussions, issues, failed badge claims), draft replies and fixes; posts nothing before validation
-- `/e2e training [level, agent]` - Walk the course as a learner: prompts sent to real headless coding agents on a throwaway fork, GitHub and GitLab for real, every screenshot looked at, defects fixed where they live
+- `/e2e training [level, agent]` - Only when called by the user: walk the course as a learner, with prompts sent to real coding agents on a throwaway fork, GitHub for real, every screenshot looked at, defects fixed where they live
 
 **Vendored official vendor skills** (Apache-2.0, for observability dashboard work — see `/sync-dashboards`):
 

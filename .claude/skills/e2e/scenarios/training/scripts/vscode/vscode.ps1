@@ -131,7 +131,7 @@ function Initialize-Profile {
     }
 }
 
-function Set-LearnerModel {
+function Write-LearnerModel {
     # The model of every new Claude Code session of the learner configuration (settings.json "model")
     $path = Join-Path $ClaudeConfig 'settings.json'
     $json = if (Test-Path $path) { Get-Content -Raw $path | ConvertFrom-Json } else { New-Object PSObject }
@@ -278,7 +278,7 @@ switch ($Action) {
             throw "Port $Port is used by another program: pass -Port"
         }
         Initialize-Profile
-        Set-LearnerModel
+        Write-LearnerModel
         # Sets CLAUDE_CONFIG_DIR: the plugin commands below must act on the learner's configuration, never the maintainer's
         Initialize-LearnerEnvironment
         if (-not $NoPluginUpdate) {
