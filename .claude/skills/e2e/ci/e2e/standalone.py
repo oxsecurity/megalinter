@@ -34,6 +34,7 @@ for path in glob.glob(os.path.join(root, "*.megalinter-descriptor.yml")):
             "directory": settings.get("files_sub_directory"),
             "files": [name.split(":")[0] for name in settings.get("active_only_if_file_found") or []],
             "config": linter.get("config_file_name"),
+            "sbom": linter.get("is_sbom") is True,
             "variables": {rule["variable"]: rule["expected_value"] for rule in rules if rule["type"] == "variable"},
             "credentials": [rule["variable"] for rule in rules if rule["type"] == "variable_is_set"],
         }
@@ -134,8 +135,8 @@ def check_linter(context, sources, linter, settings):
         context.record(linter, FAIL, f"no result, {result.excerpt(lines=3)}")
     else:
         found = lint.get("total_number_errors") or lint.get("total_number_warnings")
-        # Fixtures that can not fail: the formatter fixes the files, the report lists packages
-        can_fail = not any(
+        # Nothing to find: the formatter fixes the files, the report lists packages
+        can_fail = not settings["sbom"] and not any(
             os.path.isfile(os.path.join(root, "no_test_failure"))
             for root in (fixtures, os.path.join(fixtures, "bad"))
         )

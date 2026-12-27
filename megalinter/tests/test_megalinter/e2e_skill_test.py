@@ -93,6 +93,40 @@ class E2eSkillTest(unittest.TestCase):
             run = gh_cli.wait_run("owner/name", "", lambda _item: True, 9000)
         self.assertEqual("completed", run["status"])
 
+    # gh never overwrites a file: what the first download left made the second one fail
+    def test_a_download_is_tried_again_in_an_empty_folder(self):
+        gh_cli = self.e2e.gh_cli
+        found = []
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, "artifacts")
+
+            def download(_command, **_options):
+                found.append(os.path.isdir(folder))
+                os.makedirs(folder)
+                failed = len(found) == 1
+                return mock.Mock(
+                    returncode=int(failed), stdout="", stderr="unexpected EOF"
+                )
+
+            with (
+                mock.patch.object(gh_cli.subprocess, "run", side_effect=download),
+                mock.patch.object(gh_cli.time, "sleep"),
+            ):
+                gh_cli.download_artifacts("owner/name", 1, folder)
+        self.assertEqual([False, False], found)
+
+    def test_findings_given_to_an_unrelated_file_are_seen(self):
+        demo = importlib.import_module("demo")
+        linters = {
+            name: {"findings": [{"file": file} for file in files]}
+            for name, files in demo.PROBLEM_FILES.items()
+        }
+        self.assertEqual({}, demo.misplaced_findings(linters))
+        linters["PYTHON_BLACK"] = {"findings": [{"file": ".mega-linter.yml"}]}
+        self.assertEqual(
+            {"PYTHON_BLACK": [".mega-linter.yml"]}, demo.misplaced_findings(linters)
+        )
+
     def test_a_short_secret_does_not_reveal_a_longer_one(self):
         context = mock.Mock(secrets=["1", "tok1en-secret"])
         redact = self.e2e.common.Context.redact

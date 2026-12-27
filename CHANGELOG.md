@@ -166,6 +166,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - zizmor and TFLint no longer fail with a 401 when `GITHUB_TOKEN` is hidden from them. To give them the token, add it to `ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES` or `TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES`
     - pylint (`suggestion-mode`, [#8419](https://github.com/oxsecurity/megalinter/issues/8419)) and sqlfluff (`--format`) no longer fail on an unknown option
     - grype and syft now use the version pinned by MegaLinter
+    - **black checks Jupyter notebooks** in the main, `python` and `cupcake` images: it can find new errors in your `.ipynb` files ([#10197](https://github.com/oxsecurity/megalinter/issues/10197))
+    - black, isort and yamllint use the version pinned by MegaLinter, and see the packages added to their environment with `PRE_COMMANDS`
     - An image is no longer built without a linter, or with a broken one, when a download fails (perlcritic, golangci-lint, ktlint, detekt, checkstyle, PMD, grype, bicep...)
   - **LLM Advisor** works with local models without an API key, and loads once per run
   - **Custom flavors** including kingfisher build again ([#9992](https://github.com/oxsecurity/megalinter/issues/9992))
