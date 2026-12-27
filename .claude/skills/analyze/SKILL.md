@@ -48,6 +48,7 @@ Your goal is to fully understand what the user wants before any design or implem
    - **Scope** — files and areas affected
    - **Requirements & constraints**
    - **Build impact** — does `make megalinter-build` need to regenerate artifacts? (almost always yes for descriptor changes)
+   - **Training impact** — load `training-impact`: which labs of the MegaLinter training does this touch (variables, runner options, skills, reporters, CI templates, hooks, seeded linters)? State it even when it is "None"
    - **Open questions**
 
 ## Important
