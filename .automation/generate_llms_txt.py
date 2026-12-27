@@ -49,8 +49,8 @@ GitLab CI, Azure Pipelines, Bitbucket Pipelines, Jenkins and others
 - Source code: <https://github.com/oxsecurity/megalinter>
 
 The links below are Markdown pages of the beta version, the most up to date. \
-They can describe features newer than the latest release: for the released version, replace `/beta/` with `/latest/`. \
-Each page also exists in HTML: replace `.md` with `/` at the end of its URL.
+They can describe features newer than the latest release. \
+For the released version, open the HTML page: `beta/quick-start.md` becomes `latest/quick-start/`.
 """
 
 
@@ -69,7 +69,10 @@ def list_pages(entries: list, parents: tuple = ()) -> list:
             if isinstance(target, list):
                 pages += list_pages(target, (*parents, title))
             elif re.fullmatch(r"[\w./-]+\.md", target):
-                pages.append((parents, title, target))
+                if os.path.isfile(os.path.join(DOCS_DIR, target)):
+                    pages.append((parents, title, target))
+                else:
+                    logging.warning(f"docs/{target} is in the menu but does not exist")
     return pages
 
 

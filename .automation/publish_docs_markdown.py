@@ -13,6 +13,7 @@ Usage: python .automation/publish_docs_markdown.py <version>
 from __future__ import annotations
 
 import logging
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,12 +23,23 @@ from generate_llms_txt import DOCS_DIR, OUTPUT_PATH
 BRANCH = "refs/heads/gh-pages"
 # llms.txt links to the pages of this version
 ROOT_VERSION = "beta"
+# --8<-- "../LICENSE": file included by the build of the site (pymdownx.snippets)
+SNIPPET_REGEX = re.compile(r'^([ \t]*)-+8<-+ "([^"]+)"[ \t]*$', re.MULTILINE)
+
+
+def read_page(path: Path) -> bytes:
+    def include(match: re.Match) -> str:
+        indent, target = match.groups()
+        content = (Path(DOCS_DIR) / target).read_text(encoding="utf-8").rstrip("\n")
+        return "\n".join(indent + line if line else "" for line in content.split("\n"))
+
+    return SNIPPET_REGEX.sub(include, path.read_text(encoding="utf-8")).encode()
 
 
 def list_files(version: str) -> dict[str, bytes]:
     docs_dir = Path(DOCS_DIR)
     files = {
-        f"{version}/{path.relative_to(docs_dir).as_posix()}": path.read_bytes()
+        f"{version}/{path.relative_to(docs_dir).as_posix()}": read_page(path)
         for path in sorted(docs_dir.rglob("*.md"))
     }
     if version == ROOT_VERSION:

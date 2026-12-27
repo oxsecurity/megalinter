@@ -208,7 +208,13 @@ jobs:
       - name: Export plugins documentation changes
         if: (github.event_name != 'workflow_dispatch' && steps.compute_versions.outputs.has_updated_versions != 1 && steps.plugins_changes.outputs.changed == '1')
         run: |
-          git add -- .automation/generated/plugins-audit.json megalinter/descriptors/plugins-pages.json docs/plugins docs/plugins.md docs/llms.txt README.md docs/index.md mkdocs.yml
+          git add -- .automation/generated/plugins-audit.json megalinter/descriptors/plugins-pages.json docs/plugins docs/plugins.md README.md docs/index.md mkdocs.yml
+          # llms.txt contains the descriptions of all the pages: generate it from the exported files
+          # only, as the other generated pages are dropped
+          git checkout-index --all --prefix="${RUNNER_TEMP}/exported/"
+          docker run --rm --entrypoint python -v "${RUNNER_TEMP}/exported:/exported" "oxsecurity/megalinter:auto_update_${GITHUB_SHA}" /exported/.automation/generate_llms_txt.py
+          cp "${RUNNER_TEMP}/exported/docs/llms.txt" docs/llms.txt
+          git add -- docs/llms.txt
           git status --short
           git diff --cached --binary > "${RUNNER_TEMP}/auto-update.patch"
       - name: Upload generated changes

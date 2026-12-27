@@ -9,7 +9,7 @@
 - Its configuration is in the file `.mega-linter.yml`, at the root of the repository
 - Source code: <https://github.com/oxsecurity/megalinter>
 
-The links below are Markdown pages of the beta version, the most up to date. They can describe features newer than the latest release: for the released version, replace `/beta/` with `/latest/`. Each page also exists in HTML: replace `.md` with `/` at the end of its URL.
+The links below are Markdown pages of the beta version, the most up to date. They can describe features newer than the latest release. For the released version, open the HTML page: `beta/quick-start.md` becomes `latest/quick-start/`.
 
 ## Main pages
 

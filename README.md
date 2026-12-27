@@ -151,7 +151,7 @@ Plugins add linters that are not embedded in MegaLinter.
 - [Quick start](https://megalinter.io/latest/quick-start/)
 - [Installation](https://megalinter.io/latest/install-assisted/) and [configuration](https://megalinter.io/latest/config-file/)
 - [Frequently asked questions](https://megalinter.io/latest/frequently-asked-questions/)
-- [Comparisons with other tools](https://megalinter.io/latest/comparisons/), and [how to switch from Super-Linter](https://megalinter.io/latest/mega-linter-vs-super-linter/#switch-from-super-linter)
+- [Comparisons with other tools](https://megalinter.io/beta/comparisons/), and [how to switch from Super-Linter](https://megalinter.io/beta/mega-linter-vs-super-linter/#switch-from-super-linter)
 - [They talk about MegaLinter](https://megalinter.io/latest/articles/)
 - [How to contribute](https://megalinter.io/latest/how-to-contribute/) and [special thanks](https://megalinter.io/latest/special-thanks/)
 
