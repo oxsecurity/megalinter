@@ -19,7 +19,9 @@ from unittest import mock
 
 from megalinter import MegaLinter, config, plugin_factory, pre_post_factory
 
-BASE_URL = "https://user:s3cret@example.test/org/base.yml?token=s3cret#s3cret"
+HIDDEN = "to-hide"
+USER_INFO = "user:" + HIDDEN
+BASE_URL = f"https://{USER_INFO}@example.test/org/base.yml?token={HIDDEN}#{HIDDEN}"
 SHOWN_URL = "https://example.test/org/base.yml"
 # The variables of the CI job must change neither the configuration nor the reporters
 VARIABLE_PREFIXES = (
@@ -68,8 +70,8 @@ class IgnoredConfigurationTest(IgnoredSettingsTestCase):
         for url, expected in [
             (SHOWN_URL, SHOWN_URL),
             (BASE_URL, SHOWN_URL),
-            ("https://t0ken@example.test/a.yml", "https://example.test/a.yml"),
-            ("https://u:p?a#b@example.test/a.yml", "https://example.test/a.yml"),
+            (f"https://{HIDDEN}@example.test/a.yml", "https://example.test/a.yml"),
+            (f"https://{USER_INFO}?#@example.test/a.yml", "https://example.test/a.yml"),
             ("https://example.test/pkg@1.2.3/a.yml", None),
             ("https://[malformed", None),
         ]:
@@ -81,7 +83,7 @@ class IgnoredConfigurationTest(IgnoredSettingsTestCase):
             _, ignored = self.load({"EXTENDS": [BASE_URL]})
         self.assertEqual(ignored, [{"key": "EXTENDS", "url": SHOWN_URL}])
         self.assertIn(f"{SHOWN_URL} ignored", logs.output[0])
-        self.assertNotIn("s3cret", "\n".join(logs.output))
+        self.assertNotIn(HIDDEN, "\n".join(logs.output))
 
     def test_remote_extends_of_a_local_extends_is_recorded(self):
         self.write({"EXTENDS": SHOWN_URL, "A": "local"}, "local.yml")
@@ -124,7 +126,7 @@ class IgnoredConfigurationTest(IgnoredSettingsTestCase):
         self.assertNotIn("ignored_settings", config.get_config(first_id))
 
     def test_commands_are_recorded_until_the_repository_is_approved(self):
-        request_id, _ = self.load({"PRE_COMMANDS": [{"command": "echo s3cret"}]})
+        request_id, _ = self.load({"PRE_COMMANDS": [{"command": f"echo {HIDDEN}"}]})
         mega_linter = SimpleNamespace(request_id=request_id, ignored_settings=[])
         linter = SimpleNamespace(
             name="PYTHON_RUFF", pre_commands=None, post_commands=[{"command": "id"}]

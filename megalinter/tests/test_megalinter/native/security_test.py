@@ -359,7 +359,8 @@ class RemoteRulesPathTest(unittest.TestCase):
     def test_remote_rules_are_not_fetched_when_untrusted(self):
         linter = self.build_linter()
         config.set_value(linter.request_id, "PYTHON_RULES_PATH", "https://...")
-        linter.linter_rules_path = "https://user:s3cret@rules.example.test/"
+        user_info = "user:to-hide"
+        linter.linter_rules_path = f"https://{user_info}@rules.example.test/"
         with mock.patch.dict(os.environ, {"MEGALINTER_NATIVE": "true"}):
             for name in [
                 "NATIVE_TRUST_REPO_COMMANDS",
