@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import re
@@ -10,7 +11,15 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from megalinter import Linter, cli, config, linter_processes, utils
+from megalinter import (
+    Linter,
+    cli,
+    config,
+    linter_processes,
+    plugin_factory,
+    pre_post_factory,
+    utils,
+)
 from megalinter.linters.BlackLinter import BlackLinter
 from megalinter.native import approval, context, hooks, long_command
 from megalinter.native.catalog import load_native_specs
@@ -562,6 +571,260 @@ class HarmlessChangeTest(GitRepositoryTestCase):
             self.status_after("[MASTER]\n", "[MASTER]\n# x\n", ".pylintrc"),
             "changed",
         )
+
+
+# --always-approve-repo: only the user can choose it, never the repository
+class AlwaysApprovedTest(GitRepositoryTestCase):
+    def setUp(self):
+        super().setUp()
+        for name in ("NATIVE_TRUST_REPO_COMMANDS", "MEGALINTER_SERVER"):
+            os.environ.pop(name, None)
+        self.arguments = SimpleNamespace(input=self.workspace)
+        self.write(".mega-linter.yml", "NATIVE_LINTERS: [PYTHON_PYLINT]\n")
+        self.write("a.py", "x = 1\n")
+
+    def store(self, answer="always"):
+        with (
+            mock.patch.object(cli.sys, "stdin") as stdin,
+            mock.patch("builtins.input", return_value=answer),
+        ):
+            stdin.isatty.return_value = True
+            return cli.command_always_approve_repo(self.arguments)
+
+    # What a new process would use
+    def is_trusted(self):
+        os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+        os.environ["MEGALINTER_NATIVE"] = "true"
+        approval.apply_approval(self.home, self.workspace)
+        return not config.native_repo_untrusted()
+
+    def write_entry(self, entry):
+        approval.write_approvals(
+            self.home, {approval.repository_key(self.workspace): entry}
+        )
+
+    def test_stored_for_this_folder_whatever_its_configuration_becomes(self):
+        self.assertFalse(self.is_trusted())
+        self.assertEqual(self.store(), 0)
+        for content in (COMMANDS, "PLUGINS: [x]\n", "invalid: [\n"):
+            self.write(".mega-linter.yml", content)
+            self.write(".pylintrc", f"# {len(content)}\n")
+            with self.subTest(content=content):
+                self.assertEqual(self.status(), "always")
+                self.assertTrue(self.is_trusted())
+                self.assertTrue(config.repository_commands_allowed())
+        folder = os.path.join(self.workspace, "packages")
+        os.makedirs(folder)
+        self.assertEqual(approval.approval_status(self.home, folder), "none")
+        # Its own approval does not replace it without a word
+        with self.assertLogs(level=logging.WARNING) as logs:
+            self.assertEqual(cli.command_approve_repo(self.arguments), 0)
+        self.assertIn("--revoke-repo first", logs.output[0])
+        cli.command_revoke_repo(self.arguments)
+        self.assertEqual(self.status(), "none")
+        self.assertFalse(self.is_trusted())
+
+    def test_hooks_run_every_linter(self):
+        self.assertEqual(self.hook_linters().linters, [])
+        self.store()
+        with self.assertLogs(level=logging.WARNING) as logs:
+            linters = self.hook_linters().linters
+        self.assertEqual([linter.name for linter in linters], ["PYTHON_PYLINT"])
+        active = [line for line in logs.output if "--always-approve-repo is" in line]
+        self.assertEqual(len(active), 1)
+
+    def test_the_other_native_commands_use_it(self):
+        self.store()
+        for command, arguments in (
+            (cli.command_prerun, []),
+            (cli.command_setup, ["--linters", "PYTHON_RUFF"]),
+            (cli.command_install_linters, ["PYTHON_RUFF"]),
+        ):
+            name = command.__name__.removeprefix("command_").replace("_", "-")
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            parsed = cli.build_parser().parse_args(
+                [name, *arguments, "--input", self.workspace]
+            )
+            # Stopped once the environment is ready
+            with (
+                self.subTest(command=name),
+                mock.patch.object(cli, "run_native_prerun", side_effect=EOFError),
+                mock.patch.object(
+                    cli, "install_explicit_linters", side_effect=EOFError
+                ),
+                self.assertRaises(EOFError),
+            ):
+                command(parsed)
+            self.assertFalse(config.native_repo_untrusted())
+
+    def test_the_confirmation_can_not_be_skipped(self):
+        for answer in ("", "y", "yes", "n", "always!"):
+            with self.subTest(answer=answer):
+                self.assertEqual(self.store(answer), 1)
+        with mock.patch.object(cli.sys, "stdin") as stdin:
+            # The NUL device of Windows is seen as a terminal
+            stdin.isatty.return_value = True
+            with mock.patch("builtins.input", side_effect=EOFError):
+                self.assertEqual(cli.command_always_approve_repo(self.arguments), 1)
+            stdin.isatty.return_value = False
+            with (
+                mock.patch("builtins.input", return_value="always") as question,
+                self.assertRaisesRegex(NativeError, "--native --always-approve-repo"),
+            ):
+                cli.command_always_approve_repo(self.arguments)
+            question.assert_not_called()
+        self.assertEqual(self.status(), "none")
+        for option in ("--yes", "--force"):
+            with (
+                mock.patch.object(sys, "stderr"),
+                self.assertRaises(SystemExit),
+            ):
+                cli.build_parser().parse_args(["always-approve-repo", option])
+
+    def test_the_question_tells_the_danger(self):
+        with self.assertLogs(level=logging.WARNING) as logs:
+            self.store("")
+        for text in ("DANGER", "ANY future commit", "somebody else", "run code"):
+            self.assertIn(text, logs.output[0])
+
+    def test_for_one_run_nothing_is_stored(self):
+        for command in ("run", "prerun"):
+            os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
+            arguments = cli.build_parser().parse_args(
+                [command, "--input", self.workspace, "--always-approve-repo"]
+            )
+            with (
+                self.subTest(command=command),
+                mock.patch("builtins.input") as question,
+                self.assertLogs(level=logging.WARNING) as logs,
+            ):
+                cli.prepare_environment(arguments)
+                approval.apply_approval(self.home, self.workspace)
+                self.assertFalse(config.native_repo_untrusted())
+                self.assertEqual(len(logs.output), 1)
+                self.assertIn("for this run only", logs.output[0])
+                question.assert_not_called()
+        self.assertEqual(approval.read_approvals(self.home), {})
+        self.assertFalse(self.is_trusted())
+
+    def test_everything_of_the_configuration_is_used(self):
+        self.store()
+        self.write(
+            ".mega-linter.yml",
+            "OPENAI_BASE_URL: https://a.example\nPYTHON_PYLINT_CLI_EXECUTABLE: x\n"
+            "NATIVE_ENV_ALLOWLIST: [A]\nREMOTE_CONFIG_ALLOW_PRIVATE_HOSTS: true\n",
+        )
+        self.assertTrue(self.is_trusted())
+        config.init_config("always-test", self.workspace, {})
+        self.addCleanup(config.delete, "always-test")
+        for name in (
+            "OPENAI_BASE_URL",
+            "PYTHON_PYLINT_CLI_EXECUTABLE",
+            "NATIVE_ENV_ALLOWLIST",
+        ):
+            self.assertTrue(config.exists("always-test", name))
+        # Not a protection from the configuration only: it is asked in the environment
+        self.assertFalse(config.private_hosts_allowed())
+        with mock.patch.object(pre_post_factory, "run_command") as run_command:
+            pre_post_factory.run_commands([{"command": "id"}], "[test]", None)
+            run_command.assert_called_once()
+        config.set_value("always-test", "PLUGINS", ["https://a.example/x.yml"])
+        with (
+            mock.patch.object(plugin_factory, "load_plugin") as load_plugin,
+            mock.patch.object(plugin_factory, "install_plugin"),
+        ):
+            plugin_factory.initialize_plugins("always-test")
+            load_plugin.assert_called_once()
+
+    def test_the_repository_can_not_enable_it(self):
+        settings = (
+            "ALWAYS_APPROVE_REPO: true\nalways: true\nNATIVE_REPO_APPROVED: always\n"
+            "NATIVE_TRUST_REPO_COMMANDS: true\nMEGALINTER_HOME: .\n"
+        )
+        self.write("base.yml", settings)
+        entry = {approval.repository_key(self.workspace): {"always": True}}
+        self.write(approval.APPROVALS_FILE_NAME, json.dumps(entry))
+        for content in (settings, "EXTENDS: base.yml\n"):
+            self.write(".mega-linter.yml", content)
+            with self.subTest(content=content):
+                self.assertEqual(self.status(), "none")
+                self.assertFalse(self.is_trusted())
+                config.init_config("always-test", self.workspace, {})
+                self.assertTrue(config.native_repo_untrusted())
+                self.assertFalse(config.repository_commands_allowed())
+                config.delete("always-test")
+
+    def test_an_unexpected_entry_is_not_an_approval(self):
+        for entry in (
+            {"always": "true"},
+            {"always": 1},
+            {"always": False},
+            {"always": None},
+            {"always": {"always": True}},
+            {"Always": True},
+            ["always"],
+            "always",
+            True,
+        ):
+            self.write_entry(entry)
+            with self.subTest(entry=entry):
+                self.assertNotIn(self.status(), ("always", "approved"))
+                self.assertFalse(self.is_trusted())
+                self.assertFalse(config.repository_commands_allowed())
+        with open(approval.approvals_path(self.home), "w", encoding="utf-8") as file:
+            file.write('{"always": true')
+        self.assertFalse(self.is_trusted())
+
+    def test_an_approval_is_never_upgraded(self):
+        self.approve()
+        self.assertEqual(self.status(), "approved")
+        self.assertFalse(self.is_trusted())
+        self.write(".pylintrc", "[MASTER]\n")
+        self.assertEqual(self.status(), "changed")
+
+    # The versions already published look for the current fingerprint in the keys of the entry
+    def test_older_versions_do_not_find_a_fingerprint(self):
+        self.store()
+        entry = approval.read_approvals(self.home)[
+            approval.repository_key(self.workspace)
+        ]
+        self.assertEqual(entry, {"always": True})
+        self.assertNotIn(approval.compute_fingerprint(self.workspace), entry)
+
+    def test_no_effect_in_server_mode(self):
+        self.store()
+        os.environ["MEGALINTER_SERVER"] = "true"
+        self.assertFalse(self.is_trusted())
+        arguments = SimpleNamespace(input=self.workspace, always_approve_repo=True)
+        cli.prepare_environment(arguments)
+        self.assertTrue(config.native_repo_untrusted())
+
+    def test_doctor_shows_it(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.workspace)
+        self.store()
+        with (
+            mock.patch.object(cli, "load_runtime_catalog", return_value={}),
+            mock.patch.object(cli, "load_native_specs", return_value=[]),
+            self.assertLogs(level=logging.INFO) as logs,
+        ):
+            cli.command_doctor(SimpleNamespace())
+        self.assertIn(": always (", "\n".join(logs.output))
+
+    def test_hooks_are_installed_without_asking_again(self):
+        self.store()
+        arguments = SimpleNamespace(
+            input=self.workspace, hooks=[], force=False, runtimes=None
+        )
+        with (
+            mock.patch.object(cli.megalinter, "Megalinter"),
+            mock.patch.object(cli.sys, "stdin") as stdin,
+            mock.patch("builtins.input") as question,
+        ):
+            stdin.isatty.return_value = True
+            self.assertEqual(cli.command_install_hooks(arguments), 0)
+        question.assert_not_called()
+        self.assertFalse(config.native_repo_untrusted())
 
 
 # What is committed, and the unstaged work of the user

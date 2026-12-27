@@ -210,6 +210,7 @@ Run everything through `mega-linter-runner`, which calls the `megalinter` engine
 | `mega-linter-runner --list-linters [--json]`    | Show the native status of every linter                                                          |
 | `mega-linter-runner --install-hooks [HOOK...]`  | Install the [git hooks](#git-hooks) (`--uninstall-hooks` removes them)                          |
 | `mega-linter-runner --approve-repo`             | [Approve the repository](#approve-a-repository) (`--revoke-repo` removes the approval)          |
+| `mega-linter-runner --always-approve-repo`      | **Dangerous**: [always approve the repository](#always-approve-a-repository), whatever changes  |
 | `mega-linter-runner --doctor`                   | Check Git Bash, uv, runtimes and the install folder                                             |
 | `mega-linter-runner --prune-cache`              | Empty the download and linter caches                                                            |
 
@@ -299,6 +300,26 @@ In the MegaLinter configuration (`.mega-linter.yml` and the local files it `EXTE
 Any other setting ends it, also an unknown or misspelled one, one of these with an unexpected value (such as a text instead of a number), or settings written in another order. In the linter configurations, comments count too.
 
 The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the [security model](#security-model) stay active (servers, executables, remote configuration, plugins).
+
+### Always approve a repository
+
+!!! danger "Any future commit can run code on your machine"
+
+    With `--always-approve-repo`, MegaLinter uses **everything** the configuration of the repository asks for, and never asks again, whatever the configuration becomes. A commit from the branch or the pull request of somebody else, that you only check out, can then run code with your rights, and read your files and your secrets. Prefer `--approve-repo`.
+
+It allows what `--approve-repo` and `--trust-repo-commands` allow: the commands, the linters able to run code in the git hooks, `PLUGINS`, remote `EXTENDS` and rules, `<LINTER>_CLI_EXECUTABLE`, the servers, and the [settings acting on your machine](config-variables-security.md#settings-acting-on-your-machine), which choose the variables of your environment given to the linters.
+
+| Command                                                      | Effect                                                                                                    |
+|:-------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------|
+| `npx mega-linter-runner@beta --always-approve-repo`          | Stored on this machine, for this folder, until `--revoke-repo`. Asks to type `always`, in a terminal only |
+| `npx mega-linter-runner@beta --native --always-approve-repo` | For this run only: nothing is asked or stored. For native mode in CI                                      |
+
+- **In CI, never use it on pull requests from forks**: their configuration is written by strangers, who could take the secrets of the job. Keep it for the branches that only your team can push to
+- It is stored for the **folder**, whatever repository you put in it later
+- It is never read from the repository: no file, `.mega-linter.yml` included, can enable it. It has no effect in server mode
+- Each run using it displays a warning, and `--doctor` shows the approval of the current folder
+- With Docker, it changes nothing: the container already uses the whole configuration of the repository
+- Downloads are still verified, and [private addresses](config-variables-security.md#remote-configuration-fetches) still refused. Secrets are still hidden from the linters, but the configuration of the repository can now change which ones
 
 ## Pin the version
 

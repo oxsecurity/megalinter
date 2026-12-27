@@ -30,7 +30,7 @@ Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves.
 - **install**: `--install` for each CI system, `--upgrade`, and a lint with the generated configuration
 - **pull-request**: the generated workflow in a real pull request. Only the changed files are linted, one comment is posted then updated, the fixes are committed only when no other error remains, the statuses and the artifact are there, `skip fix` is respected, and the corrected pull request is green
 - **features**: report files, SARIF accepted by GitHub code scanning, fixes, filters, blocking rules and thresholds, `PRE_COMMANDS` and `POST_COMMANDS`, masked secrets, local and remote `EXTENDS`, plugins, `--prerun`, options of `mega-linter-runner`, `--linter`, podman
-- **native**: `--doctor`, `--prerun`, `--native-setup`, lint, fixes, trusted and untrusted commands, install and uninstall of a linter, and the git hooks of `--install-hooks`
+- **native**: `--doctor`, `--prerun`, `--native-setup`, lint, fixes, trusted and untrusted commands, `--native --always-approve-repo`, install and uninstall of a linter, and the git hooks of `--install-hooks`
 - **configuration**: the documented options that change what is checked, displayed or written, the folders, and the mistakes of a user. A mistake must give a message that names the option, never a Python traceback
 - **edge-cases**: names of files with spaces, accents, emoji, quotes or a leading dash, links, notebooks, empty and very long files, in Docker and in native mode, on all the files and on the changed ones
 - **options**: the options of `mega-linter-runner` and the settings of native mode that no other scenario uses. Folders, containers, owner of the files, mistakes refused with a message, and the upload of the dashboards to four fake providers. In native mode: a home folder with a space and an accent, three runs started together, the cache of the results, a computer without any runtime, no network, and the variables given to the linters
@@ -88,7 +88,7 @@ The scenarios run on published versions. A check of something that is not releas
 - Server mode: its worker image is not published
 - Tags published for a custom flavor image: the scenario publishes nothing. `megalinter/tests/test_megalinter/custom_flavor_builder_test.py` runs this step with a fake `docker`
 - Native mode on Intel Macs: not supported
-- `--approve-repo`: it needs an interactive terminal
+- `--approve-repo`, and `--always-approve-repo` without `--native`: they need an interactive terminal
 - The plugin in other coding agents than Claude Code, and its CI and Docker modes
 
 ## Findings waiting for a published fix

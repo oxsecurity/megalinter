@@ -2,9 +2,11 @@
 # Approval of a repository by the user of this machine: its commands (PRE_COMMANDS /
 # POST_COMMANDS) can run, and the git hooks can call the linters able to execute its code.
 # It is stored in MEGALINTER_HOME, never in the repository, with a fingerprint of the
-# configuration that was approved: any change of it needs a new approval
+# configuration that was approved: any change of it needs a new approval, unless the user chose
+# to always approve the repository
 import hashlib
 import json
+import logging
 import os
 import re
 import subprocess
@@ -22,6 +24,10 @@ MAX_APPROVALS_BY_REPOSITORY = 20
 APPROVALS_FILE_NAME = "approved-repositories.json"
 # Set for this process only, from the approvals of the user: never read from .mega-linter.yml
 APPROVED_VARIABLE = "NATIVE_REPO_APPROVED"
+TRUSTED_VARIABLE = "NATIVE_TRUST_REPO_COMMANDS"
+# In the place of a fingerprint. A version of MegaLinter that does not know it finds no
+# fingerprint equal to the current one: the repository is then not approved
+ALWAYS_KEY = "always"
 COMMAND_VARIABLE_REGEX = re.compile(r"(^|_)(PRE|POST)_COMMANDS$")
 # Name of the configuration file of a linter, chosen by the repository
 CONFIG_FILE_VARIABLE_REGEX = re.compile(r"_(CONFIG_FILE|FILE_NAME)$")
@@ -141,7 +147,35 @@ def approve(home, workspace, fingerprint):
 
 def approved_fingerprints(approvals, workspace):
     entry = approvals.get(repository_key(workspace))
-    return dict(entry) if isinstance(entry, dict) else {}
+    if not isinstance(entry, dict):
+        return {}
+    return {key: value for key, value in entry.items() if key != ALWAYS_KEY}
+
+
+# Whatever its configuration becomes, until it is revoked
+def approve_always(home, workspace):
+    approvals = read_approvals(home)
+    approvals[repository_key(workspace)] = {ALWAYS_KEY: True}
+    write_approvals(home, approvals)
+
+
+def is_always_approved(home, workspace):
+    entry = read_approvals(home).get(repository_key(workspace))
+    return isinstance(entry, dict) and entry.get(ALWAYS_KEY) is True
+
+
+# Everything the configuration of the repository asks for is used, by this process only. The
+# server analyzes the repositories of anyone: its administrator decides, in its environment
+def trust_repository(reason):
+    if os.environ.get("MEGALINTER_SERVER", "false") == "true":
+        logging.warning("[native] --always-approve-repo has no effect in server mode")
+        return
+    os.environ[TRUSTED_VARIABLE] = "true"
+    config.refresh_env_snapshot()
+    logging.warning(
+        f"[native] --always-approve-repo is active ({reason}): the configuration of this "
+        "repository can run any code on this machine"
+    )
 
 
 def revoke(home, workspace):
@@ -152,8 +186,18 @@ def revoke(home, workspace):
     return True
 
 
-# approved | changed (the configuration is not the approved one anymore) | none
+def trust_always_approved(home, workspace):
+    if (
+        is_always_approved(home, workspace)
+        and os.environ.get(TRUSTED_VARIABLE, "false") != "true"
+    ):
+        trust_repository("stored on this machine until --revoke-repo")
+
+
+# always | approved | changed (the configuration is not the approved one anymore) | none
 def approval_status(home, workspace):
+    if is_always_approved(home, workspace):
+        return "always"
     fingerprints = approved_fingerprints(read_approvals(home), workspace)
     if len(fingerprints) == 0:
         return "none"
@@ -168,6 +212,7 @@ def approval_status(home, workspace):
 # inherited from the environment is never used
 def apply_approval(home, workspace):
     status = approval_status(home, workspace)
+    trust_always_approved(home, workspace)
     os.environ[APPROVED_VARIABLE] = "true" if status == "approved" else "false"
     config.refresh_env_snapshot()
     return status
