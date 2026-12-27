@@ -316,6 +316,61 @@ class WatchedFilesTest(GitRepositoryTestCase):
         approval.approve(self.home, path, approval.compute_fingerprint(path))
         self.assertEqual(self.status(), "approved")
 
+    # link/../base.yml is shared/base.yml, as link is shared/config: not the base.yml of the root
+    def extend_through_a_link(self):
+        os.makedirs(os.path.join(self.workspace, "shared", "config"))
+        os.symlink(
+            os.path.join("shared", "config"), os.path.join(self.workspace, "link")
+        )
+        self.write("shared/base.yml", "PRE_COMMANDS:\n  - command: echo shared\n")
+        self.write(".mega-linter.yml", "EXTENDS: link/../base.yml\n")
+
+    @unittest.skipUnless(os.name == "posix", "symbolic links")
+    def test_configuration_extended_through_a_link_is_watched(self):
+        for decoy in (False, True):
+            with self.subTest(decoy=decoy):
+                if decoy:
+                    self.write("base.yml", "PRE_COMMANDS:\n  - command: echo root\n")
+                else:
+                    self.extend_through_a_link()
+                self.assertEqual(
+                    approval.list_repository_commands(self.workspace),
+                    ["PRE_COMMANDS: echo shared"],
+                )
+                self.approve()
+                self.assertEqual(self.status(), "approved")
+                self.write(
+                    "shared/base.yml", f"PRE_COMMANDS:\n  - command: echo {decoy}\n"
+                )
+                self.assertEqual(self.status(), "changed")
+                self.write(
+                    "shared/base.yml", "PRE_COMMANDS:\n  - command: echo shared\n"
+                )
+
+    @unittest.skipUnless(os.name == "posix", "symbolic links")
+    def test_another_target_of_an_extended_link_ends_the_approval(self):
+        self.extend_through_a_link()
+        self.approve()
+        self.write("other/base.yml", "PRE_COMMANDS:\n  - command: echo other\n")
+        os.makedirs(os.path.join(self.workspace, "other", "config"))
+        link = os.path.join(self.workspace, "link")
+        os.remove(link)
+        os.symlink(os.path.join("other", "config"), link)
+        self.assertEqual(self.status(), "changed")
+
+    # The approvals already given are kept
+    def test_plain_extended_paths_are_simplified(self):
+        self.write("conf/base.yml", "SHOW_ELAPSED_TIME: true\n")
+        self.write(".mega-linter.yml", "EXTENDS: [/conf/../conf/base.yml, .//a.yml]\n")
+        self.write("a.yml", "EXTENDS: conf/base.yml\n")
+        self.assertEqual(
+            sorted(approval.list_megalinter_config_files(self.workspace)),
+            sorted(
+                os.path.normpath(os.path.join(self.workspace, name))
+                for name in (".mega-linter.yml", "a.yml", "conf/base.yml")
+            ),
+        )
+
     def test_a_subfolder_is_not_approved(self):
         os.makedirs(os.path.join(self.workspace, "packages"))
         arguments = SimpleNamespace(input=os.path.join(self.workspace, "packages"))
