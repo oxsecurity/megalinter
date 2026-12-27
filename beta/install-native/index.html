@@ -1092,6 +1092,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#always-approve-a-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Always approve a repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -12307,6 +12318,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/ryl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ryl
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -13532,6 +13570,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#always-approve-a-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Always approve a repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -13851,6 +13900,10 @@ git<span class="w"> </span>reset<span class="w"> </span>--hard
 <td style="text-align: left;"><a href="#approve-a-repository">Approve the repository</a> (<code>--revoke-repo</code> removes the approval)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>mega-linter-runner --always-approve-repo</code></td>
+<td style="text-align: left;"><strong>Dangerous</strong>: <a href="#always-approve-a-repository">always approve the repository</a>, whatever changes</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>mega-linter-runner --doctor</code></td>
 <td style="text-align: left;">Check Git Bash, uv, runtimes and the install folder</td>
 </tr>
@@ -13928,7 +13981,47 @@ npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--inst
 <span class="w">    </span><span class="nt">continue_if_failed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <p>The approval ends when the MegaLinter configuration, or a linter configuration able to load code (<code>eslint.config.js</code>, <code>.pylintrc</code>, <code>[tool]</code> tables of <code>pyproject.toml</code>...), changes, also in a submodule: you are told to review it and to approve it again. Going back to a configuration that you already approved does not ask again. Remove it with <code>--revoke-repo</code>.</p>
+<p>In the MegaLinter configuration (<code>.mega-linter.yml</code> and the local files it <code>EXTENDS</code>), these changes keep the approval, because they can not run anything:</p>
+<ul>
+<li>Comments, blank lines and formatting</li>
+<li>Timeouts: <code>LINTER_TIMEOUT_SECONDS</code>, <code>&lt;LINTER&gt;_TIMEOUT_SECONDS</code></li>
+<li>Errors that block or not: <code>DISABLE_ERRORS</code>, <code>DISABLE_ERRORS_LINTERS</code>, <code>FORMATTERS_DISABLE_ERRORS</code>, <code>&lt;LINTER&gt;_DISABLE_ERRORS</code>, <code>&lt;DESCRIPTOR&gt;_DISABLE_ERRORS</code>, <code>&lt;LINTER&gt;_DISABLE_ERRORS_IF_LESS_THAN</code></li>
+<li>Display: <code>SHOW_ELAPSED_TIME</code>, <code>PRINT_ALPACA</code></li>
+</ul>
+<p>Any other setting ends it, also an unknown or misspelled one, one of these with an unexpected value (such as a text instead of a number), or settings written in another order. In the linter configurations, comments count too.</p>
 <p>The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the <a href="#security-model">security model</a> stay active (servers, executables, remote configuration, plugins).</p>
+<h3 id="always-approve-a-repository">Always approve a repository</h3>
+<div class="admonition danger">
+<p class="admonition-title">Any future commit can run code on your machine</p>
+<p>With <code>--always-approve-repo</code>, MegaLinter uses <strong>everything</strong> the configuration of the repository asks for, and never asks again, whatever the configuration becomes. A commit from the branch or the pull request of somebody else, that you only check out, can then run code with your rights, and read your files and your secrets. Prefer <code>--approve-repo</code>.</p>
+</div>
+<p>It allows what <code>--approve-repo</code> and <code>--trust-repo-commands</code> allow: the commands, the linters able to run code in the git hooks, <code>PLUGINS</code>, remote <code>EXTENDS</code> and rules, <code>&lt;LINTER&gt;_CLI_EXECUTABLE</code>, the servers, and the <a href="../config-variables-security/#settings-acting-on-your-machine">settings acting on your machine</a>, which choose the variables of your environment given to the linters.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>npx mega-linter-runner@beta --always-approve-repo</code></td>
+<td style="text-align: left;">Stored on this machine, for this folder, until <code>--revoke-repo</code>. Asks to type <code>always</code>, in a terminal only</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>npx mega-linter-runner@beta --native --always-approve-repo</code></td>
+<td style="text-align: left;">For this run only: nothing is asked or stored. For native mode in CI</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>In CI, never use it on pull requests from forks</strong>: their configuration is written by strangers, who could take the secrets of the job. Keep it for the branches that only your team can push to</li>
+<li>It is stored for the <strong>folder</strong>, whatever repository you put in it later</li>
+<li>It is never read from the repository: no file, <code>.mega-linter.yml</code> included, can enable it. It has no effect in server mode</li>
+<li>Each run using it displays a warning, and <code>--doctor</code> shows the approval of the current folder</li>
+<li>With Docker, it changes nothing: the container already uses the whole configuration of the repository</li>
+<li>Downloads are still verified, and <a href="../config-variables-security/#remote-configuration-fetches">private addresses</a> still refused. Secrets are still hidden from the linters, but the configuration of the repository can now change which ones</li>
+</ul>
 <h2 id="pin-the-version">Pin the version</h2>
 <p>Define <code>NATIVE_VERSION</code> in <code>.mega-linter.yml</code>, so that all the contributors run the same version of MegaLinter and of its linters:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">NATIVE_VERSION</span><span class="p">:</span><span class="w"> </span><span class="s">"X.Y.Z"</span>

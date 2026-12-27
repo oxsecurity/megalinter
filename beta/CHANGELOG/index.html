@@ -12000,6 +12000,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/ryl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ryl
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -16590,6 +16617,8 @@
 </li>
 <li><strong>Git hooks</strong> (native mode), without the pre-commit framework: <code>npx mega-linter-runner@beta --install-hooks</code> checks only your staged changes, see <a href="https://megalinter.io/latest/install-native/#git-hooks">Git hooks</a><ul>
 <li>Linters able to run code of the repository are skipped until you approve it with <code>--approve-repo</code></li>
+<li>The approval is <strong>kept when only comments, timeouts or error thresholds change</strong> in <code>.mega-linter.yml</code> (<a href="https://github.com/oxsecurity/megalinter/issues/10209">#10209</a>), see <a href="https://megalinter.io/latest/install-native/#approve-a-repository">Approve a repository</a>. Repositories already approved with the beta must be <strong>approved once more</strong></li>
+<li><strong><code>--always-approve-repo</code></strong> (<strong>dangerous</strong>) never asks again, whatever the configuration becomes: any future commit can run code on your machine. With <code>--native</code>, it applies to one run, for CI. See <a href="https://megalinter.io/latest/install-native/#always-approve-a-repository">the risks</a></li>
 <li><a href="https://megalinter.io/latest/install-native/#pre-commit-hook">pre-commit</a> users get the <code>megalinter-native-*</code> hooks</li>
 </ul>
 </li>
@@ -16935,7 +16964,7 @@
 <p>mega-linter-runner</p>
 <ul>
 <li><strong>Native mode commands</strong>: <code>--native</code>, <code>--native-setup</code>, <code>--install-linters</code>, <code>--uninstall-linters</code>, <code>--list-linters</code>, <code>--doctor</code>, <code>--prune-cache</code></li>
-<li><strong>Git hooks commands</strong>: <code>--install-hooks</code>, <code>--uninstall-hooks</code>, <code>--approve-repo</code>, <code>--revoke-repo</code></li>
+<li><strong>Git hooks commands</strong>: <code>--install-hooks</code>, <code>--uninstall-hooks</code>, <code>--approve-repo</code>, <code>--always-approve-repo</code>, <code>--revoke-repo</code></li>
 <li>New <strong><code>--sarif</code></strong> option, and <strong><code>--check-plugin</code></strong> for plugin authors</li>
 <li><strong><code>--install</code></strong> now writes files that pass MegaLinter on the first run, with third-party actions pinned to a commit SHA (<a href="https://github.com/oxsecurity/megalinter/issues/9760">#9760</a>)</li>
 <li><strong><code>--custom-flavor-setup --no-prompt</code></strong> no longer asks anything</li>

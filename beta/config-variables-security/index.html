@@ -12130,6 +12130,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/ryl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ryl
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -13350,7 +13377,7 @@
 <li>A refused linter rules download is reported as a warning, and MegaLinter falls back to the configuration of the repository, then to its default one. A refused <code>EXTENDS</code> or <code>PLUGINS</code> download stops the run, as any other failed download of them</li>
 </ul>
 <p>If this configuration is hosted on an internal server, set <code>REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true</code> in the <strong>environment</strong> of the job. The variable is ignored in <code>.mega-linter.yml</code>, which belongs to the analyzed repository and can not allow it for itself.</p>
-<p>In <a href="../install-native/">native mode</a>, the analyzed repository is not trusted unless you pass <code>--trust-repo-commands</code>:</p>
+<p>In <a href="../install-native/">native mode</a>, the analyzed repository is not trusted unless you pass <code>--trust-repo-commands</code> or <a href="../install-native/#always-approve-a-repository"><code>--always-approve-repo</code></a>:</p>
 <ul>
 <li>Its remote <code>LINTER_RULES_PATH</code>, <code>EXTENDS</code> and <code>PLUGINS</code> are ignored (a <code>LINTER_RULES_PATH</code> set in the environment is used)</li>
 <li>The linter configuration and ignore files it chooses outside of the repository are ignored</li>

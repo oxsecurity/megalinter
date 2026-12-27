@@ -12158,6 +12158,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/ryl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ryl
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -13536,8 +13563,13 @@
 <td><!-- --></td>
 </tr>
 <tr>
+<td><code>--always-approve-repo</code></td>
+<td>[beta] <strong>Dangerous</strong>: use everything the configuration of the repository asks for, whatever it becomes. Any future commit, also from somebody else, can run code on this machine. Alone: stored for this folder after a confirmation. With <code>--native</code>: for this run only. No effect with Docker. See <a href="https://megalinter.io/latest/install-native/#always-approve-a-repository">the risks</a></td>
+<td><!-- --></td>
+</tr>
+<tr>
 <td><code>--revoke-repo</code></td>
-<td>[beta] Remove the approval given with <code>--approve-repo</code></td>
+<td>[beta] Remove the approval given with <code>--approve-repo</code> or <code>--always-approve-repo</code></td>
 <td><!-- --></td>
 </tr>
 <tr>
