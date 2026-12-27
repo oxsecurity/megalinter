@@ -140,6 +140,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - `FILTER_REGEX_EXCLUDE` no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)
     - osv-scanner skips nested excluded directories ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
     - Broken symbolic links are ignored instead of failing linters ([#10137](https://github.com/oxsecurity/megalinter/issues/10137))
+    - **JSON Kubernetes manifests** are now linted by kubeconform, no longer silently skipped. Errors in them can now fail your run
   - **Configuration**
     - Mistakes end with a clear message instead of a Python traceback ([#10139](https://github.com/oxsecurity/megalinter/issues/10139)), and unknown linter names or missing `<LINTER_KEY>_CONFIG_FILE` log a warning
     - Spaces in comma-separated variables are ignored ([#9605](https://github.com/oxsecurity/megalinter/issues/9605))
