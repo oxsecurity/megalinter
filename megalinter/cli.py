@@ -37,6 +37,18 @@ from megalinter.native.state import install_lock
 from megalinter.run import enable_crash_diagnostics
 
 EXIT_ERROR = 2
+ALWAYS_APPROVE_WARNING = """DANGER: always approve {workspace} on this machine?
+
+Everything the MegaLinter configuration of this repository asks for will be used, without any
+question, by the git hooks and by --native: commands, plugins, executables, remote
+configuration, servers, and the variables of your environment given to the linters.
+
+This does not end when the configuration changes. ANY future commit in this folder, including
+one from the branch or the pull request of somebody else that you check out, can run code on
+this machine with your rights, and read your files and your secrets.
+
+--approve-repo is safer: it asks again when the configuration changes.
+"""
 
 
 def build_parser():
@@ -60,6 +72,7 @@ def build_parser():
             "analyzed repository. Only for repositories you fully trust"
         ),
     )
+    add_always_approve_argument(run)
     run.add_argument(
         "--runtimes",
         choices=POLICIES,
@@ -78,6 +91,7 @@ def build_parser():
     prerun.add_argument(
         "--input", default=None, help="Folder to analyze (default: current folder)"
     )
+    add_always_approve_argument(prerun)
     prerun.add_argument(
         "--runtimes",
         choices=POLICIES,
@@ -194,7 +208,18 @@ def build_parser():
     )
     add_folder_argument(
         commands.add_parser(
-            "revoke-repo", help="Remove the approval given with approve-repo"
+            "always-approve-repo",
+            help=(
+                "DANGEROUS: allow, on this machine, everything the configuration of this "
+                "repository asks for, whatever it becomes. Any future commit, also from "
+                "somebody else, can then run code on this machine"
+            ),
+        )
+    )
+    add_folder_argument(
+        commands.add_parser(
+            "revoke-repo",
+            help="Remove the approval given with approve-repo or always-approve-repo",
         )
     )
     hook = commands.add_parser("hook", help="Called by the installed git hooks")
@@ -224,6 +249,17 @@ def add_folder_argument(parser):
     )
 
 
+def add_always_approve_argument(parser):
+    parser.add_argument(
+        "--always-approve-repo",
+        action="store_true",
+        help=(
+            "DANGEROUS: use everything the configuration of the repository asks for, for this "
+            "run only. Never for the pull request of somebody that you do not trust"
+        ),
+    )
+
+
 def add_report_arguments(parser):
     parser.add_argument(
         "--json",
@@ -249,6 +285,8 @@ def prepare_environment(arguments):
     os.environ["DEFAULT_WORKSPACE"] = workspace
     if getattr(arguments, "trust_repo_commands", False):
         os.environ["NATIVE_TRUST_REPO_COMMANDS"] = "true"
+    if getattr(arguments, "always_approve_repo", False):
+        approval.trust_repository("for this run only")
     if getattr(arguments, "runtimes", None):
         os.environ["NATIVE_INSTALL_RUNTIMES"] = arguments.runtimes
     config.refresh_env_snapshot()
@@ -283,7 +321,8 @@ def run_native_prerun():
 
 
 def command_prerun(arguments):
-    prepare_environment(arguments)
+    workspace = prepare_environment(arguments)
+    approval.trust_always_approved(megalinter_home(), workspace)
     run_native_prerun()
     return 0
 
@@ -353,6 +392,7 @@ def choose_native_linters(arguments, prerun_report, configured):
 
 def command_setup(arguments):
     workspace = prepare_environment(arguments)
+    approval.trust_always_approved(megalinter_home(), workspace)
     mega_linter = run_native_prerun()
     # LOG_LEVEL of the repository must not hide the linters proposed below
     show_all_messages()
@@ -369,7 +409,10 @@ def command_setup(arguments):
 
 
 def command_install_linters(arguments):
-    prepare_environment(arguments)
+    workspace = prepare_environment(arguments)
+    home = megalinter_home()
+    # The linters its remote configuration and its plugins add are installed too
+    approval.trust_always_approved(home, workspace)
     if arguments.linters:
         return install_explicit_linters(arguments)
     if arguments.all:
@@ -443,6 +486,11 @@ def command_doctor(arguments):
     home = megalinter_home()
     logging.info(f"Platform: {current_platform()} ({current_libc()})")
     logging.info(f"MEGALINTER_HOME: {home}")
+    folder = os.getcwd()
+    logging.info(
+        f"Approval of {folder}: {approval.approval_status(home, folder)} "
+        "(none, approved, changed since its approval, or always)"
+    )
     if is_root():
         logging.warning("Running as root: native mode is meant to run as a normal user")
     if sys.platform == "win32":
@@ -522,7 +570,7 @@ def command_install_hooks(arguments):
     for path in hooks.install_hooks(workspace, home, names, arguments.force):
         logging.info(f"Git hook installed: {path}")
     status = approval.approval_status(home, workspace)
-    if status != "approved":
+    if status not in ("approved", "always"):
         if sys.stdin.isatty():
             return command_approve_repo(arguments, optional=True)
         logging.warning(native_selection.APPROVAL_NEEDED_MESSAGE)
@@ -555,12 +603,20 @@ def command_approve_repo(arguments, optional=False):
     # The hooks and --native look for the approval of the repository, not of a subfolder
     hooks.check_repository_root(workspace)
     home = megalinter_home()
+    if approval.is_always_approved(home, workspace):
+        logging.warning(
+            "This repository is always approved on this machine, whatever its configuration "
+            "becomes. To be asked again after a change, use --revoke-repo first"
+        )
+        return 0
     # Computed before the question: a change made meanwhile is not approved
     fingerprint = approval.compute_fingerprint(workspace)
     logging.info(f"Approve {workspace} on this machine?")
     logging.info(
         "The linters able to run its code (eslint, pylint...) will run in the git hooks, "
-        "with your rights. An approval is asked again when one of these files changes:"
+        "with your rights. An approval is asked again when one of these files changes, "
+        "except the comments and the timeout, error blocking and display settings of the "
+        "MegaLinter configuration:"
     )
     logging.info(
         "\n".join(
@@ -590,6 +646,33 @@ def command_approve_repo(arguments, optional=False):
         return 0 if optional else 1
     approval.approve(home, workspace, fingerprint)
     logging.info("Approved. Remove the approval with --revoke-repo")
+    return 0
+
+
+# No option skips the question: a script or a coding agent must not store it
+def command_always_approve_repo(arguments):
+    show_all_messages()
+    workspace = prepare_environment(arguments)
+    hooks.check_repository_root(workspace)
+    if not sys.stdin.isatty():
+        raise NativeError(
+            "--always-approve-repo is stored only after a confirmation in an interactive "
+            "terminal. --native --always-approve-repo applies to one run, and stores nothing. "
+            "Docker does not need it"
+        )
+    logging.warning(
+        ALWAYS_APPROVE_WARNING.format(workspace=approval.printable(workspace))
+    )
+    # A whole word: "y" is typed without reading
+    try:
+        answer = input('Type "always" to accept this risk: ').strip().lower()
+    except EOFError:
+        answer = ""
+    if answer != approval.ALWAYS_KEY:
+        logging.info("Not approved")
+        return 1
+    approval.approve_always(megalinter_home(), workspace)
+    logging.info("Always approved. Remove the approval with --revoke-repo")
     return 0
 
 
@@ -831,6 +914,7 @@ COMMANDS = {
     "install-hooks": command_install_hooks,
     "uninstall-hooks": command_uninstall_hooks,
     "approve-repo": command_approve_repo,
+    "always-approve-repo": command_always_approve_repo,
     "revoke-repo": command_revoke_repo,
     "hook": command_hook,
     "doctor": command_doctor,

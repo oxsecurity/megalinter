@@ -109,6 +109,8 @@ If the user still wants automatic sync, create a **fine-grained** token (Setting
 
 **Build triggers**: a GitHub Release builds that version; a push on any branch except `main` builds a `beta` tagged image; the builder workflow can also be run manually.
 
+**`latest` tag**: the generated `action.yml` uses it, but it exists only after a release (or a manual run with `is-latest` checked) built from the **latest MegaLinter version**. A build from `beta` or from an older version never publishes it. So after the first push, propose to create this release. The user confirms it, as it publishes an image. Until then, use the `beta` tag (section 9).
+
 ## 8. Licensing (mandatory)
 
 A custom flavor is still MegaLinter, so it is covered by the **AGPL-3.0 license** — both the generated files and the published image, which is built from the official MegaLinter image.
@@ -136,6 +138,11 @@ In the consuming repository, replace the official MegaLinter reference:
 # Docker image (GitLab CI, and anywhere an image is referenced)
 image: ghcr.io/<owner>/<flavor-repo>/megalinter-custom-flavor:latest
 ```
+
+Without a release yet, or to test a `beta` build, keep `action.yml` as it is and use the `beta` tag (owner and repository in lowercase):
+
+- GitHub workflow: `uses: docker://ghcr.io/<owner>/<flavor-repo>/megalinter-custom-flavor:beta`
+- Locally: `npx mega-linter-runner --image ghcr.io/<owner>/<flavor-repo>/megalinter-custom-flavor:beta`
 
 ## 10. Maintenance
 

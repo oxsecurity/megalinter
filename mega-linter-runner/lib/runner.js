@@ -14,7 +14,7 @@ import { fileURLToPath } from "url";
 import os from "os";
 import { which } from "./which.js";
 import { default as fs } from "fs";
-import { NativeRunner } from "./native.js";
+import { NativeRunner, storesAlwaysApproval } from "./native.js";
 import {
   DashboardUploader,
   KNOWN_DASHBOARD_PROVIDERS,
@@ -164,6 +164,7 @@ export class MegaLinterRunner {
       options.installHooks === true ||
       options.uninstallHooks === true ||
       options.approveRepo === true ||
+      storesAlwaysApproval(options) ||
       options.revokeRepo === true ||
       options.listLinters === true ||
       options.doctor === true ||
@@ -171,6 +172,11 @@ export class MegaLinterRunner {
       options.pruneCache === true
     ) {
       return await new NativeRunner().run(options);
+    }
+    if (options.alwaysApproveRepo === true) {
+      console.log(
+        "--always-approve-repo changes nothing with Docker: the container already uses the whole configuration of the repository.",
+      );
     }
 
     // Build MegaLinter docker image name with flavor and release version

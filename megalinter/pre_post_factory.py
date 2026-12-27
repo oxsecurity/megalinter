@@ -118,9 +118,10 @@ def run_commands(all_commands, log_key, mega_linter, linter=None, setting=None):
         if skipped_number > 0:
             logging.warning(
                 f"{log_key} Skipped {skipped_number} command(s) declared in the "
-                "repository configuration (native mode): approve the repository with "
-                "--approve-repo, or trust it for this run with --trust-repo-commands (or "
-                "NATIVE_TRUST_REPO_COMMANDS=true in the environment), to run them on this machine"
+                "repository configuration (native mode): they only run when the user of this "
+                "machine has approved the repository in a terminal (--approve-repo), or trusts it "
+                "for this run (--trust-repo-commands, or NATIVE_TRUST_REPO_COMMANDS=true in "
+                "the environment)"
             )
             if setting is not None:
                 config.add_ignored_setting(mega_linter.ignored_settings, setting)

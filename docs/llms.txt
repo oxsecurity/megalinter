@@ -15,6 +15,7 @@ The links below are Markdown pages of the beta version, the most up to date. The
 
 - [Home](https://megalinter.io/beta/index.md): MegaLinter analyzes your code, infrastructure as code, configuration and scripts with more than 100 linters, in your CI with Docker, on your machine without Docker, or from your coding agent. Open source and free for all uses.
 - [Quick Start](https://megalinter.io/beta/quick-start.md): Setup MegaLinter in 5 minutes thanks to its assisted installation tool
+- [Free training](https://megalinter.io/beta/training.md): A free hands-on course to embed MegaLinter in the delivery of an existing repository with your coding agent, in CI and in native mode, with a badge per level. 28 labs in English, French and Spanish
 - [Run locally](https://megalinter.io/beta/mega-linter-runner.md)
 - [FAQ](https://megalinter.io/beta/frequently-asked-questions.md): List of recurrent questions about MegaLinter
 
@@ -342,6 +343,7 @@ The links below are Markdown pages of the beta version, the most up to date. The
 - [j2lint](https://megalinter.io/beta/plugins/j2lint.md): Plugin to lint Jinja2 files
 - [jupyfmt](https://megalinter.io/beta/plugins/jupyfmt.md): The uncompromising Jupyter notebook formatter
 - [linkcheck](https://megalinter.io/beta/plugins/linkcheck.md): Plugin to check and validate markdown links exist and working
+- [ryl](https://megalinter.io/beta/plugins/ryl.md): Lints and formats YAML with ryl, a yamllint alternative written in Rust (YAML_RYL, YAML_RYL_FORMAT)
 - [docker-compose-linter](https://megalinter.io/beta/plugins/docker-compose-linter.md): Plugin to lint docker-compose files
 - [minutelint](https://megalinter.io/beta/plugins/minutelint.md): Finds the GitHub Actions minutes your workflows waste (ACTION_MINUTELINT)
 - [mustache](https://megalinter.io/beta/plugins/mustache.md): Plugin to validate Logstash pipeline definition files using mustache

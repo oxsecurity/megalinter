@@ -143,3 +143,10 @@ plugins:
     docUrl: https://github.com/kundan121/minutelint#install
     pluginUrl: https://raw.githubusercontent.com/kundan121/minutelint/main/mega-linter-plugin-minutelint/minutelint.megalinter-descriptor.yml
     author: "[Kundan Singh Sorout](https://github.com/kundan121)"
+  # ryl
+  - name: ryl
+    category: formats
+    description: Lints and formats YAML with ryl, a yamllint alternative written in Rust (YAML_RYL, YAML_RYL_FORMAT)
+    docUrl: https://ryl-docs.pages.dev/getting-started/installation/#megalinter
+    pluginUrl: https://raw.githubusercontent.com/owenlamont/ryl/main/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml
+    author: "[Owen Lamont](https://github.com/owenlamont)"

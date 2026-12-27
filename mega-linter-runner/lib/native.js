@@ -84,11 +84,23 @@ const NATIVE_COMMAND_OPTIONS = [
   ["installHooks", "--install-hooks"],
   ["uninstallHooks", "--uninstall-hooks"],
   ["approveRepo", "--approve-repo"],
+  ["alwaysApproveRepo", "--always-approve-repo"],
   ["revokeRepo", "--revoke-repo"],
   ["listLinters", "--list-linters"],
   ["doctor", "--doctor"],
   ["checkPlugin", "--check-plugin"],
   ["pruneCache", "--prune-cache"],
+];
+// Options asking for a run: with one of them and without --native, it is a run with Docker
+const RUN_OPTIONS = [
+  "fix",
+  "filesonly",
+  "json",
+  "sarif",
+  "linter",
+  "env",
+  "timeout",
+  "prerun",
 ];
 const UV_INSTALL_HELP = {
   win32: "winget install --id astral-sh.uv -e",
@@ -107,6 +119,21 @@ const CERTIFICATE_ERROR_HELP =
 // Timestamp of a beta version (X.Y.Z.post0.devYYYYMMDDHHMMSS), comparable as a string
 function devTimestamp(version) {
   return (version.split(".dev")[1] || "").padStart(14, "0");
+}
+
+// --always-approve-repo alone is stored on this machine. With --native it applies to the run,
+// and it changes nothing with Docker, where the configuration of the repository is never
+// restricted
+export function storesAlwaysApproval(options) {
+  return (
+    options.alwaysApproveRepo === true &&
+    options.native !== true &&
+    (options._ || []).length === 0 &&
+    (options.containerEngine || "docker") === "docker" &&
+    !RUN_OPTIONS.some((key) => options[key]) &&
+    !DOCKER_ONLY_OPTIONS.some(([key]) => options[key]) &&
+    !DOCKER_ONLY_NEGATED_OPTIONS.some(([key]) => options[key] === false)
+  );
 }
 
 export class NativeRunner {
@@ -301,6 +328,9 @@ export class NativeRunner {
         return [command, "--input", workspace];
       }
     }
+    if (storesAlwaysApproval(options)) {
+      return ["always-approve-repo", "--input", workspace];
+    }
     if (options.installLinters === true) {
       return [
         "install-linters",
@@ -315,6 +345,9 @@ export class NativeRunner {
         ...(keys.length > 0 ? ["--linters", keys.join(",")] : []),
         ...common,
       ];
+    }
+    if (options.alwaysApproveRepo === true) {
+      common.push("--always-approve-repo");
     }
     if (options.prerun === true) {
       return ["prerun", ...common];

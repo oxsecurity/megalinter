@@ -157,6 +157,23 @@ def repository_commands(context, native):
         read_file(folder, "pre-command.txt").strip() == "pre",
         "PRE_COMMANDS run with --trust-repo-commands",
     )
+    os.remove(os.path.join(folder, "pre-command.txt"))
+    result = native.run("commands-always", folder, "--native", "--always-approve-repo")
+    if re.search("Invalid option", result.log):
+        context.record("ALWAYS-APPROVED-RUN", SKIP, "this version has no such option")
+        return
+    context.check(
+        "ALWAYS-APPROVED-RUN",
+        read_file(folder, "pre-command.txt").strip() == "pre",
+        "PRE_COMMANDS run with --native --always-approve-repo",
+    )
+    os.remove(os.path.join(folder, "pre-command.txt"))
+    native.run("commands-always-ended", folder, "--native")
+    context.check(
+        "ALWAYS-APPROVED-NOT-STORED",
+        read_file(folder, "pre-command.txt") == "",
+        "PRE_COMMANDS ignored again by the next run",
+    )
 
 
 def linters_management(context, native):

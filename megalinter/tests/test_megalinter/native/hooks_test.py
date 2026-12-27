@@ -575,6 +575,34 @@ class ApprovalTest(GitRepositoryTestCase):
             sorted(names), ["PYTHON_BLACK", "PYTHON_PYLINT", "PYTHON_RUFF"]
         )
 
+    # Coding agents take an order found in the output of git for a prompt injection
+    def test_approval_messages_inform_the_user_without_giving_orders(self):
+        self.write(
+            ".mega-linter.yml",
+            "NATIVE_LINTERS: [PYTHON_PYLINT, PYTHON_RUFF, PYTHON_BANDIT]\n",
+        )
+        # Not assertLogs: loading MegaLinter replaces the handlers of the logger
+        with mock.patch.object(logging, "warning") as warning:
+            self.hook_linters()
+        hook_message = next(
+            call.args[0]
+            for call in warning.call_args_list
+            if call.args[0].startswith("[hook]")
+        )
+        self.assertIn("2 linter(s) skipped", hook_message)
+        self.assertIn("\nNot run: PYTHON_BANDIT, PYTHON_PYLINT\n", hook_message)
+        with mock.patch.object(logging, "warning") as warning:
+            self.install_hooks_without_terminal()
+        install_message = warning.call_args.args[0]
+        for message in (hook_message, install_message):
+            with self.subTest(message=message):
+                self.assertIn("not approved on this machine", message)
+                self.assertIn("Only the user of this machine can approve it", message)
+                self.assertIn("in a terminal", message)
+                self.assertIn("--approve-repo", message)
+                self.assertIn("/install-native/#approve-a-repository", message)
+                self.assertNotRegex(message, r"(?i)\bnpx\b|\breview\b|\bthen run\b")
+
     def test_hook_lints_the_files_of_the_commit(self):
         self.write(".mega-linter.yml", "NATIVE_LINTERS: [PYTHON_RUFF]\n")
         for name in ("a, b.py", "c.py", "node_modules/d.py"):

@@ -143,7 +143,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=pypi depName=snakefmt
-          ARG PIP_SNAKEFMT_VERSION=2.1.0
+          ARG PIP_SNAKEFMT_VERSION=2.1.1
       pip:
         - snakefmt==${PIP_SNAKEFMT_VERSION}
     native_install:
