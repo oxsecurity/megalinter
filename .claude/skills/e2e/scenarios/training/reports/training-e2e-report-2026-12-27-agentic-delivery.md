@@ -34,6 +34,8 @@ Announced times, measured again: 1 h 35, 4 h 55 and 5 h 20.
   setting for an unknown one
 - **Labs 3.8 and 3.9**: what to do after a commit of MegaLinter (pull it, push an empty commit), and why the
   legacy rollout sends nothing to the Security tab
+- **Order of the steps**, found by the translators: Lab 1.3 leaves the linters out once the setup is done, and
+  Lab 3.1 shows `EXTENDS` in the step that asks for it
 - **Start state**: `AGENTS.md` asks to start each change from an up to date `main`
 - **Pictures**: every picture that showed a removed linter, an old prompt or the old order of the labs was
   taken again
