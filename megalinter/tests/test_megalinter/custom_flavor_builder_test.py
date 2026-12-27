@@ -81,7 +81,7 @@ class CustomFlavorBuilderTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout)
         with open(os.path.join(folder, "calls.log"), encoding="utf-8") as file:
             calls = file.read().splitlines()
-        pushed = [call[len("push ") :] for call in calls if call.startswith("push ")]
+        pushed = [call.removeprefix("push ") for call in calls if call.startswith("push ")]
         lookups = [call for call in calls if call.startswith("buildx ")]
         return pushed, lookups, result.stdout
 
