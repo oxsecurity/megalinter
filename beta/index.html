@@ -12487,6 +12487,79 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" >
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Comparisons
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_19">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Comparisons
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./comparisons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="./mega-linter-vs-super-linter/" class="md-nav__link">
         
@@ -12503,6 +12576,231 @@
   
 
       </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./mega-linter-vs-pre-commit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs pre-commit and prek
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./mega-linter-vs-reviewdog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs reviewdog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./mega-linter-vs-qlty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs Qlty
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./mega-linter-vs-trunk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs Trunk Code Quality
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./mega-linter-vs-coderabbit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs CodeRabbit
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./mega-linter-vs-sonarqube/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs SonarQube
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./mega-linter-vs-codacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs Codacy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./mega-linter-vs-deepsource/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs DeepSource
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
     </li>
   
 
@@ -13308,7 +13606,7 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
 <h2 id="why-megalinter">Why MegaLinter</h2>
 <p>Projects need clean code to <strong>avoid technical debt</strong>, which makes maintenance harder and slower. <a href="supported-linters/">Linters and formatters</a> keep your codebase <strong>easy to read</strong> and <strong>following best practices</strong>, but not every developer runs them in their IDE.</p>
 <p>MegaLinter runs them all at <strong>each pull request</strong>, on <strong>all the languages of your repository</strong>. Developers <strong>learn best practices</strong> from its reports, and each linter page lists the <strong>IDE extensions</strong> to use. It <strong>works out of the box</strong> after a <a href="quick-start/">quick setup</a>, runs <a href="install-assisted/">in any CI</a> or <a href="mega-linter-runner/">on your machine</a>, and <strong>your code never leaves your tooling ecosystem</strong>.</p>
-<p>Already using Super-Linter? MegaLinter is a hard fork of it: <a href="mega-linter-vs-super-linter/">switch and keep your configuration</a>.</p>
+<p>Using Super-Linter? MegaLinter started as a hard fork of it: <a href="mega-linter-vs-super-linter/">see how they compare and how to switch</a>.</p>
 <div class="ml-cta">
 <div>
 <h2 id="lint-your-repository-in-5-minutes">Lint your repository in 5 minutes</h2>

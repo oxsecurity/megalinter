@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Detailed differences between MegaLinter and SuperLinter (performances, reporters, architecture…)">
+        <meta name="description" content="A fair comparison of MegaLinter and Super-Linter (linters, fixes, reports, image sizes, security, license) and how to switch from one to the other">
       
       
         <meta name="author" content="Nicolas Vuillamy">
@@ -19,10 +19,10 @@
       
       
       
-        <link rel="prev" href="../badge/">
+        <link rel="prev" href="../comparisons/">
       
       
-        <link rel="next" href="../frequently-asked-questions/">
+        <link rel="next" href="../mega-linter-vs-pre-commit/">
       
       
         
@@ -33,7 +33,7 @@
     
     
       
-        <title>Compare MegaLinter and SuperLinter - MegaLinter by OX Security</title>
+        <title>Compare MegaLinter and Super-Linter - MegaLinter by OX Security</title>
       
     
     
@@ -72,13 +72,13 @@
 <meta name="twitter:image:src" content="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-logo.png" />
 <meta name="twitter:site" content="@nvuillam" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Compare MegaLinter and SuperLinter" />
-<meta name="twitter:description" content="Detailed differences between MegaLinter and SuperLinter (performances, reporters, architecture…)" />
+<meta name="twitter:title" content="Compare MegaLinter and Super-Linter" />
+<meta name="twitter:description" content="A fair comparison of MegaLinter and Super-Linter (linters, fixes, reports, image sizes, security, license) and how to switch from one to the other" />
 <meta property="og:image" content="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-logo.png" />
 <meta property="og:image:alt" content="MegaLinter by OX Security" />
 <meta property="og:site_name" content="MegaLinter" />
-<meta property="og:title" content="Compare MegaLinter and SuperLinter" />
-<meta property="og:description" content="Detailed differences between MegaLinter and SuperLinter (performances, reporters, architecture…)" />
+<meta property="og:title" content="Compare MegaLinter and Super-Linter" />
+<meta property="og:description" content="A fair comparison of MegaLinter and Super-Linter (linters, fixes, reports, image sizes, security, license) and how to switch from one to the other" />
 
 
 
@@ -138,7 +138,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Compare MegaLinter and SuperLinter
+              Compare MegaLinter and Super-Linter
             
           </span>
         </div>
@@ -12347,6 +12347,81 @@
   
   
   
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_19" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_19" id="__nav_19_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Comparisons
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_19_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_19">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Comparisons
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../comparisons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
     <li class="md-nav__item md-nav__item--active">
       
       
@@ -12405,6 +12480,105 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-both-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What both do
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-choose-super-linter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When to choose Super-Linter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-choose-megalinter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When to choose MegaLinter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#linters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tools-megalinter-no-longer-ships" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tools MegaLinter no longer ships
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Image sizes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reports-and-ci-platforms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reports and CI platforms
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#security" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12416,10 +12590,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance" class="md-nav__link">
+  <a href="#working-with-coding-agents" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Performance
+        Working with coding agents
       </span>
     </span>
   </a>
@@ -12427,126 +12601,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#more-languages-and-formats-linted" class="md-nav__link">
+  <a href="#switch-from-super-linter" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        More languages and formats linted
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#automatically-apply-formatting-and-fixes" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Automatically apply formatting and fixes
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#run-locally" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Run locally
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reports" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Reports
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Reports">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#capabilities" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Capabilities
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#additional-reporters" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Additional Reporters
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#enhanced-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Enhanced configuration
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#enhanced-documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Enhanced documentation
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#plugin-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Plugin management
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#simplify-architecture-and-evolutionary-maintenance" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Simplify architecture and evolutionary maintenance
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#improve-robustness-stability" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Improve robustness &amp; stability
+        Switch from Super-Linter
       </span>
     </span>
   </a>
@@ -12556,6 +12614,231 @@
     </ul>
   
 </nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mega-linter-vs-pre-commit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs pre-commit and prek
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mega-linter-vs-reviewdog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs reviewdog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mega-linter-vs-qlty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs Qlty
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mega-linter-vs-trunk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs Trunk Code Quality
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mega-linter-vs-coderabbit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs CodeRabbit
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mega-linter-vs-sonarqube/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs SonarQube
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mega-linter-vs-codacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs Codacy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mega-linter-vs-deepsource/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MegaLinter vs DeepSource
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -12896,6 +13179,105 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-both-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What both do
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-choose-super-linter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When to choose Super-Linter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-choose-megalinter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When to choose MegaLinter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#linters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tools-megalinter-no-longer-ships" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tools MegaLinter no longer ships
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Image sizes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reports-and-ci-platforms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reports and CI platforms
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#security" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -12907,10 +13289,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance" class="md-nav__link">
+  <a href="#working-with-coding-agents" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Performance
+        Working with coding agents
       </span>
     </span>
   </a>
@@ -12918,126 +13300,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#more-languages-and-formats-linted" class="md-nav__link">
+  <a href="#switch-from-super-linter" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        More languages and formats linted
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#automatically-apply-formatting-and-fixes" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Automatically apply formatting and fixes
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#run-locally" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Run locally
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reports" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Reports
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Reports">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#capabilities" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Capabilities
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#additional-reporters" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Additional Reporters
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#enhanced-configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Enhanced configuration
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#enhanced-documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Enhanced documentation
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#plugin-management" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Plugin management
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#simplify-architecture-and-evolutionary-maintenance" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Simplify architecture and evolutionary maintenance
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#improve-robustness-stability" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Improve robustness &amp; stability
+        Switch from Super-Linter
       </span>
     </span>
   </a>
@@ -13067,159 +13333,247 @@
 <!-- markdownlint-disable MD013 -->
 
 <h1 id="megalinter-vs-super-linter">MegaLinter vs Super-Linter</h1>
-<p>The hard fork of Super-Linter to Python isn't just a language switch: Python's flexibility and libraries enabled many additional features described below.</p>
+<p><a href="https://github.com/super-linter/super-linter">Super-Linter</a> and MegaLinter are both open-source collections of linters and formatters that run in a container.</p>
+<p>MegaLinter started as a hard fork of Super-Linter, rewritten in Python. Both projects have evolved a lot since then, and Super-Linter is actively maintained.</p>
+<p>This page compares <strong>Super-Linter v9.0.0</strong> with <strong>MegaLinter v11</strong> (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please <a href="https://github.com/oxsecurity/megalinter/issues">open an issue</a>.</p>
+<h2 id="what-both-do">What both do</h2>
+<ul>
+<li>Lint and format many languages with one container image, on the whole repository or on <strong>changed files only</strong></li>
+<li>Run linters <strong>in parallel</strong>, and give a linter several files at once when it allows it</li>
+<li><strong>Fix</strong> issues automatically when a linter can do it</li>
+<li>Include or exclude files with regular expressions, and skip generated or git-ignored files</li>
+<li>Use your own linter configuration files, or provide default ones</li>
+<li>Report on GitHub with <strong>pull request comments</strong>, <strong>status checks</strong> and a <strong>job summary</strong></li>
+<li>Run in CI jobs with a container image, and on your machine</li>
+</ul>
+<h2 id="when-to-choose-super-linter">When to choose Super-Linter</h2>
+<ul>
+<li>You want a <strong>smaller all-in-one image</strong> than the main MegaLinter image</li>
+<li>You prefer a <strong>curated list of linters</strong> that limits overlapping checks</li>
+<li>You prefer a <strong>much smaller codebase</strong> to audit: a few thousand lines of Bash</li>
+<li>You want <strong>Prettier</strong> to format CSS, HTML, Markdown, GraphQL and Vue, or fixes from <strong>ansible-lint</strong>, <strong>Clippy</strong> and <strong>editorconfig-checker</strong></li>
+<li>You want formatting errors to <strong>fail the build</strong> without any setting</li>
+<li>You need a tool that MegaLinter does not embed: <strong>commitlint</strong>, <strong>pre-commit</strong> hooks, <strong>google-java-format</strong>, <strong>Rustfmt</strong>, <strong>scalafmt</strong>, <strong>textlint</strong>, <strong>GoReleaser</strong> check, <strong>renovate-config-validator</strong> or <strong>ASL Validator</strong></li>
+<li>You want <strong>ESLint plugins for React and accessibility</strong> ready to use in the image</li>
+<li>You need the permissive <strong>MIT license</strong> (MegaLinter is under <a href="https://github.com/oxsecurity/megalinter/blob/main/LICENSE">AGPL-3.0</a>)</li>
+<li>You prefer an <strong>independent project</strong>, not backed by a company (MegaLinter is backed by <a href="https://www.ox.security/">OX Security</a>)</li>
+</ul>
+<h2 id="when-to-choose-megalinter">When to choose MegaLinter</h2>
+<ul>
+<li>You want <strong>more linters</strong>: more languages, more infrastructure as code tools, spell checkers and <a href="../supported-linters/">security scanners</a></li>
+<li>You want images <strong>tailored to your project</strong> (<a href="../flavors/">flavors</a>, <a href="../custom-flavors/">custom flavors</a>) or <strong>arm64</strong> support</li>
+<li>You want to lint on your machine <strong>without Docker</strong>: <a href="../install-native/">native mode</a> (beta) installs the linters you need on demand. Super-Linter needs a container engine</li>
+<li>You use <strong>GitLab, Azure Pipelines or Bitbucket</strong>, and want comments and fixes there</li>
+<li>You need <strong>SARIF</strong> output</li>
+<li>You want to <strong>adopt linting progressively</strong> on an existing project, with error thresholds</li>
+</ul>
+<h2 id="linters">Linters</h2>
+<p>Both embed the most common tools: ESLint, Prettier, Biome, Ruff, Pylint, Black, golangci-lint, ShellCheck, shfmt, RuboCop, Clippy, Checkstyle, Hadolint, mypy, actionlint, zizmor, TFLint, Trivy, Checkov, jscpd and many others.</p>
+<table>
+<thead>
+<tr>
+<th>Only in Super-Linter</th>
+<th>Only in MegaLinter (examples)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>commitlint, CoffeeScript (coffeelint), pre-commit, google-java-format, Rustfmt, scalafmt, textlint, GoReleaser check, renovate-config-validator, ASL Validator, Gitleaks</td>
+<td><strong>Languages</strong>: Bicep, Robot Framework, Salesforce, Raku, reStructuredText, Swift, VB.NET<br/><strong>Tools</strong>: PMD, detekt, Pyright, ty, Bandit, cppcheck, Roslynator, CSharpier<br/><strong>Security</strong>: Semgrep, Grype, Syft, OSV-Scanner, TruffleHog, Kingfisher, Secretlint, DevSkim, Kubescape<br/><strong>Documentation</strong>: CSpell, Typos, Vale, proselint, Lychee link checker</td>
+</tr>
+</tbody>
+</table>
+<p>The full list is in <a href="../supported-linters/">supported linters</a>. More linters can be added with <a href="../plugins/">plugins</a> in MegaLinter, and with pre-commit hooks in Super-Linter.</p>
+<h2 id="tools-megalinter-no-longer-ships">Tools MegaLinter no longer ships</h2>
+<p>MegaLinter <a href="../removed-linters/">removes tools</a> that are no longer maintained or that carry security risks. Super-Linter v9.0.0 still ships these ones:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Why MegaLinter removed it</th>
+<th>In MegaLinter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gitleaks</td>
+<td>Its author now only releases security patches, and moved to <a href="https://github.com/betterleaks/betterleaks">Betterleaks</a> (v10)</td>
+<td><a href="../descriptors/repository_betterleaks/">Betterleaks</a></td>
+</tr>
+<tr>
+<td>coffeelint</td>
+<td>CoffeeScript tooling is discontinued, and coffeelint can not skip excluded directories (v11). coffeelint itself still has releases</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<h2 id="image-sizes">Image sizes</h2>
+<p>More linters means bigger images. Compressed download size of the <code>linux/amd64</code> images:</p>
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Size</th>
+<th>Platforms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Super-Linter <code>slim</code> (no Rust, .NET nor PowerShell)</td>
+<td>1.4 GB</td>
+<td>amd64</td>
+</tr>
+<tr>
+<td>Super-Linter <code>standard</code></td>
+<td>1.9 GB</td>
+<td>amd64</td>
+</tr>
+<tr>
+<td>MegaLinter main image (all linters)</td>
+<td>3.3 GB</td>
+<td>amd64</td>
+</tr>
+<tr>
+<td>MegaLinter <code>cupcake</code> flavor (most common languages)</td>
+<td>2.3 GB</td>
+<td>amd64, arm64</td>
+</tr>
+<tr>
+<td>MegaLinter <code>python</code> flavor (example)</td>
+<td>1.4 GB</td>
+<td>amd64, arm64</td>
+</tr>
+<tr>
+<td>MegaLinter <code>ci_light</code> flavor</td>
+<td>0.7 GB</td>
+<td>amd64, arm64</td>
+</tr>
+</tbody>
+</table>
+<p>A <a href="../flavors/">flavor</a> matching your repository is usually the best choice with MegaLinter. You can also build a <a href="../custom-flavors/">custom flavor</a> with only the linters you use.</p>
+<p>We do not publish a run duration benchmark between the two tools, as it depends on your files and on the linters you enable.</p>
+<h2 id="fixes">Fixes</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Super-Linter</th>
+<th>MegaLinter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activation</td>
+<td>One <code>FIX_&lt;LANGUAGE&gt;</code> variable per linter</td>
+<td>One <a href="../config-apply-fixes/"><code>APPLY_FIXES</code></a> variable, for all or a list of linters</td>
+</tr>
+<tr>
+<td>Commit and push</td>
+<td>With your own workflow step (documented in its README)</td>
+<td>Included in the generated workflows, can also open a pull request</td>
+</tr>
+<tr>
+<td>Formatting errors</td>
+<td>Fail the run</td>
+<td>Warnings by default: set <code>FORMATTERS_DISABLE_ERRORS: false</code> to fail the run</td>
+</tr>
+<tr>
+<td>Azure Pipelines, Bitbucket</td>
+<td>With your own step</td>
+<td><a href="../reporters/UpdatedSourcesReporter/">Updated sources reporter</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="reports-and-ci-platforms">Reports and CI platforms</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Super-Linter</th>
+<th>MegaLinter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CI platforms</td>
+<td>GitHub Actions, GitLab documented, any runner of containers</td>
+<td><a href="../install-github/">GitHub</a>, <a href="../install-gitlab/">GitLab</a>, <a href="../install-azure/">Azure</a>, <a href="../install-bitbucket/">Bitbucket</a>, <a href="../install-jenkins/">Jenkins</a> and <a href="../install-assisted/">others</a></td>
+</tr>
+<tr>
+<td>Pull request comments</td>
+<td>GitHub</td>
+<td><a href="../reporters/GitHubCommentReporter/">GitHub</a>, <a href="../reporters/GitlabCommentReporter/">GitLab</a>, <a href="../reporters/AzureCommentReporter/">Azure</a>, <a href="../reporters/BitbucketCommentReporter/">Bitbucket</a></td>
+</tr>
+<tr>
+<td>Report files</td>
+<td>Markdown summary, linter outputs and JSON</td>
+<td><a href="../reporters/TextReporter/">Text</a>, <a href="../reporters/JsonReporter/">JSON</a>, <a href="../reporters/SarifReporter/">SARIF</a>, <a href="../reporters/TapReporter/">TAP</a>, <a href="../reporters/MarkdownSummaryReporter/">Markdown</a></td>
+</tr>
+<tr>
+<td>Other destinations</td>
+<td>None</td>
+<td><a href="../reporters/EmailReporter/">Email</a>, <a href="../reporters/ApiReporter/">API and webhooks</a> (with observability dashboards), <a href="../reporters/JiraReporter/">Jira</a></td>
+</tr>
+<tr>
+<td>Error counting</td>
+<td>Status per linter</td>
+<td>Number of errors and warnings per linter</td>
+</tr>
+</tbody>
+</table>
+<h2 id="configuration">Configuration</h2>
+<ul>
+<li><strong>Super-Linter</strong> is configured with environment variables, that you can share in an <code>.env</code> file</li>
+<li><strong>MegaLinter</strong> reads a <a href="../config-file/"><code>.mega-linter.yml</code></a> file with a JSON schema, which can <a href="../config-file/">extend a shared remote configuration</a>, and also accepts environment variables<ul>
+<li>Arguments, file filters and <a href="../config-linters/">blocking or non-blocking errors</a> can be set per language or linter</li>
+<li><code>DISABLE_ERRORS_IF_LESS_THAN</code> accepts existing errors without accepting new ones</li>
+<li>The <a href="../install-assisted/">assisted installation</a> generates the configuration and the workflow</li>
+</ul>
+</li>
+</ul>
 <h2 id="security">Security</h2>
-<p>MegaLinter <a href="../config-variables-security/">hides many environment variables</a> when calling the linters.</p>
-<p>That way you need to trust only MegaLinter core code with your secrets, not the 100+ embedded linters !</p>
-<h2 id="performance">Performance</h2>
 <ul>
-<li><a href="../flavors/">MegaLinter flavors</a> allow using smaller Docker images, reducing pull time.</li>
-<li>Thanks to Python multiprocessing, linters are run in parallel, which is much faster than Super-Linter's Bash script that runs all linters sequentially.</li>
-<li>When the linter allows it, call it once with N files, instead of calling it N times with one file.</li>
+<li>Both pin the versions of the tools they embed</li>
+<li><strong>MegaLinter</strong> <a href="../config-variables-security/">hides secret environment variables</a> from the linters it calls, so you do not need to trust all of them with your CI secrets</li>
+<li><strong>Super-Linter</strong> does not document such a filtering. It only has an <code>EXPORT_GITHUB_TOKEN</code> option about the GitHub token</li>
+<li><strong>Super-Linter</strong> publishes immutable releases, and attaches the list of the linter versions to each of them</li>
 </ul>
-<h2 id="more-languages-and-formats-linted">More languages and formats linted</h2>
-<ul>
-<li><strong>C</strong>, <strong>C++</strong>, <strong>Copy-Paste detection</strong>, <strong>Credentials</strong>, <strong>GraphQL</strong>, <strong>JSON &amp; YAML with JSON schemas</strong>, <strong>Markdown tables formatting</strong>, <strong>Puppet</strong>, <strong>reStructuredText</strong>, <strong>Rust</strong>, <strong>Scala</strong>, <strong>Spell checker</strong>, <strong>Swift</strong>, <strong>Visual Basic .NET</strong> …</li>
-</ul>
-<h2 id="automatically-apply-formatting-and-fixes">Automatically apply formatting and fixes</h2>
-<p>MegaLinter can <a href="../config-apply-fixes/">automatically apply fixes performed by linters</a> and push them to the same branch, or create a Pull Request that you can validate.</p>
-<p>This is pretty handy, especially for linter errors related to formatting (in that case, you don't have any manual update to perform)</p>
-<h2 id="run-locally">Run locally</h2>
-<p>MegaLinter can be run locally thanks to <a href="https://megalinter.io/mega-linter-runner/">mega-linter-runner</a>.</p>
-<h2 id="reports">Reports</h2>
-<h3 id="capabilities">Capabilities</h3>
-<ul>
-<li>Accuracy: Count the total number of errors, not only the number of files in error.</li>
-<li>Show linter version and applied filters for each linter processed.</li>
-<li>Reports stored as artifacts on GitHub Actions runs or other remote files<ul>
-<li>General log</li>
-<li>One report file by linter</li>
-</ul>
-</li>
-</ul>
-<h3 id="additional-reporters">Additional Reporters</h3>
-<ul>
-<li><a href="../reporters/ConsoleReporter/">Console</a></li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/ConsoleReporter.jpg?raw=true"><img alt="Screenshot" src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/ConsoleReporter.jpg?raw=true" /></a></p>
-<ul>
-<li><a href="../reporters/TextReporter/">Text files</a></li>
-<li><a href="../reporters/GitHubCommentReporter/">GitHub Pull Request comments</a></li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/GitHubCommentReporter.jpg?raw=true"><img alt="Screenshot" src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/GitHubCommentReporter.jpg?raw=true" /></a></p>
-<ul>
-<li><a href="../reporters/GitlabCommentReporter/">Gitlab Merge Request comments</a></li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/GitlabCommentReporter.jpg?raw=true"><img alt="Screenshot" src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/GitlabCommentReporter.jpg?raw=true" /></a></p>
-<ul>
-<li><a href="../docs/reporters/BitbucketCommentReporter/">Bitbucket Pull Request comments</a></li>
-</ul>
-<p><a class="glightbox" data-type="image" href="../docs/assets/images/BitbucketCommentReporter.png"><img alt="Screenshot" src="../docs/assets/images/BitbucketCommentReporter.png" /></a></p>
-<ul>
-<li><a href="../reporters/AzureCommentReporter/">Azure Pull Request comments</a></li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/AzureCommentReporter.jpg?raw=true"><img alt="Screenshot" src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/AzureCommentReporter.jpg?raw=true" /></a></p>
-<ul>
-<li><a href="../docs/reporters/MarkdownSummaryReporter/">Markdown Summary</a></li>
-</ul>
-<p><a class="glightbox" data-type="image" href="../docs/assets/images/MarkdownSummaryReporter_2.png"><img alt="Screenshot" src="../docs/assets/images/MarkdownSummaryReporter_2.png" /></a></p>
-<ul>
-<li><a href="../reporters/UpdatedSourcesReporter/">Updated sources</a></li>
-<li><a href="../reporters/EmailReporter/">Email</a></li>
-<li><a href="../reporters/FileIoReporter/">File.io</a></li>
-</ul>
-<h2 id="enhanced-configuration">Enhanced configuration</h2>
-<ul>
-<li>Assisted installation and configuration using a Yeoman generator and JSON schemas for the configuration file</li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/mega-linter-runner-generator.gif?raw=true"><img alt="Runner Install" src="https://github.com/oxsecurity/megalinter/blob/main/docs/assets/images/mega-linter-runner-generator.gif?raw=true" /></a></p>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/assisted-configuration.gif"><img alt="Assisted configuration" src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/assisted-configuration.gif" /></a></p>
-<ul>
-<li>Configure include and exclude regexes for a single language or linter: e.g., <code>JAVASCRIPT_FILTER_REGEX_INCLUDE (src)</code></li>
-<li>Configure additional CLI arguments for a linter: e.g., <code>JAVASCRIPT_ES_ARGUMENTS "--debug --env-info"</code></li>
-<li>Configure non-blocking errors for a single language or linter: e.g., <code>JAVASCRIPT_DISABLE_ERRORS</code></li>
-<li>Simplified languages and linters variables<ul>
-<li>ENABLE = list of languages and formats to apply lint on codebase (default: all)</li>
-<li>ENABLE_LINTERS = list of linters to apply lint on codebase (default: all)</li>
-<li>DISABLE = list of languages and formats to skip (default: none)</li>
-<li>DISABLE_LINTERS = list of linters to skip (default: none)</li>
-<li>Variables VALIDATE_XXX are still taken in account (but should not be used in association with ENABLE and DISABLE variables)</li>
-</ul>
-</li>
-</ul>
-<h2 id="enhanced-documentation">Enhanced documentation</h2>
-<ul>
-<li><a href="https://megalinter.io/">HTML documentation</a></li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_home.jpg"><img alt="HTML doc home" src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_home.jpg" /></a></p>
-<ul>
-<li>One page per linter documentation:<ul>
-<li><strong>All variables</strong> that can be used with this linter</li>
-<li>List of <strong>file extensions, names and filters</strong> applied by the linter</li>
-<li>Link to MegaLinter default linter configuration</li>
-<li>Link to linter website</li>
-<li>Link to official page explaining <strong>how to customize the linter rules</strong></li>
-<li>Link to official page explaining <strong>how to disable rules from source comments</strong></li>
-<li><strong>Examples</strong> of linter command line calls behind the hood</li>
-<li>Help command text</li>
-<li>Installation commands</li>
-</ul>
-</li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_linter.jpg"><img alt="HTML doc linter" src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_linter.jpg" /></a></p>
-<ul>
-<li>Installation links for related IDEs</li>
-</ul>
-<p><a class="glightbox" data-type="image" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_ide.jpg"><img alt="HTML doc IDE" src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/html_doc_ide.jpg" /></a></p>
-<ul>
-<li>README<ul>
-<li>Separate languages, formats, and tooling formats in the linters table</li>
-<li>Add logos for each descriptor</li>
-</ul>
-</li>
-</ul>
-<h2 id="plugin-management">Plugin management</h2>
-<p>For less commonly used linters, MegaLinter offers a plugin architecture so anyone can publish plugins.</p>
-<h2 id="simplify-architecture-and-evolutionary-maintenance">Simplify architecture and evolutionary maintenance</h2>
-<ul>
-<li>Refactoring runtime in Python, for easier handling than Bash thanks to <a href="https://github.com/oxsecurity/megalinter/tree/main/megalinter">classes</a> and Python modules</li>
-<li>Everything related to each linter is in a <a href="https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors">single descriptor YAML file</a><ul>
-<li>Easier ongoing maintenance</li>
-<li>Fewer conflicts to manage between PRs</li>
-<li>A few special cases require a <a href="https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors">Python linter class</a>)</li>
-</ul>
-</li>
-<li><a href="https://github.com/oxsecurity/megalinter/blob/main/megalinter/Linter.py">Default behaviors for all linters</a>, with the possibility to override parts of them for special cases</li>
-<li>Hierarchical architecture: Apply fixes and new behaviors to all linters with a single code update</li>
-<li>Documentation as code<ul>
-<li>Generate linters tables (ordered by type: language, format, and tooling format) and include them in the README. <a href="https://megalinter.io/supported-linters/">(see result)</a></li>
-<li>Generate one markdown file per linter, containing all configuration variables, information, and examples <a href="https://megalinter.io/descriptors/javascript_eslint/">(see examples)</a></li>
-</ul>
-</li>
-<li>Automatic generation of Dockerfiles using YAML descriptors, always using the linter's latest version<ul>
-<li>Dockerfile commands (FROM, ARG, ENV, COPY, RUN)</li>
-<li>APK packages (Linux)</li>
-<li>NPM packages (Node.js)</li>
-<li>PIP packages (Python)</li>
-<li>GEM packages (Ruby)</li>
-<li>Phive packages (PHP)</li>
-</ul>
-</li>
-<li>Have a centralized exclude list (node_modules, .rbenv, etc.)</li>
-</ul>
-<h2 id="improve-robustness-stability">Improve robustness &amp; stability</h2>
-<ul>
-<li>Test classes for each capability</li>
-<li>Test classes for each linter: automatic generation of test classes using <a href="https://github.com/oxsecurity/megalinter/blob/main/.automation/build.py">.automation/build.py</a></li>
-<li>Set up code coverage <a href="https://codecov.io/gh/oxsecurity/megalinter"><img alt="codecov" src="https://codecov.io/gh/oxsecurity/megalinter/branch/main/graph/badge.svg" /></a></li>
-<li>Development CI/CD<ul>
-<li>Validate multi-status on PR inside each PR (posted from step "Run against all code base")</li>
-<li>Run test classes and code coverage with pytest during validation GitHub Action</li>
-<li>Validate descriptor YML files with json schema during build</li>
-<li>Automated job to upgrade linters to their latest stable version</li>
-</ul>
-</li>
-</ul>
+<h2 id="working-with-coding-agents">Working with coding agents</h2>
+<p>MegaLinter provides <a href="../coding-agents/">agent skills</a> to set it up, run it and fix its errors, an <a href="../llm-advisor/">LLM advisor</a> that suggests fixes, and fix guidance on linter pages. Super-Linter has no equivalent.</p>
+<h2 id="switch-from-super-linter">Switch from Super-Linter</h2>
+<p>Run the <a href="../install-assisted/">assisted installation</a>: it generates the workflow and the configuration file.</p>
+<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner<span class="w"> </span>--install
+</code></pre></div>
+<!-- MAJOR-RELEASE-IMPACTED -->
+<p>You can also replace <code>super-linter/super-linter@v9</code> by <code>oxsecurity/megalinter@v10</code> in your workflow, then check your variables:</p>
+<table>
+<thead>
+<tr>
+<th>Super-Linter</th>
+<th>MegaLinter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VALIDATE_ALL_CODEBASE</code>, <code>DEFAULT_BRANCH</code>, <code>FILTER_REGEX_*</code>, <code>LINTER_RULES_PATH</code></td>
+<td>Same names</td>
+</tr>
+<tr>
+<td><code>VALIDATE_&lt;LANGUAGE&gt;</code></td>
+<td>Still read when the name is the same (ex: <code>VALIDATE_PYTHON_RUFF</code>). <a href="../config-activation/"><code>ENABLE</code> and <code>DISABLE</code></a> are recommended</td>
+</tr>
+<tr>
+<td><code>VALIDATE_GITHUB_ACTIONS</code>, <code>VALIDATE_SHELL_SHFMT</code> and other keys that differ</td>
+<td>Use the <a href="../supported-linters/">MegaLinter linter keys</a> (ex: <code>ACTION_ACTIONLINT</code>, <code>BASH_SHFMT</code>)</td>
+</tr>
+<tr>
+<td><code>FIX_&lt;LANGUAGE&gt;</code></td>
+<td>Not read: use <a href="../config-apply-fixes/"><code>APPLY_FIXES</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>Expect different results on the first run: linters, default rules and configuration file names are not all the same.</p>
+<p>See also the <a href="../comparisons/">comparisons with other tools</a>.</p>
 
 
 
@@ -13307,7 +13661,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../badge/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Badge">
+          <a href="../comparisons/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -13317,20 +13671,20 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Badge
+                Overview
               </div>
             </div>
           </a>
         
         
           
-          <a href="../frequently-asked-questions/" class="md-footer__link md-footer__link--next" aria-label="Next: FAQ">
+          <a href="../mega-linter-vs-pre-commit/" class="md-footer__link md-footer__link--next" aria-label="Next: MegaLinter vs pre-commit and prek">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                FAQ
+                MegaLinter vs pre-commit and prek
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -28,6 +28,9 @@
         <loc>https://megalinter.io/beta/coding-agents/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/comparisons/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/config-activation/</loc>
       </url>
       <url>
@@ -1117,7 +1120,31 @@
         <loc>https://megalinter.io/beta/mega-linter-runner/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/mega-linter-vs-codacy/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/mega-linter-vs-coderabbit/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/mega-linter-vs-deepsource/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/mega-linter-vs-pre-commit/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/mega-linter-vs-qlty/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/mega-linter-vs-reviewdog/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/mega-linter-vs-sonarqube/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/mega-linter-vs-super-linter/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/mega-linter-vs-trunk/</loc>
       </url>
       <url>
         <loc>https://megalinter.io/beta/observability/</loc>
