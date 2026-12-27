@@ -591,16 +591,8 @@ class ApprovalTest(GitRepositoryTestCase):
         )
         self.assertIn("2 linter(s) skipped", hook_message)
         self.assertIn("\nNot run: PYTHON_BANDIT, PYTHON_PYLINT\n", hook_message)
-        arguments = SimpleNamespace(
-            input=self.workspace, hooks=[], force=False, runtimes=None
-        )
-        with (
-            mock.patch.object(cli, "command_install_linters"),
-            mock.patch.object(cli.sys, "stdin") as stdin,
-            mock.patch.object(logging, "warning") as warning,
-        ):
-            stdin.isatty.return_value = False
-            cli.command_install_hooks(arguments)
+        with mock.patch.object(logging, "warning") as warning:
+            self.install_hooks_without_terminal()
         install_message = warning.call_args.args[0]
         for message in (hook_message, install_message):
             with self.subTest(message=message):
