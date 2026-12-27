@@ -286,9 +286,19 @@ export const optionsDefinition = optionator.default({
         "and the git hooks run the linters able to execute its code. Asked again when its configuration changes. Interactive terminals only.",
     },
     {
+      option: "always-approve-repo",
+      type: "Boolean",
+      description:
+        "[beta] DANGEROUS. Use everything the MegaLinter configuration of the current repository asks for (commands, plugins, executables, remote configuration, servers), whatever it becomes: " +
+        "any future commit, including one from the branch or pull request of somebody else, can then run code on this machine without a question. " +
+        "Alone: stored on this machine for this folder, after a confirmation in an interactive terminal, until --revoke-repo. " +
+        "With --native: for this run only, nothing is stored or asked (CI). Never use it in CI on pull requests from forks. No effect with Docker. Prefer --approve-repo.",
+    },
+    {
       option: "revoke-repo",
       type: "Boolean",
-      description: "[beta] Remove the approval given with --approve-repo.",
+      description:
+        "[beta] Remove the approval given with --approve-repo or --always-approve-repo.",
     },
     {
       option: "doctor",

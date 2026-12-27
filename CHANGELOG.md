@@ -47,6 +47,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Docker runs without `NATIVE_LINTERS` now suggest trying it: hide this with `NATIVE_SUGGESTIONS: false`
   - **Git hooks** (native mode), without the pre-commit framework: `npx mega-linter-runner@beta --install-hooks` checks only your staged changes, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
     - Linters able to run code of the repository are skipped until you approve it with `--approve-repo`
+    - The approval is **kept when only comments, timeouts or error thresholds change** in `.mega-linter.yml` ([#10209](https://github.com/oxsecurity/megalinter/issues/10209)), see [Approve a repository](https://megalinter.io/latest/install-native/#approve-a-repository). Repositories already approved with the beta must be **approved once more**
+    - **`--always-approve-repo`** (**dangerous**) never asks again, whatever the configuration becomes: any future commit can run code on your machine. With `--native`, it applies to one run, for CI. See [the risks](https://megalinter.io/latest/install-native/#always-approve-a-repository)
     - [pre-commit](https://megalinter.io/latest/install-native/#pre-commit-hook) users get the `megalinter-native-*` hooks
   - **Smaller Docker images**, compressed linux/amd64 download compared with v10.2.0:
 
@@ -203,7 +205,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - mega-linter-runner
 
   - **Native mode commands**: `--native`, `--native-setup`, `--install-linters`, `--uninstall-linters`, `--list-linters`, `--doctor`, `--prune-cache`
-  - **Git hooks commands**: `--install-hooks`, `--uninstall-hooks`, `--approve-repo`, `--revoke-repo`
+  - **Git hooks commands**: `--install-hooks`, `--uninstall-hooks`, `--approve-repo`, `--always-approve-repo`, `--revoke-repo`
   - New **`--sarif`** option, and **`--check-plugin`** for plugin authors
   - **`--install`** now writes files that pass MegaLinter on the first run, with third-party actions pinned to a commit SHA ([#9760](https://github.com/oxsecurity/megalinter/issues/9760))
   - **`--custom-flavor-setup --no-prompt`** no longer asks anything
