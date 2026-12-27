@@ -64,7 +64,9 @@ def list_flavor_linters(linters_init_params=None, flavor_id="all"):
 
 
 # List unique linter
-def list_linters_by_name(linters_init_params=None, linter_names=[]):
+def list_linters_by_name(linters_init_params=None, linter_names=None):
+    if linter_names is None:
+        linter_names = []
     # Only parse descriptors that can contain the requested linters: a linter name
     # always starts with its descriptor id (convention also relied upon by
     # build_linter), so instantiating the 100+ other linters would be wasted time
