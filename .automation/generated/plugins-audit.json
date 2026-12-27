@@ -2094,6 +2094,254 @@
       "required_missing": [],
       "status": "incomplete"
     },
+    "ryl": {
+      "changed_at": "2026-12-27",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "YAML",
+        "descriptor_type": "format",
+        "file_extensions": [
+          ".yml",
+          ".yaml"
+        ],
+        "install": {
+          "dockerfile": [
+            "RUN python3 -m venv /venvs/ryl && \\\n    /venvs/ryl/bin/pip install --no-cache-dir --only-binary :all: ryl==0.31.0 && \\\n    ln -sf /venvs/ryl/bin/ryl /usr/local/bin/ryl"
+          ]
+        },
+        "linters": [
+          {
+            "active_only_if_file_found": [
+              ".ryl.toml",
+              "ryl.toml",
+              ".yamllint",
+              ".yamllint.yaml",
+              ".yamllint.yml"
+            ],
+            "can_output_sarif": true,
+            "cli_lint_errors_count": "regex_count",
+            "cli_lint_errors_regex": "(?m)^.+?:\\d+:\\d+: \\[error\\] ",
+            "cli_lint_extra_args": [
+              "check",
+              "--output-format",
+              "parsable"
+            ],
+            "cli_lint_fix_arg_name": "--fix",
+            "cli_lint_mode": "list_of_files",
+            "cli_lint_warnings_count": "regex_count",
+            "cli_lint_warnings_regex": "(?m)^.+?:\\d+:\\d+: \\[warning\\] ",
+            "examples": [
+              "ryl check myfile.yaml",
+              "ryl check --fix myfile.yaml"
+            ],
+            "ide": {
+              "vscode": [
+                {
+                  "name": "ryl",
+                  "url": "https://marketplace.visualstudio.com/items?itemName=owenlamont.ryl"
+                }
+              ]
+            },
+            "linter_name": "ryl",
+            "linter_repo": "https://github.com/owenlamont/ryl",
+            "linter_rules_configuration_url": "https://ryl-docs.pages.dev/getting-started/quickstart/",
+            "linter_rules_ignore_config_url": "https://ryl-docs.pages.dev/file-ignores/",
+            "linter_rules_inline_disable_url": "https://ryl-docs.pages.dev/directives/",
+            "linter_rules_url": "https://ryl-docs.pages.dev/rules/",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 5,
+            "linter_text": "**ryl** is a fast YAML linter written in Rust. `APPLY_FIXES` applies its safe fixes.\n\nryl enables no rules by default, so this linter runs only where MegaLinter finds a ryl config file.",
+            "linter_url": "https://ryl-docs.pages.dev/",
+            "native_install": {
+              "method": "pip",
+              "packages": [
+                "ryl==0.31.0"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "python",
+                  "version": ">=3.11"
+                }
+              ],
+              "unsupported": {
+                "darwin/amd64": "ryl publishes no prebuilt binary for Intel Macs. Use Docker."
+              }
+            },
+            "sarif_text_levels": {
+              "error": "error",
+              "warning": "warning"
+            },
+            "sarif_text_regex": "^(?P<path>.+?):(?P<line>\\d+):(?P<column>\\d+): \\[(?P<severity>error|warning)\\] (?P<message>.+?)(?: \\((?P<rule>[a-z-]+)\\)(?:; help: .+)?)?$",
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          },
+          {
+            "active_only_if_file_found": [
+              ".ryl.toml",
+              "ryl.toml",
+              ".yamllint",
+              ".yamllint.yaml",
+              ".yamllint.yml"
+            ],
+            "can_output_sarif": true,
+            "cli_lint_errors_count": "regex_count",
+            "cli_lint_errors_regex": "(?m)^.+?:\\d+:\\d+: \\[error\\] ",
+            "cli_lint_extra_args": [
+              "format",
+              "--check",
+              "--output-format",
+              "parsable"
+            ],
+            "cli_lint_fix_remove_args": [
+              "--check"
+            ],
+            "cli_lint_mode": "list_of_files",
+            "examples": [
+              "ryl format --check myfile.yaml",
+              "ryl format myfile.yaml"
+            ],
+            "ide": {
+              "vscode": [
+                {
+                  "name": "ryl",
+                  "url": "https://marketplace.visualstudio.com/items?itemName=owenlamont.ryl"
+                }
+              ]
+            },
+            "is_formatter": true,
+            "linter_name": "ryl",
+            "linter_repo": "https://github.com/owenlamont/ryl",
+            "linter_rules_configuration_url": "https://ryl-docs.pages.dev/formatter/",
+            "linter_rules_ignore_config_url": "https://ryl-docs.pages.dev/file-ignores/",
+            "linter_rules_inline_disable_url": "https://ryl-docs.pages.dev/directives/#formatter-only-suppression",
+            "linter_rules_url": "https://ryl-docs.pages.dev/formatter/",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 5,
+            "linter_text": "**ryl format** is ryl's YAML formatter. `APPLY_FIXES` rewrites the files; otherwise it lists those it would change.",
+            "linter_url": "https://ryl-docs.pages.dev/",
+            "name": "YAML_RYL_FORMAT",
+            "native_install": {
+              "method": "pip",
+              "packages": [
+                "ryl==0.31.0"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "python",
+                  "version": ">=3.11"
+                }
+              ],
+              "unsupported": {
+                "darwin/amd64": "ryl publishes no prebuilt binary for Intel Macs. Use Docker."
+              }
+            },
+            "sarif_text_levels": {
+              "error": "error",
+              "warning": "warning"
+            },
+            "sarif_text_regex": "^(?P<path>.+?):(?P<line>\\d+):(?P<column>\\d+): \\[(?P<severity>error|warning)\\] (?P<message>.+?)(?: \\((?P<rule>[a-z-]+)\\)(?:; help: .+)?)?$",
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          }
+        ]
+      },
+      "descriptor_id": "YAML",
+      "descriptor_sha256": "1f891e71331961d7e899215771bbd1a53d11a4ff178cc3a785590d5daacd48e8",
+      "descriptor_url": "https://raw.githubusercontent.com/owenlamont/ryl/main/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml",
+      "errors": [],
+      "flags": [
+        "moving_url"
+      ],
+      "install_findings": [],
+      "last_success_at": "2026-12-27",
+      "linters": {
+        "YAML_RYL": {
+          "linter_name": "ryl",
+          "linter_url": "https://ryl-docs.pages.dev/",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "partial",
+            "unsupported": {
+              "darwin/amd64": "ryl publishes no prebuilt binary for Intel Macs. Use Docker."
+            }
+          },
+          "recommended_missing": [
+            "linter_icon_png_url",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "text"
+        },
+        "YAML_RYL_FORMAT": {
+          "linter_name": "ryl",
+          "linter_url": "https://ryl-docs.pages.dev/",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "partial",
+            "unsupported": {
+              "darwin/amd64": "ryl publishes no prebuilt binary for Intel Macs. Use Docker."
+            }
+          },
+          "recommended_missing": [
+            "linter_icon_png_url",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "text"
+        }
+      },
+      "lock": "none",
+      "name": "ryl",
+      "pinned_url": "https://raw.githubusercontent.com/owenlamont/ryl/995250b47c90a8da2eada2f2076a0b2445c50f00/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml",
+      "raw_url": "https://raw.githubusercontent.com/owenlamont/ryl/main/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml",
+      "repository": "owenlamont/ryl",
+      "repository_info": {
+        "archived": false,
+        "created_at": "2025-08-19",
+        "inactive_since": null,
+        "license": "MIT",
+        "name": "owenlamont/ryl",
+        "owner_created_at": "2015-05-30",
+        "owner_type": "User",
+        "scorecard": false
+      },
+      "required_missing": [],
+      "status": "ok"
+    },
     "salt-lint": {
       "changed_at": "2026-12-24",
       "descriptor": {
