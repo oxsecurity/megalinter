@@ -4,9 +4,8 @@
 mike publishes only the HTML pages. This script adds a commit to the local gh-pages branch, after
 "mike deploy <version>" and before the push:
 
-- docs/**/*.md next to the HTML pages, and llms.txt with links to this version
-- llms.txt at the root of the site. It describes the latest release, or this version as long as
-  no release has published its Markdown pages
+- docs/**/*.md next to the HTML pages
+- llms.txt at the root of the site, for beta only, as it links to the beta pages
 
 Usage: python .automation/publish_docs_markdown.py <version>
 """
@@ -18,20 +17,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-from generate_llms_txt import DOC_URL, DOCS_DIR, OUTPUT_PATH
+from generate_llms_txt import DOCS_DIR, OUTPUT_PATH
 
 BRANCH = "refs/heads/gh-pages"
-RELEASE_VERSION = "latest"
-
-
-def is_root_version(version: str) -> bool:
-    if version == RELEASE_VERSION:
-        return True
-    release_llms_txt = f"{BRANCH}:{RELEASE_VERSION}/llms.txt"
-    result = subprocess.run(
-        ["git", "cat-file", "-e", release_llms_txt], capture_output=True, check=False
-    )
-    return result.returncode != 0
+# llms.txt links to the pages of this version
+ROOT_VERSION = "beta"
 
 
 def list_files(version: str) -> dict[str, bytes]:
@@ -40,13 +30,8 @@ def list_files(version: str) -> dict[str, bytes]:
         f"{version}/{path.relative_to(docs_dir).as_posix()}": path.read_bytes()
         for path in sorted(docs_dir.rglob("*.md"))
     }
-    version_url = DOC_URL.replace(f"/{RELEASE_VERSION}/", f"/{version}/")
-    llms_txt = (
-        Path(OUTPUT_PATH).read_bytes().replace(DOC_URL.encode(), version_url.encode())
-    )
-    files[f"{version}/llms.txt"] = llms_txt
-    if is_root_version(version):
-        files["llms.txt"] = llms_txt
+    if version == ROOT_VERSION:
+        files["llms.txt"] = Path(OUTPUT_PATH).read_bytes()
     return files
 
 

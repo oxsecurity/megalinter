@@ -16,7 +16,7 @@ All markdown files must be Zensical-compliant:
 `docs/llms.txt` is the map of the documentation for LLMs. `.automation/generate_llms_txt.py` generates it from the menu of `mkdocs.yml` and the `description` of each page: never edit it by hand.
 
 - **Page added, renamed, moved or removed, or `title`/`description` changed**: update the menu of `mkdocs.yml`, run `python .automation/generate_llms_txt.py`, and commit `docs/llms.txt` in the same pull request. `make megalinter-build` runs it too, and the `Check documentation generation` job fails when the file is not up to date
-- **Its links are Markdown pages of the site**, not of GitHub: `.automation/publish_docs_markdown.py` adds the `.md` pages next to the HTML ones after each `mike deploy`, and `llms.txt` at the root of the site. Write the links between pages as relative `.md` paths, so that agents can follow them
+- **Its links are always the beta Markdown pages of the site**, the most up to date, never `latest` nor GitHub: `.automation/publish_docs_markdown.py` adds the `.md` pages next to the HTML ones after each `mike deploy`, and the beta deployment also publishes `llms.txt` at the root of the site. Write the links between pages as relative `.md` paths, so that agents can follow them
 - **New page**: always give it a `description` in its front matter, as it is the text that LLMs read to choose a page
 - **Change of what MegaLinter is or how it is recommended** (license, native mode, Docker, installation command): update `INTRODUCTION` in the script
 

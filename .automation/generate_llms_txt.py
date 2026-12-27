@@ -18,7 +18,8 @@ import yaml
 REPO_HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS_DIR = os.path.join(REPO_HOME, "docs")
 OUTPUT_PATH = os.path.join(DOCS_DIR, "llms.txt")
-DOC_URL = "https://megalinter.io/latest/"
+# Always beta: these pages are the most up to date
+DOC_URL = "https://megalinter.io/beta/"
 MAIN_SECTION = "Main pages"
 # Entries of the menu that a LLM can skip when it needs a shorter context
 OPTIONAL_ENTRIES = (
@@ -47,7 +48,9 @@ GitLab CI, Azure Pipelines, Bitbucket Pipelines, Jenkins and others
 - Its configuration is in the file `.mega-linter.yml`, at the root of the repository
 - Source code: <https://github.com/oxsecurity/megalinter>
 
-The links below are Markdown pages. Each page also exists in HTML: replace `.md` with `/` at the end of its URL.
+The links below are Markdown pages of the beta version, the most up to date. \
+They can describe features newer than the latest release: for the released version, replace `/beta/` with `/latest/`. \
+Each page also exists in HTML: replace `.md` with `/` at the end of its URL.
 """
 
 

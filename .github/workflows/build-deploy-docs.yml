@@ -38,7 +38,7 @@ jobs:
           git config --global user.name megalinter-bot
           git config --global user.email 129584137+megalinter-bot@users.noreply.github.com
       - run: mike deploy beta
-      - name: Add the Markdown pages for coding agents
+      - name: Add the Markdown pages for coding agents, and llms.txt at the root of the site
         run: python .automation/publish_docs_markdown.py beta
       - run: git push origin gh-pages
 

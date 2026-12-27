@@ -420,7 +420,7 @@ jobs:
           mike delete "${MAJOR}" || true
           mike deploy "${MAJOR}"
           mike deploy latest "${STEPS_VERSION_OUTPUTS_CVERSION}"
-          # Markdown pages for coding agents, and llms.txt at the root of the site
+          # Markdown pages for coding agents
           python .automation/publish_docs_markdown.py latest
           git push origin gh-pages
         env:
