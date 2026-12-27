@@ -1,6 +1,7 @@
 # Calls of the gh command line. Not named github: this folder is in the path of the unit tests,
 # where it would replace PyGithub
 import json
+import shutil
 import subprocess
 import time
 
@@ -8,8 +9,10 @@ import time
 TRANSIENT = ("HTTP 5", "timeout", "timed out", "connection", "EOF", "TLS")
 
 
-def run(command, cwd=None, check=True, retries=4, input_text=None):
+def run(command, cwd=None, check=True, retries=4, input_text=None, before_retry=None):
     for attempt in range(retries):
+        if attempt and before_retry:
+            before_retry()
         result = subprocess.run(
             command,
             cwd=cwd,
@@ -63,4 +66,8 @@ def wait_run(repository, query, matches, timeout, appear_timeout=300):
 
 
 def download_artifacts(repository, run_id, folder):
-    gh("run", "download", str(run_id), "-R", repository, "-D", folder)
+    # gh never overwrites a file: a retry after a partial download needs an empty folder
+    gh(
+        *["run", "download", str(run_id), "-R", repository, "-D", folder],
+        before_retry=lambda: shutil.rmtree(folder, ignore_errors=True),
+    )

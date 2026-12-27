@@ -31,7 +31,7 @@ Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves.
 - **features**: report files, SARIF accepted by GitHub code scanning, fixes, filters, blocking rules and thresholds, `PRE_COMMANDS` and `POST_COMMANDS`, masked secrets, local and remote `EXTENDS`, plugins, `--prerun`, options of `mega-linter-runner`, `--linter`, podman
 - **native**: `--doctor`, `--prerun`, `--native-setup`, lint, fixes, trusted and untrusted commands, install and uninstall of a linter, and the git hooks of `--install-hooks`
 - **configuration**: the documented options that change what is checked, displayed or written, the folders, and the mistakes of a user. A mistake must give a message that names the option, never a Python traceback
-- **edge-cases**: names of files with spaces, accents, emoji, quotes or a leading dash, links, empty and very long files, in Docker and in native mode, on all the files and on the changed ones
+- **edge-cases**: names of files with spaces, accents, emoji, quotes or a leading dash, links, notebooks, empty and very long files, in Docker and in native mode, on all the files and on the changed ones
 - **options**: the options of `mega-linter-runner` and the settings of native mode that no other scenario uses. Folders, containers, owner of the files, mistakes refused with a message, and the upload of the dashboards to four fake providers. In native mode: a home folder with a space and an accent, three runs started together, the cache of the results, a computer without any runtime, no network, and the variables given to the linters
 - **merge-requests**: the comments of GitLab, Azure Repos and Bitbucket on fake servers that keep them. One comment, on the right merge request, updated by the next run, and no crash when the server refuses. Then the answer of each LLM provider. No token in the logs
 - **reporters**: what the API, webhook, Redis, email, File.io and Jira reporters and the LLM Advisor send, received by fake endpoints
@@ -91,7 +91,11 @@ The scenarios run on published versions. A check of something that is not releas
 
 Once the fix is in the tested version, make the check strict and remove the line.
 
-None today. Add a table with the finding, its issue, and the check to make strict.
+| Finding                                                                                           | Issue  | Check to make strict                                                           |
+|---------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|
+| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763  | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
+| In the images with ansible-lint, black skips the notebooks                                        | #10197 | `EDGE-NOTEBOOK` in `edge_cases.py`                                             |
+| black counts one error by cell of a notebook, instead of one by file                              | #10198 | `EDGE-NOTEBOOK` in `edge_cases.py`                                             |
 
 ## Expected behaviors
 
@@ -105,6 +109,10 @@ They can look like bugs. Never open an issue for them, and add here the ones the
 - The server of GitLab gives two numbers to a merge request. `merge-requests` uses different ones, with another merge request that has the wrong number: with the same value for both, the bug of #10144 would stay invisible
 - With `LLM_ADVISOR_ENABLED: true` and no API key, the LLM Advisor is disabled without any message: every generated workflow defines this variable, most of the repositories have no key
 - With read-only sources, ruff fails because it writes its cache there: it is not a bug of MegaLinter
+- Fewer findings than `v10.2.0` with the same version of the tool, checked on 2026-12-27: osv-scanner skips the excluded `.wireit` folders of the fixtures (#9758), prettier names the same 42 files but `v10.2.0` counted 84 errors (#10165), and pyright resolved `click` and `sqlalchemy` only because MegaLinter installed langchain, which it no longer does
+- `heavy-native-*` durations depend on the runner: two runners with the same CPU model gave 40 s and 50 s for the same version. Before calling a slower run a regression, install both versions on **one** runner and alternate them (on 2026-12-27: no difference)
+- The unchanged run of the heavy repository stays long: black checks then compares again the files with errors, which are never in the results cache
+- "No linter found anything less" is not enough: also compare the number of files the tool says it read in Docker and in native mode, a skipped file is silent
 - The report folder holds the configuration generated for some linters, even when every reporter is disabled
 - Native installs give `uv` only the variables that MegaLinter allows: `UV_CACHE_DIR` needs `NATIVE_ENV_ALLOWLIST`, otherwise an "offline" install succeeds from the usual cache
 - The log names the broken links that MegaLinter leaves out: check what the linters receive, not the whole log

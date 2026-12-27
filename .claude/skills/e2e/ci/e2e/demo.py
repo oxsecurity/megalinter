@@ -27,12 +27,33 @@ DEMO_FILES = {
     "src/totals.py": UNFIXABLE_PYTHON,
 }
 
+# The files of DEMO_FILES where each linter finds its problems
+PROBLEM_FILES = {
+    "BASH_SHELLCHECK": ["scripts/deploy.sh"],
+    "MARKDOWN_MARKDOWNLINT": ["README.md"],
+    "PYTHON_BLACK": ["src/app.py"],
+    "PYTHON_RUFF": ["src/app.py", "src/totals.py"],
+    "YAML_YAMLLINT": ["config/settings.yml"],
+}
+
 CLEAN_FILES = {
     "README.md": "# Demo project\n\nSources of the MegaLinter e2e scenarios.\n",
     "config/settings.yml": "---\nserver:\n  host: localhost\n",
     "scripts/deploy.sh": '#!/usr/bin/env bash\ntarget="$1"\ncp build/* "$target"\n',
     "src/app.py": FIXED_PYTHON,
 }
+
+
+# The linters whose findings are not in the files that have the problems. A failure that could
+# not be read is given to a file that has nothing to do with it
+def misplaced_findings(linters):
+    misplaced = {}
+    for name, expected in PROBLEM_FILES.items():
+        findings = linters.get(name, {}).get("findings") or []
+        files = sorted({str(finding.get("file")) for finding in findings})
+        if files != expected:
+            misplaced[name] = files
+    return misplaced
 
 
 def yaml_list(name, values):
