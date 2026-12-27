@@ -1141,6 +1141,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Post-commands
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -1156,6 +1173,37 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reports-are-not-ready-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reports are not ready yet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -12986,6 +13034,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -12997,6 +13050,25 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reports-are-not-ready-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reports are not ready yet
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -13025,6 +13097,24 @@
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm run test</span>
 <span class="w">    </span><span class="nt">cwd</span><span class="p">:</span><span class="w"> </span><span class="s">"workspace"</span><span class="w">   </span><span class="c1"># Will be run at the root of the workspace (usually your repository root)</span>
 <span class="w">    </span><span class="nt">continue_if_failed</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span><span class="w">  </span><span class="c1"># Will stop the process if the command fails (return code &gt; 0)</span>
+</code></pre></div>
+<h2 id="reports-are-not-ready-yet">Reports are not ready yet</h2>
+<p>Post-commands run after the linters, but <strong>before</strong> MegaLinter writes the reports of the whole run. The files that they modify are part of the <a href="../reporters/UpdatedSourcesReporter/">updated sources</a> and of the <a href="../config-apply-fixes/">applied fixes</a>, so MegaLinter needs their result first.</p>
+<p>State of the report folder when post-commands run:</p>
+<ul>
+<li><strong>Available</strong>: the files written linter by linter, such as the logs in <code>linters_logs/</code> (<a href="../reporters/TextReporter/">Text reporter</a>)</li>
+<li><strong>Not written yet</strong>: the <a href="../reporters/JsonReporter/">JSON report</a>, the merged <a href="../reporters/SarifReporter/">SARIF report</a>, the <a href="../reporters/MarkdownSummaryReporter/">Markdown summary</a> and the <a href="../reporters/UpdatedSourcesReporter/">updated sources</a>. Comments on pull requests are not posted yet either</li>
+</ul>
+<p>If the report folder is kept between two runs, a post-command can read the report <strong>of the previous run</strong> without any error. Set <code>CLEAR_REPORT_FOLDER: true</code> to empty the folder at the start of each run.</p>
+<p>To use the reports, for example to send <code>mega-linter-report.json</code> somewhere or to count the errors, add a step <strong>after</strong> MegaLinter in your CI job. Example with GitHub Actions:</p>
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MegaLinter</span>
+<span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oxsecurity/megalinter@v10</span>
+<span class="w">        </span><span class="nt">env</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">JSON_REPORTER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Use the JSON report</span>
+<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">success() || failure()</span><span class="w"> </span><span class="c1"># Also when MegaLinter found errors</span>
+<span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jq '.linters[] | {name, total_number_errors}' megalinter-reports/mega-linter-report.json</span>
 </code></pre></div>
 
 
