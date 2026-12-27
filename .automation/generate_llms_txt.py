@@ -2,6 +2,7 @@
 """Generate docs/llms.txt (https://llmstxt.org), the map of the documentation for LLMs.
 
 The pages come from the menu of mkdocs.yml, and their descriptions from their front matter.
+The links are the Markdown pages, published on the site by publish_docs_markdown.py.
 Run with --check to fail, without writing anything, when docs/llms.txt is not up to date.
 """
 
@@ -35,14 +36,18 @@ OPTIONAL_ENTRIES = (
 
 INTRODUCTION = """# MegaLinter
 
-> MegaLinter is a free and open source tool (AGPL-3.0) that runs more than 100 linters, formatters and security scanners on a whole repository, in CI jobs or on a machine.
+> MegaLinter is a free and open source tool (AGPL-3.0) that runs more than 100 linters, \
+formatters and security scanners on a whole repository, in CI jobs or on a machine.
 
-- **In CI jobs**, MegaLinter is recommended with its Docker images: GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines, Jenkins and others
+- **In CI jobs**, MegaLinter is recommended with its Docker images: GitHub Actions, \
+GitLab CI, Azure Pipelines, Bitbucket Pipelines, Jenkins and others
 - **On a machine**, it is recommended in native mode (beta), without Docker: the linters are installed on demand
 - It has no server: everything runs on the machine of the user or in their own CI
 - To set it up in a repository: `npx mega-linter-runner --install`
 - Its configuration is in the file `.mega-linter.yml`, at the root of the repository
 - Source code: <https://github.com/oxsecurity/megalinter>
+
+The links below are Markdown pages. Each page also exists in HTML: replace `.md` with `/` at the end of its URL.
 """
 
 
@@ -74,11 +79,6 @@ def read_description(page: str) -> str:
     return description[1].strip().strip("\"'") if description else ""
 
 
-def build_page_url(page: str) -> str:
-    path = re.sub(r"(^|/)index\.md$", r"\1", page)
-    return DOC_URL + re.sub(r"\.md$", "/", path)
-
-
 def build_llms_txt() -> str:
     with open(os.path.join(REPO_HOME, "mkdocs.yml"), encoding="utf-8") as file:
         nav = yaml.load(file, MkdocsLoader)["nav"]  # nosec B506
@@ -92,7 +92,7 @@ def build_llms_txt() -> str:
         # Linters have the same name in several languages
         label = f"{parents[-1]}: {title}" if len(parents) > 2 else title
         description = read_description(page)
-        line = f"- [{label}]({build_page_url(page)})"
+        line = f"- [{label}]({DOC_URL}{page})"
         if description:
             line += f": {description}"
         if (parents[0] if parents else title) in OPTIONAL_ENTRIES:

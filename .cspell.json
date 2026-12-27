@@ -546,6 +546,7 @@
         "qlty",
         "coderabbit",
         "deepsource",
+        "opengrep",
         "reviewdog",
         "gerrit",
         "gitea",
