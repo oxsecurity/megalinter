@@ -367,7 +367,7 @@ ARG SCALA_COURSIER_VERSION=2.1.27
 # renovate: datasource=pypi depName=snakemake
 ARG PIP_SNAKEMAKE_VERSION=9.27.2
 # renovate: datasource=pypi depName=snakefmt
-ARG PIP_SNAKEFMT_VERSION=2.1.0
+ARG PIP_SNAKEFMT_VERSION=2.1.1
 # renovate: datasource=npm depName=cspell
 ARG NPM_CSPELL_VERSION=10.7.0
 # renovate: datasource=pypi depName=proselint
