@@ -313,6 +313,9 @@ export class NativeRunner {
       return [
         "setup",
         ...(keys.length > 0 ? ["--linters", keys.join(",")] : []),
+        ...(keys.length > 0 && options.nativeSetupReplace === true
+          ? ["--replace"]
+          : []),
         ...common,
       ];
     }

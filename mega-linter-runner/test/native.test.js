@@ -460,6 +460,15 @@ describe("mega-linter-runner native mode", () => {
           "never",
         ],
       );
+      assert.deepStrictEqual(
+        runner.buildArguments({
+          nativeSetup: true,
+          nativeSetupReplace: true,
+          _: ["GO_REVIVE"],
+          path: "/work",
+        }),
+        ["setup", "--linters", "GO_REVIVE", "--replace", "--input", path.resolve("/work")],
+      );
     });
   });
 

@@ -97,9 +97,14 @@ def build_parser():
         default=None,
         help=(
             "Comma separated linter keys to use (example: PYTHON_BLACK,JAVASCRIPT_ES). "
-            "They replace the NATIVE_LINTERS already configured, so list those too "
-            "to keep them. Without it, the suggestion is shown and asked in a terminal"
+            "They are added to the NATIVE_LINTERS already configured (use --replace to "
+            "replace the list). Without it, the suggestion is shown and asked in a terminal"
         ),
+    )
+    setup.add_argument(
+        "--replace",
+        action="store_true",
+        help="With --linters: replace the NATIVE_LINTERS already configured instead of adding to them",
     )
     setup.add_argument(
         "--input",
@@ -360,6 +365,9 @@ def command_setup(arguments):
     config_file = config_writer.find_config_file(workspace)
     configured = config_writer.read_configured_linters(config_file)
     keys = choose_native_linters(arguments, mega_linter.prerun_report, configured)
+    if arguments.linters and not arguments.replace:
+        # Linters given as arguments are added to the ones already listed
+        keys = configured + [key for key in keys if key not in configured]
     if keys != configured:
         config_writer.write_native_linters(config_file, keys)
         logging.info(f"NATIVE_LINTERS written in {config_file}: {', '.join(keys)}")
