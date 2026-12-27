@@ -19,6 +19,11 @@ globs: ["megalinter/**/*.py", ".automation/**/*.py", "server/**/*.py"]
 - Always use `megalinter.config.get(request_id, "VARIABLE_NAME", "default_value")` — never access env vars directly with `os.environ`
 - The `request_id` parameter is required for multi-tenant support (server mode)
 
+## No Hardcoded Linter Information
+
+- Never name a linter in core code (`Linter.py`, `megalinter/native/`, reporters, utils) or in `.automation/` scripts: no list of linter names, no `if` on a linter key. Add a descriptor property and read it from the linter instance (see "No Hardcoded Linter Information" in `.claude/rules/descriptors.md`)
+- Tests of the core use neutral names (`tool.exe`), and set the property they check
+
 ## Linter Subclasses
 - Custom linter classes go in `megalinter/linters/` and must extend `megalinter.Linter`
 - Override only the methods you need: `build_lint_command()`, `before_lint_files()`, `complete_command_line()`, `build_version_command()`

@@ -8,6 +8,7 @@
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.arm-ttk.psd1` (custom path can be defined with `ARM_ARM_TTK_CONFIG_FILE`)
 - Rules configuration: <https://docs.microsoft.com/en-us/azure/azure-resource-manager/templates/test-toolkit#customize-tests>
+- Error line format (regex): `Fail\s*:\s*([0-9]+)`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `ARM_ARM_TTK` to fully disable this linter
   - `ARM_ARM_TTK_DISABLE_ERRORS: true`: keep the linter active but non-blocking

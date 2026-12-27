@@ -74,6 +74,8 @@ class ConfigWriterTest(unittest.TestCase):
         self.assertFalse(os.path.exists(self.file))
         write_native_linters(self.file, KEYS)
         self.assertEqual(yaml.safe_load(self.read()), {"NATIVE_LINTERS": KEYS})
+        # yamllint requires the start of the document
+        self.assertTrue(self.read().startswith("---\n#"))
 
     def test_invalid_yaml_is_refused_and_left_untouched(self):
         self.write("APPLY_FIXES: [unclosed\n")

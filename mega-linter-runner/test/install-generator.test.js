@@ -4,6 +4,7 @@ import { TestAdapter } from "@yeoman/adapter/testing";
 import * as path from "path";
 import os from "os";
 import fs from "fs";
+import { load as yamlLoad } from "js-yaml";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 
@@ -66,6 +67,71 @@ describe("Install generator (--install)", function () {
       "utf8",
     );
     assert.match(gitignore, /megalinter-reports\//);
+  });
+
+  it("pins the third-party actions of the GitHub Actions workflow to a commit SHA", async () => {
+    const tmpDir = await runGenerator({});
+    const workflow = await fs.promises.readFile(
+      path.join(tmpDir, ".github", "workflows", "mega-linter.yml"),
+      "utf8",
+    );
+    const uses = [...workflow.matchAll(/^\s+uses: (.+)$/gm)].map(
+      (match) => match[1],
+    );
+    const megalinter = uses.filter((ref) => ref.startsWith("oxsecurity/"));
+    // MegaLinter itself follows the version chosen by the user
+    assert.deepStrictEqual(megalinter, [
+      `oxsecurity/megalinter@${DEFAULT_RELEASE} # zizmor: ignore[unpinned-uses]`,
+    ]);
+    const thirdParty = uses.filter((ref) => !megalinter.includes(ref));
+    assert.ok(thirdParty.length > 0, "third-party actions should be found");
+    for (const ref of thirdParty) {
+      assert.match(ref, /^[^@]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    }
+  });
+
+  it("never pushes the fixes directly to the default branch", async () => {
+    const tmpDir = await runGenerator({ applyFixes: true });
+    const workflow = yamlLoad(
+      fs.readFileSync(
+        path.join(tmpDir, ".github", "workflows", "mega-linter.yml"),
+        "utf8",
+      ),
+    );
+    const commitSteps = Object.values(workflow.jobs)
+      .flatMap((job) => job.steps)
+      .filter((step) =>
+        String(step.if).includes("env.APPLY_FIXES_MODE == 'commit'"),
+      );
+    assert.strictEqual(commitSteps.length, 2);
+    for (const step of commitSteps) {
+      assert.match(
+        step.if.replace(/\s+/g, " "),
+        /!contains\( fromJSON\(format\('\["main", "master", "\{0\}"\]', github\.event\.repository\.default_branch\)\), github\.head_ref \|\| github\.ref_name \) &&/,
+        step.name,
+      );
+    }
+  });
+
+  it("indents the DISABLE entries of .mega-linter.yml only when DISABLE is active", async () => {
+    const readConfig = async (answers) =>
+      fs.promises.readFile(
+        path.join(await runGenerator(answers), ".mega-linter.yml"),
+        "utf8",
+      );
+    const nothingDisabled = await readConfig({
+      copyPaste: true,
+      spellingMistakes: true,
+    });
+    assert.match(nothingDisabled, /^# DISABLE:\n# - COPYPASTE .*\n# - SPELL /m);
+    const spellDisabled = await readConfig({
+      copyPaste: true,
+      spellingMistakes: false,
+    });
+    assert.match(
+      spellDisabled,
+      /^DISABLE:\n {2}# - COPYPASTE .*\n {2}- SPELL /m,
+    );
   });
 
   it("generates GitLab CI config when ci=gitLabCI", async () => {

@@ -9,77 +9,77 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "e69972286bf313d551ad976b75da5395dc660ff316e2db9660e841e328c96210",
-          "size": 80281314,
-          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_darwin_amd64.tar.gz",
+          "sha256": "928cb350c72861077e1e05cca1570513418c54ad22a4fd61141f9fc97634c62f",
+          "size": 80963599,
+          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_darwin_amd64.tar.gz",
           "verification": [
             "checksums_url",
-            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.0"
+            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.1"
           ]
         }
       ],
-      "version": "3.100.0"
+      "version": "3.100.1"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "fb326527959216a858636640adcfb93720bb09a7d7e727237c1244cdb3af4ac3",
-          "size": 76030284,
-          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_darwin_arm64.tar.gz",
+          "sha256": "baf7600403c029adcaabbc7efd262c5e26b7c654fb88d7334eb56682aaa2f000",
+          "size": 76691916,
+          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_darwin_arm64.tar.gz",
           "verification": [
             "checksums_url",
-            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.0"
+            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.1"
           ]
         }
       ],
-      "version": "3.100.0"
+      "version": "3.100.1"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "b2d85eba59865e98f45c9fc9f77d2c6d62df529fdd5755af121304ea5a7cecbb",
-          "size": 36340720,
-          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_linux_amd64.tar.gz",
+          "sha256": "b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69",
+          "size": 36720105,
+          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_linux_amd64.tar.gz",
           "verification": [
             "checksums_url",
-            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.0"
+            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.1"
           ]
         }
       ],
-      "version": "3.100.0"
+      "version": "3.100.1"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "aa61657049229ae523e8455fcbba87dff57b0a2ba6bdb391a38cf75e6d4016dd",
-          "size": 30522614,
-          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_linux_arm64.tar.gz",
+          "sha256": "017b4f2124199c164579caff85c07839be1c79f6e5908b0f1dd3bccc775c6452",
+          "size": 30841989,
+          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_linux_arm64.tar.gz",
           "verification": [
             "checksums_url",
-            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.0"
+            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.1"
           ]
         }
       ],
-      "version": "3.100.0"
+      "version": "3.100.1"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "e3e854ded5b19ce1312fd103f3ca898f367e99f24f27c1170a711e0e9288f86d",
-          "size": 77651025,
-          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.0/trufflehog_3.100.0_windows_amd64.tar.gz",
+          "sha256": "c09bf4660d3d38adb270932bb5cd58ee572867b315cf70dccfe3d217654016ea",
+          "size": 78370088,
+          "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_windows_amd64.tar.gz",
           "verification": [
             "checksums_url",
-            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.0"
+            "cosign:https://github.com/trufflesecurity/trufflehog/.github/workflows/release.yml@refs/tags/v3.100.1"
           ]
         }
       ],
-      "version": "3.100.0"
+      "version": "3.100.1"
     }
   },
-  "spec_hash": "0e3b26ac1ea615f9c29062005698bbc4807dc7151ae1c61844ede81833de241e"
+  "spec_hash": "ebd91d83a61abbc7f7ec4f1e0224a5f6220ef4e555dc6bbba6d927d405dd4014"
 }

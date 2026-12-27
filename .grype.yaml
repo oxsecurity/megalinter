@@ -36,7 +36,7 @@ ignore:
   # Remove once a patched http-cache-semantics release ships.
   - vulnerability: GHSA-ch52-4w7c-c8xp
   - vulnerability: CVE-2026-93748
-  # tar 7.5.24 in mega-linter-runner/yarn.lock: 19 node-tar advisories (symlink and PAX
+  # tar 7.5.24 in mega-linter-runner/yarn.lock: 21 node-tar advisories (symlink and PAX
   # header escapes, extraction hangs and memory exhaustion) that all need tar to EXTRACT or
   # PARSE a crafted archive. Not exploitable here: tar is reached only through @npmcli/arborist
   # and pacote (yeoman-environment installing generator packages from npm) and node-gyp
@@ -82,6 +82,10 @@ ignore:
   - vulnerability: CVE-2026-140234
   - vulnerability: GHSA-xm6h-2993-3ch9
   - vulnerability: CVE-2026-140230
+  - vulnerability: GHSA-5qxq-cgm8-6j7r
+  - vulnerability: CVE-2026-140119
+  - vulnerability: GHSA-343g-5v7x-x325
+  - vulnerability: CVE-2026-140118
   # tar 7.5.24 bundled in @salesforce/cli (native locks of SALESFORCE_CODE_ANALYZER_*):
   # memory exhaustion when tar lists or extracts a crafted compressed archive. Not exploitable
   # here: the Salesforce Code Analyzer linters only analyze the local sources, and the sf CLI

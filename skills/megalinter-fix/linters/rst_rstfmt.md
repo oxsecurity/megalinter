@@ -1,9 +1,10 @@
 # Fix RST_RSTFMT errors
 
-<!-- generated-descriptor-info-start -->
+> This linter runs only in MegaLinter v10 and older. It is removed from v11: `RST_RST_LINT` and `RST_RSTCHECK` check RST files, but do not format them.
+
 - Linter: **rstfmt** (MegaLinter key: `RST_RSTFMT`)
 - Descriptor: **RST** (format)
-- MegaLinter documentation: <https://megalinter.io/beta/descriptors/rst_rstfmt/>
+- MegaLinter documentation: <https://megalinter.io/10.2.0/descriptors/rst_rstfmt/>
 - Official documentation: <https://github.com/dzhu/rstfmt>
 - Auto-fix support: **yes** — add `RST_RSTFMT` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter RST_RSTFMT --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Rules configuration: <https://github.com/dzhu/rstfmt#usage>
@@ -13,7 +14,6 @@
   - `RST_RSTFMT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
   - `RST_RSTFMT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
   - `RST_RSTFMT_ARGUMENTS`: additional CLI arguments for the linter
-<!-- generated-descriptor-info-end -->
 
 ## Fix instructions
 

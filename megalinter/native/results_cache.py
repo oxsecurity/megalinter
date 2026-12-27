@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import posixpath
+import re
 import tempfile
 import time
 from urllib.parse import unquote
@@ -21,6 +22,30 @@ RESULTS_CACHE_FORMAT = 1
 # A file modified this recently could be modified again with the same size and
 # modification time (coarse file system timestamps): its content is checked next time
 RACY_MODIFICATION_NS = 3 * 1_000_000_000
+# The configuration files are searched for the paths of other ones in their first
+# characters only (generated bundles can be huge), and each value in its first ones
+MAX_CONFIG_CHARACTERS = 1_000_000
+MAX_VALUE_CHARACTERS = 4_000
+# Value of a property in any format: a quoted string, or a list between brackets
+QUOTED_VALUE_REGEX = re.compile(r"""\s*(?:"[^"\n]*"|'[^'\n]*'|\[[^\]]*\])""")
+# Value of a property starting a line (YAML): the next lines (list, or value alone on its
+# line), or the end of the line. The properties of an object are searched by themselves
+UNQUOTED_VALUE_REGEX = re.compile(
+    r"""[ \t]*(?:\#.*)?(?=\n)(?:\n[ \t]*(?:(?:\#|-[ \t]).*)?(?=\n|\Z))*(?:\n[ \t]+[^\s{].*)?"""
+    r"""|[ \t]*[^\s{].*"""
+)
+VALUE_ITEM_REGEX = re.compile(r""""([^"\n]+)"|'([^'\n]+)'|([^\s"',\[\]{}]+)""")
+# Configuration file whose whole content is the path of another one
+PATH_ONLY_REGEX = re.compile(r"""["']?(\.{1,2}/[^"'\n]+)["']?""")
+RELATIVE_IMPORT_REGEX = re.compile(
+    r"""\b(?:from|import|require(?:\.resolve)?)\s*(?:\(\s*)?["'](\.{1,2}(?:/[^"'\n]*)?)["']"""
+)
+IMPORT_EXTENSIONS = (".js", ".cjs", ".mjs", ".json", ".ts", ".cts", ".mts")
+IMPORT_SUFFIXES = (
+    "",
+    *IMPORT_EXTENSIONS,
+    *(f"/index{extension}" for extension in IMPORT_EXTENSIONS),
+)
 
 
 class ResultsCache:
@@ -53,6 +78,7 @@ class ResultsCache:
             for name, value in dict(config.get(linter.request_id)).items()
             if name.startswith(variable_prefixes)
         }
+        discovered_config_files = self.discovered_config_files()
         payload = {
             "format": RESULTS_CACHE_FORMAT,
             "megalinter": __version__,
@@ -75,7 +101,10 @@ class ResultsCache:
             ],
             "config_file": self.file_digest(linter.config_file),
             "ignore_file": self.file_digest(linter.ignore_file),
-            "discovered_config_files": self.discovered_config_files(),
+            "discovered_config_files": discovered_config_files,
+            "extended_config_files": self.extended_config_files(
+                [linter.config_file, *(path for path, _ in discovered_config_files)]
+            ),
             "variables": variables,
         }
         return hashlib.sha256(
@@ -109,6 +138,83 @@ class ResultsCache:
                     found.append([path, self.file_digest(path)])
         return found
 
+    # Files the configuration files refer to (config_path_properties of the descriptor,
+    # and relative imports), and the ones these files refer to. The shared configurations
+    # installed as packages have no path: they are not followed
+    def extended_config_files(self, config_files):
+        to_read = [self.absolute(path) for path in config_files if path is not None]
+        seen = set(to_read)
+        extended = []
+        while to_read:
+            config_file = to_read.pop()
+            for path in self.extended_paths(config_file):
+                if path not in seen:
+                    seen.add(path)
+                    to_read.append(path)
+                    extended.append(self.file_digest(path))
+        return sorted(extended)
+
+    def extended_paths(self, config_file):
+        try:
+            with open(config_file, "r", encoding="utf-8-sig", errors="replace") as file:
+                content = file.read(MAX_CONFIG_CHARACTERS)
+        except OSError:
+            return []
+        names = self.config_path_values(content)
+        names.update(RELATIVE_IMPORT_REGEX.findall(content))
+        path_only = PATH_ONLY_REGEX.fullmatch(content.strip())
+        if path_only is not None:
+            names.add(path_only.group(1))
+        # Relative to the configuration file, to its real folder when it is a symbolic link
+        # (Node.js imports), or to the working directory
+        folders = {
+            os.path.dirname(config_file),
+            os.path.dirname(os.path.realpath(config_file)),
+            self.workspace,
+        }
+        # Node.js also resolves the paths without extension
+        paths = {
+            os.path.normpath(os.path.join(folder, os.path.expanduser(name + suffix)))
+            for name in names
+            for suffix in (
+                IMPORT_SUFFIXES if name.startswith((".", "/", "~/")) else ("",)
+            )
+            for folder in folders
+        }
+        return sorted(path for path in paths if os.path.isfile(path))
+
+    # Values of the properties that the descriptor declares as paths of other files
+    def config_path_values(self, content):
+        properties = (self.linter.native_results_cache or {}).get(
+            "config_path_properties", []
+        )
+        if len(properties) == 0:
+            return set()
+        names = set()
+        for match in re.finditer(
+            r"""(?m)(?:(?P<line_start>^[ \t{"']*)|[ \t{,"'])(?:"""
+            + "|".join(re.escape(name) for name in properties)
+            + r""")["']?\s*[:=]""",
+            content,
+        ):
+            start, end = match.end(), match.end() + MAX_VALUE_CHARACTERS
+            text = content[start:end]
+            value = QUOTED_VALUE_REGEX.match(text)
+            if value is None and match.group("line_start") is not None:
+                value = UNQUOTED_VALUE_REGEX.match(text)
+            if value is None:
+                continue
+            names.update(
+                next(group for group in item.groups() if group)
+                for item in VALUE_ITEM_REGEX.finditer(value.group())
+            )
+            # Paths without quotes can contain spaces
+            names.update(
+                re.sub(r"^-\s+|\s#.*$", "", line.strip()).strip()
+                for line in value.group().splitlines()
+            )
+        return names
+
     def absolute(self, path):
         return path if os.path.isabs(path) else os.path.join(self.workspace, path)
 
@@ -119,9 +225,13 @@ class ResultsCache:
         if not os.path.isfile(absolute_path):
             return [path, None]
         digest = hashlib.sha256()
-        with open(absolute_path, "rb") as file:
-            for chunk in iter(lambda: file.read(1024 * 1024), b""):
-                digest.update(chunk)
+        try:
+            with open(absolute_path, "rb") as file:
+                for chunk in iter(lambda: file.read(1024 * 1024), b""):
+                    digest.update(chunk)
+        # The linter reports the files that can not be read: the run must not stop here
+        except OSError:
+            return [path, None]
         return [path, digest.hexdigest()]
 
     def file_stat(self, file):

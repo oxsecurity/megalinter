@@ -10,6 +10,7 @@
 - Rules index: <https://github.com/yoheimuta/protolint#rules>
 - Rules configuration: <https://github.com/yoheimuta/protolint#rules>
 - How to disable rules inline: <https://github.com/yoheimuta/protolint#configuring>
+- Error line format (regex): `(?m)^\[.+?:[0-9]+:[0-9]+\] `
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `PROTOBUF_PROTOLINT` to fully disable this linter
   - `PROTOBUF_PROTOLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

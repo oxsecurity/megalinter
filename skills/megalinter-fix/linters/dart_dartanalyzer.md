@@ -10,6 +10,7 @@
 - Rules index: <https://dart.dev/tools/linter-rules#rules>
 - Rules configuration: <https://dart.dev/tools/analysis>
 - How to disable rules inline: <https://dart.dev/tools/analysis#ignoring-rules>
+- Error line format (regex): `([0-9]+) issues? found`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `DART_DARTANALYZER` to fully disable this linter
   - `DART_DARTANALYZER_DISABLE_ERRORS: true`: keep the linter active but non-blocking

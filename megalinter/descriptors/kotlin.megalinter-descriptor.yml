@@ -34,8 +34,8 @@ linters:
     linter_repo: https://github.com/pinterest/ktlint
     linter_spdx_license: MIT
     linter_rules_url: https://ktlint.github.io/#rules
-    linter_rules_configuration_url: https://pinterest.github.io/ktlint/latest/rules/configuration-ktlint/
-    linter_rules_inline_disable_url: https://pinterest.github.io/ktlint/latest/faq/#how-do-i-suppress-errors-for-a-lineblockfile
+    linter_rules_configuration_url: https://ktlint.github.io/ktlint/latest/rules/configuration-ktlint/
+    linter_rules_inline_disable_url: https://ktlint.github.io/ktlint/latest/faq/#how-do-i-suppress-errors-for-a-lineblockfile
     linter_banner_image_url: https://miro.medium.com/max/655/1*sLboL6JnC9yUodFsdSMB-w.png
     linter_megalinter_ref_url: https://ktlint.github.io/ktlint/latest/install/integrations/
     cli_lint_fix_arg_name: "--format"
@@ -46,8 +46,9 @@ linters:
       - project
     cli_lint_mode_project_exclude_arg_name: ""
     cli_lint_mode_project_exclude_arg_value: "!**/{{DIR}}/**"
-    cli_lint_errors_count: regex_sum
-    cli_lint_errors_regex: '\s+[\w\-_]+:[\w\-_]+: ([0-9]+)'
+    # One line per violation, ending with the rule in parentheses (empty for a file that can not be parsed)
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '[\s:]\d+:\d+:? .*\((?:[\w\-]+:[\w\-]+)?\)'
     cli_sarif_args:
       - --reporter=sarif,output={{SARIF_OUTPUT_FILE}}
     common_linter_errors:
@@ -56,8 +57,10 @@ linters:
         message: |-
           ktlint ran out of JVM heap memory.
           This can happen on large Kotlin codebases.
-          Increase the heap by setting the KOTLIN_KTLINT_ARGUMENTS variable in your .mega-linter.yml, for example:
-          KOTLIN_KTLINT_ARGUMENTS: "--jvm-target=17 -J-Xmx2g"
+          In the MegaLinter Docker images, ktlint starts Java with a 512 MB heap, that only the _JAVA_OPTIONS environment variable can raise.
+          Set it in the environment of MegaLinter (CI job variable, or docker run -e), not in your .mega-linter.yml, for example:
+          _JAVA_OPTIONS=-Xmx2g
+          In native mode, also add _JAVA_OPTIONS to NATIVE_ENV_ALLOWLIST, in the environment too.
       - identifier: KOTLIN_KTLINT_ERROR_RULESET_NOT_FOUND
         regex: "(JAR .* does not contain an implementation of (RuleSetProviderV3|the RuleSetProviderV3)|RuleSetProviderV3 is not found|Number of custom rule sets loaded does not match the expected number)"
         message: |-
@@ -66,7 +69,7 @@ linters:
           Resolutions:
             - Verify the ruleset JAR path is correct and accessible inside the MegaLinter container.
             - Confirm the JAR is built against the same major ktlint version pinned in MegaLinter (older `RuleSetProviderV2` JARs no longer load).
-          See https://pinterest.github.io/ktlint/latest/api/custom-rule-set/ for how to package and reference custom rulesets.
+          See https://ktlint.github.io/ktlint/latest/api/custom-rule-set/ for how to package and reference custom rulesets.
     examples:
       - "ktlint myfile.kt"
       - "ktlint --format myfile.kt"
@@ -74,9 +77,9 @@ linters:
       dockerfile:
         - |
           # renovate: datasource=github-tags depName=pinterest/ktlint
-          ARG KTLINT_VERSION=1.8.0
+          ARG KTLINT_VERSION=2.0.0
         - |
-          RUN curl --retry 5 --retry-delay 5 -sSLO https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint && \
+          RUN curl --retry 5 --retry-delay 5 -fsSLO https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint && \
               chmod a+x ktlint && \
               mv "ktlint" /usr/bin/
     native_install:
@@ -84,10 +87,10 @@ linters:
       version: "${KTLINT_VERSION}"
       requires:
         - runtime: java
-          version: ">=8"
+          version: ">=17"
       assets:
         any:
-          url: "https://github.com/pinterest/ktlint/releases/download/{{VERSION}}/ktlint"
+          url: "https://github.com/ktlint/ktlint/releases/download/{{VERSION}}/ktlint"
           archive: none
           name: ktlint
       executables:
@@ -97,7 +100,7 @@ linters:
       provenance:
         gpg:
           keyring: ktlint.asc
-          signature_url: "https://github.com/pinterest/ktlint/releases/download/{{VERSION}}/ktlint.asc"
+          signature_url: "https://github.com/ktlint/ktlint/releases/download/{{VERSION}}/ktlint.asc"
       platforms:
         - linux/amd64
         - linux/arm64
@@ -173,7 +176,7 @@ linters:
           # renovate: datasource=github-tags depName=detekt/detekt
           ARG DETEKT_VERSION=1.23.8
         - |
-          RUN curl --retry 5 --retry-delay 5 -sSLO https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}.zip && \
+          RUN curl --retry 5 --retry-delay 5 -fsSLO https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}.zip && \
               unzip detekt-cli-${DETEKT_VERSION}.zip && \
               chmod a+x detekt-cli-${DETEKT_VERSION}/bin/* && \
               chmod a+x detekt-cli-${DETEKT_VERSION}/lib/* && \

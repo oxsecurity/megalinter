@@ -365,7 +365,8 @@ def test_linter_failure(linter, test_self):
 
     # Check if number of errors is correctly generated
     if (
-        mega_linter_linter.cli_lint_errors_count is not None
+        # single_error: a failure has nothing to count
+        mega_linter_linter.cli_lint_errors_count not in (None, "single_error")
         and mega_linter_linter.linter_name != "mypy"  # ugly
     ):
         test_self.assertTrue(
@@ -735,42 +736,14 @@ def test_linter_report_sarif(linter, test_self):
             linter.output_sarif is True
             and linter.is_formatter is not True
             and linter.cli_lint_mode != "file"
-            and linter.name
-            not in [
-                "REPOSITORY_SYFT",
-            ]
+            and linter.cli_lint_errors_count != "single_error"
         ):
-            # https://github.com/gitleaks/gitleaks/issues/1858
-            # betterleaks is a gitleaks fork and inherits the same SARIF
-            # behavior (findings are reported at "warning" level, not "error").
-            # osv-scanner and the Salesforce Code Analyzer eslint (aura) engine
-            # report all their SARIF findings at "warning" level too. jscpd
-            # only reports its duplication-threshold breach as "error" (one
-            # per run); individual clones are "warning". djlint reports "warning"
-            # (codes not starting with E), rubocop reports "note" for its convention
-            # cops, trufflehog reports "error" only for verified secrets (not
-            # checked by the tests, as the fixtures are not real credentials).
-            # clippy lints, dart infos and vale suggestions are not errors,
-            # nor are the warnings of luacheck, rst-lint and rstcheck. The fixtures of
-            # helm (one chart) and npm-package-json-lint (one package.json) give one
-            # error, and git diff --check finds nothing in the committed fixtures
-            # (they have no_test_failure).
+            # Every active linter counts its errors: cli_lint_errors_levels makes its
+            # warnings and notes errors when it fails because of them. vale
+            # suggestions are not errors, and git diff --check finds nothing in the
+            # committed fixtures (they have no_test_failure).
             if linter.name not in [
-                "REPOSITORY_BETTERLEAKS",
-                "REPOSITORY_OSV_SCANNER",
-                "SALESFORCE_CODE_ANALYZER_AURA",
-                "COPYPASTE_JSCPD",
-                "HTML_DJLINT",
-                "RUBY_RUBOCOP",
-                "REPOSITORY_TRUFFLEHOG",
-                "RUST_CLIPPY",
-                "DART_DARTANALYZER",
                 "SPELL_VALE",
-                "LUA_LUACHECK",
-                "KUBERNETES_HELM",
-                "JSON_NPM_PACKAGE_JSON_LINT",
-                "RST_RST_LINT",
-                "RST_RSTCHECK",
                 "REPOSITORY_GIT_DIFF",
             ]:  # does not report errors
                 test_self.assertTrue(

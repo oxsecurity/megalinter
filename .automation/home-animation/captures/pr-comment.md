@@ -136,7 +136,7 @@ README.md:15 error MD001/heading-increment Heading levels should only increment 
 See detailed reports in [MegaLinter artifacts](https://github.com/oxsecurity/megalinter-demo/actions/runs/46172041172)
 _Set `VALIDATE_ALL_CODEBASE: true` in mega-linter.yml to validate all sources, not only the diff_
 
-[![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner.png)](https://www.ox.security/?ref=megalinter)
+[![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner-light.png)](https://www.ox.security/?ref=megalinter)
 Show us your support by [**starring ⭐ the repository**](https://github.com/oxsecurity/megalinter)
 
 <!-- megalinter: github-comment-reporter workflow='MegaLinter' jobid='megalinter' -->

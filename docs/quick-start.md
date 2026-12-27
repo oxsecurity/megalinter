@@ -15,9 +15,7 @@ description: Setup MegaLinter in 5 minutes thanks to its assisted installation t
 
 **Notes**:
 
-<!-- # MAJOR-RELEASE-IMPACTED -->
-
-- If you are a [Super-Linter](mega-linter-vs-super-linter.md) user, you can transparently **switch to MegaLinter and keep the same configuration** (just replace `super-linter/super-linter@v3` with `oxsecurity/megalinter@v10` in your GitHub Action YAML file, [like on this PR](https://github.com/nvuillam/npm-groovy-lint/pull/109)).
+- If you are a [Super-Linter](mega-linter-vs-super-linter.md) user, see [how to switch to MegaLinter](mega-linter-vs-super-linter.md#switch-from-super-linter): part of your configuration can be kept.
 - If you want to use MegaLinter's extra features (recommended), please take 5 minutes to use the [assisted installation](install-assisted.md).
 - For a beginner-friendly example of getting started with MegaLinter, check out [this blog post](https://ayyjohn.com/posts/linting-a-jekyll-blog-with-mega-linter) by Alec Johnson.
 

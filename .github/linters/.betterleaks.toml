@@ -1,30 +1,38 @@
-
 title = "betterleaks config"
 
+# Files and folders that are not analyzed
+prefilter = '''
+matchesAny(attributes["path"], [
+  `\.automation/test`,
+  `\.automation/generated`,
+  `megalinter-reports`,
+  `\.github/linters`,
+  `docs`,
+  `node_modules`,
+  `\.mypy_cache`,
+  // Vulnerability database that grype can download during the analysis
+  `\.megalinter-cache`,
+  `(gitleaks|betterleaks)\.toml$`,
+  // Vendored betterleaks ruleset used to mask secrets in linter outputs: it is
+  // made of secret detection regexes, so it matches its own rules by design
+  `megalinter/descriptors/additional/betterleaks-default\.toml$`,
+  `(png|jpg|gif|doc|docx|pdf|bin|xls|pyc|zip)$`,
+  `(go\.mod|go\.sum)$`,
+])
+'''
+
+# Documentation placeholder in the vendored kibana-dashboards skill
+# (export KIBANA_PASSWORD="changeme"), flagged by the generic-password rule.
+# Only this exact secret value is ignored.
+filter = '''
+finding["secret"] in ["changeme"]
+// To remove once the beta image contains betterleaks v2: with v1, these filters
+// replace the ones of the default config and of this file instead of being added
+|| containsAny(finding["secret"], ["abcdefghijklmnopqrstuvwxyz"])
+|| matchesAny(attributes["path"], [`additional/betterleaks-default\.toml$`])
+'''
+
 [extend]
-# useDefault will extend the base configuration with the default betterleaks config
-# (compatible with the gitleaks default config):
+# useDefault will extend the base configuration with the default betterleaks config:
 # https://github.com/betterleaks/betterleaks
 useDefault = true
-
-[allowlist]
-    description = "Allowlisted files"
-    paths = [
-    '''.automation/test''',
-    '''.automation/generated''',
-    '''megalinter-reports''',
-    '''.github/linters''',
-    '''docs''',
-    '''node_modules''',
-    '''.mypy_cache''',
-    '''(.*?)(gitleaks|betterleaks)\.toml$''',
-    # Vendored betterleaks ruleset used to mask secrets in linter outputs: it is
-    # made of secret detection regexes, so it matches its own rules by design
-    '''megalinter/descriptors/additional/betterleaks-default\.toml$''',
-    '''(.*?)(png|jpg|gif|doc|docx|pdf|bin|xls|pyc|zip)$''',
-    '''(go.mod|go.sum)$''']
-    # Documentation placeholder in the vendored kibana-dashboards skill
-    # (export KIBANA_PASSWORD="changeme"), flagged by the generic-password rule of
-    # betterleaks 1.10. Only this exact secret value is ignored.
-    regexes = [
-    '''^changeme$''']

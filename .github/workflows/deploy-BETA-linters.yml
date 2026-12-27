@@ -221,7 +221,7 @@ jobs:
         with:
           cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
-          version: "v0.76.2"
+          version: "v0.77.0"
           image-ref: "ghcr.io/${{ github.repository }}-only-${{ matrix.linter }}@${{ steps.build.outputs.digest }}"
           format: "table"
           exit-code: "1"
@@ -232,6 +232,7 @@ jobs:
           timeout: 10m0s
         env:
             ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            TRIVY_PLATFORM: ${{ matrix.platform }}
 
       ################################################################
       # Publish the digest only once the image passed the test cases #

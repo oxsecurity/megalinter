@@ -9,6 +9,7 @@
 - Configuration file: `.jsonlintrc` (else `.jsonlintrc.json`, `.jsonlintrc.yaml`, `.jsonlintrc.yml`, in that order; custom path can be defined with `JSON_JSONLINT_CONFIG_FILE`)
 - Rules index: <https://github.com/prantlf/jsonlint#configuration>
 - Rules configuration: <https://github.com/prantlf/jsonlint#configuration>
+- Error line format (regex): `(?m)^File: `
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `JSON_JSONLINT` to fully disable this linter
   - `JSON_JSONLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

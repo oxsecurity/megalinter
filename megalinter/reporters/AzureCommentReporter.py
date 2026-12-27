@@ -8,6 +8,7 @@ import logging
 
 from megalinter import Reporter, config
 from megalinter.ci_providers import CiProviderAzurePipelines
+from megalinter.constants import ML_DOC_URL, NETWORK_TIMEOUT_SECONDS
 from megalinter.utils_reporter import build_markdown_summary
 
 
@@ -68,9 +69,6 @@ class AzureCommentReporter(Reporter):
         return f"<!-- megalinter: {identifier} -->"
 
     def produce_report(self):
-        # Imported on use: loading this library at startup slows down every run
-        import requests
-
         # The reporter instantiates the Azure provider directly instead of
         # asking the factory: under Jenkins the platform is Jenkins, which maps
         # its variables onto the Azure ones this reporter needs
@@ -114,92 +112,106 @@ class AzureCommentReporter(Reporter):
                 "status": comment_status,
             }
 
-            headers = ci_provider.get_api_headers()
-            repository_id = ci_provider.get_repository_id()
-            threads_path = (
-                f"/repositories/{repository_id}/pullRequests/{pull_request_id}/threads"
-            )
-
-            # Look for existing MegaLinter thread
-            get_threads_response = requests.get(
-                ci_provider.build_git_api_url(threads_path),
-                headers=headers,
-            )
-
-            if get_threads_response.status_code != 200:
-                get_threads_response.raise_for_status()
-
-            threads = get_threads_response.json()
-
-            existing_threads = threads["value"]
-            existing_thread_id = None
-            existing_thread_comment_id = None
-            for existing_thread in existing_threads:
-                for comment in existing_thread["comments"] or []:
-                    if marker in (comment.get("content") or ""):
-                        existing_thread_comment_id = existing_thread["comments"][0][
-                            "id"
-                        ]
-                        existing_thread_id = existing_thread["id"]
-                        break
-                if existing_thread_id is not None:
-                    break
-
-            # Remove previous MegaLinter thread if existing
-            if existing_thread_id is not None:
-                deleted_comment_response = requests.delete(
-                    ci_provider.build_git_api_url(
-                        f"{threads_path}/{existing_thread_id}"
-                        f"/comments/{existing_thread_comment_id}"
-                    ),
-                    headers=headers,
-                )
-
-                if deleted_comment_response.status_code != 200:
-                    deleted_comment_response.raise_for_status()
-
-                existing_thread_data = {
-                    "status": 4,  # = Closed
-                }
-
-                update_pull_request_thread_response = requests.patch(
-                    ci_provider.build_git_api_url(
-                        f"{threads_path}/{existing_thread_id}"
-                    ),
-                    headers=headers,
-                    json=existing_thread_data,
-                )
-
-                if update_pull_request_thread_response.status_code != 200:
-                    update_pull_request_thread_response.raise_for_status()
-
-            # Post thread
-            create_pull_request_thread_response = requests.post(
-                ci_provider.build_git_api_url(threads_path),
-                headers=headers,
-                json=thread_data,
-            )
-
-            if create_pull_request_thread_response.status_code != 200:
-                create_pull_request_thread_response.raise_for_status()
-
-            created_thread = create_pull_request_thread_response.json()
-
-            if created_thread.get("id") is not None and created_thread["id"] > 0:
-                logging.debug(f"Posted Azure Pipelines comment: {thread_data}")
-                logging.info(
-                    "[Azure Comment Reporter] Posted summary as comment on "
-                    + f"{ci_provider.get_team_project()} #PR{pull_request_id}"
-                )
-            else:
+            try:
+                self.post_thread(ci_provider, pull_request_id, thread_data, marker)
+            except Exception as e:
                 logging.warning(
-                    "[Azure Comment Reporter] Error while posting comment:"
-                    + str(created_thread)
-                    + "\n"
-                    + "See https://megalinter.io/latest/reporters/AzureCommentReporter/"
+                    "[Azure Comment Reporter] Error while posting comment: the build service "
+                    "may need the permission [Contribute to pull requests] on the repository\n"
+                    f"See {ML_DOC_URL}/reporters/AzureCommentReporter/\n{e}"
                 )
         # Not in Azure context
         else:
             logging.debug(
                 "[Azure Comment Reporter] No Azure Token found, so skipped post of PR comment"
+            )
+
+    @staticmethod
+    def post_thread(ci_provider, pull_request_id, thread_data, marker):
+        # Imported on use: loading this library at startup slows down every run
+        import requests
+
+        headers = ci_provider.get_api_headers()
+        repository_id = ci_provider.get_repository_id()
+        threads_path = (
+            f"/repositories/{repository_id}/pullRequests/{pull_request_id}/threads"
+        )
+
+        # Look for existing MegaLinter thread
+        get_threads_response = requests.get(
+            ci_provider.build_git_api_url(threads_path),
+            headers=headers,
+            timeout=NETWORK_TIMEOUT_SECONDS,
+        )
+
+        if get_threads_response.status_code != 200:
+            get_threads_response.raise_for_status()
+
+        threads = get_threads_response.json()
+
+        existing_threads = threads["value"]
+        existing_thread_id = None
+        existing_thread_comment_id = None
+        for existing_thread in existing_threads:
+            for comment in existing_thread["comments"] or []:
+                if marker in (comment.get("content") or ""):
+                    existing_thread_comment_id = existing_thread["comments"][0]["id"]
+                    existing_thread_id = existing_thread["id"]
+                    break
+            if existing_thread_id is not None:
+                break
+
+        # Remove previous MegaLinter thread if existing
+        if existing_thread_id is not None:
+            deleted_comment_response = requests.delete(
+                ci_provider.build_git_api_url(
+                    f"{threads_path}/{existing_thread_id}"
+                    f"/comments/{existing_thread_comment_id}"
+                ),
+                headers=headers,
+                timeout=NETWORK_TIMEOUT_SECONDS,
+            )
+
+            if deleted_comment_response.status_code != 200:
+                deleted_comment_response.raise_for_status()
+
+            existing_thread_data = {
+                "status": 4,  # = Closed
+            }
+
+            update_pull_request_thread_response = requests.patch(
+                ci_provider.build_git_api_url(f"{threads_path}/{existing_thread_id}"),
+                headers=headers,
+                timeout=NETWORK_TIMEOUT_SECONDS,
+                json=existing_thread_data,
+            )
+
+            if update_pull_request_thread_response.status_code != 200:
+                update_pull_request_thread_response.raise_for_status()
+
+        # Post thread
+        create_pull_request_thread_response = requests.post(
+            ci_provider.build_git_api_url(threads_path),
+            headers=headers,
+            timeout=NETWORK_TIMEOUT_SECONDS,
+            json=thread_data,
+        )
+
+        if create_pull_request_thread_response.status_code != 200:
+            create_pull_request_thread_response.raise_for_status()
+
+        created_thread = create_pull_request_thread_response.json()
+
+        if created_thread.get("id") is not None and created_thread["id"] > 0:
+            logging.debug(f"Posted Azure Pipelines comment: {thread_data}")
+            logging.info(
+                "[Azure Comment Reporter] Posted summary as comment on "
+                + f"{ci_provider.get_team_project()} #PR{pull_request_id}"
+            )
+        else:
+            logging.warning(
+                "[Azure Comment Reporter] Error while posting comment:"
+                + str(created_thread)
+                + "\n"
+                + "See https://megalinter.io/latest/reporters/AzureCommentReporter/"
             )

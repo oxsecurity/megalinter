@@ -15,10 +15,12 @@ gh pr checks --json name,state,link
 ## Wait for completion
 
 ```bash
-gh run watch <run-id> --exit-status   # blocks until the run completes
+gh run watch <run-id> --exit-status --interval 30   # blocks until the run completes
 ```
 
-Or poll `gh run view <run-id> --json status,conclusion` every 30-60 seconds.
+Run one command per run, and run it again if your command tool stops it on its time limit. Never wrap it, or `gh run view`, in a shell `for` or `while` loop: each loop needs its own approval, and is refused in headless mode.
+
+`gh run watch` does not accept fine-grained personal access tokens. With one, run `gh run view <run-id> --json status,conclusion` every 30-60 seconds instead, one command per check.
 
 ## Fetch the logs
 

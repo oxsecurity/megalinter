@@ -15,6 +15,7 @@ from megalinter import Reporter, config, utils
 class ConfigReporter(Reporter):
     name = "CONFIG"
     scope = "mega-linter"
+    is_local = True
 
     def __init__(self, params=None):
         # Deactivate JSON output by default

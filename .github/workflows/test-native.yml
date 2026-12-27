@@ -12,6 +12,7 @@ on:
     paths:
       - "megalinter/**"
       - ".automation/native*"
+      - ".automation/test_native*"
       - ".automation/test/**"
       - ".github/workflows/test-native.yml"
       - "pyproject.toml"
@@ -20,6 +21,7 @@ on:
     paths:
       - "megalinter/**"
       - ".automation/native*"
+      - ".automation/test_native*"
       - ".automation/test/**"
       - ".github/workflows/test-native.yml"
       - "pyproject.toml"
@@ -104,6 +106,43 @@ jobs:
       - name: Run native unit tests
         run: python -m pytest megalinter/tests/test_megalinter/native -v --timeout=300
 
+  # Real commits, with the installed hook and real linters
+  hooks:
+    name: Git hooks (${{ matrix.os }})
+    needs: [descriptors]
+    if: ${{ !startsWith(github.head_ref, 'renovate/') && needs.descriptors.outputs.locks_stale != 'true' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version-file: .python-version
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install MegaLinter
+        # Same content as the published package, see deploy-megalinter-pypi.yml
+        run: |
+          cp -R TEMPLATES megalinter/_templates
+          python -m pip install .
+      - name: Commit with the hook
+        run: env -u GITHUB_WORKSPACE bash .automation/test_native_hooks.sh "${RUNNER_TEMP}/hooks"
+      # A real repository: same errors as with Docker, commits, approval and push
+      - name: Use the demo repository
+        if: ${{ !cancelled() }}
+        run: env -u GITHUB_WORKSPACE bash .automation/test_native_demo.sh "${RUNNER_TEMP}/demo"
+
   matrix:
     name: Compute the install matrix
     # Renovate bumps descriptor versions, which makes their locks stale until the "Auto-Update Linters" workflow refreshes them after merge
@@ -174,19 +213,19 @@ jobs:
         with:
           python-version-file: .python-version
       - name: Setup uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install MegaLinter
         run: python -m pip install -e . jsonschema pytest pytest-timeout pytest-rerunfailures
 
       # Runtimes that have no verifiable portable download are provided by the runner
       - name: Setup Ruby
         if: contains(matrix.host_runtimes, 'ruby')
-        uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "3.4"
       - name: Setup R
         if: contains(matrix.host_runtimes, 'r')
-        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
       - name: Setup PHP
         if: contains(matrix.host_runtimes, 'php')
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -280,7 +319,7 @@ jobs:
         with:
           python-version-file: .python-version
       - name: Setup uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install MegaLinter
         run: python -m pip install -e . jsonschema pytest pytest-timeout pytest-rerunfailures
       - name: Install linters and their runtimes

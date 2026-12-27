@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+# Approval of a repository by the user of this machine: its commands (PRE_COMMANDS /
+# POST_COMMANDS) can run, and the git hooks can call the linters able to execute its code.
+# It is stored in MEGALINTER_HOME, never in the repository, with a fingerprint of the
+# configuration that was approved: any change of it needs a new approval
+import hashlib
+import json
+import os
+import re
+import subprocess
+import time
+import tomllib
+
+import yaml
+from megalinter import config
+from megalinter.constants import DEFAULT_REPORT_FOLDER_NAME
+from megalinter.native.catalog import load_native_specs
+from megalinter.native.config_writer import find_config_file
+from megalinter.native.context import NativeError
+
+MAX_APPROVALS_BY_REPOSITORY = 20
+APPROVALS_FILE_NAME = "approved-repositories.json"
+# Set for this process only, from the approvals of the user: never read from .mega-linter.yml
+APPROVED_VARIABLE = "NATIVE_REPO_APPROVED"
+COMMAND_VARIABLE_REGEX = re.compile(r"(^|_)(PRE|POST)_COMMANDS$")
+# Name of the configuration file of a linter, chosen by the repository
+CONFIG_FILE_VARIABLE_REGEX = re.compile(r"_(CONFIG_FILE|FILE_NAME)$")
+# Names only selecting files or indentation, declared by linters able to run code
+DATA_ONLY_NAME_REGEX = re.compile(r"^\.(editorconfig|[a-z]+ignore)$")
+# Configuration files that can execute code, or load code from other files, and that no
+# descriptor declares. The declared ones are read from the descriptors: see
+# list_declared_config_names
+CODE_CONFIG_FILE_REGEX = re.compile(
+    r"^("
+    r"\.?(eslint|prettier|stylelint|markdownlint|markdownlint-cli2|jsonlint|textlint"
+    r"|secretlint|cspell|npmpackagejsonlint)(rc|\.config)?(\.[a-z0-9]+)?"
+    r"|.+\.config\.[cm]?[jt]s"
+    r"|\.?(pylintrc(\.toml)?|flake8|mypy\.ini|bandit|isort\.cfg|sqlfluff|lintr|luacheckrc)"
+    r"|setup\.cfg|tox\.ini|ansible\.cfg|\.perlcriticrc|\.tflint\.hcl|\.npmrc"
+    r"|\.?ansible-lint(\.ya?ml)?|\.rubocop(.*\.yml)?|\.checkov\.ya?ml|\.golangci\..+"
+    r"|\.?(phpcs|psalm)\.xml(\.dist)?|\.?phpstan\..*neon(\.dist)?|\.?phpstan\.neon"
+    r"|\.php-cs-fixer.*\.php|directory\.build\.(props|targets)|nuget\.config"
+    r"|build\.rs|\.?rumdl\.toml|\.cfnlintrc(\.ya?ml)?|\.?robocop(\.toml)?|\.rprofile"
+    r"|\.spectral\.[a-z]+|\.scalafix\.conf|.*(analyzer|formatter).*\.psd1|code-analyzer.*\.ya?ml"
+    r"|analysis_options\.yaml|terragrunt\.hcl"
+    r")$"
+)
+CARGO_CONFIG_REGEX = re.compile(r"(^|/)\.cargo/config(\.toml)?$")
+# Files also holding many settings unrelated to the linters: only these keys are watched
+PACKAGE_JSON_KEYS = (
+    "eslintConfig",
+    "prettier",
+    "stylelint",
+    "cspell",
+    "secretlint",
+    "npmPackageJsonLintConfig",
+)
+PYPROJECT_NAME = "pyproject.toml"
+PACKAGE_MANAGER_TOOLS = ("hatch", "pdm", "poetry", "setuptools", "uv")
+
+
+def approvals_path(home):
+    return os.path.join(home, APPROVALS_FILE_NAME)
+
+
+def repository_key(workspace):
+    return os.path.normcase(os.path.realpath(workspace))
+
+
+def read_approvals(home):
+    path = approvals_path(home)
+    if not os.path.isfile(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as file:
+            approvals = json.load(file)
+    except (OSError, ValueError):
+        return {}
+    return approvals if isinstance(approvals, dict) else {}
+
+
+def write_approvals(home, approvals):
+    temp_path = approvals_path(home) + ".tmp"
+    handle = os.open(temp_path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
+        json.dump(approvals, file, indent=2)
+    os.replace(temp_path, approvals_path(home))
+
+
+# Each approved configuration is remembered: going back to another branch does not ask again
+def approve(home, workspace, fingerprint):
+    approvals = read_approvals(home)
+    fingerprints = approved_fingerprints(approvals, workspace)
+    fingerprints.pop(fingerprint, None)
+    fingerprints[fingerprint] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    approvals[repository_key(workspace)] = dict(
+        list(fingerprints.items())[-MAX_APPROVALS_BY_REPOSITORY:]
+    )
+    write_approvals(home, approvals)
+
+
+def approved_fingerprints(approvals, workspace):
+    entry = approvals.get(repository_key(workspace))
+    return dict(entry) if isinstance(entry, dict) else {}
+
+
+def revoke(home, workspace):
+    approvals = read_approvals(home)
+    if approvals.pop(repository_key(workspace), None) is None:
+        return False
+    write_approvals(home, approvals)
+    return True
+
+
+# approved | changed (the configuration is not the approved one anymore) | none
+def approval_status(home, workspace):
+    fingerprints = approved_fingerprints(read_approvals(home), workspace)
+    if len(fingerprints) == 0:
+        return "none"
+    try:
+        current = compute_fingerprint(workspace)
+    except NativeError:
+        return "changed"
+    return "approved" if current in fingerprints else "changed"
+
+
+# Tell the rest of MegaLinter whether the repository is approved. Always set, so that a value
+# inherited from the environment is never used
+def apply_approval(home, workspace):
+    status = approval_status(home, workspace)
+    os.environ[APPROVED_VARIABLE] = "true" if status == "approved" else "false"
+    config.refresh_env_snapshot()
+    return status
+
+
+# Local configuration files of MegaLinter: the main one, and the ones it extends. Their
+# paths are built like in megalinter.config: "/base.yml" is a file of the workspace
+def list_megalinter_config_files(workspace):
+    pending = [find_config_file(workspace)]
+    files = []
+    while pending:
+        path = os.path.normpath(pending.pop())
+        if path in files or not os.path.isfile(path):
+            continue
+        files.append(path)
+        extends = read_yaml(path).get("EXTENDS", [])
+        if isinstance(extends, str):
+            extends = extends.split(",")
+        pending += [
+            workspace + os.path.sep + str(item)
+            for item in extends or []
+            if not str(item).startswith("http")
+        ]
+    return files
+
+
+def read_yaml(path):
+    try:
+        with open(path, "r", encoding="utf-8") as file:
+            content = yaml.safe_load(file)
+    except (OSError, ValueError, yaml.YAMLError) as e:
+        raise NativeError(f"Unable to read {path}: {e}") from e
+    return content if isinstance(content, dict) else {}
+
+
+# Default report folder, and the one chosen by the repository
+def list_report_folders(workspace):
+    chosen = [
+        str(read_yaml(path).get("REPORT_OUTPUT_FOLDER", ""))
+        for path in list_megalinter_config_files(workspace)
+    ]
+    names = {name.replace("\\", "/").removeprefix("./").strip("/") for name in chosen}
+    return sorted(
+        {DEFAULT_REPORT_FOLDER_NAME}
+        | {
+            name
+            for name in names
+            if re.match(r"^\w[\w./-]*$", name) and ".." not in name
+        }
+    )
+
+
+# Tracked and untracked files, without the ignored ones, nor the untracked reports. The files
+# of the submodules, and of the repositories cloned inside this one, are included
+def list_repository_files(workspace, excluded=()):
+    result = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+        + [f"--exclude=/{folder}/" for folder in excluded],
+        cwd=workspace,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise NativeError(f"{workspace} is not in a git repository")
+    files = set()
+    for name in {os.fsdecode(name) for name in result.stdout.split(b"\0") if name}:
+        folder = os.path.join(workspace, name)
+        if not os.path.isdir(folder) or os.path.islink(folder.rstrip("/")):
+            files.add(name)
+        elif os.path.lexists(os.path.join(folder, ".git")):
+            nested = list_repository_files(folder)
+            files.update(f"{name.rstrip('/')}/{nested_name}" for nested_name in nested)
+    return sorted(files)
+
+
+# Configuration files of the linters able to run code: a new linter is watched as soon as it
+# has a descriptor
+def list_declared_config_names():
+    names = set()
+    for spec in load_native_specs():
+        linter = spec.linter
+        if linter.get("can_run_repository_code") is False:
+            continue
+        names.add(linter.get("config_file_name"))
+        names.update(linter.get("config_file_names") or [])
+        cache = linter.get("native_results_cache") or {}
+        names.update(cache.get("config_files") or [])
+    return {
+        str(name).lower()
+        for name in names - {None, "LINTER_DEFAULT"}
+        if DATA_ONLY_NAME_REGEX.match(name) is None
+    }
+
+
+def list_watched_files(workspace):
+    # Absolute paths: MEGALINTER_CONFIG can name a file outside of the repository
+    config_files = list_megalinter_config_files(workspace)
+    watched = set(config_files)
+    declared_names = list_declared_config_names()
+    # Some names have a folder: .clj-kondo/config.edn
+    declared_paths = tuple(f"/{name}" for name in declared_names if "/" in name)
+    chosen_names = {
+        str(value).replace("\\", "/").rsplit("/", 1)[-1].lower()
+        for path in config_files
+        for name, value in read_yaml(path).items()
+        if CONFIG_FILE_VARIABLE_REGEX.search(str(name)) is not None
+    }
+    for name in list_repository_files(workspace, list_report_folders(workspace)):
+        base_name = name.rsplit("/", 1)[-1].lower()
+        if (
+            base_name in ("package.json", PYPROJECT_NAME)
+            or base_name in chosen_names
+            or base_name in declared_names
+            or f"/{name.lower()}".endswith(declared_paths)
+            or CARGO_CONFIG_REGEX.search(name.lower()) is not None
+            or CODE_CONFIG_FILE_REGEX.match(base_name) is not None
+        ):
+            watched.add(os.path.normpath(os.path.join(workspace, name)))
+    return sorted(watched)
+
+
+def watched_content(path):
+    try:
+        with open(path, "rb") as file:
+            content = file.read()
+    except OSError:
+        return None
+    base_name = os.path.basename(path).lower()
+    if base_name == "package.json":
+        try:
+            package = json.loads(content)
+            settings = {
+                key: package[key] for key in PACKAGE_JSON_KEYS if key in package
+            }
+        except (ValueError, TypeError):
+            return content
+        return json.dumps(settings, sort_keys=True).encode() if settings else None
+    if base_name == PYPROJECT_NAME:
+        try:
+            tools = tomllib.loads(content.decode("utf-8")).get("tool", {})
+            settings = {
+                key: value
+                for key, value in tools.items()
+                if key not in PACKAGE_MANAGER_TOOLS
+            }
+        except (ValueError, AttributeError):
+            return content
+        return (
+            json.dumps(settings, sort_keys=True, default=str).encode()
+            if settings
+            else None
+        )
+    return content
+
+
+def compute_fingerprint(workspace):
+    # Git starts the hooks in the real folder, whatever the path the user typed
+    workspace = os.path.realpath(workspace)
+    digest = hashlib.sha256()
+    for path in list_watched_files(workspace):
+        content = watched_content(path)
+        if content is None:
+            continue
+        digest.update(os.fsencode(os.path.normcase(path)) + b"\0")
+        digest.update(hashlib.sha256(content).digest())
+    return digest.hexdigest()
+
+
+# Commands of the repository the approval allows, to show them before it is given
+def list_repository_commands(workspace):
+    commands = []
+    for path in list_megalinter_config_files(workspace):
+        for name, value in read_yaml(path).items():
+            if COMMAND_VARIABLE_REGEX.search(str(name)) is None:
+                continue
+            for item in value if isinstance(value, list) else [value]:
+                command = item.get("command") if isinstance(item, dict) else item
+                commands.append(f"{name}: {command}")
+    return commands
+
+
+# Text of the repository shown before the approval: terminal control sequences could hide a
+# part of it, or display something else
+def printable(text):
+    return "".join(
+        (
+            char
+            if char.isprintable() or char in "\n\t"
+            else char.encode("unicode_escape").decode("ascii")
+        )
+        for char in str(text)
+    )

@@ -28,6 +28,7 @@ from megalinter.utils_reporter import (
 class ConsoleReporter(Reporter):
     name = "CONSOLE"
     scope = "mega-linter"
+    is_local = True
     gh_url = ML_DOC_URL
     issues_root = ML_REPO_URL + "/issues"
 
@@ -66,7 +67,7 @@ class ConsoleReporter(Reporter):
         logging.info("")
         for table_line in build_ascii_table(table_data, title="----MATCHING LINTERS"):
             logging.info(table_line)
-        logging.info(log_section_end("megalinter-file-listing"))
+        logging.info(log_section_end(self.master.request_id, "megalinter-file-listing"))
 
     def produce_report(self):
         table_header = [

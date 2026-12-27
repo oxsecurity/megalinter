@@ -10,16 +10,20 @@ Their configuration variables remain valid in the [configuration JSON schema](ht
 
 | Linter                              | Removed in | Replacement                     | Reason                                                                                                                            |
 |:------------------------------------|:----------:|:--------------------------------|:----------------------------------------------------------------------------------------------------------------------------------|
+| `CLOJURE_CLJSTYLE`                  |  v11.0.0   | None                            | Unmaintained upstream (no commit since December 2024, last release 0.17.642)                                                      |
 | `COFFEE_COFFEELINT`                 |  v11.0.0   | None                            | CoffeeScript tooling is discontinued, coffeelint cannot honor EXCLUDED_DIRECTORIES, and the COFFEE descriptor had no other linter |
+| `GHERKIN_GHERKIN_LINT`              |  v11.0.0   | None                            | Unmaintained upstream (no release since 4.2.4 in December 2023), and the GHERKIN descriptor had no other linter                   |
 | `GRAPHQL_GRAPHQL_SCHEMA_LINTER`     |  v11.0.0   | `GRAPHQL_BIOME`                 | Unmaintained upstream (no release since May 2022) and pins graphql to ^15/^16, blocking graphql v17; use GRAPHQL_BIOME instead    |
 | `REPOSITORY_DUSTILOCK`              |  v11.0.0   | None                            | Unmaintained Checkmarx dependency-confusion scanner; use REPOSITORY_TRIVY or REPOSITORY_OSV_SCANNER for dependency scanning       |
+| `RST_RSTFMT`                        |  v11.0.0   | None                            | Unmaintained upstream (no commit or release since August 2023)                                                                    |
+| `TEKTON_TEKTON_LINT`                |  v11.0.0   | None                            | Upstream repository archived, and the TEKTON descriptor had no other linter                                                       |
 | `TYPESCRIPT_STANDARD`               |  v11.0.0   | `TYPESCRIPT_ES`                 | ts-standard is unmaintained and pins legacy ESLint/TypeScript tooling; use TYPESCRIPT_ES or TYPESCRIPT_BIOME instead              |
 | `JSON_ESLINT_PLUGIN_JSONC`          |  v10.0.0   | `JSON_PRETTIER`                 | Long-standing upstream bug in eslint-plugin-jsonc (ota-meshi/eslint-plugin-jsonc#328)                                             |
 | `LUA_SELENE`                        |  v10.0.0   | `LUA_LUACHECK`                  | Disabled since an unresolved upstream bug (Kampfkarren/selene#662)                                                                |
 | `MAKEFILE_CHECKMAKE`                |  v10.0.0   | None                            | Disabled for security issues (checkmake/checkmake#99), and the MAKEFILE descriptor had no other linter                            |
 | `MARKDOWN_REMARK_LINT`              |  v10.0.0   | `MARKDOWN_MARKDOWNLINT`         | Disabled since an unresolved upstream bug (remarkjs/remark-lint#322)                                                              |
 | `PUPPET_PUPPET_LINT`                |  v10.0.0   | None                            | Disabled since an unresolved upstream bug (puppetlabs/puppet-lint#251), and the PUPPET descriptor had no other linter             |
-| `REPOSITORY_GITLEAKS`               |  v10.0.0   | `REPOSITORY_BETTERLEAKS`        | Superseded by betterleaks, created by the same author, which reads existing .gitleaks.toml and .gitleaksignore files unchanged    |
+| `REPOSITORY_GITLEAKS`               |  v10.0.0   | `REPOSITORY_BETTERLEAKS`        | Superseded by betterleaks, created by the same author. Its configuration must be converted from .gitleaks.toml                    |
 | `REPOSITORY_KICS`                   |  v10.0.0   | `REPOSITORY_CHECKOV`            | Disabled after the Checkmarx supply chain compromise                                                                              |
 | `SALESFORCE_LIGHTNING_FLOW_SCANNER` |  v10.0.0   | `SALESFORCE_CODE_ANALYZER_FLOW` | Upstream repository archived                                                                                                      |
 | `SALESFORCE_SFDX_SCANNER_APEX`      |  v10.0.0   | `SALESFORCE_CODE_ANALYZER_APEX` | sfdx-scanner has been deprecated by Salesforce and is incompatible with Node.js 22+                                               |
@@ -43,11 +47,13 @@ Their configuration variables remain valid in the [configuration JSON schema](ht
 
 ## Removed descriptors
 
-| Descriptor    | Removed in | Replacement  | Reason                                                |
-|:--------------|:----------:|:-------------|:------------------------------------------------------|
-| `COFFEE`      |  v11.0.0   | None         | Its only linter, COFFEE_COFFEELINT, has been removed  |
-| `MAKEFILE`    |  v10.0.0   | None         | Its only linter, MAKEFILE_CHECKMAKE, has been removed |
-| `PUPPET`      |  v10.0.0   | None         | Its only linter, PUPPET_PUPPET_LINT, has been removed |
-| `OPENAPI`     |   v8.0.0   | `API`        | Superseded by the API descriptor                      |
-| `CREDENTIALS` |   v6.0.0   | `REPOSITORY` | Merged into the REPOSITORY descriptor                 |
-| `GIT`         |   v6.0.0   | `REPOSITORY` | Merged into the REPOSITORY descriptor                 |
+| Descriptor    | Removed in | Replacement  | Reason                                                  |
+|:--------------|:----------:|:-------------|:--------------------------------------------------------|
+| `COFFEE`      |  v11.0.0   | None         | Its only linter, COFFEE_COFFEELINT, has been removed    |
+| `GHERKIN`     |  v11.0.0   | None         | Its only linter, GHERKIN_GHERKIN_LINT, has been removed |
+| `TEKTON`      |  v11.0.0   | None         | Its only linter, TEKTON_TEKTON_LINT, has been removed   |
+| `MAKEFILE`    |  v10.0.0   | None         | Its only linter, MAKEFILE_CHECKMAKE, has been removed   |
+| `PUPPET`      |  v10.0.0   | None         | Its only linter, PUPPET_PUPPET_LINT, has been removed   |
+| `OPENAPI`     |   v8.0.0   | `API`        | Superseded by the API descriptor                        |
+| `CREDENTIALS` |   v6.0.0   | `REPOSITORY` | Merged into the REPOSITORY descriptor                   |
+| `GIT`         |   v6.0.0   | `REPOSITORY` | Merged into the REPOSITORY descriptor                   |

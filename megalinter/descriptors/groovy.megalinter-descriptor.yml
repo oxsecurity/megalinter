@@ -30,6 +30,8 @@ linters:
       - **Gradle script support** for build file quality analysis
       - **Multi-file processing** for batch operations on large codebases
       - **Java 17 to 25 compatibility** ensuring modern runtime support
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: 'Failure: ([0-9]+) error\(s\) have been found'
     can_output_sarif: true
     linter_url: https://nvuillam.github.io/npm-groovy-lint/
     linter_repo: https://github.com/nvuillam/npm-groovy-lint
@@ -85,7 +87,7 @@ linters:
         - ENV PATH="$JAVA_HOME/bin:${PATH}"
         - |-
           # renovate: datasource=npm depName=npm-groovy-lint
-          ARG NPM_GROOVY_LINT_VERSION=19.0.1
+          ARG NPM_GROOVY_LINT_VERSION=19.0.2
       npm:
         - npm-groovy-lint@${NPM_GROOVY_LINT_VERSION}
     supported_platforms:

@@ -10,6 +10,7 @@
 - Rules index: <https://github.com/hadolint/hadolint#rules>
 - Rules configuration: <https://github.com/hadolint/hadolint#configure>
 - How to disable rules inline: <https://github.com/hadolint/hadolint#inline-ignores>
+- Error line format (regex): `(?m)^.+?:[0-9]+(?::[0-9]+)? (?:(?:DL|SC)[0-9]+ (?:error|warning|info|style): |unexpected )`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `DOCKERFILE_HADOLINT` to fully disable this linter
   - `DOCKERFILE_HADOLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

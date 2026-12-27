@@ -10,6 +10,7 @@
 - Rules index: <https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/rules/index.rst>
 - Rules configuration: <https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/config.rst>
 - How to disable rules inline: <https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/blob/master/doc/usage.rst#ignoring-code>
+- Error line format (regex): `(?m)^ *[0-9]+\) `
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `PHP_PHPCSFIXER` to fully disable this linter
   - `PHP_PHPCSFIXER_DISABLE_ERRORS: true`: keep the linter active but non-blocking

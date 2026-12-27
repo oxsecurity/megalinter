@@ -8,6 +8,7 @@
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.trufflehog.yml` (custom path can be defined with `REPOSITORY_TRUFFLEHOG_CONFIG_FILE`)
 - Rules configuration: <https://github.com/trufflesecurity/trufflehog#regex-detector-alpha>
+- Error line format (regex): `Found (?:un)?verified result`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `REPOSITORY_TRUFFLEHOG` to fully disable this linter
   - `REPOSITORY_TRUFFLEHOG_DISABLE_ERRORS: true`: keep the linter active but non-blocking

@@ -10,6 +10,7 @@ import shlex
 
 import megalinter
 from megalinter import config
+from megalinter.pre_post_factory import InternalCommand
 
 
 class TfLintLinter(megalinter.Linter):
@@ -40,13 +41,14 @@ class TfLintLinter(megalinter.Linter):
         replacement_def = dict(
             {"var_dest": "GITHUB_TOKEN", "var_src": "PAT_GITHUB_COM"}
         )
-        tflint_pre_command = {
-            "command": tflint_init_command,
-            "cwd": self.workspace,
-            "secured_env": tflint_secured_env,
-            "replacement_env_vars": [replacement_def],
-            "megalinter_internal": True,
-        }
+        tflint_pre_command = InternalCommand(
+            {
+                "command": tflint_init_command,
+                "cwd": self.workspace,
+                "secured_env": tflint_secured_env,
+                "replacement_env_vars": [replacement_def],
+            }
+        )
         if self.pre_commands is None:
             self.pre_commands = []
         self.pre_commands.append(tflint_pre_command)

@@ -4,6 +4,7 @@ import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { spawnSync } from "child_process";
 import { NativeRunner } from "../lib/native.js";
 import { optionsDefinition } from "../lib/options.js";
 
@@ -47,6 +48,9 @@ describe("mega-linter-runner native mode", () => {
         { nodockerpull: true },
         { flavor: "python" },
         { containerEngine: "podman" },
+        // Values given by the command line for --no-remove-container and --no-user-map
+        { removeContainer: false },
+        { userMap: false },
       ]) {
         assert.throws(() => runner.assertSupportedOptions(options), /Docker/);
       }
@@ -74,6 +78,7 @@ describe("mega-linter-runner native mode", () => {
         ["--install-linters", "--release", "beta"],
         ["--native", "--fix", "--filesonly", "src/app.py"],
         ["--doctor"],
+        ["--check-plugin", "a.megalinter-descriptor.yml", "--json"],
         ["--list-linters", "--json"],
         ["--prune-cache"],
         ["--uninstall-linters", "PYTHON_BLACK"],
@@ -264,6 +269,29 @@ describe("mega-linter-runner native mode", () => {
       assert.strictEqual(env.MEGALINTER_FILES_TO_LINT, undefined);
     });
 
+    it("builds the plugin check, whose arguments are descriptors", () => {
+      const runner = makeRunner(async () => {});
+      const descriptor =
+        "mega-linter-plugin-example/example.megalinter-descriptor.yml";
+      const options = { checkPlugin: true, _: [descriptor] };
+      assert.deepStrictEqual(runner.buildArguments(options), [
+        "check-plugin",
+        descriptor,
+      ]);
+      assert.deepStrictEqual(
+        runner.buildArguments({ ...options, json: true }),
+        ["check-plugin", descriptor, "--json"],
+      );
+      assert.strictEqual(
+        runner.buildEnvironment(options).MEGALINTER_FILES_TO_LINT,
+        undefined,
+      );
+      assert.throws(
+        () => runner.assertSupportedOptions({ checkPlugin: true }),
+        /needs the path/,
+      );
+    });
+
     it("runs one native command at a time, and --uninstall-linters needs linter keys", () => {
       const runner = makeRunner(async () => {});
       assert.throws(
@@ -291,6 +319,122 @@ describe("mega-linter-runner native mode", () => {
         uninstallLinters: true,
         _: ["PYTHON_BLACK"],
       });
+    });
+
+    it("builds the git hooks and approval commands", () => {
+      const runner = makeRunner(async () => {});
+      const input = ["--input", path.resolve("/work")];
+      const hooks = {
+        installHooks: true,
+        force: true,
+        _: ["pre-commit", "pre-push"],
+        path: "/work",
+      };
+      assert.deepStrictEqual(runner.buildArguments(hooks), [
+        "install-hooks",
+        "pre-commit",
+        "pre-push",
+        "--force",
+        ...input,
+      ]);
+      assert.strictEqual(
+        runner.buildEnvironment(hooks).MEGALINTER_FILES_TO_LINT,
+        undefined,
+      );
+      for (const [flag, command] of [
+        ["--uninstall-hooks", "uninstall-hooks"],
+        ["--approve-repo", "approve-repo"],
+        ["--revoke-repo", "revoke-repo"],
+      ]) {
+        const options = optionsDefinition.parse([
+          "node",
+          "mega-linter-runner",
+          flag,
+          "--path",
+          "/work",
+        ]);
+        runner.assertSupportedOptions(options);
+        assert.deepStrictEqual(runner.buildArguments(options), [
+          command,
+          ...input,
+        ]);
+      }
+    });
+
+    it("reads the version pinned by the repository", () => {
+      const runner = makeRunner(async () => {});
+      const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "ml-pin-"));
+      const configFile = path.join(workspace, ".mega-linter.yml");
+      assert.strictEqual(runner.readPinnedVersion(workspace), null);
+      fs.writeFileSync(configFile, "MEGALINTER_VERSION: v10\n");
+      assert.strictEqual(runner.readPinnedVersion(workspace), null);
+      for (const version of ["10.3.0", "10.3.0.post0.dev20270101000000"]) {
+        fs.writeFileSync(configFile, `NATIVE_VERSION: "${version}"\n`);
+        assert.strictEqual(runner.readPinnedVersion(workspace), version);
+      }
+      for (const version of ["beta", "10.3", "../../evil", "[1]"]) {
+        fs.writeFileSync(configFile, `NATIVE_VERSION: ${version}\n`);
+        assert.throws(
+          () => runner.readPinnedVersion(workspace),
+          /Invalid NATIVE_VERSION/,
+        );
+      }
+    });
+
+    it("never ignores a pinned version it can not read", () => {
+      const runner = makeRunner(async () => {});
+      const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "ml-pin-"));
+      const configFile = path.join(workspace, ".mega-linter.yml");
+      const duplicated = "APPLY_FIXES: all\nAPPLY_FIXES: none\n";
+      fs.writeFileSync(configFile, `NATIVE_VERSION: "10.3.0"\n${duplicated}`);
+      assert.throws(
+        () => runner.readPinnedVersion(workspace),
+        /Unable to read NATIVE_VERSION/,
+      );
+      fs.writeFileSync(configFile, duplicated);
+      assert.strictEqual(runner.readPinnedVersion(workspace), null);
+    });
+
+    it("refuses a repository pinning an engine without protections", async () => {
+      for (const library of [["Lib"], ["lib", "python3.14"]]) {
+        const started = [];
+        const runner = makeRunner(async () => {}, {
+          whichFn: async () => "uv",
+          platform: "linux",
+          arch: "x64",
+          spawnSyncFn: (command, args) => {
+            started.push(args);
+            return { status: 0 };
+          },
+        });
+        const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "ml-pin-"));
+        fs.writeFileSync(
+          path.join(workspace, ".mega-linter.yml"),
+          'NATIVE_VERSION: "10.2.0"\n',
+        );
+        const core = path.join(runner.home, "core", "10.2.0");
+        const folder = path.join(
+          core,
+          "venv",
+          ...library,
+          "site-packages",
+          "megalinter",
+          "native",
+        );
+        fs.mkdirSync(folder, { recursive: true });
+        fs.writeFileSync(path.join(core, ".ok"), "");
+        await assert.rejects(
+          runner.run({ native: true, path: workspace }),
+          /too old/,
+        );
+        assert.strictEqual(started.length, 0);
+        // The user can still choose it
+        await runner.run({ native: true, path: workspace, release: "10.2.0" });
+        assert.strictEqual(started.length, 1);
+        fs.writeFileSync(path.join(folder, "host_env.py"), "");
+        await runner.run({ native: true, path: workspace });
+        assert.strictEqual(started.length, 2);
+      }
     });
 
     it("builds the native-setup command, with or without linter keys", () => {
@@ -558,6 +702,61 @@ describe("mega-linter-runner native mode", () => {
       );
     });
 
+    // Terminals, an editor and a git hook can start native mode together the first time
+    it("installs a version once when several runs start together", async () => {
+      const bundles = [
+        {
+          publisher: {
+            kind: "GitHub",
+            repository: "oxsecurity/megalinter",
+            workflow: "deploy-megalinter-pypi.yml",
+          },
+          attestations: [{}],
+        },
+      ];
+      const fetchFn = fetchFor({ bundles });
+      let venvs = 0;
+      const spawnSyncFn = (_command, args) => {
+        if (args[0] === "venv") {
+          venvs++;
+          fs.mkdirSync(args[1], { recursive: true });
+        }
+        return noopSpawn();
+      };
+      const first = makeRunner(fetchFn, { spawnSyncFn });
+      const others = [1, 2].map(
+        () => new NativeRunner({ fetchFn, spawnSyncFn, home: first.home }),
+      );
+      const folders = await Promise.all(
+        [first, ...others].map((runner) => runner.ensureCore("beta", "uv")),
+      );
+      assert.strictEqual(new Set(folders).size, 1);
+      // The one of MegaLinter, and the one checking its attestation
+      assert.strictEqual(venvs, 2);
+      assert.ok(!fs.existsSync(path.join(first.home, "core-install.lock")));
+    });
+
+    it("does not wait for the lock of a stopped process", async () => {
+      const runner = makeRunner(async () => {});
+      const lockPath = path.join(runner.home, "core-install.lock");
+      const stopped = spawnSync(process.execPath, ["-e", ""]);
+      fs.writeFileSync(lockPath, String(stopped.pid));
+      assert.strictEqual(await runner.withInstallLock(() => "done"), "done");
+      fs.writeFileSync(lockPath, String(process.pid));
+      assert.strictEqual(runner.isStaleLock(lockPath), false);
+      const old = new Date(Date.now() - 60 * 60 * 1000);
+      fs.utimesSync(lockPath, old, old);
+      assert.strictEqual(runner.isStaleLock(lockPath), true);
+    });
+
+    it("does not release the lock of another run", async () => {
+      const runner = makeRunner(async () => {});
+      const lockPath = path.join(runner.home, "core-install.lock");
+      const other = String(process.ppid);
+      await runner.withInstallLock(() => fs.writeFileSync(lockPath, other));
+      assert.strictEqual(fs.readFileSync(lockPath, "utf8"), other);
+    });
+
     it("refuses a non-HTTPS download", async () => {
       const runner = makeRunner(async () => {});
       await assert.rejects(
@@ -575,6 +774,22 @@ describe("mega-linter-runner native mode", () => {
         },
       });
       await assert.rejects(runner.findUv(), /uv is required/);
+    });
+
+    it("explains how to trust the system certificates on a certificate error", () => {
+      const failWith = (stderr) =>
+        makeRunner(async () => {}, {
+          spawnSyncFn: () => ({ status: 2, stdout: "", stderr }),
+        });
+      assert.throws(
+        () =>
+          failWith("invalid peer certificate: UnknownIssuer").run_("uv", []),
+        /UnknownIssuer\n.*UV_NATIVE_TLS=1/,
+      );
+      assert.throws(
+        () => failWith("No solution found").run_("uv", []),
+        (error) => !error.message.includes("UV_NATIVE_TLS"),
+      );
     });
   });
 });

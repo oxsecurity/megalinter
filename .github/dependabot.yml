@@ -10,7 +10,9 @@
 version: 2
 updates:
   # Dependabot alone owns GitHub Actions: Renovate's github-actions manager is
-  # disabled (see renovate.json5), so keep every SHA-pinned action here
+  # disabled (see renovate.json5), so keep every SHA-pinned action here. Only the
+  # workflows given to the users (installer template, TEMPLATES, docs) are updated
+  # by a Renovate custom manager, as Dependabot can not read them
   - package-ecosystem: github-actions
     directories:
       - "/"
@@ -46,6 +48,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
 
@@ -57,6 +61,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
   - package-ecosystem: "uv"
@@ -64,6 +70,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
   - package-ecosystem: "bundler"
@@ -71,6 +79,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
   - package-ecosystem: "gomod"
@@ -78,6 +88,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
   - package-ecosystem: "cargo"
@@ -85,6 +97,8 @@ updates:
       - "/.automation/test/**"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 14
     ignore:
       - dependency-name: "*"
 

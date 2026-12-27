@@ -140,6 +140,7 @@ linters:
   - class: HelmLintLinter
     linter_name: helm
     name: KUBERNETES_HELM
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_whole_output: true
     linter_repo: https://github.com/helm/helm
@@ -201,7 +202,7 @@ linters:
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=helm/helm extractVersion=^v(?<version>.+)$
-      version: "4.3.2"
+      version: "4.3.3"
       # helm 4 requires the chart path (helm 3 defaulted to the current folder)
       linter_overrides:
         cli_lint_mode_project_extra_args_after:
@@ -243,6 +244,12 @@ linters:
   - class: KubescapeLinter
     linter_name: kubescape
     name: KUBERNETES_KUBESCAPE
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: '│ +([0-9]+) +│ \$ kubescape scan control'
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     files_sub_directory: ""
     linter_repo: https://github.com/kubescape/kubescape

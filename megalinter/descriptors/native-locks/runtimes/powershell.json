@@ -6,73 +6,73 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "61906bf8f407ef5cc263874c904c551d69fbb61d42dbd8f848a461ec47bf68b5",
-          "size": 75989528,
-          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/powershell-7.7.0-osx-x64.tar.gz",
+          "sha256": "d81d48109194f69b072c2bb518d6adabb5d9b5e7e29df81f1356ab426fb84d90",
+          "size": 76000828,
+          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1-osx-x64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "7.7.0"
+      "version": "7.7.1"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "76449f078f30193fce9cdf6610b77fda14f4224cafcbdf230245ec0dab9ef10d",
-          "size": 71559982,
-          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/powershell-7.7.0-osx-arm64.tar.gz",
+          "sha256": "3f52dfa9246041c054f5014f43662e0823c25ad4a0e61401c878ad15b7863e27",
+          "size": 71594190,
+          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1-osx-arm64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "7.7.0"
+      "version": "7.7.1"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "c89d9c682d2c403dfe726f3df948e359675235a5bd6fab535776de69729ca0cb",
-          "size": 76881682,
-          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/powershell-7.7.0-linux-x64.tar.gz",
+          "sha256": "a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb",
+          "size": 76891659,
+          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1-linux-x64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "7.7.0"
+      "version": "7.7.1"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "e59c89776eaa59790d44b3edd14277435225ab08b6e7603763101b89de83d935",
-          "size": 72815139,
-          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/powershell-7.7.0-linux-arm64.tar.gz",
+          "sha256": "e406d329edfec0a7c14b97acfce69c58365a4c709c8b682f1b4f71c0988d8ea1",
+          "size": 72833711,
+          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1-linux-arm64.tar.gz",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "7.7.0"
+      "version": "7.7.1"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f",
-          "size": 115330228,
-          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.0/PowerShell-7.7.0-win-x64.zip",
+          "sha256": "8f4c3878c8da9a5a599c23294fd585ab3c4269a4ec140cf18b7904cdca132a48",
+          "size": 115465936,
+          "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/PowerShell-7.7.1-win-x64.zip",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "7.7.0"
+      "version": "7.7.1"
     }
   },
   "runtime": "powershell",
-  "spec_hash": "b83b7711092f7feeac8c9aa0a2dd41c117b1efc1c797b314075d7aabe413223f"
+  "spec_hash": "3bfcf6dc6bf65adc51f1aad7257592d99e2be5173e62a77998a60dfcc5c7d34f"
 }

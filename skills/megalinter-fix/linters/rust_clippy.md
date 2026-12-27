@@ -10,6 +10,7 @@
 - Rules index: <https://rust-lang.github.io/rust-clippy/stable/index.html>
 - Rules configuration: <https://github.com/rust-lang/rust-clippy#configuration>
 - How to disable rules inline: <https://github.com/rust-lang/rust-clippy#allowingdenying-lints>
+- Error line format (regex): `(?m)^error(?:\[E[0-9]+\])?: (?!could not compile|aborting due to)`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `RUST_CLIPPY` to fully disable this linter
   - `RUST_CLIPPY_DISABLE_ERRORS: true`: keep the linter active but non-blocking

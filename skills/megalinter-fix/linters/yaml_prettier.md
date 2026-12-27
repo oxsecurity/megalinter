@@ -10,7 +10,6 @@
 - Rules index: <https://prettier.io/docs/en/options.html>
 - Rules configuration: <https://prettier.io/docs/en/configuration.html>
 - How to disable rules inline: <https://prettier.io/docs/en/ignore.html#yaml>
-- Error line format (regex): `\[error\]`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `YAML_PRETTIER` to fully disable this linter
   - `YAML_PRETTIER_DISABLE_ERRORS: true`: keep the linter active but non-blocking

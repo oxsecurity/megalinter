@@ -4,6 +4,7 @@ Hugging Face LLM Provider for MegaLinter
 """
 
 import logging
+import threading
 from typing import Any, Dict, Optional
 
 from megalinter import config
@@ -21,6 +22,15 @@ class HuggingFaceProvider(LLMProvider):
         "summarization": "summary_text",
         "translation": "translation_text",
     }
+
+    # Tasks whose pipeline returns the prompt before the answer by default
+    PROMPT_IN_ANSWER_TASKS = ["text-generation", "image-text-to-text"]
+
+    def __init__(self):
+        super().__init__()
+        # The pipeline is shared by the linters threads, and its tokenizer can not be
+        # used by several threads at the same time
+        self.generate_lock = threading.Lock()
 
     def get_default_model(self) -> str:
         return "microsoft/DialoGPT-medium"
@@ -81,13 +91,6 @@ class HuggingFaceProvider(LLMProvider):
             return False
 
     def generate(self, prompt: str, system_prompt: Optional[str] = None) -> str:
-        responses = self.llm([self.build_text_prompt(prompt, system_prompt)])
-        if not responses:
-            raise LLMProviderError("Hugging Face pipeline returned no result")
-        response = responses[0]
-        # The pipeline returns a list when the model produces several generations
-        if isinstance(response, list):
-            response = response[0]
         task = getattr(self.llm, "task", None) or self.get_config_value(
             "task", "text-generation"
         )
@@ -96,4 +99,27 @@ class HuggingFaceProvider(LLMProvider):
                 f"Unsupported Hugging Face task {task}, supported tasks: "
                 f"{', '.join(self.TASK_TEXT_KEYS.keys())}"
             )
+        text_prompt = self.build_text_prompt(prompt, system_prompt)
+        with self.generate_lock:
+            responses = self.llm([text_prompt], **self.build_options(task, text_prompt))
+        if not responses:
+            raise LLMProviderError("Hugging Face pipeline returned no result")
+        response = responses[0]
+        # The pipeline returns a list when the model produces several generations
+        if isinstance(response, list):
+            response = response[0]
         return response[self.TASK_TEXT_KEYS[task]]
+
+    def build_options(self, task: str, text_prompt: str) -> Dict[str, Any]:
+        if task not in self.PROMPT_IN_ANSWER_TASKS:
+            return {}
+        max_new_tokens = self.get_config_value("max_tokens")
+        tokenizer = getattr(self.llm, "tokenizer", None)
+        if tokenizer is not None:
+            # The prompt and the answer share the context of the model: small models
+            # (1024 tokens for the default one) fail when both do not fit
+            prompt_length = len(tokenizer(text_prompt)["input_ids"])
+            available_tokens = tokenizer.model_max_length - prompt_length
+            if available_tokens > 0:
+                max_new_tokens = min(max_new_tokens, available_tokens)
+        return {"max_new_tokens": max_new_tokens, "return_full_text": False}

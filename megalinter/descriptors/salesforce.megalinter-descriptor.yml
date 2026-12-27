@@ -12,13 +12,13 @@ install:
   dockerfile:
     - |-
       # renovate: datasource=npm depName=@salesforce/cli
-      ARG NPM_SALESFORCE_CLI_VERSION=2.161.16
+      ARG NPM_SALESFORCE_CLI_VERSION=2.162.7
     - |-
       # renovate: datasource=npm depName=@salesforce/plugin-packaging
       ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
     - |-
       # renovate: datasource=npm depName=sfdx-hardis
-      ARG SFDX_HARDIS_VERSION=8.26.0
+      ARG SFDX_HARDIS_VERSION=8.28.1
     - ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
     - ENV PATH="$JAVA_HOME/bin:${PATH}"
     - ENV XDG_DATA_HOME=/usr/local/share
@@ -152,8 +152,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       eclipse:
         - name: pmd-eclipse-plugin
@@ -310,8 +309,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Code Analyzer
@@ -388,6 +386,10 @@ linters:
     version_extract_regex: "(?<=code-analyzer )\\d+(\\.\\d+)+"
     cli_lint_errors_count: regex_number
     cli_lint_errors_regex: "Found ([0-9]+) violation\\(s\\)"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: SALESFORCE_CODE_ANALYZER_AURA_ERROR_CONFIG_INVALID
         regex: "(Failed to parse the configuration content|The specified configuration file .* does not exist|The specified configuration file .* has an unsupported file extension|The configuration content is invalid)"
@@ -434,8 +436,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack
@@ -557,8 +558,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack
@@ -679,8 +679,7 @@ linters:
     supported_platforms:
       platform:
         - linux/amd64
-        # Errors when building the image
-        #- linux/arm64
+        - linux/arm64
     ide:
       vscode:
         - name: Salesforce Extension Pack

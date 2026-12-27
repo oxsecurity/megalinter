@@ -87,7 +87,10 @@ export class DashboardUploader {
     try {
       return JSON.parse(text);
     } catch {
-      return {};
+      // Ex: login page of a proxy, or a wrong URL, answered with a status 200
+      throw new Error(
+        `${label} error: the answer is not JSON (${response.status}): ${text.slice(0, 500)}`,
+      );
     }
   }
 
@@ -196,7 +199,24 @@ export class DashboardUploader {
       },
       "Kibana saved objects import",
     );
+    // Kibana answers 200 even when objects are refused
+    if (result.success !== true) {
+      throw new Error(
+        `Kibana saved objects import error: ${JSON.stringify(result.errors || result).slice(0, 500)}`,
+      );
+    }
     return `${result.successCount} saved objects`;
+  }
+
+  // GraphQL answers 200 for a refused key or an invalid query, with a list of errors
+  async fetchGraphql(url, options, label) {
+    const result = await this.fetchJson(url, options, label);
+    if (result.errors?.length || !result.data) {
+      throw new Error(
+        `${label} error: ${JSON.stringify(result.errors || result).slice(0, 500)}`,
+      );
+    }
+    return result;
   }
 
   // NEW_RELIC_API_KEY (user key) + NEW_RELIC_ACCOUNT_ID + optional NEW_RELIC_REGION (US/EU)
@@ -241,7 +261,7 @@ export class DashboardUploader {
     };
     // First pass without the facet-link markers (page guids are unknown yet)
     const dashboard = applyFacetLinks(JSON.parse(resolvedContent), {});
-    const search = await this.fetchJson(
+    const search = await this.fetchGraphql(
       api,
       {
         method: "POST",
@@ -266,7 +286,7 @@ export class DashboardUploader {
       const variables = existingGuid
         ? { guid: existingGuid, dashboard: dashboardInput }
         : { accountId, dashboard: dashboardInput };
-      const result = await this.fetchJson(
+      const result = await this.fetchGraphql(
         api,
         {
           method: "POST",
@@ -280,6 +300,11 @@ export class DashboardUploader {
       if (mutationResult.errors?.length) {
         throw new Error(
           `New Relic dashboard error: ${JSON.stringify(mutationResult.errors)}`,
+        );
+      }
+      if (!mutationResult.entityResult) {
+        throw new Error(
+          "New Relic dashboard error: no dashboard in the answer",
         );
       }
       return mutationResult.entityResult;

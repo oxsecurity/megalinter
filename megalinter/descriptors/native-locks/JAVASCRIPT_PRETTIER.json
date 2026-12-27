@@ -3,7 +3,7 @@
   "common": {
     "package_json": {
       "dependencies": {
-        "prettier": "3.10.1"
+        "prettier": "3.10.2"
       },
       "name": "megalinter-native-javascript_prettier",
       "private": true,
@@ -15,7 +15,7 @@
       "packages": {
         "": {
           "dependencies": {
-            "prettier": "3.10.1"
+            "prettier": "3.10.2"
           },
           "name": "megalinter-native-javascript_prettier",
           "version": "0.0.0"
@@ -30,10 +30,10 @@
           "funding": {
             "url": "https://github.com/prettier/prettier?sponsor=1"
           },
-          "integrity": "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==",
+          "integrity": "sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.10.1.tgz",
-          "version": "3.10.1"
+          "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.10.2.tgz",
+          "version": "3.10.2"
         }
       },
       "requires": true,
@@ -44,5 +44,5 @@
   "generator": 2,
   "linter": "JAVASCRIPT_PRETTIER",
   "method": "npm",
-  "spec_hash": "3366f4c9aa27d06de69c7692469dbf0cf302a6c1fa6b2298107353f0ce6e94f6"
+  "spec_hash": "ed0f4f20d9bd5a235c62c25872d197afbc0c732b1e6c46dabdedaa62993dddfe"
 }

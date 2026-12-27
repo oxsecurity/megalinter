@@ -15,7 +15,6 @@ from unittest import mock
 import yaml
 from megalinter import config, utils
 from megalinter.Linter import Linter
-from megalinter.linters.GherkinLintLinter import GherkinLintLinter
 from megalinter.linters.PhpstanLinter import PhpstanLinter
 from megalinter.linters.StyLuaLinter import StyLuaLinter
 from megalinter.linters.YamllintLinter import YamllintLinter
@@ -434,16 +433,6 @@ class ExcludeForwardingConfigTest(unittest.TestCase):
         self.assertEqual(".gitignore", generated["ignore-from-file"][0])
         with open(generated["ignore-from-file"][1], encoding="utf-8") as file_handler:
             self.assertEqual("vendor/", file_handler.read().strip())
-
-    def test_gherkin_lint_keeps_default_ignore(self):
-        linter = self.build_linter(GherkinLintLinter, name="GHERKIN_GHERKIN_LINT")
-        with mock.patch.object(
-            GherkinLintLinter, "get_project_exclude_directories", return_value=["dist"]
-        ):
-            cmd = linter.manage_excluded_directories_config(["gherkin-lint"])
-        self.assertEqual(
-            ["gherkin-lint", "--ignore", "node_modules/**,**/dist/**"], cmd
-        )
 
     def test_stylua_restates_defaults_and_ignored_files(self):
         self.write_workspace_file(".styluaignore", "# generated\nsrc/gen.lua\n")

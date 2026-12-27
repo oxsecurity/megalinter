@@ -10,6 +10,7 @@
 - Rules index: <https://docs.pmd-code.org/pmd-doc-6.55.0/pmd_rules_java.html>
 - Rules configuration: <https://docs.pmd-code.org/pmd-doc-6.55.0/pmd_userdocs_configuring_rules.html>
 - How to disable rules inline: <https://docs.pmd-code.org/pmd-doc-6.55.0/pmd_userdocs_suppressing_warnings.html>
+- Error line format (regex): `Found ([0-9]+) violations?`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `JAVA_PMD` to fully disable this linter
   - `JAVA_PMD_DISABLE_ERRORS: true`: keep the linter active but non-blocking

@@ -229,9 +229,10 @@ def write_prerun_report(mega_linter, report):
     return report_file
 
 
-def log_prerun_report(report, report_file):
+def log_prerun_report(request_id, report, report_file):
     logging.info(
         log_section_start(
+            request_id,
             "megalinter-prerun",
             "MegaLinter prerun analysis (no linter has been run)",
         )
@@ -271,11 +272,11 @@ def log_prerun_report(report, report_file):
         "Apply the relevant suggestions in .mega-linter.yml, "
         "then run MegaLinter again without MEGALINTER_PRERUN to lint."
     )
-    logging.info(log_section_end("megalinter-prerun"))
+    logging.info(log_section_end(request_id, "megalinter-prerun"))
 
 
 def run_prerun(mega_linter):
     report = build_prerun_report(mega_linter)
     report_file = write_prerun_report(mega_linter, report)
-    log_prerun_report(report, report_file)
+    log_prerun_report(mega_linter.request_id, report, report_file)
     return report

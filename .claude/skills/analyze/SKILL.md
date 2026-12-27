@@ -31,7 +31,7 @@ Your goal is to fully understand what the user wants before any design or implem
    - **New reporter** → `/add-reporter`
    - **Failing test** → `/fix-linter-test`
    - **`.mega-linter.yml` config issue** → `/diagnose-config`
-   - **Core Python / build system / docs** → no dedicated skill, handle via `/design` + `/implement` + `/test`
+   - **Core Python / build system / docs** → no dedicated skill, handle via `/design` + `/implement`
 3. **Ask the user** (use `AskUserQuestion` for structured choices):
    - Goal — feature, bug fix, refactor, infra?
    - Which descriptor(s), linter(s), flavor(s), or module(s)?

@@ -1,9 +1,10 @@
 # Fix TEKTON_TEKTON_LINT errors
 
-<!-- generated-descriptor-info-start -->
+> This linter runs only in MegaLinter v10 and older. It is removed from v11: there is no replacement.
+
 - Linter: **tekton-lint** (MegaLinter key: `TEKTON_TEKTON_LINT`)
 - Descriptor: **TEKTON** (tooling_format)
-- MegaLinter documentation: <https://megalinter.io/beta/descriptors/tekton_tekton_lint/>
+- MegaLinter documentation: <https://megalinter.io/10.2.0/descriptors/tekton_tekton_lint/>
 - Official documentation: <https://github.com/IBM/tekton-lint>
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.tektonlintrc.yaml` (custom path can be defined with `TEKTON_TEKTON_LINT_CONFIG_FILE`)
@@ -15,7 +16,6 @@
   - `TEKTON_TEKTON_LINT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
   - `TEKTON_TEKTON_LINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
   - `TEKTON_TEKTON_LINT_ARGUMENTS`: additional CLI arguments for the linter
-<!-- generated-descriptor-info-end -->
 
 ## Fix instructions
 

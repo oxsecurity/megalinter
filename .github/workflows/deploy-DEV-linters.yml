@@ -195,7 +195,7 @@ jobs:
         with:
           cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
-          version: "v0.76.2"
+          version: "v0.77.0"
           image-ref: "${{ fromJson(steps.meta.outputs.json).tags[0] }}"
           format: "table"
           exit-code: "1"

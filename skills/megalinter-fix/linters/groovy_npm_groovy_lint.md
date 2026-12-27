@@ -10,6 +10,7 @@
 - Rules index: <https://codenarc.org/codenarc-rule-index.html>
 - Rules configuration: <https://github.com/nvuillam/npm-groovy-lint#configuration>
 - How to disable rules inline: <https://github.com/nvuillam/npm-groovy-lint#disabling-rules-in-source>
+- Error line format (regex): `Failure: ([0-9]+) error\(s\) have been found`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `GROOVY_NPM_GROOVY_LINT` to fully disable this linter
   - `GROOVY_NPM_GROOVY_LINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

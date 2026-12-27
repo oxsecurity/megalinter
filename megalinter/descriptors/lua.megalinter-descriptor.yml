@@ -10,6 +10,12 @@ linters:
   # LUACHECK
   - class: LuacheckLinter
     linter_name: luacheck
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: "([0-9]+) (?:warnings? / |errors? in )"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--formatter"
@@ -135,6 +141,8 @@ linters:
   # STYLUA
   - class: StyLuaLinter
     linter_name: stylua
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^(?:Diff in |error: )"
     can_output_sarif: true
     cli_sarif_args:
       - "--output-format"

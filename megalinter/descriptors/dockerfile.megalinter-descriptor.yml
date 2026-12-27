@@ -12,6 +12,7 @@ test_folder: docker
 linters:
   # Hadolint
   - linter_name: hadolint
+    can_run_repository_code: false
     linter_text: |
       **Hadolint** is a smarter Dockerfile linter that helps you build best practice Docker images. The linter parses the Dockerfile into an AST and performs rules on top of the AST. It stands on the shoulders of **ShellCheck** to lint the Bash code inside `RUN` instructions.
 
@@ -43,6 +44,12 @@ linters:
 
       Hadolint ensures your Dockerfiles are secure, efficient, and maintainable while following industry best practices.
     name: DOCKERFILE_HADOLINT
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^.+?:[0-9]+(?::[0-9]+)? (?:(?:DL|SC)[0-9]+ (?:error|warning|info|style): |unexpected )"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     descriptor_flavors:
       - all_flavors # Applicable to CI in any language project
@@ -88,13 +95,13 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=docker depName=hadolint/hadolint
-          ARG DOCKERFILE_HADOLINT_VERSION=v2.15.1-alpine
+          ARG DOCKERFILE_HADOLINT_VERSION=v2.16.1-alpine
         - FROM hadolint/hadolint:${DOCKERFILE_HADOLINT_VERSION} AS hadolint
         - COPY --link --from=hadolint /bin/hadolint /usr/bin/hadolint
     native_install:
       method: binary
       # renovate: datasource=github-releases depName=hadolint/hadolint extractVersion=^v(?<version>.+)$
-      version: "2.15.1"
+      version: "2.16.1"
       assets:
         linux/amd64:
           url: https://github.com/hadolint/hadolint/releases/download/v{{VERSION}}/hadolint-linux-x86_64

@@ -19,7 +19,7 @@ class CheckovLinter(Linter):
     # "git cat-file --batch-check" subprocesses on bind-mounted workspaces
     # (seen on Windows -> WSL2 Docker mounts). REPOSITORY_GITLEAKS is not
     # listed because it was removed in MegaLinter v10 (betterleaks replaces
-    # it and reads the same configuration files).
+    # it).
     DEDICATED_SECRET_SCANNERS = [
         "REPOSITORY_BETTERLEAKS",
         "REPOSITORY_KINGFISHER",

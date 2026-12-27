@@ -3,7 +3,6 @@ import json
 import logging
 import os
 import re
-import subprocess
 
 from megalinter import ci_providers, config, utils
 from megalinter.constants import (
@@ -14,6 +13,7 @@ from megalinter.constants import (
     ML_REPO,
     ML_REPO_URL,
     ML_VERSION,
+    NETWORK_TIMEOUT_SECONDS,
     OX_MARKDOWN_LINK,
 )
 from megalinter.flavor_factory import is_custom_flavor
@@ -442,55 +442,25 @@ def get_linter_doc_url(linter):
     return linter_doc_url
 
 
-def _ci_sections_enabled() -> bool:
+def _ci_sections_enabled(request_id) -> bool:
     return (
         utils.is_ci()
-        and config.get(None, "CONSOLE_REPORTER_SECTIONS", "true") == "true"
+        and config.get(request_id, "CONSOLE_REPORTER_SECTIONS", "true") == "true"
     )
 
 
-def log_section_start(section_key: str, section_title: str):
-    if _ci_sections_enabled():
+def log_section_start(request_id, section_key: str, section_title: str):
+    if _ci_sections_enabled(request_id):
         return ci_providers.get_ci_provider(None).log_section_start(
             section_key, section_title
         )
     return section_title
 
 
-def log_section_end(section_key):
-    if _ci_sections_enabled():
+def log_section_end(request_id, section_key):
+    if _ci_sections_enabled(request_id):
         return ci_providers.get_ci_provider(None).log_section_end(section_key)
     return ""
-
-
-# Convert SARIF into human readable text
-def convert_sarif_to_human(sarif_in, request_id) -> str:
-    sarif_fmt_command = "sarif-fmt"
-    return_code = 0
-    try:
-        process = subprocess.run(
-            sarif_fmt_command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            input=sarif_in + "\n",
-            env=config.build_env(request_id),
-        )
-        return_code = process.returncode
-        output = utils.clean_string(process.stdout)
-        if return_code != 0 or output == "":
-            logging.warning(
-                "sarif-fmt failed (return code "
-                + str(return_code)
-                + ") or returned no output; falling back to raw SARIF"
-            )
-            output = sarif_in
-    except Exception as e:
-        return_code = 1
-        output = sarif_in
-        logging.warning("Unable to call sarif-fmt: " + str(e))
-    logging.debug("Sarif to human result: " + str(return_code) + "\n" + output)
-    return output
 
 
 def build_reporter_start_message(reporter, redis_stream=False) -> dict:
@@ -639,6 +609,7 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
             hook_url,
             headers=build_webhook_headers(reporter.master.request_id),
             json=payload,
+            timeout=NETWORK_TIMEOUT_SECONDS,
         )
         if 200 <= response.status_code < 299:
             logging.debug(
@@ -658,10 +629,22 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
 def send_redis_message(reporter_self, message_data):
     # Imported on use: loading this library at startup slows down every run
     from redis import Redis
+    from redis.backoff import ExponentialWithJitterBackoff
+    from redis.exceptions import ConnectionError as RedisConnectionError
+    from redis.retry import Retry
 
     try:
         redis = Redis(
-            host=reporter_self.redis_host, port=reporter_self.redis_port, db=0
+            host=reporter_self.redis_host,
+            port=reporter_self.redis_port,
+            db=0,
+            socket_timeout=NETWORK_TIMEOUT_SECONDS,
+            # By default, redis also retries the timeouts, up to 10 times
+            retry=Retry(
+                ExponentialWithJitterBackoff(base=1, cap=10),
+                3,
+                supported_errors=(RedisConnectionError,),
+            ),
         )
         logging.debug("REDIS Connection: " + str(redis.info()))
         if reporter_self.redis_method == "STREAM":

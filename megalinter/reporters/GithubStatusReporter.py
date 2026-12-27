@@ -8,6 +8,7 @@ import logging
 
 from megalinter import Reporter, config
 from megalinter.ci_providers import CiProviderGithubActions
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 
 
 class GithubStatusReporter(Reporter):
@@ -81,7 +82,9 @@ class GithubStatusReporter(Reporter):
                 "context": f"--> Lint: {self.master.descriptor_id} with {self.master.linter_name}",
             }
             try:
-                response = requests.post(url, headers=headers, json=data)
+                response = requests.post(
+                    url, headers=headers, json=data, timeout=NETWORK_TIMEOUT_SECONDS
+                )
                 if 200 <= response.status_code < 299:
                     logging.debug(
                         f"Successfully posted Github Status for {self.master.descriptor_id} "

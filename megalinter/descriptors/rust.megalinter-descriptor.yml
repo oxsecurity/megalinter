@@ -37,14 +37,19 @@ linters:
     config_file_name: .clippy.toml
     cli_config_arg_name: ""
     cli_executable: cargo-clippy
+    # Called without cargo, cargo-clippy skips its first argument (cargo gives it clippy)
+    cli_lint_extra_args:
+      - clippy
     cli_lint_mode: project
     supported_cli_lint_modes:
       - project
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^error(?:\[E[0-9]+\])?: (?!could not compile|aborting due to)'
     can_output_sarif: true
     cli_sarif_args:
       - "--message-format=json"
     examples:
-      - "cargo-clippy"
+      - "cargo-clippy clippy"
     install:
       cargo:
         - clippy

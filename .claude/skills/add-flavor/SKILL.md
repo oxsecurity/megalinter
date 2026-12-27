@@ -24,4 +24,5 @@ Steps:
    ```text
    - Add new `<flavor-name>` flavor for <what languages/tools it targets>
    ```
-7. **Branch naming**: use `user/add-<flavor-name>-flavor`
+7. **Update the `e2e` skill** when its `standard` level must test this flavor (table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`)
+8. **Branch naming**: use `user/add-<flavor-name>-flavor`

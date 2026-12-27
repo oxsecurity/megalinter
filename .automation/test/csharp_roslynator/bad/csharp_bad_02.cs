@@ -8,6 +8,7 @@ namespace HelloWorld
         {
             Console.WriteLine ("Hello World!");
             var value = 3 * 4 + 5;
+            var other = 6;
         }
     }
 }

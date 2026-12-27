@@ -7,19 +7,58 @@ description: "Angular OnPush readiness check, one verdict per component with the
 # onpush-census
 [![GitHub stars](https://img.shields.io/github/stars/MuslumYilmaz/onpush-census?cacheSeconds=3600)](https://github.com/MuslumYilmaz/onpush-census) ![sarif](https://shields.io/badge/-SARIF-orange) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/MuslumYilmaz/onpush-census?sort=semver)](https://github.com/MuslumYilmaz/onpush-census/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/MuslumYilmaz/onpush-census)](https://github.com/MuslumYilmaz/onpush-census/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/MuslumYilmaz/onpush-census)](https://github.com/MuslumYilmaz/onpush-census/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/MuslumYilmaz/onpush-census)](https://github.com/MuslumYilmaz/onpush-census/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Müslim Yılmaz](https://github.com/MuslumYilmaz): report its problems on [its repository](https://github.com/MuslumYilmaz/onpush-census/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Müslim Yılmaz](https://github.com/MuslumYilmaz).
 
 Angular OnPush readiness check, one verdict per component with the line of code behind it, from the [OnPush readiness census](https://frontendatlas.com/research/angular-onpush-readiness) (ANGULAR_ONPUSH_CENSUS)
 
 - Documentation: [https://github.com/MuslumYilmaz/onpush-census#megalinter-plugin](https://github.com/MuslumYilmaz/onpush-census#megalinter-plugin)
 - Descriptor: [https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml](https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml)
 - Maintainer: [Müslim Yılmaz](https://github.com/MuslumYilmaz)
+- Problems: report them on [its repository](https://github.com/MuslumYilmaz/onpush-census/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode): see [MegaLinter checks](#megalinter-checks).
 
 **onpush-census** reads every Angular component of the workspace and says whether it is ready for &#x27;ChangeDetectionStrategy.OnPush&#x27;, the default since Angular 22. Each component gets one verdict (&#x27;ready&#x27;, &#x27;probable&#x27;, &#x27;blocked&#x27; or &#x27;unknown&#x27;) and every verdict other than ready comes with the lines of code behind it. It is a static reading with the TypeScript compiler API and Angular&#x27;s template parser: nothing in the workspace is executed.
 
 The run fails on &#x27;blocked&#x27; components; set &#x27;ANGULAR_ONPUSH_CENSUS_ARGUMENTS&#x27; to &#x27;--fail-on blocked,probable&#x27; to tighten the gate. Test files are skipped unless &#x27;--include-tests&#x27; is added, and MegaLinter 10 and later also forward the directories they exclude (&#x27;EXCLUDED_DIRECTORIES&#x27;) through &#x27;--exclude&#x27;. The rules and their validation are described in the report linked as web site.
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository | [MuslumYilmaz/onpush-census](https://github.com/MuslumYilmaz/onpush-census)                                                                                                                                                                                                                                                                                                                                                                                                                      |
+|:-----------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created    | 2026-11-26                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Owner      | [MuslumYilmaz](https://github.com/MuslumYilmaz) (User, on GitHub since 2019-01-14)                                                                                                                                                                                                                                                                                                                                                                                                               |
+| License    | MIT                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Activity   | [![GitHub last commit](https://img.shields.io/github/last-commit/MuslumYilmaz/onpush-census?cacheSeconds=3600)](https://github.com/MuslumYilmaz/onpush-census/commits)                                                                                                                                                                                                                                                                                                                           |
+| Popularity | [![GitHub stars](https://img.shields.io/github/stars/MuslumYilmaz/onpush-census?cacheSeconds=3600)](https://github.com/MuslumYilmaz/onpush-census) [![GitHub forks](https://img.shields.io/github/forks/MuslumYilmaz/onpush-census?cacheSeconds=3600)](https://github.com/MuslumYilmaz/onpush-census/forks) [![GitHub contributors](https://img.shields.io/github/contributors/MuslumYilmaz/onpush-census?cacheSeconds=3600)](https://github.com/MuslumYilmaz/onpush-census/graphs/contributors) |
+
+### Points to check
+
+- **🆕 New repository**: The repository was less than 6 months old at the last check
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/5b548035f7a67b6c04de96f9724ecb529a583ebf/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml
+```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml](https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## onpush-census documentation
 
@@ -32,7 +71,7 @@ The run fails on &#x27;blocked&#x27; components; set &#x27;ANGULAR_ONPUSH_CENSUS
 
 ## Configuration in MegaLinter
 
-- Enable onpush-census by adding `ANGULAR_ONPUSH_CENSUS` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `ANGULAR_ONPUSH_CENSUS` to `ENABLE_LINTERS` if needed.
 - Disable onpush-census by adding `ANGULAR_ONPUSH_CENSUS` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                           | Description                                                                                                                                                                                                                                                             | Default value       |
@@ -49,18 +88,9 @@ The run fails on &#x27;blocked&#x27; components; set &#x27;ANGULAR_ONPUSH_CENSUS
 | ANGULAR_ONPUSH_CENSUS_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                |
 | ANGULAR_ONPUSH_CENSUS_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling ANGULAR_ONPUSH_CENSUS and its pre/post commands                                                                                                                                                            | None                |
 | ANGULAR_ONPUSH_CENSUS_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`             |
-| ANGULAR_ONPUSH_CENSUS_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                 |
+| ANGULAR_ONPUSH_CENSUS_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                 |
 | ANGULAR_ONPUSH_CENSUS_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`               |
 | ANGULAR_ONPUSH_CENSUS_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['onpush-census']` |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/MuslumYilmaz/onpush-census/main/mega-linter-plugin-onpush-census/onpush-census.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -103,13 +133,13 @@ RUN npm install -g --ignore-scripts --no-audit --no-fund onpush-census@0.2.0
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 
-These results last changed on 2026-11-29, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

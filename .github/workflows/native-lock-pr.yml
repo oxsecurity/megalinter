@@ -35,6 +35,9 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
+    # gh attestation verify (binary provenance) needs a token
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

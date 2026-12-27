@@ -11,6 +11,7 @@
 - Rules index: <https://github.com/secretlint/secretlint#rule-packages>
 - Rules configuration: <https://github.com/secretlint/secretlint#configuration>
 - How to ignore files and directories: <https://github.com/secretlint/secretlint/blob/master/docs/configuration.md#secretlintignore>
+- Error line format (regex): `[0-9]+ problems? \(([0-9]+) errors?`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `REPOSITORY_SECRETLINT` to fully disable this linter
   - `REPOSITORY_SECRETLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

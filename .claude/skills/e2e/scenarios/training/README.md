@@ -176,6 +176,12 @@ view is inline at the editor's width beside the panel, which reads better than s
 
 ## Rules for the run
 
+- **The branch under test is pushed first.** CI jobs and `npx` read it from GitHub: an unpushed fix is not
+  tested
+- **Never commit a screenshot, a video or a full run output**: they go to `e2e-report/training/<run>/` of the
+  working copy, which git ignores. Only the text report is committed, in `reports/`
+- **Throwaway accounts and repositories only**, public, without any customer name or secret
+- **Never automate a sign-in**: the user signs in, the run reuses the session
 - **Do the lab, do not improve on it.** The moment you do something the lab did not tell the learner to
   do, stop: that is the finding. Fixing the environment quietly is how a course stays broken
 - **Send the prompt verbatim.** The agent receives exactly the text of the "Ask your agent" block, with

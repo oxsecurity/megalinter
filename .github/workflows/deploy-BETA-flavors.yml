@@ -49,11 +49,11 @@ jobs:
       contents: read
 
   build:
-    # Name the Job
-    name: BETA/Flavors
+    # Name the Job: the merge job finds the legs of a flavor by this name
+    name: BETA/Flavors (${{ matrix.flavor }}, ${{ matrix.platform }})
     needs: native_locks
     # Set the agent to run on
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     permissions:
       actions: write
       packages: write
@@ -88,6 +88,58 @@ jobs:
           ]
 # flavors-end
         platform: ["linux/amd64"]
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+          # Flavors whose linters all support linux/arm64
+          - flavor: c_cpp
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: ci_light
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: cupcake
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: documentation
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: formatters
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: go
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: java
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: javascript
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: php
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: python
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: ruby
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: salesforce
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: rust
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: security
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: swift
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - flavor: terraform
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
     # Only run this on the main repo
     if: >-
       (
@@ -103,6 +155,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+
+      - name: Prepare
+        env:
+          MATRIX_PLATFORM: ${{ matrix.platform }}
+        run: |
+          echo "PLATFORM_PAIR=${MATRIX_PLATFORM//\//-}" >> "${GITHUB_ENV}"
 
       - name: Docker Metadata action
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
@@ -172,6 +230,7 @@ jobs:
           sudo rm -rf /opt/hostedtoolcache/go # Go toolcache
 
       - name: Build Image
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
@@ -181,13 +240,30 @@ jobs:
             BUILD_DATE=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
             BUILD_VERSION=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.version'] }}
             BUILD_REVISION=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.revision'] }}
-          load: false
-          push: ${{ github.event_name != 'pull_request' }}
           secrets: |
             GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: ${{ steps.meta.outputs.tags }}
+          outputs: type=image,"name=ghcr.io/${{ github.repository }}-${{ matrix.flavor }}",push-by-digest=true,name-canonical=true,push=${{ github.event_name != 'pull_request' }}
           cache-from: type=gha,scope=beta-flavor-${{ matrix.flavor }}-${{ matrix.platform }},ignore-error=true
           cache-to: type=gha,mode=max,scope=beta-flavor-${{ matrix.flavor }}-${{ matrix.platform }},compression=zstd
+
+      - name: Export digest
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          digest="${BUILD_DIGEST}"
+          touch "${RUNNER_TEMP}/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: flavor-beta-digests-${{ matrix.flavor }}-${{ env.PLATFORM_PAIR }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+          # A re-run of the job replaces the digest of the previous attempt
+          overwrite: true
 
       # Docker Hub mirroring is disabled — MegaLinter is published to ghcr.io only.
       # - name: Invoke Mirror docker image workflow (Main image)
@@ -237,8 +313,8 @@ jobs:
         with:
           cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
-          version: "v0.76.2"
-          image-ref: "${{ fromJson(steps.meta.outputs.json).tags[0]}}"
+          version: "v0.77.0"
+          image-ref: "ghcr.io/${{ github.repository }}-${{ matrix.flavor }}@${{ steps.build.outputs.digest }}"
           format: "table"
           exit-code: "1"
           ignore-unfixed: true
@@ -248,9 +324,99 @@ jobs:
           timeout: 10m0s
         env:
             ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            TRIVY_PLATFORM: ${{ matrix.platform }}
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
       #   with:
       #     scan-args: |-
       #       --docker ${{ fromJson(steps.meta.outputs.json).tags[0] }}
+
+  # Publish the beta manifest list of each flavor once every build is done,
+  # from the digests the build legs uploaded. A flavor with a platform that
+  # uploaded no digest keeps its previous beta tag: a beta image never misses
+  # one of its platforms, and the other flavors are still published.
+  merge:
+    name: BETA/Flavors Merge
+    runs-on: ubuntu-latest
+    needs: build
+    if: >-
+      (
+           !cancelled()
+        && needs.build.result != 'skipped'
+      )
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      packages: write
+    environment:
+      name: beta
+    steps:
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Publish the beta manifest lists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+          DIGESTS_DIR: ${{ runner.temp }}/flavor-digests
+        run: |
+          # Legs of every flavor (latest attempt of each job), with the result of their
+          # "Upload digest" step. An API error fails the step: never publish without
+          # knowing every platform of a flavor.
+          legs=$(gh api --paginate "repos/${GH_REPO}/actions/runs/${RUN_ID}/jobs?filter=latest&per_page=100" \
+            --jq '.jobs[] | select(.name | startswith("BETA/Flavors (")) | [.name, ([.steps[]? | select(.name == "Upload digest") | .conclusion] | first // "missing")] | @tsv')
+          mapfile -t flavors < <(cut -f1 <<<"${legs}" | sed -E 's/^BETA\/Flavors \(([^,]+), .*$/\1/' | sort -u)
+          failed=()
+          for flavor in "${flavors[@]}"; do
+            [ -n "${flavor}" ] || continue
+            prefix="BETA/Flavors (${flavor}, "
+            refs=()
+            missing=""
+            while IFS=$'\t' read -r name upload; do
+              platform="${name#"${prefix}"}"
+              platform="${platform%)}"
+              if [ "${upload}" != "success" ]; then
+                missing="${missing} ${platform}"
+                continue
+              fi
+              artifact="flavor-beta-digests-${flavor}-${platform//\//-}"
+              dir="${DIGESTS_DIR}/${artifact}"
+              # The artifact can take a few seconds to be listed after its upload
+              for attempt in 1 2 3 4 5 6; do
+                rm -rf "${dir}"
+                if gh run download "${RUN_ID}" --name "${artifact}" --dir "${dir}" </dev/null; then
+                  break
+                fi
+                sleep 10
+              done
+              digest_files=("${dir}"/*)
+              if [ ! -f "${digest_files[0]}" ]; then
+                echo "::warning::Could not download the digest of the ${platform} image of the ${flavor} flavor (${artifact})"
+                missing="${missing} ${platform}"
+                continue
+              fi
+              refs+=("${IMAGE_PREFIX}-${flavor}@sha256:$(basename "${digest_files[0]}")")
+            done < <(grep -F "${prefix}" <<<"${legs}")
+            if [ -n "${missing}" ]; then
+              echo "::error::No digest for the${missing} image of the ${flavor} flavor: its beta image is not published"
+              failed+=("${flavor}")
+              continue
+            fi
+            echo "Publishing ${IMAGE_PREFIX}-${flavor}:beta from ${#refs[@]} platform(s)"
+            docker buildx imagetools create -t "${IMAGE_PREFIX}-${flavor}:beta" "${refs[@]}"
+            docker buildx imagetools inspect "${IMAGE_PREFIX}-${flavor}:beta"
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::Beta images not published: ${failed[*]}"
+            exit 1
+          fi

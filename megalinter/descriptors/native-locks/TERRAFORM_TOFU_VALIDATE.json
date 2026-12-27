@@ -9,72 +9,72 @@
       "assets": [
         {
           "archive": "zip",
-          "sha256": "ac5505dd19d896f327d0ab727d4b853413c694931a7602b31f93c3a3e9d46d00",
-          "size": 35952182,
-          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_amd64.zip",
+          "sha256": "52cb9745f7d2c0c60429afa2f775c5462345baed6888168c1df42b8ac32d873e",
+          "size": 35958329,
+          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_amd64.zip",
           "verification": [
             "cosign:https://github.com/opentofu/opentofu/.github/workflows/release.yml@refs/heads/v1.13"
           ]
         }
       ],
-      "version": "1.13.9"
+      "version": "1.13.11"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "29ba2f4c78556a8d25476e5070fe4745495ef649c4a3b827170eb7436d23feb3",
-          "size": 32964353,
-          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_arm64.zip",
+          "sha256": "4566b9368d342ea4761705f2b617a05af78fac37970aa9e7b572bd5027c50449",
+          "size": 32964466,
+          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_darwin_arm64.zip",
           "verification": [
             "cosign:https://github.com/opentofu/opentofu/.github/workflows/release.yml@refs/heads/v1.13"
           ]
         }
       ],
-      "version": "1.13.9"
+      "version": "1.13.11"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "bc44eb6b06446ba83bd4072114891987f590f66cca712737a7f1147c50c539ce",
-          "size": 35126894,
-          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip",
+          "sha256": "3bbd03884e96daa05e11c94ae3d785ba4506d945993c636868eb9b847e3298ba",
+          "size": 35128428,
+          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.zip",
           "verification": [
             "cosign:https://github.com/opentofu/opentofu/.github/workflows/release.yml@refs/heads/v1.13"
           ]
         }
       ],
-      "version": "1.13.9"
+      "version": "1.13.11"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "04f7c93828b859d420269ed30f923ffebf09157b5d7fb95bf8d88a4d208b7fa3",
-          "size": 31312493,
-          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_arm64.zip",
+          "sha256": "9ac9aba534832edfa9d667a818841374ec04c3355dd22d746fc3ca66a50f4c6a",
+          "size": 31314220,
+          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_arm64.zip",
           "verification": [
             "cosign:https://github.com/opentofu/opentofu/.github/workflows/release.yml@refs/heads/v1.13"
           ]
         }
       ],
-      "version": "1.13.9"
+      "version": "1.13.11"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "b23a811741911baa829aa7d3d3718626c549e8934546822b0e9b99b9fba75e4e",
-          "size": 35982228,
-          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_windows_amd64.zip",
+          "sha256": "69c12bbd6b32a1f65bf7450a81085beae105ba40a06fc9d71f3009eac91182f0",
+          "size": 35978500,
+          "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_windows_amd64.zip",
           "verification": [
             "cosign:https://github.com/opentofu/opentofu/.github/workflows/release.yml@refs/heads/v1.13"
           ]
         }
       ],
-      "version": "1.13.9"
+      "version": "1.13.11"
     }
   },
-  "spec_hash": "fc8f5519e5ae14da9be4c6c16b229d92cd12d9a93252f9eb4e5151f36cfafaf6"
+  "spec_hash": "2a14cc6e68e52ae65d25085e70871630bdaf808ecc227eca8ba577f88e36e8a8"
 }

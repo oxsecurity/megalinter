@@ -23,6 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from redis import Redis
 from rq import Queue
 from server.types import AnalysisRequestInput, AnalysisRequestOutput
+from server.uploads import get_upload_dir, get_upload_file_path
 
 print("MegaLinter Server starting…")
 logging.config.fileConfig("logging.conf", disable_existing_loggers=False)  # type: ignore[attr-defined]
@@ -78,7 +79,13 @@ async def request_analysis(
 ) -> AnalysisRequestOutput:
     # If file type, check it has been uploaded previously
     if item.fileUploadId:
-        uploaded_file_path = os.path.join("/tmp/server-files", item.fileUploadId)
+        try:
+            uploaded_file_path = get_upload_dir(item.fileUploadId)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid file upload id",
+            )
         if not os.path.isdir(uploaded_file_path):
             raise HTTPException(
                 status_code=500, detail="Unable to load uploaded files for analysis"
@@ -105,9 +112,15 @@ async def create_upload_file(file: UploadFile):
             detail="Uploaded file must have a filename",
         )
     file_upload_id = "FILE_" + str(uuid1())
-    uploaded_file_path = os.path.join("/tmp/server-files", file_upload_id)
+    uploaded_file_path = get_upload_dir(file_upload_id)
+    try:
+        uploaded_file = get_upload_file_path(uploaded_file_path, file.filename)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file has an invalid filename",
+        )
     os.makedirs(uploaded_file_path)
-    uploaded_file = os.path.join(uploaded_file_path, file.filename)
     async with aiofiles.open(uploaded_file, "wb") as out_file:
         content = await file.read()  # async read
         await out_file.write(content)  # async write

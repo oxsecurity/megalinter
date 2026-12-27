@@ -34,6 +34,7 @@ grep -rn "MAJOR-RELEASE-IMPACTED" . --include='*.py' --include='*.js' --include=
 Fix every marked spot, then sweep for leftovers (`grep -rn 'megalinter[@:]vP\b\|tag: vP\b\|DEFAULT_RELEASE'` excluding `docs/`, `CHANGELOG.md`, `node_modules`, `.claude/worktrees`, `megalinter-reports`, `linter-helps.json`). Known spots (as of v10):
 
 - **Core defaults**: `megalinter/constants.py` (`DEFAULT_RELEASE`), `mega-linter-runner/lib/config.js` (`DEFAULT_RELEASE`).
+- **Native mode, v11 only**: ask the user if native runs still use the beta by default (`NATIVE_DEFAULT_RELEASE` in `mega-linter-runner/lib/native.js`, its help text, and `docs/install-native.md`). The agent skills work in both cases.
 - **Runner upgrade rules**: add a new "VP to VN migration rules" block at the end of `getUpgradeItems()` in `mega-linter-runner/lib/upgrade.js`, mirroring the previous major's 8 rules (flavors `@vP`/`@vP.x`, docker flavors `:vP`/`:vP.x`, main action `@vP`/`@vP.x`, main image `:vP`/`:vP.x`). The bare `oxsecurity/...` regexes also match `ghcr.io/`-prefixed references and keep the prefix. Verify with `npx mocha test/megalinter-upgrade.test.js` (each rule has `test`/`testRes` self-checks).
 - **Release workflows**: `deploy-RELEASE.yml`, `deploy-RELEASE-flavors.yml`, `deploy-RELEASE-linters.yml` (moving `:vP` image tags, `type=raw,value=vP`, including the commented Docker-Hub mirror blocks), `mirror-docker-image.yml` (the `contains(...,'vP')` guard). Do **not** touch `actions/github-script@... # v9`-style pin comments — that's the github-script action's own version.
 - **Docs**: the pages of `docs/` are the source of truth (`docs/install-*.md`, `docs/quick-start.md`, `docs/reporters/AzureCommentReporter.md`...): edit all their `@vP` / `:vP` / `tag: vP` current-version references directly. Keep **historical** version mentions as-is (e.g. the Docker-Hub registry-freeze note's "since v9.5.0" / "frozen at v9.4.0"), but reword sentences that would become nonsensical with the new tag. `README.md` is a short introduction: check it too.
@@ -133,6 +134,10 @@ If **No / not sure**: stop. Guide the user:
 2. Wait for it to finish green.
 3. Re-invoke `/prepare-release RELEASE_VERSION`.
 
+## Step 4a — Check the last end to end run
+
+The last line of `.claude/skills/e2e/history/runs.jsonl` and its report in `.claude/skills/e2e/reports/` tell when `beta` was last tested, and its result. A run can cover only some scenarios: compare its `scenarios` with the **Levels** table of `.claude/skills/e2e/SKILL.md`. When the run is older than the last user-facing changes of `CHANGELOG.md`, does not cover the `standard` level, or has a `FAIL` without a merged fix, tell the user and propose to stop here to call `/e2e` first. Only the user can call it: never run it from here.
+
 ## Step 4b — Check the native locks
 
 Every release deploy (Docker images, flavors, linters, mega-linter-runner, PyPI) needs the `check-native-locks.yml` job, which checks the **tagged commit**. A stale lock found after tagging can only be fixed with a new tag, so check before tagging:
@@ -227,7 +232,7 @@ Walk the user through the GitHub UI. Match the structure of the previous release
 **c. OX Security banner + GitHub-star call to action.** Just **above** the `**Full Changelog**:` line at the very bottom, add the OX Security banner (present on every release) followed by a star CTA:
 
 ```markdown
-[![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner.png)](https://www.ox.security/?ref=megalinter)
+[![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner-light.png)](https://www.ox.security/?ref=megalinter)
 
 ⭐ If MegaLinter is useful to you, please [give it a star on GitHub](https://github.com/oxsecurity/megalinter/stargazers) — it helps the project a lot!
 ```
@@ -246,3 +251,4 @@ Tell the user:
 - Publishing the GitHub release also dispatches **Deploy mega-linter-runner** (npm) and **Deploy MegaLinter to PyPI** (`channel: stable`, the `megalinter` package of native mode). Each publish job waits for an approval in the `release-runner` environment, then only ends once the version is downloadable from the registry (with its provenance attestation): a red job there means the package is not available, not a flaky check.
 - The release build pins the native pre-commit hooks (`.pre-commit-hooks.yaml`, `megalinter-native-*`) to `mega-linter-runner@RELEASE_VERSION` and `--release RELEASE_VERSION` (without the `v`): check the release commit contains that change. Users with `rev: RELEASE_VERSION` then run that exact version.
 - Once both packages are published, smoke-test native mode in a throwaway repository: `npx mega-linter-runner@<version> --install-linters --release <version>` with one or two linters in `NATIVE_LINTERS`, then `--native`.
+- **v11.0.0 only**: once `https://megalinter.io/latest/install-native/` is online, ask the user to merge the draft pull request that replaces `docs/assets/images/ox-banner.png` with the invitation to upgrade. Merging it changes the comments of the versions already released.

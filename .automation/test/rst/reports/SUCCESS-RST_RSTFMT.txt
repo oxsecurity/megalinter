@@ -1,7 +1,0 @@
-Results of rstfmt linter (version ERROR)
-See documentation on https://megalinter.io/descriptors/rst_rstfmt/
------------------------------------------------
-
-[SUCCESS] .automation/test/rst/rst_good_1.rst
-    
-

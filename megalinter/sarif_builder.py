@@ -19,7 +19,8 @@ LEVEL_NOTE = "note"
 WHOLE_OUTPUT_MAX_LENGTH = 4000
 
 UNIFIED_DIFF_REGEX = re.compile(
-    r"^--- (?P<path>[^\t\n]+)(?:\t[^\n]*)?\n\+\+\+ (?P<new_path>[^\n]*)\n@@ -(?P<line>\d+)",
+    r"^--- (?P<path>[^\t\n]+)(?:\t[^\n]*?(?P<cell>:cell_\d+)?)?\n"
+    r"\+\+\+ (?P<new_path>[^\n]*)\n@@ -(?P<line>\d+)",
     re.MULTILINE,
 )
 # isort names the sides of its diff "<file>:before" and "<file>:after"
@@ -97,9 +98,11 @@ def regex_output_to_sarif(
     unified_diff=False,
 ):
     run = SarifRunBuilder().init_simple(tool_name, url=url)
+    # On Windows, linters end their lines with \r\n, and "$" only matches before the \n
+    stdout = strip_ansi(stdout or "").replace("\r\n", "\n")
     if regex:
         levels = levels or {}
-        for match in re.finditer(regex, strip_ansi(stdout), re.MULTILINE):
+        for match in re.finditer(regex, stdout, re.MULTILINE):
             groups = match.groupdict()
             message_text = (groups.get("message") or default_message or "").strip()
             if groups.get("cell"):
@@ -150,9 +153,11 @@ def add_whole_output_result(
 
 
 # One result per file in the unified diff printed by a linter that checks formatting,
-# located at the first modified hunk
+# located at the first modified hunk. black prints one diff by cell of a notebook, whose
+# lines are not the ones of the file: a single result, without line
 def unified_diff_to_results(stdout, workspace, level, message_text, rule_id):
     results = []
+    notebooks = set()
     for match in UNIFIED_DIFF_REGEX.finditer(strip_ansi(stdout)):
         path = DIFF_SIDE_SUFFIX_REGEX.sub("", match.group("path").strip())
         new_path = DIFF_SIDE_SUFFIX_REGEX.sub(
@@ -169,13 +174,17 @@ def unified_diff_to_results(stdout, workspace, level, message_text, rule_id):
                 os.path.abspath(workspace).replace("\\", "/").rstrip("/") + "/"
             ):
                 path = "/" + path
+        if match.group("cell"):
+            if path in notebooks:
+                continue
+            notebooks.add(path)
         results.append(
             SarifResultBuilder().init_simple(
                 level,
                 message_text,
                 rule_id,
                 file_uri=to_sarif_uri(path, workspace),
-                start_line=int(match.group("line")),
+                start_line=None if match.group("cell") else int(match.group("line")),
             )
         )
     return results

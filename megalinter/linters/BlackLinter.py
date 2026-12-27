@@ -52,7 +52,12 @@ class BlackLinter(Linter):
         )
         if diff_command is None:
             return return_code, return_stdout
+        check_incomplete = getattr(self, "output_incomplete", False)
         _diff_return_code, diff_stdout = super().execute_lint_command(diff_command)
+        # A complete diff does not complete a check stopped before its end: the results
+        # cache would record the files it did not reach as successful
+        if check_incomplete:
+            self.output_incomplete = True
         return return_code, merge_black_outputs(diff_stdout, return_stdout)
 
     def build_black_diff_command(self, command, check_return_code, check_stdout):

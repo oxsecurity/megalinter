@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Banner at the bottom of pull request comments and job summaries. Rendered by render_banners.py, see README.md -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="description" content="OX Security banner of the MegaLinter comments, rendered by render_banners.py" />
+    <title>MegaLinter is provided by OX Security</title>
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+      .banner {
+        justify-content: space-between;
+        padding: 0 44px 0 60px;
+        background:
+          radial-gradient(ellipse 30% 110% at 80% 115%, rgb(240 165 242 / 85%) 0%, rgb(240 165 242 / 0%) 100%),
+          linear-gradient(
+            97deg,
+            #f7f7ff 46%,
+            #f3e4fd 58%,
+            #d9b0f8 69%,
+            #9a78f6 81%,
+            #4a49f2 92%,
+            #1f38ec 100%
+          );
+        color: #061c37;
+        font-size: 44px;
+      }
+      /* Keeps the edge of the banner visible on a white page */
+      .banner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 32px;
+        box-shadow: inset 0 0 0 2px rgb(63 17 247 / 14%);
+      }
+      .provider {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+      .provider img {
+        height: 66px;
+      }
+      .button {
+        padding: 0 48px;
+        border-radius: 14px;
+        background: #c6f43c;
+        box-shadow: 0 8px 24px rgb(6 28 55 / 18%);
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 94px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <div class="provider">MegaLinter is provided by <img src="ox-logo.svg" alt="OX Security" /></div>
+      <span class="button">Learn more →</span>
+    </div>
+  </body>
+</html>

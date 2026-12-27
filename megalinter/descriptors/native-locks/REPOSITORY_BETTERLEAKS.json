@@ -9,72 +9,72 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "1ae2e3885d161918d8ad2e911e205e73f0d9ffba52c85b38126586c52d355ef4",
-          "size": 10479332,
-          "url": "https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_darwin_x64.tar.gz",
+          "sha256": "3a6dd8b2ccef0d6afedb5cffa32b5fcdafd19dda249f4df6a7366ab3f3c364a4",
+          "size": 12030661,
+          "url": "https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_darwin_x64.tar.gz",
           "verification": [
-            "github_attestation:betterleaks/betterleaks"
+            "github_release_attestation:betterleaks/betterleaks@v2.0.3"
           ]
         }
       ],
-      "version": "v1.10.1"
+      "version": "v2.0.3"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "ca91eb3b006f15478411f235b5e2712fb15cea74f6701ebadc2364efe0af1403",
-          "size": 9758986,
-          "url": "https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_darwin_arm64.tar.gz",
+          "sha256": "66b4ee570aeb0a8183503c89f39c5f619a526756ddc07ceaf67e7903754b7fce",
+          "size": 11140897,
+          "url": "https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_darwin_arm64.tar.gz",
           "verification": [
-            "github_attestation:betterleaks/betterleaks"
+            "github_release_attestation:betterleaks/betterleaks@v2.0.3"
           ]
         }
       ],
-      "version": "v1.10.1"
+      "version": "v2.0.3"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "c174b42d7aa60caf58c0c3e555c0e4bed01fe6b0d99a412bce777b5af4ce913e",
-          "size": 10305498,
-          "url": "https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_x64.tar.gz",
+          "sha256": "08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac",
+          "size": 11853590,
+          "url": "https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_x64.tar.gz",
           "verification": [
-            "github_attestation:betterleaks/betterleaks"
+            "github_release_attestation:betterleaks/betterleaks@v2.0.3"
           ]
         }
       ],
-      "version": "v1.10.1"
+      "version": "v2.0.3"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "62a63199f9f61a6b5e5a6f58f048493db20fbc8c770014f4d903a4d97886e1bf",
-          "size": 9404283,
-          "url": "https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_arm64.tar.gz",
+          "sha256": "8790663ed57553f56aa8b750773c745fc900a5bf88055a224317fea37f096927",
+          "size": 10752595,
+          "url": "https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_arm64.tar.gz",
           "verification": [
-            "github_attestation:betterleaks/betterleaks"
+            "github_release_attestation:betterleaks/betterleaks@v2.0.3"
           ]
         }
       ],
-      "version": "v1.10.1"
+      "version": "v2.0.3"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "53d4b37635a999992fb8e1d79f8215279315cbb3b4139314289b69407e79143d",
-          "size": 10558604,
-          "url": "https://github.com/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_windows_x64.zip",
+          "sha256": "16a54819cfa171e42f71ff2814ae88c4bd6d29761b53d2c62b0d0b50f059b2f6",
+          "size": 12115651,
+          "url": "https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_windows_x64.zip",
           "verification": [
-            "github_attestation:betterleaks/betterleaks"
+            "github_release_attestation:betterleaks/betterleaks@v2.0.3"
           ]
         }
       ],
-      "version": "v1.10.1"
+      "version": "v2.0.3"
     }
   },
-  "spec_hash": "6dddd84901b059f86aa88969bd1fa071d79cd50456db92eebf852738dd048f8c"
+  "spec_hash": "9f5166903e57a83a6e2043e4aae843ae39d3ab36aefff29bc1ba69c926835293"
 }

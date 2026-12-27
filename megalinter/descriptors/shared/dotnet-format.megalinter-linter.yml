@@ -9,6 +9,10 @@ linter_rules_configuration_url: https://github.com/dotnet/sdk/tree/main/document
 linter_rules_inline_disable_url: https://docs.microsoft.com/en-us/dotnet/fundamentals/code-analysis/suppress-warnings
 linter_image_url: https://user-images.githubusercontent.com/9797472/61659851-6bbdc880-ac7d-11e9-95f7-d30c7de1a18a.png
 cli_lint_errors_count: regex_count
+cli_lint_errors_levels:
+  - error
+  - warning
+  - note
 cli_executable: dotnet
 cli_lint_mode: project
 supported_cli_lint_modes:

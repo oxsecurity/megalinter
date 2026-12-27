@@ -93,6 +93,11 @@ linters:
     cli_lint_fix_arg_name: "format"
     cli_lint_fix_remove_args:
       - "check"
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_text_regex: '^(?P<severity>Warning|Error) (?P<path>.+?) - (?P<message>[^\n]+?)\.?$'
     sarif_text_levels:
@@ -108,7 +113,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=nuget depName=csharpier
-          ARG CSHARP_CSHARPIER_VERSION=1.2.6
+          ARG CSHARP_CSHARPIER_VERSION=1.4.2
         # Delete the tool nupkg archives and the target framework folders the
         # tool shim does not load (it loads the newest one supported by the SDK)
         - |-
@@ -187,6 +192,12 @@ linters:
       - "analyze"
     cli_lint_fix_remove_args:
       - "analyze"
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: "([0-9]+) diagnostics? found"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--output"

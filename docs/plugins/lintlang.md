@@ -7,27 +7,76 @@ description: "Deterministic offline linter for AI agent instructions, tool defin
 # lintlang
 [![GitHub stars](https://img.shields.io/github/stars/hermes-labs-ai/lintlang?cacheSeconds=3600)](https://github.com/hermes-labs-ai/lintlang) ![sarif](https://shields.io/badge/-SARIF-orange) [![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/hermes-labs-ai/lintlang?sort=semver)](https://github.com/hermes-labs-ai/lintlang/releases) [![GitHub last commit](https://img.shields.io/github/last-commit/hermes-labs-ai/lintlang)](https://github.com/hermes-labs-ai/lintlang/commits) [![GitHub commit activity](https://img.shields.io/github/commit-activity/y/hermes-labs-ai/lintlang)](https://github.com/hermes-labs-ai/lintlang/graphs/commit-activity/) [![GitHub contributors](https://img.shields.io/github/contributors/hermes-labs-ai/lintlang)](https://github.com/hermes-labs-ai/lintlang/graphs/contributors/)
 
-> **Community plugin**: Plugins are maintained by their community authors, not by the MegaLinter team. Using a plugin means trusting its author. This plugin is maintained by [Rolando Bosch](https://github.com/roli-lpci): report its problems on [its repository](https://github.com/hermes-labs-ai/lintlang/issues), not to MegaLinter.
+!!! danger "Community plugin: use it at your own risk"
+
+    Plugins are maintained by their community authors, not by the MegaLinter team, which does not review them. A plugin can run any command, read and change your repository, and use the credentials it can reach. Using a plugin means trusting its author.
+
+    Being listed here is not an endorsement. Read [Risks of community plugins](../plugins.md#risks-of-community-plugins) first.
+
+    This plugin is maintained by [Rolando Bosch](https://github.com/roli-lpci).
 
 Deterministic offline linter for AI agent instructions, tool definitions and prompt files (AI_LINTLANG)
 
 - Documentation: [https://github.com/hermes-labs-ai/lintlang/blob/main/mega-linter-plugin-lintlang/README.md](https://github.com/hermes-labs-ai/lintlang/blob/main/mega-linter-plugin-lintlang/README.md)
 - Descriptor: [https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml](https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml)
 - Maintainer: [Rolando Bosch](https://github.com/roli-lpci)
+- Problems: report them on [its repository](https://github.com/hermes-labs-ai/lintlang/issues), not to MegaLinter
 
 > ⚠️ **Required items are missing in this plugin** (native mode): see [MegaLinter checks](#megalinter-checks).
 
-This catalog entry uses the Docker descriptor. For a local scan without Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).
+This catalog entry uses the Docker descriptor. For a local scan without
+Docker, see the [native beta setup with SARIF](https://lintlang.ai/integrations/megalinter#native-mode-beta).
+
+[Try a public SKILL.md](https://lintlang.ai/playground?mode=skill#github=hermes-labs-ai/lintlang/blob/6f72b73f07ec617feb04a0e119da6309dec19951/examples/real-world/retry-bounds/fixtures/unbounded/retry-example/SKILL.md)
+before changing CI. Select **Load file** to fetch it from GitHub, then
+**Run scan**. H2 flags the unbounded retry on line 12.
+
+With default activation, append the descriptor to PLUGINS and
+leave ENABLE_LINTERS unset to keep other checks active.
+
+## Before using this plugin
+
+These facts are about the repository hosting the plugin descriptor, which may not be the one of the linter it runs.
+
+| Repository         | [hermes-labs-ai/lintlang](https://github.com/hermes-labs-ai/lintlang)                                                                                                                                                                                                                                                                                                                                                                                                          |
+|:-------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Created            | 2026-02-28                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Owner              | [hermes-labs-ai](https://github.com/hermes-labs-ai) (Organization, on GitHub since 2026-03-16)                                                                                                                                                                                                                                                                                                                                                                                 |
+| License            | Apache-2.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Activity           | [![GitHub last commit](https://img.shields.io/github/last-commit/hermes-labs-ai/lintlang?cacheSeconds=3600)](https://github.com/hermes-labs-ai/lintlang/commits)                                                                                                                                                                                                                                                                                                               |
+| Popularity         | [![GitHub stars](https://img.shields.io/github/stars/hermes-labs-ai/lintlang?cacheSeconds=3600)](https://github.com/hermes-labs-ai/lintlang) [![GitHub forks](https://img.shields.io/github/forks/hermes-labs-ai/lintlang?cacheSeconds=3600)](https://github.com/hermes-labs-ai/lintlang/forks) [![GitHub contributors](https://img.shields.io/github/contributors/hermes-labs-ai/lintlang?cacheSeconds=3600)](https://github.com/hermes-labs-ai/lintlang/graphs/contributors) |
+| Security practices | [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/hermes-labs-ai/lintlang/badge)](https://scorecard.dev/viewer/?uri=github.com/hermes-labs-ai/lintlang)                                                                                                                                                                                                                                                                                                      |
+
+### Points to check
+
+- **🔀 Moving URL**: The descriptor URL of the catalog is not pinned: the author can change what the plugin runs at any time, without notice
+
+These points come from automatic checks. **A plugin without any of them is not proven to be safe**: read its descriptor and its install commands.
+
+## Use this plugin
+
+Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/hermes-labs-ai/lintlang/0c17f7efbd9aebe22d1aae13b4b30ab06f13c438/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
+```
+
+This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
+
+The descriptor followed by the catalog is [https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml](https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml): with this URL, you run every change of its author, without review.
 
 ## lintlang documentation
 
 - Visit [Official Web Site](https://lintlang.ai/){target=_blank}
+- See [How to configure lintlang rules](https://lintlang.ai/docs/cli){target=_blank}
+- See [Index of problems detected by lintlang](https://lintlang.ai/rules){target=_blank}
 
 [![lintlang - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=hermes-labs-ai&repo=lintlang&show_owner=true)](https://github.com/hermes-labs-ai/lintlang){target=_blank}
 
 ## Configuration in MegaLinter
 
-- Enable lintlang by adding `AI_LINTLANG` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `AI_LINTLANG` to `ENABLE_LINTERS` if needed.
 - Disable lintlang by adding `AI_LINTLANG` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
 | Variable                                | Description                                                                                                                                                                                                         | Default value                                                                                                                                                               |
@@ -43,18 +92,9 @@ This catalog entry uses the Docker descriptor. For a local scan without Docker, 
 | AI_LINTLANG_POST_COMMANDS               | List of bash commands to run after the linter                                                                                                                                                                       | None                                                                                                                                                                        |
 | AI_LINTLANG_UNSECURED_ENV_VARIABLES     | List of env variables explicitly not filtered before calling AI_LINTLANG and its pre/post commands                                                                                                                  | None                                                                                                                                                                        |
 | AI_LINTLANG_DISABLE_ERRORS              | Run linter but consider errors as warnings                                                                                                                                                                          | `false`                                                                                                                                                                     |
-| AI_LINTLANG_DISABLE_ERRORS_IF_LESS_THAN | Maximum number of errors allowed                                                                                                                                                                                    | `0`                                                                                                                                                                         |
+| AI_LINTLANG_DISABLE_ERRORS_IF_LESS_THAN | Errors stop blocking when there are fewer than this number                                                                                                                                                          | `0`                                                                                                                                                                         |
 | AI_LINTLANG_TIMEOUT_SECONDS             | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout | `300`                                                                                                                                                                       |
 | AI_LINTLANG_CLI_EXECUTABLE              | Override CLI executable                                                                                                                                                                                             | `['lintlang']`                                                                                                                                                              |
-
-## Use this plugin
-
-Add the descriptor URL of the plugin to `PLUGINS` in `.mega-linter.yml`. MegaLinter installs the plugin when it starts, whatever the flavor:
-
-```yaml
-PLUGINS:
-  - https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
-```
 
 ## Behind the scenes
 
@@ -84,18 +124,18 @@ lintlang scan agent.yaml tools.json --fail-on fail
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN pip install --no-cache-dir lintlang==0.9.0
+RUN pip install --no-cache-dir lintlang==0.10.0
 ```
 
 ### Installation without Docker (native mode)
 
-> **Native mode does not run plugins yet**: this section shows what the plugin declares for native mode.
+> **Native mode** ignores `PLUGINS` by default. With [explicit repository trust](../install-native.md#security-model), MegaLinter loads the descriptor but never runs the plugin's install commands.
 
-Not available: see the MegaLinter checks of the plugin.
+Native installation details are unavailable for this linter. See [MegaLinter checks](#megalinter-checks).
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-05, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
@@ -115,11 +155,8 @@ Missing required items:
 Missing recommended items:
 
 - **Native lock shipped next to the descriptor (`<name>.megalinter-native-lock.json`), for verified native installs**
-- **Rules documentation URL (`linter_rules_url`)** (`AI_LINTLANG`)
-- **Configuration documentation URL (`linter_rules_configuration_url`)** (`AI_LINTLANG`)
 - **Inline disable documentation URL (`linter_rules_inline_disable_url`)** (`AI_LINTLANG`)
 - **Ignore file documentation URL (`linter_rules_ignore_config_url`)** (`AI_LINTLANG`)
-- **SPDX license (`linter_spdx_license`)** (`AI_LINTLANG`)
 - **Speed (`linter_speed`, 1 to 5)** (`AI_LINTLANG`)
 - **Icon (`linter_icon_png_url`)** (`AI_LINTLANG`)
 - **IDE extensions (`ide`)** (`AI_LINTLANG`)

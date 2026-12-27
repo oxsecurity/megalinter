@@ -13,6 +13,9 @@ class Reporter:
     name: Optional[str] = None
     report_folder: Optional[str] = None
     scope: Optional[str] = None  # Can be megalinter or linter
+    # Whether the reports stay on this machine. The git hooks run without being asked, on a
+    # configuration the user may not have read: the other reporters are not used there
+    is_local: bool = False
     # Whether the target platform's markdown renderer accepts <details>/<summary> HTML.
     # Bitbucket Cloud strips raw HTML, so its reporter overrides this to False.
     markdown_supports_html_details: bool = True

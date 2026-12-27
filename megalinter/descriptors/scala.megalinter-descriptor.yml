@@ -17,6 +17,7 @@ linters:
   # SCALAFIX
   - class: ScalafixLinter
     linter_name: scalafix
+    cli_lint_errors_count: sarif_conversion
     can_output_sarif: true
     sarif_whole_output: true
     linter_url: https://scalacenter.github.io/scalafix/

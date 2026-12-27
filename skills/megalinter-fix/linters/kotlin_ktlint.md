@@ -7,9 +7,9 @@
 - Official documentation: <https://ktlint.github.io>
 - Auto-fix support: **yes** — add `KOTLIN_KTLINT` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter KOTLIN_KTLINT --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Rules index: <https://ktlint.github.io/#rules>
-- Rules configuration: <https://pinterest.github.io/ktlint/latest/rules/configuration-ktlint/>
-- How to disable rules inline: <https://pinterest.github.io/ktlint/latest/faq/#how-do-i-suppress-errors-for-a-lineblockfile>
-- Error line format (regex): `\s+[\w\-_]+:[\w\-_]+: ([0-9]+)`
+- Rules configuration: <https://ktlint.github.io/ktlint/latest/rules/configuration-ktlint/>
+- How to disable rules inline: <https://ktlint.github.io/ktlint/latest/faq/#how-do-i-suppress-errors-for-a-lineblockfile>
+- Error line format (regex): `[\s:]\d+:\d+:? .*\((?:[\w\-]+:[\w\-]+)?\)`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `KOTLIN_KTLINT` to fully disable this linter
   - `KOTLIN_KTLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking

@@ -24,6 +24,7 @@ ROUTE_PHP = "php"
 ROUTE_JAVA = "java"
 ROUTE_RUBY = "ruby"
 ROUTE_GIT_BASH = "git_bash"
+ROUTE_RESPONSE_FILE = "response_file"
 ROUTE_TOO_LONG = "too_long"
 
 NODE_LAUNCHER_REGEX = re.compile(rb'exec\s+(?:"\$basedir/node"|node)\s')
@@ -58,7 +59,11 @@ if (isMainThread && argumentsFile) {
 """
 
 # Starts the console script of a Python tool with the arguments of the file
-PYTHON_BOOTSTRAP = r"""import importlib.metadata, sys
+# "" is the current folder (python -c), also written in full for an empty part of PYTHONPATH:
+# the repository could provide the imported modules
+PYTHON_BOOTSTRAP = r"""import os, sys
+sys.path[:] = [folder for folder in sys.path if folder not in ("", os.getcwd())]
+import importlib.metadata
 name, program, arguments_file = sys.argv[1:4]
 with open(arguments_file, encoding="utf-8", newline="") as file:
     arguments = file.read().split("\0")[:-1]
@@ -155,6 +160,13 @@ def is_java_executable(executable):
     return os.path.basename(executable).lower() == "java.exe"
 
 
+# A line break inside an argument would split it
+def can_use_response_file(command, arguments_file_prefix):
+    return bool(arguments_file_prefix) and not any(
+        "\n" in argument or "\r" in argument for argument in command[1:]
+    )
+
+
 def find_runtime_route(command):
     if is_java_executable(command[0]):
         return ROUTE_JAVA if can_encode_for_java(command) else None
@@ -220,8 +232,9 @@ def max_chars_for(executable):
     return WINDOWS_COMMAND_LINE_MAX_CHARS
 
 
-# How to start this command on Windows, from the way the tool is launched
-def find_route(command):
+# How to start this command on Windows, from the way the tool is launched, and from the
+# cli_arguments_file_prefix of its descriptor
+def find_route(command, arguments_file_prefix=None):
     executable = command[0]
     command_chars = len(subprocess.list2cmdline(command))
     is_script = is_windows_script(executable)
@@ -234,6 +247,8 @@ def find_route(command):
         return ROUTE_DIRECT
     if is_node_launcher(executable):
         return ROUTE_NODE
+    if can_use_response_file(command, arguments_file_prefix):
+        return ROUTE_RESPONSE_FILE
     if find_python_entry_point(executable) is not None:
         return ROUTE_PYTHON
     runtime_route = find_runtime_route(command)
@@ -259,11 +274,16 @@ def split_trailing_files(command, files):
     return [command[0]], command[1:]
 
 
-def build_launch(route, command, env, folder, files=None):
+def build_launch(route, command, env, folder, files=None, arguments_file_prefix=None):
     arguments_file = os.path.join(folder, "arguments")
     with open(arguments_file, "w", encoding="utf-8", newline="") as file:
         file.write("".join(f"{argument}\0" for argument in command[1:]))
     executable = command[0]
+    if route == ROUTE_RESPONSE_FILE:
+        response_file = os.path.join(folder, "response-file.txt")
+        with open(response_file, "w", encoding="utf-8", newline="\n") as file:
+            file.write("".join(f"{argument}\n" for argument in command[1:]))
+        return [executable, f"{arguments_file_prefix}{response_file}"], env
     if route == ROUTE_NODE:
         preload = os.path.join(folder, "arguments-preload.cjs")
         with open(preload, "w", encoding="utf-8", newline="\n") as file:

@@ -9,7 +9,11 @@ from unittest.mock import MagicMock, patch
 
 import git
 from megalinter import config
-from megalinter.MegaLinter import GIT_LS_FILES_TIMEOUT_SECONDS, Megalinter
+from megalinter.MegaLinter import (
+    GIT_LS_FILES_TIMEOUT_SECONDS,
+    Megalinter,
+    printable_name,
+)
 
 
 class MegaLinterFilesTest(unittest.TestCase):
@@ -125,12 +129,12 @@ class MegaLinterFilesTest(unittest.TestCase):
             # "keep/nested_excluded" matches by workspace-relative path.
             excluded = {"excluded", "keep/nested_excluded"}
             diff_output = (
-                "README.md\n"
-                "src/app.py\n"
-                "excluded_backup/keep.py\n"
-                "excluded/skip.py\n"
-                "pkg/excluded/deep.py\n"
-                "keep/nested_excluded/skip.py\n"
+                "README.md\0"
+                "src/app.py\0"
+                "excluded_backup/keep.py\0"
+                "excluded/skip.py\0"
+                "pkg/excluded/deep.py\0"
+                "keep/nested_excluded/skip.py\0"
             )
 
             ml = Megalinter.__new__(Megalinter)
@@ -314,6 +318,127 @@ class MegaLinterFilesTest(unittest.TestCase):
 
         kwargs = mock_repo.git.execute.call_args.kwargs
         self.assertNotIn("kill_after_timeout", kwargs)
+
+    def test_broken_symbolic_links_are_not_linted(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            for name in ("file.py", "deleted.py"):
+                with open(os.path.join(workspace, name), "w", encoding="utf-8"):
+                    pass
+            ml = Megalinter.__new__(Megalinter)
+            ml.workspace = workspace
+            links = {"link.py": "file.py", "broken.py": "missing.py"}
+            try:
+                for link, target in links.items():
+                    os.symlink(target, os.path.join(workspace, link))
+            except OSError as error:
+                self.skipTest(f"Links can not be created: {error}")
+            os.remove(os.path.join(workspace, "deleted.py"))
+            files = ["file.py", "link.py", "broken.py", "deleted.py"]
+            self.assertEqual(
+                ["file.py", "link.py", "deleted.py"], ml.remove_broken_links(files)
+            )
+
+
+# Real git repositories: git escapes and quotes some file names, unless it is asked not to
+class GitFileNamesTest(unittest.TestCase):
+    CHANGED = ["with space.py", "caf\u00e9.py", "pkg/new.py", "pkg/\u65e5\u672c.md"]
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        origin = os.path.join(os.path.realpath(folder.name), "origin")
+        self.root = os.path.join(os.path.realpath(folder.name), "clone")
+        self.write(origin, ".gitignore", "\u00e9t\u00e9.log\nd\u00e9p\u00f4t/\n")
+        self.write(origin, "pkg/old.py", "")
+        self.git(origin, "init", "-q", "-b", "main")
+        self.commit(origin)
+        self.git(origin, "clone", "-q", origin, self.root)
+        self.git(self.root, "checkout", "-q", "-b", "feature")
+        for name in self.CHANGED:
+            self.write(self.root, name, "")
+        self.commit(self.root)
+        self.write(self.root, "pkg/\u00e9t\u00e9.log", "")
+        self.write(self.root, "pkg/d\u00e9p\u00f4t/file.py", "")
+
+    @staticmethod
+    def write(folder, name, content):
+        path = os.path.join(folder, *name.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(content)
+
+    @staticmethod
+    def git(folder, *args):
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"]
+        subprocess.run(
+            ["git", *identity, *args], cwd=folder, check=True, capture_output=True
+        )
+
+    def commit(self, folder):
+        self.git(folder, "add", ".")
+        self.git(folder, "commit", "-q", "-m", "Files")
+
+    def build_mega_linter(self, workspace):
+        ml = Megalinter.__new__(Megalinter)
+        ml.workspace = workspace
+        ml.github_workspace = self.root
+        ml.request_id = "git-file-names"
+        ml.has_git_extraheader = False
+        config.set_config(ml.request_id, {})
+        self.addCleanup(config.delete, ml.request_id)
+        return ml
+
+    def test_changed_files(self):
+        ml = self.build_mega_linter(self.root)
+        self.assertCountEqual(self.CHANGED, ml.list_files_git_diff())
+
+    def test_changed_files_of_a_workspace_inside_the_repository(self):
+        ml = self.build_mega_linter(os.path.join(self.root, "pkg"))
+        self.assertCountEqual(["new.py", "\u65e5\u672c.md"], ml.list_files_git_diff())
+
+    def test_ignored_files(self):
+        ml = self.build_mega_linter(self.root)
+        ignored = ml.list_git_ignored_files()
+        self.assertCountEqual(
+            ["pkg/\u00e9t\u00e9.log", "pkg/d\u00e9p\u00f4t/**"], ignored
+        )
+        self.assertEqual(
+            ["pkg/d\u00e9p\u00f4t"], ml.get_gitignored_directories(ignored)
+        )
+
+    def test_ignored_files_of_a_workspace_inside_the_repository(self):
+        ml = self.build_mega_linter(os.path.join(self.root, "pkg"))
+        ignored = ml.list_git_ignored_files()
+        self.assertCountEqual(["\u00e9t\u00e9.log", "d\u00e9p\u00f4t/**"], ignored)
+        self.assertEqual(["d\u00e9p\u00f4t"], ml.get_gitignored_directories(ignored))
+
+    # git defines GIT_DIR for the hooks of a linked worktree, and for "git --git-dir=.git"
+    def test_ignored_files_of_a_workspace_inside_the_repository_in_a_git_hook(self):
+        ml = self.build_mega_linter(os.path.join(self.root, "pkg"))
+        for git_variables in [
+            {"GIT_DIR": os.path.join(self.root, ".git")},
+            {"GIT_DIR": ".git"},
+            {"GIT_DIR": ".git", "GIT_WORK_TREE": "."},
+        ]:
+            with (
+                self.subTest(git_variables),
+                patch.dict(os.environ, git_variables),
+            ):
+                self.assertCountEqual(
+                    ["\u00e9t\u00e9.log", "d\u00e9p\u00f4t/**"],
+                    ml.list_git_ignored_files(),
+                )
+
+    def test_ignored_workspace_is_not_listed(self):
+        ml = self.build_mega_linter(self.root)
+        for workspace in ["pkg/d\u00e9p\u00f4t", "pkg/d\u00e9p\u00f4t/sub"]:
+            self.write(self.root, f"{workspace}/file.py", "")
+            ml.workspace = os.path.join(self.root, *workspace.split("/"))
+            self.assertEqual([], ml.list_git_ignored_files())
+
+    def test_names_with_control_characters_stay_on_one_line_in_the_log(self):
+        self.assertEqual("caf\u00e9 1.py", printable_name("caf\u00e9 1.py"))
+        self.assertEqual("'a\\n::error::b.py'", printable_name("a\n::error::b.py"))
 
 
 if __name__ == "__main__":

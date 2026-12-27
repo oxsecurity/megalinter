@@ -280,7 +280,9 @@ Notes:
 - If `NEW_REMOTE_COMMITS` contains commits that are **not** from the MegaLinter bot, **STOP** and ask the user — someone else pushed work, don't silently overwrite
 - The emoji amendment is idempotent: if the commit already starts with an emoji, it is not amended again
 
-After the push, capture the new `HEAD` SHA so you can wait for **its** workflow runs (not the previous ones). GitHub takes ~30s to register new runs; sleep 60 before re-entering step 2.
+After the push, update the title and description of the pull request when the fix changed its scope (see `CLAUDE.md` → Git & PR Conventions). Skip it on Renovate pull requests: Renovate owns their description.
+
+Then capture the new `HEAD` SHA so you can wait for **its** workflow runs (not the previous ones). GitHub takes ~30s to register new runs; sleep 60 before re-entering step 2.
 
 ### 8. Loop
 

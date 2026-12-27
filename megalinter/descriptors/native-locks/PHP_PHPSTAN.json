@@ -10,76 +10,76 @@
         {
           "archive": "none",
           "name": "phpstan.phar",
-          "sha256": "87fa9aa451bb9b61d7c65d40ec7d14d5bab67e3ad74ce75a09b3140d6f22631a",
-          "size": 31109688,
-          "url": "https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar",
+          "sha256": "1c11abdb3f030d51decea6c533be6d1f7145c672a06bb1213e466857c2a57b76",
+          "size": 32268652,
+          "url": "https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar",
           "verification": [
-            "github_release_attestation:phpstan/phpstan@2.3.7"
+            "github_release_attestation:phpstan/phpstan@2.4.0"
           ]
         }
       ],
-      "version": "2.3.7"
+      "version": "2.4.0"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "phpstan.phar",
-          "sha256": "87fa9aa451bb9b61d7c65d40ec7d14d5bab67e3ad74ce75a09b3140d6f22631a",
-          "size": 31109688,
-          "url": "https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar",
+          "sha256": "1c11abdb3f030d51decea6c533be6d1f7145c672a06bb1213e466857c2a57b76",
+          "size": 32268652,
+          "url": "https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar",
           "verification": [
-            "github_release_attestation:phpstan/phpstan@2.3.7"
+            "github_release_attestation:phpstan/phpstan@2.4.0"
           ]
         }
       ],
-      "version": "2.3.7"
+      "version": "2.4.0"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "phpstan.phar",
-          "sha256": "87fa9aa451bb9b61d7c65d40ec7d14d5bab67e3ad74ce75a09b3140d6f22631a",
-          "size": 31109688,
-          "url": "https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar",
+          "sha256": "1c11abdb3f030d51decea6c533be6d1f7145c672a06bb1213e466857c2a57b76",
+          "size": 32268652,
+          "url": "https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar",
           "verification": [
-            "github_release_attestation:phpstan/phpstan@2.3.7"
+            "github_release_attestation:phpstan/phpstan@2.4.0"
           ]
         }
       ],
-      "version": "2.3.7"
+      "version": "2.4.0"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "phpstan.phar",
-          "sha256": "87fa9aa451bb9b61d7c65d40ec7d14d5bab67e3ad74ce75a09b3140d6f22631a",
-          "size": 31109688,
-          "url": "https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar",
+          "sha256": "1c11abdb3f030d51decea6c533be6d1f7145c672a06bb1213e466857c2a57b76",
+          "size": 32268652,
+          "url": "https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar",
           "verification": [
-            "github_release_attestation:phpstan/phpstan@2.3.7"
+            "github_release_attestation:phpstan/phpstan@2.4.0"
           ]
         }
       ],
-      "version": "2.3.7"
+      "version": "2.4.0"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "phpstan.phar",
-          "sha256": "87fa9aa451bb9b61d7c65d40ec7d14d5bab67e3ad74ce75a09b3140d6f22631a",
-          "size": 31109688,
-          "url": "https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar",
+          "sha256": "1c11abdb3f030d51decea6c533be6d1f7145c672a06bb1213e466857c2a57b76",
+          "size": 32268652,
+          "url": "https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar",
           "verification": [
-            "github_release_attestation:phpstan/phpstan@2.3.7"
+            "github_release_attestation:phpstan/phpstan@2.4.0"
           ]
         }
       ],
-      "version": "2.3.7"
+      "version": "2.4.0"
     }
   },
-  "spec_hash": "ebf347b0b96f213a5e40991b51e2c904099e359bd82dca136df2c3b1586d1779"
+  "spec_hash": "dac9a484b5b2eef1e9d8e1d02f7f7416f26f5e62d2b117b47ddef352aa173f16"
 }

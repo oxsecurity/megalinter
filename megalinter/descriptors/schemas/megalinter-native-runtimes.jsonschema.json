@@ -128,6 +128,11 @@
             "$ref": "#/definitions/asset"
           }
         },
+        "archives_url": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "Where the vendor moves superseded versions: tried when the locked URL of an asset answers 404, with the same sha256 check. {{VERSION}} and {{ASSET_NAME}} are available"
+        },
         "provenance": {
           "$ref": "#/definitions/provenance"
         },

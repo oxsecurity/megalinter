@@ -116,6 +116,7 @@ Notes:
 - `disabled` / `disabled_reason` are real descriptor properties (see e.g. `repository.megalinter-descriptor.yml` `kics`, disabled for a supply-chain compromise).
 - After editing the descriptor, run `make megalinter-build` (NEVER `make megalinter-build-with-doc`) to regenerate Dockerfiles, test classes, and schemas.
 - Disabling a linter **is** user-facing — add a `CHANGELOG.md` **Fixes** line per Step 7.
+- When the linter is used by the `e2e` skill, replace it there (table "Keep the scenarios up to date" of `.claude/skills/e2e/scenarios.md`)
 - Do NOT also add a `.trivyignore` entry for the same CVE: once the linter is disabled its image is no longer built/scanned, so an ignore would be dead weight. Ignore is the alternative to disabling, not a companion to it.
 
 ## Step 7 — Update CHANGELOG

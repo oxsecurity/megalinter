@@ -36,7 +36,7 @@ jobs:
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:
           # renovate: datasource=github-releases depName=aquasecurity/trivy
-          version: "v0.76.2"
+          version: "v0.77.0"
           cache: false
 
       # Same mirrors as REPOSITORY_TRIVY: trivy moves to the next one on a

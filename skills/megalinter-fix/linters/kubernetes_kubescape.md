@@ -6,6 +6,7 @@
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/kubernetes_kubescape/>
 - Official documentation: <https://github.com/kubescape/kubescape>
 - Auto-fix support: no (errors must be fixed manually)
+- Error line format (regex): `│ +([0-9]+) +│ \$ kubescape scan control`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `KUBERNETES_KUBESCAPE` to fully disable this linter
   - `KUBERNETES_KUBESCAPE_DISABLE_ERRORS: true`: keep the linter active but non-blocking

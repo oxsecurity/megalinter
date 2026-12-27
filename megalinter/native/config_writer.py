@@ -67,7 +67,9 @@ def replace_native_linters(content, keys):
         lines[start:end] = block.split("\n")
         return newline.join(lines)
     text = "\n".join(lines).rstrip("\n")
-    separator = "\n\n" if text != "" else ""
+    if text == "":
+        text = "---"
+    separator = "\n" if text == "---" else "\n\n"
     return newline.join((text + separator + COMMENT + "\n" + block + "\n").split("\n"))
 
 

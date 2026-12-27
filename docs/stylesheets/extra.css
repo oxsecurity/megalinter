@@ -1182,3 +1182,57 @@
   box-sizing: content-box;
   padding: 3px;
 }
+
+/* Comparison tables (docs/comparisons.md, docs/mega-linter-vs-*.md): the whole cell takes the color of
+   the span it contains. The text always says the same thing as the color. */
+:root {
+  --ml-cmp-yes: #d3f5dc;
+  --ml-cmp-partial: #ffeec2;
+  --ml-cmp-no: #ffdcd9;
+  --ml-cmp-na: #e8e8ed;
+  --ml-cmp-self: #3f11f7;
+}
+
+[data-md-color-scheme="slate"] {
+  --ml-cmp-yes: #14532d;
+  --ml-cmp-partial: #5c4408;
+  --ml-cmp-no: #6b2220;
+  --ml-cmp-na: #2b3d55;
+  --ml-cmp-self: #c6f43c;
+}
+
+.md-typeset p .ml-cmp-yes,
+.md-typeset p .ml-cmp-partial,
+.md-typeset p .ml-cmp-no,
+.md-typeset p .ml-cmp-na {
+  border-radius: 0.2rem;
+  padding: 0.1rem 0.4rem;
+}
+
+.md-typeset p .ml-cmp-yes,
+.md-typeset td:has(.ml-cmp-yes) {
+  background-color: var(--ml-cmp-yes);
+}
+
+.md-typeset p .ml-cmp-partial,
+.md-typeset td:has(.ml-cmp-partial) {
+  background-color: var(--ml-cmp-partial);
+}
+
+.md-typeset p .ml-cmp-no,
+.md-typeset td:has(.ml-cmp-no) {
+  background-color: var(--ml-cmp-no);
+}
+
+.md-typeset p .ml-cmp-na,
+.md-typeset td:has(.ml-cmp-na) {
+  background-color: var(--ml-cmp-na);
+}
+
+.md-typeset tr:has(.ml-cmp-self) td {
+  border-bottom: 0.1rem solid var(--ml-cmp-self);
+}
+
+.md-typeset td:has(.ml-cmp-self) {
+  border-left: 0.2rem solid var(--ml-cmp-self);
+}

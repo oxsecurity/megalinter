@@ -10,6 +10,7 @@
 - Rules index: <https://github.com/rvben/rumdl/blob/main/docs/RULES.md>
 - Rules configuration: <https://github.com/rvben/rumdl/blob/main/docs/global-settings.md>
 - How to disable rules inline: <https://github.com/rvben/rumdl/blob/main/docs/inline-configuration.md>
+- Error line format (regex): `(?m)^.+?:[0-9]+:[0-9]+:? \[[^\]\n]+\] (?!.*\[fixed\]\s*$)`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `MARKDOWN_RUMDL` to fully disable this linter
   - `MARKDOWN_RUMDL_DISABLE_ERRORS: true`: keep the linter active but non-blocking

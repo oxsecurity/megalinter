@@ -199,7 +199,10 @@ jobs:
           printf 'APPLY_FIXES_IF_COMMIT=%s\n' "${{
             env.APPLY_FIXES_IF == 'true' &&
             env.APPLY_FIXES_MODE == 'commit' &&
-            (!contains(fromJSON('["refs/heads/main", "refs/heads/master"]'), github.ref))
+            (!contains(
+              fromJSON(format('["main", "master", "{0}"]', github.event.repository.default_branch)),
+              github.head_ref || github.ref_name
+            ))
           }}" >> "${GITHUB_ENV}"
 
       # Create pull request if applicable
@@ -267,7 +270,7 @@ jobs:
           echo 'APPLY_FIXES_IF_COMMIT=false' >> "${GITHUB_ENV}"
 
       - name: Commit and push applied linter fixes
-        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7
         if: env.APPLY_FIXES_IF_COMMIT == 'true'
         with:
           branch: >-

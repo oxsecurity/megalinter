@@ -10,6 +10,7 @@
 - Rules index: <https://revive.run/r>
 - Rules configuration: <https://revive.run/docs#custom-configuration>
 - How to disable rules inline: <https://revive.run/docs#comment-directives>
+- Error line format (regex): `(?m)^.+?:[0-9]+:[0-9]+: `
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `GO_REVIVE` to fully disable this linter
   - `GO_REVIVE_DISABLE_ERRORS: true`: keep the linter active but non-blocking

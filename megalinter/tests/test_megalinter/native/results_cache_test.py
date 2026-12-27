@@ -2,6 +2,7 @@ import json
 import os
 import time
 import unittest
+from unittest import mock
 
 from megalinter import config
 from megalinter.native.results_cache import ResultsCache, is_results_cache_enabled
@@ -21,7 +22,11 @@ class FakeLinter:
         self.files = files
         self.native_toolchain = FakeToolchain()
         self.native_results_cache = (
-            {"config_files": ["setup.cfg"], "failed_files_in_output": True}
+            {
+                "config_files": ["setup.cfg"],
+                "config_path_properties": ["extends", "extend", "fake", "ignore-from"],
+                "failed_files_in_output": True,
+            }
             if results_cache is None
             else results_cache
         )
@@ -148,6 +153,150 @@ class ResultsCacheTest(NativeHomeTestCase):
         self.run_success(self.linter())
         self.write("src/setup.cfg", "[flake8]\n")
         self.assertEqual(self.files_to_lint(self.linter()), self.files)
+
+    def assert_change_invalidates(self, extended):
+        self.write(extended, "a: 1\n")
+        self.run_success(self.linter())
+        self.assertEqual([], self.files_to_lint(self.linter()))
+        self.write(extended, "a: 2\n")
+        self.assertEqual(self.files, self.files_to_lint(self.linter()))
+
+    # A stricter rule in the extended file can find a problem in an unchanged file
+    def test_extended_config_file_invalidates(self):
+        os.makedirs(os.path.join(self.workspace, "rules"), exist_ok=True)
+        for name, content in {
+            "YAML": "extends: rules/base.yml\n",
+            "YAML with a comment": "# rules\nextends: ./rules/base.yml  # shared\n",
+            "YAML list": "extends:\n  - default\n  - rules/base.yml\nrules: {}\n",
+            "JSON": '{"default": true, "extends": "./rules/base.yml"}',
+            "JSON list": '{"extends": [\n  "default",\n  "rules/base.yml"\n]}',
+            "TOML": '[tool.fake]\nextend = "rules/base.yml"\n',
+            "JavaScript": 'const base = require("./rules/base");\n',
+            "JavaScript module": 'import base from "./rules/base.js";\n',
+        }.items():
+            with self.subTest(name):
+                self.write("setup.cfg", content)
+                extended = "rules/base.js" if "Java" in name else "rules/base.yml"
+                self.assert_change_invalidates(extended)
+
+    def test_extended_config_file_forms_invalidate(self):
+        os.makedirs(os.path.join(self.workspace, "my rules"), exist_ok=True)
+        yaml_file = "my rules/base.yml"
+        for name, content, extended in [
+            ("YAML path with a space", f"extends: {yaml_file}  # shared\n", yaml_file),
+            ("YAML value on the next line", f"extends:\n  {yaml_file}\n", yaml_file),
+            ("YAML list", f"extends:\n\n  # shared\n  - {yaml_file}\n", yaml_file),
+            ("JSON next line", f'{{"extends":\n  "./{yaml_file}"}}', yaml_file),
+            ("Byte order mark", chr(0xFEFF) + f"extends: {yaml_file}\n", yaml_file),
+            ("Path only", f'"./{yaml_file}"\n', yaml_file),
+            ("Linter property", f'{{"fake": "./{yaml_file}"}}', yaml_file),
+            ("Nested", f'{{"fake": {{"extends": ["./{yaml_file}"]}}}}', yaml_file),
+            ("Nested YAML", f"fake:\n  extends:\n    - {yaml_file}\n", yaml_file),
+            ("Hyphens", "ignore-from: [.other-ignored, other]\n", ".other-ignored"),
+            ("Resolved", 'require.resolve("./my rules/a.js");\n', "my rules/a.js"),
+            ("Folder", 'require("./my rules");\n', "my rules/index.js"),
+            ("No extension", '{"extends": "./my rules/base"}', "my rules/base.json"),
+            ("Current folder", 'import base from ".";\n', "index.js"),
+        ]:
+            with self.subTest(name):
+                self.write("setup.cfg", content)
+                self.assert_change_invalidates(extended)
+
+    def test_extended_config_file_in_the_home_folder_invalidates(self):
+        self.write("setup.cfg", '{"extends": "~/base.json"}')
+        self.write("base.json", "{}")
+        home = {"HOME": self.workspace, "USERPROFILE": self.workspace}
+        with mock.patch.dict(os.environ, home):
+            self.run_success(self.linter())
+            self.assertEqual([], self.files_to_lint(self.linter()))
+            self.write("base.json", '{"a": 1}')
+            self.assertEqual(self.files, self.files_to_lint(self.linter()))
+
+    # Node.js resolves the imports from the real folder of a linked configuration file
+    def test_import_of_a_linked_config_file_invalidates(self):
+        self.write("setup.cfg", 'require("./base");\n')
+        os.makedirs(os.path.join(self.workspace, "shared"), exist_ok=True)
+        self.write("shared/base.js", "a\n")
+        config_file = os.path.join(self.workspace, "setup.cfg")
+        real_file = os.path.join(self.workspace, "shared", "setup.cfg")
+        realpath = os.path.realpath
+        with mock.patch(
+            "megalinter.native.results_cache.os.path.realpath",
+            side_effect=lambda path: (
+                real_file if path == config_file else realpath(path)
+            ),
+        ):
+            self.run_success(self.linter())
+            self.assertEqual([], self.files_to_lint(self.linter()))
+            self.write("shared/base.js", "b\n")
+            self.assertEqual(self.files, self.files_to_lint(self.linter()))
+
+    def test_unreadable_extended_config_file_does_not_stop_the_run(self):
+        self.write("setup.cfg", "extends: base.yml\n")
+        self.write("base.yml", "a: 1\n")
+        open_file = open
+
+        def deny_base(path, *args, **kwargs):
+            if str(path).endswith("base.yml"):
+                raise PermissionError(13, "Permission denied", path)
+            return open_file(path, *args, **kwargs)
+
+        with mock.patch("builtins.open", side_effect=deny_base):
+            self.assertEqual(self.files, self.files_to_lint(self.linter()))
+
+    def test_extended_config_files_are_followed(self):
+        self.write("config.yml", "extends: base.yml\n")
+        self.write("base.yml", "extends: [common.yml, config.yml, missing.yml]\n")
+        self.write("common.yml", "a: 1\n")
+        linter = self.linter()
+        linter.config_file = "config.yml"
+        self.run_success(linter)
+        self.assertEqual([], self.files_to_lint(linter))
+        self.write("common.yml", "a: 2\n")
+        self.assertEqual(self.files, self.files_to_lint(linter))
+
+    # package.json names sources: their changes are not changes of the configuration
+    def test_other_paths_in_a_config_file_do_not_invalidate(self):
+        self.write("setup.cfg", '{"main": "src/index.js", "files": ["src/index.js"]}')
+        self.write("src/index.js", "a\n")
+        self.run_success(self.linter())
+        self.write("src/index.js", "b\n")
+        self.assertEqual([], self.files_to_lint(self.linter()))
+
+    # Only the properties the descriptor declares are paths of other files
+    def test_undeclared_property_does_not_invalidate(self):
+        self.write("setup.cfg", "other: base.yml\nextends-from: base.yml\n")
+        self.write("base.yml", "a: 1\n")
+        self.run_success(self.linter())
+        self.write("base.yml", "a: 2\n")
+        self.assertEqual([], self.files_to_lint(self.linter()))
+
+    def test_extended_config_file_created_later_invalidates(self):
+        self.write("setup.cfg", "extends: later.yml\n")
+        self.run_success(self.linter())
+        self.assertEqual([], self.files_to_lint(self.linter()))
+        self.write("later.yml", "a: 1\n")
+        self.assertEqual(self.files, self.files_to_lint(self.linter()))
+
+    # A slow regular expression would take minutes on these contents
+    def test_big_config_files_are_read_quickly(self):
+        cache = ResultsCache(self.linter())
+        path = os.path.join(self.workspace, "big.cfg")
+        for name, content in {
+            "brackets": "extends: [\n" * 50_000,
+            "empty values": "extends:\n" * 50_000,
+            "list": "extends:\n" + "- extends:\n" * 50_000,
+            "import": "from" + " " * 500_000,
+            "path": "./" + " " * 500_000 + "\nx",
+            "value": "extends: a" + " " * 500_000 + "b",
+            "null characters": "extends: \0" * 50_000,
+            "long line": '"extends": "a", ' * 30_000,
+        }.items():
+            with self.subTest(name):
+                self.write("big.cfg", content)
+                start = time.monotonic()
+                self.assertEqual([], cache.extended_paths(path))
+                self.assertLess(time.monotonic() - start, 20)
 
     def test_files_modified_during_the_run_are_not_recorded(self):
         linter = self.linter()

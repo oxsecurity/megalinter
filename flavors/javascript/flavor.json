@@ -64,7 +64,6 @@
         "SPELL_CODESPELL",
         "SPELL_TYPOS",
         "SQL_SQLFLUFF",
-        "TEKTON_TEKTON_LINT",
         "TSX_ESLINT",
         "TSX_BIOME",
         "TYPESCRIPT_ES",

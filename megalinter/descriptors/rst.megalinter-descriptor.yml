@@ -11,6 +11,12 @@ linters:
   # restructuredtext-lint
   - class: RstLintLinter
     linter_name: rst-lint
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^(?:INFO|WARNING|ERROR|SEVERE) .+?:[0-9]+ "
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     cli_sarif_args:
       - "--format"
@@ -80,6 +86,11 @@ linters:
         - linux/arm64
   # rstcheck
   - linter_name: rstcheck
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_text_regex: '^(?P<path>.+?):(?P<line>\d+): \((?P<severity>[A-Z]+)/\d\) (?P<message>.*)$'
     sarif_text_levels:
@@ -153,68 +164,3 @@ linters:
       vscode:
         - name: vscode-restructuredtext
           url: https://marketplace.visualstudio.com/items/lextudio.restructuredtext
-  # rstfmt
-  - linter_name: rstfmt
-    linter_text: |
-      **rstfmt** is a specialized formatter for reStructuredText (RST) files that automatically standardizes documentation formatting for consistency and readability. It serves as the definitive tool for maintaining professional RST documentation standards.
-
-      **Key Features:**
-
-      - **Smart Formatting**: Intelligent reStructuredText parsing that preserves semantic meaning while improving presentation
-      - **Consistent Styling**: Standardizes indentation, spacing, line lengths, and structural elements across documents
-      - **Directive Handling**: Proper formatting of RST directives, roles, and special markup constructs
-      - **Table Formatting**: Automatic alignment and formatting of RST tables and grid structures
-      - **Link Standardization**: Consistent formatting of internal and external links, references, and citations
-      - **Check Mode**: Validation mode that reports formatting issues without making changes
-      - **Batch Processing**: Efficient formatting of multiple RST files and entire documentation projects
-      - **Documentation Standards**: Ensures adherence to reStructuredText formatting conventions and best practices
-      - **Sphinx Compatibility**: Fully compatible with Sphinx documentation builds and workflows
-    is_formatter: true
-    linter_url: https://github.com/dzhu/rstfmt
-    linter_spdx_license: MIT
-    linter_rules_configuration_url: https://github.com/dzhu/rstfmt#usage
-    linter_megalinter_ref_url: https://github.com/dzhu/rstfmt/pull/45
-    cli_lint_mode: list_of_files
-    supported_cli_lint_modes:
-      - file
-      - list_of_files
-      - project
-    cli_lint_extra_args:
-      - "--check"
-    cli_lint_mode_project_extra_args_after:
-      - .
-    cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround for MegaLinter
-    cli_lint_fix_remove_args:
-      - "--check"
-    can_output_sarif: true
-    sarif_text_regex: "^(?P<path>.+?) is not correctly formatted!$"
-    sarif_text_default_level: note
-    sarif_text_default_message: The file is not formatted as rstfmt expects
-    sarif_whole_output: true
-    test_folder: rst_rstfmt
-    examples:
-      - "rstfmt --check myfile.rst"
-      - "rstfmt myfile.rst" # Format
-    install:
-      dockerfile:
-        - |-
-          # renovate: datasource=pypi depName=rstfmt
-          ARG PIP_RSTFMT_VERSION=0.0.14
-      pip:
-        - rstfmt==${PIP_RSTFMT_VERSION}
-    version_extract_regex: "(?<=rstfmt )\\d+(\\.\\d+)+"
-    native_install:
-      method: pip
-      requires:
-        - runtime: python
-          version: ">=3.10"
-      platforms:
-        - linux/amd64
-        - linux/arm64
-        - darwin/amd64
-        - darwin/arm64
-        - windows/amd64
-    supported_platforms:
-      platform:
-        - linux/amd64
-        - linux/arm64

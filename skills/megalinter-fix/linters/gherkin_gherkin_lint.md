@@ -1,9 +1,10 @@
 # Fix GHERKIN_GHERKIN_LINT errors
 
-<!-- generated-descriptor-info-start -->
+> This linter runs only in MegaLinter v10 and older. It is removed from v11: there is no replacement.
+
 - Linter: **gherkin-lint** (MegaLinter key: `GHERKIN_GHERKIN_LINT`)
 - Descriptor: **GHERKIN** (tooling_format)
-- MegaLinter documentation: <https://megalinter.io/beta/descriptors/gherkin_gherkin_lint/>
+- MegaLinter documentation: <https://megalinter.io/10.2.0/descriptors/gherkin_gherkin_lint/>
 - Official documentation: <https://github.com/gherkin-lint/gherkin-lint>
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.gherkin-lintrc` (custom path can be defined with `GHERKIN_GHERKIN_LINT_CONFIG_FILE`)
@@ -18,7 +19,6 @@
   - `GHERKIN_GHERKIN_LINT_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `GHERKIN_GHERKIN_LINT_ERROR_CONFIG_INVALID`
-<!-- generated-descriptor-info-end -->
 
 ## Fix instructions
 

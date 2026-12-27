@@ -65,7 +65,7 @@ perlcritic runs [without Docker](https://megalinter.io/beta/install-native/): ad
 | PERL_PERLCRITIC_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                       |
 | PERL_PERLCRITIC_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling PERL_PERLCRITIC and its pre/post commands                                                                                                                                                                  | None                       |
 | PERL_PERLCRITIC_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                    |
-| PERL_PERLCRITIC_DISABLE_ERRORS_IF_LESS_THAN  | Maximum number of errors allowed                                                                                                                                                                                                                                        | `0`                        |
+| PERL_PERLCRITIC_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                        |
 | PERL_PERLCRITIC_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                      |
 | PERL_PERLCRITIC_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['perlcritic']`           |
 
@@ -73,9 +73,9 @@ perlcritic runs [without Docker](https://megalinter.io/beta/install-native/): ad
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |                                                                                                                                                                       Info |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       133        | ![Docker Image Size (tag)](https://img.shields.io/docker/image-size/oxsecurity/megalinter/beta) ![Docker Pulls](https://img.shields.io/docker/pulls/oxsecurity/megalinter) |
+|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 
@@ -140,8 +140,9 @@ ARG PERL_PERLCRITIC_VERSION=v1.1.7
 # cpm compiles XS modules during installation: the toolchain is only
 # needed within this RUN and evicted from the final layers
 RUN apk add --no-cache --virtual .perl-build-deps gcc make musl-dev perl-dev \
-    && curl -fsSL https://raw.githubusercontent.com/skaji/cpm/refs/tags/${PERL_PERLCRITIC_VERSION}/cpm | perl - install -g --show-build-log-on-failure --without-build --without-test --without-runtime Perl::Critic \
-    && rm -rf /root/.perl-cpm \
+    && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/cpm https://raw.githubusercontent.com/skaji/cpm/refs/tags/${PERL_PERLCRITIC_VERSION}/cpm \
+    && perl /tmp/cpm install -g --show-build-log-on-failure --without-build --without-test --without-runtime Perl::Critic \
+    && rm -rf /tmp/cpm /root/.perl-cpm \
     && apk del .perl-build-deps
 
 ```

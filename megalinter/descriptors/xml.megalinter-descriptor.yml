@@ -12,6 +12,11 @@ linters:
   # XML LINT
   - class: XmlLintLinter
     linter_name: xmllint
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     sarif_text_regex: '^(?P<path>[^\s:][^:\n]*?):(?P<line>\d+): (?:element [^:]+: )?(?P<rule>[\w/ -]*?) ?(?P<severity>error|warning) : (?P<message>.*)$'
     sarif_text_rule_id: xmllint

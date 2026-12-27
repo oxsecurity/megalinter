@@ -1,9 +1,10 @@
 # Fix CLOJURE_CLJSTYLE errors
 
-<!-- generated-descriptor-info-start -->
+> This linter runs only in MegaLinter v10 and older. It is removed from v11: `CLOJURE_CLJ_KONDO` lints Clojure files, but does not format them.
+
 - Linter: **cljstyle** (MegaLinter key: `CLOJURE_CLJSTYLE`)
 - Descriptor: **CLOJURE** (language)
-- MegaLinter documentation: <https://megalinter.io/beta/descriptors/clojure_cljstyle/>
+- MegaLinter documentation: <https://megalinter.io/10.2.0/descriptors/clojure_cljstyle/>
 - Official documentation: <https://github.com/greglook/cljstyle>
 - Auto-fix support: **yes** — add `CLOJURE_CLJSTYLE` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter CLOJURE_CLJSTYLE --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Configuration file: `.cljstyle` (custom path can be defined with `CLOJURE_CLJSTYLE_CONFIG_FILE`)
@@ -16,7 +17,6 @@
   - `CLOJURE_CLJSTYLE_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
   - `CLOJURE_CLJSTYLE_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
   - `CLOJURE_CLJSTYLE_ARGUMENTS`: additional CLI arguments for the linter
-<!-- generated-descriptor-info-end -->
 
 ## Fix instructions
 
