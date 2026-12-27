@@ -640,7 +640,9 @@ def get(request_id, config_var=None, default=None):
     return val
 
 
-def get_first_var_set(request_id, config_vars=[], default=None):
+def get_first_var_set(request_id, config_vars=None, default=None):
+    if config_vars is None:
+        config_vars = []
     for config_var in config_vars:
         val = get(request_id, config_var, None)
         if val is not None and val != "":
@@ -761,7 +763,9 @@ def delete(request_id=None, key=None):
 HIDDEN_VALUE = "HIDDEN_BY_MEGALINTER"
 
 
-def build_env(request_id, secured=True, allow_list=[]):
+def build_env(request_id, secured=True, allow_list=None):
+    if allow_list is None:
+        allow_list = []
     secured_env_variables = []
     secured_env_variables_regex = []
     if secured is True:

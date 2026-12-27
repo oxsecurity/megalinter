@@ -33,7 +33,7 @@ ARG KUBERNETES_KUBECONFORM_VERSION=v0.8.0-alpine
 # renovate: datasource=docker depName=ghcr.io/assignuser/chktex-alpine
 ARG LATEX_CHKTEX_IMAGE_VERSION=v0.2.0
 # renovate: datasource=github-releases depName=JohnnyMorganz/StyLua extractVersion=^v(?<version>.+)$
-ARG CARGO_STYLUA_VERSION=2.6.0
+ARG CARGO_STYLUA_VERSION=2.7.0
 # renovate: datasource=docker depName=yoheimuta/protolint
 ARG PROTOBUF_PROTOLINT_VERSION=0.59.1
 # renovate: datasource=docker depName=ghcr.io/betterleaks/betterleaks

@@ -14,14 +14,14 @@ class MegalinterServerException(Exception):
     pubsub_channel: str | None = None
     message_data: object | None = None
 
-    def __init__(self, message, error_code, request_id, error_details={}):
+    def __init__(self, message, error_code, request_id, error_details=None):
         # Call the base class constructor with the parameters it needs
         super().__init__(message)
         # Now for your custom code...
         self.error_code = error_code
         self.message = message
         self.request_id = request_id
-        self.error_details = error_details
+        self.error_details = error_details if error_details is not None else {}
         if config.get(None, "REDIS_REPORTER", "false") == "true" and config.exists(
             None, "REDIS_REPORTER_HOST"
         ):
