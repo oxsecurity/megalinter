@@ -34,7 +34,7 @@ stylua runs [without Docker](https://megalinter.io/beta/install-native/): add `L
 
 ## stylua documentation
 
-- Version in MegaLinter: **2.6.0**
+- Version in MegaLinter: **2.7.0**
 - Visit [Official Web Site](https://github.com/JohnnyMorganz/StyLua#readme){target=_blank}
 - See [How to configure stylua rules](https://github.com/JohnnyMorganz/StyLua?tab=readme-ov-file#configuration){target=_blank}
 - MegaLinter uses `stylua.toml` when found in the workspace or in its rules directories, otherwise the first of `.stylua.toml` found there
@@ -115,7 +115,7 @@ stylua --config-path chktexrc.toml --check myfile.lua
 ### Help content
 
 ```shell
-stylua 2.6.0
+stylua 2.7.0
 A utility to format Lua code
 
 USAGE:
@@ -170,8 +170,8 @@ OPTIONS:
             Respect .styluaignore and glob matching for file paths provided directly to the tool
 
     -s, --search-parent-directories
-            Search parent directories for stylua.toml, if not found in current directory. Ignored if
-            config_path is provided
+            Search parent directories for stylua.toml or .stylua.toml, if not found in current
+            directory. Ignored if config_path is provided
 
         --stdin-filepath <STDIN_FILEPATH>
             Specify the location of the file that is being passed into stdin. Ignored if not taking
@@ -231,7 +231,7 @@ FORMATTING OPTIONS:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-releases depName=JohnnyMorganz/StyLua extractVersion=^v(?<version>.+)$
-ARG CARGO_STYLUA_VERSION=2.6.0
+ARG CARGO_STYLUA_VERSION=2.7.0
 FROM alpine:3.24 AS cargo-bin-stylua
 ARG TARGETARCH
 ARG CARGO_STYLUA_VERSION
@@ -274,7 +274,7 @@ NATIVE_LINTERS: [LUA_STYLUA]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/LUA_STYLUA"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/stylua-linux-x86_64-musl.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-linux-x86_64-musl.zip &&
+    curl -fsSL -o "$INSTALL_DIR/stylua-linux-x86_64-musl.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64-musl.zip &&
       unzip -q "$INSTALL_DIR/stylua-linux-x86_64-musl.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/stylua-linux-x86_64-musl.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -285,7 +285,7 @@ NATIVE_LINTERS: [LUA_STYLUA]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/LUA_STYLUA"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/stylua-linux-aarch64-musl.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-linux-aarch64-musl.zip &&
+    curl -fsSL -o "$INSTALL_DIR/stylua-linux-aarch64-musl.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-aarch64-musl.zip &&
       unzip -q "$INSTALL_DIR/stylua-linux-aarch64-musl.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/stylua-linux-aarch64-musl.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -296,7 +296,7 @@ NATIVE_LINTERS: [LUA_STYLUA]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/LUA_STYLUA"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/stylua-macos-x86_64.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-macos-x86_64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/stylua-macos-x86_64.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-macos-x86_64.zip &&
       unzip -q "$INSTALL_DIR/stylua-macos-x86_64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/stylua-macos-x86_64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -307,7 +307,7 @@ NATIVE_LINTERS: [LUA_STYLUA]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/LUA_STYLUA"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/stylua-macos-aarch64.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-macos-aarch64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/stylua-macos-aarch64.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-macos-aarch64.zip &&
       unzip -q "$INSTALL_DIR/stylua-macos-aarch64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/stylua-macos-aarch64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
@@ -318,7 +318,7 @@ NATIVE_LINTERS: [LUA_STYLUA]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/LUA_STYLUA"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/stylua-windows-x86_64.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-windows-x86_64.zip &&
+    curl -fsSL -o "$INSTALL_DIR/stylua-windows-x86_64.zip" https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-windows-x86_64.zip &&
       unzip -q "$INSTALL_DIR/stylua-windows-x86_64.zip" -d "$INSTALL_DIR" &&
       rm "$INSTALL_DIR/stylua-windows-x86_64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"

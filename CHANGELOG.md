@@ -141,6 +141,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - `FILTER_REGEX_EXCLUDE` no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)
     - osv-scanner skips nested excluded directories ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
     - Broken symbolic links are ignored instead of failing linters ([#10137](https://github.com/oxsecurity/megalinter/issues/10137))
+    - **JSON Kubernetes manifests** are now linted by kubeconform, no longer silently skipped. Errors in them can now fail your run
   - **Configuration**
     - Mistakes end with a clear message instead of a Python traceback ([#10139](https://github.com/oxsecurity/megalinter/issues/10139)), and unknown linter names or missing `<LINTER_KEY>_CONFIG_FILE` log a warning
     - Spaces in comma-separated variables are ignored ([#9605](https://github.com/oxsecurity/megalinter/issues/9605))
@@ -172,6 +173,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - An image is no longer built without a linter, or with a broken one, when a download fails (perlcritic, golangci-lint, ktlint, detekt, checkstyle, PMD, grype, bicep...)
   - **LLM Advisor** works with local models without an API key, and loads once per run
   - **Custom flavors** including kingfisher build again ([#9992](https://github.com/oxsecurity/megalinter/issues/9992))
+  - **Custom flavors**: a build from beta, or from an older MegaLinter version, no longer publishes the **`latest`** tag. Before your first release, [use the `beta` tag](https://megalinter.io/latest/custom-flavors/#use-a-beta-build) ([#10210](https://github.com/oxsecurity/megalinter/issues/10210))
   - **SSH mode** no longer logs `Unsupported option UsePAM` ([#9578](https://github.com/oxsecurity/megalinter/issues/9578))
 
 - Reporters
@@ -189,6 +191,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - **[Free training](https://megalinter.io/latest/training/)**: 28 hands-on labs to embed MegaLinter in the delivery of an existing repository with your coding agent, in English, French and Spanish, with a **badge** for each of the 3 levels
   - New [home page](https://megalinter.io/latest/), shorter README, and a new [Configuration](https://megalinter.io/latest/configuration/) overview
   - New [MegaLinter for coding agents](https://megalinter.io/latest/agentic-engineering/) page, and every linter page explains how to fix its errors with an agent
   - The [SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/) page shows how to get findings in the **GitLab** Security tab ([#9981](https://github.com/oxsecurity/megalinter/issues/9981))
@@ -196,6 +199,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - New in the plugins catalog: [gawk](https://github.com/wesley-dean/mega-linter-plugin-gawk), [DocFlags](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags), [raivana](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) and [minutelint](https://github.com/kundan121/minutelint#install). `repolinter` is deprecated
   - **[Comparison pages](https://megalinter.io/latest/comparisons/)** say when to choose MegaLinter or another tool: Super-Linter (rewritten), pre-commit and prek, reviewdog, Qlty, Trunk, CodeRabbit, SonarQube, Codacy and DeepSource
   - **[llms.txt](https://megalinter.io/llms.txt)** lists the pages of the documentation for AI assistants, with links to their **Markdown version**, now published too: replace the `/` at the end of a URL with `.md`
+  - The [Post-commands](https://megalinter.io/latest/config-postcommands/) page says which reports do not exist yet when `POST_COMMANDS` run, and how to use them in a later CI step ([#10211](https://github.com/oxsecurity/megalinter/issues/10211))
 
 - mega-linter-runner
 
@@ -221,9 +225,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Agent Skills
 
   - **megalinter-setup** now asks where MegaLinter should run (CI, your machine or both), proposes the native linters and offers git or pre-commit hooks
+    - It asks, too, when you only say "install MegaLinter", instead of setting up CI alone
   - **megalinter-setup** can create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own tool or rules, and tests it
   - **megalinter-setup** upgrades to the **latest** MegaLinter even with an older runner on your machine, applies the **breaking changes** that concern your repository, and updates `NATIVE_VERSION` and the native hooks
-  - **megalinter-fix** can make MegaLinter **pass today and pay the errors back later**, during setup only, never for security linters ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
+  - **megalinter-fix** can make MegaLinter **pass today and pay the errors back later**, during setup only, never for security linters nor by raising a limit of a linter's own configuration ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
   - **megalinter-check** lints natively when `NATIVE_LINTERS` is set, re-checks fixes in one fast run, and tells you when an error threshold can go down
   - **megalinter-check** no longer force-pushes after a MegaLinter fix commit
   - The skills work with **MegaLinter 10.2.0 and every later version**, betas included, except the creation of plugins, which needs v11 or the beta
@@ -242,6 +247,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Plugins audit** (`plugin_audit.py`) generates the plugin documentation pages and catalog
   - **Documentation** pages are edited directly in `docs/`, no longer generated from `README.md`
   - **Contributor skills**: new `/e2e`, `/implement` goes up to a green pull request, and linters are only run locally on request
+  - **Training skills**: `training-impact`, `training-update`, `training-publish`, `training-feedback` and the `training` scenario of `/e2e`. `/analyze`, `/design` and `/implement` state the training impact of a change, and `training_impact.py` names the labs it touches
   - **Secrets masking** uses the betterleaks 2 rules
   - **Salesforce CLI** 2.162.7 fixes a high severity vulnerability of `es-toolkit` (CVE-2026-144776)
 
@@ -494,6 +500,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.36.0@ to **Psalm.7.37.0@** on 2026-12-26
   - [npm-package-json-lint](https://npmpackagejsonlint.org/) from 11.4.0 to **11.6.0** on 2026-12-26
   - [biome](https://biomejs.dev) from 2.6.10 to **2.6.11** on 2026-12-26
+  - [stylua](https://github.com/JohnnyMorganz/StyLua) from 2.6.0 to **2.7.0** on 2026-12-27
+  - [psalm](https://psalm.dev) from Psalm.7.37.0@ to **Psalm.7.38.0@** on 2026-12-27
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
