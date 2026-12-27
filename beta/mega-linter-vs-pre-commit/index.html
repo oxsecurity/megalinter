@@ -13197,6 +13197,7 @@
 <li>You do not want to follow the maintenance of each tool yourself: MegaLinter <a href="../removed-linters/">removes the ones that are no longer maintained or safe</a></li>
 </ul>
 <h2 id="side-by-side">Side by side</h2>
+<p>Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span></p>
 <table>
 <thead>
 <tr>
@@ -13208,28 +13209,28 @@
 <tbody>
 <tr>
 <td>Tools</td>
-<td>The hooks you declare</td>
-<td>Embedded, activated according to your files</td>
+<td><span class="ml-cmp-na">The hooks you declare</span></td>
+<td><span class="ml-cmp-yes">Embedded, activated according to your files</span></td>
 </tr>
 <tr>
 <td>Installation</td>
-<td>Hooks installed on demand, an environment by hook</td>
-<td>On your machine: linters installed on demand by <a href="../install-native/">native mode</a> (beta). In CI: a Docker image</td>
+<td><span class="ml-cmp-yes">Hooks installed on demand, an environment by hook</span></td>
+<td><span class="ml-cmp-yes">On your machine: linters installed on demand by <a href="../install-native/">native mode</a> (beta). In CI: a Docker image</span></td>
 </tr>
 <tr>
 <td>Files checked</td>
-<td>Staged files by default, all files or a range of refs</td>
-<td>Whole repository by default, or changed files; <a href="../install-native/#git-hooks">git hooks</a> check staged files</td>
+<td><span class="ml-cmp-yes">Staged files by default, all files or a range of refs</span></td>
+<td><span class="ml-cmp-yes">Whole repository by default, or changed files; <a href="../install-native/#git-hooks">git hooks</a> check staged files</span></td>
 </tr>
 <tr>
 <td>Automatic fixes</td>
-<td>By the hooks that can fix</td>
-<td>By the linters that can fix, see <a href="../config-apply-fixes/"><code>APPLY_FIXES</code></a></td>
+<td><span class="ml-cmp-yes">By the hooks that can fix</span></td>
+<td><span class="ml-cmp-yes">By the linters that can fix, see <a href="../config-apply-fixes/"><code>APPLY_FIXES</code></a></span></td>
 </tr>
 <tr>
 <td>Hooks in parallel</td>
-<td>pre-commit runs hooks one after another, prek can run several at once</td>
-<td>Linters run in parallel</td>
+<td><span class="ml-cmp-partial">pre-commit runs hooks one after another, prek can run several at once</span></td>
+<td><span class="ml-cmp-yes">Linters run in parallel</span></td>
 </tr>
 <tr>
 <td>Hosted service</td>

@@ -13141,7 +13141,7 @@
 <ul>
 <li>You want <a href="https://docs.deepsource.com/docs/platform/reference/pr-analysis-diffing">only the issues of the changed lines</a> in pull requests, as comments by line</li>
 <li>You want <strong>AI review</strong> and AI fixes in the same tool</li>
-<li>You want <strong>test coverage</strong> and trends over time</li>
+<li>You want <strong>test coverage</strong> and its trends over time</li>
 <li>You want to know if your code really <strong>uses the vulnerable part</strong> of a dependency</li>
 </ul>
 <h2 id="when-to-choose-megalinter">When to choose MegaLinter</h2>
@@ -13150,9 +13150,11 @@
 <li>You want your code <strong>analyzed in your CI or on your machine</strong>, not on an external server, which makes <a href="../comparisons/#no-external-server-easier-compliance">compliance easier</a></li>
 <li>You want to run the same checks <strong>on your machine</strong>: we found no local analysis in the DeepSource documentation</li>
 <li>You want to use <strong>the linters you know with their configuration files and plugins</strong></li>
+<li>You want the results in <strong>the observability platform you already have</strong>: <a href="../observability/">ready-to-use dashboards</a> for Grafana, Datadog, New Relic and Elastic (Kibana)</li>
 <li>You want to lint <strong>more formats</strong>: Markdown, YAML, spelling, and <a href="../supported-linters/">many others</a></li>
 </ul>
 <h2 id="side-by-side">Side by side</h2>
+<p>Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span></p>
 <table>
 <thead>
 <tr>
@@ -13165,42 +13167,47 @@
 <tr>
 <td>Analysis</td>
 <td><a href="https://docs.deepsource.com/docs/platform/reference/core-analyzers">Its own analyzers</a> for 16 languages and formats, AI review for others</td>
-<td>More than 100 open-source linters</td>
+<td><span class="ml-cmp-yes">More than 100 open-source linters</span></td>
 </tr>
 <tr>
 <td>Where it runs</td>
-<td>DeepSource servers, or self-hosted in its Enterprise plan</td>
-<td>Your CI or your machine, <a href="../comparisons/#no-external-server-easier-compliance">without external server</a></td>
+<td><span class="ml-cmp-partial">DeepSource servers, or self-hosted in its Enterprise plan</span></td>
+<td><span class="ml-cmp-yes">Your CI or your machine, <a href="../comparisons/#no-external-server-easier-compliance">without external server</a></span></td>
 </tr>
 <tr>
 <td>New issues only</td>
-<td>By default, on changed lines</td>
-<td>Changed files, or <a href="../config-linters/">error thresholds</a>; not filtered by line</td>
+<td><span class="ml-cmp-yes">By default, on changed lines</span></td>
+<td><span class="ml-cmp-partial">Changed files, or <a href="../config-linters/">error thresholds</a>; not filtered by line</span></td>
 </tr>
 <tr>
 <td>Pull request reports</td>
-<td>Comments by line and summary</td>
-<td>One summary comment on GitHub, GitLab, Azure and Bitbucket</td>
+<td><span class="ml-cmp-yes">Comments by line and summary</span></td>
+<td><span class="ml-cmp-partial">One summary comment on GitHub, GitLab, Azure and Bitbucket</span></td>
 </tr>
 <tr>
 <td>Git hosts</td>
-<td>GitHub, GitLab, Bitbucket and Azure DevOps</td>
-<td>Any</td>
+<td><span class="ml-cmp-yes">GitHub, GitLab, Bitbucket and Azure DevOps</span></td>
+<td><span class="ml-cmp-yes">Any</span></td>
 </tr>
 <tr>
 <td>Fixes and formatting</td>
-<td><a href="https://docs.deepsource.com/docs/platform/reference/code-formatters">Formatters</a> and AI fixes</td>
-<td><a href="../config-apply-fixes/">Applied by the linters</a></td>
+<td><span class="ml-cmp-partial"><a href="https://docs.deepsource.com/docs/platform/reference/code-formatters">Formatters</a> and AI fixes</span></td>
+<td><span class="ml-cmp-yes"><a href="../config-apply-fixes/">Applied by the linters</a></span></td>
 </tr>
 <tr>
-<td>Coverage, history</td>
-<td>Included</td>
-<td>Not included. Results can be sent to <a href="../observability/">Grafana, Datadog, New Relic or Elastic</a></td>
+<td>Dashboards, history</td>
+<td><span class="ml-cmp-yes">Included</span></td>
+<td><span class="ml-cmp-yes"><a href="../observability/">Ready-to-use dashboards</a> with history and A to E rating, in your own Grafana, Datadog, New Relic or Elastic (Kibana)</span></td>
+</tr>
+<tr>
+<td>Test coverage</td>
+<td><span class="ml-cmp-yes">Included</span></td>
+<td><span class="ml-cmp-no">Not included</span></td>
 </tr>
 <tr>
 <td>Price</td>
-<td><a href="https://deepsource.com/pricing">Free for public repositories, paid plans</a></td>
-<td>Free</td>
+<td><span class="ml-cmp-partial"><a href="https://deepsource.com/pricing">Free for public repositories, paid plans</a></span></td>
+<td><span class="ml-cmp-yes">Free</span></td>
 </tr>
 </tbody>
 </table>

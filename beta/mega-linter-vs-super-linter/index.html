@@ -13453,6 +13453,7 @@
 <p>A <a href="../flavors/">flavor</a> matching your repository is usually the best choice with MegaLinter. You can also build a <a href="../custom-flavors/">custom flavor</a> with only the linters you use.</p>
 <p>We do not publish a run duration benchmark between the two tools, as it depends on your files and on the linters you enable.</p>
 <h2 id="fixes">Fixes</h2>
+<p>Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span></p>
 <table>
 <thead>
 <tr>
@@ -13469,8 +13470,8 @@
 </tr>
 <tr>
 <td>Commit and push</td>
-<td>With your own workflow step (documented in its README)</td>
-<td>Included in the generated workflows, can also open a pull request</td>
+<td><span class="ml-cmp-partial">With your own workflow step (documented in its README)</span></td>
+<td><span class="ml-cmp-yes">Included in the generated workflows, can also open a pull request</span></td>
 </tr>
 <tr>
 <td>Formatting errors</td>
@@ -13479,8 +13480,8 @@
 </tr>
 <tr>
 <td>Azure Pipelines, Bitbucket</td>
-<td>With your own step</td>
-<td><a href="../reporters/UpdatedSourcesReporter/">Updated sources reporter</a></td>
+<td><span class="ml-cmp-partial">With your own step</span></td>
+<td><span class="ml-cmp-partial"><a href="../reporters/UpdatedSourcesReporter/">Updated sources reporter</a></span></td>
 </tr>
 </tbody>
 </table>
@@ -13496,28 +13497,28 @@
 <tbody>
 <tr>
 <td>CI platforms</td>
-<td>GitHub Actions, GitLab documented, any runner of containers</td>
-<td><a href="../install-github/">GitHub</a>, <a href="../install-gitlab/">GitLab</a>, <a href="../install-azure/">Azure</a>, <a href="../install-bitbucket/">Bitbucket</a>, <a href="../install-jenkins/">Jenkins</a> and <a href="../install-assisted/">others</a></td>
+<td><span class="ml-cmp-partial">GitHub Actions, GitLab documented, any runner of containers</span></td>
+<td><span class="ml-cmp-yes"><a href="../install-github/">GitHub</a>, <a href="../install-gitlab/">GitLab</a>, <a href="../install-azure/">Azure</a>, <a href="../install-bitbucket/">Bitbucket</a>, <a href="../install-jenkins/">Jenkins</a> and <a href="../install-assisted/">others</a></span></td>
 </tr>
 <tr>
 <td>Pull request comments</td>
-<td>GitHub</td>
-<td><a href="../reporters/GitHubCommentReporter/">GitHub</a>, <a href="../reporters/GitlabCommentReporter/">GitLab</a>, <a href="../reporters/AzureCommentReporter/">Azure</a>, <a href="../reporters/BitbucketCommentReporter/">Bitbucket</a></td>
+<td><span class="ml-cmp-partial">GitHub</span></td>
+<td><span class="ml-cmp-yes"><a href="../reporters/GitHubCommentReporter/">GitHub</a>, <a href="../reporters/GitlabCommentReporter/">GitLab</a>, <a href="../reporters/AzureCommentReporter/">Azure</a>, <a href="../reporters/BitbucketCommentReporter/">Bitbucket</a></span></td>
 </tr>
 <tr>
 <td>Report files</td>
-<td>Markdown summary, linter outputs and JSON</td>
-<td><a href="../reporters/TextReporter/">Text</a>, <a href="../reporters/JsonReporter/">JSON</a>, <a href="../reporters/SarifReporter/">SARIF</a>, <a href="../reporters/TapReporter/">TAP</a>, <a href="../reporters/MarkdownSummaryReporter/">Markdown</a></td>
+<td><span class="ml-cmp-partial">Markdown summary, linter outputs and JSON</span></td>
+<td><span class="ml-cmp-yes"><a href="../reporters/TextReporter/">Text</a>, <a href="../reporters/JsonReporter/">JSON</a>, <a href="../reporters/SarifReporter/">SARIF</a>, <a href="../reporters/TapReporter/">TAP</a>, <a href="../reporters/MarkdownSummaryReporter/">Markdown</a></span></td>
 </tr>
 <tr>
 <td>Other destinations</td>
-<td>None</td>
-<td><a href="../reporters/EmailReporter/">Email</a>, <a href="../reporters/ApiReporter/">API and webhooks</a> (with observability dashboards), <a href="../reporters/JiraReporter/">Jira</a></td>
+<td><span class="ml-cmp-no">None</span></td>
+<td><span class="ml-cmp-yes"><a href="../reporters/EmailReporter/">Email</a>, <a href="../reporters/ApiReporter/">API and webhooks</a> (with observability dashboards), <a href="../reporters/JiraReporter/">Jira</a></span></td>
 </tr>
 <tr>
 <td>Error counting</td>
-<td>Status per linter</td>
-<td>Number of errors and warnings per linter</td>
+<td><span class="ml-cmp-partial">Status per linter</span></td>
+<td><span class="ml-cmp-yes">Number of errors and warnings per linter</span></td>
 </tr>
 </tbody>
 </table>

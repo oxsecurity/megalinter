@@ -13320,6 +13320,7 @@
 <th>By changed line</th>
 <th>Fixes</th>
 <th>SARIF output</th>
+<th>Dashboards with history</th>
 </tr>
 </thead>
 <tbody>
@@ -13329,12 +13330,14 @@
 <td><span class="ml-cmp-no">No, by file or repository</span></td>
 <td><span class="ml-cmp-yes">Applied, committed or in a pull request</span></td>
 <td><span class="ml-cmp-yes"><strong>Every linter</strong></span></td>
+<td><span class="ml-cmp-yes"><strong>Yes</strong>, <a href="../observability/">ready-to-use</a> in Grafana, Datadog, New Relic, Elastic (Kibana)</span></td>
 </tr>
 <tr>
 <td><a href="../mega-linter-vs-super-linter/">Super-Linter</a></td>
 <td><span class="ml-cmp-partial">GitHub</span></td>
 <td><span class="ml-cmp-no">No, by file or repository</span></td>
 <td><span class="ml-cmp-partial">Applied, to commit with your own step</span></td>
+<td><span class="ml-cmp-no">No</span></td>
 <td><span class="ml-cmp-no">No</span></td>
 </tr>
 <tr>
@@ -13343,6 +13346,7 @@
 <td><span class="ml-cmp-no">No, by file</span></td>
 <td><span class="ml-cmp-partial">Applied. Committed by pre-commit.ci on GitHub</span></td>
 <td><span class="ml-cmp-na">Not found</span></td>
+<td><span class="ml-cmp-na">Not found</span></td>
 </tr>
 <tr>
 <td><a href="../mega-linter-vs-reviewdog/">reviewdog</a></td>
@@ -13350,6 +13354,7 @@
 <td><span class="ml-cmp-yes"><strong>Yes</strong></span></td>
 <td><span class="ml-cmp-partial">Suggestions</span></td>
 <td><span class="ml-cmp-partial">Reads it</span></td>
+<td><span class="ml-cmp-na">Not found</span></td>
 </tr>
 <tr>
 <td><a href="../mega-linter-vs-qlty/">Qlty</a></td>
@@ -13357,12 +13362,14 @@
 <td><span class="ml-cmp-yes"><strong>Yes</strong></span></td>
 <td><span class="ml-cmp-yes">Applied, AI fixes</span></td>
 <td><span class="ml-cmp-yes">Yes</span></td>
+<td><span class="ml-cmp-yes">In Qlty Cloud</span></td>
 </tr>
 <tr>
 <td><a href="../mega-linter-vs-trunk/">Trunk Code Quality</a></td>
 <td><span class="ml-cmp-partial">GitHub</span></td>
 <td><span class="ml-cmp-yes"><strong>Yes</strong></span></td>
 <td><span class="ml-cmp-yes">Applied</span></td>
+<td><span class="ml-cmp-na">Not found</span></td>
 <td><span class="ml-cmp-na">Not found</span></td>
 </tr>
 <tr>
@@ -13371,6 +13378,7 @@
 <td><span class="ml-cmp-yes"><strong>Yes</strong></span></td>
 <td><span class="ml-cmp-partial">AI fixes</span></td>
 <td><span class="ml-cmp-partial">Security findings only</span></td>
+<td><span class="ml-cmp-partial">About its reviews</span></td>
 </tr>
 <tr>
 <td><a href="../mega-linter-vs-sonarqube/">SonarQube</a></td>
@@ -13378,6 +13386,7 @@
 <td><span class="ml-cmp-yes"><strong>Yes</strong>, on new code</span></td>
 <td><span class="ml-cmp-partial">In the IDE, AI fixes in paid editions</span></td>
 <td><span class="ml-cmp-na">Not found, reads it</span></td>
+<td><span class="ml-cmp-yes">Yes</span></td>
 </tr>
 <tr>
 <td><a href="../mega-linter-vs-codacy/">Codacy</a></td>
@@ -13385,6 +13394,7 @@
 <td><span class="ml-cmp-yes"><strong>Yes</strong></span></td>
 <td><span class="ml-cmp-partial">Applied by its command line tool</span></td>
 <td><span class="ml-cmp-partial">Yes, with its command line tool</span></td>
+<td><span class="ml-cmp-yes">Yes</span></td>
 </tr>
 <tr>
 <td><a href="../mega-linter-vs-deepsource/">DeepSource</a></td>
@@ -13392,6 +13402,7 @@
 <td><span class="ml-cmp-yes"><strong>Yes</strong></span></td>
 <td><span class="ml-cmp-partial">Formatters, AI fixes</span></td>
 <td><span class="ml-cmp-na">Not found</span></td>
+<td><span class="ml-cmp-yes">Yes</span></td>
 </tr>
 </tbody>
 </table>
@@ -13485,7 +13496,8 @@
 <ul>
 <li><strong>Everything in one free and open source tool</strong>: code, infrastructure as code, documentation, spelling and security, without an account</li>
 <li><strong>No external server</strong>: everything runs <a href="#no-external-server-easier-compliance">on your machine or in your own CI</a>, and your <a href="../config-variables-security/">CI secrets are hidden</a> from the linters</li>
-<li><strong>The same reports on GitHub, GitLab, Azure and Bitbucket</strong>, and results sent by <a href="../reporters/EmailReporter/">e-mail</a>, to <a href="../reporters/JiraReporter/">Jira</a>, or to <a href="../observability/">Grafana, Datadog, New Relic and Elastic</a></li>
+<li><strong>The same reports on GitHub, GitLab, Azure and Bitbucket</strong>, and results sent by <a href="../reporters/EmailReporter/">e-mail</a> or to <a href="../reporters/JiraReporter/">Jira</a></li>
+<li><strong><a href="../observability/">Dashboards</a> in your own observability platform</strong>: history, health score and A to E rating of all your repositories, ready to use in Grafana, Datadog, New Relic and Elastic (Kibana)</li>
 <li><strong>SARIF for every linter</strong>, even the ones that can not write it themselves</li>
 <li><strong>Images adapted to your project</strong>, with <a href="../flavors/">flavors</a> and <a href="../custom-flavors/">custom flavors</a></li>
 <li><strong>Ready for coding agents</strong>, with <a href="../coding-agents/">skills</a> to set it up, run it and fix the errors</li>
@@ -13493,7 +13505,7 @@
 <h2 id="what-megalinter-does-not-do">What MegaLinter does not do</h2>
 <ul>
 <li>Report <strong>only the lines you changed</strong>: it can check only the changed files, or accept existing errors with <a href="../config-linters/">thresholds</a></li>
-<li>Measure <strong>test coverage</strong>, or show quality ratings in its own dashboard</li>
+<li>Measure <strong>test coverage</strong>, or host the dashboards for you: they need Grafana, Datadog, New Relic or Elastic</li>
 <li>Review the <strong>logic</strong> of your code with AI</li>
 </ul>
 <h2 id="good-companions-of-megalinter">Good companions of MegaLinter</h2>

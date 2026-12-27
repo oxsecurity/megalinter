@@ -1183,7 +1183,7 @@
   padding: 3px;
 }
 
-/* Comparison tables (docs/comparisons.md): the whole cell takes the color of
+/* Comparison tables (docs/comparisons.md, docs/mega-linter-vs-*.md): the whole cell takes the color of
    the span it contains. The text always says the same thing as the color. */
 :root {
   --ml-cmp-yes: #d3f5dc;
