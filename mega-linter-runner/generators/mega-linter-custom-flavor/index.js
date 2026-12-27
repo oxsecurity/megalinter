@@ -133,7 +133,7 @@ When you don't know what option to select, please use default values`,
     this.log("You're all set !");
     this.log(
       c.green(
-        "Now commit, push then create a GitHub Release to generate your custom flavor !",
+        "Now commit, push then create a GitHub Release named after the latest MegaLinter version: it publishes the latest tag used by action.yml (until then, builds only publish the beta tag)",
       ),
     );
   }

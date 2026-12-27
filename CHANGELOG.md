@@ -172,6 +172,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - An image is no longer built without a linter, or with a broken one, when a download fails (perlcritic, golangci-lint, ktlint, detekt, checkstyle, PMD, grype, bicep...)
   - **LLM Advisor** works with local models without an API key, and loads once per run
   - **Custom flavors** including kingfisher build again ([#9992](https://github.com/oxsecurity/megalinter/issues/9992))
+  - **Custom flavors**: a build from beta, or from an older MegaLinter version, no longer publishes the **`latest`** tag. Before your first release, [use the `beta` tag](https://megalinter.io/latest/custom-flavors/#use-a-beta-build) ([#10210](https://github.com/oxsecurity/megalinter/issues/10210))
   - **SSH mode** no longer logs `Unsupported option UsePAM` ([#9578](https://github.com/oxsecurity/megalinter/issues/9578))
 
 - Reporters
