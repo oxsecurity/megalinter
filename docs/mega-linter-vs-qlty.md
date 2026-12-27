@@ -25,16 +25,20 @@ This page compares **Qlty CLI v0.682.1** with **MegaLinter v11** (in beta at the
 
 ## Side by side
 
-| Feature               | Qlty                                         | MegaLinter                                                                                                     |
-|-----------------------|----------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| Tools                 | About 70 plugins                             | More than 100 linters                                                                                          |
-| Installation          | Tools installed on demand                    | On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image |
-| New issues only       | By default, on changed lines                 | Changed files, or [error thresholds](config-linters.md); not filtered by line                                  |
-| Fixes and formatting  | `qlty check --fix`, `qlty fmt`               | [`APPLY_FIXES`](config-apply-fixes.md)                                                                         |
-| Git hooks             | Yes                                          | Yes, in [native mode](install-native.md#git-hooks)                                                             |
-| SARIF                 | Yes                                          | Yes                                                                                                            |
-| Pull request comments | GitHub, with Qlty Cloud                      | GitHub, GitLab, Azure and Bitbucket                                                                            |
-| Price                 | Free CLI; Qlty Cloud has free and paid plans | Free                                                                                                           |
+Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span>
+
+| Feature               | Qlty                                                                             | MegaLinter                                                                                                                                                              |
+|-----------------------|----------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Tools                 | About 70 plugins                                                                 | <span class="ml-cmp-yes">More than 100 linters</span>                                                                                                                   |
+| Installation          | <span class="ml-cmp-yes">Tools installed on demand</span>                        | <span class="ml-cmp-yes">On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image</span>                          |
+| New issues only       | <span class="ml-cmp-yes">By default, on changed lines</span>                     | <span class="ml-cmp-partial">Changed files, or [error thresholds](config-linters.md); not filtered by line</span>                                                       |
+| Fixes and formatting  | <span class="ml-cmp-yes">`qlty check --fix`, `qlty fmt`</span>                   | <span class="ml-cmp-yes">[`APPLY_FIXES`](config-apply-fixes.md)</span>                                                                                                  |
+| Git hooks             | <span class="ml-cmp-yes">Yes</span>                                              | <span class="ml-cmp-yes">Yes, in [native mode](install-native.md#git-hooks)</span>                                                                                      |
+| SARIF                 | <span class="ml-cmp-yes">Yes</span>                                              | <span class="ml-cmp-yes">Yes</span>                                                                                                                                     |
+| Pull request comments | <span class="ml-cmp-partial">GitHub, with Qlty Cloud</span>                      | <span class="ml-cmp-yes">GitHub, GitLab, Azure and Bitbucket</span>                                                                                                     |
+| Dashboards, history   | <span class="ml-cmp-yes">With Qlty Cloud</span>                                  | <span class="ml-cmp-yes">[Ready-to-use dashboards](observability.md) with history and A to E rating, in your own Grafana, Datadog, New Relic or Elastic (Kibana)</span> |
+| Test coverage         | <span class="ml-cmp-yes">With Qlty Cloud</span>                                  | <span class="ml-cmp-no">Not included</span>                                                                                                                             |
+| Price                 | <span class="ml-cmp-partial">Free CLI; Qlty Cloud has free and paid plans</span> | <span class="ml-cmp-yes">Free</span>                                                                                                                                    |
 
 ## Tools MegaLinter no longer ships
 

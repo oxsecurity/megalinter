@@ -81,22 +81,24 @@ We do not publish a run duration benchmark between the two tools, as it depends 
 
 ## Fixes
 
-| Feature                    | Super-Linter                                           | MegaLinter                                                                        |
-|----------------------------|--------------------------------------------------------|-----------------------------------------------------------------------------------|
-| Activation                 | One `FIX_<LANGUAGE>` variable per linter               | One [`APPLY_FIXES`](config-apply-fixes.md) variable, for all or a list of linters |
-| Commit and push            | With your own workflow step (documented in its README) | Included in the generated workflows, can also open a pull request                 |
-| Formatting errors          | Fail the run                                           | Warnings by default: set `FORMATTERS_DISABLE_ERRORS: false` to fail the run       |
-| Azure Pipelines, Bitbucket | With your own step                                     | [Updated sources reporter](reporters/UpdatedSourcesReporter.md)                   |
+Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span>
+
+| Feature                    | Super-Linter                                                                               | MegaLinter                                                                                          |
+|----------------------------|--------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| Activation                 | One `FIX_<LANGUAGE>` variable per linter                                                   | One [`APPLY_FIXES`](config-apply-fixes.md) variable, for all or a list of linters                   |
+| Commit and push            | <span class="ml-cmp-partial">With your own workflow step (documented in its README)</span> | <span class="ml-cmp-yes">Included in the generated workflows, can also open a pull request</span>   |
+| Formatting errors          | Fail the run                                                                               | Warnings by default: set `FORMATTERS_DISABLE_ERRORS: false` to fail the run                         |
+| Azure Pipelines, Bitbucket | <span class="ml-cmp-partial">With your own step</span>                                     | <span class="ml-cmp-partial">[Updated sources reporter](reporters/UpdatedSourcesReporter.md)</span> |
 
 ## Reports and CI platforms
 
-| Feature               | Super-Linter                                                | MegaLinter                                                                                                                                                                                   |
-|-----------------------|-------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| CI platforms          | GitHub Actions, GitLab documented, any runner of containers | [GitHub](install-github.md), [GitLab](install-gitlab.md), [Azure](install-azure.md), [Bitbucket](install-bitbucket.md), [Jenkins](install-jenkins.md) and [others](install-assisted.md)      |
-| Pull request comments | GitHub                                                      | [GitHub](reporters/GitHubCommentReporter.md), [GitLab](reporters/GitlabCommentReporter.md), [Azure](reporters/AzureCommentReporter.md), [Bitbucket](reporters/BitbucketCommentReporter.md)   |
-| Report files          | Markdown summary, linter outputs and JSON                   | [Text](reporters/TextReporter.md), [JSON](reporters/JsonReporter.md), [SARIF](reporters/SarifReporter.md), [TAP](reporters/TapReporter.md), [Markdown](reporters/MarkdownSummaryReporter.md) |
-| Other destinations    | None                                                        | [Email](reporters/EmailReporter.md), [API and webhooks](reporters/ApiReporter.md) (with observability dashboards), [Jira](reporters/JiraReporter.md)                                         |
-| Error counting        | Status per linter                                           | Number of errors and warnings per linter                                                                                                                                                     |
+| Feature               | Super-Linter                                                                                    | MegaLinter                                                                                                                                                                                                                   |
+|-----------------------|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| CI platforms          | <span class="ml-cmp-partial">GitHub Actions, GitLab documented, any runner of containers</span> | <span class="ml-cmp-yes">[GitHub](install-github.md), [GitLab](install-gitlab.md), [Azure](install-azure.md), [Bitbucket](install-bitbucket.md), [Jenkins](install-jenkins.md) and [others](install-assisted.md)</span>      |
+| Pull request comments | <span class="ml-cmp-partial">GitHub</span>                                                      | <span class="ml-cmp-yes">[GitHub](reporters/GitHubCommentReporter.md), [GitLab](reporters/GitlabCommentReporter.md), [Azure](reporters/AzureCommentReporter.md), [Bitbucket](reporters/BitbucketCommentReporter.md)</span>   |
+| Report files          | <span class="ml-cmp-partial">Markdown summary, linter outputs and JSON</span>                   | <span class="ml-cmp-yes">[Text](reporters/TextReporter.md), [JSON](reporters/JsonReporter.md), [SARIF](reporters/SarifReporter.md), [TAP](reporters/TapReporter.md), [Markdown](reporters/MarkdownSummaryReporter.md)</span> |
+| Other destinations    | <span class="ml-cmp-no">None</span>                                                             | <span class="ml-cmp-yes">[Email](reporters/EmailReporter.md), [API and webhooks](reporters/ApiReporter.md) (with observability dashboards), [Jira](reporters/JiraReporter.md)</span>                                         |
+| Error counting        | <span class="ml-cmp-partial">Status per linter</span>                                           | <span class="ml-cmp-yes">Number of errors and warnings per linter</span>                                                                                                                                                     |
 
 ## Configuration
 

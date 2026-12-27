@@ -26,13 +26,15 @@ This page compares **reviewdog v0.21.3** with **MegaLinter v11** (in beta at the
 
 ## Side by side
 
-| Feature              | reviewdog                                                                                                  | MegaLinter                                                    |
-|----------------------|------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| Linters              | Yours: any tool with a readable output, or [GitHub actions](https://github.com/reviewdog) for some of them | More than 100, activated according to your files              |
-| Findings shown       | On changed lines by default, or on the whole files                                                         | On the whole repository or changed files                      |
-| Pull request reports | Comments or annotations by line on GitHub, GitLab, Gerrit and Gitea, report on Bitbucket                   | One summary comment on GitHub, GitLab, Azure and Bitbucket    |
-| Fixes                | Suggestions in the review                                                                                  | Applied to the files, committed or proposed in a pull request |
-| SARIF                | Read                                                                                                       | Written                                                       |
+Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span>
+
+| Feature              | reviewdog                                                                                                                                 | MegaLinter                                                                                     |
+|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| Linters              | <span class="ml-cmp-na">Yours: any tool with a readable output, or [GitHub actions](https://github.com/reviewdog) for some of them</span> | <span class="ml-cmp-yes">More than 100, activated according to your files</span>               |
+| Findings shown       | <span class="ml-cmp-yes">On changed lines by default, or on the whole files</span>                                                        | <span class="ml-cmp-partial">On the whole repository or changed files</span>                   |
+| Pull request reports | <span class="ml-cmp-yes">Comments or annotations by line on GitHub, GitLab, Gerrit and Gitea, report on Bitbucket</span>                  | <span class="ml-cmp-partial">One summary comment on GitHub, GitLab, Azure and Bitbucket</span> |
+| Fixes                | <span class="ml-cmp-partial">Suggestions in the review</span>                                                                             | <span class="ml-cmp-yes">Applied to the files, committed or proposed in a pull request</span>  |
+| SARIF                | <span class="ml-cmp-partial">Read</span>                                                                                                  | <span class="ml-cmp-yes">Written</span>                                                        |
 
 ## Use them together
 
