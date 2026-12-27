@@ -247,6 +247,13 @@ export const optionsDefinition = optionator.default({
       example: ["PYTHON_BLACK JAVASCRIPT_ES"],
     },
     {
+      option: "native-setup-replace",
+      type: "Boolean",
+      description:
+        "[beta] With --native-setup and linter keys: replace the NATIVE_LINTERS of .mega-linter.yml with the given keys, " +
+        "instead of adding them to the list.",
+    },
+    {
       option: "uninstall-linters",
       type: "Boolean",
       description:

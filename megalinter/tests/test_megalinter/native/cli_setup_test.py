@@ -36,7 +36,13 @@ KNOWN = ["PYTHON_BLACK", "MARKDOWN_MARKDOWNLINT", "SPELL_CSPELL", "YAML_YAMLLINT
 
 
 def arguments(**extra):
-    values = {"linters": None, "no_run": False, "input": None, "runtimes": None}
+    values = {
+        "linters": None,
+        "replace": False,
+        "no_run": False,
+        "input": None,
+        "runtimes": None,
+    }
     values.update(extra)
     return SimpleNamespace(**values)
 
@@ -85,6 +91,35 @@ class SetupTest(unittest.TestCase):
         )
         self.assertEqual(self.installed, [["PYTHON_BLACK", "SPELL_CSPELL"]])
         self.assertEqual(len(self.runs), 1)
+
+    def test_given_linters_are_added_to_the_configured_ones(self):
+        with open(self.config_file, "w", encoding="utf-8") as file:
+            file.write("NATIVE_LINTERS:\n  - PYTHON_BLACK\n  - SPELL_CSPELL\n")
+        cli.command_setup(arguments(linters="SPELL_CSPELL,YAML_YAMLLINT"))
+        expected = ["PYTHON_BLACK", "SPELL_CSPELL", "YAML_YAMLLINT"]
+        self.assertEqual(self.written(), {"NATIVE_LINTERS": expected})
+        self.assertEqual(self.installed, [expected])
+
+    def test_replace_swaps_the_list_and_says_which_linters_it_removed(self):
+        with open(self.config_file, "w", encoding="utf-8") as file:
+            file.write("NATIVE_LINTERS:\n  - PYTHON_BLACK\n  - SPELL_CSPELL\n")
+        with self.assertLogs(level="WARNING") as logs:
+            cli.command_setup(
+                arguments(linters="SPELL_CSPELL,YAML_YAMLLINT", replace=True)
+            )
+        self.assertEqual(
+            self.written(), {"NATIVE_LINTERS": ["SPELL_CSPELL", "YAML_YAMLLINT"]}
+        )
+        message = "\n".join(logs.output)
+        self.assertIn("PYTHON_BLACK", message)
+        self.assertNotIn("SPELL_CSPELL are", message)
+
+    def test_nothing_is_said_when_a_linter_is_only_added(self):
+        with open(self.config_file, "w", encoding="utf-8") as file:
+            file.write("NATIVE_LINTERS:\n  - PYTHON_BLACK\n")
+        with self.assertLogs(level="INFO") as logs:
+            cli.command_setup(arguments(linters="YAML_YAMLLINT"))
+        self.assertNotIn("no longer run", "\n".join(logs.output))
 
     def test_no_run_only_installs(self):
         cli.command_setup(arguments(linters="PYTHON_BLACK", no_run=True))
