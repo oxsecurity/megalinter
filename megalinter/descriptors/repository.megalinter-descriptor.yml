@@ -297,7 +297,7 @@ linters:
     linter_rules_configuration_url: https://github.com/betterleaks/betterleaks/blob/main/docs/config.md
     linter_rules_ignore_config_url: https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#ignore-exact-secret-values
     linter_rules_inline_disable_url: https://github.com/betterleaks/betterleaks/blob/main/docs/scanning.md#allow-signatures
-    linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/betterleaks.png
+    linter_icon_png_url: https://raw.githubusercontent.com/betterleaks/betterleaks/main/docs/assets/betterleaks-logo.png
     linter_text: |
       **betterleaks** is a next-generation SAST tool for detecting and preventing secrets like passwords, API keys, and tokens in git repositories and filesystems. Created by the author of gitleaks, betterleaks delivers significantly higher recall (98.6% vs 70.4% on the CredData benchmark), lower false-positive rates, and 4–5× faster scanning.
 
@@ -935,7 +935,7 @@ linters:
       - **Open Source**: Community-driven with transparent detection rules and continuous updates
     linter_url: https://github.com/secretlint/secretlint
     linter_repo: https://github.com/secretlint/secretlint
-    linter_banner_image_url: https://github.com/secretlint/secretlint/raw/master/docs/assets/SecretLintLP.png
+    linter_banner_image_url: https://raw.githubusercontent.com/secretlint/secretlint/main/docs/assets/SecretLintLP.png
     linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/secretlint.png
     linter_rules_url: https://github.com/secretlint/secretlint#rule-packages
     linter_rules_configuration_url: https://github.com/secretlint/secretlint#configuration

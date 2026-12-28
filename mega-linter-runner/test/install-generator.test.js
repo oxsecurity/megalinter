@@ -312,4 +312,28 @@ describe("Install generator (--install)", function () {
       ".mega-linter.yml is still created when ci=other",
     );
   });
+
+  it("links only existing pages of the documentation", async () => {
+    const generatorsDir = path.join(__dirname, "..", "generators");
+    const docsDir = path.join(__dirname, "..", "..", "docs");
+    const files = await fs.promises.readdir(generatorsDir, {
+      recursive: true,
+      withFileTypes: true,
+    });
+    for (const file of files.filter((entry) => entry.isFile())) {
+      const filePath = path.join(file.parentPath, file.name);
+      const content = await fs.promises.readFile(filePath, "utf8");
+      // The links built with a variable (${...}) are not checked
+      for (const [link, page] of content.matchAll(
+        /https:\/\/megalinter\.io\/([\w./-]+)(?![\w./-]*\$)/g,
+      )) {
+        const [version, ...pagePath] = page.replace(/\/$/, "").split("/");
+        assert.ok(
+          ["latest", "beta"].includes(version) &&
+            fs.existsSync(path.join(docsDir, `${pagePath.join("/")}.md`)),
+          `${link} in ${file.name}: no such page`,
+        );
+      }
+    }
+  });
 });
