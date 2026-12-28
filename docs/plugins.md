@@ -168,6 +168,7 @@ Recommended: the documentation URLs of the rules (`linter_rules_url`, `linter_ru
 
 - In Docker, the only `install` attributes managed are `dockerfile` instructions starting by `RUN` (an `ARG` instruction stops the run: write the versions in the commands)
 - Native mode never runs the `install` commands of plugins
+- A plugin can not replace a linter of MegaLinter in native mode: the run stops when its descriptor file name or one of its linter keys is already used by MegaLinter. In Docker, it is a warning
 
 ## Community Tools
 

@@ -58,13 +58,15 @@ REQUIRED_CHECKS = {
     "descriptor_file_unique": {
         "short": "unique descriptor file name",
         "label": "Descriptor file name different from the descriptors of MegaLinter",
-        "impact": "In Docker, the plugin file replaces the MegaLinter descriptor of the same name",
+        "impact": "Native mode refuses to load the plugin. In Docker, the plugin file replaces "
+        "the MegaLinter descriptor of the same name",
         "fix": "Rename the descriptor file",
     },
     "linter_key_unique": {
         "short": "unique linter key",
         "label": "Linter key different from the linters of MegaLinter",
-        "impact": "The plugin linter conflicts with a MegaLinter linter",
+        "impact": "The plugin linter conflicts with a MegaLinter linter, and native mode refuses "
+        "to load the plugin",
         "fix": "Set a unique `name`, or rename `descriptor_id` / `linter_name`",
     },
     "native_install": {
