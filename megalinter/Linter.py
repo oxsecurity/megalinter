@@ -90,6 +90,9 @@ class Linter:
     # Linter classes adding the excluded directories to the command by themselves,
     # without a descriptor property nor manage_excluded_directories_config
     adds_project_exclude_arguments = False
+    # Set when a command is built without the excluded directories, as an argument or
+    # a configuration of the user can not be combined with them
+    project_exclude_forwarding_skipped = False
     # SARIF levels counted as errors when the linter fails
     cli_lint_errors_levels: tuple[str, ...] | list[str] = (sarif_builder.LEVEL_ERROR,)
 
@@ -2708,6 +2711,7 @@ class Linter:
             not self.has_project_exclude_forwarding()
             or not self.is_project_exclude_forwarding_active()
             or self.has_project_exclude_conflicting_args(self.cli_lint_user_args)
+            or self.project_exclude_forwarding_skipped
         ):
             self.log_ignored_file_filter(f"{exclude_var} is ignored", advice)
             return
@@ -2852,6 +2856,7 @@ class Linter:
         if len(self.get_project_exclude_directories()) == 0:
             return []
         if arg_name in cmd:
+            self.project_exclude_forwarding_skipped = True
             return []
         seed_lines = []
         for seed_file in self.cli_lint_mode_project_exclude_ignore_file_seed_files:

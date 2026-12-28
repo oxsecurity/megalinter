@@ -19,8 +19,10 @@ class LuacheckLinter(Linter):
             self.cli_lint_mode == "project"
             and self.is_project_exclude_forwarding_active()
             and len(self.get_project_exclude_directories()) > 0
-            and "--exclude-files" not in cmd
         ):
+            if "--exclude-files" in cmd:
+                self.project_exclude_forwarding_skipped = True
+                return cmd
             cmd += ["--exclude-files"] + [
                 f"**/{excluded_dir}"
                 for excluded_dir in self.get_project_exclude_directories()

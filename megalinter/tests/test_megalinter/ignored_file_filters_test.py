@@ -10,7 +10,13 @@ import unittest
 import uuid
 from unittest import mock
 
-from megalinter import config, linter_factory
+from megalinter import Linter, config, linter_factory
+from megalinter.linters.EslintLinter import EslintLinter
+from megalinter.linters.JsCpdLinter import JsCpdLinter
+from megalinter.linters.LuacheckLinter import LuacheckLinter
+from megalinter.linters.StyLuaLinter import StyLuaLinter
+from megalinter.linters.SwiftLintLinter import SwiftLintLinter
+from megalinter.linters.TruffleHogLinter import TruffleHogLinter
 
 
 class IgnoredFileFiltersTest(unittest.TestCase):
@@ -85,6 +91,7 @@ class IgnoredFileFiltersTest(unittest.TestCase):
         for attributes, extra in (
             ({"cli_lint_mode_project_exclude_arg_name": None}, {}),
             ({}, {"FORWARD_EXCLUDED_DIRECTORIES": "false"}),
+            ({"project_exclude_forwarding_skipped": True}, {}),
             (
                 {
                     "cli_lint_mode_project_exclude_conflicting_args": ["--no-ignore"],
@@ -98,6 +105,32 @@ class IgnoredFileFiltersTest(unittest.TestCase):
                 self.assertEqual(1, len(notices))
                 self.assertIn("FILTER_REGEX_EXCLUDE is ignored", notices[0])
                 self.assertNotIn("whole folders", notices[0])
+
+    def test_exclusion_arguments_of_the_user_skip_the_forwarding(self):
+        config.init_config(self.request_id, None, {})
+        for linter_class, user_args in (
+            (EslintLinter, ["--ignore-pattern", "x"]),
+            (JsCpdLinter, ["--ignore", "x"]),
+            (LuacheckLinter, ["--exclude-files", "x"]),
+            (StyLuaLinter, ["--glob", "x"]),
+            (SwiftLintLinter, ["--config", "x"]),
+            (TruffleHogLinter, ["--exclude-paths=x"]),
+        ):
+            with self.subTest(linter_class=linter_class.__name__):
+                linter = linter_class.__new__(linter_class)
+                linter.request_id = self.request_id
+                linter.name = "TOOL"
+                linter.cli_lint_mode = "project"
+                linter.project_exclude_directories = ["web/dist"]
+                with mock.patch.object(
+                    Linter, "build_lint_command", return_value=list(user_args)
+                ):
+                    if linter_class.adds_project_exclude_arguments:
+                        cmd = linter.build_lint_command()
+                    else:
+                        cmd = linter.manage_excluded_directories_config(list(user_args))
+                self.assertEqual(user_args, cmd)
+                self.assertTrue(linter.project_exclude_forwarding_skipped)
 
     def test_include_filter_is_ignored_in_project_mode(self):
         notices = self.run_linter({"FILTER_REGEX_INCLUDE": "(src/)"})

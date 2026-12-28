@@ -16,15 +16,16 @@ class TruffleHogLinter(Linter):
     def build_lint_command(self, file=None):
         cmd = super().build_lint_command(file)
 
-        if not any(arg.startswith("--exclude-paths") for arg in cmd):
-            if self.is_project_exclude_forwarding_active():
-                cmd += ["--exclude-paths=" + self.build_exclude_paths_file()]
-            else:
-                cmd += [
-                    "--exclude-paths="
-                    + utils.get_default_rules_location()
-                    + "/.trufflehogignore"
-                ]
+        if any(arg.startswith("--exclude-paths") for arg in cmd):
+            self.project_exclude_forwarding_skipped = True
+        elif self.is_project_exclude_forwarding_active():
+            cmd += ["--exclude-paths=" + self.build_exclude_paths_file()]
+        else:
+            cmd += [
+                "--exclude-paths="
+                + utils.get_default_rules_location()
+                + "/.trufflehogignore"
+            ]
 
         return cmd
 
