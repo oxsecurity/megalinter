@@ -4,7 +4,7 @@ Load this guide **only when the user explicitly asks to create or maintain a cus
 
 A custom flavor is your own MegaLinter Docker image containing **only the linters you need**, published from a dedicated repository. It starts faster than the official flavors because it ships nothing else. It is a separate deliverable from installing MegaLinter on a project: a project consumes a flavor, a flavor repository produces one.
 
-Full documentation (with screenshots): <https://megalinter.io/latest/custom-flavors/>
+Full documentation (with screenshots): <https://megalinter.io/beta/custom-flavors/>
 
 ## 1. Reuse one of the user's own flavors before building another
 
@@ -64,7 +64,7 @@ npx mega-linter-runner --custom-flavor-setup --no-prompt \
 - `--no-prompt` makes the generator ask nothing: the label is the end of the repository name (`patchwork` for `megalinter-custom-flavor-patchwork`), and the linters are the ones given. Never pipe keystrokes into its prompts
 - **Runner `10.2.0` ignores `--no-prompt` here**, and waits for answers. Check `npx mega-linter-runner --version` first: when it prints `10.2.0` or older, use `npx mega-linter-runner@beta` for this command, here and in section 10
 - Omit `--no-prompt` and `--custom-flavor-linters` to pick the linters interactively (the generator prompts for the flavor label and a checkbox list of all linter keys).
-- Invalid linter keys make the generator throw — take them from the [linters list](https://megalinter.io/latest/all_linters/) or from a `FLAVOR_SUGGESTIONS` output.
+- Invalid linter keys make the generator throw — take them from the [linters list](https://megalinter.io/beta/all_linters/) or from a `FLAVOR_SUGGESTIONS` output.
 - If the runner rejects the option ("Invalid option" error), the resolved version is outdated: re-run with `npx mega-linter-runner@latest --custom-flavor-setup ...`.
 
 ## 4. What was generated
@@ -93,7 +93,7 @@ The generated files pass MegaLinter out of the box, except for two checks that n
 
 ## 6. Optional: build for ARM
 
-Check that every selected linter supports `linux/arm64` in the [linters list](https://megalinter.io/latest/all_linters/), then in `megalinter-custom-flavor-builder.yml` change `platform: "linux/amd64"` to `platform: "linux/amd64,linux/arm64"`.
+Check that every selected linter supports `linux/arm64` in the [linters list](https://megalinter.io/beta/all_linters/), then in `megalinter-custom-flavor-builder.yml` change `platform: "linux/amd64"` to `platform: "linux/amd64,linux/arm64"`.
 
 ## 7. Publishing
 

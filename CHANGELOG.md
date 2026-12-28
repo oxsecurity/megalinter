@@ -235,6 +235,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **megalinter-check** lints natively when `NATIVE_LINTERS` is set, re-checks fixes in one fast run, and tells you when an error threshold can go down
   - **megalinter-check** no longer force-pushes after a MegaLinter fix commit
   - **megalinter-check** tells you which linters the **git hooks skipped** because the repository is not approved, and leaves the approval to you ([#10208](https://github.com/oxsecurity/megalinter/issues/10208))
+  - The **documentation links** of the skills open again: agents got a 404 on some of them, and could copy them in your files ([#10231](https://github.com/oxsecurity/megalinter/issues/10231))
   - The skills work with **MegaLinter 10.2.0 and every later version**, betas included, except the creation of plugins, which needs v11 or the beta
   - Recommended install: the **agent plugin** (with Claude Code: `claude plugin marketplace add oxsecurity/megalinter`, then `claude plugin install megalinter@megalinter`)
 

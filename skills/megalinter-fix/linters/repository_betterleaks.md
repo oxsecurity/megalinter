@@ -42,7 +42,7 @@ secrets found to their providers.
 
 If the output contains `unknown configuration fields`, the configuration was written for betterleaks v1 or
 gitleaks: convert it with the
-[migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks).
+[migration guide](https://megalinter.io/beta/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks).
 
 ## Inline disable
 

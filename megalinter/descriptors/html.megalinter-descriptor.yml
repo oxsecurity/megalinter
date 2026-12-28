@@ -104,7 +104,7 @@ linters:
     linter_url: https://htmlhint.com/
     linter_repo: https://github.com/htmlhint/HTMLHint
     linter_spdx_license: MIT
-    linter_rules_url: https://htmlhint.com/docs/user-guide/list-rules
+    linter_rules_url: https://htmlhint.com/rules/
     linter_image_url: https://htmlhint.com/_astro/htmlhint.DIRCoA_t_Z1czEXa.webp
     linter_rules_configuration_url: https://htmlhint.com/configuration/
     linter_rules_inline_disable_url: https://htmlhint.com/configuration/
