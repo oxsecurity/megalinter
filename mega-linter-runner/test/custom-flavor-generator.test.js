@@ -204,7 +204,7 @@ describe("Custom flavor generator (--custom-flavor-setup)", function () {
 
     it("lowercases owner and repository name in Docker image URL for action.yml and README.md", async () => {
       const tmpDir = await makeGitRepo(
-        "https://github.com/MyOrg/megalinter-custom-flavor-Demo.git",
+        "https://github.com/My-Org/megalinter-custom-flavor-Demo.git",
       );
       await runGenerator(tmpDir, {
         customFlavorLabel: "DemoFlavor",
@@ -220,11 +220,11 @@ describe("Custom flavor generator (--custom-flavor-setup)", function () {
       );
       assert.match(
         actionYml,
-        /docker:\/\/ghcr\.io\/myorg\/megalinter-custom-flavor-demo\/megalinter-custom-flavor:latest/,
+        /docker:\/\/ghcr\.io\/my-org\/megalinter-custom-flavor-demo\/megalinter-custom-flavor:latest/,
       );
       assert.match(
         readme,
-        /ghcr\.io\/myorg\/megalinter-custom-flavor-demo\/megalinter-custom-flavor:latest/,
+        /ghcr\.io\/my-org\/megalinter-custom-flavor-demo\/megalinter-custom-flavor:latest/,
       );
     });
   });
