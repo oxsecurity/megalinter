@@ -189,8 +189,8 @@ When you don't know what option to select, please use default values`,
 
     this.customFlavorRepo = repoPath;
     this.customFlavorRepoUrl = repoUrl;
-    // Custom flavor docker image version
-    this.customFlavorDockerImageVersion = `ghcr.io/${this.customFlavorRepo}/megalinter-custom-flavor:latest`;
+    // Custom flavor docker image version (Docker requires lowercase repository names)
+    this.customFlavorDockerImageVersion = `ghcr.io/${this.customFlavorRepo.toLowerCase()}/megalinter-custom-flavor:latest`;
   }
 
   _generateFlavorConfig() {
