@@ -361,6 +361,141 @@
       "required_missing": [],
       "status": "incomplete"
     },
+    "dns-zone-check": {
+      "changed_at": "2026-12-28",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "DNS",
+        "descriptor_type": "format",
+        "file_contains_regex": [
+          "\\bSOA\\b",
+          "^\\$(ORIGIN|TTL)\\b"
+        ],
+        "file_extensions": [
+          ".zone",
+          ".db"
+        ],
+        "file_names_regex": [
+          "db\\..+",
+          "zone\\..+"
+        ],
+        "linters": [
+          {
+            "can_output_sarif": true,
+            "cli_help_arg_name": "--help",
+            "cli_lint_errors_count": "regex_count",
+            "cli_lint_errors_regex": "(?m)^.+?:[0-9]+:[0-9]+: error: ",
+            "cli_lint_mode": "list_of_files",
+            "cli_lint_warnings_count": "regex_count",
+            "cli_lint_warnings_regex": "(?m)^.+?:[0-9]+:[0-9]+: warning: ",
+            "cli_sarif_args": [
+              "--format",
+              "sarif"
+            ],
+            "cli_version_arg_name": "--version",
+            "examples": [
+              "dns-zone-check example.com.zone",
+              "dns-zone-check db.example.com db.example.net"
+            ],
+            "install": {
+              "dockerfile": [
+                "RUN python3 -m venv /venvs/dns-zone-check && \\\n    /venvs/dns-zone-check/bin/pip install --no-cache-dir \"dns-zone-check==1.1.0\" && \\\n    ln -sf /venvs/dns-zone-check/bin/dns-zone-check /usr/local/bin/dns-zone-check"
+              ]
+            },
+            "linter_name": "dns-zone-check",
+            "linter_repo": "https://github.com/arabyhost/dns-zone-check",
+            "linter_rules_configuration_url": "https://arabyhost.com/docs/dns-zone-check/howto/before-deploy/#in-megalinter",
+            "linter_rules_url": "https://arabyhost.com/docs/dns-zone-check/reference/records/",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 5,
+            "linter_text": "**dns-zone-check** finds the mistakes in a DNS zone file before they are live: a missing dot at the end of a name, a CNAME beside other records, wrong addresses, and SPF, DKIM and DMARC records that do not say what they should. Each finding is a sentence about what will happen.\n\nIt reads the files of BIND, NSD, Knot and PowerDNS and the exports of cPanel and Cloudflare. It runs offline and asks no DNS server.\n",
+            "linter_url": "https://github.com/arabyhost/dns-zone-check",
+            "name": "DNS_ZONE_CHECK",
+            "native_install": {
+              "method": "pip",
+              "packages": [
+                "dns-zone-check==1.1.0"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "python",
+                  "version": ">=3.8"
+                }
+              ]
+            },
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          }
+        ]
+      },
+      "descriptor_id": "DNS",
+      "descriptor_sha256": "8307b3f98c11fe9bbd23501b06df894dde814e21e6f37fc8d6fe18bd515134bf",
+      "descriptor_url": "https://raw.githubusercontent.com/arabyhost/dns-zone-check/9c43f8f968b7c6a7eb16f4b9f2359b2a79f2df79/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml",
+      "errors": [],
+      "flags": [
+        "new_repository",
+        "new_owner"
+      ],
+      "install_findings": [],
+      "last_success_at": "2026-12-28",
+      "linters": {
+        "DNS_ZONE_CHECK": {
+          "linter_name": "dns-zone-check",
+          "linter_url": "https://github.com/arabyhost/dns-zone-check",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "ok",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_inline_disable_url",
+            "linter_rules_ignore_config_url",
+            "linter_icon_png_url",
+            "ide",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "native"
+        }
+      },
+      "lock": "none",
+      "name": "dns-zone-check",
+      "pinned_url": "https://raw.githubusercontent.com/arabyhost/dns-zone-check/9c43f8f968b7c6a7eb16f4b9f2359b2a79f2df79/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml",
+      "raw_url": "https://raw.githubusercontent.com/arabyhost/dns-zone-check/9c43f8f968b7c6a7eb16f4b9f2359b2a79f2df79/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml",
+      "repository": "arabyhost/dns-zone-check",
+      "repository_info": {
+        "archived": false,
+        "created_at": "2026-12-23",
+        "inactive_since": null,
+        "license": "MIT",
+        "name": "arabyhost/dns-zone-check",
+        "owner_created_at": "2026-12-01",
+        "owner_type": "User",
+        "scorecard": false
+      },
+      "required_missing": [],
+      "status": "ok"
+    },
     "docflags": {
       "changed_at": "2026-12-26",
       "descriptor": {

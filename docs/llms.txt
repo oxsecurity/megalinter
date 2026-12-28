@@ -345,6 +345,7 @@ The links below are Markdown pages of the beta version, the most up to date. The
 - [jupyfmt](https://megalinter.io/beta/plugins/jupyfmt.md): The uncompromising Jupyter notebook formatter
 - [linkcheck](https://megalinter.io/beta/plugins/linkcheck.md): Plugin to check and validate markdown links exist and working
 - [ryl](https://megalinter.io/beta/plugins/ryl.md): Lints and formats YAML with ryl, a yamllint alternative written in Rust (YAML_RYL, YAML_RYL_FORMAT)
+- [dns-zone-check](https://megalinter.io/beta/plugins/dns-zone-check.md): Finds the mistakes in DNS zone files before they are live, SPF, DKIM and DMARC records included, without asking a DNS server (DNS_ZONE_CHECK)
 - [docker-compose-linter](https://megalinter.io/beta/plugins/docker-compose-linter.md): Plugin to lint docker-compose files
 - [minutelint](https://megalinter.io/beta/plugins/minutelint.md): Finds the GitHub Actions minutes your workflows waste (ACTION_MINUTELINT)
 - [mustache](https://megalinter.io/beta/plugins/mustache.md): Plugin to validate Logstash pipeline definition files using mustache

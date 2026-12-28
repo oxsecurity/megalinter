@@ -477,6 +477,7 @@ nav:
           - "linkcheck": "plugins/linkcheck.md"
           - "ryl": "plugins/ryl.md"
       - "Infrastructure and CI/CD":
+          - "dns-zone-check": "plugins/dns-zone-check.md"
           - "docker-compose-linter": "plugins/docker-compose-linter.md"
           - "minutelint": "plugins/minutelint.md"
           - "mustache": "plugins/mustache.md"
