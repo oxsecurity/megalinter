@@ -11773,6 +11773,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../plugins/groovyfmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  groovyfmt
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/nitpick/" class="md-nav__link">
         
   
@@ -13086,7 +13113,7 @@
 <p>Allowing <code>file</code> or <code>list_of_files</code> to be overridden to <code>project</code> is mostly for workarounds. For example, some linters have a problem finding their config file when the current folder isn't the repository root.</p>
 <p>Special considerations:</p>
 <ul>
-<li>Linters that are configured to use the <code>project</code> lint mode ignore variables like <code>FILTER_REGEX_INCLUDE</code> and <code>FILTER_REGEX_EXCLUDE</code>, as they are not passed a list of files to lint. For those linters, you must check their documentation to see if a linter can be configured to ignore specific files. For example, the <a href="https://megalinter.io/latest/descriptors/repository_secretlint/">Secretlint</a> linter ignores files listed in <code>~/.secretlintignore</code> by default, or it can be configured to instead ignore files listed in <code>~/.gitignore</code> by setting <code>REPOSITORY_SECRETLINT_ARGUMENTS</code> to <code>--secretlintignore .gitignore.</code></li>
+<li>Linters that are configured to use the <code>project</code> lint mode ignore variables like <code>FILTER_REGEX_INCLUDE</code> and <code>FILTER_REGEX_EXCLUDE</code>, as they are not passed a list of files to lint. Only <a href="../config-filtering/#linters-running-in-project-mode">whole folders</a> can be excluded this way. For those linters, you must check their documentation to see if a linter can be configured to ignore specific files. For example, the <a href="https://megalinter.io/latest/descriptors/repository_secretlint/">Secretlint</a> linter ignores files listed in <code>~/.secretlintignore</code> by default, or it can be configured to instead ignore files listed in <code>~/.gitignore</code> by setting <code>REPOSITORY_SECRETLINT_ARGUMENTS</code> to <code>--secretlintignore .gitignore.</code></li>
 </ul>
 
 

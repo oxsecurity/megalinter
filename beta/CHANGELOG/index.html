@@ -11763,6 +11763,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../plugins/groovyfmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  groovyfmt
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/nitpick/" class="md-nav__link">
         
   
@@ -16871,6 +16898,7 @@
 <li><strong>Files analyzed</strong><ul>
 <li><code>VALIDATE_ALL_CODEBASE: false</code> now lints changed files with non-ASCII names, or in a <code>DEFAULT_WORKSPACE</code> folder (<a href="https://github.com/oxsecurity/megalinter/issues/10125">#10125</a>)</li>
 <li><code>FILTER_REGEX_EXCLUDE</code> no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)</li>
+<li>A <strong><code>&lt;LINTER_KEY&gt;_FILTER_REGEX_EXCLUDE</code></strong> or <code>_FILTER_REGEX_INCLUDE</code> that a linter in <code>project</code> mode ignores is now reported in its log: exclude files in the configuration of the linter, see <a href="https://megalinter.io/latest/config-filtering/#linters-running-in-project-mode">Filter linted files</a> (<a href="https://github.com/oxsecurity/megalinter/issues/10237">#10237</a>)</li>
 <li>osv-scanner skips nested excluded directories (<a href="https://github.com/oxsecurity/megalinter/issues/9758">#9758</a>)</li>
 <li>Broken symbolic links are ignored instead of failing linters (<a href="https://github.com/oxsecurity/megalinter/issues/10137">#10137</a>)</li>
 <li><strong>JSON Kubernetes manifests</strong> are now linted by kubeconform, no longer silently skipped. Errors in them can now fail your run</li>
@@ -16998,6 +17026,7 @@
 <li>The exit code is now 1 when the container engine can not start with <code>--nodockerpull</code>: CI jobs passed without checking anything</li>
 <li><code>--no-remove-container</code> keeps the container (<a href="https://github.com/oxsecurity/megalinter/issues/10146">#10146</a>)</li>
 <li><code>--path</code> refuses a missing folder, and wrong options show a message instead of a stack trace</li>
+<li><code>--install</code> shows a working link to the instructions when you choose another CI, as do the <strong>flavor pages</strong> for GitHub Actions (<a href="https://github.com/oxsecurity/megalinter/issues/10247">#10247</a>)</li>
 <li><code>--upload-dashboards</code> no longer reports success when the service refuses them (<a href="https://github.com/oxsecurity/megalinter/issues/10150">#10150</a>)</li>
 <li>Behind HTTPS inspection, the error now tells which variables to set (<a href="https://github.com/oxsecurity/megalinter/issues/9761">#9761</a>)</li>
 </ul>
@@ -17016,6 +17045,7 @@
 <li><strong>megalinter-setup</strong> can create a <a href="https://megalinter.io/latest/plugins/#create-your-own-plugin">MegaLinter plugin</a> for your own tool or rules, and tests it</li>
 <li><strong>megalinter-setup</strong> upgrades to the <strong>latest</strong> MegaLinter even with an older runner on your machine, applies the <strong>breaking changes</strong> that concern your repository, and updates <code>NATIVE_VERSION</code> and the native hooks</li>
 <li><strong>megalinter-fix</strong> can make MegaLinter <strong>pass today and pay the errors back later</strong>, during setup only, never for security linters nor by raising a limit of a linter's own configuration (<a href="https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later">details</a>)</li>
+<li><strong>megalinter-fix</strong> no longer proposes <code>&lt;LINTER_KEY&gt;_FILTER_REGEX_EXCLUDE</code> to exclude files from linters that ignore it, such as devskim or trivy: it uses their own configuration (<a href="https://github.com/oxsecurity/megalinter/issues/10237">#10237</a>)</li>
 <li><strong>megalinter-check</strong> lints natively when <code>NATIVE_LINTERS</code> is set, re-checks fixes in one fast run, and tells you when an error threshold can go down</li>
 <li><strong>megalinter-check</strong> no longer force-pushes after a MegaLinter fix commit</li>
 <li><strong>megalinter-check</strong> tells you which linters the <strong>git hooks skipped</strong> because the repository is not approved, and leaves the approval to you (<a href="https://github.com/oxsecurity/megalinter/issues/10208">#10208</a>)</li>

@@ -1059,6 +1059,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Filtering files
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -1074,6 +1091,48 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#linters-running-in-project-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linters running in project mode
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exclude-folders-by-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exclude folders by name
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -11773,6 +11832,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../plugins/groovyfmt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  groovyfmt
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/nitpick/" class="md-nav__link">
         
   
@@ -13039,6 +13125,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -13050,6 +13141,36 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#linters-running-in-project-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linters running in project mode
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exclude-folders-by-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exclude folders by name
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -13080,7 +13201,15 @@ You can apply filters to a single linter by defining the variables <code>&lt;LIN
 <li>Don't lint files inside test and example folders: <code>FILTER_REGEX_EXCLUDE: (test/|examples/)</code></li>
 <li>Don't lint javascript files inside test folder: <code>FILTER_REGEX_EXCLUDE: (test/.*\.js)</code></li>
 </ul>
-<p>Warning: Not applicable with linters using CLI lint mode <code>project</code> (<a href="../config-cli-lint-mode/">see details</a>).</p>
+<h2 id="linters-running-in-project-mode">Linters running in project mode</h2>
+<p>Linters using the CLI lint mode <code>project</code> (<a href="../config-cli-lint-mode/">see details</a>) find the files to lint by themselves, so these filters do not select their files:</p>
+<ul>
+<li><code>FILTER_REGEX_INCLUDE</code> is ignored</li>
+<li><code>FILTER_REGEX_EXCLUDE</code> only excludes <strong>whole folders</strong>, written with a final <code>/</code> (ex: <code>(web/dist/|web/vendor/)</code>), when MegaLinter can forward them to the linter. A regular expression matching files is ignored</li>
+<li>To exclude a file, use the configuration of the linter itself: see its documentation page</li>
+</ul>
+<p>When <code>&lt;LINTER_KEY&gt;_FILTER_REGEX_INCLUDE</code> or <code>&lt;LINTER_KEY&gt;_FILTER_REGEX_EXCLUDE</code> is ignored, a <code>[Filters]</code> line in the log of the linter says so.</p>
+<h2 id="exclude-folders-by-name">Exclude folders by name</h2>
 <p>You can also use variable <strong>ADDITIONAL_EXCLUDED_DIRECTORIES</strong> to add more excluded directories</p>
 <p>Example:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">ADDITIONAL_EXCLUDED_DIRECTORIES</span><span class="p">:</span>
