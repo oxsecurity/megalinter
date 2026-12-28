@@ -89,18 +89,19 @@ Validate the file against its JSON schema: <https://raw.githubusercontent.com/ox
 
 ### GitHub Security tab
 
-Only when the user wants the findings in the **Security** tab of GitHub (code scanning). Set `SARIF_REPORTER: true` in `.mega-linter.yml`, add `security-events: write` to the permissions of the MegaLinter job (and `actions: read` in a private repository), and add this step right after the MegaLinter one:
+Only when the user wants the findings in the **Security** tab of GitHub (code scanning). Set `SARIF_REPORTER: true` in `.mega-linter.yml`, add `security-events: write` to the permissions of the MegaLinter job (and `actions: read` in a private repository, where GitHub Code Security must be enabled: ask the user), and add this step right after the MegaLinter one:
 
 ```yaml
 - name: Upload MegaLinter scan results to GitHub Security tab
   if: success() || failure()
-  uses: github/codeql-action/upload-sarif@v4
+  uses: github/codeql-action/upload-sarif@<commit SHA> # v4
   with:
     sarif_file: megalinter-reports/megalinter-report.sarif
 ```
 
+- **Pin the action**, or `ACTION_ZIZMOR` reports it: `gh api repos/github/codeql-action/commits/v4 --jq .sha` gives the commit SHA
 - **Never upload the `megalinter-reports/sarif` folder**: it has one report per linter, and GitHub refuses an upload with more than 25 runs. A pull request that lints only its changed files can be green, then the run of `main` fails
-- **The merged report must have one run**, named `MegaLinter`: MegaLinter v11 or later writes it this way. When `runs` has one entry per linter in `megalinter-report.sarif`, or when `MEGALINTER_VERSION` is before v11, the same limit applies to this file: set `SARIF_REPORTER_LINTERS` to at most 20 linter keys, security linters first, and tell the user which ones are left out
+- **The merged report must have one run**, named `MegaLinter`: MegaLinter v11 or later writes it this way. When the workflow uses an older version (after `@` in its `uses:` line), or when `runs` has one entry per linter in `megalinter-report.sarif`, the same limit applies to this file: set `SARIF_REPORTER_LINTERS` to at most 20 linter keys, security linters first, and tell the user which ones are left out
 
 See <https://megalinter.io/beta/reporters/SarifReporter/>.
 
