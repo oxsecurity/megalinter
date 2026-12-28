@@ -549,7 +549,14 @@ describe("mega-linter-runner native mode", () => {
           _: ["GO_REVIVE"],
           path: "/work",
         }),
-        ["setup", "--linters", "GO_REVIVE", "--replace", "--input", path.resolve("/work")],
+        [
+          "setup",
+          "--linters",
+          "GO_REVIVE",
+          "--replace",
+          "--input",
+          path.resolve("/work"),
+        ],
       );
     });
   });
