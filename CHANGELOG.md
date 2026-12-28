@@ -251,6 +251,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Plugins audit** (`plugin_audit.py`) generates the plugin documentation pages and catalog
   - **Documentation** pages are edited directly in `docs/`, no longer generated from `README.md`
   - **Contributor skills**: new `/e2e`, `/implement` goes up to a green pull request, and linters are only run locally on request
+  - **Pull requests written with a coding agent** must follow `/analyze`, `/design` and `/implement`, whatever their size. A new **`AGENTS.md`** sends every coding agent to the instructions of `CLAUDE.md`
   - **Training skills**: `training-impact`, `training-update`, `training-publish`, `training-feedback` and the `training` scenario of `/e2e`. `/analyze`, `/design` and `/implement` state the training impact of a change, and `training_impact.py` names the labs it touches
   - **Secrets masking** uses the betterleaks 2 rules
   - **Salesforce CLI** 2.162.7 fixes a high severity vulnerability of `es-toolkit` (CVE-2026-144776)

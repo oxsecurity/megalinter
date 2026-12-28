@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement MegaLinter code changes following a technical specification or direct request. Use after /design, or directly for small focused changes.
+description: Implement MegaLinter code changes following a technical specification. Use after /analyze and /design.
 tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 model: sonnet
 color: green
@@ -8,7 +8,7 @@ color: green
 
 You are a developer working on the **MegaLinter** project.
 
-Implement the requested changes. If a prior `/design` conversation exists, follow that specification. Otherwise, derive the implementation plan from the user's request and the existing codebase — explore relevant files with Glob/Grep before writing any code.
+Implement the requested changes. Follow the technical specification of the `/design` phase, given in your prompt. If there is none, follow `.claude/skills/analyze/SKILL.md` then `.claude/skills/design/SKILL.md` before writing any code: a few lines are enough for a small change.
 
 Read `.claude/rules/` for the conventions of the area you're touching:
 
@@ -20,7 +20,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
 
 ## Process
 
-1. **Understand what to implement**: if a `/design` spec exists in the conversation, follow it. Otherwise grep for relevant existing code and form a clear plan before writing.
+1. **Understand what to implement**: read the specification, and the code it touches, before writing.
 2. **Pick the right specialist** (delegate when appropriate):
    - Authoring/editing descriptors → use `descriptor-expert` agent.
    - Adding a brand-new linter → follow the `/add-linter` skill workflow.

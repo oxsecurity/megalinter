@@ -96,12 +96,31 @@ It writes `reports/<run>-<version>.md` and the line of the run in `history/runs.
 
 ### 5. Issues and fixes
 
-For each confirmed bug or regression:
+Every confirmed bug or regression gets its issue, then its pull request, **without waiting to be asked**: calling `/e2e` authorizes both, **never a merge**. Start as soon as a problem is confirmed, and go on with the run while the sub-agents work.
 
-1. Search the open **and** closed issues and pull requests of `oxsecurity/megalinter`. If one exists, use it
-2. Otherwise create an issue: the versions, a minimal reproduction, the expected and actual results, and the link to the job. No secret, no local path, no personal detail
-3. Fix it in its own branch and worktree from `origin/main`, one pull request by root cause, following every phase of `.claude/skills/implement/SKILL.md`, with `Fixes #<issue>` in the description. Never merge it
-4. When the cause is unclear or the fix is a choice between behaviors, leave the issue and ask the user. Read **Expected behaviors** in `scenarios.md` first: a surprising result can be intended
+For each root cause:
+
+1. **Issue**: search the open **and** closed issues and pull requests of `oxsecurity/megalinter`. If an issue exists, use it. Otherwise create one: the versions, a minimal reproduction, the expected and actual results, and the link to the job. No secret, no local path, no personal detail
+2. **Choice to make**: when the cause is unclear or the fix is a choice between behaviors, leave the issue and ask the user. Read **Expected behaviors** in `scenarios.md` first: a surprising result can be intended
+3. **Pull request already open**: list the ones that mention the issue, and search the open ones by keywords. If one is open, do not write another: have a sub-agent review it with `/code-review <number>`, and give its findings to the user. Never push on its branch, post nothing on it
+
+   ```bash
+   gh api --paginate repos/oxsecurity/megalinter/issues/<issue>/timeline --jq '.[] | select(.event == "cross-referenced") | .source.issue | select(.pull_request) | "\(.number) \(.state) \(.title)"'
+   ```
+
+4. **Fix**: launch one sub-agent by issue (`Agent` tool, `general-purpose`, `isolation: "worktree"`). Write in its prompt:
+   - Create the branch from an up to date `origin/main`, and work only in its own worktree
+   - Read `.claude/skills/analyze/SKILL.md`, `.claude/skills/design/SKILL.md` and `.claude/skills/implement/SKILL.md`, which the Skill tool can not call, and follow every phase, in this order. Put `Fixes #<issue>` in the description of the pull request, and never merge it
+   - It can not ask questions: it takes the option that suits the issue and the conventions best, and lists it under "Decisions to review" in the description. If it finds a choice between behaviors, it stops and reports it, and you ask the user
+   - The permission of `/e2e` to run linters on this computer is not for it: CI runs them
+   - Heavy commands (build, big `pytest` run, `npm ci`) run **one at a time** on the computer, yours included, behind this lock. A killed command leaves the lock: remove it once nothing heavy runs
+
+     ```bash
+     LOCK="${TMPDIR:-/tmp}/megalinter-e2e-heavy.lock"
+     until mkdir "$LOCK" 2>/dev/null; do sleep 15; done; <command>; rmdir "$LOCK"
+     ```
+
+5. **Follow-up**: check the state of each pull request yourself, and give the user the links of the issues and pull requests, with the decisions to review
 
 A performance or size regression can be the price of a wanted change (new linter version, bigger tool): find what changed before calling it a bug.
 
@@ -109,7 +128,7 @@ A fix is proven only after its merge, once `beta` is published again: run the sc
 
 ### 6. Save the results
 
-Commit the report, the history line and the corrected scenarios in a branch, and open a pull request. No `CHANGELOG.md` entry for results alone.
+Commit the report, the history line and the corrected scenarios in a branch, and open a pull request with the workflow of `CLAUDE.md`: a few lines of analysis and design are enough. No `CHANGELOG.md` entry for results alone.
 
 ### 7. Close
 
@@ -130,7 +149,7 @@ It has its own procedure, scripts and reports. Read [scenarios/training/README.m
 - **It tests the skills of `main`**, what a learner installs. To walk with the skills of a branch, push the branch first, then name it in `E2E_PLUGIN_REF` (VS Code driver)
 - **Its reports** go to `scenarios/training/reports/`, in Markdown without images. Screenshots, videos and logs stay in `e2e-report/`, which git ignores. Nothing is added to `history/runs.jsonl`
 - **A lab that was not walked is "not covered"**, never "OK"
-- **Defects are fixed in the repository that owns them**, one pull request by repository, cross-linked
+- **Defects are fixed in the repository that owns them**. Each defect of MegaLinter follows [Issues and fixes](#5-issues-and-fixes) above: its issue, then its pull request written by a sub-agent, while the walk goes on. The defects of the course are grouped in one pull request of the course, cross-linked
 - **Publish the results page** when the run captured screens, and give its link to the user, who decides to share it
 - **Its throwaway fork and repositories** are not created by the driver, and `close` does not touch them. The scenario renames and archives the ones it marked in their description. A new fork needs one click of the user on the old one, explained in its README: never do it for them
 - **Never sign in for the user**, and never send keystrokes to a window found by its title

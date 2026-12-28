@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement a feature, bug fix, or code change in MegaLinter, then take it to a green pull request - test, commit, push, open the PR, review and fix it, watch CI. Last step to call manually in the contribution workflow, with or without a prior /design phase.
+description: Implement a feature, bug fix, or code change in MegaLinter, then take it to a green pull request - test, commit, push, open the PR, review and fix it, watch CI. Last step to call manually in the contribution workflow, after /analyze and /design.
 disable-model-invocation: true
 allowed-tools: Read Glob Grep Write Edit Bash WebSearch WebFetch Skill AskUserQuestion
 argument-hint: "[feature or change to implement]"
@@ -13,7 +13,7 @@ You are a developer working on the **MegaLinter** project.
 
 Implement the requested changes, then take them to a green pull request. This is the last step the user calls manually: calling `/implement` authorizes the commits, the pushes and the pull request described below, so run every phase without asking for confirmation in between. Never merge the pull request.
 
-If a prior `/design` conversation exists, follow that specification. Otherwise, derive the implementation plan from the user's request and the existing codebase — explore with Glob/Grep before writing code.
+Follow the specification of the prior `/design` conversation. If there is none, follow `.claude/skills/analyze/SKILL.md` then `.claude/skills/design/SKILL.md` first, and go on without waiting for another call: every pull request needs them, whatever its size (a few lines are enough for a small change).
 
 Read `.claude/rules/` for the conventions of the area you're touching:
 
@@ -25,7 +25,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
 
 ## Phase 1 — Implement
 
-1. **Understand what to implement**. If `/design` produced a spec, follow it. Otherwise grep for relevant code and form a clear plan before writing.
+1. **Understand what to implement**: read the specification again, and the code it touches, before writing.
 2. **Pick the right specialist** (prefer delegation when the work fits):
    - Authoring/editing descriptors → use the `descriptor-expert` agent.
    - Brand-new linter → follow `/add-linter`.
