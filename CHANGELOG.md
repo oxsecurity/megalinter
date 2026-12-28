@@ -140,7 +140,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
     - Hiding private keys no longer removes the results located between them ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
     - **Native mode: a plugin is only known by the run that loads it**, no longer by every repository of your machine ([#10233](https://github.com/oxsecurity/megalinter/issues/10233))
-      - The plugins left by the previous betas are ignored. If a repository now fails with `Unknown linter(s) in NATIVE_LINTERS`, trust it at each run with `--trust-repo-commands`
+      - The plugins left by the previous betas are ignored. If a repository now fails with `Unknown linter(s) in NATIVE_LINTERS`, trust it at each run with `--trust-repo-commands`. For the **git hooks**, set `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, or use `--always-approve-repo`
       - A plugin using the descriptor file name or a linter key of MegaLinter is refused. Docker only shows a warning
   - **Files analyzed**
     - `VALIDATE_ALL_CODEBASE: false` now lints changed files with non-ASCII names, or in a `DEFAULT_WORKSPACE` folder ([#10125](https://github.com/oxsecurity/megalinter/issues/10125))

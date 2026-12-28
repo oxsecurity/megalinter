@@ -37,9 +37,9 @@ BUILT_IN = {
 }
 
 
-def descriptor(descriptor_id, linter_name="tool", **linter):
+def descriptor(main_id, linter_name="tool", **linter):
     return {
-        "descriptor_id": descriptor_id,
+        "descriptor_id": main_id,
         "descriptor_type": "format",
         "linters": [{**BUILT_IN["linters"][0], "linter_name": linter_name, **linter}],
     }
@@ -169,6 +169,15 @@ class PluginsIsolationTest(unittest.TestCase):
             ("builtin", descriptor("OTHER"), "builtin" + SUFFIX),
             ("mine", descriptor("BUILTIN"), "BUILTIN_TOOL"),
             ("mine", descriptor("MINE", name="BUILTIN_TOOL"), "BUILTIN_TOOL"),
+            ("mine", descriptor("MINE", descriptor_id="BUILTIN"), "BUILTIN_TOOL"),
+            (
+                "mine",
+                descriptor(
+                    "MINE",
+                    native_install={"linter_overrides": {"name": "BUILTIN_TOOL"}},
+                ),
+                "BUILTIN_TOOL",
+            ),
         ]:
             with self.subTest(name=name, conflict=conflict):
                 url = self.plugin(name, content)
@@ -191,6 +200,19 @@ class PluginsIsolationTest(unittest.TestCase):
         self.assertIn("uses names of MegaLinter: builtin" + SUFFIX, str(logs.output))
         self.assertEqual(self.keys(plugins), ["OTHER_TOOL"])
         self.assertEqual(self.keys(), ["BUILTIN_TOOL"])
+
+    def test_a_linter_without_linter_name(self):
+        for native in ("true", "false"):
+            with self.subTest(native=native):
+                self.set_environment(native=native, trusted="true")
+                named = descriptor("MINE", name="MINE_NAMED")
+                del named["linters"][0]["linter_name"]
+                self.assertEqual(len(self.load("named", self.plugin("mine", named))), 1)
+                del named["linters"][0]["name"]
+                with self.assertRaisesRegex(
+                    config.ConfigurationError, "linter_name is missing"
+                ):
+                    self.load("unnamed", self.plugin("mine", named))
 
     def test_an_untrusted_repository_gets_no_plugin(self):
         url = self.plugin("mine", descriptor("MINE"))
