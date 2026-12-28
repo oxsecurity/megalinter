@@ -139,12 +139,12 @@ Rules:
 
 ## 6. Where to fix a defect
 
-Fix it **inside the run**, in the repository that owns it, then redo the step.
+Fix it **inside the run**, in the repository that owns it, without waiting to be asked.
 
 | Symptom                                                        | Owner                  | Fix in                                               |
 |:---------------------------------------------------------------|:-----------------------|:-----------------------------------------------------|
 | The prompt is unclear, or the agent can not do it as written   | The lab                | `labs/en/` first, then the translations              |
-| The lab promises a result MegaLinter does not give             | The lab, or MegaLinter | Decide which is wrong. MegaLinter side: `/fix-issue` |
+| The lab promises a result MegaLinter does not give             | The lab, or MegaLinter | Decide which is wrong, then fix it as described next |
 | A skill asks a question the lab did not prepare, or misbehaves | MegaLinter (`skills/`) | This repository, with a `training-impact` section    |
 | `mega-linter-runner` or an option breaks                       | MegaLinter             | This repository                                      |
 | The audit fails on a correct state, or passes on a wrong one   | The course             | `scripts/verify/rules.mjs`, assert outcomes          |
@@ -153,7 +153,14 @@ Fix it **inside the run**, in the repository that owns it, then redo the step.
 | A screenshot shows a stale page                                | The course             | Recapture and re-annotate                            |
 | A free service changed its limits or screens                   | The lab                | The lab text and its "If it goes wrong" section      |
 
-Each fix is its own commit in its own branch and Pull Request. Never fix the environment quietly.
+- **The course**: fix it yourself, one commit for each defect, all in the course Pull Request of the run, then
+  redo the step
+- **MegaLinter**: each defect gets its issue, then its own Pull Request written by a sub-agent, as described in
+  [Issues and fixes](../../../SKILL.md#5-issues-and-fixes). Go on with the walk meanwhile. The lab stays `OPEN`
+  in the report, with both links, until the step was redone with the fix: after its merge and the next beta, or
+  with `E2E_PLUGIN_REF=<branch>` when only `skills/` changed
+
+Never fix the environment quietly.
 
 ## 7. Traps
 
