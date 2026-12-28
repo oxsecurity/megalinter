@@ -157,3 +157,10 @@ plugins:
     docUrl: https://github.com/costajohnt/groovyfmt/blob/main/mega-linter-plugin-groovyfmt/README.md
     pluginUrl: https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml
     author: "[John Costa](https://github.com/costajohnt)"
+  # dns-zone-check for DNS zone files
+  - name: dns-zone-check
+    category: infrastructure
+    description: Finds the mistakes in DNS zone files before they are live, SPF, DKIM and DMARC records included, without asking a DNS server (DNS_ZONE_CHECK)
+    docUrl: https://arabyhost.com/docs/dns-zone-check/howto/before-deploy/#in-megalinter
+    pluginUrl: https://raw.githubusercontent.com/arabyhost/dns-zone-check/9c43f8f968b7c6a7eb16f4b9f2359b2a79f2df79/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml
+    author: "[ArabyHost](https://arabyhost.com/en/)"
