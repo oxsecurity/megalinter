@@ -150,7 +150,7 @@ The script path is relative to the linted repository, so this works for a local 
 - **Install Python tools in their own virtualenv**, as above: a plain `pip install` can change the packages MegaLinter itself runs on.
 - **Flavors**: `python3` and `bash` are in every image, other runtimes (Node.js, Java, Go...) only in some flavors. Test with the flavor of the user.
 - **Linter key**: `name`, or `<descriptor_id>_<linter_name>` in upper case. It must not exist in MegaLinter, and neither must the descriptor file name. Adding a linter to an existing `descriptor_id`, like `PYTHON`, is allowed.
-- **Native mode never runs the install commands of plugins**, and ignores `PLUGINS` without `--trust-repo-commands`. `native_install` is still a requirement: list each of the 5 platforms in `platforms`, or in `unsupported` with the reason.
+- **Native mode never runs the install commands of plugins**, and ignores `PLUGINS` unless the user trusts the repository, with `--trust-repo-commands` or an approval stored by `--always-approve-repo` (`--approve-repo` does not load them). `native_install` is still a requirement: list each of the 5 platforms in `platforms`, or in `unsupported` with the reason.
 
 ### SARIF
 

@@ -345,7 +345,7 @@ export const optionsDefinition = optionator.default({
       option: "trust-repo-commands",
       type: "Boolean",
       description:
-        "[--native] Run the PRE_COMMANDS / POST_COMMANDS, load the PLUGINS and fetch the remote EXTENDS declared by the analyzed repository. " +
+        "[--native] Run the PRE_COMMANDS / POST_COMMANDS, load the PLUGINS and fetch the remote EXTENDS declared by the analyzed repository, for this run. Not needed after --always-approve-repo. " +
         "Only use it for a repository you fully trust: these commands run on your machine, not in a container.",
     },
     {
