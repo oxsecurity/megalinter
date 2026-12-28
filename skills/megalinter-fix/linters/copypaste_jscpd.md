@@ -4,17 +4,17 @@
 - Linter: **jscpd** (MegaLinter key: `COPYPASTE_JSCPD`)
 - Descriptor: **COPYPASTE** (other)
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/copypaste_jscpd/>
-- Official documentation: <https://github.com/kucherenko/jscpd/tree/master/apps/jscpd>
+- Official documentation: <https://github.com/kucherenko/jscpd>
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.jscpd.json` (custom path can be defined with `COPYPASTE_JSCPD_CONFIG_FILE`)
-- Rules configuration: <https://github.com/kucherenko/jscpd/tree/master/apps/jscpd#config-file>
-- How to disable rules inline: <https://github.com/kucherenko/jscpd/tree/master/apps/jscpd#ignored-blocks>
+- Rules configuration: <https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#config-file>
+- How to disable rules inline: <https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#ignoring-source-regions>
 - Error line format (regex): `Found ([0-9]+) clones`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `COPYPASTE_JSCPD` to fully disable this linter
   - `COPYPASTE_JSCPD_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `COPYPASTE_JSCPD_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `COPYPASTE_JSCPD_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `COPYPASTE_JSCPD_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). jscpd runs in `project` mode, where a regex matching files is ignored: exclude files with the options of jscpd itself (`.jscpd.json`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `COPYPASTE_JSCPD_ARGUMENTS`: additional CLI arguments for the linter
 <!-- generated-descriptor-info-end -->
 
@@ -66,4 +66,4 @@ Raising `minLines`/`minTokens` filters out small incidental repetitions; use `ig
 - A few similar lines repeated two or three times: a premature abstraction is often worse than the duplication itself.
 - Cross-language or cross-format duplication (e.g. the same constants in a JS file and a YAML config) that cannot share code.
 - Generated or scaffolded files (snapshots, migrations, framework boilerplate) that will be regenerated anyway — exclude them with `ignore` globs.
-- Prefer targeted inline ignores or `.jscpd.json` excludes; MegaLinter-level tuning (`COPYPASTE_JSCPD_FILTER_REGEX_EXCLUDE`, `DISABLE_LINTERS`) is a last resort.
+- Prefer targeted inline ignores or `.jscpd.json` excludes; MegaLinter-level tuning (`COPYPASTE_JSCPD_DISABLE_ERRORS`, `DISABLE_LINTERS`) is a last resort.

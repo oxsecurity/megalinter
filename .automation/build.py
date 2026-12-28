@@ -1431,7 +1431,7 @@ def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
         "",
         "## Usage",
         "",
-        f"- [GitHub Action]({MKDOCS_URL_ROOT}/installation/#github-action): **{flavor_github_action}**",
+        f"- [GitHub Action]({MKDOCS_URL_ROOT}/install-github/): **{flavor_github_action}**",
         "",
         "- Docker images:",
         "",
@@ -2554,6 +2554,33 @@ def build_agent_fix_md(linter):
     return md + ["", "</div>"]
 
 
+# A project-mode linter finds the files by itself: the filter reaches it only as whole folders,
+# when MegaLinter can forward them
+def build_agent_skills_exclude_filter_md(linter):
+    key = linter.name
+    if linter.cli_lint_mode != "project":
+        return f"  - `{key}_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter"
+    config_files = [
+        f"`{file_name}`"
+        for file_name in (linter.config_file_name, linter.ignore_file_name)
+        if file_name is not None
+    ]
+    own_config = f" ({' or '.join(config_files)})" if len(config_files) > 0 else ""
+    if linter.has_project_exclude_forwarding():
+        return (
+            f"  - `{key}_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/`"
+            f" (ex: `(web/dist/|web/vendor/)`). {linter.linter_name} runs in `project` mode, where a"
+            f" regex matching files is ignored: exclude files with the options of"
+            f" {linter.linter_name} itself{own_config}."
+            " `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter"
+        )
+    return (
+        f"  - `{key}_FILTER_REGEX_EXCLUDE` and `ADDITIONAL_EXCLUDED_DIRECTORIES` are **ignored**:"
+        f" {linter.linter_name} runs in `project` mode. Files can only be excluded with its own"
+        f" options, if it has any{own_config}"
+    )
+
+
 def build_agent_skills_descriptor_info_md(linter):
     lang_lower, linter_name_lower, _descriptor_label = get_linter_base_info(linter)
     doc_url = f"{MKDOCS_URL_ROOT}/descriptors/{lang_lower}_{linter_name_lower}/"
@@ -2610,7 +2637,7 @@ def build_agent_skills_descriptor_info_md(linter):
         f"  - `{key}_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error"
         " count reaches the threshold — useful on a first install to accept the"
         " existing technical debt while preventing it from growing",
-        f"  - `{key}_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter",
+        build_agent_skills_exclude_filter_md(linter),
         f"  - `{key}_ARGUMENTS`: additional CLI arguments for the linter",
     ]
     common_errors = getattr(linter, "common_linter_errors", None) or []

@@ -10,7 +10,7 @@ Optimized for PYTHON based projects
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/python@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/python@beta**
 
 - Docker images:
 

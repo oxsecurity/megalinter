@@ -42,6 +42,7 @@ class JsCpdLinter(Linter):
     # wholesale, so the globs are merged into the config instead
     def manage_excluded_directories_config(self, cmd):
         if any(arg in ("-i", "--ignore") for arg in cmd):
+            self.project_exclude_forwarding_skipped = True
             return cmd
         config_index = self.find_cli_argument_value_index(cmd, ("-c", "--config"))
         config_content = {}

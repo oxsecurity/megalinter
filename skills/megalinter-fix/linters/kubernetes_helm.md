@@ -12,7 +12,7 @@
   - `DISABLE_LINTERS`: add `KUBERNETES_HELM` to fully disable this linter
   - `KUBERNETES_HELM_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `KUBERNETES_HELM_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `KUBERNETES_HELM_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `KUBERNETES_HELM_FILTER_REGEX_EXCLUDE` and `ADDITIONAL_EXCLUDED_DIRECTORIES` are **ignored**: helm runs in `project` mode. Files can only be excluded with its own options, if it has any
   - `KUBERNETES_HELM_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `KUBERNETES_HELM_ERROR_MISSING_DEPENDENCIES`
@@ -55,11 +55,11 @@ Helm has no auto-fix mode: every finding must be fixed by editing the chart.
   mydir/
   ```
 
-- **Exclude whole charts from MegaLinter**: use the filter-regex-exclude variable of the generated block for vendored or third-party charts.
+- **Vendored subcharts**: `helm lint` runs at the root of the repository and checks the charts of `charts/` only with `--with-subcharts`. The MegaLinter file filters are ignored.
 
 ## When disabling is legitimate
 
-- Third-party or vendored charts (e.g. mirrored dependencies) that you do not maintain: exclude their path rather than editing them.
+- Third-party or vendored charts (e.g. mirrored dependencies) that you do not maintain: do not pass `--with-subcharts` rather than editing them.
 - `values.schema.json` with remote `$ref` references in air-gapped CI: `--skip-schema-validation` is the documented escape hatch.
 - Charts whose templates require deployment-time values that cannot be provided in CI: prefer passing placeholder values with `--set`/`--values` over disabling the linter.
 - Warning-only conventions (e.g. recommended metadata) you deliberately reject: keep the linter blocking on errors instead of enabling `--strict`.

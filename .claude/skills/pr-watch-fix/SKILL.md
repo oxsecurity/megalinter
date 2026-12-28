@@ -137,10 +137,10 @@ For each failing check, get its run + job IDs:
 RUN_ID="$(gh pr checks "$PR_NUMBER" --json name,bucket,link \
   | jq -r '.[] | select(.bucket=="fail") | .link' \
   | sed 's|.*/runs/||; s|/job/.*||' | head -1)"
-gh run view "$RUN_ID" --log-failed > /tmp/pr-watch-fail.log
+gh run view "$RUN_ID" --log-failed > "/tmp/pr-watch-fail-$PR_NUMBER.log"   # one file by PR: several watchers can run at once
 ```
 
-Then read the tail of `/tmp/pr-watch-fail.log` and grep for the first concrete error (compiler error, test assertion, lint rule, missing file). Don't read the whole log if it's huge — find the actionable line.
+Then read the tail of `/tmp/pr-watch-fail-<PR number>.log` and grep for the first concrete error (compiler error, test assertion, lint rule, missing file). Don't read the whole log if it's huge — find the actionable line.
 
 If multiple jobs fail with **different** errors, handle them in this order: build failures → test failures → lint failures → flaky/intermittent. Group jobs that fail with the **same** error and treat them as one fix.
 
@@ -148,7 +148,7 @@ If multiple jobs fail with **different** errors, handle them in this order: buil
 
 ```bash
 # Identify failing (blocking) linters from MegaLinter's own verdict
-grep '❌ Linted' /tmp/pr-watch-fail.log
+grep '❌ Linted' "/tmp/pr-watch-fail-$PR_NUMBER.log"
 # Then pull per-file errors only from those linters
 ```
 

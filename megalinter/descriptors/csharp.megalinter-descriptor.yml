@@ -113,7 +113,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=nuget depName=csharpier
-          ARG CSHARP_CSHARPIER_VERSION=1.4.2
+          ARG CSHARP_CSHARPIER_VERSION=1.4.3
         # Delete the tool nupkg archives and the target framework folders the
         # tool shim does not load (it loads the newest one supported by the SDK)
         - |-

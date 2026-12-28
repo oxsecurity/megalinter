@@ -35,7 +35,7 @@ snakefmt runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## snakefmt documentation
 
-- Version in MegaLinter: **2.1.0**
+- Version in MegaLinter: **2.1.1**
 - Visit [Official Web Site](https://github.com/snakemake/snakefmt#readme){target=_blank}
 - See [How to configure snakefmt rules](https://github.com/snakemake/snakefmt#configuration){target=_blank}
   - If custom `.snakefmt.toml` config file isn't found, [.snakefmt.toml](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.snakefmt.toml){target=_blank} will be used
@@ -193,11 +193,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=pypi depName=snakefmt
-ARG PIP_SNAKEFMT_VERSION=2.1.0
+ARG PIP_SNAKEFMT_VERSION=2.1.1
 ```
 
 - PIP packages (Python):
-  - [snakefmt==2.1.0](https://pypi.org/project/snakefmt/2.1.0)
+  - [snakefmt==2.1.1](https://pypi.org/project/snakefmt/2.1.1)
 
 ### Installation without Docker (native mode)
 
@@ -223,7 +223,7 @@ NATIVE_LINTERS: [SNAKEMAKE_SNAKEFMT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SNAKEMAKE_SNAKEFMT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "snakefmt==2.1.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "snakefmt==2.1.1"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -232,7 +232,7 @@ NATIVE_LINTERS: [SNAKEMAKE_SNAKEFMT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SNAKEMAKE_SNAKEFMT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "snakefmt==2.1.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "snakefmt==2.1.1"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 

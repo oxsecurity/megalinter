@@ -81,13 +81,17 @@ fork** first, which the answer should almost always be yes to.
    **look** at every image with `review-lab.mjs` and the Read tool. Then the lab's own check
    (`npx -y github:oxsecurity/megalinter-training check --lab N.M`), run by the agent as the lab tells it.
 5. **Fix what you find, inside the run**, in the repository that owns the defect (runbook section 6),
-   then redo the step. `labs/en/` first, the other locales after.
+   without waiting to be asked:
+   - **The course**: fix it yourself, `labs/en/` first, the other locales after, then redo the step
+   - **MegaLinter**: an issue, then a Pull Request written by a sub-agent, one for each defect, as
+     described in [Issues and fixes](../../SKILL.md#5-issues-and-fixes). Go on with the walk meanwhile
 6. **Write the report** into `reports/training-e2e-report-<yyyy-mm-dd>.md` (runbook section 8), with the
    "what this run did not cover" section.
 7. **Publish the artifact** from `showcase.py` when the run captured screens, and give the user the link.
-8. **Open one Pull Request per repository**, cross-linked, MegaLinter first, then the course, each with
-   its own `CHANGELOG.md` entry (`## [Unreleased]` here, `## YYYY-MM-DD` in the course). Later fixes of
-   the same run go on the same branch and Pull Request, never a new one.
+8. **Open the Pull Requests of the walk itself**, cross-linked with the ones of the sub-agents: one in the
+   course for all its fixes, with a `CHANGELOG.md` entry (`## YYYY-MM-DD`), and one here for the report and
+   the fixes of this scenario. Later fixes of the same kind go on the same branch and Pull Request, never a
+   new one. Never merge any of them.
 9. **Clean up**: `bash scripts/reset-fork.sh --close` renames and archives the fork and the Level 3
    repositories, with the same click of the user, unless they want to look at them. Remove the ghcr packages.
 
