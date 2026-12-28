@@ -28,10 +28,12 @@ If you want GitHub to handle the SARIF file to display it in its UI, add the fol
   if: success() || failure()
   uses: github/codeql-action/upload-sarif@v4
   with:
+    # Not the megalinter-reports/sarif folder: it has one report per linter,
+    # and GitHub refuses an upload with more than 25 runs
     sarif_file: megalinter-reports/megalinter-report.sarif
 ```
 
-The job needs the `security-events: write` permission.
+The job needs the `security-events: write` permission, and `actions: read` in a private repository. Pull requests from forks need nothing more: GitHub [always accepts the upload](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/resource-not-accessible) of a run triggered by `pull_request`.
 
 The report holds one SARIF run, named **MegaLinter**, with the findings of every linter: each rule id starts with the linter key (`PYTHON_BANDIT/B311`). GitHub code scanning accepts at most 25 runs in one upload, fewer than the linters of most MegaLinter runs. Set `SARIF_REPORTER_MERGE_RUNS: false` to get one run per linter, for tools that need it: the report of each linter is also in `megalinter-reports/sarif/`.
 
