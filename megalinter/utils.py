@@ -95,10 +95,13 @@ elif os.path.normpath(DEFAULT_WORKSPACE) != ".":
 
 
 # Returns directory where all .yml language descriptors are defined
+DOCKER_DESCRIPTOR_DIR = "/megalinter-descriptors"
+
+
 def get_descriptor_dir():
     # Compiled version (copied from DockerFile)
-    if os.path.isdir("/megalinter-descriptors"):
-        return "/megalinter-descriptors"
+    if os.path.isdir(DOCKER_DESCRIPTOR_DIR):
+        return DOCKER_DESCRIPTOR_DIR
     # Dev / Test version
     else:
         descriptor_dir = os.path.realpath(

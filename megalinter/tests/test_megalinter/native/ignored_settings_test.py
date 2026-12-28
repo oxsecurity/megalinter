@@ -147,9 +147,9 @@ class IgnoredConfigurationTest(IgnoredSettingsTestCase):
 
     def test_plugins(self):
         request_id, _ = self.load({"PLUGINS": ["https://example.test/a.yml"]})
-        self.assertIs(plugin_factory.initialize_plugins(request_id), False)
+        self.assertIsNone(plugin_factory.initialize_plugins(request_id))
         request_id, _ = self.load({})
-        self.assertIs(plugin_factory.initialize_plugins(request_id), True)
+        self.assertEqual(plugin_factory.initialize_plugins(request_id), {})
 
     def test_settings_of_linters_that_did_not_run_are_left_out(self):
         rules = {"key": "LINTER_RULES_PATH", "url": "https://example.test/"}
