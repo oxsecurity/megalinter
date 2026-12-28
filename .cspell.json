@@ -27,6 +27,7 @@
         ".lycheeignore"
     ],
     "ignoreWords": [
+        "arabyhost",
         "docflags",
         "Kronoss",
         "djlintrc",
