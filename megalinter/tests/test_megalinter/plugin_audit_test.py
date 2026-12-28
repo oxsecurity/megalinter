@@ -270,7 +270,7 @@ class plugin_audit_test(unittest.TestCase):
         ]:
             with self.subTest(descriptor=descriptor, linter=linter):
                 self.assertEqual(
-                    plugin_audit.never_receives_files(descriptor, linter), without_files
+                    plugin_audit.never_checks_anything(descriptor, linter), without_files
                 )
                 attributes = {**descriptor, **linter}
                 files = utils.filter_files(
@@ -286,19 +286,29 @@ class plugin_audit_test(unittest.TestCase):
                 )
                 self.assertEqual(files == [], without_files)
 
-    def test_project_mode_needs_no_file(self):
-        self.assertFalse(
-            plugin_audit.never_receives_files(
-                {"lint_all_files": True}, {"cli_lint_mode": "project"}
-            )
-        )
+    # Without any file, a run keeps a linter active only with lint_all_files
+    def test_project_mode_needs_files_or_lint_all_files(self):
+        for descriptor, linter, never_runs in [
+            ({"lint_all_files": True}, {}, False),
+            ({}, {"lint_all_files": True}, False),
+            ({"file_extensions": [".txt"]}, {}, False),
+            ({}, {}, True),
+            ({"lint_all_files": True}, {"lint_all_files": False}, True),
+        ]:
+            with self.subTest(descriptor=descriptor, linter=linter):
+                self.assertEqual(
+                    plugin_audit.never_checks_anything(
+                        descriptor, {"cli_lint_mode": "project", **linter}
+                    ),
+                    never_runs,
+                )
 
     def test_every_linter_of_megalinter_receives_files(self):
         for descriptor_file in linter_factory.list_descriptor_files():
             descriptor = linter_factory.build_descriptor_info(descriptor_file)
             for linter in descriptor["linters"]:
                 self.assertFalse(
-                    plugin_audit.never_receives_files(descriptor, linter),
+                    plugin_audit.never_checks_anything(descriptor, linter),
                     f"{descriptor['descriptor_id']} {linter['linter_name']}",
                 )
 

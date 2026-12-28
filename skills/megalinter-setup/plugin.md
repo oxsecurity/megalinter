@@ -144,7 +144,7 @@ The script path is relative to the linted repository, so this works for a local 
 
 ### Traps
 
-- **To check every file, write `file_extensions: ["*"]`**. In `file` and `list_of_files` modes, the files come only from `file_extensions`, `file_names_regex` or `lint_all_other_linters_files`. `lint_all_files: true` gives **no file** to the linter, and the run is green without checking anything: use it only in `project` mode, where the tool finds the files itself. `lint_all_other_linters_files: true` gives the files of the other active linters, so none in the test runs of section 5, where the plugin is alone.
+- **To check every file, write `file_extensions: ["*"]`**. In `file` and `list_of_files` modes, the files come only from `file_extensions`, `file_names_regex` or `lint_all_other_linters_files`. `lint_all_files: true` gives **no file** to the linter, and the run is green without checking anything: use it only in `project` mode, where the tool finds the files itself. A `project` linter with neither `lint_all_files: true` nor one of these properties never runs. `lint_all_other_linters_files: true` gives the files of the other active linters, so none in the test runs of section 5, where the plugin is alone.
 - **Only `install.dockerfile` is run**, each entry as a shell command, at every MegaLinter start. `install.pip`, `install.npm`, `install.apk`... are ignored.
 - **No `ARG`, `FROM`, `COPY` or `ENV`**: only `RUN`. An `ARG` entry, common in the embedded descriptors, stops the whole MegaLinter run with `ARG: command not found`. Write the version in the command.
 - **Pin exact versions** and verify downloads (`sha256sum -c`). Never pipe `curl` into a shell: the catalog reports it to the users as _Unverified install_.
