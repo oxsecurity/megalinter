@@ -9310,17 +9310,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#repository_osv_scanner_error_no_package_sources" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        REPOSITORY_OSV_SCANNER_ERROR_NO_PACKAGE_SOURCES
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#repository_osv_scanner_error_lockfile_parse" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13436,17 +13425,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#repository_osv_scanner_error_no_package_sources" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        REPOSITORY_OSV_SCANNER_ERROR_NO_PACKAGE_SOURCES
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#repository_osv_scanner_error_lockfile_parse" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13882,17 +13860,6 @@ Workarounds:
   - Temporarily mark the linter as non-blocking by adding to your .mega-linter.yml:
       DISABLE_ERRORS_LINTERS:
         - REPOSITORY_OSV_SCANNER
-</code></pre></div>
-<h3 id="repository_osv_scanner_error_no_package_sources">REPOSITORY_OSV_SCANNER_ERROR_NO_PACKAGE_SOURCES</h3>
-<p><strong>Detection pattern (regex):</strong></p>
-<div class="highlight"><pre><span></span><code>(?i)no package sources found
-</code></pre></div>
-<p><strong>Resolution guidance:</strong></p>
-<div class="highlight"><pre><span></span><code>osv-scanner found no lockfiles, manifests, or SBOMs to scan in the repository.
-This is a configuration/scope issue, not a vulnerability finding.
-Resolutions:
-  - Verify the repository actually contains a supported lockfile (package-lock.json, go.sum, Gemfile.lock, Pipfile.lock, etc.) at the scanned path.
-  - If this is expected for some sub-projects, disable osv-scanner for the affected paths or mark it non-blocking via `DISABLE_ERRORS_LINTERS`.
 </code></pre></div>
 <h3 id="repository_osv_scanner_error_lockfile_parse">REPOSITORY_OSV_SCANNER_ERROR_LOCKFILE_PARSE</h3>
 <p><strong>Detection pattern (regex):</strong></p>
