@@ -11,7 +11,7 @@
   - `DISABLE_LINTERS`: add `REPOSITORY_SYFT` to fully disable this linter
   - `REPOSITORY_SYFT_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `REPOSITORY_SYFT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `REPOSITORY_SYFT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `REPOSITORY_SYFT_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). syft runs in `project` mode, where a regex matching files is ignored: exclude files with the options of syft itself (`.syft.yaml`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `REPOSITORY_SYFT_ARGUMENTS`: additional CLI arguments for the linter
 <!-- generated-descriptor-info-end -->
 
@@ -57,7 +57,7 @@ catalogers:
 
 There is no separate ignore file; all filtering goes through the configuration file or `--exclude`
 arguments. Note that MegaLinter runs syft in project mode, so `FILTER_REGEX_EXCLUDE`-style variables
-do not reduce what syft scans — only syft's own exclusions do.
+exclude only whole folders: exclude files with syft's own exclusions.
 
 ## When disabling is legitimate
 

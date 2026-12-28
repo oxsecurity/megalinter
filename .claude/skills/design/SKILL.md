@@ -15,7 +15,7 @@ Your goal is to design a solution and produce a technical specification. Respect
 
 ## Process
 
-1. **Review the analysis** from the prior `/analyze` conversation (Goal, Change class, Scope, Constraints). If `/analyze` was skipped, derive the equivalent inputs from the user's request.
+1. **Review the analysis** from the prior `/analyze` conversation (Goal, Change class, Scope, Constraints). If there is none, follow `.claude/skills/analyze/SKILL.md` first: every pull request needs it, whatever its size.
 2. **Study existing patterns**:
    - Well-populated reference descriptors: `python.megalinter-descriptor.yml`, `javascript.megalinter-descriptor.yml`.
    - Custom linter classes: `megalinter/linters/`.

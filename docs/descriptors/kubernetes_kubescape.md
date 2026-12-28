@@ -107,7 +107,7 @@ This linter is available in the following flavors
 - Activated only if sub-directory `` is found. (directory name can be overridden with `KUBERNETES_DIRECTORY`)
 - Activated only if one of these files is found: `Chart.yml, Chart.yaml`
 - File extensions: `.yml`, `.yaml`, `.json`
-- Detected file content (regex): `apiVersion:`, `kustomize\.config\.k8s\.io`, `tekton`
+- Detected file content (regex): `apiVersion:`, `"apiVersion"\s*:\s*"([a-z0-9.-]+/)?v[0-9]`, `kustomize\.config\.k8s\.io`, `tekton`
 
 <!-- markdownlint-disable -->
 <!-- /* cSpell:disable */ -->

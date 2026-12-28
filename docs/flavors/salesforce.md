@@ -10,7 +10,7 @@ Optimized for Salesforce based projects
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/salesforce@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/salesforce@beta**
 
 - Docker images:
 

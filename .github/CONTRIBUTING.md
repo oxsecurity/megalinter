@@ -7,6 +7,8 @@ We're thrilled that you'd like to contribute to this project. Your help is essen
 
 MegaLinter ships with a [`CLAUDE.md`](../CLAUDE.md) file and a set of Claude Code skills that automate the most common contribution tasks. If you use [Claude Code](https://claude.ai/code), these skills handle the repetitive work so you can focus on the logic.
 
+**If you use a coding agent**, Claude Code or another one, it must prepare your pull request with `/analyze`, `/design`, then `/implement`. Agents that read `AGENTS.md` are sent to the same instructions. If you write your code by hand, just follow [How to Contribute](#how-to-contribute).
+
 ### Available skills
 
 | Skill                                       | What it does                                                              |

@@ -2,6 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Pull Request Workflow (mandatory)
+
+**Every pull request goes through `/analyze`, then `/design`, then `/implement`, in this order.** This applies to every coding agent, and above all to the ones of external contributors. Never open a pull request any other way.
+
+- **No exception for small changes**: their analysis and design take a few lines, but are never skipped
+- **When the user asks for a pull request without calling the skills**: read `.claude/skills/analyze/SKILL.md`, `.claude/skills/design/SKILL.md` and `.claude/skills/implement/SKILL.md`, and follow every phase. Go on to the next one without waiting for another call, even where `/design` says to tell the user to run `/implement`
+- **Specialist skills** (`/add-linter`, `/fix-issue`...) are used within this workflow, they do not replace it
+- **Exempt**: the pull requests opened by automation (Renovate, Dependabot, the auto-update and native locks workflows), as it can not follow the workflow, and the CI fixes pushed on them
+
 ## Project Overview
 
 MegaLinter is an open-source CI/CD linting tool that analyzes code quality across 69+ languages, 23+ formats, and 21+ tooling formats. It runs as a Docker container or GitHub Action. Written primarily in Python with a Node.js runner component.
@@ -163,7 +172,7 @@ Custom agents in `.claude/agents/` for delegating specialized tasks.
 
 Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 
-**Contribution workflow** (run in order, or skip phases for small focused changes):
+**Contribution workflow** (mandatory for every pull request, in this order, see [Pull Request Workflow](#pull-request-workflow-mandatory)):
 
 - `/analyze [description]` - Step 1: gather requirements via clarifying questions
 - `/design [context]` - Step 2: produce a tech spec
@@ -181,7 +190,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/build` - Run the build system
 - `/diagnose-config` - Debug `.mega-linter.yml` configuration issues
 - `/fix-security-issue [CVE or description]` - Handle CVE/vulnerability reports from trivy, osv-scanner, etc.
-- `/fix-issue [issue URL or #number]` - End-to-end GitHub issue fix: gather context, implement on a branch, commit under the user's git identity (no AI attribution), open a PR, and watch CI until green
+- `/fix-issue [issue URL or #number]` - End-to-end GitHub issue fix: gather context, follow the contribution workflow on a branch, commit under the user's git identity (no AI attribution), open a PR, and watch CI until green
 - `/e2e [quick|standard|full | scenarios | training]` - Only when called by the user: end to end tests of the published versions in a throwaway GitHub repository (features, flavors, native mode, hooks, reporters, big real project, agent plugin, sizes, durations), then issues and fix pull requests for the regressions
 - `/prepare-release [vX.Y.Z]` - Full release ceremony: update CHANGELOG (prune empty sections, collapse linter versions, backfill PR numbers), run release build, check the training, push commit and tag, guide GitHub release creation
 

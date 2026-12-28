@@ -10,7 +10,7 @@ MegaLinter for the most commonly used languages
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/cupcake@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/cupcake@beta**
 
 - Docker images:
 

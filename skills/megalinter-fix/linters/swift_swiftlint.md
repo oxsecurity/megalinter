@@ -15,7 +15,7 @@
   - `DISABLE_LINTERS`: add `SWIFT_SWIFTLINT` to fully disable this linter
   - `SWIFT_SWIFTLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `SWIFT_SWIFTLINT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `SWIFT_SWIFTLINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `SWIFT_SWIFTLINT_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). swiftlint runs in `project` mode, where a regex matching files is ignored: exclude files with the options of swiftlint itself (`.swiftlint.yml`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `SWIFT_SWIFTLINT_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `SWIFT_SWIFTLINT_ERROR_INVALID_CONFIG`

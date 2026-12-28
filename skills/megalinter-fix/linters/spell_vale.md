@@ -9,7 +9,7 @@
 - Configuration file: `.vale.ini` (else `vale.ini`, `_vale.ini`, in that order; custom path can be defined with `SPELL_VALE_CONFIG_FILE`)
 - Rules index: <https://vale.sh/hub/>
 - Rules configuration: <https://vale.sh/explorer/>
-- How to disable rules inline: <https://vale.sh/docs/topics/vocab/>
+- How to disable rules inline: <https://docs.vale.sh/keys/vocabularies>
 - Error line format (regex): `([0-9]+) errors?`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `SPELL_VALE` to fully disable this linter

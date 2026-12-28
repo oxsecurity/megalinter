@@ -31,7 +31,7 @@ roslynator runs [without Docker](https://megalinter.io/beta/install-native/): ad
 
 ## roslynator documentation
 
-- Version in MegaLinter: **1.0.1.0**
+- Version in MegaLinter: **1.0.2.0**
 - Visit [Official Web Site](https://github.com/dotnet/Roslynator#readme){target=_blank}
 - See [How to configure roslynator rules](https://josefpihrt.github.io/docs/roslynator/configuration){target=_blank}
 - See [How to disable roslynator rules in files](https://josefpihrt.github.io/docs/roslynator/how-to-suppress-diagnostic){target=_blank}
@@ -109,7 +109,7 @@ roslynator fix myproject.csproj
 ### Help content
 
 ```shell
-Roslynator Command Line Tool version 1.0.1.0 (Roslyn version 5.0.0.0)
+Roslynator Command Line Tool version 1.0.2.0 (Roslyn version 5.0.0.0)
 Usage: roslynator [command] [arguments]
 
 Commands:
@@ -137,7 +137,7 @@ RUN apk add --no-cache dotnet10-sdk && install -d /usr/local/dotnet-tools
 ENV PATH="${PATH}:/usr/local/dotnet-tools"
 # Linter install
 # renovate: datasource=nuget depName=roslynator.dotnet.cli
-ARG CSHARP_ROSLYNATOR_VERSION=1.0.1
+ARG CSHARP_ROSLYNATOR_VERSION=1.0.2
 RUN dotnet tool install --allow-roll-forward --tool-path /usr/local/dotnet-tools roslynator.dotnet.cli --version "${CSHARP_ROSLYNATOR_VERSION}" \
     && find /usr/local/dotnet-tools/.store -name "*.nupkg" -delete \
     && DOTNET_SDK_MAJOR="$(dotnet --version | cut -d. -f1)" \
@@ -179,7 +179,7 @@ NATIVE_LINTERS: [CSHARP_ROSLYNATOR]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/CSHARP_ROSLYNATOR"
-    dotnet tool install roslynator.dotnet.cli --version 1.0.1 --tool-path "$INSTALL_DIR"
+    dotnet tool install roslynator.dotnet.cli --version 1.0.2 --tool-path "$INSTALL_DIR"
     export PATH="$INSTALL_DIR:$PATH"
     ```
 

@@ -150,6 +150,13 @@ plugins:
     docUrl: https://ryl-docs.pages.dev/getting-started/installation/#megalinter
     pluginUrl: https://raw.githubusercontent.com/owenlamont/ryl/main/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml
     author: "[Owen Lamont](https://github.com/owenlamont)"
+  # groovyfmt
+  - name: groovyfmt
+    category: code_quality
+    description: Lints and formats Groovy, Gradle build scripts and Jenkinsfiles without a JVM (GROOVY_GROOVYFMT, GROOVY_GROOVYFMT_FORMAT)
+    docUrl: https://github.com/costajohnt/groovyfmt/blob/main/mega-linter-plugin-groovyfmt/README.md
+    pluginUrl: https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml
+    author: "[John Costa](https://github.com/costajohnt)"
   # dns-zone-check for DNS zone files
   - name: dns-zone-check
     category: infrastructure
