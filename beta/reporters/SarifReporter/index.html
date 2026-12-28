@@ -12213,6 +12213,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../plugins/dns-zone-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dns-zone-check
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../plugins/docker-compose-linter/" class="md-nav__link">
         
   
@@ -13260,9 +13287,11 @@
 <span class="w">  </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">success() || failure()</span>
 <span class="w">  </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">github/codeql-action/upload-sarif@v4</span>
 <span class="w">  </span><span class="nt">with</span><span class="p">:</span>
+<span class="w">    </span><span class="c1"># Not the megalinter-reports/sarif folder: it has one report per linter,</span>
+<span class="w">    </span><span class="c1"># and GitHub refuses an upload with more than 25 runs</span>
 <span class="w">    </span><span class="nt">sarif_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">megalinter-reports/megalinter-report.sarif</span>
 </code></pre></div>
-<p>The job needs the <code>security-events: write</code> permission.</p>
+<p>The job needs the <code>security-events: write</code> permission, and <code>actions: read</code> in a private repository, where GitHub Code Security must be enabled. Pull requests from forks need nothing more: GitHub <a href="https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/resource-not-accessible">always accepts the upload</a> of a run triggered by <code>pull_request</code>.</p>
 <p>The report holds one SARIF run, named <strong>MegaLinter</strong>, with the findings of every linter: each rule id starts with the linter key (<code>PYTHON_BANDIT/B311</code>). GitHub code scanning accepts at most 25 runs in one upload, fewer than the linters of most MegaLinter runs. Set <code>SARIF_REPORTER_MERGE_RUNS: false</code> to get one run per linter, for tools that need it: the report of each linter is also in <code>megalinter-reports/sarif/</code>.</p>
 <h3 id="gitlab-security-reports">GitLab security reports</h3>
 <p>GitLab can read the SARIF report directly and show its findings in the pipeline <strong>Security</strong> tab, the merge request security widget and the vulnerability report. This needs <strong>GitLab 19.2 or later</strong> and the <strong>Ultimate</strong> tier, see the <a href="https://docs.gitlab.com/user/application_security/detect/sarif/">GitLab documentation</a>.</p>
