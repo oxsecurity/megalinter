@@ -38,7 +38,7 @@ rumdl runs [without Docker](https://megalinter.io/beta/install-native/): add `MA
 - See [How to configure rumdl rules](https://github.com/rvben/rumdl/blob/main/docs/global-settings.md){target=_blank}
 - MegaLinter uses `.rumdl.toml` when found in the workspace or in its rules directories, otherwise the first of `rumdl.toml` found there
 - See [How to disable rumdl rules in files](https://github.com/rvben/rumdl/blob/main/docs/inline-configuration.md){target=_blank}
-- See [Index of problems detected by rumdl](https://github.com/rvben/rumdl/blob/main/docs/RULES.md){target=_blank}
+- See [Index of problems detected by rumdl](https://github.com/rvben/rumdl/blob/main/docs/rules.md){target=_blank}
 
 [![rumdl - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=rvben&repo=rumdl&show_owner=true)](https://github.com/rvben/rumdl){target=_blank}
 
