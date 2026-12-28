@@ -11694,6 +11694,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#files-to-lint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files to lint
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#limitations" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13505,6 +13516,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#files-to-lint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files to lint
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#limitations" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13951,8 +13973,39 @@
 <li>Each linter declares <code>native_install</code>, so that it can run in <a href="https://megalinter.io/latest/install-native/">native mode</a>, with each of the 5 native platforms (<code>linux/amd64</code>, <code>linux/arm64</code>, <code>darwin/amd64</code>, <code>darwin/arm64</code>, <code>windows/amd64</code>) listed in <code>platforms</code> or in <code>unsupported</code> with a reason</li>
 <li>Each linter produces SARIF: <code>can_output_sarif: true</code> with <code>cli_sarif_args</code> when the tool outputs SARIF, otherwise <code>sarif_text_regex</code> (one finding per line of text) or <code>sarif_unified_diff: true</code> (formatters printing a diff)</li>
 <li>Each linter declares <code>linter_url</code>, <code>examples</code> and <code>cli_lint_mode</code></li>
+<li>Each linter <a href="#files-to-lint">selects the files to lint</a>, or declares <code>lint_all_files: true</code> in <code>project</code> mode</li>
 </ul>
 <p>Recommended: the documentation URLs of the rules (<code>linter_rules_url</code>, <code>linter_rules_configuration_url</code>, <code>linter_rules_inline_disable_url</code>, <code>linter_rules_ignore_config_url</code>), <code>linter_spdx_license</code>, <code>linter_speed</code>, <code>linter_icon_png_url</code>, <code>ide</code>, <code>supported_cli_lint_modes</code>, <code>cli_lint_errors_count</code> with <code>cli_lint_errors_regex</code> (without it, a failure always shows 1 error), <code>config_file_name</code> and <code>test_folder</code>.</p>
+<h3 id="files-to-lint">Files to lint</h3>
+<p>In <code>file</code> and <code>list_of_files</code> modes, MegaLinter gives the linter the files selected by its descriptor. Set at least one of these properties, in the linter or in its descriptor:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Property</th>
+<th style="text-align: left;">Files selected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>file_extensions: [".sql"]</code></td>
+<td style="text-align: left;">The files with these extensions</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file_extensions: ["*"]</code></td>
+<td style="text-align: left;"><strong>Every file</strong> of the repository</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file_names_regex: ["Dockerfile.*"]</code></td>
+<td style="text-align: left;">The files whose name matches, in addition to the ones of the extensions</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lint_all_other_linters_files: true</code></td>
+<td style="text-align: left;">The files of the other active linters, so none when the plugin is alone</td>
+</tr>
+</tbody>
+</table>
+<p><code>lint_all_files: true</code> selects <strong>no file</strong>. It keeps the linter active without any file, which is only useful in <code>project</code> mode, where the tool finds the files itself. In the other modes, the linter would check nothing and the run would be green.</p>
+<p>In <code>project</code> mode, set <code>lint_all_files: true</code> or one of the properties of the table: without any of them, the linter never runs.</p>
 <h3 id="limitations">Limitations</h3>
 <ul>
 <li>In Docker, the only <code>install</code> attributes managed are <code>dockerfile</code> instructions starting by <code>RUN</code> (an <code>ARG</code> instruction stops the run: write the versions in the commands)</li>

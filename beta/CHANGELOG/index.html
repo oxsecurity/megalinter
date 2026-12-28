@@ -17031,7 +17031,10 @@
 <ul>
 <li><strong>Native mode commands</strong>: <code>--native</code>, <code>--native-setup</code>, <code>--install-linters</code>, <code>--uninstall-linters</code>, <code>--list-linters</code>, <code>--doctor</code>, <code>--prune-cache</code></li>
 <li><strong>Git hooks commands</strong>: <code>--install-hooks</code>, <code>--uninstall-hooks</code>, <code>--approve-repo</code>, <code>--always-approve-repo</code>, <code>--revoke-repo</code></li>
-<li>New <strong><code>--sarif</code></strong> option, and <strong><code>--check-plugin</code></strong> for plugin authors</li>
+<li>New <strong><code>--sarif</code></strong> option, and <strong><code>--check-plugin</code></strong> for plugin authors<ul>
+<li>It refuses a linter that would <strong>never receive a file</strong>, or never run, and so pass without checking anything (<a href="https://github.com/oxsecurity/megalinter/issues/10259">#10259</a>). To check every file, write <code>file_extensions: ["*"]</code>, see <a href="https://megalinter.io/latest/plugins/#files-to-lint">Files to lint</a></li>
+</ul>
+</li>
 <li><strong><code>--install</code></strong> now writes files that pass MegaLinter on the first run, with third-party actions pinned to a commit SHA (<a href="https://github.com/oxsecurity/megalinter/issues/9760">#9760</a>)</li>
 <li><strong><code>--custom-flavor-setup --no-prompt</code></strong> no longer asks anything</li>
 <li><strong>License</strong>: the npm package now declares <strong>AGPL-3.0</strong>, the license of the MegaLinter repository, instead of MIT by mistake</li>
