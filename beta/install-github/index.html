@@ -13192,12 +13192,12 @@
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MegaLinter</span>
 <span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ml</span>
 <span class="w">        </span><span class="c1"># You can override MegaLinter flavor used to have faster performances</span>
-<span class="w">        </span><span class="c1"># More info at https://megalinter.io/flavors/</span>
+<span class="w">        </span><span class="c1"># More info at https://megalinter.io/latest/flavors/</span>
 <span class="w">        </span><span class="c1"># MAJOR-RELEASE-IMPACTED</span>
 <span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oxsecurity/megalinter@v10</span><span class="w"> </span><span class="c1"># zizmor: ignore[unpinned-uses]</span>
 <span class="w">        </span><span class="nt">env</span><span class="p">:</span>
 <span class="w">          </span><span class="c1"># All available variables are described in documentation</span>
-<span class="w">          </span><span class="c1"># https://megalinter.io/configuration/</span>
+<span class="w">          </span><span class="c1"># https://megalinter.io/latest/config-file/</span>
 <span class="w">          </span><span class="nt">VALIDATE_ALL_CODEBASE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.event_name == 'push' &amp;&amp; github.ref == 'refs/heads/main' }}</span><span class="w"> </span><span class="c1"># Validates all source when push on main, else just the git diff with main. Override with true if you always want to lint all sources</span>
 <span class="w">          </span><span class="nt">GITHUB_TOKEN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.GITHUB_TOKEN }}</span>
 <span class="w">          </span><span class="c1"># ADD YOUR CUSTOM ENV VARIABLES HERE OR DEFINE THEM IN A FILE .mega-linter.yml AT THE ROOT OF YOUR REPOSITORY</span>
