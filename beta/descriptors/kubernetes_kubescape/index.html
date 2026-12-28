@@ -13643,7 +13643,7 @@
 <li>Activated only if sub-directory <code>` is found. (directory name can be overridden with</code>KUBERNETES_DIRECTORY`)</li>
 <li>Activated only if one of these files is found: <code>Chart.yml, Chart.yaml</code></li>
 <li>File extensions: <code>.yml</code>, <code>.yaml</code>, <code>.json</code></li>
-<li>Detected file content (regex): <code>apiVersion:</code>, <code>kustomize\.config\.k8s\.io</code>, <code>tekton</code></li>
+<li>Detected file content (regex): <code>apiVersion:</code>, <code>"apiVersion"\s*:\s*"([a-z0-9.-]+/)?v[0-9]</code>, <code>kustomize\.config\.k8s\.io</code>, <code>tekton</code></li>
 </ul>
 <!-- markdownlint-disable -->
 <!-- /* cSpell:disable */ -->

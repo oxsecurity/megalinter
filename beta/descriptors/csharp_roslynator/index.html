@@ -13399,7 +13399,7 @@
 </div>
 <h2 id="roslynator-documentation">roslynator documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>1.0.1.0</strong></li>
+<li>Version in MegaLinter: <strong>1.0.2.0</strong></li>
 <li>Visit <a href="https://github.com/dotnet/Roslynator#readme" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://josefpihrt.github.io/docs/roslynator/configuration" target="_blank">How to configure roslynator rules</a></li>
 <li>See <a href="https://josefpihrt.github.io/docs/roslynator/how-to-suppress-diagnostic" target="_blank">How to disable roslynator rules in files</a></li>
@@ -13576,7 +13576,7 @@
 <div class="highlight"><pre><span></span><code>roslynator<span class="w"> </span>fix<span class="w"> </span>myproject.csproj
 </code></pre></div>
 <h3 id="help-content">Help content</h3>
-<div class="highlight"><pre><span></span><code>Roslynator<span class="w"> </span>Command<span class="w"> </span>Line<span class="w"> </span>Tool<span class="w"> </span>version<span class="w"> </span><span class="m">1</span>.0.1.0<span class="w"> </span><span class="o">(</span>Roslyn<span class="w"> </span>version<span class="w"> </span><span class="m">5</span>.0.0.0<span class="o">)</span>
+<div class="highlight"><pre><span></span><code>Roslynator<span class="w"> </span>Command<span class="w"> </span>Line<span class="w"> </span>Tool<span class="w"> </span>version<span class="w"> </span><span class="m">1</span>.0.2.0<span class="w"> </span><span class="o">(</span>Roslyn<span class="w"> </span>version<span class="w"> </span><span class="m">5</span>.0.0.0<span class="o">)</span>
 Usage:<span class="w"> </span>roslynator<span class="w"> </span><span class="o">[</span>command<span class="o">]</span><span class="w"> </span><span class="o">[</span>arguments<span class="o">]</span>
 
 Commands:
@@ -13602,7 +13602,7 @@ Run<span class="w"> </span><span class="s1">'roslynator help [command]'</span><s
 <span class="k">ENV</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">PATH</span><span class="si">}</span><span class="s2">:/usr/local/dotnet-tools"</span>
 <span class="c"># Linter install</span>
 <span class="c"># renovate: datasource=nuget depName=roslynator.dotnet.cli</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">CSHARP_ROSLYNATOR_VERSION</span><span class="o">=</span><span class="m">1</span>.0.1
+<span class="k">ARG</span><span class="w"> </span><span class="nv">CSHARP_ROSLYNATOR_VERSION</span><span class="o">=</span><span class="m">1</span>.0.2
 <span class="k">RUN</span><span class="w"> </span>dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--allow-roll-forward<span class="w"> </span>--tool-path<span class="w"> </span>/usr/local/dotnet-tools<span class="w"> </span>roslynator.dotnet.cli<span class="w"> </span>--version<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">CSHARP_ROSLYNATOR_VERSION</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>find<span class="w"> </span>/usr/local/dotnet-tools/.store<span class="w"> </span>-name<span class="w"> </span><span class="s2">"*.nupkg"</span><span class="w"> </span>-delete<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">DOTNET_SDK_MAJOR</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>dotnet<span class="w"> </span>--version<span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d.<span class="w"> </span>-f1<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
@@ -13662,7 +13662,7 @@ Run<span class="w"> </span><span class="s1">'roslynator help [command]'</span><s
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/CSHARP_ROSLYNATOR"</span>
-dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>roslynator.dotnet.cli<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.0.1<span class="w"> </span>--tool-path<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
+dotnet<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>roslynator.dotnet.cli<span class="w"> </span>--version<span class="w"> </span><span class="m">1</span>.0.2<span class="w"> </span>--tool-path<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </code></pre></div>
 </div>
