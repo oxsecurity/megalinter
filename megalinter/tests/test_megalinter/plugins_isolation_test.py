@@ -201,6 +201,14 @@ class PluginsIsolationTest(unittest.TestCase):
         self.assertEqual(self.keys(plugins), ["OTHER_TOOL"])
         self.assertEqual(self.keys(), ["BUILTIN_TOOL"])
 
+    # As when they were written in the same folder
+    def test_the_last_plugin_with_the_same_file_name_is_used(self):
+        first = self.plugin("mine", descriptor("FIRST"))
+        folder = os.path.join(self.repository, "other", "mega-linter-plugin-mine")
+        path = self.write(folder, "mine", descriptor("LAST"))
+        plugins = self.load("same", first, "file://" + path.replace(os.sep, "/"))
+        self.assertEqual(self.keys(plugins), ["BUILTIN_TOOL", "LAST_TOOL"])
+
     def test_a_linter_without_linter_name(self):
         for native in ("true", "false"):
             with self.subTest(native=native):
