@@ -336,6 +336,7 @@ The links below are Markdown pages of the beta version, the most up to date. The
 - [blinter](https://megalinter.io/beta/plugins/blinter.md): Static analysis linter for Windows batch files (.bat and .cmd)
 - [docflags](https://megalinter.io/beta/plugins/docflags.md): Checks CLI flags in documentation against versioned help catalogs without executing examples (DOCFLAGS_DOCFLAGS)
 - [gawk](https://megalinter.io/beta/plugins/gawk.md): Plugin to lint GNU Awk files
+- [groovyfmt](https://megalinter.io/beta/plugins/groovyfmt.md): Lints and formats Groovy, Gradle build scripts and Jenkinsfiles without a JVM (GROOVY_GROOVYFMT, GROOVY_GROOVYFMT_FORMAT)
 - [nitpick](https://megalinter.io/beta/plugins/nitpick.md): Command-line tool and flake8 plugin to enforce the same settings across multiple language-independent projects
 - [onpush-census](https://megalinter.io/beta/plugins/onpush-census.md): Angular OnPush readiness check, one verdict per component with the line of code behind it, from the OnPush readiness census (ANGULAR_ONPUSH_CENSUS)
 - [repolinter](https://megalinter.io/beta/plugins/repolinter.md): Plugin to run TODO Group's repolinter to look for repository best practices (deprecated)
