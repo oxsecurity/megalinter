@@ -13921,6 +13921,7 @@
 <ul>
 <li>In Docker, the only <code>install</code> attributes managed are <code>dockerfile</code> instructions starting by <code>RUN</code> (an <code>ARG</code> instruction stops the run: write the versions in the commands)</li>
 <li>Native mode never runs the <code>install</code> commands of plugins</li>
+<li>A plugin can not replace a linter of MegaLinter in native mode: the run stops when its descriptor file name or one of its linter keys is already used by MegaLinter. In Docker, it is a warning</li>
 </ul>
 <h2 id="community-tools">Community Tools</h2>
 <p>Beyond plugins, the community has built additional tools that integrate with MegaLinter. These are independently maintained and <strong>not</strong> affiliated with the MegaLinter team.</p>
