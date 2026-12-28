@@ -970,7 +970,7 @@
       "status": "incomplete"
     },
     "glsec": {
-      "changed_at": "2026-12-26",
+      "changed_at": "2026-12-28",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -1003,7 +1003,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN GLSEC_VERSION=1.31.0 && \\\n    case \"$(uname -m)\" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo \"glsec: unsupported architecture $(uname -m)\" >&2 && exit 1 ;; esac && \\\n    GLSEC_ASSET=\"glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz\" && \\\n    GLSEC_URL=\"https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}\" && \\\n    GLSEC_TMP=\"$(mktemp -d)\" && \\\n    wget -qO \"${GLSEC_TMP}/${GLSEC_ASSET}\" \"${GLSEC_URL}/${GLSEC_ASSET}\" && \\\n    wget -qO \"${GLSEC_TMP}/checksums.txt\" \"${GLSEC_URL}/checksums.txt\" && \\\n    awk -v f=\"${GLSEC_ASSET}\" '$2 == f' \"${GLSEC_TMP}/checksums.txt\" > \"${GLSEC_TMP}/sum\" && \\\n    test -s \"${GLSEC_TMP}/sum\" && \\\n    (cd \"${GLSEC_TMP}\" && sha256sum -c sum) && \\\n    tar -xzf \"${GLSEC_TMP}/${GLSEC_ASSET}\" -C \"${GLSEC_TMP}\" glsec && \\\n    install -m 0755 \"${GLSEC_TMP}/glsec\" /usr/local/bin/glsec && \\\n    rm -rf \"${GLSEC_TMP}\""
+                "RUN GLSEC_VERSION=1.32.0 && \\\n    case \"$(uname -m)\" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo \"glsec: unsupported architecture $(uname -m)\" >&2 && exit 1 ;; esac && \\\n    GLSEC_ASSET=\"glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz\" && \\\n    GLSEC_URL=\"https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}\" && \\\n    GLSEC_TMP=\"$(mktemp -d)\" && \\\n    wget -qO \"${GLSEC_TMP}/${GLSEC_ASSET}\" \"${GLSEC_URL}/${GLSEC_ASSET}\" && \\\n    wget -qO \"${GLSEC_TMP}/checksums.txt\" \"${GLSEC_URL}/checksums.txt\" && \\\n    awk -v f=\"${GLSEC_ASSET}\" '$2 == f' \"${GLSEC_TMP}/checksums.txt\" > \"${GLSEC_TMP}/sum\" && \\\n    test -s \"${GLSEC_TMP}/sum\" && \\\n    (cd \"${GLSEC_TMP}\" && sha256sum -c sum) && \\\n    tar -xzf \"${GLSEC_TMP}/${GLSEC_ASSET}\" -C \"${GLSEC_TMP}\" glsec && \\\n    install -m 0755 \"${GLSEC_TMP}/glsec\" /usr/local/bin/glsec && \\\n    rm -rf \"${GLSEC_TMP}\""
               ]
             },
             "linter_name": "glsec",
@@ -1028,14 +1028,14 @@
         ]
       },
       "descriptor_id": "GITLAB",
-      "descriptor_sha256": "ed10d00a5ac3676faa8ec2737e42dbeeda49b0431922d66b907b76a68479c085",
+      "descriptor_sha256": "76ba38d6e175c14fcbcd702b9a38fa00515213d3f098ef85ddb92b755d16cec5",
       "descriptor_url": "https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-26",
+      "last_success_at": "2026-12-28",
       "linters": {
         "GITLAB_GLSEC": {
           "linter_name": "glsec",
@@ -1063,7 +1063,7 @@
       },
       "lock": "none",
       "name": "glsec",
-      "pinned_url": "https://raw.githubusercontent.com/glsec/glsec/02df033a4406824e9f37ab0ce1f2bded99dc5ca6/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/glsec/glsec/f6d29b3450a9927d37053aeb7c6f740e329bf51d/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "repository": "glsec/glsec",
       "repository_info": {
@@ -1403,7 +1403,7 @@
         "name": "wesley-dean/mega-linter-plugin-j2lint",
         "owner_created_at": "2014-11-11",
         "owner_type": "User",
-        "scorecard": true
+        "scorecard": false
       },
       "required_missing": [],
       "status": "incomplete"
