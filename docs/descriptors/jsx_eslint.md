@@ -89,7 +89,7 @@ eslint runs [without Docker](https://megalinter.io/beta/install-native/): add `J
 
 - Version in MegaLinter: **10.17.0**
 - Visit [Official Web Site](https://github.com/Rel1cx/eslint-react#readme){target=_blank}
-- See [How to configure eslint rules](https://eslint-react.xyz/docs/getting-started/installation){target=_blank}
+- See [How to configure eslint rules](https://eslint-react.xyz/docs/getting-started/javascript){target=_blank}
 - MegaLinter uses `eslint.config.cjs` when found in the workspace or in its rules directories, otherwise the first of `eslint.config.js`, `eslint.config.mjs` found there
 - See [How to disable eslint rules in files](https://eslint.org/docs/latest/use/configure/rules#disabling-rules){target=_blank}
 - See [How to ignore files and directories with eslint](https://eslint.org/docs/latest/user-guide/configuring/ignoring-code#the-eslintignore-file){target=_blank}
