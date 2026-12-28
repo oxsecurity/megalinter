@@ -10,7 +10,7 @@ Optimized for JAVASCRIPT or TYPESCRIPT based projects
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/javascript@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/javascript@beta**
 
 - Docker images:
 

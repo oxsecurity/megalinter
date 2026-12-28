@@ -1431,7 +1431,7 @@ def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
         "",
         "## Usage",
         "",
-        f"- [GitHub Action]({MKDOCS_URL_ROOT}/installation/#github-action): **{flavor_github_action}**",
+        f"- [GitHub Action]({MKDOCS_URL_ROOT}/install-github/): **{flavor_github_action}**",
         "",
         "- Docker images:",
         "",
