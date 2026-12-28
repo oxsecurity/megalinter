@@ -138,6 +138,15 @@ function Write-LearnerModel {
     $json | Add-Member -NotePropertyName 'model' -NotePropertyValue $Model -Force
     # No attribution line in the commits and pull requests of the learner's agent
     $json | Add-Member -NotePropertyName 'attribution' -NotePropertyValue ([PSCustomObject]@{ commit = ''; pr = '' }) -Force
+    # The npm configuration of the maintainer without its credentials: a command such as "npm config" prints them
+    $npmrc = Join-Path $ClaudeConfig 'npmrc'
+    $source = Join-Path $env:USERPROFILE '.npmrc'
+    $lines = if (Test-Path $source) { @(Get-Content $source | Where-Object { $_ -notmatch '^\s*//|_auth|_password|username|email|token' }) } else { @() }
+    [IO.File]::WriteAllLines($npmrc, [string[]]$lines)
+    if (-not $json.PSObject.Properties['env']) {
+        $json | Add-Member -NotePropertyName 'env' -NotePropertyValue (New-Object PSObject)
+    }
+    $json.env | Add-Member -NotePropertyName 'NPM_CONFIG_USERCONFIG' -NotePropertyValue ($npmrc -replace '\\', '/') -Force
     [IO.File]::WriteAllText($path, ($json | ConvertTo-Json -Depth 20))
     Write-Output "learner model: $Model"
 }
