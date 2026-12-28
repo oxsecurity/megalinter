@@ -103,6 +103,7 @@ Once the fix is in the tested version, make the check strict and remove the line
 | The end of a native run does not name the settings of the repository that were ignored            | #10212 | `UNTRUSTED-COMMANDS-REPORTED` in `native_mode.py`                              |
 | A plugin loaded by a native run stays known by all the repositories of the machine                | #10233 | `NATIVE-PLUGIN-ISOLATED` in `native_mode.py`                                   |
 | A `<LINTER_KEY>_FILTER_REGEX_EXCLUDE` ignored in project mode is not reported                     | #10237 | `CONF-FILTER-IGNORED` in `configuration.py`                                    |
+| `--check-plugin` accepts a plugin that never receives a file                                      | #10259 | `OPTION-CHECK-PLUGIN-FILES` in `options.py`                                    |
 
 ## Expected behaviors
 

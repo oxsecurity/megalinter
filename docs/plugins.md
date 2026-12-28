@@ -162,8 +162,24 @@ Required:
 - Each linter declares `native_install`, so that it can run in [native mode](https://megalinter.io/latest/install-native/), with each of the 5 native platforms (`linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`, `windows/amd64`) listed in `platforms` or in `unsupported` with a reason
 - Each linter produces SARIF: `can_output_sarif: true` with `cli_sarif_args` when the tool outputs SARIF, otherwise `sarif_text_regex` (one finding per line of text) or `sarif_unified_diff: true` (formatters printing a diff)
 - Each linter declares `linter_url`, `examples` and `cli_lint_mode`
+- Each linter [selects the files to lint](#files-to-lint), or declares `lint_all_files: true` in `project` mode
 
 Recommended: the documentation URLs of the rules (`linter_rules_url`, `linter_rules_configuration_url`, `linter_rules_inline_disable_url`, `linter_rules_ignore_config_url`), `linter_spdx_license`, `linter_speed`, `linter_icon_png_url`, `ide`, `supported_cli_lint_modes`, `cli_lint_errors_count` with `cli_lint_errors_regex` (without it, a failure always shows 1 error), `config_file_name` and `test_folder`.
+
+### Files to lint
+
+In `file` and `list_of_files` modes, MegaLinter gives the linter the files selected by its descriptor. Set at least one of these properties, in the linter or in its descriptor:
+
+| Property                             | Files selected                                                          |
+|:-------------------------------------|:------------------------------------------------------------------------|
+| `file_extensions: [".sql"]`          | The files with these extensions                                         |
+| `file_extensions: ["*"]`             | **Every file** of the repository                                        |
+| `file_names_regex: ["Dockerfile.*"]` | The files whose name matches, in addition to the ones of the extensions |
+| `lint_all_other_linters_files: true` | The files of the other active linters, so none when the plugin is alone |
+
+`lint_all_files: true` selects **no file**. It keeps the linter active without any file, which is only useful in `project` mode, where the tool finds the files itself. In the other modes, the linter would check nothing and the run would be green.
+
+In `project` mode, set `lint_all_files: true` or one of the properties of the table: without any of them, the linter never runs.
 
 ### Limitations
 

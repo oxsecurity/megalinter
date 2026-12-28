@@ -531,7 +531,7 @@
     },
     "file_extensions": {
       "default": [],
-      "description": "File extension filters. Empty list excludes all files. Can be overridden at linter level",
+      "description": "File extension filters. `\"*\"` selects every file, `\"\"` the files without extension. Empty list selects no file. Can be overridden at linter level",
       "examples": [
         [
           ".py",
@@ -561,7 +561,7 @@
     },
     "file_names_regex": {
       "default": [],
-      "description": "Regular expression list for filtering files by their base names using regex full match. Empty list includes all files. Can be overridden at linter level",
+      "description": "Regular expression list for selecting files by their base names using regex full match, in addition to the ones selected by file_extensions. Empty list selects no file. Can be overridden at linter level",
       "examples": [
         [
           "Dockerfile(-.+)?",
@@ -691,7 +691,7 @@
     },
     "lint_all_files": {
       "default": false,
-      "description": "If set to true, this descriptor linters will always lint all files, undepending their name/extensions/content",
+      "description": "If set to true, keeps the linters of this descriptor active even when no file is selected. Only for the project mode: in file and list_of_files modes, the files still come from file_extensions (`\"*\"` for every file), file_names_regex or lint_all_other_linters_files",
       "title": "Lint all files",
       "type": "boolean"
     },
@@ -1501,7 +1501,7 @@
           },
           "file_names_regex": {
             "default": [],
-            "description": "Regular expression list for filtering files by their base names using regex full match. Empty list includes all files. Can be overridden at linter level",
+            "description": "Regular expression list for selecting files by their base names using regex full match, in addition to the ones selected by file_extensions. Empty list selects no file. Can be overridden at linter level",
             "examples": [
               [
                 "Dockerfile(-.+)?",
@@ -1701,7 +1701,7 @@
           },
           "lint_all_files": {
             "default": false,
-            "description": "If set to true, this linter will always lint all files, undepending their name/extensions/content",
+            "description": "If set to true, keeps this linter active even when no file is selected. Only for the project mode: in file and list_of_files modes, the files still come from file_extensions (`\"*\"` for every file), file_names_regex or lint_all_other_linters_files",
             "title": "Lint all files",
             "type": "boolean"
           },
