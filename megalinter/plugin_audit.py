@@ -104,6 +104,14 @@ REQUIRED_CHECKS = {
         "impact": "MegaLinter calls the tool once per file, which may not be how it works",
         "fix": "Set `cli_lint_mode` to `file`, `list_of_files` or `project`",
     },
+    "files_selection": {
+        "short": "files to lint",
+        "label": "Selection of the files to lint in `file` and `list_of_files` modes",
+        "impact": "The linter never receives a file: the run is green without checking anything",
+        "fix": 'Set `file_extensions` (`["*"]` for every file), `file_names_regex`, or '
+        "`lint_all_other_linters_files: true` (files of the other active linters). "
+        "`lint_all_files` selects no file: it is only for the `project` mode",
+    },
     "native_lock_fresh": {
         "short": "native lock matching the descriptor",
         "label": "Native lock matching the descriptor",
@@ -320,6 +328,17 @@ def linter_lock_status(spec, lock, lock_known=True):
     return "fresh" if entry.get("spec_hash") == expected else "stale"
 
 
+# Properties read by utils.filter_files to select files: the others only remove some of them.
+# lint_all_files only keeps a linter active without any file, which suits the project mode
+def never_receives_files(descriptor, linter):
+    attributes = {**descriptor, **linter}
+    return attributes.get("cli_lint_mode") != "project" and not (
+        attributes.get("file_extensions")
+        or attributes.get("file_names_regex")
+        or attributes.get("lint_all_other_linters_files")
+    )
+
+
 def audit_linter(descriptor, linter, core, lock, lock_known=True):
     descriptor_id = descriptor.get("descriptor_id") or ""
     resolved = linter_factory.resolve_linter_extends(linter)
@@ -336,6 +355,8 @@ def audit_linter(descriptor, linter, core, lock, lock_known=True):
     required_missing += [
         prop for prop in REQUIRED_LINTER_PROPERTIES if not resolved.get(prop)
     ]
+    if never_receives_files(descriptor, resolved):
+        required_missing.append("files_selection")
     lock_status = linter_lock_status(spec, lock, lock_known)
     if lock_status == "stale":
         required_missing.append("native_lock_fresh")
