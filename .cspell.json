@@ -28,6 +28,7 @@
     ],
     "ignoreWords": [
         "arabyhost",
+        "DMARC",
         "docflags",
         "Kronoss",
         "djlintrc",
