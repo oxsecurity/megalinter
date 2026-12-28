@@ -5,7 +5,7 @@ the walks), then [megalinter-training#24](https://github.com/oxsecurity/megalint
 taught: beta. Agent: Claude Code, Sonnet, permission mode auto, on Windows. The practice repositories are throwaway public repositories.
 
 The labs were first updated for the pull requests merged since the last walk (#10204, #10213, #10216, #10217, #10219,
-#10220, #10222, #10225), then walked twice:
+# 10220, #10222, #10225), then walked twice:
 
 | Walk | Agent                 | Practice repository | Purpose                                                      |
 |:-----|:----------------------|:--------------------|:-------------------------------------------------------------|
