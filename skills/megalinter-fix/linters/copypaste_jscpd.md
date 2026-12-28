@@ -4,11 +4,11 @@
 - Linter: **jscpd** (MegaLinter key: `COPYPASTE_JSCPD`)
 - Descriptor: **COPYPASTE** (other)
 - MegaLinter documentation: <https://megalinter.io/beta/descriptors/copypaste_jscpd/>
-- Official documentation: <https://github.com/kucherenko/jscpd/tree/master/apps/jscpd>
+- Official documentation: <https://github.com/kucherenko/jscpd>
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.jscpd.json` (custom path can be defined with `COPYPASTE_JSCPD_CONFIG_FILE`)
-- Rules configuration: <https://github.com/kucherenko/jscpd/tree/master/apps/jscpd#config-file>
-- How to disable rules inline: <https://github.com/kucherenko/jscpd/tree/master/apps/jscpd#ignored-blocks>
+- Rules configuration: <https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#config-file>
+- How to disable rules inline: <https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#ignoring-source-regions>
 - Error line format (regex): `Found ([0-9]+) clones`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `COPYPASTE_JSCPD` to fully disable this linter

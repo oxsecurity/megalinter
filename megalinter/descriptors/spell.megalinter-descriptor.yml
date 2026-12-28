@@ -245,14 +245,14 @@ linters:
 
       Beyond the built-in style guides, the community maintains additional Vale packages for specialized use cases such as [inclusive language](https://vale.sh/hub/) and [speciesist language](https://github.com/Open-Paws/vale-speciesism) checks. These can be installed via `vale sync` and added to your `.vale.ini`.
 
-      To be active within MegaLinter, you need to [initialize a .vale.ini configuration file](https://vale.sh/docs/vale-cli/structure/) at the root of your repository.
+      To be active within MegaLinter, you need to [initialize a .vale.ini configuration file](https://docs.vale.sh/topics/.vale.ini) at the root of your repository.
       MegaLinter analyze markdown and restructuredText files by default, you can change that using SPELL_VALE_FILE_EXTENSIONS variable.
     linter_url: https://vale.sh/
     linter_repo: https://github.com/errata-ai/vale
     linter_megalinter_ref_url: https://vale.sh/docs
     linter_rules_url: https://vale.sh/hub/
     linter_rules_configuration_url: https://vale.sh/explorer/
-    linter_rules_inline_disable_url: https://vale.sh/docs/topics/vocab/
+    linter_rules_inline_disable_url: https://docs.vale.sh/keys/vocabularies
     cli_lint_mode: list_of_files
     supported_cli_lint_modes:
       - file

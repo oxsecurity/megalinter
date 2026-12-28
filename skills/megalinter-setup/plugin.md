@@ -4,7 +4,7 @@ Load this guide **only when the user explicitly asks to create or maintain a Meg
 
 Do not confuse it with the MegaLinter _agent plugin_, which installs these skills in a coding agent.
 
-Full documentation: <https://megalinter.io/latest/plugins/#create-your-own-plugin>
+Full documentation: <https://megalinter.io/beta/plugins/#create-your-own-plugin>
 
 ## Required version: MegaLinter v11 or beta
 
@@ -23,8 +23,8 @@ v11 is released when `npx mega-linter-runner@latest --version` prints `11` or mo
 
 ## 1. Check that a plugin is needed
 
-1. Look for the tool in the [linters list](https://megalinter.io/latest/all_linters/): when it is embedded, enable it instead.
-2. Look for it in the [plugins catalog](https://megalinter.io/latest/plugins/): when a plugin exists, propose to use it, after the user read the risks listed on that page.
+1. Look for the tool in the [linters list](https://megalinter.io/beta/all_linters/): when it is embedded, enable it instead.
+2. Look for it in the [plugins catalog](https://megalinter.io/beta/plugins/): when a plugin exists, propose to use it, after the user read the risks listed on that page.
 3. A rule that an embedded linter can check with its own configuration (custom rules of semgrep, eslint, pylint...) needs no plugin.
 
 ## 2. Choose the source and the hosting
@@ -59,7 +59,7 @@ mega-linter-plugin-<name>/
 
 MegaLinter refuses a folder whose name does not start with `mega-linter-plugin-`, and a file whose name does not end with `.megalinter-descriptor.yml`.
 
-The format is the one of the [embedded descriptors](https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors), described by the [JSON schema](https://megalinter.io/json-schemas/descriptor.html): read the one of a similar linter for the less common properties.
+The format is the one of the [embedded descriptors](https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors), described by the [JSON schema](https://megalinter.io/beta/json-schemas/descriptor.html): read the one of a similar linter for the less common properties.
 
 ### Existing tool
 
@@ -172,7 +172,7 @@ It runs the checks of the plugins catalog on the local file (or on an `https://`
 - `[install]`: pin the version or verify the download
 - `[recommended]`: fill the properties that exist for the tool, and never invent a URL
 
-If the command is not available (Intel Mac, no `uv`), check the descriptor against the JSON schema with `pipx run check-jsonschema --schemafile https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json <descriptor>`, then go through the [requirements checked by MegaLinter](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter) yourself.
+If the command is not available (Intel Mac, no `uv`), check the descriptor against the JSON schema with `pipx run check-jsonschema --schemafile https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json <descriptor>`, then go through the [requirements checked by MegaLinter](https://megalinter.io/beta/plugins/#requirements-checked-by-megalinter) yourself.
 
 ## 5. Test it with MegaLinter
 
