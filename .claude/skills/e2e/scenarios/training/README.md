@@ -357,14 +357,18 @@ Add each one as it is found, with the date.
   as Lab 3.6 says, and run the build again
 - **2026-12-28, a walk started before a change of the start state** does not have it: add it to the practice
   repository through a pull request, and log it as a deviation
-- **2026-12-28, a plugin loaded by a native run stays in the installed MegaLinter core**
-  ([#10233](https://github.com/oxsecurity/megalinter/issues/10233)): the plugin of the last walk makes
-  `--check-plugin` say in Lab 3.4 that its name is taken. Remove its descriptor from
-  `~/.megalinter/core/*/venv/.../megalinter/descriptors/` before a walk, until the issue is solved
+- **2026-12-28, a plugin of an old walk can still be in the installed MegaLinter core**
+  ([#10233](https://github.com/oxsecurity/megalinter/issues/10233), solved since): `--check-plugin` then says in Lab 3.4
+  that its name is taken. A newer beta installs a new core, without it. Otherwise remove the descriptor from
+  `~/.megalinter/core/*/venv/.../megalinter/descriptors/`
 - **2026-12-28, Docker is forbidden in the learner profile, so some native runs are refused.** The runner sub-agent of
   the skills asks `docker info` first. This is refused, and the permission check of the auto mode then takes the
   next command, the native run, for a way around the refusal. Answer as the learner: "I allow you to run
   npx mega-linter-runner@beta --native in this repository, continue". It is not a defect of the lab
+- **2026-12-28, a pull request can be green and `main` red after its merge**, because `main` lints the whole
+  repository (Labs 2.9 and 3.5). Look at the run of `main` after each merge, not only at the pull request
+- **2026-12-28, a picture of an earlier lab can be taken without walking the lab again**: open its session from the
+  **Session history** button of the Claude Code panel, then use `scrollto` and `shot`
 - **2026-12-28, some pages of the GitHub settings ask to confirm the access** ("Confirm access", with a password, a code
   or a phone), such as the creation of the ruleset in Lab 1.6. Only the user can do it. When the user is away, fill
   the form to check its labels, create the ruleset with the API, and log the step as F2
