@@ -270,7 +270,8 @@ class plugin_audit_test(unittest.TestCase):
         ]:
             with self.subTest(descriptor=descriptor, linter=linter):
                 self.assertEqual(
-                    plugin_audit.never_checks_anything(descriptor, linter), without_files
+                    plugin_audit.never_checks_anything(descriptor, linter),
+                    without_files,
                 )
                 attributes = {**descriptor, **linter}
                 files = utils.filter_files(
