@@ -258,24 +258,6 @@ Workarounds:
         - REPOSITORY_OSV_SCANNER
 ```
 
-### REPOSITORY_OSV_SCANNER_ERROR_NO_PACKAGE_SOURCES
-
-**Detection pattern (regex):**
-
-```text
-(?i)no package sources found
-```
-
-**Resolution guidance:**
-
-```text
-osv-scanner found no lockfiles, manifests, or SBOMs to scan in the repository.
-This is a configuration/scope issue, not a vulnerability finding.
-Resolutions:
-  - Verify the repository actually contains a supported lockfile (package-lock.json, go.sum, Gemfile.lock, Pipfile.lock, etc.) at the scanned path.
-  - If this is expected for some sub-projects, disable osv-scanner for the affected paths or mark it non-blocking via `DISABLE_ERRORS_LINTERS`.
-```
-
 ### REPOSITORY_OSV_SCANNER_ERROR_LOCKFILE_PARSE
 
 **Detection pattern (regex):**

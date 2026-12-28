@@ -139,6 +139,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
     - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
     - Hiding private keys no longer removes the results located between them ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
+    - **Native mode: a plugin is only known by the run that loads it**, no longer by every repository of your machine ([#10233](https://github.com/oxsecurity/megalinter/issues/10233))
+      - The plugins left by the previous betas are ignored. If a repository now fails with `Unknown linter(s) in NATIVE_LINTERS`, trust it at each run with `--trust-repo-commands`. For the **git hooks**, set `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, or use `--always-approve-repo`
+      - A plugin using the descriptor file name or a linter key of MegaLinter is refused. Docker only shows a warning
   - **Files analyzed**
     - `VALIDATE_ALL_CODEBASE: false` now lints changed files with non-ASCII names, or in a `DEFAULT_WORKSPACE` folder ([#10125](https://github.com/oxsecurity/megalinter/issues/10125))
     - `FILTER_REGEX_EXCLUDE` no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)
@@ -202,7 +205,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - New [MegaLinter for coding agents](https://megalinter.io/latest/agentic-engineering/) page, and every linter page explains how to fix its errors with an agent
   - The [SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/) page shows how to get findings in the **GitLab** Security tab ([#9981](https://github.com/oxsecurity/megalinter/issues/9981))
   - Images are published on **ghcr.io only** (Docker Hub stays at v9.4.0), and pages no longer show Docker Hub badges ([#9752](https://github.com/oxsecurity/megalinter/issues/9752))
-  - New in the plugins catalog: [gawk](https://github.com/wesley-dean/mega-linter-plugin-gawk), [DocFlags](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags), [raivana](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md), [minutelint](https://github.com/kundan121/minutelint#install), [ryl](https://ryl-docs.pages.dev/getting-started/installation/#megalinter) and [groovyfmt](https://github.com/costajohnt/groovyfmt/blob/main/mega-linter-plugin-groovyfmt/README.md). `repolinter` is deprecated
+  - New in the plugins catalog: [gawk](https://github.com/wesley-dean/mega-linter-plugin-gawk), [DocFlags](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags), [raivana](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md), [minutelint](https://github.com/kundan121/minutelint#install), [ryl](https://ryl-docs.pages.dev/getting-started/installation/#megalinter), [groovyfmt](https://github.com/costajohnt/groovyfmt/blob/main/mega-linter-plugin-groovyfmt/README.md) and [dns-zone-check](https://arabyhost.com/docs/dns-zone-check/howto/before-deploy/#in-megalinter). `repolinter` is deprecated
   - **[Comparison pages](https://megalinter.io/latest/comparisons/)** say when to choose MegaLinter or another tool: Super-Linter (rewritten), pre-commit and prek, reviewdog, Qlty, Trunk, CodeRabbit, SonarQube, Codacy and DeepSource
   - **[llms.txt](https://megalinter.io/llms.txt)** lists the pages of the documentation for AI assistants, with links to their **Markdown version**, now published too: replace the `/` at the end of a URL with `.md`
   - The [Post-commands](https://megalinter.io/latest/config-postcommands/) page says which reports do not exist yet when `POST_COMMANDS` run, and how to use them in a later CI step ([#10211](https://github.com/oxsecurity/megalinter/issues/10211))
@@ -240,6 +243,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **megalinter-check** lints natively when `NATIVE_LINTERS` is set, re-checks fixes in one fast run, and tells you when an error threshold can go down
   - **megalinter-check** no longer force-pushes after a MegaLinter fix commit
   - **megalinter-check** tells you which linters the **git hooks skipped** because the repository is not approved, and leaves the approval to you ([#10208](https://github.com/oxsecurity/megalinter/issues/10208))
+  - **megalinter-setup** knows how to send the findings to the **GitHub Security tab**: it uploads the merged SARIF report, so the run of `main` no longer fails with `Only 25 runs allowed` ([#10254](https://github.com/oxsecurity/megalinter/issues/10254))
   - The **documentation links** of the skills open again: agents got a 404 on some of them, and could copy them in your files ([#10231](https://github.com/oxsecurity/megalinter/issues/10231))
   - The skills work with **MegaLinter 10.2.0 and every later version**, betas included, except the creation of plugins, which needs v11 or the beta
   - Recommended install: the **agent plugin** (with Claude Code: `claude plugin marketplace add oxsecurity/megalinter`, then `claude plugin install megalinter@megalinter`)
@@ -515,6 +519,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.37.0@ to **Psalm.7.38.0@** on 2026-12-27
   - [roslynator](https://github.com/dotnet/Roslynator) from 1.0.1.0 to **1.0.2.0** on 2026-12-28
   - [snakefmt](https://github.com/snakemake/snakefmt) from 2.1.0 to **2.1.1** on 2026-12-28
+  - [csharpier](https://csharpier.com/) from 1.4.2 to **1.4.3** on 2026-12-28
+  - [psalm](https://psalm.dev) from Psalm.7.38.0@ to **Psalm.7.39.0@** on 2026-12-28
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

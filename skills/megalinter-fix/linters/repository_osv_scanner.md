@@ -18,7 +18,6 @@
   - `REPOSITORY_OSV_SCANNER_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `REPOSITORY_OSV_SCANNER_ERROR_SERVICE_UNAVAILABLE`
-  - `REPOSITORY_OSV_SCANNER_ERROR_NO_PACKAGE_SOURCES`
   - `REPOSITORY_OSV_SCANNER_ERROR_LOCKFILE_PARSE`
 <!-- generated-descriptor-info-end -->
 

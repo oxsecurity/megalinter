@@ -292,10 +292,6 @@ class plugin_audit_test(unittest.TestCase):
         name = "complete.megalinter-descriptor.yml"
         text = read_fixture("mega-linter-plugin-complete", name)
         with (
-            tempfile.TemporaryDirectory() as folder,
-            mock.patch.object(
-                plugin_factory.utils, "get_descriptor_dir", return_value=folder
-            ),
             mock.patch.object(
                 plugin_factory, "list_plugins", return_value=[COMPLETE_URL]
             ),
@@ -303,22 +299,17 @@ class plugin_audit_test(unittest.TestCase):
         ):
             fetch.return_value = mock.Mock(status_code=200, content=text.encode())
             os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
-            plugin_factory.initialize_plugins("test")
+            self.assertIsNone(plugin_factory.initialize_plugins("test"))
             fetch.assert_not_called()
 
             os.environ["NATIVE_TRUST_REPO_COMMANDS"] = "true"
-            plugin_factory.initialize_plugins("test")
-            self.assertTrue(os.path.isfile(os.path.join(folder, name)))
+            self.assertEqual(list(plugin_factory.initialize_plugins("test")), [name])
             install.assert_not_called()
 
     def test_plugin_download_is_retried(self):
         name = "complete.megalinter-descriptor.yml"
         text = read_fixture("mega-linter-plugin-complete", name)
         with (
-            tempfile.TemporaryDirectory() as folder,
-            mock.patch.object(
-                plugin_factory.utils, "get_descriptor_dir", return_value=folder
-            ),
             mock.patch.object(config.time, "sleep"),
             mock.patch.object(config.remote_fetch, "get") as fetch,
         ):
@@ -326,8 +317,7 @@ class plugin_audit_test(unittest.TestCase):
                 mock.Mock(status_code=503, content=b""),
                 mock.Mock(status_code=200, content=text.encode()),
             ]
-            plugin_factory.load_plugin(COMPLETE_URL)
-            self.assertTrue(os.path.isfile(os.path.join(folder, name)))
+            self.assertEqual(plugin_factory.load_plugin(COMPLETE_URL)[0], name)
 
     def test_unreachable_keeps_previous_results(self):
         text = read_fixture(
