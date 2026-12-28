@@ -96,6 +96,7 @@ Follow `CLAUDE.md` → **Git & PR Conventions**.
 2. Stage by path the files of this change only. Leave unrelated local changes alone and mention them in the final report.
 3. Commit. When linters changed, add `TEST_KEYWORDS=<linter>_test` to the commit body, several ones joined with ` or `. CI reads the **last** commit of the push, so repeat this line in every later commit of the pull request.
 4. Push, then create the pull request with `gh pr create`, passing `--base` and `--head`. If the branch already has an open pull request, update that one instead.
+5. **From a fork** (`origin` is not `oxsecurity/megalinter`): create the branch from the up-to-date `main` of `oxsecurity/megalinter`, push it to the fork, and create the pull request with `--repo oxsecurity/megalinter --base main --head <fork owner>:<branch>`. Without the owner, `gh` looks for the branch in `oxsecurity/megalinter` and fails.
 
 ## Phase 4 — Review and fix (once)
 

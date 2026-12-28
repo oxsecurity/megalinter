@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Every pull request goes through `/analyze`, then `/design`, then `/implement`, in this order.** This applies to every coding agent, and above all to the ones of external contributors. Never open a pull request any other way.
 
 - **No exception for small changes**: their analysis and design take a few lines, but are never skipped
-- **When the user asks for a pull request without calling the skills**: read `.claude/skills/analyze/SKILL.md`, `.claude/skills/design/SKILL.md` and `.claude/skills/implement/SKILL.md`, and follow every phase
+- **When the user asks for a pull request without calling the skills**: read `.claude/skills/analyze/SKILL.md`, `.claude/skills/design/SKILL.md` and `.claude/skills/implement/SKILL.md`, and follow every phase. Go on to the next one without waiting for another call, even where `/design` says to tell the user to run `/implement`
 - **Specialist skills** (`/add-linter`, `/fix-issue`...) are used within this workflow, they do not replace it
 - **Exempt**: the pull requests opened by automation (Renovate, Dependabot, the auto-update and native locks workflows), as it can not follow the workflow, and the CI fixes pushed on them
 

@@ -106,7 +106,7 @@ BASE_BRANCH="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
 git push -u origin "$HEAD_BRANCH"
 ```
 
-Pass `--base` and `--head` explicitly so `gh` never prompts and never picks the wrong target (especially with forks):
+Pass `--base` and `--head` explicitly so `gh` never prompts and never picks the wrong target. From a fork, use the options given in Phase 3 of `/implement` instead:
 
 ```bash
 gh pr create --base "$BASE_BRANCH" --head "$HEAD_BRANCH" --title "<title>" --body "$(cat <<'EOF'

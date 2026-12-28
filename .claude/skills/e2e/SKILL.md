@@ -102,7 +102,7 @@ For each root cause:
 
 1. **Issue**: search the open **and** closed issues and pull requests of `oxsecurity/megalinter`. If an issue exists, use it. Otherwise create one: the versions, a minimal reproduction, the expected and actual results, and the link to the job. No secret, no local path, no personal detail
 2. **Choice to make**: when the cause is unclear or the fix is a choice between behaviors, leave the issue and ask the user. Read **Expected behaviors** in `scenarios.md` first: a surprising result can be intended
-3. **Pull request already open**: list the ones that mention the issue, and search the open ones by keywords. If one is open, do not write another: have a sub-agent review it with `/code-review <number>`, and give its findings to the user. Never push on its branch, post nothing on it
+3. **Pull request already open**: list the ones that mention the issue, and search the open ones by keywords. A mention is not a fix: read their description and diff. If an open one fixes the issue, do not write another: have a sub-agent review it with `/code-review <number>`, and give its findings to the user. Never push on its branch, post nothing on it
 
    ```bash
    gh api --paginate repos/oxsecurity/megalinter/issues/<issue>/timeline --jq '.[] | select(.event == "cross-referenced") | .source.issue | select(.pull_request) | "\(.number) \(.state) \(.title)"'
@@ -110,14 +110,15 @@ For each root cause:
 
 4. **Fix**: launch one sub-agent by issue (`Agent` tool, `general-purpose`, `isolation: "worktree"`). Write in its prompt:
    - Create the branch from an up to date `origin/main`, and work only in its own worktree
-   - Read `.claude/skills/analyze/SKILL.md`, `.claude/skills/design/SKILL.md` and `.claude/skills/implement/SKILL.md`, which the Skill tool can not call, and follow every phase, in this order. Put `Fixes #<issue>` in the description of the pull request, and never merge it
+   - Its worktree has no `.venv`: activate the one of the main checkout, build with `bash build.sh` in place of `make megalinter-build`, and run any other Python script with `PYTHONPATH` set to the worktree. Without it, the scripts silently use the sources and the descriptors of the main checkout
+   - Read `.claude/skills/analyze/SKILL.md`, `.claude/skills/design/SKILL.md` and `.claude/skills/implement/SKILL.md`, which the Skill tool can not call, and follow every phase, in this order, without stopping after the design. Put `Fixes #<issue>` in the description of the pull request, and never merge it
    - It can not ask questions: it takes the option that suits the issue and the conventions best, and lists it under "Decisions to review" in the description. If it finds a choice between behaviors, it stops and reports it, and you ask the user
    - The permission of `/e2e` to run linters on this computer is not for it: CI runs them
    - Heavy commands (build, big `pytest` run, `npm ci`) run **one at a time** on the computer, yours included, behind this lock. A killed command leaves the lock: remove it once nothing heavy runs
 
      ```bash
      LOCK="${TMPDIR:-/tmp}/megalinter-e2e-heavy.lock"
-     until mkdir "$LOCK" 2>/dev/null; do sleep 15; done; <command>; rmdir "$LOCK"
+     until mkdir "$LOCK" 2>/dev/null; do sleep 15; done; (trap 'rmdir "$LOCK"' EXIT; <command>)
      ```
 
 5. **Follow-up**: check the state of each pull request yourself, and give the user the links of the issues and pull requests, with the decisions to review
