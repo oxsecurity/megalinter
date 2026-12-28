@@ -51,6 +51,8 @@ ESLINT10_NOTIFICATION_TEMPLATE = (
 
 
 class EslintLinter(Linter):
+    adds_project_exclude_arguments = True
+
     def __init__(self, params=None, linter_config=None):
         super().__init__(params, linter_config)
         # The descriptor's active_only_if_file_found lists both flat (v10-native)

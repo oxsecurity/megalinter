@@ -10,6 +10,8 @@ from megalinter import Linter, config, utils
 
 
 class TruffleHogLinter(Linter):
+    adds_project_exclude_arguments = True
+
     # Build the CLI command to call to lint a file
     def build_lint_command(self, file=None):
         cmd = super().build_lint_command(file)

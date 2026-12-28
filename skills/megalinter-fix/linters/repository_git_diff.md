@@ -10,7 +10,7 @@
   - `DISABLE_LINTERS`: add `REPOSITORY_GIT_DIFF` to fully disable this linter
   - `REPOSITORY_GIT_DIFF_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `REPOSITORY_GIT_DIFF_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `REPOSITORY_GIT_DIFF_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `REPOSITORY_GIT_DIFF_FILTER_REGEX_EXCLUDE` and `ADDITIONAL_EXCLUDED_DIRECTORIES` are **ignored**: git_diff runs in `project` mode. Files can only be excluded with its own options, if it has any
   - `REPOSITORY_GIT_DIFF_ARGUMENTS`: additional CLI arguments for the linter
 <!-- generated-descriptor-info-end -->
 

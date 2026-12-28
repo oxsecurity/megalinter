@@ -7,6 +7,8 @@ from megalinter import Linter
 
 
 class LuacheckLinter(Linter):
+    adds_project_exclude_arguments = True
+
     def build_lint_command(self, file=None):
         cmd = super().build_lint_command(file)
 

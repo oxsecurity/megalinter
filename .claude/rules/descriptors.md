@@ -124,6 +124,8 @@ The config key is read from the config resolved by MegaLinter, else the one the 
 2. Flag taking an ignore FILE → `..._exclude_ignore_file_*` (generated in the report folder, merged with seeds).
 3. Anything needing a generated/merged CONFIG (yamllint extends, rubocop inherit_from, phpstan includes, TOML/PHP configs…) → override `manage_excluded_directories_config(cmd)` in the linter class. It is called only in project mode when forwarding is active (single gate: `is_project_exclude_forwarding_active`, overridable via `FORWARD_EXCLUDED_DIRECTORIES` / `<LINTER_KEY>_FORWARD_EXCLUDED_DIRECTORIES`). Use the base helpers `find_cli_argument_value_index`, `replace_or_append_cli_argument`, `write_report_generated_file`, `read_workspace_file_lines`, and call `log_project_exclude_forwarding` so the action shows in the console log.
 
+A linter class that adds the excluded directories by itself in `build_lint_command`, with none of these mechanisms, sets `adds_project_exclude_arguments = True`. `has_project_exclude_forwarding()` reads all of them: the `[Filters]` notice of an ignored `<LINTER_KEY>_FILTER_REGEX_EXCLUDE` and the fix guides of the agent skills rely on it to say whether folders can be excluded.
+
 Rules and known traps (each was hit for real — verify against official docs/source before filling anything):
 
 - Only a **CLI flag** qualifies for mechanism 1. An ignore-file flag is mechanism 2; a rule/check-disabling flag never qualifies (perlcritic/rubocop `--exclude` are RULES).
