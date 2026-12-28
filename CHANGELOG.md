@@ -506,6 +506,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [biome](https://biomejs.dev) from 2.6.10 to **2.6.11** on 2026-12-26
   - [stylua](https://github.com/JohnnyMorganz/StyLua) from 2.6.0 to **2.7.0** on 2026-12-27
   - [psalm](https://psalm.dev) from Psalm.7.37.0@ to **Psalm.7.38.0@** on 2026-12-27
+  - [roslynator](https://github.com/dotnet/Roslynator) from 1.0.1.0 to **1.0.2.0** on 2026-12-28
+  - [snakefmt](https://github.com/snakemake/snakefmt) from 2.1.0 to **2.1.1** on 2026-12-28
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
