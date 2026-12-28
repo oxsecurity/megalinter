@@ -87,6 +87,12 @@ class Linter:
     windows_batches: tuple[tuple[int, str], ...] = ()
     # Token variables removed from the linter environment when MegaLinter hides them
     hidden_token_variables: tuple[str, ...] = GITHUB_TOKEN_VARIABLES
+    # Linter classes adding the excluded directories to the command by themselves,
+    # without a descriptor property nor manage_excluded_directories_config
+    adds_project_exclude_arguments = False
+    # Set when a command is built without the excluded directories, as an argument or
+    # a configuration of the user can not be combined with them
+    project_exclude_forwarding_skipped = False
     # SARIF levels counted as errors when the linter fails
     cli_lint_errors_levels: tuple[str, ...] | list[str] = (sarif_builder.LEVEL_ERROR,)
 
@@ -1258,6 +1264,8 @@ class Linter:
             # Lint all workspace in one command
             return_code, stdout = self.process_linter()
             self.stdout = stdout
+            if self.cli_lint_mode == "project":
+                self.log_ignored_file_filters()
             # Count warnings regardless of return code
             self.total_number_warnings += sum(
                 self.get_total_number_warnings(output)
@@ -2672,14 +2680,70 @@ class Linter:
 
     # True when the linter has a way to receive excluded directories: a
     # descriptor-declared argument or ignore file, or a custom class hooking
-    # into the forwarding. A plain Linter with neither can not forward
-    # anything, so the workspace lookup is not even computed for it
+    # into the forwarding. A linter with neither can not forward anything, so
+    # the workspace lookup is not even computed for it
     def has_project_exclude_forwarding(self):
         return (
             self.cli_lint_mode_project_exclude_arg_name is not None
             or self.cli_lint_mode_project_exclude_ignore_file_arg_name is not None
-            or type(self) is not Linter
+            or self.adds_project_exclude_arguments
+            or type(self).manage_excluded_directories_config
+            is not Linter.manage_excluded_directories_config
         )
+
+    # A project-mode linter finds the files to lint by itself: its include filter
+    # is never applied, and its exclude filter only through the whole folders that
+    # are forwarded. The filters of the descriptor and of the whole run are not
+    # checked, as they also apply to other linters
+    def log_ignored_file_filters(self):
+        include_var = f"{self.name}_FILTER_REGEX_INCLUDE"
+        if utils.normalize_regex_filter(config.get(self.request_id, include_var, None)):
+            self.log_ignored_file_filter(
+                f"{include_var} is ignored",
+                f"Select the files in the configuration of {self.linter_name}",
+            )
+        exclude_regexes = utils.normalize_regex_filter(self.filter_regex_exclude_linter)
+        if len(exclude_regexes) == 0:
+            return
+        exclude_var = f"{self.name}_FILTER_REGEX_EXCLUDE"
+        advice = f"Exclude the files in the configuration of {self.linter_name}"
+        if (
+            not self.has_project_exclude_forwarding()
+            or not self.is_project_exclude_forwarding_active()
+            or self.has_project_exclude_conflicting_args(self.cli_lint_user_args)
+            or self.project_exclude_forwarding_skipped
+        ):
+            self.log_ignored_file_filter(f"{exclude_var} is ignored", advice)
+            return
+        directories = self.get_project_exclude_directories()
+        if not any(
+            utils.is_regex_excluding_more_than_directories(regex, directories)
+            for regex in exclude_regexes
+        ):
+            return
+        applied = {
+            candidate: None
+            for regex in exclude_regexes
+            for candidate in utils.extract_dir_candidates_from_regex(regex)
+            if candidate in directories
+        }
+        self.log_ignored_file_filter(
+            (
+                f"{exclude_var} is applied only to the folders {', '.join(applied)}"
+                if len(applied) > 0
+                else f"{exclude_var} is ignored"
+            ),
+            f"{advice}. Only whole folders can be excluded with this variable "
+            "(ex: web/dist/)",
+        )
+
+    def log_ignored_file_filter(self, problem, advice):
+        message = (
+            f"{problem}: {self.linter_name} runs in project mode and finds the files "
+            f"to lint by itself. {advice}"
+        )
+        self.log_linter_notice(f"⚠️ [Filters] {message}")
+        self.tips.append({"category": "configuration", "message": message})
 
     # {{DIR}} is a bare directory name, matched by the tool at any nesting
     # level. A template that can not do that receives workspace-relative paths
@@ -2792,6 +2856,7 @@ class Linter:
         if len(self.get_project_exclude_directories()) == 0:
             return []
         if arg_name in cmd:
+            self.project_exclude_forwarding_skipped = True
             return []
         seed_lines = []
         for seed_file in self.cli_lint_mode_project_exclude_ignore_file_seed_files:

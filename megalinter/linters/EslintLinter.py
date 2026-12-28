@@ -51,6 +51,8 @@ ESLINT10_NOTIFICATION_TEMPLATE = (
 
 
 class EslintLinter(Linter):
+    adds_project_exclude_arguments = True
+
     def __init__(self, params=None, linter_config=None):
         super().__init__(params, linter_config)
         # The descriptor's active_only_if_file_found lists both flat (v10-native)
@@ -177,11 +179,12 @@ class EslintLinter(Linter):
         # Forward excluded directories in project mode through --ignore-pattern.
         # The --no-ignore stripping below then re-enables ignore processing;
         # ESLint default ignores (node_modules, .git) stay active in all cases
-        if (
+        if "--ignore-pattern" in cmd:
+            self.project_exclude_forwarding_skipped = True
+        elif (
             self.cli_lint_mode == "project"
             and self.is_project_exclude_forwarding_active()
             and len(self.get_project_exclude_directories()) > 0
-            and "--ignore-pattern" not in cmd
         ):
             for excluded_dir in self.get_project_exclude_directories():
                 cmd += ["--ignore-pattern", f"**/{excluded_dir}/**"]

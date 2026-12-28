@@ -13,7 +13,7 @@
   - `DISABLE_LINTERS`: add `REPOSITORY_DEVSKIM` to fully disable this linter
   - `REPOSITORY_DEVSKIM_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `REPOSITORY_DEVSKIM_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `REPOSITORY_DEVSKIM_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `REPOSITORY_DEVSKIM_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). devskim runs in `project` mode, where a regex matching files is ignored: exclude files with the options of devskim itself (`.devskim.json`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `REPOSITORY_DEVSKIM_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `REPOSITORY_DEVSKIM_ERROR_RULES_NOT_FOUND`

@@ -14,7 +14,7 @@
   - `DISABLE_LINTERS`: add `COPYPASTE_JSCPD` to fully disable this linter
   - `COPYPASTE_JSCPD_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `COPYPASTE_JSCPD_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `COPYPASTE_JSCPD_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `COPYPASTE_JSCPD_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). jscpd runs in `project` mode, where a regex matching files is ignored: exclude files with the options of jscpd itself (`.jscpd.json`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `COPYPASTE_JSCPD_ARGUMENTS`: additional CLI arguments for the linter
 <!-- generated-descriptor-info-end -->
 
@@ -66,4 +66,4 @@ Raising `minLines`/`minTokens` filters out small incidental repetitions; use `ig
 - A few similar lines repeated two or three times: a premature abstraction is often worse than the duplication itself.
 - Cross-language or cross-format duplication (e.g. the same constants in a JS file and a YAML config) that cannot share code.
 - Generated or scaffolded files (snapshots, migrations, framework boilerplate) that will be regenerated anyway — exclude them with `ignore` globs.
-- Prefer targeted inline ignores or `.jscpd.json` excludes; MegaLinter-level tuning (`COPYPASTE_JSCPD_FILTER_REGEX_EXCLUDE`, `DISABLE_LINTERS`) is a last resort.
+- Prefer targeted inline ignores or `.jscpd.json` excludes; MegaLinter-level tuning (`COPYPASTE_JSCPD_DISABLE_ERRORS`, `DISABLE_LINTERS`) is a last resort.

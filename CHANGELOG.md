@@ -142,6 +142,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Files analyzed**
     - `VALIDATE_ALL_CODEBASE: false` now lints changed files with non-ASCII names, or in a `DEFAULT_WORKSPACE` folder ([#10125](https://github.com/oxsecurity/megalinter/issues/10125))
     - `FILTER_REGEX_EXCLUDE` no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)
+    - A **`<LINTER_KEY>_FILTER_REGEX_EXCLUDE`** or `_FILTER_REGEX_INCLUDE` that a linter in `project` mode ignores is now reported in its log: exclude files in the configuration of the linter, see [Filter linted files](https://megalinter.io/latest/config-filtering/#linters-running-in-project-mode) ([#10237](https://github.com/oxsecurity/megalinter/issues/10237))
     - osv-scanner skips nested excluded directories ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
     - Broken symbolic links are ignored instead of failing linters ([#10137](https://github.com/oxsecurity/megalinter/issues/10137))
     - **JSON Kubernetes manifests** are now linted by kubeconform, no longer silently skipped. Errors in them can now fail your run
@@ -233,6 +234,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **megalinter-setup** can create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own tool or rules, and tests it
   - **megalinter-setup** upgrades to the **latest** MegaLinter even with an older runner on your machine, applies the **breaking changes** that concern your repository, and updates `NATIVE_VERSION` and the native hooks
   - **megalinter-fix** can make MegaLinter **pass today and pay the errors back later**, during setup only, never for security linters nor by raising a limit of a linter's own configuration ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
+  - **megalinter-fix** no longer proposes `<LINTER_KEY>_FILTER_REGEX_EXCLUDE` to exclude files from linters that ignore it, such as devskim or trivy: it uses their own configuration ([#10237](https://github.com/oxsecurity/megalinter/issues/10237))
   - **megalinter-check** lints natively when `NATIVE_LINTERS` is set, re-checks fixes in one fast run, and tells you when an error threshold can go down
   - **megalinter-check** no longer force-pushes after a MegaLinter fix commit
   - **megalinter-check** tells you which linters the **git hooks skipped** because the repository is not approved, and leaves the approval to you ([#10208](https://github.com/oxsecurity/megalinter/issues/10208))

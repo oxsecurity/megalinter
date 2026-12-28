@@ -197,6 +197,7 @@ class BetterleaksLinter(Linter):
             and 1 + count_config_extends(extend_path, self.workspace)
             > MAX_CONFIG_EXTENDS
         ):
+            self.project_exclude_forwarding_skipped = True
             self.log_project_exclude_forwarding(
                 "EXCLUDED_DIRECTORIES and .git are not forwarded to "
                 f"{self.linter_name}: "

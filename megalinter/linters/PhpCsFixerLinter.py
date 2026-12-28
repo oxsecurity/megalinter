@@ -40,6 +40,7 @@ class PhpCsFixerLinter(Linter):
     def manage_excluded_directories_config(self, cmd):
         config_index = self.find_cli_argument_value_index(cmd, ("--config",))
         if config_index is None:
+            self.project_exclude_forwarding_skipped = True
             return cmd
         included_config = cmd[config_index].replace("\\", "/")
         exclude_dirs = ", ".join(
