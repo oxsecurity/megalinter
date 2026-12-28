@@ -5,6 +5,7 @@ to scan, which is a success. The outputs are the ones of osv-scanner 2.3.8 (Dock
 and 2.7.1 (native mode), called with --allow-no-lockfiles.
 """
 
+# cspell:ignore packagelockjson
 import json
 import os
 import tempfile
@@ -40,35 +41,35 @@ UNREADABLE_LOCK_FILE_LOG = (
 class OsvScannerLinterTest(unittest.TestCase):
     def setUp(self):
         self.request_id = str(uuid.uuid1())
+        self.workspace = self.enterContext(tempfile.TemporaryDirectory())
+        config.set_config(self.request_id, {"default_workspace": self.workspace})
         self.addCleanup(config.delete, self.request_id)
-        temp_dir = tempfile.TemporaryDirectory()
-        self.addCleanup(temp_dir.cleanup)
-        self.workspace = temp_dir.name
 
     def run_linter(self, return_code, output, output_sarif):
-        config.set_config(self.request_id, {"default_workspace": self.workspace})
         report_folder = os.path.join(self.workspace, "megalinter-reports")
-        os.makedirs(os.path.join(report_folder, "sarif"))
-        linter = linter_factory.build_linter(
-            "REPOSITORY",
-            "osv-scanner",
-            {
-                "default_linter_activation": True,
-                "enable_descriptors": [],
-                "enable_linters": [],
-                "disable_descriptors": [],
-                "disable_linters": [],
-                "disable_errors_linters": [],
-                "github_workspace": self.workspace,
-                "workspace": self.workspace,
-                "linter_rules_path": self.workspace,
-                "default_rules_location": utils.get_default_rules_location(),
-                "report_folder": report_folder,
-                "output_sarif": output_sarif,
-                "post_linter_status": False,
-                "request_id": self.request_id,
-            },
+        os.makedirs(os.path.join(report_folder, "sarif"), exist_ok=True)
+        no_selection = dict.fromkeys(
+            [
+                "enable_descriptors",
+                "enable_linters",
+                "disable_descriptors",
+                "disable_linters",
+                "disable_errors_linters",
+            ],
+            [],
         )
+        params = {
+            **no_selection,
+            "request_id": self.request_id,
+            "default_linter_activation": True,
+            "workspace": self.workspace,
+            "github_workspace": self.workspace,
+            "default_rules_location": utils.get_default_rules_location(),
+            "report_folder": report_folder,
+            "output_sarif": output_sarif,
+            "post_linter_status": False,
+        }
+        linter = linter_factory.build_linter("REPOSITORY", "osv-scanner", params)
         linter.master = SimpleNamespace(
             active_linters=[linter],
             all_diff_files=[],
@@ -119,7 +120,6 @@ class OsvScannerLinterTest(unittest.TestCase):
             (True, UNREADABLE_LOCK_FILE_LOG + EMPTY_SARIF),
         ):
             with self.subTest(output_sarif=output_sarif):
-                self.workspace = tempfile.mkdtemp(dir=self.workspace)
                 linter = self.run_linter(127, output, output_sarif)
                 self.assertEqual("error", linter.status)
                 self.assertEqual(1, linter.total_number_errors)
