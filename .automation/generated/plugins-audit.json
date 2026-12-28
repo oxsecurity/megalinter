@@ -1003,7 +1003,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN GLSEC_VERSION=1.32.0 && \\\n    case \"$(uname -m)\" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo \"glsec: unsupported architecture $(uname -m)\" >&2 && exit 1 ;; esac && \\\n    GLSEC_ASSET=\"glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz\" && \\\n    GLSEC_URL=\"https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}\" && \\\n    GLSEC_TMP=\"$(mktemp -d)\" && \\\n    wget -qO \"${GLSEC_TMP}/${GLSEC_ASSET}\" \"${GLSEC_URL}/${GLSEC_ASSET}\" && \\\n    wget -qO \"${GLSEC_TMP}/checksums.txt\" \"${GLSEC_URL}/checksums.txt\" && \\\n    awk -v f=\"${GLSEC_ASSET}\" '$2 == f' \"${GLSEC_TMP}/checksums.txt\" > \"${GLSEC_TMP}/sum\" && \\\n    test -s \"${GLSEC_TMP}/sum\" && \\\n    (cd \"${GLSEC_TMP}\" && sha256sum -c sum) && \\\n    tar -xzf \"${GLSEC_TMP}/${GLSEC_ASSET}\" -C \"${GLSEC_TMP}\" glsec && \\\n    install -m 0755 \"${GLSEC_TMP}/glsec\" /usr/local/bin/glsec && \\\n    rm -rf \"${GLSEC_TMP}\""
+                "RUN GLSEC_VERSION=1.32.1 && \\\n    case \"$(uname -m)\" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo \"glsec: unsupported architecture $(uname -m)\" >&2 && exit 1 ;; esac && \\\n    GLSEC_ASSET=\"glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz\" && \\\n    GLSEC_URL=\"https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}\" && \\\n    GLSEC_TMP=\"$(mktemp -d)\" && \\\n    wget -qO \"${GLSEC_TMP}/${GLSEC_ASSET}\" \"${GLSEC_URL}/${GLSEC_ASSET}\" && \\\n    wget -qO \"${GLSEC_TMP}/checksums.txt\" \"${GLSEC_URL}/checksums.txt\" && \\\n    awk -v f=\"${GLSEC_ASSET}\" '$2 == f' \"${GLSEC_TMP}/checksums.txt\" > \"${GLSEC_TMP}/sum\" && \\\n    test -s \"${GLSEC_TMP}/sum\" && \\\n    (cd \"${GLSEC_TMP}\" && sha256sum -c sum) && \\\n    tar -xzf \"${GLSEC_TMP}/${GLSEC_ASSET}\" -C \"${GLSEC_TMP}\" glsec && \\\n    install -m 0755 \"${GLSEC_TMP}/glsec\" /usr/local/bin/glsec && \\\n    rm -rf \"${GLSEC_TMP}\""
               ]
             },
             "linter_name": "glsec",
@@ -1028,7 +1028,7 @@
         ]
       },
       "descriptor_id": "GITLAB",
-      "descriptor_sha256": "76ba38d6e175c14fcbcd702b9a38fa00515213d3f098ef85ddb92b755d16cec5",
+      "descriptor_sha256": "17aca762d3897da1f6d965449dd7dcfa9273650e8f55c92cb88f5fd071bb77f6",
       "descriptor_url": "https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
@@ -1063,7 +1063,7 @@
       },
       "lock": "none",
       "name": "glsec",
-      "pinned_url": "https://raw.githubusercontent.com/glsec/glsec/f6d29b3450a9927d37053aeb7c6f740e329bf51d/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/glsec/glsec/6f10cf3f682138efea63f7dd584be19afca038e1/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "repository": "glsec/glsec",
       "repository_info": {
@@ -1097,7 +1097,7 @@
         ],
         "install": {
           "dockerfile": [
-            "RUN set -eu; v=0.32.1; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=702eedde87e23f88665973b062ec15d35acb8e39be3c76b56664a9e06eff7c89 ;; \\\n      aarch64) sum=6f54994d8e3f91189484233b1f8fe063181a24c7471035331cbb383c5de05793 ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
+            "RUN set -eu; v=0.33.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=5baf8d905ad900aff3a96b04fe1b902f09872865eb1f1104fc0dc21c511ba3c4 ;; \\\n      aarch64) sum=3f9b67330c63bb1cb4fa46e995a5ba34fb0e07130d6ddba77d23ce52e3b2612a ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
           ]
         },
         "linters": [
@@ -1139,7 +1139,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.32.1"
+                "groovyfmt@0.33.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1198,7 +1198,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.32.1"
+                "groovyfmt@0.33.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1222,7 +1222,7 @@
         ]
       },
       "descriptor_id": "GROOVY",
-      "descriptor_sha256": "900ee6d8e5a56d338e904bf472904e2e7f819b726c403623cc4638c32721f53f",
+      "descriptor_sha256": "792d29588163de57fdfe64c18192a236012c5f4affebf01e73263ced87ba9d1c",
       "descriptor_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
@@ -1284,7 +1284,7 @@
       },
       "lock": "none",
       "name": "groovyfmt",
-      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/9022441f0c9ed59ce58da3859ec57fb87cf91028/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/44007cf6b555bcafbd089620e46c3c5359971435/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "repository": "costajohnt/groovyfmt",
       "repository_info": {

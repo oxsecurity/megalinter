@@ -53,7 +53,7 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/glsec/glsec/f6d29b3450a9927d37053aeb7c6f740e329bf51d/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/glsec/glsec/6f10cf3f682138efea63f7dd584be19afca038e1/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml
 ```
 
 This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
@@ -119,7 +119,7 @@ glsec .gitlab-ci.yml deploy.gitlab-ci.yml
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN GLSEC_VERSION=1.32.0 && \
+RUN GLSEC_VERSION=1.32.1 && \
     case "$(uname -m)" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo "glsec: unsupported architecture $(uname -m)" >&2 && exit 1 ;; esac && \
     GLSEC_ASSET="glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz" && \
     GLSEC_URL="https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}" && \
