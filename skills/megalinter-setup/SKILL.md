@@ -213,7 +213,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
    See <https://megalinter.io/beta/install-native/#pre-commit-hook>.
 
-Requirements: `uv` and Node.js, plus Git Bash on Windows. Linters run with the user's privileges: native mode is for repositories the user trusts, and `--trust-repo-commands` is never passed on your own initiative.
+Requirements: `uv` and Node.js, plus Git Bash on Windows. Linters run with the user's privileges: native mode is for repositories the user trusts, and `--trust-repo-commands` and `--always-approve-repo` are never passed on your own initiative.
 
 ## 4. Install or refresh the MegaLinter sub-agents (if your platform supports them)
 
