@@ -14,7 +14,7 @@
   - `DISABLE_LINTERS`: add `REPOSITORY_TRIVY` to fully disable this linter
   - `REPOSITORY_TRIVY_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `REPOSITORY_TRIVY_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `REPOSITORY_TRIVY_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `REPOSITORY_TRIVY_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). trivy runs in `project` mode, where a regex matching files is ignored: exclude files with the options of trivy itself (`trivy.yaml`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `REPOSITORY_TRIVY_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `REPOSITORY_TRIVY_ERROR_TOOMANYREQUESTS`

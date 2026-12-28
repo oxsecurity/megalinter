@@ -15,7 +15,17 @@ Examples:
 - Don't lint files inside test and example folders: `FILTER_REGEX_EXCLUDE: (test/|examples/)`
 - Don't lint javascript files inside test folder: `FILTER_REGEX_EXCLUDE: (test/.*\.js)`
 
-Warning: Not applicable with linters using CLI lint mode `project` ([see details](config-cli-lint-mode.md)).
+## Linters running in project mode
+
+Linters using the CLI lint mode `project` ([see details](config-cli-lint-mode.md)) find the files to lint by themselves, so these filters do not select their files:
+
+- `FILTER_REGEX_INCLUDE` is ignored
+- `FILTER_REGEX_EXCLUDE` only excludes **whole folders**, written with a final `/` (ex: `(web/dist/|web/vendor/)`), when MegaLinter can forward them to the linter. A regular expression matching files is ignored
+- To exclude a file, use the configuration of the linter itself: see its documentation page
+
+When `<LINTER_KEY>_FILTER_REGEX_INCLUDE` or `<LINTER_KEY>_FILTER_REGEX_EXCLUDE` is ignored, a `[Filters]` line in the log of the linter says so.
+
+## Exclude folders by name
 
 You can also use variable **ADDITIONAL_EXCLUDED_DIRECTORIES** to add more excluded directories
 

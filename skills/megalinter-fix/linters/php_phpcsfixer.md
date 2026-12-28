@@ -15,7 +15,7 @@
   - `DISABLE_LINTERS`: add `PHP_PHPCSFIXER` to fully disable this linter
   - `PHP_PHPCSFIXER_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `PHP_PHPCSFIXER_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `PHP_PHPCSFIXER_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `PHP_PHPCSFIXER_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). php-cs-fixer runs in `project` mode, where a regex matching files is ignored: exclude files with the options of php-cs-fixer itself (`.php-cs-fixer.dist.php`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `PHP_PHPCSFIXER_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `PHP_PHPCSFIXER_ERROR_MEMORY_EXHAUSTED`
@@ -76,4 +76,4 @@ return (new PhpCsFixer\Config())
 - A rule from an enabled set (e.g. `@PhpCsFixer`) that conflicts with a deliberate team convention — set that single rule to `false` rather than dropping the whole set.
 - Legacy files where the auto-fix diff would be huge and obscure real changes in review — file-level `@php-cs-fixer-ignore` or `notPath` until the file is refactored.
 - Experimental inline ignores breaking after an upgrade (the annotation API is experimental) — prefer configuration-level exclusions for long-lived suppressions.
-- Disabling at the MegaLinter level (`DISABLE_LINTERS`, `PHP_PHPCSFIXER_DISABLE_ERRORS`, `PHP_PHPCSFIXER_FILTER_REGEX_EXCLUDE`) is the last resort, only when the tool itself cannot be configured to behave as needed.
+- Disabling at the MegaLinter level (`DISABLE_LINTERS`, `PHP_PHPCSFIXER_DISABLE_ERRORS`) is the last resort, only when the tool itself cannot be configured to behave as needed.

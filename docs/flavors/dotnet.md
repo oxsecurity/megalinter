@@ -10,7 +10,7 @@ Optimized for C, C++, C# or VB based projects
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/dotnet@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/dotnet@beta**
 
 - Docker images:
 

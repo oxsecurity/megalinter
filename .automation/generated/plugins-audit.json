@@ -944,6 +944,227 @@
       "required_missing": [],
       "status": "incomplete"
     },
+    "groovyfmt": {
+      "changed_at": "2026-12-28",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "GROOVY",
+        "descriptor_type": "language",
+        "file_extensions": [
+          ".groovy",
+          ".gvy",
+          ".gradle"
+        ],
+        "file_names_regex": [
+          "Jenkinsfile"
+        ],
+        "install": {
+          "dockerfile": [
+            "RUN set -eu; v=0.32.1; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=702eedde87e23f88665973b062ec15d35acb8e39be3c76b56664a9e06eff7c89 ;; \\\n      aarch64) sum=6f54994d8e3f91189484233b1f8fe063181a24c7471035331cbb383c5de05793 ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
+          ]
+        },
+        "linters": [
+          {
+            "can_output_sarif": true,
+            "cli_lint_errors_count": "regex_count",
+            "cli_lint_errors_regex": "(?m)^.+?:\\d+:\\d+: [A-Z][A-Za-z0-9]+: ",
+            "cli_lint_extra_args": [
+              "--lint"
+            ],
+            "cli_lint_fix_arg_name": "--fix",
+            "cli_lint_mode": "list_of_files",
+            "cli_sarif_args": [
+              "--output-format",
+              "sarif"
+            ],
+            "examples": [
+              "groovyfmt --lint Jenkinsfile build.gradle",
+              "groovyfmt --lint --fix Jenkinsfile build.gradle"
+            ],
+            "ide": {
+              "vscode": [
+                {
+                  "name": "groovyfmt",
+                  "url": "https://marketplace.visualstudio.com/items?itemName=groovyfmt.groovyfmt"
+                }
+              ]
+            },
+            "linter_name": "groovyfmt",
+            "linter_repo": "https://github.com/costajohnt/groovyfmt",
+            "linter_rules_configuration_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/configuration.md",
+            "linter_rules_ignore_config_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/configuration.md#exclude",
+            "linter_rules_inline_disable_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/lint.md#suppressing-reports",
+            "linter_rules_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/lint.md#rules",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 5,
+            "linter_text": "**groovyfmt --lint** finds likely mistakes in Groovy code, Gradle build scripts and Jenkinsfiles, without a JVM. `APPLY_FIXES` applies the fixes of its fixable rules.\n\nA file it can't parse is skipped and does not fail the run. Nextflow files (`.nf`) are not supported.",
+            "linter_url": "https://github.com/costajohnt/groovyfmt",
+            "native_install": {
+              "method": "npm",
+              "packages": [
+                "groovyfmt@0.32.1"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "node"
+                }
+              ]
+            },
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          },
+          {
+            "can_output_sarif": true,
+            "cli_lint_errors_count": "regex_count",
+            "cli_lint_errors_regex": "(?m)^--- a/",
+            "cli_lint_extra_args": [
+              "--check",
+              "--diff"
+            ],
+            "cli_lint_fix_remove_args": [
+              "--check",
+              "--diff"
+            ],
+            "cli_lint_mode": "list_of_files",
+            "examples": [
+              "groovyfmt --check --diff Jenkinsfile build.gradle",
+              "groovyfmt Jenkinsfile build.gradle"
+            ],
+            "ide": {
+              "vscode": [
+                {
+                  "name": "groovyfmt",
+                  "url": "https://marketplace.visualstudio.com/items?itemName=groovyfmt.groovyfmt"
+                }
+              ]
+            },
+            "is_formatter": true,
+            "linter_name": "groovyfmt",
+            "linter_repo": "https://github.com/costajohnt/groovyfmt",
+            "linter_rules_configuration_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/configuration.md",
+            "linter_rules_ignore_config_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/configuration.md#exclude",
+            "linter_rules_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/formatting.md",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 5,
+            "linter_text": "**groovyfmt** formats Groovy code, Gradle build scripts and Jenkinsfiles. By default it changes only whitespace. `APPLY_FIXES` rewrites the files; otherwise it shows the changes as a diff.\n\nA file it can't parse is left alone and does not fail the run. Nextflow files (`.nf`) are not supported.",
+            "linter_url": "https://github.com/costajohnt/groovyfmt",
+            "name": "GROOVY_GROOVYFMT_FORMAT",
+            "native_install": {
+              "method": "npm",
+              "packages": [
+                "groovyfmt@0.32.1"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "node"
+                }
+              ]
+            },
+            "sarif_unified_diff": true,
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          }
+        ]
+      },
+      "descriptor_id": "GROOVY",
+      "descriptor_sha256": "900ee6d8e5a56d338e904bf472904e2e7f819b726c403623cc4638c32721f53f",
+      "descriptor_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "errors": [],
+      "flags": [
+        "new_repository",
+        "moving_url"
+      ],
+      "install_findings": [],
+      "last_success_at": "2026-12-28",
+      "linters": {
+        "GROOVY_GROOVYFMT": {
+          "linter_name": "groovyfmt",
+          "linter_url": "https://github.com/costajohnt/groovyfmt",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "ok",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_icon_png_url",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "native"
+        },
+        "GROOVY_GROOVYFMT_FORMAT": {
+          "linter_name": "groovyfmt",
+          "linter_url": "https://github.com/costajohnt/groovyfmt",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "ok",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_inline_disable_url",
+            "linter_icon_png_url",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "unified_diff"
+        }
+      },
+      "lock": "none",
+      "name": "groovyfmt",
+      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/9022441f0c9ed59ce58da3859ec57fb87cf91028/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "raw_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "repository": "costajohnt/groovyfmt",
+      "repository_info": {
+        "archived": false,
+        "created_at": "2026-11-09",
+        "inactive_since": null,
+        "license": "MIT",
+        "name": "costajohnt/groovyfmt",
+        "owner_created_at": "2015-09-16",
+        "owner_type": "User",
+        "scorecard": false
+      },
+      "required_missing": [],
+      "status": "ok"
+    },
     "j2lint": {
       "changed_at": "2026-12-28",
       "descriptor": {

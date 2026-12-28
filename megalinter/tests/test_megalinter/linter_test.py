@@ -17,6 +17,7 @@ from megalinter import config, linter_factory, utils, utilstest
 from megalinter.Linter import MAX_PROJECT_EXCLUDE_ARG_BYTES, Linter
 from megalinter.linters.JsCpdLinter import JsCpdLinter
 from megalinter.linters.StyleLintLinter import StyleLintLinter
+from megalinter.linters.TruffleHogLinter import TruffleHogLinter
 from megalinter.MegaLinter import Megalinter
 
 
@@ -755,11 +756,17 @@ class LinterTest(unittest.TestCase):
                 self.assertTrue(linter.has_project_exclude_forwarding())
             finally:
                 config.delete(linter.request_id)
-        # A custom linter class always hooks into the forwarding somewhere
-        style_lint = StyleLintLinter.__new__(StyleLintLinter)
-        style_lint.cli_lint_mode_project_exclude_arg_name = None
-        style_lint.cli_lint_mode_project_exclude_ignore_file_arg_name = None
-        self.assertTrue(style_lint.has_project_exclude_forwarding())
+        # A custom linter class counts only when it hooks into the forwarding
+        for linter_class, expected in (
+            (StyleLintLinter, False),
+            (JsCpdLinter, True),
+            (TruffleHogLinter, True),
+        ):
+            with self.subTest(linter_class=linter_class.__name__):
+                custom_linter = linter_class.__new__(linter_class)
+                custom_linter.cli_lint_mode_project_exclude_arg_name = None
+                custom_linter.cli_lint_mode_project_exclude_ignore_file_arg_name = None
+                self.assertIs(expected, custom_linter.has_project_exclude_forwarding())
 
     def test_exclude_arguments_stay_below_the_system_argument_limit(self):
         # One value per located directory can exceed MAX_ARG_STRLEN on a large

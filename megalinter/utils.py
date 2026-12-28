@@ -490,19 +490,38 @@ def is_root_anchored_regex(regex) -> bool:
 # "." is kept as a literal realization since callers verify the candidate's
 # existence on disk anyway.
 def extract_dir_candidates_from_regex(regex: str) -> list[str]:
+    candidates = []
+    for literal in _dir_literals_from_regex(regex):
+        candidate = literal.strip("/") if literal is not None else ""
+        if candidate != "" and candidate not in candidates:
+            candidates.append(candidate)
+    return candidates
+
+
+# True when an exclusion regex also excludes something else than the given
+# directories: a file, or a part of a folder. A folder written with a final "/"
+# that is not in the workspace excludes nothing
+def is_regex_excluding_more_than_directories(regex: str, directories) -> bool:
+    return any(
+        literal is None
+        or (literal.strip("/") not in directories and not literal.endswith("/"))
+        for literal in _dir_literals_from_regex(regex)
+    )
+
+
+# Literal of each alternative of an exclusion regex, or None when it excludes
+# only a part of the files below it
+def _dir_literals_from_regex(regex: str) -> list[Optional[str]]:
     regex = _SEPARATOR_CLASS_REGEX.sub(
         lambda match: "/" if "/" in match.group(1) else match.group(0),
         str(regex).strip(),
     )
-    candidates = []
+    literals: list[Optional[str]] = []
     for alternative in _expand_regex_alternatives(regex):
-        alternative = alternative.lstrip("^")
-        literal, rest = _regex_literal_prefix(alternative)
-        literal = literal.strip("/")
-        if rest in _MATCH_ANYTHING_REMAINDERS and literal != "":
-            if literal not in candidates:
-                candidates.append(literal)
-    return candidates
+        literal, rest = _regex_literal_prefix(alternative.lstrip("^"))
+        is_dir = rest in _MATCH_ANYTHING_REMAINDERS and literal.strip("/") != ""
+        literals.append(literal if is_dir else None)
+    return literals
 
 
 # Character classes made of "/", "\/" and "\\" only: "[/]", "[\/]", "[\\/]", "[/\\]"

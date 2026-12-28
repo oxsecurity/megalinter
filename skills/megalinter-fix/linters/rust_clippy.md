@@ -15,7 +15,7 @@
   - `DISABLE_LINTERS`: add `RUST_CLIPPY` to fully disable this linter
   - `RUST_CLIPPY_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `RUST_CLIPPY_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `RUST_CLIPPY_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `RUST_CLIPPY_FILTER_REGEX_EXCLUDE` and `ADDITIONAL_EXCLUDED_DIRECTORIES` are **ignored**: clippy runs in `project` mode. Files can only be excluded with its own options, if it has any (`.clippy.toml`)
   - `RUST_CLIPPY_ARGUMENTS`: additional CLI arguments for the linter
 <!-- generated-descriptor-info-end -->
 
@@ -59,11 +59,11 @@ To change lint levels project-wide, pass compiler lint flags through extra CLI a
 RUST_CLIPPY_ARGUMENTS: "-- -A clippy::too_many_arguments -W clippy::pedantic"
 ```
 
-Clippy has no ignore-file mechanism; exclude paths (e.g. generated code) with `RUST_CLIPPY_FILTER_REGEX_EXCLUDE` instead.
+Clippy has no ignore-file mechanism, and the MegaLinter file filters are ignored: silence a generated module where it is declared, with `#[allow(clippy::all)] mod generated;`.
 
 ## When disabling is legitimate
 
 - `pedantic` and `nursery` lints are allow-by-default precisely because they are strict or still experimental and prone to false positives — silence them case by case rather than fixing awkwardly.
-- Generated code (e.g. `bindgen`, protobuf, macro output) that you do not own: use a crate- or module-level `#![allow(...)]` or path exclusion.
+- Generated code (e.g. `bindgen`, protobuf, macro output) that you do not own: use a crate- or module-level `#![allow(...)]`.
 - A suggested rewrite would break a public API contract; prefer setting `avoid-breaking-exported-api` in the configuration file over scattering allows.
 - An inline `#[allow]` on the smallest possible scope, ideally with a comment explaining why, is always preferable to disabling `RUST_CLIPPY` at MegaLinter level — that is the last resort.
