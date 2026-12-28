@@ -17088,6 +17088,7 @@
 <li><strong>megalinter-check</strong> lints natively when <code>NATIVE_LINTERS</code> is set, re-checks fixes in one fast run, and tells you when an error threshold can go down</li>
 <li><strong>megalinter-check</strong> no longer force-pushes after a MegaLinter fix commit</li>
 <li><strong>megalinter-check</strong> tells you which linters the <strong>git hooks skipped</strong> because the repository is not approved, and leaves the approval to you (<a href="https://github.com/oxsecurity/megalinter/issues/10208">#10208</a>)</li>
+<li><strong>megalinter-check</strong> no longer says that your <strong>shared configuration was ignored</strong> when you approved the repository with <code>--always-approve-repo</code>, and stops reminding you of this approval at each run (<a href="https://github.com/oxsecurity/megalinter/issues/10256">#10256</a>)</li>
 <li><strong>megalinter-setup</strong> knows how to send the findings to the <strong>GitHub Security tab</strong>: it uploads the merged SARIF report, so the run of <code>main</code> no longer fails with <code>Only 25 runs allowed</code> (<a href="https://github.com/oxsecurity/megalinter/issues/10254">#10254</a>)</li>
 <li>The <strong>documentation links</strong> of the skills open again: agents got a 404 on some of them, and could copy them in your files (<a href="https://github.com/oxsecurity/megalinter/issues/10231">#10231</a>)</li>
 <li>The skills work with <strong>MegaLinter 10.2.0 and every later version</strong>, betas included, except the creation of plugins, which needs v11 or the beta</li>
