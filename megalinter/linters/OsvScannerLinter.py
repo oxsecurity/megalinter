@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
 Use OsvScanner to check for dependency vulnerabilities.
-Treat exit code 128 ("No package sources found") as a clean pass —
-osv-scanner upstream declined to add a --no-fail-if-no-package flag
-(https://github.com/google/osv-scanner/issues/348), so we handle it here.
+A repository without any package source is a success: the descriptor calls
+osv-scanner with --allow-no-lockfiles, and this class tells the user about it.
 """
 
 from megalinter import Linter, config
@@ -13,12 +12,10 @@ class OsvScannerLinter(Linter):
 
     def execute_lint_command(self, command):
         return_code, return_output = super().execute_lint_command(command)
-        if return_code == 128 and "no package sources found" in return_output.lower():
+        if return_code == 0 and "no package sources found" in return_output.lower():
             self.log_linter_notice(
-                "[osv-scanner] No package sources found (exit 128) — "
-                "treating as success (nothing to scan)"
+                "[osv-scanner] No package sources found: nothing to scan"
             )
-            return 0, return_output
         return return_code, return_output
 
     def pre_test(self, test_name):

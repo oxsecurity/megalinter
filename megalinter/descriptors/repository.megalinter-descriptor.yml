@@ -805,6 +805,8 @@ linters:
     cli_lint_extra_args:
       - scan
       - source
+      # A repository without any package source is a success (exit code 0, empty SARIF)
+      - --allow-no-lockfiles
     cli_lint_mode_project_exclude_arg_name: "--experimental-exclude"
     cli_lint_mode_project_exclude_arg_value: "{{DIR_PATH}}"
     cli_lint_mode_project_extra_args_after:
@@ -833,14 +835,6 @@ linters:
             - Temporarily mark the linter as non-blocking by adding to your .mega-linter.yml:
                 DISABLE_ERRORS_LINTERS:
                   - REPOSITORY_OSV_SCANNER
-      - identifier: REPOSITORY_OSV_SCANNER_ERROR_NO_PACKAGE_SOURCES
-        regex: "(?i)no package sources found"
-        message: |-
-          osv-scanner found no lockfiles, manifests, or SBOMs to scan in the repository.
-          This is a configuration/scope issue, not a vulnerability finding.
-          Resolutions:
-            - Verify the repository actually contains a supported lockfile (package-lock.json, go.sum, Gemfile.lock, Pipfile.lock, etc.) at the scanned path.
-            - If this is expected for some sub-projects, disable osv-scanner for the affected paths or mark it non-blocking via `DISABLE_ERRORS_LINTERS`.
       - identifier: REPOSITORY_OSV_SCANNER_ERROR_LOCKFILE_PARSE
         regex: "(?i)failed to parse (lockfile|sbom)"
         message: |-
