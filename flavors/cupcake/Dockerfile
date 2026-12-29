@@ -240,7 +240,7 @@ ARG PIP_RUFF_VERSION=0.17.7
 # renovate: datasource=pypi depName=ty
 ARG PIP_TY_VERSION=1.4.0
 # renovate: datasource=pypi depName=checkov
-ARG PIP_CHECKOV_VERSION=3.4.14
+ARG PIP_CHECKOV_VERSION=3.4.15
 # renovate: datasource=github-tags depName=anchore/grype
 ARG REPOSITORY_GRYPE_VERSION=0.122.1
 # renovate: datasource=github-releases depName=loeffel-io/ls-lint extractVersion=^v(?<version>.+)$
