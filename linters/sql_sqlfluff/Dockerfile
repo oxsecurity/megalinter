@@ -70,7 +70,7 @@ ARG PIP_SQLFLUFF_VERSION=4.6.0
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.17.5
+ARG PIP_VIRTUALENV_VERSION=21.18.1
 #ARG__END
 
 ####################
