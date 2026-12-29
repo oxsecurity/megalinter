@@ -524,6 +524,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [csharpier](https://csharpier.com/) from 1.4.2 to **1.4.3** on 2026-12-28
   - [psalm](https://psalm.dev) from Psalm.7.38.0@ to **Psalm.7.39.0@** on 2026-12-28
   - [checkov](https://www.checkov.io/) from 3.4.14 to **3.4.15** on 2026-12-29
+  - [psalm](https://psalm.dev) from Psalm.7.39.0@ to **Psalm.7.40.0@** on 2026-12-29
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
