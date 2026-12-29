@@ -228,7 +228,7 @@
       "status": "incomplete"
     },
     "cve-lite-cli": {
-      "changed_at": "2026-12-26",
+      "changed_at": "2026-12-29",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors",
@@ -267,7 +267,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN npm install -g --ignore-scripts cve-lite-cli@1.50.0"
+                "RUN npm install -g --ignore-scripts cve-lite-cli@1.51.1"
               ]
             },
             "linter_icon_png_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/assets/logo-with-title-removebg-preview.png",
@@ -303,14 +303,14 @@
         ]
       },
       "descriptor_id": "REPOSITORY",
-      "descriptor_sha256": "2145ad815ee8ecd65493dc3e3a0836f9d5b9cf298457fd55ab522fd732d5dbce",
+      "descriptor_sha256": "fa8617057d30133b28f94ba9cb7d3e9d82bb3fea1af7744371333da3b19975a6",
       "descriptor_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-26",
+      "last_success_at": "2026-12-29",
       "linters": {
         "REPOSITORY_CVE_LITE_CLI": {
           "linter_name": "cve-lite-cli",
@@ -345,7 +345,7 @@
       },
       "lock": "none",
       "name": "cve-lite-cli",
-      "pinned_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/8081f6f9e2c11e8723e5838ed7b9feb177c78321/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/d18101154f24c587e9742636d84cc47cf44af1e0/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
       "repository": "OWASP/cve-lite-cli",
       "repository_info": {
