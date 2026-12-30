@@ -1,47 +1,41 @@
+---
 descriptor_id: VBDOTNET
 descriptor_label: "Visual Basic .NET"
 descriptor_type: language
 descriptor_flavors:
   - dotnet
   - dotnetweb
+  - formatters
 file_extensions:
   - ".vb"
 install:
-  apk:
-    - icu-libs
-    - libcurl
-    - libintl
-    - libssl1.1
-    - libstdc++
-    - lttng-ust-dev
-    - zlib
-    - zlib-dev
   dockerfile:
-    - |
-      RUN wget --tries=5 -q -O dotnet-install.sh https://dot.net/v1/dotnet-install.sh \
-          && chmod +x dotnet-install.sh \
-          && ./dotnet-install.sh --install-dir /usr/share/dotnet -channel 6.0 -version latest
-    - ENV PATH="${PATH}:/root/.dotnet/tools:/usr/share/dotnet"
+    - RUN apk add --no-cache dotnet10-sdk && install -d /usr/local/dotnet-tools
+    - ENV PATH="${PATH}:/usr/local/dotnet-tools"
 linters:
   # DOTNET FORMAT
-  - class: DotnetFormatLinter
+  - extends: dotnet-format
     linter_name: dotnet-format
-    is_formatter: true
     linter_text: |
-      dotnet-format requires a `.sln` or `.vbproj` file to run correctly.
-    linter_url: https://docs.microsoft.com/en-us/dotnet/core/tools/dotnet-format
-    linter_repo: https://github.com/dotnet/format
-    linter_image_url: https://user-images.githubusercontent.com/9797472/61659851-6bbdc880-ac7d-11e9-95f7-d30c7de1a18a.png
-    cli_executable: dotnet
-    cli_lint_extra_args:
-      - "format"
-      - "{{WORKSPACE}}"
+      **dotnet format** is the official .NET code formatter that automatically applies style preferences and static analysis recommendations to enforce consistent formatting across .NET projects.
+
+      **Key Features:**
+
+      - **EditorConfig Integration**: Reads formatting preferences from .editorconfig files or applies sensible defaults
+      - **Comprehensive Formatting**: Handles whitespace, code style, and analyzer rule violations with targeted subcommands
+      - **Multi-Language Support**: Works with C#, Visual Basic .NET, and F# projects within .NET solutions
+      - **Configurable Severity**: Allows filtering by diagnostic severity levels (info, warn, error)
+      - **Selective Processing**: Include/exclude specific files or folders with fine-grained control
+      - **MSBuild Integration**: Seamlessly works with .NET projects and solutions without additional configuration
+
+      **Note**: Requires a `.sln` or `.vbproj` file to run correctly.
+    cli_lint_errors_regex: ".vb\\([0-9]+,[0-9]+\\):\\s(?:warning|error)"
+    cli_lint_mode_project_extra_args_after:
+      - "--include **/*.vb"
       - "--verify-no-changes"
-    cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround to allow fix
-    cli_lint_fix_remove_args:
-      - "--verify-no-changes"
-    cli_help_extra_args:
-      - format
     examples:
-      - "dotnet format {{WORKSPACE}} --verify-no-changes"
-      - "dotnet format {{WORKSPACE}}" # Fix
+      - "dotnet format --verify-no-changes"
+      - "dotnet format Solution.sln --verify-no-changes"
+      - "dotnet format Folder/Solution.sln --verify-no-changes"
+      - "dotnet format Project.vbproj --verify-no-changes"
+      - "dotnet format" # Fix

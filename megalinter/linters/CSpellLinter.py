@@ -3,6 +3,7 @@
 Use cspell to check spell in files
 https://github.com/streetsidesoftware/cspell
 """
+
 import json
 import logging
 import os
@@ -11,6 +12,7 @@ import uuid
 
 from megalinter import Linter, config, utils
 from megalinter.constants import DEFAULT_REPORT_FOLDER_NAME
+from megalinter.sarif_builder import to_sarif_uri
 
 
 class CSpellLinter(Linter):
@@ -47,18 +49,41 @@ class CSpellLinter(Linter):
                     f.write(file_names_txt)
                 self.files += [self.temp_file_name]
             except Exception as e:
-                logging.info(
+                self.log_linter_notice(
                     "[cspell] Unable to check file names on a readonly workspace: "
                     + str(e)
                 )
+
         return super().build_lint_command(file)
 
-    # Remove temp file with file names if existing
+    def convert_output_to_sarif(self, return_stdout):
+        sarif_log = super().convert_output_to_sarif(return_stdout)
+        if self.temp_file_name is not None:
+            # The temp file with the file names is the last of the files
+            remap_file_names_results(
+                sarif_log,
+                os.path.basename(self.temp_file_name),
+                self.files[:-1],
+                self.workspace,
+            )
+        return sarif_log
+
     def execute_lint_command(self, command):
-        res = super().execute_lint_command(command)
+        return_code, return_stdout = super().execute_lint_command(command)
+        # Filter out progress lines that don't contain spelling errors
+        if return_stdout:
+            lines = return_stdout.split("\n")
+            filtered_lines = []
+            for line in lines:
+                # Skip lines that match the pattern "XXX/XXX filename" but don't contain "Unknown word"
+                if re.match(r"^\s*\d+/\d+\s+\S+", line) and "Unknown word" not in line:
+                    continue
+                filtered_lines.append(line)
+            return_stdout = "\n".join(filtered_lines)
+        # Remove temp file with file names if existing
         if self.temp_file_name is not None:
             os.remove(self.temp_file_name)
-        return res
+        return return_code, return_stdout
 
     # Provide additional details in text reporter logs
     # noinspection PyMethodMayBeStatic
@@ -106,7 +131,7 @@ Of course, please correct real typos before :)
         if cspell_config_file is not None and os.path.isfile(cspell_config_file):
             try:
                 with open(cspell_config_file, "r", encoding="utf-8") as json_file:
-                    data = json.load(json_file)
+                    data = json.loads(utils.strip_jsonc(json_file.read()))
             except ValueError:
                 logging.error(
                     f"[cspell] ERROR: Unable to parse {cspell_config_file} JSON data"
@@ -137,7 +162,27 @@ Of course, please correct real typos before :)
         )
         return additional_report.splitlines()
 
-    def pre_test(self):
+    def pre_test(self, test_name):
         config.set_value(
             self.request_id, "SPELL_CSPELL_FILE_EXTENSIONS", [".js", ".md"]
         )
+
+
+# A misspelling in the temp file of file names (one file per line) is a misspelling
+# in the name of the file at the same line
+def remap_file_names_results(sarif_log, temp_file_name, files, workspace):
+    for run in sarif_log.runs:
+        remapped_results = []
+        for result in run.results:
+            location = (result.get("locations") or [{}])[0].get("physicalLocation", {})
+            artifact = location.get("artifactLocation", {})
+            if not artifact.get("uri", "").endswith(temp_file_name):
+                remapped_results.append(result)
+                continue
+            index = location.get("region", {}).get("startLine", 0) - 1
+            if 0 <= index < len(files):
+                artifact["uri"] = to_sarif_uri(files[index], workspace)
+                location.pop("region", None)
+                result["message"]["text"] += " (in the file name)"
+            remapped_results.append(result)
+        run.results = remapped_results

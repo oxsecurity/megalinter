@@ -1,26 +1,119 @@
+---
 descriptor_id: ACTION
 descriptor_type: tooling_format
 descriptor_flavors:
   - all_flavors # Applicable to CI in any language project
   - cupcake
-files_sub_directory: .github/workflows
 file_extensions:
   - ".yml"
   - ".yaml"
-test_folder: action
 linters:
   # ACTIONLINT
   - linter_name: actionlint
-    linter_text: Static checker for GitHub Actions workflow files
+    linter_text: |
+      **actionlint** is a static checker for GitHub Actions workflow files that helps you catch errors and improve workflow quality before they cause issues in your CI/CD pipelines.
+
+      **Key Features:**
+
+      - **Comprehensive Syntax Validation**: Checks workflow files against GitHub Actions syntax requirements and catches unexpected or missing keys
+      - **Strong Type Checking**: Validates `${{ }}` expressions with semantic analysis to detect type mismatches and access to non-existing properties
+      - **Actions Usage Verification**: Validates inputs at `with:` and outputs in `steps.{id}.outputs` are correct for specific action versions
+      - **Security Analysis**: Detects script injection vulnerabilities, hard-coded credentials, and untrusted input usage patterns
+      - **Tool Integration**: Built-in shellcheck and pyflakes integration for validating scripts in `run:` steps
+      - **Reusable Workflow Support**: Validates inputs, outputs, and secrets for reusable workflows and workflow calls
+      - **Advanced Validations**: Includes glob syntax validation, dependency checks for `needs:`, runner label validation, and cron syntax validation
     linter_url: https://rhysd.github.io/actionlint/
     linter_repo: https://github.com/rhysd/actionlint
+    linter_megalinter_ref_url: https://github.com/rhysd/actionlint/pull/722
     linter_rules_configuration_url: https://github.com/rhysd/actionlint/blob/main/docs/config.md
+    linter_spdx_license: MIT
+    files_sub_directory: .github/workflows
+    test_folder: action
     config_file_name: actionlint.yml
+    config_file_names:
+      - actionlint.yaml
+      - actionlint.yml
     cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
     cli_config_arg_name: "-config-file"
     cli_version_arg_name: "-version"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "([0-9]+) \\|"
+    can_output_sarif: true
+    cli_sarif_args:
+      - "-format"
+      # Upstream SARIF 2.1.0 template https://github.com/rhysd/actionlint/blob/main/testdata/format/sarif_template.txt
+      # + result level, so findings are counted as errors only (not also as warnings)
+      - |-
+        {
+            "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+            "version": "2.1.0",
+            "runs": [
+                {
+                    "tool": {
+                        "driver": {
+                            "name": "GitHub Actions lint",
+                            "version": {{ getVersion | json }},
+                            "informationUri": "https://github.com/rhysd/actionlint",
+                            "rules": [
+                                {{$first := true}}
+                                {{range $ := allKinds }}
+                                    {{if $first}}{{$first = false}}{{else}},{{end}}
+                                    {
+                                        "id": {{json $.Name}},
+                                        "name": {{$.Name | toPascalCase | json}},
+                                        "defaultConfiguration": {
+                                            "level": "error"
+                                        },
+                                        "properties": {
+                                            "description": {{json $.Description}},
+                                            "queryURI": "https://github.com/rhysd/actionlint/blob/main/docs/checks.md"
+                                        },
+                                        "fullDescription": {
+                                            "text": {{json $.Description}}
+                                        },
+                                        "helpUri": "https://github.com/rhysd/actionlint/blob/main/docs/checks.md"
+                                    }
+                                {{end}}
+                            ]
+                        }
+                    },
+                    "results": [
+                        {{$first := true}}
+                        {{range $ := .}}
+                            {{if $first}}{{$first = false}}{{else}},{{end}}
+                            {
+                                "ruleId": {{json $.Kind}},
+                                "level": "error",
+                                "message": {
+                                    "text": {{json $.Message}}
+                                },
+                                "locations": [
+                                    {
+                                        "physicalLocation": {
+                                            "artifactLocation": {
+                                                "uri": {{json $.Filepath}},
+                                                "uriBaseId": "%SRCROOT%"
+                                            },
+                                            "region": {
+                                                "startLine": {{$.Line}},
+                                                "startColumn": {{$.Column}},
+                                                "endColumn": {{$.EndColumn}},
+                                                "snippet": {
+                                                    "text": {{json $.Snippet}}
+                                                }
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        {{end}}
+                    ]
+                }
+            ]
+        }
     examples:
       - "actionlint /path/to/workflow1.yml /path/to/workflow2.yaml"
     install:
@@ -28,11 +121,131 @@ linters:
       apk:
         - py3-pyflakes
       dockerfile:
-        - |
-          FROM rhysd/actionlint:latest as actionlint
+        - |-
+          # renovate: datasource=docker depName=rhysd/actionlint
+          ARG ACTION_ACTIONLINT_VERSION=1.7.12
+        - |-
+          # renovate: datasource=docker depName=koalaman/shellcheck
+          ARG BASH_SHELLCHECK_VERSION=v0.12.0
+        - |-
+          FROM rhysd/actionlint:${ACTION_ACTIONLINT_VERSION} AS actionlint
           # shellcheck is a dependency for actionlint
-        - FROM koalaman/shellcheck:stable as shellcheck
-        - |
+        - FROM koalaman/shellcheck:${BASH_SHELLCHECK_VERSION} AS shellcheck
+        - |-
           COPY --link --from=actionlint /usr/local/bin/actionlint /usr/bin/actionlint
           # shellcheck is a dependency for actionlint
         - COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
+    native_install:
+      method: binary
+      version: "${ACTION_ACTIONLINT_VERSION}"
+      assets:
+        linux/amd64:
+          url: https://github.com/rhysd/actionlint/releases/download/v{{VERSION}}/actionlint_{{VERSION}}_linux_amd64.tar.gz
+          archive: tar.gz
+        linux/arm64:
+          url: https://github.com/rhysd/actionlint/releases/download/v{{VERSION}}/actionlint_{{VERSION}}_linux_arm64.tar.gz
+          archive: tar.gz
+        darwin/amd64:
+          url: https://github.com/rhysd/actionlint/releases/download/v{{VERSION}}/actionlint_{{VERSION}}_darwin_amd64.tar.gz
+          archive: tar.gz
+        darwin/arm64:
+          url: https://github.com/rhysd/actionlint/releases/download/v{{VERSION}}/actionlint_{{VERSION}}_darwin_arm64.tar.gz
+          archive: tar.gz
+        windows/amd64:
+          url: https://github.com/rhysd/actionlint/releases/download/v{{VERSION}}/actionlint_{{VERSION}}_windows_amd64.zip
+          archive: zip
+      provenance:
+        github_attestation: rhysd/actionlint
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
+  # ZIZMOR
+  - class: ZizmorLinter
+    linter_name: zizmor
+    can_output_sarif: true
+    linter_text: |
+      **zizmor** is a static analysis tool for GitHub Actions. It can find many common security issues in typical GitHub Actions CI/CD setups.
+
+      **Key Features:**
+
+      - **Expression Analysis**: Identifies template injection vulnerabilities, which can lead to attacker-controlled code execution.
+      - **Disk Credential Review**: Prevent accidental credential persistence and leakage.
+      - **Overprivileged Runner Detection**: Identify excessive permission scopes and credential grants to runners.
+      - **Invalid Reference Discovery**: Locate impostor commits and confusable git references.
+
+      > To allow zizmor to use GITHUB_TOKEN for online audits, add the following to your `.mega-linter.yml`:
+      >
+      > ```yaml
+      > ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES:
+      >   - GITHUB_TOKEN
+      > ```
+    linter_url: https://zizmor.sh/
+    linter_repo: https://github.com/zizmorcore/zizmor
+    linter_megalinter_ref_url: https://docs.zizmor.sh/integrations/
+    linter_image_url: https://docs.zizmor.sh/assets/rainbow.svg
+    linter_rules_url: https://docs.zizmor.sh/audits/
+    linter_rules_configuration_url: https://docs.zizmor.sh/configuration/
+    linter_rules_inline_disable_url: https://docs.zizmor.sh/usage/#with-comments
+    linter_spdx_license: MIT
+    files_sub_directory: .github/workflows
+    test_folder: action_zizmor
+    config_file_name: zizmor.yml
+    config_file_names:
+      - zizmor.yml
+      - zizmor.yaml
+    cli_config_arg_name: --config
+    cli_lint_fix_arg_name: --fix
+    cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: ([0-9]+) findings?
+    cli_version_arg_name: --version
+    cli_sarif_args:
+      - "--format=sarif"
+    common_linter_errors:
+      - identifier: ACTION_ZIZMOR_ERROR_GITHUB_API_UNREACHABLE
+        regex: "(can't access [^:]+: missing or you have no access|couldn't list branches for)"
+        message: |-
+          Zizmor could not access a repository referenced by a `uses:` clause via the GitHub API (missing token, insufficient scope, or cross-repo private access).
+          To allow zizmor to authenticate with GITHUB_TOKEN (or a PAT with `Contents: read-only`), whitelist the variable in your .mega-linter.yml:
+          ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES:
+            - GITHUB_TOKEN
+          If the referenced workflow is in a private repo outside the current one, provide a PAT with cross-repo access instead of the default GITHUB_TOKEN, or run zizmor in offline mode.
+    examples:
+      - "zizmor ci.yml tests.yml lint.yml action.yml"
+      - "zizmor ./subdir/ci.yml ../sibling/tests.yml ./action/action.yml"
+      - "zizmor ."
+      - "zizmor --config zizmor.yml ."
+    install:
+      dockerfile:
+        - |-
+          # renovate: datasource=pypi depName=zizmor
+          ARG PIP_ZIZMOR_VERSION=1.33.1
+      pip:
+        - zizmor==${PIP_ZIZMOR_VERSION}
+    native_install:
+      method: pip
+      packages:
+        - "zizmor==${PIP_ZIZMOR_VERSION}"
+      requires:
+        - runtime: python
+          version: ">=3.11"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64

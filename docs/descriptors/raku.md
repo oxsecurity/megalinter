@@ -9,9 +9,9 @@ description: raku is available to analyze RAKU files in MegaLinter
 
 ## Linters
 
-| Linter                                                   | Additional                                                                                                               |
-|----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
-| [**raku**](raku_raku.md)<br/>[_RAKU_RAKU_](raku_raku.md) | [![GitHub stars](https://img.shields.io/github/stars/rakudo/rakudo?cacheSeconds=3600)](https://github.com/rakudo/rakudo) |
+| Linter                                                   | Additional                                                                                                                                                                |
+|----------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [**raku**](raku_raku.md)<br/>[_RAKU_RAKU_](raku_raku.md) | [![GitHub stars](https://img.shields.io/github/stars/rakudo/rakudo?cacheSeconds=3600)](https://github.com/rakudo/rakudo) ![sarif](https://shields.io/badge/-SARIF-orange) |
 
 ## Linted files
 
@@ -25,8 +25,10 @@ description: raku is available to analyze RAKU files in MegaLinter
 
 ## Configuration in MegaLinter
 
-| Variable                  | Description                   | Default value |
-|---------------------------|-------------------------------|---------------|
-| RAKU_FILTER_REGEX_INCLUDE | Custom regex including filter |               |
-| RAKU_FILTER_REGEX_EXCLUDE | Custom regex excluding filter |               |
+| Variable                  | Description                                     | Default value |
+|---------------------------|-------------------------------------------------|---------------|
+| RAKU_PRE_COMMANDS         | List of bash commands to run before the linters | None          |
+| RAKU_POST_COMMANDS        | List of bash commands to run after the linters  | None          |
+| RAKU_FILTER_REGEX_INCLUDE | Custom regex including filter                   |               |
+| RAKU_FILTER_REGEX_EXCLUDE | Custom regex excluding filter                   |               |
 

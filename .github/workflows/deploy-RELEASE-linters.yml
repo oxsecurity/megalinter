@@ -16,158 +16,70 @@ on:
   release:
     # Want to run the automation when a release is created
     types: ["created"]
-    paths:
-      - "Dockerfile"
-      - "megalinter/**"
-      - "flavors/**"
-      - "**/linter-versions.json"
-      - "**/.sh"
 
 ###############
 # Set the Job #
 ###############
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.ref }}-${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:
+  # Nothing is published while the native install locks are stale
+  native_locks:
+    name: Check native locks
+    uses: ./.github/workflows/check-native-locks.yml
+    permissions:
+      contents: read
+
+  get-linters-matrix:
+    name: Get Linters Matrix
+    needs: native_locks
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.set-matrix.outputs.jobs }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Read linters_matrix.json
+        id: set-matrix
+        run: |
+          # One job per linter, carrying the platforms its :beta manifest
+          # actually provides: asking buildx for linux/arm64 on a linter that
+          # has no arm64 beta image would fail to resolve the base image.
+          jobs=$(jq -c '
+            [.["linux/amd64"][]] as $amd
+            | [.["linux/arm64"][]] as $arm
+            | ($amd + $arm | unique)
+            | map(. as $linter | {
+                linter: $linter,
+                platforms: ([
+                  (if ($amd | index($linter)) then "linux/amd64" else empty end),
+                  (if ($arm | index($linter)) then "linux/arm64" else empty end)
+                ] | join(","))
+              })
+          ' .automation/generated/linters_matrix.json)
+          echo "jobs=${jobs}" >> "${GITHUB_OUTPUT}"
 
   build:
-    # Name the Job
     name: Deploy Docker Image - Release - Linters
-    # Set the agent to run on
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
+    needs: get-linters-matrix
     permissions:
       packages: write
+      # Require writing security events to upload SARIF file to security tab
+      security-events: write
     environment:
       name: release
     strategy:
       fail-fast: false
-      max-parallel: 10
       matrix:
-        os: [ubuntu-latest]
-        # linters-start
-        linter:
-          [
-            "action_actionlint",
-            "ansible_ansible_lint",
-            "arm_arm_ttk",
-            "bash_exec",
-            "bash_shellcheck",
-            "bash_shfmt",
-            "bicep_bicep_linter",
-            "c_cpplint",
-            "clojure_clj_kondo",
-            "clojure_cljstyle",
-            "cloudformation_cfn_lint",
-            "coffee_coffeelint",
-            "copypaste_jscpd",
-            "cpp_cpplint",
-            "csharp_dotnet_format",
-            "csharp_csharpier",
-            "css_stylelint",
-            "css_scss_lint",
-            "dart_dartanalyzer",
-            "dockerfile_hadolint",
-            "editorconfig_editorconfig_checker",
-            "env_dotenv_linter",
-            "gherkin_gherkin_lint",
-            "go_golangci_lint",
-            "go_revive",
-            "graphql_graphql_schema_linter",
-            "groovy_npm_groovy_lint",
-            "html_djlint",
-            "html_htmlhint",
-            "java_checkstyle",
-            "java_pmd",
-            "javascript_es",
-            "javascript_standard",
-            "javascript_prettier",
-            "json_jsonlint",
-            "json_eslint_plugin_jsonc",
-            "json_v8r",
-            "json_prettier",
-            "json_npm_package_json_lint",
-            "jsx_eslint",
-            "kotlin_ktlint",
-            "kubernetes_kubeconform",
-            "kubernetes_helm",
-            "kubernetes_kubescape",
-            "latex_chktex",
-            "lua_luacheck",
-            "makefile_checkmake",
-            "markdown_markdownlint",
-            "markdown_remark_lint",
-            "markdown_markdown_link_check",
-            "markdown_markdown_table_formatter",
-            "openapi_spectral",
-            "perl_perlcritic",
-            "php_phpcs",
-            "php_phpstan",
-            "php_psalm",
-            "php_phplint",
-            "powershell_powershell",
-            "powershell_powershell_formatter",
-            "protobuf_protolint",
-            "puppet_puppet_lint",
-            "python_pylint",
-            "python_black",
-            "python_flake8",
-            "python_isort",
-            "python_bandit",
-            "python_mypy",
-            "python_pyright",
-            "python_ruff",
-            "r_lintr",
-            "raku_raku",
-            "repository_checkov",
-            "repository_devskim",
-            "repository_dustilock",
-            "repository_git_diff",
-            "repository_gitleaks",
-            "repository_grype",
-            "repository_kics",
-            "repository_secretlint",
-            "repository_semgrep",
-            "repository_syft",
-            "repository_trivy",
-            "repository_trivy_sbom",
-            "repository_trufflehog",
-            "rst_rst_lint",
-            "rst_rstcheck",
-            "rst_rstfmt",
-            "ruby_rubocop",
-            "rust_clippy",
-            "salesforce_sfdx_scanner_apex",
-            "salesforce_sfdx_scanner_aura",
-            "salesforce_sfdx_scanner_lwc",
-            "scala_scalafix",
-            "snakemake_lint",
-            "snakemake_snakefmt",
-            "spell_cspell",
-            "spell_proselint",
-            "spell_vale",
-            "spell_lychee",
-            "sql_sql_lint",
-            "sql_sqlfluff",
-            "sql_tsqllint",
-            "swift_swiftlint",
-            "tekton_tekton_lint",
-            "terraform_tflint",
-            "terraform_terrascan",
-            "terraform_terragrunt",
-            "terraform_terraform_fmt",
-            "tsx_eslint",
-            "typescript_es",
-            "typescript_standard",
-            "typescript_prettier",
-            "vbdotnet_dotnet_format",
-            "xml_xmllint",
-            "yaml_prettier",
-            "yaml_yamllint",
-            "yaml_v8r",
-          ]
-# linters-end
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs) }}
     # Only run this on the main repo
     if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
     ##################
@@ -178,32 +90,40 @@ jobs:
       # Checkout the code base #
       ##########################
       - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          persist-credentials: false
 
       - name: Login to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Get current date
-        run: echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> ${GITHUB_ENV}
+      # Required to build more than one platform in a single invocation:
+      # the default docker driver only handles the runner's own platform.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
+      - name: Get current date
+        run: echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "${GITHUB_ENV}"
+
+      # Dockerfile-release only stamps version metadata on top of the :beta
+      # image, which BETA-linters already published as a multi-arch manifest
+      # and already tested on every platform it supports. Building every
+      # platform in one invocation lets buildx resolve the matching base for
+      # each of them and push a manifest list directly, so no per-platform
+      # matrix, digest artifact or merge job is needed. It contains no RUN
+      # instruction, so no emulation is involved either.
       - name: Build Image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: Dockerfile-release
-          platforms: linux/amd64
+          platforms: ${{ matrix.platforms }}
           build-args: |
-            MEGALINTER_BASE_IMAGE=docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:beta
+            MEGALINTER_BASE_IMAGE=ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:beta
             BUILD_DATE=${{ env.BUILD_DATE }}
             BUILD_REVISION=${{ github.sha }}
             BUILD_VERSION=${{ github.event.release.tag_name }}
@@ -211,37 +131,48 @@ jobs:
           push: true
           secrets: |
             GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+          # MAJOR-RELEASE-IMPACTED
           tags: |
-            docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v7
-            docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:${{ github.event.release.tag_name }}
-            docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:latest
-            ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v7
+            ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v10
             ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:${{ github.event.release.tag_name }}
             ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:latest
 
-
-      #####################################
-      # Run Linter test cases #
-      #####################################
-      - name: Run Test Cases
-        shell: bash
+      - name: Inspect image
+        env:
+          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
+          MATRIX_LINTER: ${{ matrix.linter }}
         run: |
-          GITHUB_REPOSITORY=$([ "${{ github.event_name }}" == "pull_request" ] && echo "${{ github.event.pull_request.head.repo.full_name }}" || echo "${{ github.repository }}")
-          GITHUB_BRANCH=$([ "${{ github.event_name }}" == "pull_request" ] && echo "${{ github.head_ref }}" || echo "${{ github.ref_name }}")
+          docker buildx imagetools inspect ghcr.io/oxsecurity/megalinter-only-"${MATRIX_LINTER}":"${GITHUB_EVENT_RELEASE_TAG_NAME}"
 
-          TEST_KEYWORDS_TO_USE_UPPER="${{ matrix.linter }}"
-          TEST_KEYWORDS_TO_USE="${TEST_KEYWORDS_TO_USE_UPPER,,}"
+      # Docker Hub mirroring is disabled — MegaLinter is published to ghcr.io only.
+      # - name: Invoke Mirror docker image workflow (Standalone image)
+      #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
+      #   with:
+      #     workflow: mirror-docker-image.yml
+      #     # MAJOR-RELEASE-IMPACTED
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v10", "target-image": "docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v10", "free-space-before": "false" }'
+      #     ref: main
 
-          docker run -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER=${{ github.sha }} -e OUTPUT_DETAIL=detailed -e GITHUB_SHA=${{ github.sha }} -e GITHUB_REPOSITORY=${GITHUB_REPOSITORY} -e GITHUB_BRANCH=${GITHUB_BRANCH} -e GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v ${GITHUB_WORKSPACE}:/tmp/lint oxsecurity/megalinter-only-${{ matrix.linter }}:${{ github.event.release.tag_name }}
-        timeout-minutes: 30
+      # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
+      # The cache of trivy-action is disabled below: it saved a 1 GB entry per
+      # pull request and per day, which evicted the Docker layer cache.
+      - name: Restore Trivy database cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: cache-trivy-${{ github.run_id }}
+          restore-keys: cache-trivy-
 
       ##############################################
       # Check Docker image security with Trivy #
       ##############################################
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: 'docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:${{ github.event.release.tag_name }}'
+          cache: "false"
+          # renovate: datasource=github-releases depName=aquasecurity/trivy
+          version: "v0.77.0"
+          image-ref: ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:${{ github.event.release.tag_name }}
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
@@ -249,3 +180,11 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
           timeout: 10m0s
+        env:
+            ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # - name: Run OSV-Scanner vulnerability scanner
+      #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
+      #   with:
+      #     scan-args: |-
+      #       --docker ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:${{ github.event.release.tag_name }}

@@ -3,12 +3,11 @@
 GitHub Comment reporter
 Post a comment on Github Pull Requests
 """
-import logging
-import os
-import re
 
-import github
+import logging
+
 from megalinter import Reporter, config
+from megalinter.ci_providers import CiProviderGithubActions
 from megalinter.constants import ML_REPO_URL
 from megalinter.utils_reporter import build_markdown_summary
 
@@ -17,12 +16,12 @@ class GithubCommentReporter(Reporter):
     name = "GITHUB_COMMENT"
     scope = "mega-linter"
 
-    github_api_url = "https://api.github.com"
-    github_server_url = "https://github.com"
     issues_root = ML_REPO_URL + "/issues"
 
     def manage_activation(self):
-        if (
+        if not config.exists(self.master.request_id, "GITHUB_REPOSITORY"):
+            self.is_active = False
+        elif (
             config.get(self.master.request_id, "GITHUB_COMMENT_REPORTER", "true")
             != "true"
         ):
@@ -32,8 +31,18 @@ class GithubCommentReporter(Reporter):
         ):  # Legacy - true by default
             self.is_active = True
 
-    @property
-    def comment_marker(self):
+    def delete_duplicate_comments(self, comments, keep):
+        for comment in comments:
+            if keep is not None and comment.id == keep.id:
+                continue
+            try:
+                comment.delete()
+            except Exception as e:
+                logging.warning(
+                    f"[GitHub Comment Reporter] Unable to delete duplicate comment: {e}"
+                )
+
+    def get_comment_marker(self):
         """Generate the comment marker
 
         This marker is used to find the same comment again so it can be updated.
@@ -45,50 +54,52 @@ class GithubCommentReporter(Reporter):
           <!-- megalinter: github-comment-reporter workflow='…' jobid='…' -->
 
         """
-        workflow = os.getenv("GITHUB_WORKFLOW")
-        jobid = os.getenv("GITHUB_JOB")
+        workflow = config.get(self.master.request_id, "GITHUB_WORKFLOW")
+        jobid = config.get(self.master.request_id, "GITHUB_JOB")
+        multirun_key = config.get(self.master.request_id, "MEGALINTER_MULTIRUN_KEY")
+
         workflow = workflow and f"workflow={workflow!r}"
         jobid = jobid and f"jobid={jobid!r}"
+        multirun_key = multirun_key and f"key={multirun_key!r}"
+
         identifier = " ".join(
-            ["github-comment-reporter", *filter(None, (workflow, jobid))]
+            ["github-comment-reporter", *filter(None, (workflow, jobid, multirun_key))]
         )
         return f"<!-- megalinter: {identifier} -->"
 
     def produce_report(self):
+        # Imported on use: loading this library at startup slows down every run
+        import github
+
         # Post comment on GitHub pull request
-        if config.get(self.master.request_id, "GITHUB_TOKEN", "") != "":
-            github_repo = config.get(self.master.request_id, "GITHUB_REPOSITORY")
-            github_server_url = config.get(
-                self.master.request_id, "GITHUB_SERVER_URL", self.github_server_url
-            )
-            github_api_url = config.get(
-                self.master.request_id, "GITHUB_API_URL", self.github_api_url
-            )
-            run_id = config.get(self.master.request_id, "GITHUB_RUN_ID")
-            sha = config.get(self.master.request_id, "GITHUB_SHA")
+        # The reporter instantiates the GitHub provider directly instead of
+        # asking the factory: under Jenkins the platform is Jenkins, which maps
+        # its variables onto the GitHub ones this reporter needs
+        ci_provider = CiProviderGithubActions(self.master.request_id)
+        if ci_provider.get_auth_token() is not None:
+            github_repo = ci_provider.get_repo_slug()
+            github_api_url = ci_provider.get_api_url()
+            sha = ci_provider.get_commit_sha()
 
             if config.get(self.master.request_id, "CI_ACTION_RUN_URL", "") != "":
                 action_run_url = config.get(
                     self.master.request_id, "CI_ACTION_RUN_URL", ""
                 )
-            elif run_id is not None:
-                action_run_url = (
-                    f"{github_server_url}/{github_repo}/actions/runs/{run_id}"
-                )
+            elif config.get(self.master.request_id, "GITHUB_RUN_ID") is not None:
+                action_run_url = ci_provider.get_job_url()
             else:
                 action_run_url = ""
 
             # add comment marker, with extra newlines in between.
-            marker = self.comment_marker
+            marker = self.get_comment_marker()
             p_r_msg = "\n".join(
                 [build_markdown_summary(self, action_run_url), "", marker, ""]
             )
 
-            # Post comment on pull request if found
+            # Post comment on pull request if found. A user-provided PAT wins,
+            # so the comment is attributed to the user rather than the bot
             github_auth = (
-                config.get(self.master.request_id, "PAT")
-                if config.get(self.master.request_id, "PAT", "") != ""
-                else config.get(self.master.request_id, "GITHUB_TOKEN")
+                ci_provider.get_user_auth_token() or ci_provider.get_auth_token()
             )
             g = github.Github(base_url=github_api_url, login_or_token=github_auth)
             try:
@@ -101,10 +112,8 @@ class GithubCommentReporter(Reporter):
                 return
             # Try to get PR from GITHUB_REF
             pr_list = []
-            ref = os.environ.get("GITHUB_REF", "")
-            m = re.compile("refs/pull/(\\d+)/merge").match(ref)
-            if m is not None:
-                pr_id = m.group(1)
+            pr_id = ci_provider.get_pr_number()
+            if pr_id is not None:
                 logging.debug(f"Identified PR#{pr_id} from environment")
                 try:
                     pr_list = [repo.get_pull(int(pr_id))]
@@ -112,24 +121,32 @@ class GithubCommentReporter(Reporter):
                     logging.warning(f"Could not fetch PR#{pr_id}: {e}")
             if pr_list is None or len(pr_list) == 0:
                 # If not found with GITHUB_REF, try to find PR from commit
-                commit = repo.get_commit(sha=sha)
-                pr_list = commit.get_pulls()
-                if pr_list.totalCount == 0:
-                    logging.info(
-                        "[GitHub Comment Reporter] No pull request has been found, so no comment has been posted"
+                try:
+                    commit = repo.get_commit(sha=sha)
+                    pr_list = commit.get_pulls()
+                    if pr_list.totalCount == 0:
+                        logging.info(
+                            "[GitHub Comment Reporter] No pull request has been found, so no comment has been posted"
+                        )
+                        return
+                except Exception as e:
+                    logging.warning(
+                        f"[GitHub Comment Reporter] Unable to fetch pull requests for commit {sha}: {e}"
                     )
                     return
             for pr in pr_list:
                 # Ignore if PR is already merged
                 if pr.is_merged():
                     continue
-                # Check if there is already a comment from MegaLinter
-                # start searching from the most recent comment, backwards.
-                existing_comment = None
-                for comment in pr.get_issue_comments().reversed:
-                    if marker in comment.body:
-                        existing_comment = comment
-                        break
+                # Check if there is already a comment from MegaLinter.
+                # GitHub returns comments oldest first: keep the oldest one
+                # and remove any duplicates left by concurrent runs.
+                matching_comments = [
+                    comment
+                    for comment in pr.get_issue_comments()
+                    if comment.body and marker in comment.body
+                ]
+                existing_comment = matching_comments[0] if matching_comments else None
                 # Process comment
                 try:
                     # Edit if there is already a MegaLinter comment
@@ -138,6 +155,15 @@ class GithubCommentReporter(Reporter):
                     # Or create a new PR comment
                     else:
                         pr.create_issue_comment(p_r_msg)
+                        matching_comments = [
+                            comment
+                            for comment in pr.get_issue_comments()
+                            if comment.body and marker in comment.body
+                        ]
+                        existing_comment = (
+                            matching_comments[0] if matching_comments else None
+                        )
+                    self.delete_duplicate_comments(matching_comments, existing_comment)
                     logging.debug(f"Posted Github comment: {p_r_msg}")
                     logging.info(
                         f"[GitHub Comment Reporter] Posted summary as comment on {github_repo} #PR{pr.number}"

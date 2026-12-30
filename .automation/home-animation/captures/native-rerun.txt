@@ -1,0 +1,20 @@
+ - Native mode (without Docker): MegaLinter 10.2.0.post0.dev20261127055551 on windows/amd64
+[32m✅ Linted [BASH] files with [shellcheck] successfully - (0.67s)[0m
+[32m✅ Linted [DOCKERFILE] files with [hadolint] successfully - (0.99s)[0m
+[32m✅ Linted [MARKDOWN] files with [markdownlint] successfully - (0.99s)[0m
+[32m✅ Linted [PYTHON] files with [bandit] successfully - (0.99s)[0m
+[32m✅ Linted [PYTHON] files with [ruff] successfully - (0.67s)[0m
+[32m✅ Linted [SPELL] files with [typos] successfully - (0.99s)[0m
+[32m✅ Linted [YAML] files with [yamllint] successfully - (1.0s)[0m
++----SUMMARY---+--------------+---------------+-------+-------+--------+------------+----------+--------------+
+| Descriptor   | Linter       | Mode          | Files | Fixed | Errors | Max errors | Warnings | Elapsed time |
++--------------+--------------+---------------+-------+-------+--------+------------+----------+--------------+
+| ✅ BASH       | shellcheck   | list_of_files |     1 |       |      0 |            |        0 | 0.67s        |
+| ✅ DOCKERFILE | hadolint     | list_of_files |     1 |       |      0 |            |        0 | 0.99s        |
+| ✅ MARKDOWN   | markdownlint | list_of_files |     1 |       |      0 |            |        0 | 0.99s        |
+| ✅ PYTHON     | bandit       | list_of_files |     3 |       |      0 |            |        0 | 0.99s        |
+| ✅ PYTHON     | ruff         | list_of_files |     3 |       |      0 |            |        0 | 0.67s        |
+| ✅ SPELL      | typos        | list_of_files |     9 |       |      0 |            |        0 | 0.99s        |
+| ✅ YAML       | yamllint     | list_of_files |     3 |       |      0 |            |        0 | 1.0s         |
++--------------+--------------+---------------+-------+-------+--------+------------+----------+--------------+
+[32m✅ Successfully linted all files without errors[0m

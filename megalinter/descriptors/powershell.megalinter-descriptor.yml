@@ -1,8 +1,10 @@
+---
 descriptor_id: POWERSHELL
 descriptor_type: language
 descriptor_flavors:
   - dotnet
   - dotnetweb
+  - formatters
 file_extensions:
   - ".ps1"
   - ".psm1"
@@ -18,42 +20,87 @@ install:
   apk:
     - icu-libs
   dockerfile:
-    - ARG PWSH_VERSION='latest'
-    - ARG PWSH_DIRECTORY='/opt/microsoft/powershell'
+    - ARG TARGETPLATFORM
     - |
-      RUN mkdir -p ${PWSH_DIRECTORY} \
-          && curl --retry 5 --retry-delay 5 -s \
-             -H "Accept: application/vnd.github+json" \
-             -H "Authorization: Bearer $(cat /run/secrets/GITHUB_TOKEN)" \
-             https://api.github.com/repos/powershell/powershell/releases/${PWSH_VERSION} \
-              | grep browser_download_url \
-              | grep linux-alpine-x64 \
-              | cut -d '"' -f 4 \
-              | xargs -n 1 wget -O - \
-              | tar -xzC ${PWSH_DIRECTORY} \
-          && ln -sf ${PWSH_DIRECTORY}/pwsh /usr/bin/pwsh \
-          && chmod +x /usr/bin/pwsh
+      # renovate: datasource=github-tags depName=PowerShell/PowerShell
+      ARG POWERSHELL_VERSION=7.7.1
+    - |
+      RUN case ${TARGETPLATFORM} in \
+        "linux/amd64") \
+          curl -L https://github.com/PowerShell/PowerShell/releases/download/v${POWERSHELL_VERSION}/powershell-${POWERSHELL_VERSION}-linux-musl-x64.tar.gz -o /tmp/powershell.tar.gz \
+          && mkdir -p /opt/microsoft/powershell/7 \
+          && tar zxf /tmp/powershell.tar.gz -C /opt/microsoft/powershell/7 \
+          && rm -f /tmp/powershell.tar.gz \
+          && chmod +x /opt/microsoft/powershell/7/pwsh \
+          && ln -s /opt/microsoft/powershell/7/pwsh /usr/bin/pwsh ;; \
+        "linux/arm64") \
+          apk add --no-cache powershell ;; \
+      esac
 linters:
   # Internal powershell linter
   - class: PowershellLinter
     linter_name: powershell
+    can_output_sarif: true
+    linter_text: |
+      **PSScriptAnalyzer** is the premier static code analysis tool for PowerShell modules and scripts that enforces best practices and detects potential issues. Developed by the PowerShell Team and community, it serves as the standard for PowerShell code quality analysis.
+
+      **Key Features:**
+
+      - **Comprehensive Rule Set**: 100+ built-in rules covering security, performance, style, and best practice violations
+      - **Security Analysis**: Detects dangerous use of Invoke-Expression, improper credential handling, and security vulnerabilities
+      - **Code Quality Checks**: Identifies uninitialized variables, unused parameters, incorrect cmdlet usage, and logic errors
+      - **Customizable Severity**: Rules categorized by severity levels (Error, Warning, Information) with configurable thresholds
+      - **Custom Rules Support**: Extensible framework for creating organization-specific analysis rules
+      - **Auto-Fix Capability**: Automatic correction for many rule violations using the -Fix parameter
+      - **Configuration Flexibility**: Detailed configuration through .psd1 files for team-specific standards
+      - **Diagnostic Reporting**: Comprehensive reports with file locations, rule descriptions, and remediation suggestions
     linter_url: https://github.com/PowerShell/PSScriptAnalyzer
     linter_repo: https://github.com/PowerShell/PSScriptAnalyzer
-    linter_image_url: https://github.com/PowerShell/PSScriptAnalyzer/raw/master/logo.png
+    linter_megalinter_ref_url: https://github.com/PowerShell/PSScriptAnalyzer/pull/2203
+    linter_image_url: https://raw.githubusercontent.com/PowerShell/PSScriptAnalyzer/refs/heads/main/logo.png
     linter_rules_url: https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/rules/readme?view=ps-modules
     linter_rules_configuration_url: https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/using-scriptanalyzer?view=ps-modules#explicit
     linter_rules_inline_disable_url: https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/using-scriptanalyzer?view=ps-modules#suppressing-rules
+    linter_spdx_license: MIT
     config_file_name: .powershell-psscriptanalyzer.psd1
+    cli_lint_mode: file
+    supported_cli_lint_modes:
+      - file
+      - project
+    cli_lint_errors_regex: "(?m)^\\s*(Information|Warning|Error|ParseError)\\s"
+    cli_lint_errors_count: regex_count
     cli_lint_fix_arg_name: "-Fix"
     version_extract_regex: "(\\d+) *(\\d+) *(\\d+)"
     examples:
       - 'pwsh -NoProfile -NoLogo -Command "Invoke-ScriptAnalyzer -EnableExit -Path myfile.ps1"'
       - 'pwsh -NoProfile -NoLogo -Command "Invoke-ScriptAnalyzer -EnableExit -Settings .powershell-psscriptanalyzer.psd1 -Path myfile.ps1"'
     # If changing PWSH_VERSION='latest' to a specific version, use format PWSH_VERSION='tags/v7.0.2'
+    native_install:
+      linter_overrides:
+        cli_executable: pwsh
+      method: powershell_module
+      version: "${PSSA_VERSION}"
+      packages:
+        - PSScriptAnalyzer
+      requires:
+        - runtime: powershell
+          version: ">=7.4"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
-        - ARG PSSA_VERSION='latest'
-        - RUN pwsh -c 'Install-Module -Name PSScriptAnalyzer -RequiredVersion ${PSSA_VERSION} -Scope AllUsers -Force'
+        - |
+          # renovate: datasource=nuget depName=PSScriptAnalyzer registryUrl=https://www.powershellgallery.com/api/v2/
+          ARG PSSA_VERSION='1.25.0'
+        - RUN pwsh -c 'Install-Module -Name PSScriptAnalyzer -RequiredVersion ${PSSA_VERSION} -Scope AllUsers -Force -ErrorAction Stop'
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
       vscode:
         - name: VSCode PowerShell extension
@@ -61,6 +108,19 @@ linters:
   # Internal powershell formatter
   - class: PowershellLinter
     linter_name: powershell_formatter
+    linter_text: |
+      **PowerShell Formatter** provides automatic code formatting for PowerShell scripts and modules through PSScriptAnalyzer's Invoke-Formatter cmdlet. It ensures consistent code appearance and structure across PowerShell projects by applying standardized formatting rules.
+
+      **Key Features:**
+
+      - **Automatic Formatting**: Consistent indentation, spacing, and code structure formatting
+      - **Configurable Rules**: Customizable formatting settings through .psd1 configuration files
+      - **Code Standardization**: Enforces uniform code style across teams and projects
+      - **Encoding Support**: Configurable output encoding (UTF-8, ASCII, Unicode, etc.) for different environments
+      - **Preserve Semantics**: Formats code while maintaining original functionality and behavior
+      - **Team Collaboration**: Shared configuration ensures consistent formatting across development teams
+
+      **Note**: Invoke-Formatter has no check mode and never fails, so the SARIF report of this linter holds no result.
     variables:
       - name: POWERSHELL_POWERSHELL_FORMATTER_OUTPUT_ENCODING
         default_value: "utf8"
@@ -68,22 +128,53 @@ linters:
     is_formatter: true
     linter_url: https://github.com/PowerShell/PSScriptAnalyzer
     linter_repo: https://github.com/PowerShell/PSScriptAnalyzer
-    linter_image_url: https://github.com/PowerShell/PSScriptAnalyzer/raw/master/logo.png
+    linter_megalinter_ref_url: https://github.com/PowerShell/PSScriptAnalyzer/pull/2203
+    linter_image_url: https://raw.githubusercontent.com/PowerShell/PSScriptAnalyzer/refs/heads/main/logo.png
     linter_rules_url: https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/rules/readme?view=ps-modules
     linter_rules_configuration_url: https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/using-scriptanalyzer?view=ps-modules#explicit
     linter_rules_inline_disable_url: https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/using-scriptanalyzer?view=ps-modules#suppressing-rules
+    linter_spdx_license: MIT
+    cli_lint_mode: file
+    supported_cli_lint_modes:
+      - file
     config_file_name: .powershell-formatter.psd1
     test_folder: powershell_formatter
     cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround for PowershellLinter class behavior
+    # Invoke-Formatter has no check mode: it never fails, so its SARIF report holds no result
+    cli_lint_errors_count: single_error
+    can_output_sarif: true
+    sarif_whole_output: true
     version_extract_regex: "(\\d+) *(\\d+) *(\\d+)"
     examples:
       - 'pwsh -NoProfile -NoLogo -Command "Invoke-Formatter -ScriptDefinition ''write-host Hello World''"'
       - 'pwsh -NoProfile -NoLogo -Command "Invoke-Formatter -Settings .powershell-psscriptanalyzer.psd1 -ScriptDefinition ''write-host Hello World''"'
     # If changing PWSH_VERSION='latest' to a specific version, use format PWSH_VERSION='tags/v7.0.2'
+    native_install:
+      linter_overrides:
+        cli_executable: pwsh
+      method: powershell_module
+      version: "${PSSA_VERSION}"
+      packages:
+        - PSScriptAnalyzer
+      requires:
+        - runtime: powershell
+          version: ">=7.4"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
-        - ARG PSSA_VERSION='latest'
-        - RUN pwsh -c 'Install-Module -Name PSScriptAnalyzer -RequiredVersion ${PSSA_VERSION} -Scope AllUsers -Force'
+        - |
+          # renovate: datasource=nuget depName=PSScriptAnalyzer registryUrl=https://www.powershellgallery.com/api/v2/
+          ARG PSSA_VERSION='1.25.0'
+        - RUN pwsh -c 'Install-Module -Name PSScriptAnalyzer -RequiredVersion ${PSSA_VERSION} -Scope AllUsers -Force -ErrorAction Stop'
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
       vscode:
         - name: VSCode PowerShell extension

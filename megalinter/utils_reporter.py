@@ -1,132 +1,272 @@
+# flake8: noqa: E203
 import json
 import logging
 import os
-import subprocess
-import time
-import urllib
+import re
 
-from megalinter import config, utils
+from megalinter import ci_providers, config, utils
 from megalinter.constants import (
     DEFAULT_RELEASE,
     ML_DOC_URL,
+    ML_DOC_URL_BASE,
     ML_DOC_URL_DESCRIPTORS_ROOT,
     ML_REPO,
-    ML_REPO_ISSUES_URL,
+    ML_REPO_URL,
+    ML_VERSION,
+    NETWORK_TIMEOUT_SECONDS,
+    OX_MARKDOWN_LINK,
 )
-from pytablewriter import MarkdownTableWriter
-from redis import Redis
+from megalinter.flavor_factory import is_custom_flavor
+
+# Most severe first, used to sort linters with issues in reports
+_ICON_SEVERITY_ORDER = {"❌": 0, "⚠️": 1, "☑️": 2, "✅": 3}
 
 
-def build_markdown_summary(reporter_self, action_run_url):
-    table_header = ["Descriptor", "Linter", "Files", "Fixed", "Errors"]
-    if reporter_self.master.show_elapsed_time is True:
-        table_header += ["Elapsed time"]
-    table_data_raw = [table_header]
-    for linter in reporter_self.master.linters:
-        if linter.is_active is True:
-            status = (
-                "✅"
-                if linter.status == "success" and linter.return_code == 0
-                else "⚠️"
-                if linter.status != "success" and linter.return_code == 0
-                else "❌"
-            )
-            first_col = f"{status} {linter.descriptor_id}"
-            lang_lower = linter.descriptor_id.lower()
-            linter_name_lower = linter.linter_name.lower().replace("-", "_")
-            linter_doc_url = (
-                f"{ML_DOC_URL_DESCRIPTORS_ROOT}/{lang_lower}_{linter_name_lower}"
-            )
-            linter_link = f"[{linter.linter_name}]({linter_doc_url})"
-            nb_fixed_cell = str(linter.number_fixed) if linter.try_fix is True else ""
-            # Project count
-            if linter.cli_lint_mode == "project":
-                found = "yes"
-                nb_fixed_cell = "yes" if nb_fixed_cell != "" else nb_fixed_cell
-                errors_cell = (
-                    log_link(f"{linter.total_number_errors}", action_run_url)
-                    if linter.number_errors > 0
-                    else "no"
-                )
-            # Count using files
+# Render an ascii table (first row = headers) as a list of console lines
+def build_ascii_table(table_data, title=None, justify_columns=None):
+    justify_columns = justify_columns or {}
+    col_number = max(len(row) for row in table_data)
+    widths = [0] * col_number
+    for row in table_data:
+        for col, cell in enumerate(row):
+            widths[col] = max(widths[col], len(str(cell)))
+    border = "+" + "+".join("-" * (width + 2) for width in widths) + "+"
+    top_border = border
+    if title:
+        title_text = str(title)[: max(len(border) - 2, 0)]
+        top_border = "+" + title_text + border[len(title_text) + 1 :]
+
+    def render_row(row):
+        cells = []
+        for col in range(col_number):
+            value = str(row[col]) if col < len(row) else ""
+            if justify_columns.get(col) == "right":
+                cells.append(" " + value.rjust(widths[col]) + " ")
             else:
-                found = str(len(linter.files))
-                errors_cell = (
-                    log_link(f"{linter.total_number_errors}", action_run_url)
-                    if linter.number_errors > 0
-                    else linter.number_errors
-                )
-            table_line = [
-                first_col,
-                linter_link,
-                found,
-                nb_fixed_cell,
-                errors_cell,
-            ]
-            if reporter_self.master.show_elapsed_time is True:
-                table_line += [str(round(linter.elapsed_time_s, 2)) + "s"]
-            table_data_raw += [table_line]
-    # Build markdown table
-    table_data_raw.pop(0)
-    writer = MarkdownTableWriter(headers=table_header, value_matrix=table_data_raw)
-    table_content = str(writer)
-    status = (
+                cells.append(" " + value.ljust(widths[col]) + " ")
+        return "|" + "|".join(cells) + "|"
+
+    lines = [top_border, render_row(table_data[0]), border]
+    for row in table_data[1:]:
+        lines.append(render_row(row))
+    if len(table_data) > 1:
+        lines.append(border)
+    return lines
+
+
+def build_markdown_summary(reporter_self, action_run_url="", max_total_chars=40000):
+    markdown_summary_type = config.get(
+        reporter_self.master.request_id,
+        "REPORTERS_MARKDOWN_SUMMARY_TYPE",
+        "table-sections",
+    )
+    action_run_url = config.get(
+        reporter_self.master.request_id, "REPORTERS_ACTION_RUN_URL", action_run_url
+    )
+    if markdown_summary_type == "sections":
+        return build_markdown_summary_sections(
+            reporter_self, action_run_url, max_total_chars
+        )
+    elif markdown_summary_type == "sections-table":
+        return build_markdown_summary_sections_table(
+            reporter_self, action_run_url, max_total_chars
+        )
+    elif markdown_summary_type == "table-sections":
+        return build_markdown_summary_table_sections(
+            reporter_self, action_run_url, max_total_chars
+        )
+    elif markdown_summary_type == "table":
+        return build_markdown_summary_table(reporter_self, action_run_url)
+    else:
+        raise ValueError(
+            f"Invalid REPORTERS_MARKDOWN_SUMMARY_TYPE: {markdown_summary_type}. "
+            "Valid values are 'sections', 'table-sections', 'sections-table', and 'table'."
+        )
+
+
+def _join_markdown_blocks(blocks) -> str:
+    # Paragraphs separated by exactly one blank line, whatever line breaks each
+    # block starts or ends with; empty blocks are skipped
+    return (os.linesep * 2).join(
+        block.strip("\r\n")
+        for block in blocks
+        if block is not None and block.strip() != ""
+    ) + os.linesep
+
+
+def build_markdown_summary_table(reporter_self, action_run_url=""):
+    p_r_msg = _join_markdown_blocks(
+        [
+            build_markdown_summary_header(reporter_self, action_run_url),
+            _build_table_content(
+                reporter_self.master.linters, reporter_self, action_run_url
+            ),
+            build_markdown_summary_footer(reporter_self, action_run_url),
+        ]
+    )
+    logging.debug("\n" + p_r_msg)
+    return p_r_msg
+
+
+def build_markdown_summary_sections(
+    reporter_self, action_run_url="", max_total_chars=40000
+):
+    # Separate linters into two groups: those with issues and those that are OK
+    linters_with_issues, linters_ok = _separate_linters_by_issues(
+        reporter_self.master.linters
+    )
+
+    # Sort linters with issues by severity
+    linters_with_issues.sort(key=_sort_linters_by_icon_severity)
+
+    p_r_msg = _join_markdown_blocks(
+        [
+            build_markdown_summary_header(reporter_self, action_run_url),
+            _build_sections_content(
+                linters_with_issues,
+                linters_ok,
+                reporter_self,
+                action_run_url,
+                max_total_chars,
+            ),
+            build_markdown_summary_footer(reporter_self, action_run_url),
+        ]
+    )
+    logging.debug("\n" + p_r_msg)
+    return p_r_msg
+
+
+def build_markdown_summary_header(reporter_self, action_run_url=""):
+    status_icon = (
         "✅"
         if reporter_self.master.return_code == 0
         and reporter_self.master.status == "success"
-        else "⚠️"
-        if reporter_self.master.status == "warning"
-        else "❌"
+        else "✅⚠️" if reporter_self.master.status == "warning" else "❌"
     )
-    status_with_href = (
-        status
-        + " "
-        + log_link(f"{reporter_self.master.status.upper()}", action_run_url)
-    )
-    p_r_msg = (
-        f"## [\U0001f999 MegaLinter]({ML_DOC_URL}) status: {status_with_href}"
+    # Build status label
+    if reporter_self.master.status == "warning":
+        status_label = "Success with warnings"
+    else:
+        status_label = reporter_self.master.status.capitalize()
+    return (
+        f"## {status_icon} MegaLinter analysis: {status_label}"
         + os.linesep
         + os.linesep
     )
-    p_r_msg += table_content + os.linesep
-    if action_run_url != "":
-        p_r_msg += (
-            "See detailed report in [MegaLinter reports"
-            f"]({action_run_url})" + os.linesep
+
+
+def get_linter_status_icon(linter):
+    if linter.status == "success" and linter.return_code == 0:
+        return "✅"
+    if linter.return_code != 0:
+        return "❌"
+    # Non blocking: errors have been found but they did not make the run fail
+    if linter.disable_errors_if_less_than is not None and linter.number_errors > 0:
+        return "☑️"
+    return "⚠️"
+
+
+def get_linter_summary_data(linter, action_run_url=""):
+    # Build linter status icon
+    linter_status = get_linter_status_icon(linter)
+
+    # Build linter documentation link
+    linter_link = f"[{linter_display_name(linter)}]({get_linter_doc_url(linter)})"
+
+    # Calculate files/fixes/errors/warnings
+    nb_fixed_cell = str(linter.number_fixed) if linter.try_fix is True else ""
+
+    if linter.cli_lint_mode == "project":
+        found = "yes"
+        nb_fixed_cell = "yes" if nb_fixed_cell != "" else nb_fixed_cell
+        errors_cell = (
+            log_link(f"{linter.total_number_errors}", action_run_url)
+            if linter.number_errors > 0
+            else "no"
+        )
+        warnings_cell = (
+            log_link(f"{linter.total_number_warnings}", action_run_url)
+            if linter.total_number_warnings > 0
+            else "no"
         )
     else:
-        p_r_msg += "See detailed report in MegaLinter reports" + os.linesep
+        found = str(len(linter.files))
+        errors_cell = (
+            log_link(f"{linter.total_number_errors}", action_run_url)
+            if linter.number_errors > 0
+            else linter.number_errors
+        )
+        warnings_cell = (
+            log_link(f"{linter.total_number_warnings}", action_run_url)
+            if linter.total_number_warnings > 0
+            else linter.total_number_warnings
+        )
+
+    return {
+        "status": linter_status,
+        "descriptor_id": linter.descriptor_id,
+        "linter_link": linter_link,
+        "found": found,
+        "nb_fixed_cell": nb_fixed_cell,
+        "errors_cell": errors_cell,
+        "max_errors_cell": (
+            str(linter.disable_errors_if_less_than)
+            if linter.disable_errors_if_less_than is not None
+            else ""
+        ),
+        "warnings_cell": warnings_cell,
+        "elapsed_time": (
+            round(linter.elapsed_time_s, 2) if hasattr(linter, "elapsed_time_s") else 0
+        ),
+    }
+
+
+def build_markdown_summary_footer(reporter_self, action_run_url=""):
+    blocks = [reporter_self.master.result_message]
+
+    user_notifications = build_user_notifications(reporter_self.master)
+    if user_notifications:
+        blocks += ["### Notices", *user_notifications]
+
+    reports_link = log_link("MegaLinter artifacts", action_run_url)
+    blocks.append(f"See detailed reports in {reports_link}")
+
     if reporter_self.master.validate_all_code_base is False:
-        p_r_msg += (
+        blocks.append(
             "_Set `VALIDATE_ALL_CODEBASE: true` in mega-linter.yml to validate "
             + "all sources, not only the diff_"
-            + os.linesep
         )
+
     if reporter_self.master.flavor_suggestions is not None:
-        if reporter_self.master.flavor_suggestions[0] == "new":
-            p_r_msg += (
-                os.linesep
-                + "You could have same capabilities but better runtime performances"
-                " if you request a new MegaLinter flavor.\n"
-            )
-            body = (
-                "MegaLinter would run faster on my project if I had a flavor containing the following "
-                "list of linters: \n\n - Add languages/linters list here\n\n"
-                "Would it be possible to create one ? Thanks :relaxed:"
-            )
-            new_flavor_url = (
-                f"{ML_REPO_ISSUES_URL}/new?assignees=&labels=enhancement&template=feature_request.md"
-                f"&title={urllib.parse.quote('Request new MegaLinter flavor')}"
-                f"&body={urllib.parse.quote(body)}"
-            )
-            p_r_msg += f"- [Click here to request the new flavor]({new_flavor_url})"
+        active_linter_names = [
+            linter.name for linter in reporter_self.master.active_linters
+        ]
+        custom_flavor_command = (
+            f"npx mega-linter-runner@{ML_VERSION} --custom-flavor-setup --custom-flavor-linters "
+            + ",".join(active_linter_names)
+        )
+        custom_flavor_message = (
+            "Your project could benefit from a custom flavor, "
+            "which would allow you to run only the linters you need, and thus improve runtime performances. "
+            "(Skip this info by defining `FLAVOR_SUGGESTIONS: false`)"
+            + os.linesep
+            + os.linesep
+            + f"  - Documentation: [Custom Flavors]({ML_DOC_URL}/custom-flavors/)"
+            + os.linesep
+            + f"  - Command: `{custom_flavor_command}`"
+        )
+        if len(reporter_self.master.flavor_suggestions) == 1:
+            if not is_custom_flavor():
+                blocks.append(custom_flavor_message)
         else:
-            p_r_msg += (
-                os.linesep
-                + "You could have the same capabilities but better runtime performances"
-                " if you use a MegaLinter flavor:" + os.linesep
+            blocks.append(
+                "You could have the same capabilities but better runtime performances"
+                " if you use a MegaLinter flavor:"
             )
+            flavor_list = ""
             for suggestion in reporter_self.master.flavor_suggestions:
+                if "new_flavor_linter_names" in suggestion:
+                    continue
                 build_version = config.get(None, "BUILD_VERSION", DEFAULT_RELEASE)
                 action_version = (
                     DEFAULT_RELEASE if len(build_version) > 20 else build_version
@@ -134,32 +274,139 @@ def build_markdown_summary(reporter_self, action_run_url):
                 action_path = (
                     f"{ML_REPO}/flavors/{suggestion['flavor']}@{action_version}"
                 )
-                p_r_msg += (
+                flavor_list += (
                     f"- [{action_path}]({ML_DOC_URL}/flavors/{suggestion['flavor']}/)"
                     f" ({suggestion['linters_number']} linters)" + os.linesep
                 )
-        p_r_msg += os.linesep
-    # Link to ox
+            blocks.append(flavor_list)
+            if not is_custom_flavor():
+                blocks.append(custom_flavor_message)
+
+    if reporter_self.master.native_suggestion is not None:
+        native_lines = build_native_suggestion_lines(
+            reporter_self.master.native_suggestion, markdown=True
+        )
+        blocks.append(
+            native_lines[0]
+            + os.linesep
+            + os.linesep
+            + os.linesep.join(f"  {line}" for line in native_lines[1:])
+        )
+
+    blocks += [
+        _build_markdown_summary_promotion(reporter_self),
+        config.get(
+            reporter_self.master.request_id, "JOB_SUMMARY_ADDITIONAL_MARKDOWN", ""
+        ),
+    ]
+    return _join_markdown_blocks(blocks)
+
+
+# Invite Docker users who have not set up native mode yet to try it on their machine
+def build_native_suggestion(request_id, native_mode):
+    if (
+        config.get(request_id, "NATIVE_SUGGESTIONS", "true") != "true"
+        or native_mode is True
+        or len(config.get_list(request_id, "NATIVE_LINTERS", [])) > 0
+    ):
+        return None
+    return {
+        "documentation": f"{ML_DOC_URL}/install-native/",
+        "agent_plugin_documentation": f"{ML_DOC_URL}/agent-plugins/",
+        "skill": "megalinter-setup",
+    }
+
+
+def build_native_suggestion_lines(suggestion, markdown=False):
+    documentation = suggestion["documentation"]
+    agent_plugin = (
+        f"MegaLinter agent plugin ({suggestion['agent_plugin_documentation']})"
+    )
+    if markdown:
+        documentation = f"[Native mode]({documentation})"
+        agent_plugin = (
+            f"[MegaLinter agent plugin]({suggestion['agent_plugin_documentation']})"
+        )
+    return [
+        "Lint faster on your machine with MegaLinter native mode (beta, without Docker): "
+        "only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds. "
+        "(Skip this info by defining `NATIVE_SUGGESTIONS: false`)",
+        f"- Documentation: {documentation}",
+        f"- With a coding agent: install the {agent_plugin}, "
+        f"then ask your agent to set up native mode with the `{suggestion['skill']}` skill",
+    ]
+
+
+def _build_markdown_summary_promotion(reporter_self) -> str:
     if (
         config.get(
             reporter_self.master.request_id, "REPORTERS_MARKDOWN_TYPE", "advanced"
         )
         == "simple"
     ):
-        p_r_msg += (
-            os.linesep
-            + "MegaLinter is graciously provided by [OX Security]"
-            + "(https://www.ox.security/?ref=megalinter)"
+        promotion = (
+            f"[MegaLinter]({ML_DOC_URL_BASE}) is brought to you by "
+            "[OX Security](https://www.ox.security/?ref=megalinter). "
+            "Please consider supporting the project by "
+            f"[starring the repository]({ML_REPO_URL})."
         )
     else:
-        p_r_msg += (
-            os.linesep
-            + "_MegaLinter is graciously provided by [![OX Security]"
-            + "(https://www.ox.security/wp-content/uploads/2022/06/"
-            + "logo.svg?ref=megalinter_comment)](https://www.ox.security/?ref=megalinter)_"
+        promotion = (
+            OX_MARKDOWN_LINK
+            + os.linesep
+            + os.linesep
+            + f"Please consider supporting [MegaLinter]({ML_DOC_URL_BASE}) by "
+            + f"[starring the repository]({ML_REPO_URL})."
         )
-    logging.debug("\n" + p_r_msg)
-    return p_r_msg
+    return promotion
+
+
+def register_user_notification(master, key, template, value=None, extras=None):
+    """Register or extend a user-facing notification on a Megalinter instance.
+
+    A notification has a stable ``key`` so multiple callers can contribute to
+    the same message. ``template`` is a ``str.format`` string that may
+    reference ``{values}`` (joined, backticked list) and any extra
+    placeholder defined in ``extras``.
+    """
+    if not hasattr(master, "user_notifications") or master.user_notifications is None:
+        master.user_notifications = {}
+    entry = master.user_notifications.setdefault(
+        key,
+        {"template": template, "values": [], "extras": {}},
+    )
+    # First registration wins for template / extras so the message stays
+    # consistent across contributors. New extras keys are still merged in.
+    if not entry.get("template"):
+        entry["template"] = template
+    if extras:
+        for extra_key, extra_value in extras.items():
+            entry["extras"].setdefault(extra_key, extra_value)
+    if value is not None and value not in entry["values"]:
+        entry["values"].append(value)
+    return entry
+
+
+def build_user_notifications(master):
+    """Render all registered user notifications as a list of strings."""
+    notifications = getattr(master, "user_notifications", None) or {}
+    rendered = []
+    for entry in notifications.values():
+        values = sorted(set(entry.get("values", [])))
+        template = entry.get("template", "") or ""
+        # Skip entries whose template expects values but has none
+        if not values and "{values}" in template:
+            continue
+        formatted_values = ", ".join(f"`{v}`" for v in values) if values else ""
+        try:
+            line = template.format(
+                values=formatted_values, **(entry.get("extras", {}) or {})
+            )
+        except (KeyError, IndexError):
+            # Fall back to the raw template if a placeholder is missing
+            line = template
+        rendered.append(line)
+    return rendered
 
 
 def log_link(label, url):
@@ -169,64 +416,51 @@ def log_link(label, url):
         return f"[{label}]({url})"
 
 
+def linter_display_name(linter):
+    if getattr(linter, "is_plugin", False) is True:
+        return f"{linter.linter_name} (plugin)"
+    return linter.linter_name
+
+
+# A plugin of the catalog links to its page in the MegaLinter documentation. Other plugins link
+# to the tool of their community author, or to the plugins catalog when their descriptor gives
+# no valid URL (SARIF requires a URI)
 def get_linter_doc_url(linter):
+    if getattr(linter, "is_plugin", False) is True:
+        doc_page = getattr(linter, "plugin_doc_page", None)
+        if isinstance(doc_page, str) and re.match(r"^[a-z0-9-]+$", doc_page):
+            return f"{ML_DOC_URL}/plugins/{doc_page}"
+        linter_url = getattr(linter, "linter_url", None)
+        if isinstance(linter_url, str) and re.match(
+            r"^https?://[^\s()<>\[\]`\"']+$", linter_url
+        ):
+            return linter_url
+        return f"{ML_DOC_URL}/plugins/"
     lang_lower = linter.descriptor_id.lower()
     linter_name_lower = linter.linter_name.lower().replace("-", "_")
     linter_doc_url = f"{ML_DOC_URL_DESCRIPTORS_ROOT}/{lang_lower}_{linter_name_lower}"
     return linter_doc_url
 
 
-def log_section_start(section_key: str, section_title: str):
-    if (
+def _ci_sections_enabled(request_id) -> bool:
+    return (
         utils.is_ci()
-        and config.get(None, "CONSOLE_REPORTER_SECTIONS", "true") == "true"
-    ):
-        if utils.is_github_actions():
-            return f"::group::{section_title} (expand for details)"
-        elif utils.is_gitlab_ci():
-            return (
-                f"\x1b[0Ksection_start:`{time.time_ns()}`:{section_key}"  # noqa: W605
-                + f"[collapsed=true]\r\x1b[0K{section_title} (expand for details)"  # noqa: W605
-            )
-        elif utils.is_azure_pipelines():
-            return f"##[group]{section_title} (expand for details)"
+        and config.get(request_id, "CONSOLE_REPORTER_SECTIONS", "true") == "true"
+    )
+
+
+def log_section_start(request_id, section_key: str, section_title: str):
+    if _ci_sections_enabled(request_id):
+        return ci_providers.get_ci_provider(None).log_section_start(
+            section_key, section_title
+        )
     return section_title
 
 
-def log_section_end(section_key):
-    if (
-        utils.is_ci()
-        and config.get(None, "CONSOLE_REPORTER_SECTIONS", "true") == "true"
-    ):
-        if utils.is_github_actions():
-            return "::endgroup::"
-        elif utils.is_gitlab_ci():
-            return f"\x1b[0Ksection_end:`{time.time_ns()}`:{section_key}\r\x1b[0K"  # noqa: W605
-        elif utils.is_azure_pipelines():
-            return "##[endgroup]"
+def log_section_end(request_id, section_key):
+    if _ci_sections_enabled(request_id):
+        return ci_providers.get_ci_provider(None).log_section_end(section_key)
     return ""
-
-
-# Convert SARIF into human readable text
-def convert_sarif_to_human(sarif_in, request_id) -> str:
-    sarif_fmt_command = "sarif-fmt"
-    try:
-        process = subprocess.run(
-            sarif_fmt_command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            input=sarif_in + "\n",
-            env=config.build_env(request_id),
-        )
-        return_code = process.returncode
-        output = utils.decode_utf8(process.stdout)
-    except Exception as e:
-        return_code = 1
-        output = sarif_in
-        logging.warning("Unable to call sarif-fmt: " + str(e))
-    logging.debug("Sarif to human result: " + str(return_code) + "\n" + output)
-    return output
 
 
 def build_reporter_start_message(reporter, redis_stream=False) -> dict:
@@ -266,9 +500,11 @@ def build_linter_reporter_external_result(reporter, redis_stream=False) -> dict:
     status_message = (
         success_msg
         if reporter.master.status == "success" and reporter.master.return_code == 0
-        else error_not_blocking
-        if reporter.master.status == "error" and reporter.master.return_code == 0
-        else error_msg
+        else (
+            error_not_blocking
+            if reporter.master.status == "error" and reporter.master.return_code == 0
+            else error_msg
+        )
     )
     result = {
         "messageType": "linterComplete",
@@ -277,7 +513,7 @@ def build_linter_reporter_external_result(reporter, redis_stream=False) -> dict:
         "linterStatusMessage": status_message,
         "linterElapsedTime": round(reporter.master.elapsed_time_s, 2),
     }
-    if reporter.master.lint_command_log is not None:
+    if len(reporter.master.lint_command_log) > 0:
         result["linterCliCommand"] = reporter.master.lint_command_log
     result = result | get_linter_infos(reporter.master)
     if (
@@ -296,7 +532,7 @@ def build_linter_reporter_external_result(reporter, redis_stream=False) -> dict:
         text_file_name = (
             f"{reporter.report_folder}{os.path.sep}"
             f"{text_report_sub_folder}{os.path.sep}"
-            f"{reporter.master.status.upper()}-{reporter.master.name}.log"
+            f"{reporter.master.name}-{reporter.master.status.upper()}.log"
         )
         if os.path.isfile(text_file_name):
             with open(text_file_name, "r", encoding="utf-8") as text_file:
@@ -309,16 +545,14 @@ def build_linter_reporter_external_result(reporter, redis_stream=False) -> dict:
                 "External Message: Unable to find linter output, "
                 "there is a probably an error within MegaLinter Worker"
             )
-            result[
-                "outputText"
-            ] = f"Internal error: unable to find linter output in {text_file_name}"
+            result["outputText"] = (
+                f"Internal error: unable to find linter output in {text_file_name}"
+            )
     return manage_redis_stream(result, redis_stream)
 
 
 def get_linter_infos(linter):
-    lang_lower = linter.descriptor_id.lower()
-    linter_name_lower = linter.linter_name.lower().replace("-", "_")
-    linter_doc_url = f"{ML_DOC_URL_DESCRIPTORS_ROOT}/{lang_lower}_{linter_name_lower}"
+    linter_doc_url = get_linter_doc_url(linter)
     linter_infos = {
         "descriptorId": linter.descriptor_id,
         "linterId": linter.linter_name,
@@ -348,10 +582,69 @@ def manage_redis_stream(result, redis_stream):
     return result
 
 
+def build_webhook_headers(request_id: str) -> dict:
+    headers = {
+        "accept": "application/json",
+        "content-type": "application/json",
+    }
+    if config.exists(request_id, "WEBHOOK_REPORTER_BEARER_TOKEN"):
+        headers["authorization"] = (
+            f"Bearer {config.get(request_id, 'WEBHOOK_REPORTER_BEARER_TOKEN')}"
+        )
+    return headers
+
+
+def post_webhook_message(hook_url: str, payload: object, reporter, success_label: str):
+    # Imported on use: loading this library at startup slows down every run
+    import requests
+
+    context = ""
+    if reporter.scope == "linter":
+        context = (
+            f" for {reporter.master.descriptor_id}"
+            f" with {reporter.master.linter_name}"
+        )
+    try:
+        response = requests.post(
+            hook_url,
+            headers=build_webhook_headers(reporter.master.request_id),
+            json=payload,
+            timeout=NETWORK_TIMEOUT_SECONDS,
+        )
+        if 200 <= response.status_code < 299:
+            logging.debug(
+                f"[WebHook Reporter] Successfully posted {success_label}{context}"
+            )
+        else:
+            logging.warning(
+                f"[WebHook Reporter] Error posting {success_label}{context}: {response.status_code}\n"
+                f"API response: {response.text}"
+            )
+    except requests.exceptions.RequestException as e:
+        logging.warning(
+            f"[WebHook Reporter] Error posting {success_label}{context}: {str(e)}"
+        )
+
+
 def send_redis_message(reporter_self, message_data):
+    # Imported on use: loading this library at startup slows down every run
+    from redis import Redis
+    from redis.backoff import ExponentialWithJitterBackoff
+    from redis.exceptions import ConnectionError as RedisConnectionError
+    from redis.retry import Retry
+
     try:
         redis = Redis(
-            host=reporter_self.redis_host, port=reporter_self.redis_port, db=0
+            host=reporter_self.redis_host,
+            port=reporter_self.redis_port,
+            db=0,
+            socket_timeout=NETWORK_TIMEOUT_SECONDS,
+            # By default, redis also retries the timeouts, up to 10 times
+            retry=Retry(
+                ExponentialWithJitterBackoff(base=1, cap=10),
+                3,
+                supported_errors=(RedisConnectionError,),
+            ),
         )
         logging.debug("REDIS Connection: " + str(redis.info()))
         if reporter_self.redis_method == "STREAM":
@@ -383,3 +676,325 @@ def send_redis_message(reporter_self, message_data):
                 f"[Redis Reporter] Error posting message for MegaLinter: Error {str(e)}"
             )
             logging.warning("[Redis Reporter] Redis Message data: " + str(message_data))
+
+
+def _separate_linters_by_issues(linters):
+    linters_with_issues = []
+    linters_ok = []
+
+    for linter in linters:
+        if linter.is_active is True:
+            # Check if linter has errors or warnings (fixes alone are not considered issues)
+            has_errors = linter.number_errors > 0
+            has_warnings = linter.total_number_warnings > 0
+
+            if has_errors or has_warnings:
+                linters_with_issues.append(linter)
+            else:
+                linters_ok.append(linter)
+
+    return linters_with_issues, linters_ok
+
+
+def _sort_linters_by_icon_severity(linter):
+    icon_priority = _ICON_SEVERITY_ORDER[get_linter_status_icon(linter)]
+    return (icon_priority, linter.linter_name.lower())
+
+
+def _build_table_content(linters, reporter_self, action_run_url):
+    # Imported on use: loading this library at startup slows down every run
+    from pytablewriter import Align, MarkdownTableWriter
+    from pytablewriter.style import Style
+
+    table_header = [
+        "Descriptor",
+        "Linter",
+        "Files",
+        "Fixed",
+        "Errors",
+        "Max errors",
+        "Warnings",
+    ]
+    table_column_styles = [
+        Style(align=Align.LEFT),
+        Style(align=Align.LEFT),
+        Style(align=Align.RIGHT),
+        Style(align=Align.RIGHT),
+        Style(align=Align.RIGHT),
+        Style(align=Align.RIGHT),
+        Style(align=Align.RIGHT),
+    ]
+    if reporter_self.master.show_elapsed_time is True:
+        table_header += ["Elapsed time"]
+        table_column_styles += [Style(align=Align.RIGHT)]
+
+    table_data_raw = []
+    for linter in linters:
+        if linter.is_active is True:
+            linter_data = get_linter_summary_data(linter, action_run_url)
+
+            first_col = f"{linter_data['status']} {linter_data['descriptor_id']}"
+            table_line = [
+                first_col,
+                linter_data["linter_link"],
+                linter_data["found"],
+                linter_data["nb_fixed_cell"],
+                linter_data["errors_cell"],
+                linter_data["max_errors_cell"],
+                linter_data["warnings_cell"],
+            ]
+            if reporter_self.master.show_elapsed_time is True:
+                table_line += [str(linter_data["elapsed_time"]) + "s"]
+            table_data_raw += [table_line]
+
+    # Build markdown table
+    writer = MarkdownTableWriter(
+        headers=table_header,
+        column_styles=table_column_styles,
+        value_matrix=table_data_raw,
+    )
+    return str(writer)
+
+
+# A linter reporting in SARIF writes nothing to stdout, so its details section
+# would otherwise be a dead end ("No output available"). Point at the SARIF
+# report to open instead, linked to the artifacts the footer already links to.
+# The condition is the linter's SARIF intent, not the presence of the file:
+# SarifReporter runs first (processing_order -9999) and deletes the per-linter
+# SARIF files when LOG_FILE is "none", so a filesystem check would be flaky
+def _build_missing_output_message(linter, action_run_url, default_message):
+    if (
+        linter.can_output_sarif is not True
+        or linter.output_sarif is not True
+        or linter.sarif_output_file is None
+    ):
+        return default_message
+    # Mirrors how Linter.get_sarif_arguments() builds the path, so the message
+    # stays a clean path inside the report folder even when report_folder is
+    # not set (relpath would then walk out with ../..)
+    sarif_report = f"sarif/{os.path.basename(linter.sarif_output_file)}"
+    message = f"No text output: {linter.linter_name} reports in SARIF format."
+    if action_run_url != "":
+        return (
+            f"{message} Download [MegaLinter artifacts]({action_run_url}) "
+            f"and open `{sarif_report}`"
+        )
+    return f"{message} See `{sarif_report}` in MegaLinter artifacts"
+
+
+def _build_sections_content(
+    linters_with_issues, linters_ok, reporter_self, action_run_url, max_total_chars
+):
+    content = ""
+
+    # Calculate available space per linter based on total linters with issues
+    total_linters_with_issues = len(linters_with_issues)
+    max_chars_per_linter = max_total_chars // max(total_linters_with_issues, 1)
+
+    # Build sections for linters with issues first
+    for linter in linters_with_issues:
+        linter_data = get_linter_summary_data(linter, action_run_url)
+
+        # Build section header summary
+        # Build concise single-line summary
+        status_icon = linter_data["status"]
+        descriptor = linter_data["descriptor_id"]
+        linter_name = linter.linter_name
+
+        # Start with basic info
+        summary_text = f"{status_icon} {descriptor} / {linter_name}"
+
+        # Add most critical info only (without hyperlinks for sections format)
+        if linter.number_errors > 0:
+            error_word = "error" if linter.total_number_errors == 1 else "errors"
+            summary_text += f" - {linter.total_number_errors} {error_word}"
+        elif linter.total_number_warnings > 0:
+            warning_word = (
+                "warning" if linter.total_number_warnings == 1 else "warnings"
+            )
+            summary_text += f" - {linter.total_number_warnings} {warning_word}"
+        elif linter_data["nb_fixed_cell"] and linter_data["nb_fixed_cell"] != "":
+            # For nb_fixed_cell, use the plain value without links
+            fixed_count = (
+                str(linter.number_fixed)
+                if linter.try_fix is True and linter.cli_lint_mode != "project"
+                else "yes"
+            )
+            summary_text += f" - {fixed_count} fixed"
+
+        # Get linter text output for details section
+        text_report_sub_folder = config.get(
+            reporter_self.master.request_id, "TEXT_REPORTER_SUB_FOLDER", "linters_logs"
+        )
+        text_file_name = (
+            f"{reporter_self.report_folder}{os.path.sep}"
+            f"{text_report_sub_folder}{os.path.sep}"
+            f"{linter.name}-{linter.status.upper()}.log"
+        )
+
+        linter_output = ""
+        raw_linter_output = ""
+        if os.path.isfile(text_file_name):
+            try:
+                with open(text_file_name, "r", encoding="utf-8") as text_file:
+                    full_output = text_file.read()
+                    # Store raw output for AI analysis
+                    separator_pos = full_output.find("Linter raw log:")
+                    if separator_pos != -1:
+                        next_newline = full_output.find("\n", separator_pos)
+                        if next_newline != -1:
+                            raw_linter_output = full_output[next_newline + 1 :].strip()
+                    else:
+                        raw_linter_output = full_output
+
+                    # Process output for display
+                    linter_output = raw_linter_output
+                    # Truncate long output for display
+                    if len(linter_output) > max_chars_per_linter:
+                        total_chars = len(linter_output)
+                        linter_output = (
+                            linter_output[-max_chars_per_linter:]
+                            + f"\n\n(Truncated to last {max_chars_per_linter} characters out of {total_chars})"
+                        )
+                    if linter_output.strip():
+                        # Escape any HTML in the output and wrap in code block
+                        linter_output = f"```\n{linter_output.strip()}\n```"
+                    else:
+                        linter_output = _build_missing_output_message(
+                            linter, action_run_url, "No output available"
+                        )
+            except Exception as e:
+                linter_output = f"Error reading linter output: {str(e)}"
+        else:
+            linter_output = _build_missing_output_message(
+                linter, action_run_url, "Linter output file not found"
+            )
+
+        # Get AI suggestions for this specific linter if available
+        ai_suggestion_content = ""
+        if linter.llm_suggestion is not None:
+            ai_suggestion_content = f"""
+🤖 AI-Powered Fix Suggestions for {linter.llm_suggestion['linter']} (by {linter.llm_suggestion['provider']} {linter.llm_suggestion['model']})
+
+{linter.llm_suggestion['text']}
+
+"""
+
+        # Build HTML section with AI suggestions integrated
+        LLM_ADVISOR_POSITION = config.get(
+            reporter_self.master.request_id,
+            "LLM_ADVISOR_POSITION",
+            "after_linter_output",
+        )
+        if LLM_ADVISOR_POSITION == "after_linter_output":
+            details_content = linter_output + ai_suggestion_content
+        else:
+            # If LLM_ADVISOR_POSITION is before_linter_output, put AI suggestions first
+            details_content = ai_suggestion_content + linter_output
+        if getattr(reporter_self, "markdown_supports_html_details", True):
+            content += f"<details>\n<summary>{summary_text}</summary>\n\n{details_content}\n\n</details>\n\n"
+        else:
+            content += f"### {summary_text}\n\n{details_content}\n\n"
+
+    # Add summary section for OK linters
+    if linters_ok:
+        content += "### ✅ Linters with no issues\n\n"
+        ok_linter_names = []
+        for linter in linters_ok:
+            linter_data = get_linter_summary_data(linter, action_run_url)
+
+            # Check if this linter has fixes
+            has_fixes = linter.try_fix is True and (
+                (linter.cli_lint_mode != "project" and linter.number_fixed > 0)
+                or (linter.cli_lint_mode == "project" and linter.number_fixed > 0)
+            )
+
+            # Build linter name with fix info in parentheses
+            linter_text = linter_data["linter_link"]
+
+            if has_fixes:
+                if linter.cli_lint_mode == "project":
+                    linter_text += " (fixes applied)"
+                else:
+                    fix_word = "fix" if linter.number_fixed == 1 else "fixes"
+                    linter_text += f" ({linter.number_fixed} {fix_word})"
+
+            ok_linter_names.append((linter.linter_name, linter_text))
+
+        # Sort alphabetically by linter name and extract the formatted text
+        ok_linter_names.sort(key=lambda x: x[0])
+        sorted_linter_texts = [text for _, text in ok_linter_names]
+
+        content += ", ".join(sorted_linter_texts) + "\n\n"
+
+    return content
+
+
+def build_markdown_summary_sections_table(
+    reporter_self, action_run_url="", max_total_chars=40000
+):
+    blocks = [build_markdown_summary_header(reporter_self, action_run_url)]
+
+    # Separate linters into two groups: those with issues and those that are OK
+    linters_with_issues, linters_ok = _separate_linters_by_issues(
+        reporter_self.master.linters
+    )
+
+    # Sort linters with issues by severity
+    linters_with_issues.sort(key=_sort_linters_by_icon_severity)
+
+    # Build sections content for linters with issues only
+    if linters_with_issues:
+        blocks += [
+            "## Linters with Issues",
+            _build_sections_content(
+                linters_with_issues, [], reporter_self, action_run_url, max_total_chars
+            ),
+        ]
+
+    # Build table for all linters
+    blocks += [
+        _build_table_content(
+            reporter_self.master.linters, reporter_self, action_run_url
+        ),
+        build_markdown_summary_footer(reporter_self, action_run_url),
+    ]
+
+    p_r_msg = _join_markdown_blocks(blocks)
+    logging.debug("\n" + p_r_msg)
+    return p_r_msg
+
+
+def build_markdown_summary_table_sections(
+    reporter_self, action_run_url="", max_total_chars=40000
+):
+    # Build table for all linters first
+    blocks = [
+        build_markdown_summary_header(reporter_self, action_run_url),
+        _build_table_content(
+            reporter_self.master.linters, reporter_self, action_run_url
+        ),
+    ]
+
+    # Separate linters into two groups: those with issues and those that are OK
+    linters_with_issues, linters_ok = _separate_linters_by_issues(
+        reporter_self.master.linters
+    )
+
+    # Sort linters with issues by severity
+    linters_with_issues.sort(key=_sort_linters_by_icon_severity)
+
+    # Build sections content for linters with issues only
+    if linters_with_issues:
+        blocks += [
+            "## Detailed Issues",
+            _build_sections_content(
+                linters_with_issues, [], reporter_self, action_run_url, max_total_chars
+            ),
+        ]
+
+    blocks.append(build_markdown_summary_footer(reporter_self, action_run_url))
+
+    p_r_msg = _join_markdown_blocks(blocks)
+    logging.debug("\n" + p_r_msg)
+    return p_r_msg

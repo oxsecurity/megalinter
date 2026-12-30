@@ -1,0 +1,20 @@
+ - Native mode (without Docker): MegaLinter 10.2.0.post0.dev20261127055551 on windows/amd64
+[31m❌ Linted [BASH] files with [shellcheck]: Found 1 error(s) and 0 warning(s) - (0.68s)[0m
+[31m❌ Linted [DOCKERFILE] files with [hadolint]: Found 1 error(s) and 0 warning(s) - (0.68s)[0m
+[33m⚠️ Linted [MARKDOWN] files with [markdownlint]: Found 1 non blocking error(s) and 0 non blocking warning(s) - (0.83s)[0m
+[31m❌ Linted [PYTHON] files with [bandit]: Found 2 error(s) and 0 warning(s) - (0.83s)[0m
+[31m❌ Linted [PYTHON] files with [ruff]: Found 1 error(s) and 0 warning(s) - (0.82s)[0m
+[33m⚠️ Linted [SPELL] files with [typos]: Found 2 non blocking error(s) and 0 non blocking warning(s) - (0.83s)[0m
+[31m❌ Linted [YAML] files with [yamllint]: Found 3 error(s) and 0 warning(s) - (0.84s)[0m
++----SUMMARY---+--------------+---------------+-------+-------+--------+------------+----------+--------------+
+| Descriptor   | Linter       | Mode          | Files | Fixed | Errors | Max errors | Warnings | Elapsed time |
++--------------+--------------+---------------+-------+-------+--------+------------+----------+--------------+
+| ❌ BASH       | shellcheck   | list_of_files |     1 |       |      1 |            |        0 | 0.68s        |
+| ❌ DOCKERFILE | hadolint     | list_of_files |     1 |       |      1 |            |        0 | 0.68s        |
+| ⚠️ MARKDOWN  | markdownlint | list_of_files |     1 |       |      1 |            |        0 | 0.83s        |
+| ❌ PYTHON     | bandit       | list_of_files |     3 |       |      2 |            |        0 | 0.83s        |
+| ❌ PYTHON     | ruff         | list_of_files |     3 |       |      1 |            |        0 | 0.82s        |
+| ⚠️ SPELL     | typos        | list_of_files |     9 |       |      2 |            |        0 | 0.83s        |
+| ❌ YAML       | yamllint     | list_of_files |     3 |       |      3 |            |        0 | 0.84s        |
++--------------+--------------+---------------+-------+-------+--------+------------+----------+--------------+
+[31m❌ Error(s) have been found during linting[0m

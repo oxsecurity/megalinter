@@ -1,3 +1,4 @@
+---
 descriptor_id: ARM
 descriptor_type: tooling_format
 descriptor_flavors:
@@ -11,28 +12,54 @@ install:
   apk:
     - icu-libs
   dockerfile:
-    - ARG PWSH_VERSION='latest'
-    - ARG PWSH_DIRECTORY='/opt/microsoft/powershell'
+    - ARG TARGETPLATFORM
+    - |-
+      # renovate: datasource=github-tags depName=PowerShell/PowerShell
+      ARG POWERSHELL_VERSION=7.7.1
     - |
-      RUN mkdir -p ${PWSH_DIRECTORY} \
-          && curl --retry 5 --retry-delay 5 -s \
-             -H "Accept: application/vnd.github+json" \
-             -H "Authorization: Bearer $(cat /run/secrets/GITHUB_TOKEN)" \
-             https://api.github.com/repos/powershell/powershell/releases/${PWSH_VERSION} \
-              | grep browser_download_url \
-              | grep linux-alpine-x64 \
-              | cut -d '"' -f 4 \
-              | xargs -n 1 wget -O - \
-              | tar -xzC ${PWSH_DIRECTORY} \
-          && ln -sf ${PWSH_DIRECTORY}/pwsh /usr/bin/pwsh
+      RUN case ${TARGETPLATFORM} in \
+        "linux/amd64") \
+          curl -L https://github.com/PowerShell/PowerShell/releases/download/v${POWERSHELL_VERSION}/powershell-${POWERSHELL_VERSION}-linux-musl-x64.tar.gz -o /tmp/powershell.tar.gz \
+          && mkdir -p /opt/microsoft/powershell/7 \
+          && tar zxf /tmp/powershell.tar.gz -C /opt/microsoft/powershell/7 \
+          && rm -f /tmp/powershell.tar.gz \
+          && chmod +x /opt/microsoft/powershell/7/pwsh \
+          && ln -s /opt/microsoft/powershell/7/pwsh /usr/bin/pwsh ;; \
+        "linux/arm64") \
+          apk add --no-cache powershell ;; \
+      esac
 linters:
   # ARM TTK
   - class: ArmLinter
     linter_name: arm-ttk
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: 'Fail\s*:\s*([0-9]+)'
+    can_output_sarif: true
+    sarif_whole_output: true
+    linter_text: |
+      **ARM TTK (Azure Resource Manager Template Toolkit)** is the official Microsoft toolkit for analyzing and testing Azure Resource Manager Templates. It validates ARM templates for coding best practices and ensures they follow recommended guidelines.
+
+      **Key Features:**
+
+      - **Best Practice Validation**: Checks templates against Microsoft's recommended ARM template coding standards
+      - **Security Analysis**: Validates security practices such as preventing secrets from being output in plain text
+      - **Intent Validation**: Identifies unused parameters, variables, and resources to ensure clean template code
+      - **Language Best Practices**: Ensures proper use of ARM template language constructs (e.g., using environment functions instead of hard-coded values)
+      - **Azure Marketplace Compliance**: Same tests used to validate templates for Azure QuickStart Repository and Azure Marketplace
+      - **Extensible Framework**: Allows for easy expansion and individual selection of tests
+
+      **Note**: Starting with ARM TTK v0.10, investment in new tests is being moved to the Bicep linter. ARM TTK remains available to support JSON ARM templates and createUiDefinition scenarios.
+
+      ARM TTK helps ensure your ARM templates are secure, maintainable, and follow Azure best practices for infrastructure as code.
     linter_url: https://github.com/Azure/arm-ttk
     linter_repo: https://github.com/Azure/arm-ttk
+    linter_megalinter_ref_url: https://github.com/Azure/arm-ttk/pull/802
     linter_rules_configuration_url: https://docs.microsoft.com/en-us/azure/azure-resource-manager/templates/test-toolkit#customize-tests
+    linter_spdx_license: MIT
     config_file_name: .arm-ttk.psd1
+    cli_lint_mode: file
+    supported_cli_lint_modes:
+      - file
     linter_version_cache: "0.0.0" # TODO: retrieve arm-ttk version
     examples:
       - |
@@ -48,18 +75,46 @@ linters:
             Test-AzTemplate @config -TemplatePath myfile.json;
             if (${Error}.Count) {exit 1}
             "
+    native_install:
+      linter_overrides:
+        cli_executable: pwsh
+      method: binary
+      version: "${ARM_TTK_VERSION}"
+      requires:
+        - runtime: powershell
+          version: ">=7.4"
+      assets:
+        any:
+          url: https://github.com/Azure/arm-ttk/releases/download/{{VERSION}}/arm-ttk.zip
+          archive: zip
+      env:
+        ARM_TTK_PSD1: "{{NATIVE_INSTALL_DIR}}/arm-ttk/arm-ttk/arm-ttk.psd1"
+      provenance:
+        unverified: "Azure/arm-ttk publishes arm-ttk.zip without signature, attestation or checksum file: the sha256 is pinned on first download by the lock"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
-        - ARG ARM_TTK_NAME='master.zip'
-        - ARG ARM_TTK_URI='https://github.com/Azure/arm-ttk/archive/master.zip'
+        - |-
+          # renovate: datasource=github-tags depName=Azure/arm-ttk
+          ARG ARM_TTK_VERSION=20250401
+        - ARG ARM_TTK_NAME='arm-ttk.zip'
         - ARG ARM_TTK_DIRECTORY='/opt/microsoft'
-        - ENV ARM_TTK_PSD1="${ARM_TTK_DIRECTORY}/arm-ttk-master/arm-ttk/arm-ttk.psd1"
+        - ENV ARM_TTK_PSD1="${ARM_TTK_DIRECTORY}/arm-ttk/arm-ttk/arm-ttk.psd1"
         - |
-          RUN curl --retry 5 --retry-delay 5 -sLO "${ARM_TTK_URI}" \
+          RUN curl --retry 5 --retry-delay 5 -fsSLO "https://github.com/Azure/arm-ttk/releases/download/${ARM_TTK_VERSION}/${ARM_TTK_NAME}" \
               && unzip "${ARM_TTK_NAME}" -d "${ARM_TTK_DIRECTORY}" \
               && rm "${ARM_TTK_NAME}" \
               && ln -sTf "${ARM_TTK_PSD1}" /usr/bin/arm-ttk \
               && chmod a+x /usr/bin/arm-ttk
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
       vscode:
         - name: ARMTTKExtension

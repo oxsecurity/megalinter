@@ -1,0 +1,97 @@
+---
+name: "Check agent plugins manifests"
+on:
+  push:
+    paths:
+      - "plugin.json"
+      - "gemini-extension.json"
+      - ".claude-plugin/**"
+      - ".codex-plugin/**"
+      - ".cursor-plugin/**"
+      - ".agents/**"
+      - "com.github.copilot/**"
+      - "skills/**"
+      - ".automation/validate_agent_plugins.py"
+      - ".github/workflows/test-agent-plugins.yml"
+  pull_request:
+    paths:
+      - "plugin.json"
+      - "gemini-extension.json"
+      - ".claude-plugin/**"
+      - ".codex-plugin/**"
+      - ".cursor-plugin/**"
+      - ".agents/**"
+      - "com.github.copilot/**"
+      - "skills/**"
+      - ".automation/validate_agent_plugins.py"
+      - ".github/workflows/test-agent-plugins.yml"
+
+permissions: {}
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+
+  validate-agent-plugins:
+    name: Validate agent plugins manifests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version-file: .python-version
+      - run: pip install --upgrade jsonschema pyyaml
+      # Checks the Agent Plugins 1.0 manifest against the published schema, and
+      # keeps the per-vendor manifests consistent with it
+      - run: python .automation/validate_agent_plugins.py
+      # The vendor CLIs are installed at their latest version on purpose, to validate
+      # the manifests as users' CLIs read them. The job only has contents: read
+      - run: npm install --global @anthropic-ai/claude-code # zizmor: ignore[adhoc-packages]
+      # Validates .claude-plugin/marketplace.json and, transitively, the plugin
+      # manifest it points to. Runs offline, no authentication required.
+      # Not --strict: the plugin source is the repository root, so the CLI warns
+      # about the contributors' CLAUDE.md found there, which is expected
+      - run: claude plugin validate ./
+      - run: npm install --global @github/copilot # zizmor: ignore[adhoc-packages]
+      # Loads the repository as an external plugin in the Copilot CLI and checks
+      # it is accepted with no manifest error. --plugin-dir mounts a local plugin,
+      # so this runs offline, without a marketplace and without authentication.
+      # Note: `plugins list` never enumerates the skills a plugin provides (checked
+      # against a control plugin), so this asserts the plugin loads, not that each
+      # skill is exposed
+      - name: Validate the plugin loads in the GitHub Copilot CLI
+        run: |
+          copilot --plugin-dir "${GITHUB_WORKSPACE}" plugins list --json > copilot-plugins.json
+          cat copilot-plugins.json
+          python - <<'EOF'
+          import json
+          import sys
+
+          with open("copilot-plugins.json", encoding="utf-8") as inventory_file:
+              inventory = json.load(inventory_file)
+          # The Copilot CLI has shipped `plugins list --json` as either a
+          # {"plugins": [...], "errors": [...]} wrapper or a bare array of
+          # plugin entries; accept both shapes.
+          if isinstance(inventory, dict):
+              errors = inventory.get("errors", [])
+              if errors:
+                  sys.exit(f"Copilot CLI reported plugin errors: {errors}")
+              plugins = inventory.get("plugins", [])
+          else:
+              plugins = inventory
+          loaded = [
+              entry
+              for entry in plugins
+              if entry.get("kind", "plugin") == "plugin" and entry.get("name") == "megalinter"
+          ]
+          if not loaded:
+              sys.exit("Copilot CLI did not load the megalinter plugin")
+          if not loaded[0].get("enabled"):
+              sys.exit(f"Copilot CLI loaded the megalinter plugin disabled: {loaded[0]}")
+          print(f"Copilot CLI loaded the megalinter plugin: {loaded[0]}")
+          EOF

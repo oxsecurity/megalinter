@@ -9,9 +9,9 @@ description: gherkin-lint is available to analyze GHERKIN files in MegaLinter
 
 ## Linters
 
-| Linter                                                                                            | Additional                                                                                                                             |
-|---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| [**gherkin-lint**](gherkin_gherkin_lint.md)<br/>[_GHERKIN_GHERKIN_LINT_](gherkin_gherkin_lint.md) | [![GitHub stars](https://img.shields.io/github/stars/vsiakka/gherkin-lint?cacheSeconds=3600)](https://github.com/vsiakka/gherkin-lint) |
+| Linter                                                                                            | Additional                                                                                                                                                                                        |
+|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [**gherkin-lint**](gherkin_gherkin_lint.md)<br/>[_GHERKIN_GHERKIN_LINT_](gherkin_gherkin_lint.md) | [![GitHub stars](https://img.shields.io/github/stars/gherkin-lint/gherkin-lint?cacheSeconds=3600)](https://github.com/gherkin-lint/gherkin-lint) ![sarif](https://shields.io/badge/-SARIF-orange) |
 
 ## Linted files
 
@@ -20,8 +20,10 @@ description: gherkin-lint is available to analyze GHERKIN files in MegaLinter
 
 ## Configuration in MegaLinter
 
-| Variable                     | Description                   | Default value |
-|------------------------------|-------------------------------|---------------|
-| GHERKIN_FILTER_REGEX_INCLUDE | Custom regex including filter |               |
-| GHERKIN_FILTER_REGEX_EXCLUDE | Custom regex excluding filter |               |
+| Variable                     | Description                                     | Default value |
+|------------------------------|-------------------------------------------------|---------------|
+| GHERKIN_PRE_COMMANDS         | List of bash commands to run before the linters | None          |
+| GHERKIN_POST_COMMANDS        | List of bash commands to run after the linters  | None          |
+| GHERKIN_FILTER_REGEX_INCLUDE | Custom regex including filter                   |               |
+| GHERKIN_FILTER_REGEX_EXCLUDE | Custom regex excluding filter                   |               |
 

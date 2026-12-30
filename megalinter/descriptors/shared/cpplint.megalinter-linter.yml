@@ -1,0 +1,40 @@
+---
+class: CppLintLinter
+linter_name: cpplint
+linter_url: https://github.com/cpplint/cpplint
+linter_repo: https://github.com/cpplint/cpplint
+linter_megalinter_ref_url: https://github.com/cpplint/cpplint#installation
+linter_spdx_license: BSD-3-Clause
+linter_rules_url: https://google.github.io/styleguide/cppguide.html
+cli_lint_mode: list_of_files
+supported_cli_lint_modes:
+  - file
+  - list_of_files
+cli_help_arg_name: --help
+cli_lint_errors_count: regex_number
+cli_lint_errors_regex: "Total errors found: ([0-9]+)"
+can_output_sarif: true
+examples:
+  - cpplint myfile.cpp
+install:
+  dockerfile:
+    - |-
+      # renovate: datasource=pypi depName=cpplint
+      ARG PIP_CPPLINT_VERSION=2.0.2
+  pip:
+    - cpplint==${PIP_CPPLINT_VERSION}
+native_install:
+  method: pip
+  requires:
+    - runtime: python
+      version: ">=3.9"
+  platforms:
+    - linux/amd64
+    - linux/arm64
+    - darwin/amd64
+    - darwin/arm64
+    - windows/amd64
+supported_platforms:
+  platform:
+    - linux/amd64
+    - linux/arm64

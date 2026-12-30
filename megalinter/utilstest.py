@@ -19,6 +19,9 @@ from megalinter.constants import (
     DEFAULT_DOCKER_WORKSPACE_DIR,
     DEFAULT_REPORT_FOLDER_NAME,
 )
+from megalinter.native.context import NativeError, is_native_mode
+from megalinter.native.installer import NativeInstaller
+from megalinter.native.resolve import spec_from_linter
 
 REPO_HOME = (
     DEFAULT_DOCKER_WORKSPACE_DIR
@@ -35,21 +38,41 @@ REPO_HOME = (
 )
 
 
+# Cached root directory to avoid repeated git operations
+_ROOT_DIR_CACHE = None
+
+
 # Returns root dir depending we are locally or in CI
 def get_root_dir():
-    root_dir = (
+    global _ROOT_DIR_CACHE
+    if _ROOT_DIR_CACHE is not None:
+        return _ROOT_DIR_CACHE
+    _ROOT_DIR_CACHE = (
         DEFAULT_DOCKER_WORKSPACE_DIR
         if os.path.isdir(DEFAULT_DOCKER_WORKSPACE_DIR)
         else Repo(__file__, search_parent_directories=True).git.rev_parse(
             "--show-toplevel"
         )
     )
-    return root_dir
+    return _ROOT_DIR_CACHE
 
 
 # Define env variables before any test case
 def linter_test_setup(params=None):
     config.delete()
+    # Workarounds to avoid wrong test classes to be called
+    test_name = os.environ.get("PYTEST_CURRENT_TEST", "")
+    test_keywords = os.environ.get("TEST_KEYWORDS", "")
+    # Special cases with names resembling each other
+    if (
+        (test_keywords == "php_phpcs" and "php_phpcsfixer" in test_name)
+        or (test_keywords == "python_ruff" and "python_ruff_format" in test_name)
+        or (
+            test_keywords == "salesforce_code_analyzer_apex"
+            and "salesforce_code_analyzer_apexguru" in test_name
+        )
+    ):
+        raise unittest.SkipTest("This test class should not be run in this campaign")
     if params is None:
         params = {"request_id": str(uuid.uuid1())}
     request_id = params["request_id"]
@@ -81,9 +104,12 @@ def linter_test_setup(params=None):
     config.set_value(request_id, "GITHUB_COMMENT_REPORTER", "false")
     config.set_value(request_id, "CONFIG_REPORTER", "false")
     config.set_value(request_id, "FLAVOR_SUGGESTIONS", "false")
+    config.set_value(request_id, "NATIVE_SUGGESTIONS", "false")
     config.set_value(request_id, "IGNORE_GITIGNORED_FILES", "true")
     config.set_value(request_id, "VALIDATE_ALL_CODEBASE", "true")
     config.set_value(request_id, "CLEAR_REPORT_FOLDER", "true")
+    config.set_value(request_id, "API_REPORTER", "false")
+    config.set_value(request_id, "SARIF_REPORTER", "false")
     if params.get("additional_test_variables"):
         for env_var_key, env_var_value in params.get(
             "additional_test_variables"
@@ -118,6 +144,26 @@ def print_output(output):
             print(line)
 
 
+def attach_native_toolchain(linter):
+    if not is_native_mode():
+        return linter
+    installer = NativeInstaller(linter.request_id)
+    spec = spec_from_linter(linter)
+    status, reason = installer.status(spec)
+    if status == "unsupported":
+        raise unittest.SkipTest(reason)
+    # Tools provided by the host (not downloaded by MegaLinter) can be absent from a runner
+    if status in ("host-provided", "not installed") and (
+        spec.native_install["method"] == "runtime_provided"
+    ):
+        try:
+            installer.install(spec)
+        except NativeError as e:
+            raise unittest.SkipTest(f"{linter.name} is not available on this host: {e}")
+    linter.native_toolchain = installer.toolchain(spec)
+    return linter
+
+
 def call_mega_linter(env_vars):
     usage_stdout = io.StringIO()
     request_id = env_vars["request_id"]
@@ -125,6 +171,10 @@ def call_mega_linter(env_vars):
         # Set env variables
         for env_var_key, env_var_value in env_vars.items():
             config.set_value(request_id, env_var_key, env_var_value)
+        # Native mode: linters are installed beforehand (megalinter install-linters)
+        if is_native_mode() and "ENABLE_LINTERS" in env_vars:
+            config.set_value(request_id, "NATIVE_LINTERS", env_vars["ENABLE_LINTERS"])
+            config.set_value(request_id, "NATIVE_MISSING_LINTERS", "fail")
         # Call linter
         mega_linter = Megalinter({"request_id": request_id})
         mega_linter.run()
@@ -133,12 +183,24 @@ def call_mega_linter(env_vars):
     return mega_linter, output
 
 
+# Remote analysis services whose rate limiting fails a test run without any
+# MegaLinter regression: the test is skipped instead, in CI jobs only
+CI_SKIPPED_SERVICE_ERRORS = {
+    "SALESFORCE_CODE_ANALYZER_APEXGURU": r"429 Too Many Requests",
+}
+
+
+def skip_if_ci_service_error(linter, output):
+    error_regex = CI_SKIPPED_SERVICE_ERRORS.get(linter.name)
+    if error_regex is not None and utils.is_ci() and re.search(error_regex, output):
+        raise unittest.SkipTest(
+            f"{linter.name}: remote service error in CI ({error_regex})"
+        )
+
+
 def test_linter_success(linter, test_self):
-    if (
-        linter.disabled is True
-        or "all" in getattr(linter, "descriptor_flavors_exclude", [])
-        # todo: remove when bug is fixed https://github.com/tenable/terrascan/issues/1036
-        or linter.linter_name == "terrascan"
+    if linter.disabled is True or "all" in getattr(
+        linter, "descriptor_flavors_exclude", []
     ):
         raise unittest.SkipTest("Linter has been disabled")
     test_folder = linter.test_folder
@@ -167,39 +229,53 @@ def test_linter_success(linter, test_self):
     }
     env_vars.update(linter.test_variables)
     mega_linter, output = call_mega_linter(env_vars)
+    skip_if_ci_service_error(linter, output)
     test_self.assertTrue(
         len(mega_linter.linters) > 0, "Linters have been created and run"
     )
+
+    mega_linter_linter = mega_linter.linters[0]
+
     # Check console output
     if linter.cli_lint_mode == "file":
-        if len(linter.file_names_regex) > 0 and len(linter.file_extensions) == 0:
+        # There are environment variables that appear to be set only after the call to "call_mega_linter"
+        if (
+            len(mega_linter_linter.file_names_regex) > 0
+            and len(mega_linter_linter.file_extensions) == 0
+        ):
             test_self.assertRegex(
-                output, rf"\[{linter_name}\] .*{linter.file_names_regex[0]}.* - SUCCESS"
+                output,
+                rf"\[{linter_name}\] .*{mega_linter_linter.file_names_regex[0]}.* - SUCCESS",
             )
         else:
             test_self.assertRegex(output, rf"\[{linter_name}\] .*good.* - SUCCESS")
-    elif linter.descriptor_id != "SPELL":  # This log doesn't appear in SPELL linters
+    elif (linter.descriptor_id != "SPELL") and (
+        linter.linter_name != "php-cs-fixer"
+    ):  # This log doesn't appear in SPELL linters
         test_self.assertRegex(
             output,
             rf"Linted \[{linter.descriptor_id}\] files with \[{linter_name}\] successfully",
         )
     # Check text reporter output log
-    report_file_name = f"SUCCESS-{linter.name}.log"
+    report_file_name = f"{linter.name}-SUCCESS.log"
     text_report_file = (
         f"{tmp_report_folder}{os.path.sep}linters_logs"
         f"{os.path.sep}{report_file_name}"
     )
-    test_self.assertTrue(
-        os.path.isfile(text_report_file),
-        f"Unable to find text report {text_report_file}",
-    )
-    copy_logs_for_doc(text_report_file, test_folder, report_file_name)
+    if (
+        linter.linter_name != "php-cs-fixer"
+    ):  # This log doesn't appear in PHP_PHPCSFIXER linter
+        test_self.assertTrue(
+            os.path.isfile(text_report_file),
+            f"Unable to find text report {text_report_file}",
+        )
+        copy_logs_for_doc(text_report_file, test_folder, report_file_name)
 
 
 def test_linter_failure(linter, test_self):
     if (
         (linter.disabled is True)
-        or (linter.linter_name in ["dustilock", "syft"])  # ugly
+        or (linter.linter_name in ["syft"])  # ugly
         or ("all" in getattr(linter, "descriptor_flavors_exclude", []))
     ):
         raise unittest.SkipTest("Linter or test has been disabled")
@@ -232,35 +308,52 @@ def test_linter_failure(linter, test_self):
     }
     env_vars_failure.update(linter.test_variables)
     mega_linter, output = call_mega_linter(env_vars_failure)
+    skip_if_ci_service_error(linter, output)
+
     # Check linter run
     test_self.assertTrue(
         len(mega_linter.linters) > 0, "Linters have been created and run"
     )
+
+    mega_linter_linter = mega_linter.linters[0]
+
     # Check console output
     if linter.cli_lint_mode == "file":
-        if len(linter.file_names_regex) > 0 and len(linter.file_extensions) == 0:
+        # There are environment variables that appear to be set only after the call to "call_mega_linter"
+        if (
+            len(mega_linter_linter.file_names_regex) > 0
+            and len(mega_linter_linter.file_extensions) == 0
+        ):
             test_self.assertRegex(
-                output, rf"\[{linter_name}\] .*{linter.file_names_regex[0]}.* - ERROR"
+                output,
+                rf"\[{linter_name}\] .*{mega_linter_linter.file_names_regex[0]}.* - ERROR",
             )
             test_self.assertNotRegex(
-                output, rf"\[{linter_name}\] .*{linter.file_names_regex[0]}.* - SUCCESS"
+                output,
+                rf"\[{linter_name}\] .*{mega_linter_linter.file_names_regex[0]}.* - SUCCESS",
             )
         else:
             test_self.assertRegex(output, rf"\[{linter_name}\] .*bad.* - ERROR")
             test_self.assertNotRegex(output, rf"\[{linter_name}\] .*bad.* - SUCCESS")
     elif linter.descriptor_id != "SPELL":  # This log doesn't appear in SPELL linters
-        test_self.assertRegex(
-            output,
-            rf"Linted \[{linter.descriptor_id}\] files with \[{linter_name}\]: Found",
-        )
-
-    mega_linter_linter = mega_linter.linters[0]
+        if mega_linter_linter.status == "error":
+            test_self.assertRegex(
+                output,
+                rf"Linted \[{linter.descriptor_id}\] files with \[{linter_name}\]: Found "
+                + r"[0-9]+ error\(s\) and [0-9]+ warning\(s\)",
+            )
+        else:
+            test_self.assertRegex(
+                output,
+                rf"Linted \[{linter.descriptor_id}\] files with \[{linter_name}\]: Found "
+                + r"[0-9]+ non blocking error\(s\) and [0-9]+ non blocking warning\(s\)",
+            )
 
     # Check text reporter output log
     if mega_linter_linter.disable_errors is True:
-        report_file_name = f"WARNING-{linter.name}.log"
+        report_file_name = f"{linter.name}-WARNING.log"
     else:
-        report_file_name = f"ERROR-{linter.name}.log"
+        report_file_name = f"{linter.name}-ERROR.log"
     text_report_file = (
         f"{tmp_report_folder}{os.path.sep}linters_logs"
         f"{os.path.sep}{report_file_name}"
@@ -272,14 +365,24 @@ def test_linter_failure(linter, test_self):
 
     # Check if number of errors is correctly generated
     if (
-        mega_linter_linter.cli_lint_errors_count is not None
+        # single_error: a failure has nothing to count
+        mega_linter_linter.cli_lint_errors_count not in (None, "single_error")
         and mega_linter_linter.linter_name != "mypy"  # ugly
     ):
         test_self.assertTrue(
             mega_linter_linter.total_number_errors > 1,
-            "Unable to count number of errors from logs with count method "
+            "Unable to get number of errors from logs with "
             + f"{mega_linter_linter.cli_lint_errors_count} and "
-            + f"regex {mega_linter_linter.cli_lint_errors_regex}",
+            + f"{mega_linter_linter.cli_lint_errors_regex}",
+        )
+
+    # Check if number of warnings is correctly generated
+    if mega_linter_linter.cli_lint_warnings_count is not None:
+        test_self.assertTrue(
+            mega_linter_linter.total_number_warnings > 1,
+            "Unable to get number of warnings from logs with "
+            + f"{mega_linter_linter.cli_lint_warnings_count} and "
+            + f"{mega_linter_linter.cli_lint_warnings_regex}",
         )
 
     # Copy error logs in documentation
@@ -303,8 +406,11 @@ def copy_logs_for_doc(text_report_file, test_folder, report_file_name):
     target_file = f"{updated_sources_dir}{os.path.sep}{report_file_name}".replace(
         ".log", ".txt"
     )
-    os.makedirs(os.path.dirname(target_file), exist_ok=True)
-    shutil.copy(text_report_file, target_file)
+    try:
+        os.makedirs(os.path.dirname(target_file), exist_ok=True)
+        shutil.copy(text_report_file, target_file)
+    except Exception:
+        logging.warning("Unable to copy logs for doc")
 
 
 def test_get_linter_version(linter, test_self):
@@ -315,9 +421,6 @@ def test_get_linter_version(linter, test_self):
     # Check linter version
     version = linter.get_linter_version()
     print("[" + linter.linter_name + "] version: " + version)
-    # Ugly workaround to avoid instability of get sql_tsqllint_test version
-    if version == "ERROR" and test_self.__class__.__name__ == "sql_tsqllint_test":
-        raise unittest.SkipTest("Ugly workaround to avoid sql_tsqllint_test failure")
     # Check version is returned
     test_self.assertFalse(
         version == "ERROR", "Returned version invalid: [" + version + "]"
@@ -328,48 +431,55 @@ def test_get_linter_version(linter, test_self):
         version == version_cache, "Version not found in linter instance cache"
     )
     # Write in linter-versions.json
+    # Note: wrapped in try/except because parallel test workers (pytest-xdist)
+    # may read/write this shared file concurrently, causing JSON parse errors.
     root_dir = get_root_dir()
     versions_file = (
         root_dir + os.path.sep + "/.automation/generated/linter-versions.json"
     )
-    data = {}
-    if os.path.isfile(versions_file):
-        with open(versions_file, "r", encoding="utf-8") as json_file:
-            data = json.load(json_file)
-    if (
-        linter.linter_name in data and data[linter.linter_name] != version
-    ) or linter.linter_name not in data:
-        prev_version = None
-        if linter.linter_name in data and data[linter.linter_name] != version:
-            prev_version = data[linter.linter_name]
-        data[linter.linter_name] = version
-        with open(versions_file, "w", encoding="utf-8") as outfile:
-            json.dump(data, outfile, indent=4, sort_keys=True)
-        # Upgrade version in changelog
-        if prev_version is not None:
-            changelog_file = root_dir + os.path.sep + "/CHANGELOG.md"
-            with open(changelog_file, "r", encoding="utf-8") as md_file:
-                changelog_content = md_file.read()
-            start = "- Linter versions upgrades"
-            end = "<!-- linter-versions-end -->"
-            regex = rf"{start}([\s\S]*?){end}"
-            existing_text_find = re.findall(regex, changelog_content, re.DOTALL)
-            if existing_text_find is None:
-                raise Exception(
-                    f"CHANGELOG.md must contain a single block scoped by '{start}' and '{end}'"
+    try:
+        data = {}
+        if os.path.isfile(versions_file):
+            with open(versions_file, "r", encoding="utf-8") as json_file:
+                data = json.load(json_file)
+        if (
+            linter.linter_name in data and data[linter.linter_name] != version
+        ) or linter.linter_name not in data:
+            prev_version = None
+            if linter.linter_name in data and data[linter.linter_name] != version:
+                prev_version = data[linter.linter_name]
+            data[linter.linter_name] = version
+            with open(versions_file, "w", encoding="utf-8") as outfile:
+                json.dump(data, outfile, indent=4, sort_keys=True)
+            # Upgrade version in changelog
+            if prev_version is not None:
+                changelog_file = root_dir + os.path.sep + "/CHANGELOG.md"
+                with open(changelog_file, "r", encoding="utf-8") as md_file:
+                    changelog_content = md_file.read()
+                start = "- Linter versions upgrades"
+                end = "<!-- linter-versions-end -->"
+                regex = rf"{start}([\s\S]*?){end}"
+                existing_text_find = re.findall(regex, changelog_content, re.DOTALL)
+                if existing_text_find is None:
+                    raise Exception(
+                        f"CHANGELOG.md must contain a single block scoped by '{start}' and '{end}'"
+                    )
+                versions_text = existing_text_find[0]
+                versions_text += (
+                    f"  - [{linter.linter_name}]({linter.linter_url}) from {prev_version} to **{version}**"
+                    f" on {datetime.today().strftime('%Y-%m-%d')}\n"
                 )
-            versions_text = existing_text_find[0]
-            versions_text += (
-                f"  - [{linter.linter_name}]({linter.linter_url}) from {prev_version} to **{version}**"
-                f" on {datetime.today().strftime('%Y-%m-%d')}\n"
-            )
-            versions_block = f"{start}{versions_text}{end}"
-            changelog_content = re.sub(
-                regex, versions_block, changelog_content, re.DOTALL
-            )
-            with open(changelog_file, "w", encoding="utf-8") as md_file:
-                md_file.write(changelog_content)
-            logging.info(f"Updated {linter.linter_name} in CHANGELOG.md")
+                versions_block = f"{start}{versions_text}{end}"
+                changelog_content = re.sub(
+                    regex, versions_block, changelog_content, flags=re.DOTALL
+                )
+                with open(changelog_file, "w", encoding="utf-8") as md_file:
+                    md_file.write(changelog_content)
+                logging.info(f"Updated {linter.linter_name} in CHANGELOG.md")
+    except (json.JSONDecodeError, OSError) as e:
+        logging.warning(
+            f"Unable to update linter-versions.json for {linter.linter_name}: {e}"
+        )
 
 
 def test_get_linter_help(linter, test_self):
@@ -380,9 +490,6 @@ def test_get_linter_help(linter, test_self):
     # Check linter help
     help_txt = linter.get_linter_help()
     print("[" + linter.linter_name + "] help: " + help_txt)
-    # Ugly workaround to avoid instability of get sql_tsqllint_test version
-    if help_txt == "ERROR" and test_self.__class__.__name__ == "sql_tsqllint_test":
-        raise unittest.SkipTest("Ugly workaround to avoid sql_tsqllint_test failure")
     test_self.assertFalse(
         help_txt == "ERROR", "Returned help invalid: [" + help_txt + "]"
     )
@@ -404,15 +511,22 @@ def test_get_linter_help(linter, test_self):
         )
         line_clean = utils.normalize_log_string(line_clean)
         help_lines_clean += [line_clean]
-    if os.path.isfile(helps_file):
-        with open(helps_file, "r", encoding="utf-8") as json_file:
-            data = json.load(json_file)
-    if (
-        linter.linter_name in data and data[linter.linter_name] != help_lines_clean
-    ) or linter.linter_name not in data:
-        data[linter.linter_name] = help_lines_clean
-        with open(helps_file, "w", encoding="utf-8") as outfile:
-            json.dump(data, outfile, indent=4, sort_keys=True)
+    # Note: wrapped in try/except because parallel test workers (pytest-xdist)
+    # may read/write this shared file concurrently, causing JSON parse errors.
+    try:
+        if os.path.isfile(helps_file):
+            with open(helps_file, "r", encoding="utf-8") as json_file:
+                data = json.load(json_file)
+        if (
+            linter.linter_name in data and data[linter.linter_name] != help_lines_clean
+        ) or linter.linter_name not in data:
+            data[linter.linter_name] = help_lines_clean
+            with open(helps_file, "w", encoding="utf-8") as outfile:
+                json.dump(data, outfile, indent=4, sort_keys=True)
+    except (json.JSONDecodeError, OSError) as e:
+        logging.warning(
+            f"Unable to update linter-helps.json for {linter.linter_name}: {e}"
+        )
 
 
 def test_linter_report_tap(linter, test_self):
@@ -508,6 +622,51 @@ def test_linter_report_tap(linter, test_self):
                 )
 
 
+# Linters in project mode are run on the bad folder. So are the linters that are only
+# active in a workspace holding a sub-directory (ex: actionlint on .github/workflows) or
+# a file (ex: .codespellrc), when only the bad folder holds it
+def find_sarif_test_workspace(linter, workspace):
+    bad_workspace = workspace + os.path.sep + "bad"
+    if not os.path.isdir(bad_workspace):
+        return workspace
+    if linter.cli_lint_mode == "project":
+        return bad_workspace
+    sub_directory = linter.files_sub_directory
+    if (
+        sub_directory
+        and not os.path.isdir(os.path.join(workspace, sub_directory))
+        and os.path.isdir(os.path.join(bad_workspace, sub_directory))
+    ):
+        return bad_workspace
+    activation_files = [
+        file_name.split(":")[0] for file_name in linter.active_only_if_file_found
+    ]
+    if (
+        activation_files
+        and not any(
+            os.path.isfile(os.path.join(workspace, f)) for f in activation_files
+        )
+        and any(
+            os.path.isfile(os.path.join(bad_workspace, f)) for f in activation_files
+        )
+    ):
+        return bad_workspace
+    # A configuration file that only the bad folder holds (ex: .v8rrc.yml maps the
+    # schemas, pyproject.toml lets pyright analyze the hidden .automation folder)
+    config_files = [
+        file_name
+        for file_name in [linter.config_file_name, "pyproject.toml"]
+        if file_name
+    ]
+    if any(
+        not os.path.isfile(os.path.join(workspace, f))
+        and os.path.isfile(os.path.join(bad_workspace, f))
+        for f in config_files
+    ):
+        return bad_workspace
+    return workspace
+
+
 # Test that the linter provides a SARIF output if it's configured like that
 def test_linter_report_sarif(linter, test_self):
     if (
@@ -520,11 +679,14 @@ def test_linter_report_sarif(linter, test_self):
     workspace = (
         config.get(linter.request_id, "DEFAULT_WORKSPACE") + os.path.sep + test_folder
     )
-    if linter.cli_lint_mode == "project" and os.path.isdir(
-        workspace + os.path.sep + "bad"
-    ):
-        workspace += os.path.sep + "bad"
+    workspace = find_sarif_test_workspace(linter, workspace)
     assert os.path.isdir(workspace), f"Test folder {workspace} is not existing"
+    # A formatter reports its unformatted files as notes, which are not errors: its
+    # SARIF must hold a result, unless its fixtures can not fail (Invoke-Formatter)
+    expects_formatter_results = linter.is_formatter is True and not any(
+        os.path.isfile(os.path.join(folder, "no_test_failure"))
+        for folder in [workspace, os.path.join(workspace, "bad")]
+    )
     # Call linter
     tmp_report_folder = tempfile.gettempdir() + os.path.sep + str(uuid.uuid4())
     env_vars = {
@@ -539,7 +701,8 @@ def test_linter_report_sarif(linter, test_self):
         "request_id": test_self.request_id,
     }
     env_vars.update(linter.test_variables)
-    mega_linter, _output = call_mega_linter(env_vars)
+    mega_linter, output = call_mega_linter(env_vars)
+    skip_if_ci_service_error(linter, output)
     test_self.assertTrue(
         len(mega_linter.linters) > 0, "Linters have been created and run"
     )
@@ -562,23 +725,47 @@ def test_linter_report_sarif(linter, test_self):
         len(sarif_content["runs"]) > 0,
         f"Empty runs list in {tmp_sarif_file_name}",
     )
-    # Check number of errors is ok
+    if expects_formatter_results is True:
+        test_self.assertTrue(
+            any(len(run["results"]) > 0 for run in sarif_content["runs"]),
+            f"No result in the SARIF of the formatter: {str(sarif_content)}",
+        )
+    # Check number of errors and warnings is ok
     for linter in mega_linter.linters:
         if (
             linter.output_sarif is True
+            and linter.is_formatter is not True
             and linter.cli_lint_mode != "file"
-            and linter.name
-            not in [
-                "REPOSITORY_DUSTILOCK",
-                "REPOSITORY_SYFT",
-            ]
+            and linter.cli_lint_errors_count != "single_error"
         ):
-            test_self.assertTrue(
-                linter.total_number_errors > 1,
-                f"Missing multiple sarif errors in {linter.name}"
-                + f" ({linter.total_number_errors})\n"
-                + f"SARIF:{str(sarif_content)}",
-            )
+            # Every active linter counts its errors: cli_lint_errors_levels makes its
+            # warnings and notes errors when it fails because of them. vale
+            # suggestions are not errors, and git diff --check finds nothing in the
+            # committed fixtures (they have no_test_failure).
+            if linter.name not in [
+                "SPELL_VALE",
+                "REPOSITORY_GIT_DIFF",
+            ]:  # does not report errors
+                test_self.assertTrue(
+                    linter.total_number_errors > 1,
+                    f"Missing multiple sarif errors in {linter.name}"
+                    + f" ({linter.total_number_errors})\n"
+                    + f"SARIF:{str(sarif_content)}",
+                )
+
+            # stylelint and vale fixtures do not give several warnings
+            if linter.cli_lint_warnings_count is not None and linter.name not in [
+                "CSS_STYLELINT",
+                "SPELL_VALE",
+            ]:
+                test_self.assertTrue(
+                    linter.total_number_warnings > 1,
+                    f"Missing multiple sarif warnings in {linter.name}"
+                    + f" ({linter.total_number_warnings})\n"
+                    + f"SARIF:{str(sarif_content)}",
+                )
+
+    return sarif_content
 
 
 def assert_is_skipped(skipped_item, output, test_self):
@@ -587,20 +774,6 @@ def assert_is_skipped(skipped_item, output, test_self):
         rf"(?<=Skipped linters:)*({skipped_item})(?=.*[\n])",
         "No trace of skipped item " + skipped_item + " in log",
     )
-
-
-def assert_file_has_been_updated(file_name, bool_val, test_self):
-    repo = Repo(os.path.realpath(REPO_HOME))
-    changed_files = [item.a_path for item in repo.index.diff(None)]
-    logging.info("Updated files (git):\n" + "\n".join(changed_files))
-    updated = False
-    for changed_file in changed_files:
-        if file_name in changed_file:
-            updated = True
-    if bool_val is True:
-        test_self.assertTrue(updated, f"{file_name} has been updated")
-    else:
-        test_self.assertFalse(updated, f"{file_name} has not been updated")
 
 
 def test_linter_format_fix(linter, test_self):
@@ -617,35 +790,56 @@ def test_linter_format_fix(linter, test_self):
     # Special cases when files must be copied in a temp directory before being linted
     if os.path.isdir(workspace + os.path.sep + "fix"):
         workspace = workspace + os.path.sep + "fix"
-    tmp_report_folder = tempfile.gettempdir() + os.path.sep + str(uuid.uuid4())
     assert os.path.isdir(workspace), f"Test folder {workspace} is not existing"
+
+    # Copy workspace to an isolated temp directory to avoid race conditions
+    # when multiple linters sharing the same test_folder run test_format_fix
+    # in parallel (e.g. black, isort, ruff-format all share "python").
+    # This eliminates the need for git checkout restoration after each test.
+    tmp_workspace = tempfile.gettempdir() + os.path.sep + str(uuid.uuid4())
+    copytree(workspace, tmp_workspace)
+
+    tmp_report_folder = tempfile.gettempdir() + os.path.sep + str(uuid.uuid4())
 
     file_map = {}
 
-    search_glob_pattern = workspace.replace("\\", "/") + "/**/*"
+    search_glob_pattern = tmp_workspace.replace("\\", "/") + "/**/*"
 
-    for file in glob.iglob(search_glob_pattern, recursive=True):
-        file_name = os.path.basename(file)
-        _, file_extension = os.path.splitext(file_name)
-        if (
-            len(linter.file_extensions) > 0
-            and file_extension not in linter.file_extensions
-        ):
-            continue
-        elif "_fix_" not in file_name:
-            continue
+    files = glob.glob(search_glob_pattern, recursive=True, include_hidden=True)
 
+    filter_regex_exclude = []
+
+    if linter.test_format_fix_regex_exclude is not None:
+        filter_regex_exclude = [linter.test_format_fix_regex_exclude]
+
+    file_extensions = linter.file_extensions
+
+    if len(linter.test_format_fix_file_extensions) > 0:
+        file_extensions = linter.test_format_fix_file_extensions
+
+    filtered_files = utils.filter_files(
+        all_files=files,
+        filter_regex_include="_fix_",
+        filter_regex_exclude=filter_regex_exclude,
+        file_names_regex=[],
+        file_extensions=file_extensions,
+        ignored_files=[],
+        ignore_generated_files=False,
+    )
+
+    for file in filtered_files:
         with open(file, "r", encoding="utf-8") as f_expected:
             content_expected = f_expected.read()
             file_map[file] = content_expected
 
     if len(file_map) == 0:
+        shutil.rmtree(tmp_workspace, ignore_errors=True)
         raise Exception(f"[test] No files found in: {workspace}")
 
     linter_name = linter.linter_name
     env_vars = {
         "APPLY_FIXES": linter.name,
-        "DEFAULT_WORKSPACE": workspace,
+        "DEFAULT_WORKSPACE": tmp_workspace,
         "FILTER_REGEX_INCLUDE": r"(fix)",
         "TEXT_REPORTER": "true",
         "UPDATED_SOURCES_REPORTER": "false",
@@ -655,6 +849,7 @@ def test_linter_format_fix(linter, test_self):
         "PRINT_ALL_FILES": "true",
         "GITHUB_COMMENT_REPORTER": "false",
         "GITHUB_STATUS_REPORTER": "false",
+        "SARIF_REPORTER": "false",
         "request_id": test_self.request_id,
     }
     env_vars.update(linter.test_variables)
@@ -664,7 +859,11 @@ def test_linter_format_fix(linter, test_self):
     )
     # Check console output
     if linter.cli_lint_mode == "file":
-        if len(linter.file_names_regex) > 0 and len(linter.file_extensions) == 0:
+        if (
+            len(linter.file_names_regex) > 0
+            and len(linter.test_format_fix_file_extensions) == 0
+            and len(linter.file_extensions) == 0
+        ):
             test_self.assertRegex(
                 output, rf"\[{linter_name}\] .*{linter.file_names_regex[0]}.* - SUCCESS"
             )
@@ -676,7 +875,7 @@ def test_linter_format_fix(linter, test_self):
             rf"Linted \[{linter.descriptor_id}\] files with \[{linter_name}\] successfully",
         )
     # Check text reporter output log
-    report_file_name = f"SUCCESS-{linter.name}.log"
+    report_file_name = f"{linter.name}-SUCCESS.log"
     text_report_file = (
         f"{tmp_report_folder}{os.path.sep}linters_logs"
         f"{os.path.sep}{report_file_name}"
@@ -687,9 +886,7 @@ def test_linter_format_fix(linter, test_self):
     )
     copy_logs_for_doc(text_report_file, test_folder, report_file_name)
 
-    repo = Repo(os.path.realpath(REPO_HOME))
-
-    # Check files content
+    # Check files content: verify the linter actually made changes
     for file in file_map:
         with open(file, "r", encoding="utf-8") as f_produced:
             content_expected = file_map[file]
@@ -701,9 +898,8 @@ def test_linter_format_fix(linter, test_self):
             ]
             assert (len(list(diffs))) > 0, f"No changes in the {file} file"
 
-        repo.index.checkout(
-            [os.path.join(os.path.realpath(REPO_HOME), file)], force=True
-        )
+    # Clean up the temp workspace (no git checkout needed)
+    shutil.rmtree(tmp_workspace, ignore_errors=True)
 
 
 def write_eslintignore():

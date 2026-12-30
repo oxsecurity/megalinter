@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Use XmlLint to lint xml files
-http://xmlsoft.org/xmllint.html
+https://gitlab.gnome.org/GNOME/libxml2/-/wikis/home
 """
 
 from megalinter import Linter, config
@@ -18,11 +18,14 @@ class XmlLintLinter(Linter):
             and config.get(self.request_id, "XML_XMLLINT_AUTOFORMAT", "false") == "true"
         ):
             if self.cli_lint_mode == "file":
-                config.set(
-                    self.request_id,
-                    "XMLLINT_INDENT",
-                    config.get(self.request_id, "XML_XMLLINT_INDENT", "  "),
-                )
+                # Given to the xmllint command only: setting it in the configuration
+                # would clear caches shared with the linters running in other threads
+                self.lint_command_env = {
+                    **(self.lint_command_env or {}),
+                    "XMLLINT_INDENT": config.get(
+                        self.request_id, "XML_XMLLINT_INDENT", "  "
+                    ),
+                }
                 cmd += ["--output", f"{file}"]
             else:
                 raise KeyError(
@@ -30,6 +33,6 @@ class XmlLintLinter(Linter):
                 )
         return cmd
 
-    def pre_test(self):
+    def pre_test(self, test_name):
         config.set_value(self.request_id, "XML_XMLLINT_AUTOFORMAT", "true")
         config.set_value(self.request_id, "XML_XMLLINT_CLI_LINT_MODE", "file")

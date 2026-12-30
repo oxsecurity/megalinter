@@ -1,3 +1,4 @@
 {
-  "name": "test-package"
+  "name": "test-package",
+  "description": 42
 }

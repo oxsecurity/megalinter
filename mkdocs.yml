@@ -5,34 +5,60 @@ repo_url: https://github.com/oxsecurity/megalinter
 edit_uri: tree/main/docs
 site_author: Nicolas Vuillamy
 # site_description-start
-site_description: MegaLinter is an Open-Source tool for CI/CD workflows that analyzes the consistency of your code, IAC, configuration, and scripts in your repository sources, to ensure all your projects sources are clean and formatted whatever IDE/toolbox is used by their developers, powered by OX Security.Supporting 55 languages, 24 formats, 20 tooling formats and ready to use out of the box, as a GitHub action or any CI system highly configurable and free for all uses.Switch to MegaLinter v7 !
+site_description: One command to lint your whole repository, for you and your coding agent.MegaLinter is a free and open-source tool that lints and formats code, IaC, configuration and scripts, in your CI or on your machine. Powered by OX Security.Supports 66 languages, 22 formats, 20 tooling formats, and is ready to use out of the box as a GitHub Action or with any CI system. It is highly configurable and free for all uses.MegaLinter has native integrations with popular CI/CD tools, and is the guardrail your coding agents need, checking their changes in seconds and guiding their fixes.
 # site_description-end
-copyright: Copyright &copy; 2022 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
+copyright: Copyright &copy; 2026 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
 theme:
   name: material
-  font: 
-    text: Satoshi, sans-serif
+  # Satoshi is not a Google Font: it is self-hosted from docs/assets/fonts and
+  # declared in docs/stylesheets/extra.css. Disabling the theme font loader
+  # avoids a useless request to fonts.googleapis.com for a family it lacks.
+  font: false
   custom_dir: docs/overrides
   features:
+    - content.code.copy
     - navigation.instant
     - navigation.footer
   logo: assets/images/mega-linter-square.png
   favicon: assets/images/mega-linter-square.png
+  # Colors themselves live in docs/stylesheets/extra.css (OX Security palette)
   palette:
-    primary: white
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
 plugins:
   - glightbox
   - search
 markdown_extensions:
+  - admonition
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+      combine_header_slug: true
   - pymdownx.emoji:
-      emoji_index: !!python/name:materialx.emoji.twemoji
-      emoji_generator: !!python/name:materialx.emoji.to_svg
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
   - pymdownx.snippets:
       base_path: docs
       check_paths: true
-      restrict_base_path: False
+      restrict_base_path: false
   - mdx_truly_sane_lists
   - attr_list
+  # Markdown inside the HTML blocks of the home page (grid cards)
+  - md_in_html
 extra_javascript:
   - https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.2.1/tablesort.min.js
   - javascripts/tables.js
@@ -42,6 +68,22 @@ extra_javascript:
 extra_css:
   - stylesheets/extra.css
 extra:
+  # Links of the header, on every page (docs/overrides/partials/header.html)
+  header_links:
+    - name: Get started
+      link: quick-start/
+    - name: Install
+      link: install-assisted/
+    - name: Configuration
+      link: configuration/
+    - name: Linters
+      link: supported-linters/
+    - name: Reporters
+      link: reporters/
+    - name: Plugins
+      link: plugins/
+    - name: Coding agents
+      link: coding-agents/
   version:
     provider: mike
     default: latest
@@ -61,7 +103,13 @@ extra:
 nav:
   - "Home": "index.md"
   - "Quick Start": "quick-start.md"
-  - "Installation": 
+  - "Free training": "training.md"
+  - "Coding Agents":
+    - "MegaLinter for coding agents": "agentic-engineering.md"
+    - "Skills and sub-agents": "coding-agents.md"
+  - "Installation":
+    - "Coding Agents (Plugins)": "agent-plugins.md"
+    - "Coding Agents (Skills)": "install-agent-skills.md"
     - "Assisted Installation": "install-assisted.md"
     - "Which version to use ?": "install-version.md"
     - "GitHub Actions": "install-github.md"
@@ -72,8 +120,10 @@ nav:
     - "Concourse CI": "install-concourse.md"
     - "Drone CI": "install-drone.md"
     - "Docker (CLI)": "install-docker.md"
+    - "Without Docker (beta)": "install-native.md"
     - "Run locally": "install-locally.md"
-  - "Configuration": 
+  - "Configuration":
+    - "Overview": "configuration.md"
     - ".mega-linter.yml file": "config-file.md"
     - "Common Variables": "config-variables.md"
     - "Activation / Deactivation": "config-activation.md"
@@ -86,6 +136,7 @@ nav:
     - "CLI lint mode": "config-cli-lint-mode.md"
   - "Linters":
       - "All supported linters": "supported-linters.md"
+      - "Removed linters": "removed-linters.md"
       - "Languages linters":
           - "All language linters": "./supported-linters/#languages"
           # language-start
@@ -96,21 +147,22 @@ nav:
               - "shfmt": "descriptors/bash_shfmt.md"
           - "C":
               - "All C linters": "descriptors/c.md"
+              - "cppcheck": "descriptors/c_cppcheck.md"
               - "cpplint": "descriptors/c_cpplint.md"
+              - "clang-format": "descriptors/c_clang_format.md"
           - "CLOJURE":
               - "All CLOJURE linters": "descriptors/clojure.md"
               - "clj-kondo": "descriptors/clojure_clj_kondo.md"
-              - "cljstyle": "descriptors/clojure_cljstyle.md"
-          - "COFFEE":
-              - "All COFFEE linters": "descriptors/coffee.md"
-              - "coffeelint": "descriptors/coffee_coffeelint.md"
           - "C++ (CPP)":
               - "All C++ (CPP) linters": "descriptors/cpp.md"
+              - "cppcheck": "descriptors/cpp_cppcheck.md"
               - "cpplint": "descriptors/cpp_cpplint.md"
+              - "clang-format": "descriptors/cpp_clang_format.md"
           - "C# (CSHARP)":
               - "All C# (CSHARP) linters": "descriptors/csharp.md"
               - "dotnet-format": "descriptors/csharp_dotnet_format.md"
               - "csharpier": "descriptors/csharp_csharpier.md"
+              - "roslynator": "descriptors/csharp_roslynator.md"
           - "DART":
               - "All DART linters": "descriptors/dart.md"
               - "dartanalyzer": "descriptors/dart_dartanalyzer.md"
@@ -130,18 +182,19 @@ nav:
               - "eslint": "descriptors/javascript_eslint.md"
               - "standard": "descriptors/javascript_standard.md"
               - "prettier": "descriptors/javascript_prettier.md"
+              - "biome": "descriptors/javascript_biome.md"
           - "JSX":
               - "All JSX linters": "descriptors/jsx.md"
               - "eslint": "descriptors/jsx_eslint.md"
+              - "biome": "descriptors/jsx_biome.md"
           - "KOTLIN":
               - "All KOTLIN linters": "descriptors/kotlin.md"
               - "ktlint": "descriptors/kotlin_ktlint.md"
+              - "detekt": "descriptors/kotlin_detekt.md"
           - "LUA":
               - "All LUA linters": "descriptors/lua.md"
               - "luacheck": "descriptors/lua_luacheck.md"
-          - "MAKEFILE":
-              - "All MAKEFILE linters": "descriptors/makefile.md"
-              - "checkmake": "descriptors/makefile_checkmake.md"
+              - "stylua": "descriptors/lua_stylua.md"
           - "PERL":
               - "All PERL linters": "descriptors/perl.md"
               - "perlcritic": "descriptors/perl_perlcritic.md"
@@ -151,6 +204,7 @@ nav:
               - "phpstan": "descriptors/php_phpstan.md"
               - "psalm": "descriptors/php_psalm.md"
               - "phplint": "descriptors/php_phplint.md"
+              - "php-cs-fixer": "descriptors/php_php_cs_fixer.md"
           - "POWERSHELL":
               - "All POWERSHELL linters": "descriptors/powershell.md"
               - "powershell": "descriptors/powershell_powershell.md"
@@ -163,8 +217,11 @@ nav:
               - "isort": "descriptors/python_isort.md"
               - "bandit": "descriptors/python_bandit.md"
               - "mypy": "descriptors/python_mypy.md"
+              - "nbqa": "descriptors/python_nbqa.md"
               - "pyright": "descriptors/python_pyright.md"
               - "ruff": "descriptors/python_ruff.md"
+              - "ruff-format": "descriptors/python_ruff_format.md"
+              - "ty": "descriptors/python_ty.md"
           - "R":
               - "All R linters": "descriptors/r.md"
               - "lintr": "descriptors/r_lintr.md"
@@ -179,28 +236,29 @@ nav:
               - "clippy": "descriptors/rust_clippy.md"
           - "SALESFORCE":
               - "All SALESFORCE linters": "descriptors/salesforce.md"
-              - "sfdx-scanner-apex": "descriptors/salesforce_sfdx_scanner_apex.md"
-              - "sfdx-scanner-aura": "descriptors/salesforce_sfdx_scanner_aura.md"
-              - "sfdx-scanner-lwc": "descriptors/salesforce_sfdx_scanner_lwc.md"
+              - "code-analyzer-apex": "descriptors/salesforce_code_analyzer_apex.md"
+              - "code-analyzer-apexguru": "descriptors/salesforce_code_analyzer_apexguru.md"
+              - "code-analyzer-aura": "descriptors/salesforce_code_analyzer_aura.md"
+              - "code-analyzer-lwc": "descriptors/salesforce_code_analyzer_lwc.md"
+              - "code-analyzer-flow": "descriptors/salesforce_code_analyzer_flow.md"
           - "SCALA":
               - "All SCALA linters": "descriptors/scala.md"
               - "scalafix": "descriptors/scala_scalafix.md"
           - "SQL":
               - "All SQL linters": "descriptors/sql.md"
-              - "sql-lint": "descriptors/sql_sql_lint.md"
               - "sqlfluff": "descriptors/sql_sqlfluff.md"
-              - "tsqllint": "descriptors/sql_tsqllint.md"
           - "SWIFT":
               - "All SWIFT linters": "descriptors/swift.md"
               - "swiftlint": "descriptors/swift_swiftlint.md"
           - "TSX":
               - "All TSX linters": "descriptors/tsx.md"
               - "eslint": "descriptors/tsx_eslint.md"
+              - "biome": "descriptors/tsx_biome.md"
           - "TYPESCRIPT":
               - "All TYPESCRIPT linters": "descriptors/typescript.md"
               - "eslint": "descriptors/typescript_eslint.md"
-              - "ts-standard": "descriptors/typescript_ts_standard.md"
               - "prettier": "descriptors/typescript_prettier.md"
+              - "biome": "descriptors/typescript_biome.md"
           - "Visual Basic .NET (VBDOTNET)":
               - "All Visual Basic .NET (VBDOTNET) linters": "descriptors/vbdotnet.md"
               - "dotnet-format": "descriptors/vbdotnet_dotnet_format.md"
@@ -211,13 +269,13 @@ nav:
           - "CSS":
               - "All CSS linters": "descriptors/css.md"
               - "stylelint": "descriptors/css_stylelint.md"
-              - "scss-lint": "descriptors/css_scss_lint.md"
+              - "biome": "descriptors/css_biome.md"
           - "ENV":
               - "All ENV linters": "descriptors/env.md"
               - "dotenv-linter": "descriptors/env_dotenv_linter.md"
           - "GRAPHQL":
               - "All GRAPHQL linters": "descriptors/graphql.md"
-              - "graphql-schema-linter": "descriptors/graphql_graphql_schema_linter.md"
+              - "biome": "descriptors/graphql_biome.md"
           - "HTML":
               - "All HTML linters": "descriptors/html.md"
               - "djlint": "descriptors/html_djlint.md"
@@ -225,19 +283,18 @@ nav:
           - "JSON":
               - "All JSON linters": "descriptors/json.md"
               - "jsonlint": "descriptors/json_jsonlint.md"
-              - "eslint-plugin-jsonc": "descriptors/json_eslint_plugin_jsonc.md"
               - "v8r": "descriptors/json_v8r.md"
               - "prettier": "descriptors/json_prettier.md"
               - "npm-package-json-lint": "descriptors/json_npm_package_json_lint.md"
+              - "biome": "descriptors/json_biome.md"
           - "LATEX":
               - "All LATEX linters": "descriptors/latex.md"
               - "chktex": "descriptors/latex_chktex.md"
           - "MARKDOWN":
               - "All MARKDOWN linters": "descriptors/markdown.md"
               - "markdownlint": "descriptors/markdown_markdownlint.md"
-              - "remark-lint": "descriptors/markdown_remark_lint.md"
-              - "markdown-link-check": "descriptors/markdown_markdown_link_check.md"
               - "markdown-table-formatter": "descriptors/markdown_markdown_table_formatter.md"
+              - "rumdl": "descriptors/markdown_rumdl.md"
           - "PROTOBUF":
               - "All PROTOBUF linters": "descriptors/protobuf.md"
               - "protolint": "descriptors/protobuf_protolint.md"
@@ -245,7 +302,6 @@ nav:
               - "All RST linters": "descriptors/rst.md"
               - "rst-lint": "descriptors/rst_rst_lint.md"
               - "rstcheck": "descriptors/rst_rstcheck.md"
-              - "rstfmt": "descriptors/rst_rstfmt.md"
           - "XML":
               - "All XML linters": "descriptors/xml.md"
               - "xmllint": "descriptors/xml_xmllint.md"
@@ -261,9 +317,13 @@ nav:
           - "ACTION":
               - "All ACTION linters": "descriptors/action.md"
               - "actionlint": "descriptors/action_actionlint.md"
+              - "zizmor": "descriptors/action_zizmor.md"
           - "ANSIBLE":
               - "All ANSIBLE linters": "descriptors/ansible.md"
               - "ansible-lint": "descriptors/ansible_ansible_lint.md"
+          - "API":
+              - "All API linters": "descriptors/api.md"
+              - "spectral": "descriptors/api_spectral.md"
           - "ARM":
               - "All ARM linters": "descriptors/arm.md"
               - "arm-ttk": "descriptors/arm_arm_ttk.md"
@@ -279,33 +339,25 @@ nav:
           - "EDITORCONFIG":
               - "All EDITORCONFIG linters": "descriptors/editorconfig.md"
               - "editorconfig-checker": "descriptors/editorconfig_editorconfig_checker.md"
-          - "GHERKIN":
-              - "All GHERKIN linters": "descriptors/gherkin.md"
-              - "gherkin-lint": "descriptors/gherkin_gherkin_lint.md"
           - "KUBERNETES":
               - "All KUBERNETES linters": "descriptors/kubernetes.md"
               - "kubeconform": "descriptors/kubernetes_kubeconform.md"
               - "helm": "descriptors/kubernetes_helm.md"
               - "kubescape": "descriptors/kubernetes_kubescape.md"
-          - "OPENAPI":
-              - "All OPENAPI linters": "descriptors/openapi.md"
-              - "spectral": "descriptors/openapi_spectral.md"
-          - "PUPPET":
-              - "All PUPPET linters": "descriptors/puppet.md"
-              - "puppet-lint": "descriptors/puppet_puppet_lint.md"
+          - "ROBOTFRAMEWORK":
+              - "All ROBOTFRAMEWORK linters": "descriptors/robotframework.md"
+              - "robocop": "descriptors/robotframework_robocop.md"
           - "SNAKEMAKE":
               - "All SNAKEMAKE linters": "descriptors/snakemake.md"
               - "snakemake": "descriptors/snakemake_snakemake.md"
               - "snakefmt": "descriptors/snakemake_snakefmt.md"
-          - "TEKTON":
-              - "All TEKTON linters": "descriptors/tekton.md"
-              - "tekton-lint": "descriptors/tekton_tekton_lint.md"
           - "TERRAFORM":
               - "All TERRAFORM linters": "descriptors/terraform.md"
               - "tflint": "descriptors/terraform_tflint.md"
-              - "terrascan": "descriptors/terraform_terrascan.md"
               - "terragrunt": "descriptors/terraform_terragrunt.md"
               - "terraform-fmt": "descriptors/terraform_terraform_fmt.md"
+              - "tofu-fmt": "descriptors/terraform_tofu_fmt.md"
+              - "tofu-validate": "descriptors/terraform_tofu_validate.md"
 # tooling_format-end
       - "Other checks":
           - "All other linters": "./supported-linters/#other"
@@ -317,30 +369,42 @@ nav:
               - "All REPOSITORY linters": "descriptors/repository.md"
               - "checkov": "descriptors/repository_checkov.md"
               - "devskim": "descriptors/repository_devskim.md"
-              - "dustilock": "descriptors/repository_dustilock.md"
               - "git_diff": "descriptors/repository_git_diff.md"
-              - "gitleaks": "descriptors/repository_gitleaks.md"
+              - "betterleaks": "descriptors/repository_betterleaks.md"
               - "grype": "descriptors/repository_grype.md"
-              - "kics": "descriptors/repository_kics.md"
+              - "ls-lint": "descriptors/repository_ls_lint.md"
+              - "osv-scanner": "descriptors/repository_osv_scanner.md"
               - "secretlint": "descriptors/repository_secretlint.md"
               - "semgrep": "descriptors/repository_semgrep.md"
               - "syft": "descriptors/repository_syft.md"
               - "trivy": "descriptors/repository_trivy.md"
               - "trivy-sbom": "descriptors/repository_trivy_sbom.md"
               - "trufflehog": "descriptors/repository_trufflehog.md"
+              - "kingfisher": "descriptors/repository_kingfisher.md"
           - "SPELL":
               - "All SPELL linters": "descriptors/spell.md"
               - "cspell": "descriptors/spell_cspell.md"
               - "proselint": "descriptors/spell_proselint.md"
               - "vale": "descriptors/spell_vale.md"
               - "lychee": "descriptors/spell_lychee.md"
+              - "codespell": "descriptors/spell_codespell.md"
+              - "typos": "descriptors/spell_typos.md"
 # other-end
+  - "Observability":
+      - "Observability home": "observability.md"
+      - "Grafana": "observability/grafana.md"
+      - "Datadog": "observability/datadog.md"
+      - "Elastic": "observability/elastic.md"
+      - "New Relic": "observability/newrelic.md"
   - "Reporters":
       - "All reporters": "reporters.md"
       - "Text files": "reporters/TextReporter.md"
       - "GitHub Pull Request comments": "reporters/GitHubCommentReporter.md"
       - "Gitlab Merge Request comments": "reporters/GitlabCommentReporter.md"
       - "Azure Pull Request comments": "reporters/AzureCommentReporter.md"
+      - "Bitbucket Pull Request comments": "reporters/BitbucketCommentReporter.md"
+      - "Jira ticket comments": "reporters/JiraReporter.md"
+      - "API / Observability": "reporters/ApiReporter.md"
       - "GitHub Status": "reporters/GitHubStatusReporter.md"
       - "SARIF Reporter": "reporters/SarifReporter.md"
       - "Updated sources": "reporters/UpdatedSourcesReporter.md"
@@ -350,8 +414,22 @@ nav:
       - "TAP files": "reporters/TapReporter.md"
       - "Console": "reporters/ConsoleReporter.md"
       - "JSON": "reporters/JsonReporter.md"
+      - "Markdown Summary": "reporters/MarkdownSummaryReporter.md"
+  - "LLM Advisor":
+      - "LLM Advisor": "llm-advisor.md"
+      - "LLM Providers":
+          - "All LLM providers": "llm-providers.md"
+          - "Anthropic": "llm-provider/llm_provider_anthropic.md"
+          - "DeepSeek": "llm-provider/llm_provider_deepseek.md"
+          - "Google GenAI": "llm-provider/llm_provider_google_genai.md"
+          - "MistralAI": "llm-provider/llm_provider_mistralai.md"
+          - "OpenAI": "llm-provider/llm_provider_openai.md"
+          - "OrcaRouter": "llm-provider/llm_provider_orcarouter.md"
+          - "Ollama": "llm-provider/llm_provider_ollama.md"
+          - "Hugging Face": "llm-provider/llm_provider_huggingface.md"
   - "Flavors":
       - "All flavors": "flavors.md"
+      - "Custom flavors": "custom-flavors.md"
       # flavors-start
       - "c_cpp": "flavors/c_cpp.md"
       - "ci_light": "flavors/ci_light.md"
@@ -377,11 +455,51 @@ nav:
   - "They talk about MegaLinter": "articles.md"
   - "They use MegaLinter": "used-by-stats.md"
   - "List of linters": "all_linters.md"
-  - "Plugins": "plugins.md"
+  - "Linter Plugins":
+      - "Plugins catalog": "plugins.md"
+      # plugins-start
+      - "Security":
+          - "compose-lint": "plugins/compose-lint.md"
+          - "cve-lite-cli": "plugins/cve-lite-cli.md"
+          - "glsec": "plugins/glsec.md"
+      - "Code quality":
+          - "blinter": "plugins/blinter.md"
+          - "docflags": "plugins/docflags.md"
+          - "gawk": "plugins/gawk.md"
+          - "groovyfmt": "plugins/groovyfmt.md"
+          - "nitpick": "plugins/nitpick.md"
+          - "onpush-census": "plugins/onpush-census.md"
+          - "repolinter": "plugins/repolinter.md"
+      - "Formats and documents":
+          - "fmlint": "plugins/fmlint.md"
+          - "j2lint": "plugins/j2lint.md"
+          - "jupyfmt": "plugins/jupyfmt.md"
+          - "linkcheck": "plugins/linkcheck.md"
+          - "ryl": "plugins/ryl.md"
+      - "Infrastructure and CI/CD":
+          - "dns-zone-check": "plugins/dns-zone-check.md"
+          - "docker-compose-linter": "plugins/docker-compose-linter.md"
+          - "minutelint": "plugins/minutelint.md"
+          - "mustache": "plugins/mustache.md"
+          - "salt-lint": "plugins/salt-lint.md"
+      - "AI":
+          - "lintlang": "plugins/lintlang.md"
+          - "raivana": "plugins/raivana.md"
+# plugins-end
   - "Special thanks": "special-thanks.md"
   - "Sponsoring": 'sponsor.md'
   - "Badge": "badge.md"
-  - "MegaLinter vs Super-Linter": "mega-linter-vs-super-linter.md"
+  - "Comparisons":
+      - "Overview": "comparisons.md"
+      - "MegaLinter vs Super-Linter": "mega-linter-vs-super-linter.md"
+      - "MegaLinter vs pre-commit and prek": "mega-linter-vs-pre-commit.md"
+      - "MegaLinter vs reviewdog": "mega-linter-vs-reviewdog.md"
+      - "MegaLinter vs Qlty": "mega-linter-vs-qlty.md"
+      - "MegaLinter vs Trunk Code Quality": "mega-linter-vs-trunk.md"
+      - "MegaLinter vs CodeRabbit": "mega-linter-vs-coderabbit.md"
+      - "MegaLinter vs SonarQube": "mega-linter-vs-sonarqube.md"
+      - "MegaLinter vs Codacy": "mega-linter-vs-codacy.md"
+      - "MegaLinter vs DeepSource": "mega-linter-vs-deepsource.md"
   - "FAQ": "frequently-asked-questions.md"
   - "Contribute":
       - "How-to Contribute": "how-to-contribute.md"
@@ -390,4 +508,4 @@ nav:
       - "AGPL V3 License": "license.md"
       - "License explanations": "license-explanations.md"
   - "Changelog": "CHANGELOG.md"
-  - "OX Security": "https://ox.security?ref=megalinter"
+  - "Try OX Security ASPM": "https://ox.security?ref=megalinter"

@@ -3,10 +3,12 @@
 Gitlab Comment reporter
 Post a comment on Gitlab Merge Requests
 """
+
 import logging
 
-import gitlab
 from megalinter import Reporter, config
+from megalinter.ci_providers import CiProviderGitlab
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 from megalinter.pre_post_factory import run_command
 from megalinter.utils_reporter import build_markdown_summary
 
@@ -15,10 +17,14 @@ class GitlabCommentReporter(Reporter):
     name = "GITLAB_COMMENT"
     scope = "mega-linter"
 
-    gitlab_server_url = "https://gitlab.com"
-
     def manage_activation(self):
-        if (
+        if not config.exists(
+            self.master.request_id, "CI_JOB_TOKEN"
+        ) and not config.exists(
+            self.master.request_id, "GITLAB_ACCESS_TOKEN_MEGALINTER"
+        ):
+            self.is_active = False
+        elif (
             config.get(self.master.request_id, "GITLAB_COMMENT_REPORTER", "true")
             != "true"
         ):
@@ -28,54 +34,60 @@ class GitlabCommentReporter(Reporter):
         ):  # Legacy - true by default
             self.is_active = True
 
-    def produce_report(self):
-        # Post comment on Gitlab pull request
-        if config.get(self.master.request_id, "CI_JOB_TOKEN", "") != "":
-            gitlab_repo = config.get(self.master.request_id, "CI_PROJECT_NAME")
-            gitlab_project_id = config.get(self.master.request_id, "CI_PROJECT_ID")
-            gitlab_merge_request_id = config.get(
-                self.master.request_id, "CI_MERGE_REQUEST_ID", ""
-            )
-            if gitlab_merge_request_id == "":
-                if (
-                    config.get(self.master.request_id, "CI_OPEN_MERGE_REQUESTS", "")
-                    != ""
-                ):
-                    gitlab_merge_request_id = (
-                        config.get(
-                            self.master.request_id,
-                            "CI_OPEN_MERGE_REQUESTS",
-                            "missing!missing",
-                        )
-                        .split(",")[0]
-                        .split("!")[1]
-                    )
-                else:
-                    logging.info(
-                        "[Gitlab Comment Reporter] No merge request has been found, so no comment has been posted"
-                    )
-                    return
+    def get_comment_marker(self):
+        """Generate the comment marker
 
-            gitlab_server_url = config.get(
-                self.master.request_id, "CI_SERVER_URL", self.gitlab_server_url
+        This marker is used to find the same comment again so it can be updated.
+        """
+        pipeline_source = config.get(self.master.request_id, "CI_PIPELINE_SOURCE")
+        job_name = config.get(self.master.request_id, "CI_JOB_NAME")
+        multirun_key = config.get(self.master.request_id, "MEGALINTER_MULTIRUN_KEY")
+
+        pipeline_source = pipeline_source and f"pipeline_source={pipeline_source!r}"
+        job_name = job_name and f"job_name={job_name!r}"
+        multirun_key = multirun_key and f"key={multirun_key!r}"
+
+        identifier = " ".join(
+            [
+                "gitlab-comment-reporter",
+                *filter(None, (pipeline_source, job_name, multirun_key)),
+            ]
+        )
+        return f"<!-- megalinter: {identifier} -->"
+
+    def produce_report(self):
+        # Imported on use: loading this library at startup slows down every run
+        import gitlab
+
+        # Post comment on Gitlab pull request
+        # The reporter instantiates the GitLab provider directly instead of
+        # asking the factory: under Jenkins the platform is Jenkins, which maps
+        # its variables onto the GitLab ones this reporter needs
+        ci_provider = CiProviderGitlab(self.master.request_id)
+        if (
+            ci_provider.get_auth_token() is not None
+            or ci_provider.get_user_auth_token() is not None
+        ):
+            gitlab_repo = config.get(self.master.request_id, "CI_PROJECT_NAME")
+            gitlab_project_id = ci_provider.get_project_id()
+            gitlab_merge_request_id = ci_provider.get_pr_number()
+            if gitlab_merge_request_id is None:
+                logging.info(
+                    "[Gitlab Comment Reporter] No merge request has been found, so no comment has been posted"
+                )
+                return
+
+            gitlab_server_url = ci_provider.get_server_url()
+            action_run_url = ci_provider.get_job_url()
+
+            # add comment marker, with extra newlines in between.
+            marker = self.get_comment_marker()
+            p_r_msg = "\n".join(
+                [build_markdown_summary(self, action_run_url), "", marker, ""]
             )
-            action_run_url = config.get(self.master.request_id, "CI_JOB_URL", "")
-            p_r_msg = build_markdown_summary(self, action_run_url)
 
             # Build gitlab options
-            gitlab_options = {}
-            # auth token
-            if (
-                config.get(self.master.request_id, "GITLAB_ACCESS_TOKEN_MEGALINTER", "")
-                != ""
-            ):
-                gitlab_options["private_token"] = config.get(
-                    self.master.request_id, "GITLAB_ACCESS_TOKEN_MEGALINTER"
-                )
-            else:
-                gitlab_options["job_token"] = config.get(
-                    self.master.request_id, "CI_JOB_TOKEN"
-                )
+            gitlab_options = ci_provider.get_api_auth_options()
             # Certificate management
             gitlab_certificate_path = config.get(
                 self.master.request_id, "GITLAB_CERTIFICATE_PATH", ""
@@ -92,7 +104,7 @@ class GitlabCommentReporter(Reporter):
                 with open(gitlab_certificate_path, "w", encoding="utf-8") as cert_file:
                     cert_file.write(cert_value)
                     logging.debug(
-                        f"Updated {gitlab_certificate_path} with certificate value {cert_value}"
+                        f"Updated {gitlab_certificate_path} with GITLAB_CUSTOM_CERTIFICATE"
                     )
             if gitlab_certificate_path != "":
                 # Update certificates and set cert path in gitlab options
@@ -108,9 +120,12 @@ class GitlabCommentReporter(Reporter):
                 gitlab_options["ssl_verify"] = gitlab_certificate_path
             # Create gitlab connection
             logging.debug(
-                f"[GitlabCommentReporter] Logging to {gitlab_server_url} with {str(gitlab_options)}"
+                f"[GitlabCommentReporter] Logging to {gitlab_server_url} with "
+                f"{', '.join(gitlab_options)}"
             )
-            gl = gitlab.Gitlab(gitlab_server_url, **gitlab_options)
+            gl = gitlab.Gitlab(
+                gitlab_server_url, timeout=NETWORK_TIMEOUT_SECONDS, **gitlab_options
+            )
             # Get gitlab project
             try:
                 project = gl.projects.get(gitlab_project_id)
@@ -128,22 +143,16 @@ class GitlabCommentReporter(Reporter):
             # Get merge request
             try:
                 mr = project.mergerequests.get(gitlab_merge_request_id)
-            except gitlab.GitlabGetError:
-                gitlab_merge_request_id = config.get(
-                    self.master.request_id, "CI_MERGE_REQUEST_IID", "none"
+            except gitlab.GitlabGetError as e:
+                logging.warning(
+                    "[Gitlab Comment Reporter] No merge request has been found with "
+                    f"id {gitlab_merge_request_id}, so no comment has been posted\n"
                 )
-                try:
-                    mr = project.mergerequests.get(gitlab_merge_request_id)
-                except gitlab.GitlabGetError as e:
-                    logging.warning(
-                        "[Gitlab Comment Reporter] No merge request has been found with "
-                        f"id {gitlab_merge_request_id}, so no comment has been posted\n"
-                    )
-                    self.display_auth_error(e)
-                    return
-                except Exception as e:
-                    self.display_auth_error(e)
-                    return
+                self.display_auth_error(e)
+                return
+            except Exception as e:
+                self.display_auth_error(e)
+                return
 
             # Ignore if PR is already merged
             if mr.state == "merged":
@@ -169,7 +178,7 @@ class GitlabCommentReporter(Reporter):
                     return
                 # Check if there is already a MegaLinter comment
                 for comment in existing_comments:
-                    if "MegaLinter is graciously provided by" in comment.body:
+                    if marker in comment.body:
                         existing_comment = comment
                         break
 
@@ -181,14 +190,14 @@ class GitlabCommentReporter(Reporter):
                     existing_comment.save()
                     logging.debug(f"Updated Gitlab comment: {p_r_msg}")
                     logging.info(
-                        f"[Gitlab Comment Reporter] Updated existing comment summary on {gitlab_repo} #MR{mr.id}"
+                        f"[Gitlab Comment Reporter] Updated existing comment summary on {gitlab_repo} #MR{mr.iid}"
                     )
                 # Or create a new PR comment
                 else:
                     mr.notes.create({"body": p_r_msg})
                     logging.debug(f"Posted Gitlab comment: {p_r_msg}")
                     logging.info(
-                        f"[Gitlab Comment Reporter] Posted summary as comment on {gitlab_repo} #MR{mr.id}"
+                        f"[Gitlab Comment Reporter] Posted summary as comment on {gitlab_repo} #MR{mr.iid}"
                     )
             except gitlab.GitlabError as e:
                 logging.warning(
@@ -201,7 +210,9 @@ class GitlabCommentReporter(Reporter):
         # Not in gitlab context
         else:
             logging.debug(
-                "[Gitlab Comment Reporter] No Gitlab Token found, so skipped post of MR comment"
+                "[Gitlab Comment Reporter] No Gitlab Token found "
+                "(CI_JOB_TOKEN or GITLAB_ACCESS_TOKEN_MEGALINTER), "
+                "so skipped post of MR comment"
             )
 
     def display_auth_error(self, e):

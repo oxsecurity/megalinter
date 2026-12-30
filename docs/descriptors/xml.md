@@ -9,19 +9,22 @@ description: xmllint is available to analyze XML files in MegaLinter
 
 ## Linters
 
-| Linter                                                            | Additional                                          |
-|-------------------------------------------------------------------|-----------------------------------------------------|
-| [**xmllint**](xml_xmllint.md)<br/>[_XML_XMLLINT_](xml_xmllint.md) | ![autofix](https://shields.io/badge/-autofix-green) |
+| Linter                                                            | Additional                                                                                           |
+|-------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| [**xmllint**](xml_xmllint.md)<br/>[_XML_XMLLINT_](xml_xmllint.md) | ![autofix](https://shields.io/badge/-autofix-green) ![sarif](https://shields.io/badge/-SARIF-orange) |
 
 ## Linted files
 
 - File extensions:
   - `.xml`
+  - `.xsd`
 
 ## Configuration in MegaLinter
 
-| Variable                 | Description                   | Default value |
-|--------------------------|-------------------------------|---------------|
-| XML_FILTER_REGEX_INCLUDE | Custom regex including filter |               |
-| XML_FILTER_REGEX_EXCLUDE | Custom regex excluding filter |               |
+| Variable                 | Description                                     | Default value |
+|--------------------------|-------------------------------------------------|---------------|
+| XML_PRE_COMMANDS         | List of bash commands to run before the linters | None          |
+| XML_POST_COMMANDS        | List of bash commands to run after the linters  | None          |
+| XML_FILTER_REGEX_INCLUDE | Custom regex including filter                   |               |
+| XML_FILTER_REGEX_EXCLUDE | Custom regex excluding filter                   |               |
 

@@ -1,0 +1,54 @@
+---
+class: DotnetFormatLinter
+linter_name: dotnet-format
+is_formatter: true
+linter_url: https://docs.microsoft.com/en-us/dotnet/core/tools/dotnet-format
+linter_repo: https://github.com/dotnet/sdk
+linter_spdx_license: MIT
+linter_rules_configuration_url: https://github.com/dotnet/sdk/tree/main/documentation/format/docs
+linter_rules_inline_disable_url: https://docs.microsoft.com/en-us/dotnet/fundamentals/code-analysis/suppress-warnings
+linter_image_url: https://user-images.githubusercontent.com/9797472/61659851-6bbdc880-ac7d-11e9-95f7-d30c7de1a18a.png
+cli_lint_errors_count: regex_count
+cli_lint_errors_levels:
+  - error
+  - warning
+  - note
+cli_executable: dotnet
+cli_lint_mode: project
+supported_cli_lint_modes:
+  - project
+cli_lint_extra_args:
+  - format
+cli_lint_mode_project_exclude_arg_name: --exclude
+cli_lint_mode_project_exclude_arg_value: ./{{DIR_PATH}}/
+cli_lint_fix_arg_name: --megalinter-fix-flag
+cli_lint_fix_remove_args:
+  - --verify-no-changes
+can_output_sarif: true
+sarif_text_regex: '^(?P<path>[^\n]+?)\((?P<line>\d+),(?P<column>\d+)\): (?:warning|error) (?P<rule>\w+): (?P<message>.*?)(?: \[[^\]\n]+\])?$'
+sarif_text_default_level: note
+sarif_whole_output: true
+cli_help_extra_args:
+  - format
+native_install:
+  # dotnet format is part of the .NET SDK itself: nothing to download
+  method: runtime_provided
+  requires:
+    - runtime: dotnet
+      version: ">=8"
+  platforms:
+    - linux/amd64
+    - linux/arm64
+    - darwin/amd64
+    - darwin/arm64
+    - windows/amd64
+supported_platforms:
+  platform:
+    - linux/amd64
+    - linux/arm64
+examples:
+  - dotnet format --verify-no-changes
+  - dotnet format Solution.sln --verify-no-changes
+  - dotnet format Folder/Solution.sln --verify-no-changes
+  - dotnet format Project.csproj --verify-no-changes
+  - dotnet format

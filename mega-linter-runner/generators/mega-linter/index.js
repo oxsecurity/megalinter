@@ -1,15 +1,29 @@
 import { asciiArt } from "../../lib/ascii.js";
-import Generator from 'yeoman-generator';
+import Generator from "yeoman-generator";
 import { OXSecuritySetup } from "../../lib/ox-setup.js";
 import { DEFAULT_RELEASE } from "../../lib/config.js";
+
+const NO_PROMPT_DEFAULTS = {
+  flavor: "all",
+  ci: "gitHubActions",
+  copyPaste: true,
+  spellingMistakes: true,
+  version: DEFAULT_RELEASE,
+  defaultBranch: "main",
+  validateAllCodeBase: "all",
+  applyFixes: false,
+  ox: false,
+  dashboards: "none",
+};
 
 export default class GeneratorMegaLinter extends Generator {
   prompting() {
     console.log(asciiArt());
     this.log(
       `Welcome to the MegaLinter configuration generator !
-When you don't know what option to select, please use default values`
+When you don't know what option to select, please use default values`,
     );
+    const cliAnswers = this.options.promptAnswers || {};
 
     const prompts = [
       {
@@ -45,10 +59,12 @@ When you don't know what option to select, please use default values`
         default: "gitHubActions",
         choices: [
           { name: "GitHub Actions", value: "gitHubActions" },
-          { name: "Drone CI", value: "droneCI" },
-          { name: "Jenkins", value: "jenkins" },
           { name: "GitLab CI", value: "gitLabCI" },
           { name: "Azure Pipelines", value: "azure" },
+          { name: "Bitbucket Pipelines", value: "bitbucket" },
+          { name: "Jenkins", value: "jenkins" },
+          { name: "Drone CI", value: "droneCI" },
+          { name: "Concourse CI", value: "concourse" },
           { name: "Other, I will install workflow manually", value: "other" },
         ],
       },
@@ -70,7 +86,10 @@ When you don't know what option to select, please use default values`
         message: "Which MegaLinter version do you want to use ?",
         default: DEFAULT_RELEASE,
         choices: [
-          { name: `${DEFAULT_RELEASE} (Latest official release)`, value: DEFAULT_RELEASE },
+          {
+            name: `${DEFAULT_RELEASE} (Latest official release)`,
+            value: DEFAULT_RELEASE,
+          },
           {
             name: "Beta (main branch of MegaLinter repository)",
             value: "beta",
@@ -110,28 +129,40 @@ When you don't know what option to select, please use default values`
       },
       {
         type: "confirm",
-        name: "fileIoReporter",
-        message:
-          "Do you want MegaLinter to upload reports on file.io ? (report is deleted after being downloaded once)",
-        default: false,
-      },
-      {
-        type: "confirm",
-        name: "elapsedTime",
-        message: "Do you want to see elapsed time by linter in logs ?",
-        default: true,
-      },
-      {
-        type: "confirm",
         name: "ox",
         message:
-          "Do you want to try OX Security (https://www.ox.security/?ref=megalinter) to secure your software supply chain security ?",
+          "Do you want to additionally visit OX Security (https://www.ox.security/?ref=megalinter) to secure your software supply chain security ?",
         default: true,
+      },
+      {
+        type: "list",
+        name: "dashboards",
+        message:
+          "Do you want to provision MegaLinter observability dashboards (requires provider auth env variables) ?",
+        default: "none",
+        choices: [
+          {
+            value: "none",
+            name: "No / later (run npx mega-linter-runner --upload-dashboards <provider> anytime)",
+          },
+          { value: "grafana", name: "Grafana (Loki + Prometheus)" },
+          { value: "datadog", name: "Datadog" },
+          { value: "elastic", name: "Elastic / Kibana" },
+          { value: "newrelic", name: "New Relic" },
+        ],
       },
     ];
 
-    return this.prompt(prompts).then((props) => {
-      this.props = props;
+    if (this.options.noPrompt === true) {
+      this.props = Object.assign({}, NO_PROMPT_DEFAULTS, cliAnswers);
+      this._computeValues();
+      return;
+    }
+    const remainingPrompts = prompts.filter(
+      (prompt) => cliAnswers[prompt.name] === undefined,
+    );
+    return this.prompt(remainingPrompts).then((props) => {
+      this.props = Object.assign({}, cliAnswers, props);
       this._computeValues();
     });
   }
@@ -139,16 +170,18 @@ When you don't know what option to select, please use default values`
   writing() {
     // Generate workflow config
     this._generateGitHubAction();
-    this._generateDroneCI();
-    this._generateJenkinsfile();
     this._generateGitLabCi();
     this._generateAzurePipelines();
+    this._generateBitbucketPipelines();
+    this._generateJenkinsfile();
+    this._generateDroneCI();
+    this._generateConcourseCI();
     if (this.props.ci === "other") {
       this.log(
-        "Please follow manual instructions to define CI job at https://megalinter.io/installation/"
+        "Please follow manual instructions to define CI job at https://megalinter.io/latest/install-docker/",
       );
       this.log(
-        "You may call `npx mega-linter-runner` to run MegaLinter from any system (requires node.js & docker)"
+        "You may call `npx mega-linter-runner` to run MegaLinter from any system (requires node.js & docker)",
       );
     }
     // Generate .mega-linter.yml config
@@ -165,10 +198,30 @@ When you don't know what option to select, please use default values`
     }
   }
 
-  end() {
+  async end() {
+    if (this.props.dashboards && this.props.dashboards !== "none") {
+      try {
+        const { DashboardUploader } =
+          await import("../../lib/upload-dashboards.js");
+        await new DashboardUploader(this.props.dashboards).run();
+        this.log(
+          `Observability dashboards uploaded to ${this.props.dashboards} :)`,
+        );
+      } catch (e) {
+        this.log(`Dashboards upload failed: ${e.message}`);
+        this.log(
+          "Set the required auth environment variables then run: " +
+            `npx mega-linter-runner --upload-dashboards ${this.props.dashboards}`,
+        );
+      }
+      this.log(
+        "Then activate the API reporter in .mega-linter.yml (API_REPORTER: true + provider variables): " +
+          "https://megalinter.io/latest/reporters/ApiReporter/",
+      );
+    }
     this.log("You're all set !");
     this.log(
-      "Now commit, push and create a pull request to see MegaLinter catching errors !"
+      "Now commit, push and create a pull request to see MegaLinter catching errors !",
     );
   }
 
@@ -194,11 +247,21 @@ When you don't know what option to select, please use default values`
     if (this.props.validateAllCodeBase === "all") {
       this.validateAllCodeBaseGha = "true";
     } else {
-      this.validateAllCodeBaseGha  = ">-\n"
-      this.validateAllCodeBaseGha += "            ${{\n";
-      this.validateAllCodeBaseGha += "              github.event_name == 'push' &&\n"
-      this.validateAllCodeBaseGha += "              github.ref == 'refs/heads/main'\n"
+      this.validateAllCodeBaseGha = ">-\n";
+      this.validateAllCodeBaseGha += "            ${{";
+      this.validateAllCodeBaseGha +=
+        "              github.event_name == 'push' &&";
+      this.validateAllCodeBaseGha +=
+        "              github.ref == 'refs/heads/main'";
       this.validateAllCodeBaseGha += "            }}";
+    }
+    // persist-credentials
+    if (this.props.applyFixes === true) {
+      this.persistCredentials =
+        "# persist-credentials: false # Comment this line and uncomment the next one if you use APPLY_FIXES\n          persist-credentials: true # zizmor: ignore[artipacked]";
+    } else {
+      this.persistCredentials =
+        "persist-credentials: false # Comment this line and uncomment the next one if you use APPLY_FIXES\n          # persist-credentials: true # zizmor: ignore[artipacked]";
     }
     this.disable = false;
     // COPY PASTES
@@ -233,8 +296,9 @@ When you don't know what option to select, please use default values`
         DEFAULT_BRANCH: this.props.defaultBranch,
         GITHUB_ACTION_NAME: this.gitHubActionName,
         GITHUB_ACTION_VERSION: this.gitHubActionVersion,
+        PERSIST_CREDENTIALS: this.persistCredentials,
         VALIDATE_ALL_CODE_BASE_GHA: this.validateAllCodeBaseGha,
-      }
+      },
     );
   }
   _generateDroneCI() {
@@ -247,15 +311,24 @@ When you don't know what option to select, please use default values`
       {
         APPLY_FIXES: this.props.applyFixes === true ? "all" : "none",
         DEFAULT_BRANCH: this.props.defaultBranch,
-      }
+        DOCKER_IMAGE_NAME: this.dockerImageName,
+        DOCKER_IMAGE_VERSION: this.dockerImageVersion,
+      },
     );
   }
   _generateJenkinsfile() {
     if (this.props.ci !== "jenkins") {
       return;
     }
-    this.log(
-      "Jenkinsfile config generation not implemented yet, please follow manual instructions at https://megalinter.io/installation/#jenkins"
+    this.fs.copyTpl(
+      this.templatePath("Jenkinsfile"),
+      this.destinationPath("Jenkinsfile"),
+      {
+        APPLY_FIXES: this.props.applyFixes === true ? "all" : "none",
+        DEFAULT_BRANCH: this.props.defaultBranch,
+        DOCKER_IMAGE_NAME: this.dockerImageName,
+        DOCKER_IMAGE_VERSION: this.dockerImageVersion,
+      },
     );
   }
 
@@ -270,7 +343,7 @@ When you don't know what option to select, please use default values`
         DEFAULT_BRANCH: this.props.defaultBranch,
         DOCKER_IMAGE_NAME: this.dockerImageName,
         DOCKER_IMAGE_VERSION: this.dockerImageVersion,
-      }
+      },
     );
   }
 
@@ -278,8 +351,47 @@ When you don't know what option to select, please use default values`
     if (this.props.ci !== "azure") {
       return;
     }
-    this.log(
-      "Azure pipelines config generation not implemented yet, please follow manual instructions at https://megalinter.io/installation/#azure-pipelines"
+    this.fs.copyTpl(
+      this.templatePath("azure-pipelines.yml"),
+      this.destinationPath("azure-pipelines.yml"),
+      {
+        APPLY_FIXES: this.props.applyFixes === true ? "all" : "none",
+        DEFAULT_BRANCH: this.props.defaultBranch,
+        DOCKER_IMAGE_NAME: this.dockerImageName,
+        DOCKER_IMAGE_VERSION: this.dockerImageVersion,
+      },
+    );
+  }
+
+  _generateBitbucketPipelines() {
+    if (this.props.ci !== "bitbucket") {
+      return;
+    }
+    this.fs.copyTpl(
+      this.templatePath("bitbucket-pipelines.yml"),
+      this.destinationPath("bitbucket-pipelines.yml"),
+      {
+        APPLY_FIXES: this.props.applyFixes === true ? "all" : "none",
+        DEFAULT_BRANCH: this.props.defaultBranch,
+        DOCKER_IMAGE_NAME: this.dockerImageName,
+        DOCKER_IMAGE_VERSION: this.dockerImageVersion,
+      },
+    );
+  }
+
+  _generateConcourseCI() {
+    if (this.props.ci !== "concourse") {
+      return;
+    }
+    this.fs.copyTpl(
+      this.templatePath("concourse-task.yml"),
+      this.destinationPath("concourse-task.yml"),
+      {
+        APPLY_FIXES: this.props.applyFixes === true ? "all" : "none",
+        DEFAULT_BRANCH: this.props.defaultBranch,
+        DOCKER_IMAGE_NAME: this.dockerImageName,
+        DOCKER_IMAGE_VERSION: this.dockerImageVersion,
+      },
     );
   }
 
@@ -291,11 +403,13 @@ When you don't know what option to select, please use default values`
         APPLY_FIXES: this.props.applyFixes === true ? "all" : "none",
         DEFAULT_BRANCH: this.props.defaultBranch,
         DISABLE: this.disable === true ? "DISABLE:" : "# DISABLE:",
+        // prettier and yamllint refuse indented comments below a commented key
+        DISABLE_INDENT: this.disable === true ? "  " : "",
         COPYPASTE: this.configCopyPaste,
         SPELL: this.configSpell,
-        SHOW_ELAPSED_TIME: this.props.elapsedTime === true ? "true" : "false",
-        FILEIO_REPORTER: this.props.fileIoReporter === true ? "true" : "false",
-      }
+        MEGALINTER_FLAVOR: this.props.flavor,
+        MEGALINTER_VERSION: this.dockerImageVersion,
+      },
     );
   }
 
@@ -306,7 +420,7 @@ When you don't know what option to select, please use default values`
     this.fs.copyTpl(
       this.templatePath(".cspell.json"),
       this.destinationPath(".cspell.json"),
-      {}
+      {},
     );
   }
 
@@ -317,7 +431,7 @@ When you don't know what option to select, please use default values`
     this.fs.copyTpl(
       this.templatePath(".jscpd.json"),
       this.destinationPath(".jscpd.json"),
-      {}
+      {},
     );
   }
 
@@ -333,10 +447,14 @@ When you don't know what option to select, please use default values`
       gitIgnoreTextLines.push("megalinter-reports/");
       doWrite = true;
     }
+    if (!gitIgnoreTextLines.includes("*.megalinter-setup.bak")) {
+      gitIgnoreTextLines.push("*.megalinter-setup.bak");
+      doWrite = true;
+    }
     if (doWrite) {
       this.fs.write(gitIgnoreFile, gitIgnoreTextLines.join("\n") + "\n");
       this.log(
-        "Updated .gitignore file to exclude megalinter-reports from commits"
+        "Updated .gitignore file to exclude megalinter-reports from commits",
       );
     }
   }

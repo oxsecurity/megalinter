@@ -9,11 +9,11 @@ description: bash-exec, shellcheck, shfmt are available to analyze BASH files in
 
 ## Linters
 
-| Linter                                                                           | Additional                                                                                                                                                                            |
-|----------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [**bash-exec**](bash_bash_exec.md)<br/>[_BASH_EXEC_](bash_bash_exec.md)          |                                                                                                                                                                                       |
-| [**shellcheck**](bash_shellcheck.md)<br/>[_BASH_SHELLCHECK_](bash_shellcheck.md) | [![GitHub stars](https://img.shields.io/github/stars/koalaman/shellcheck?cacheSeconds=3600)](https://github.com/koalaman/shellcheck) ![sarif](https://shields.io/badge/-SARIF-orange) |
-| [**shfmt**](bash_shfmt.md)<br/>[_BASH_SHFMT_](bash_shfmt.md)                     | [![GitHub stars](https://img.shields.io/github/stars/mvdan/sh?cacheSeconds=3600)](https://github.com/mvdan/sh) ![formatter](https://shields.io/badge/-format-yellow)                  |
+| Linter                                                                           | Additional                                                                                                                                                                                                            |
+|----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [**bash-exec**](bash_bash_exec.md)<br/>[_BASH_EXEC_](bash_bash_exec.md)          | ![sarif](https://shields.io/badge/-SARIF-orange)                                                                                                                                                                      |
+| [**shellcheck**](bash_shellcheck.md)<br/>[_BASH_SHELLCHECK_](bash_shellcheck.md) | [![GitHub stars](https://img.shields.io/github/stars/koalaman/shellcheck?cacheSeconds=3600)](https://github.com/koalaman/shellcheck) ![sarif](https://shields.io/badge/-SARIF-orange)                                 |
+| [**shfmt**](bash_shfmt.md)<br/>[_BASH_SHFMT_](bash_shfmt.md)                     | [![GitHub stars](https://img.shields.io/github/stars/mvdan/sh?cacheSeconds=3600)](https://github.com/mvdan/sh) ![formatter](https://shields.io/badge/-format-yellow) ![sarif](https://shields.io/badge/-SARIF-orange) |
 
 ## Linted files
 
@@ -23,12 +23,19 @@ description: bash-exec, shellcheck, shfmt are available to analyze BASH files in
   - `.dash`
   - `.ksh`
 
+- Detected file content:
+  - `^#!/usr/bin/env bash`
+  - `^#!/bin/bash`
+  - `^#!/bin/sh`
+
 ## Configuration in MegaLinter
 
-| Variable                  | Description                   | Default value |
-|---------------------------|-------------------------------|---------------|
-| BASH_FILTER_REGEX_INCLUDE | Custom regex including filter |               |
-| BASH_FILTER_REGEX_EXCLUDE | Custom regex excluding filter |               |
+| Variable                  | Description                                     | Default value |
+|---------------------------|-------------------------------------------------|---------------|
+| BASH_PRE_COMMANDS         | List of bash commands to run before the linters | None          |
+| BASH_POST_COMMANDS        | List of bash commands to run after the linters  | None          |
+| BASH_FILTER_REGEX_INCLUDE | Custom regex including filter                   |               |
+| BASH_FILTER_REGEX_EXCLUDE | Custom regex excluding filter                   |               |
 
 
 ## Behind the scenes
@@ -36,4 +43,4 @@ description: bash-exec, shellcheck, shfmt are available to analyze BASH files in
 ### Installation
 
 - APK packages (Linux):
-  - [bash](https://pkgs.alpinelinux.org/packages?branch=edge&name=bash)
+  - [bash](https://pkgs.alpinelinux.org/packages?branch=v3.24&arch=x86_64&name=bash)

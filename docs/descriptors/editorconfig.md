@@ -9,9 +9,9 @@ description: editorconfig-checker is available to analyze EDITORCONFIG files in 
 
 ## Linters
 
-| Linter                                                                                                                                           | Additional                                                                                                                                                                       |
-|--------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [**editorconfig-checker**](editorconfig_editorconfig_checker.md)<br/>[_EDITORCONFIG_EDITORCONFIG_CHECKER_](editorconfig_editorconfig_checker.md) | [![GitHub stars](https://img.shields.io/github/stars/editorconfig-checker/editorconfig-checker?cacheSeconds=3600)](https://github.com/editorconfig-checker/editorconfig-checker) |
+| Linter                                                                                                                                           | Additional                                                                                                                                                                                                                        |
+|--------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [**editorconfig-checker**](editorconfig_editorconfig_checker.md)<br/>[_EDITORCONFIG_EDITORCONFIG_CHECKER_](editorconfig_editorconfig_checker.md) | [![GitHub stars](https://img.shields.io/github/stars/editorconfig-checker/editorconfig-checker?cacheSeconds=3600)](https://github.com/editorconfig-checker/editorconfig-checker) ![sarif](https://shields.io/badge/-SARIF-orange) |
 
 ## Linted files
 
@@ -21,8 +21,10 @@ description: editorconfig-checker is available to analyze EDITORCONFIG files in 
 
 ## Configuration in MegaLinter
 
-| Variable                          | Description                   | Default value |
-|-----------------------------------|-------------------------------|---------------|
-| EDITORCONFIG_FILTER_REGEX_INCLUDE | Custom regex including filter |               |
-| EDITORCONFIG_FILTER_REGEX_EXCLUDE | Custom regex excluding filter |               |
+| Variable                          | Description                                     | Default value |
+|-----------------------------------|-------------------------------------------------|---------------|
+| EDITORCONFIG_PRE_COMMANDS         | List of bash commands to run before the linters | None          |
+| EDITORCONFIG_POST_COMMANDS        | List of bash commands to run after the linters  | None          |
+| EDITORCONFIG_FILTER_REGEX_INCLUDE | Custom regex including filter                   |               |
+| EDITORCONFIG_FILTER_REGEX_EXCLUDE | Custom regex excluding filter                   |               |
 

@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - features/doc-versioning
+      - doc
     paths:
       - "**/build.py"
       - "docs/**"
@@ -11,6 +12,7 @@ on:
       - "**.md"
       - "**.json"
 
+permissions: {}
 concurrency:
   group: ${{ github.ref }}-${{ github.workflow }}
   cancel-in-progress: true
@@ -23,18 +25,21 @@ jobs:
       contents: write
     if: github.repository == 'oxsecurity/megalinter'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: true
           fetch-depth: 0
-      - uses: actions/setup-python@v4.5.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: 3.10.4
+          python-version-file: .python-version
       - run: pip install --upgrade -r .config/python/dev/requirements.txt
       - run: cd .automation && bash build_schemas_doc.sh && cd ..
-      # - run: mkdocs gh-deploy --force
       - run: |
           git config --global user.name megalinter-bot
-          git config --global user.email nicolas.vuillamy@ox.security
-      - run: mike deploy beta --push
+          git config --global user.email 129584137+megalinter-bot@users.noreply.github.com
+      - run: mike deploy beta
+      - name: Add the Markdown pages for coding agents, and llms.txt at the root of the site
+        run: python .automation/publish_docs_markdown.py beta
+      - run: git push origin gh-pages
 
  

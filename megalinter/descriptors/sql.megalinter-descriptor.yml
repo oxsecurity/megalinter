@@ -1,3 +1,4 @@
+---
 descriptor_id: SQL
 descriptor_type: language
 descriptor_flavors:
@@ -6,87 +7,107 @@ descriptor_flavors:
 file_extensions:
   - ".sql"
 linters:
-  # SQL-LINT
-  - linter_name: sql-lint
-    linter_url: https://github.com/joereynolds/sql-lint
-    linter_repo: https://github.com/joereynolds/sql-lint
-    linter_rules_url: https://github.com/joereynolds/sql-lint#checks
-    linter_rules_configuration_url: https://sql-lint.readthedocs.io/en/latest/files/configuration.html
-    config_file_name: .sql-config.json
-    cli_config_arg_name: "--config"
-    examples:
-      - "sql-lint myfile.sql"
-      - "sql-lint --config .sql-config.json myfile.sql"
-    install:
-      npm:
-        - sql-lint
-    ide:
-      vim:
-        - name: ale
-          url: https://github.com/dense-analysis/ale/
   # SQLFLUFF
   - linter_name: sqlfluff
+    class: SqlFluffLinter
+    linter_text: |
+      **SQLFluff** is a dialect-flexible and configurable SQL linter designed for ELT applications that works with Jinja templating and dbt. It provides comprehensive SQL code analysis including syntax checking, style validation, and formatting with support for multiple SQL dialects.
+
+      **Key Features:**
+
+      - **Multi-Dialect Support**: Compatible with ANSI SQL, BigQuery, Snowflake, Postgres, MySQL, SparkSQL, and more SQL dialects
+      - **Jinja Templating**: Native support for Jinja templating commonly used in dbt and other ELT frameworks
+      - **Auto-Fix Capability**: Automatically repairs most linting errors and formatting issues with --fix option
+      - **Configurable Rules**: Extensive rule set with granular configuration options for team-specific standards
+      - **dbt Integration**: Seamless integration with dbt projects including macro and model analysis
+      - **Detailed Reporting**: Comprehensive error reporting with line numbers, positions, and fix suggestions
+      - **Custom Rules**: Extensible architecture allowing custom rule development for specific requirements
+      - **Performance Optimized**: Fast parsing and analysis even for large SQL codebases
+
+      Note: in `project` lint mode, `EXCLUDED_DIRECTORIES` can not be forwarded to sqlfluff. It reads path exclusions only from a `.sqlfluffignore`, a `.sqlfluff` or a `pyproject.toml` located inside the analyzed sources, where MegaLinter never writes. Add the directories to ignore in your own `.sqlfluffignore`, or keep the default `list_of_files` lint mode, where MegaLinter filters the files itself.
     linter_url: https://www.sqlfluff.com/
     linter_repo: https://github.com/sqlfluff/sqlfluff
+    linter_spdx_license: MIT
     linter_banner_image_url: https://raw.githubusercontent.com/sqlfluff/sqlfluff/main/images/sqlfluff-wide.png
-    linter_image_url: https://docs.sqlfluff.com/en/stable/_static/images/sqlfluff-lrg.png
     linter_rules_url: https://docs.sqlfluff.com/en/stable/rules.html
-    linter_rules_configuration_url: https://docs.sqlfluff.com/en/stable/configuration.html
+    linter_rules_configuration_url: https://docs.sqlfluff.com/en/stable/configuration/index.html
     config_file_name: .sqlfluff
     active_only_if_file_found:
       - .sqlfluff
     cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+      - project
+    cli_lint_fix_arg_name: fix
+    cli_lint_fix_remove_args:
+      - lint
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "L:(.*)P:(.*)"
     cli_lint_extra_args:
       - lint
+    can_output_sarif: true
+    cli_sarif_args:
+      - "--format"
+      - "sarif"
     cli_config_arg_name: "--config"
     cli_help_arg_name: "--help"
     cli_version_arg_name: "--version"
+    common_linter_errors:
+      - identifier: SQL_SQLFLUFF_ERROR_DIALECT_NOT_SET
+        regex: "(Must specify '--dialect' or specify dialect in config|No dialect was specified)"
+        message: |-
+          sqlfluff requires an explicit SQL dialect to parse files. Without one, it cannot lint anything.
+          Resolutions:
+            - Add a `.sqlfluff` config at the repository root with the appropriate dialect, e.g.:
+                [sqlfluff]
+                dialect = postgres
+            - Or pass `--dialect <name>` via `SQL_SQLFLUFF_ARGUMENTS` (e.g. ansi, postgres, snowflake, bigquery, mysql, tsql).
+      - identifier: SQL_SQLFLUFF_ERROR_TEMPLATING_FAILED
+        regex: "(templating/parsing errors found|Unrecoverable failure in Jinja templating|dbt compilation [Ee]rror|Have you configured your variables\\?)"
+        message: |-
+          sqlfluff could not render a templated SQL file (Jinja, dbt, Python templater).
+          This is a templating/environment issue, not a lint finding.
+          Resolutions:
+            - For dbt projects, pre-install dbt and prepare the dbt project via pre-commands in your .mega-linter.yml:
+                SQL_SQLFLUFF_PRE_COMMANDS:
+                  - command: "pip install dbt-core dbt-postgres"
+                    venv: sqlfluff
+                    continue_if_failed: false
+                  - command: "dbt deps && dbt compile"
+                    cwd: "workspace"
+                    continue_if_failed: false
+            - For Jinja, define missing variables under `[sqlfluff:templater:jinja:context]` in `.sqlfluff`.
+            - For files that should not be templated, set `templater = raw` in `.sqlfluff`.
+      - identifier: SQL_SQLFLUFF_ERROR_CONFIG_INVALID
+        regex: "(Error loading config|Configuration (error|failed)|Unable to parse \\.sqlfluff)"
+        message: |-
+          sqlfluff failed to load its configuration file.
+          Resolutions:
+            - Validate `.sqlfluff` syntax (INI format) and check for typos in section headers like `[sqlfluff]` or `[sqlfluff:rules]`.
+            - Ensure rule references (e.g. `exclude_rules`, `rules`) point to existing rule codes for the installed sqlfluff version.
     examples:
       - "sqlfluff myfile.sql"
       - "sqlfluff --config .sqlfluff myfile.sql myfile2.sql"
     install:
-      pip:
-        - sqlfluff
-  # TSQL
-  - linter_name: tsqllint
-    descriptor_flavors:
-      - dotnet
-      - dotnetweb
-    linter_url: https://github.com/tsqllint/tsqllint
-    linter_repo: https://github.com/tsqllint/tsqllint
-    linter_image_url: https://tsqllint.gallerycdn.vsassets.io/extensions/tsqllint/tsqllint/1.2.0/1528922982751/Microsoft.VisualStudio.Services.Icons.Default
-    linter_rules_url: https://github.com/tsqllint/tsqllint#rule-configuration
-    linter_rules_configuration_url: https://github.com/tsqllint/tsqllint#rule-configuration
-    linter_rules_inline_disable_url: https://github.com/tsqllint/tsqllint#disabling-rules-with-inline-comments
-    config_file_name: ".tsqllintrc"
-    cli_lint_mode: list_of_files
-    cli_config_arg_name: "--config"
-    cli_help_arg_name: "--help"
-    cli_version_arg_name: "--version"
-    test_folder: sql_tsql
-    examples:
-      - "tsqllint myfile.sql"
-      - "tsqllint myfile.sql myfile2.sql"
-    install:
-      apk:
-        - icu-libs
-        - libcurl
-        - libintl
-        - libssl1.1
-        - libstdc++
-        - lttng-ust-dev
-        - zlib
-        - zlib-dev
       dockerfile:
-        - |
-          RUN wget --tries=5 -q -O dotnet-install.sh https://dot.net/v1/dotnet-install.sh \
-              && chmod +x dotnet-install.sh \
-              && ./dotnet-install.sh --install-dir /usr/share/dotnet -channel 6.0 -version latest
-        - ENV PATH="${PATH}:/root/.dotnet/tools:/usr/share/dotnet"
-        - RUN dotnet tool install --global TSQLLint
-    ide:
-      vscode:
-        - name: TSQL Lint
-          url: https://marketplace.visualstudio.com/items?itemName=tsqllint.tsqllint
+        - |-
+          # renovate: datasource=pypi depName=sqlfluff
+          ARG PIP_SQLFLUFF_VERSION=4.6.0
+      pip:
+        - sqlfluff==${PIP_SQLFLUFF_VERSION}
+    native_install:
+      method: pip
+      requires:
+        - runtime: python
+          version: ">=3.10"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64

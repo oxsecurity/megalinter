@@ -1,14 +1,15 @@
-import { default as glob } from "glob-promise";
-import { default as fs } from "fs-extra";
+import { glob } from "glob";
+import { default as fs } from "fs";
 import * as path from "path";
-import { default as c } from 'chalk';
+import { default as c } from "./colors.js";
 import prompts from "prompts";
 import { OXSecuritySetup } from "./ox-setup.js";
 import { asciiArt } from "./ascii.js";
-import { DEFAULT_RELEASE } from "./config.js";
+import { DEFAULT_RELEASE, GLOB_IGNORE_PATTERNS } from "./config.js";
 
 export class MegaLinterUpgrader {
-  constructor() {
+  constructor({ noPrompt = false } = {}) {
+    this.noPrompt = noPrompt;
     this.replacements = [
       // Documentation base URL
       {
@@ -16,6 +17,13 @@ export class MegaLinterUpgrader {
         replacement: "https://megalinter.github.io",
         test: "https://nvuillam.github.io/mega-linter/configuration",
         testRes: "https://megalinter.github.io/configuration",
+      },
+      // MEGALINTER_VERSION property of .mega-linter.yml
+      {
+        regex: /MEGALINTER_VERSION: v[1-9][0-9]?(\.[0-9.]+)?/gm,
+        replacement: `MEGALINTER_VERSION: ${DEFAULT_RELEASE}`,
+        test: "MEGALINTER_VERSION: v8.4.2",
+        testRes: `MEGALINTER_VERSION: ${DEFAULT_RELEASE}`,
       },
       // Github actions flavors
       {
@@ -223,14 +231,6 @@ jobs:
   build:
 `,
       },
-      // V5 to V6 migration rules
-      // GitHub actions
-      {
-        regex: /actions\/checkout@v2/gm,
-        replacement: "actions/checkout@v3",
-        test: "uses: actions/checkout@v2",
-        testRes: "uses: actions/checkout@v3",
-      },
       // Documentation base URL
       {
         regex: /https:\/\/megalinter\.github\.io/gm,
@@ -415,6 +415,73 @@ jobs:
         test: "oxsecurity/megalinter:v6",
         testRes: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
       },
+      // V7 to V8 migration rules
+      // Github actions flavors
+      {
+        regex: /oxsecurity\/megalinter\/flavors\/([a-z]*)@v7\.(.*)/gm,
+        replacement: `oxsecurity/megalinter/flavors/$1@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter/flavors/python@v7.1.2",
+        testRes: `oxsecurity/megalinter/flavors/python@${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter\/flavors\/([a-z]*)@v7/gm,
+        replacement: `oxsecurity/megalinter/flavors/$1@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter/flavors/python@v7",
+        testRes: `oxsecurity/megalinter/flavors/python@${DEFAULT_RELEASE}`,
+      },
+      // Docker image flavors
+      {
+        regex: /oxsecurity\/megalinter-([a-z]*):v7\.(.*)/gm,
+        replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter-python:v7.1.2",
+        testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter-([a-z]*):v7/gm,
+        replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter-python:v7",
+        testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
+      },
+      // Github actions using main flavor
+      {
+        regex: /oxsecurity\/megalinter@v7\.(.*)/gm,
+        replacement: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter@v7.2.4",
+        testRes: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter@v7/gm,
+        replacement: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter@v7",
+        testRes: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+      },
+      // Docker images using main flavor
+      {
+        regex: /oxsecurity\/megalinter:v7\.(.*)/gm,
+        replacement: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter:v7.2.4",
+        testRes: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter:v7/gm,
+        replacement: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter:v7",
+        testRes: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+      },
+      // Create pull request action
+      {
+        regex: /peter-evans\/create-pull-request@v(3|4|5|6|7)/gm,
+        replacement: `peter-evans/create-pull-request@v8`,
+        test: "peter-evans/create-pull-request@v7",
+        testRes: `peter-evans/create-pull-request@v8`,
+      },
+      // Auto-commit action
+      {
+        regex: /stefanzweifel\/git-auto-commit-action@v(2|3|4|5|6)/gm,
+        replacement: `stefanzweifel/git-auto-commit-action@v7`,
+        test: "stefanzweifel/git-auto-commit-action@v6",
+        testRes: `stefanzweifel/git-auto-commit-action@v7`,
+      },
       // All remaining cases... cross fingers :)
       {
         regex: /megalinter\/megalinter/gm,
@@ -422,22 +489,147 @@ jobs:
         test: "wesh megalinter/megalinter",
         testRes: "wesh oxsecurity/megalinter",
       },
+      // v8 to v9 migrations rules
+      {
+        regex: /actions\/checkout@v(1|2|3|4|5)/gm,
+        replacement: "actions/checkout@v6",
+        test: "uses: actions/checkout@v4",
+        testRes: "uses: actions/checkout@v6",
+      },
+      // Upload artifact action
+      {
+        regex: /actions\/upload-artifact@v(1|2|3)/gm,
+        replacement: "actions/upload-artifact@v4",
+        test: "uses: actions/upload-artifact@v3",
+        testRes: "uses: actions/upload-artifact@v4",
+      },
+      // V8 to V9 migration rules
+      // Github actions flavors
+      {
+        regex: /oxsecurity\/megalinter\/flavors\/([a-z]*)@v8\.(.*)/gm,
+        replacement: `oxsecurity/megalinter/flavors/$1@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter/flavors/python@v8.1.2",
+        testRes: `oxsecurity/megalinter/flavors/python@${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter\/flavors\/([a-z]*)@v8/gm,
+        replacement: `oxsecurity/megalinter/flavors/$1@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter/flavors/python@v8",
+        testRes: `oxsecurity/megalinter/flavors/python@${DEFAULT_RELEASE}`,
+      },
+      // Docker image flavors
+      {
+        regex: /oxsecurity\/megalinter-([a-z]*):v8\.(.*)/gm,
+        replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter-python:v8.1.2",
+        testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter-([a-z]*):v8/gm,
+        replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter-python:v8",
+        testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
+      },
+      // Github actions using main flavor
+      {
+        regex: /oxsecurity\/megalinter@v8\.(.*)/gm,
+        replacement: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter@v8.2.4",
+        testRes: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter@v8/gm,
+        replacement: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter@v8",
+        testRes: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+      },
+      // Docker images using main flavor
+      {
+        regex: /oxsecurity\/megalinter:v8\.(.*)/gm,
+        replacement: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter:v8.2.4",
+        testRes: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter:v8/gm,
+        replacement: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter:v8",
+        testRes: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+      },
+      // MAJOR-RELEASE-IMPACTED: add a new "V(N-1) to VN migration rules" block below at each major release
+      // V9 to V10 migration rules
+      // Github actions flavors
+      {
+        regex: /oxsecurity\/megalinter\/flavors\/([a-z]*)@v9\.(.*)/gm,
+        replacement: `oxsecurity/megalinter/flavors/$1@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter/flavors/python@v9.1.2",
+        testRes: `oxsecurity/megalinter/flavors/python@${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter\/flavors\/([a-z]*)@v9/gm,
+        replacement: `oxsecurity/megalinter/flavors/$1@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter/flavors/python@v9",
+        testRes: `oxsecurity/megalinter/flavors/python@${DEFAULT_RELEASE}`,
+      },
+      // Docker image flavors
+      {
+        regex: /oxsecurity\/megalinter-([a-z]*):v9\.(.*)/gm,
+        replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
+        test: "ghcr.io/oxsecurity/megalinter-python:v9.1.2",
+        testRes: `ghcr.io/oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter-([a-z]*):v9/gm,
+        replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
+        test: "ghcr.io/oxsecurity/megalinter-python:v9",
+        testRes: `ghcr.io/oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
+      },
+      // Github actions using main flavor
+      {
+        regex: /oxsecurity\/megalinter@v9\.(.*)/gm,
+        replacement: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter@v9.2.4",
+        testRes: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter@v9/gm,
+        replacement: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+        test: "oxsecurity/megalinter@v9",
+        testRes: `oxsecurity/megalinter@${DEFAULT_RELEASE}`,
+      },
+      // Docker images using main flavor
+      {
+        regex: /oxsecurity\/megalinter:v9\.(.*)/gm,
+        replacement: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+        test: "ghcr.io/oxsecurity/megalinter:v9.2.4",
+        testRes: `ghcr.io/oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+      },
+      {
+        regex: /oxsecurity\/megalinter:v9/gm,
+        replacement: `oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+        test: "ghcr.io/oxsecurity/megalinter:v9",
+        testRes: `ghcr.io/oxsecurity/megalinter:${DEFAULT_RELEASE}`,
+      },
     ];
   }
 
   async run() {
     console.log(asciiArt());
-    const promptsUpgradeRes = await prompts({
-      name: "upgrade",
-      message: c.blueBright(
-        `This assistant will automatically upgrade your local files so you use MegaLinter ${DEFAULT_RELEASE}\nPlease confirm to proceed :)`
-      ),
-      type: "confirm",
-      initial: true,
-    });
-    if (promptsUpgradeRes.upgrade === false) {
+    const confirmedUpgrade = this.noPrompt
+      ? true
+      : (
+          await prompts({
+            name: "upgrade",
+            message: c.blueBright(
+              `This assistant will automatically upgrade your local files so you use MegaLinter ${DEFAULT_RELEASE}\nPlease confirm to proceed :)`,
+            ),
+            type: "confirm",
+            initial: true,
+          })
+        ).upgrade;
+    if (confirmedUpgrade === false) {
       console.log(
-        `You should upgrade to ${DEFAULT_RELEASE} to benefit from latest versions of linters, and more features :)`
+        `You should upgrade to ${DEFAULT_RELEASE} to benefit from latest versions of linters, and more features :)`,
       );
       return;
     }
@@ -446,21 +638,24 @@ jobs:
     this.manageGitIgnore();
     console.log("");
     console.log(
-      c.green("You MegaLinter local configuration files has been updated !")
+      c.green("You MegaLinter local configuration files has been updated !"),
     );
     console.log(
       c.grey(
-        "Now stage and commit updated files then push to see latest version of MegaLinter in action !"
-      )
+        "Now stage and commit updated files then push to see latest version of MegaLinter in action !",
+      ),
     );
     console.log("");
+    if (this.noPrompt) {
+      return;
+    }
     // Propose to try ox service
     const promptsOXRes = await prompts({
       name: "ox",
       message: c.blueBright(
         `MegaLinter is now part of ${c.green(
-          "OX Security"
-        )}. -> https://www.ox.security/?ref=megalinter\n\nDo you want to try OX Security to secure your software supply chain security ?`
+          "OX Security",
+        )}. -> https://www.ox.security/?ref=megalinter\n\nDo you want to try OX Security to secure your software supply chain security ?`,
       ),
       type: "confirm",
       initial: true,
@@ -472,11 +667,19 @@ jobs:
 
   async applyReplacements() {
     // List yaml and shell files
-    const globPattern1 = process.cwd() + `/**/*.{yaml,yml,sh,bash}`;
-    const files1 = await glob(globPattern1, { cwd: process.cwd(), dot: true });
+    const globPattern1 = `**/*.{yaml,yml,sh,bash}`;
+    const files1 = await glob(globPattern1, {
+      cwd: process.cwd(),
+      dot: true,
+      ignore: GLOB_IGNORE_PATTERNS,
+    });
     // List Jenkinsfile
-    const globPattern2 = process.cwd() + `/**/Jenkinsfile`;
-    const files2 = await glob(globPattern2, { cwd: process.cwd(), dot: true });
+    const globPattern2 = `**/Jenkinsfile`;
+    const files2 = await glob(globPattern2, {
+      cwd: process.cwd(),
+      dot: true,
+      ignore: GLOB_IGNORE_PATTERNS,
+    });
 
     // Analyze all files and make appropriate replacements
     const allFiles = files1.concat(files2);
@@ -484,23 +687,23 @@ jobs:
     let updatedFiles = 0;
     for (const file of allFiles) {
       console.log(c.grey("Processing file " + file));
-      const initialFileContent = await fs.readFile(file, "utf8");
+      const initialFileContent = await fs.promises.readFile(file, "utf8");
       let updatedFileContent = initialFileContent.slice();
       for (const replacementItem of this.replacements) {
         const newFileContent = updatedFileContent.replace(
           replacementItem.regex,
-          replacementItem.replacement
+          replacementItem.replacement,
         );
         if (newFileContent !== updatedFileContent) {
           console.log(
-            `- Updating ${file} with replacement ${replacementItem.regex} -> ${replacementItem.replacement} ...`
+            `- Updating ${file} with replacement ${replacementItem.regex} -> ${replacementItem.replacement} ...`,
           );
           updatedFileContent = newFileContent;
           appliedReplacements++;
         }
       }
       if (updatedFileContent !== initialFileContent) {
-        await fs.writeFile(file, updatedFileContent);
+        await fs.promises.writeFile(file, updatedFileContent);
         console.log(c.cyan(`UPDATED: ${file}`));
         updatedFiles++;
       }
@@ -508,9 +711,9 @@ jobs:
     console.log(
       c.bold(
         `mega-linter-runner applied ${c.green(
-          appliedReplacements
-        )} replacements in ${c.green(updatedFiles)} files.`
-      )
+          appliedReplacements,
+        )} replacements in ${c.green(updatedFiles)} files.`,
+      ),
     );
   }
 
@@ -531,9 +734,8 @@ jobs:
     if (doWrite) {
       fs.writeFileSync(gitIgnoreFile, gitIgnoreTextLines.join("\n") + "\n");
       console.log(
-        "Updated .gitignore file to exclude megalinter-reports from commits"
+        "Updated .gitignore file to exclude megalinter-reports from commits",
       );
     }
   }
 }
-

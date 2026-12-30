@@ -1,3 +1,4 @@
+---
 descriptor_id: BASH
 descriptor_type: language
 descriptor_flavors:
@@ -5,11 +6,18 @@ descriptor_flavors:
   - ci_light
   - cupcake
   - c_cpp
+  - formatters
 file_extensions:
   - ".sh"
   - ".bash"
   - ".dash"
   - ".ksh"
+file_contains_regex_extensions:
+  - ""
+file_contains_regex:
+  - "^#!/usr/bin/env bash"
+  - "^#!/bin/bash"
+  - "^#!/bin/sh"
 install:
   apk:
     - bash
@@ -18,13 +26,31 @@ linters:
   # Bash Built in Linter
   - class: BashBashExecLinter
     linter_name: bash-exec
-    linter_url: https://tiswww.case.edu/php/chet/bash/bashtop.html
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
+    can_output_sarif: true
+    sarif_text_regex: '^Error: File:\[(?P<path>.+)\] is not executable$'
+    sarif_text_rule_id: not-executable
+    sarif_whole_output: true
+    linter_url: https://www.gnu.org/software/bash/
     linter_text: |
-      Checks if shell files are executable
+      **bash-exec** is a simple but essential linter that verifies shell scripts have proper executable permissions, preventing deployment issues where scripts fail to run due to missing execute permissions.
 
-      Note: You can run `git add --chmod=+x myfile.sh` to make a file executable on Windows
+      **Key Features:**
+
+      - **Permission Validation**: Checks if shell script files have executable permissions set correctly
+      - **Cross-Platform Support**: Works across different operating systems with appropriate permission handling
+      - **Zero Configuration**: Requires no setup or configuration files - works out of the box
+      - **Quick Feedback**: Provides immediate feedback about file permission status
+
+      **Note**: You can run `git add --chmod=+x myfile.sh` to make a file executable on Windows
     linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/bash-exec.png
     linter_megalinter_ref_url: never
+    linter_rules_configuration_url: https://www.gnu.org/software/bash/manual/bash.html
+    linter_spdx_license: GPL-3.0-or-later
     name: BASH_EXEC
     descriptor_flavors:
       - all_flavors
@@ -33,6 +59,9 @@ linters:
     cli_executable_help: bash
     cli_executable_version: bash
     cli_help_arg_name: "--help"
+    cli_lint_mode: file
+    supported_cli_lint_modes:
+      - file
     examples:
       - "bash-exec myfile.sh"
     install:
@@ -40,6 +69,28 @@ linters:
         - |
           RUN printf '#!/bin/bash \\n\\nif [[ -x "$1" ]]; then exit 0; else echo "Error: File:[$1] is not executable"; exit 1; fi' > /usr/bin/bash-exec \
               && chmod +x /usr/bin/bash-exec
+    native_install:
+      method: runtime_provided
+      suggest:
+        windows: "winget install --id Git.Git -e (provides Git Bash: add its bin folder to PATH)"
+        darwin: "bash is preinstalled on macOS (brew install bash for a recent version)"
+        linux: "Install bash from your distribution (example: sudo apt install bash)"
+      linter_overrides:
+        cli_executable: bash
+        cli_lint_extra_args:
+          - -c
+          - 'if [[ -x "$1" ]]; then exit 0; else echo "Error: File:[$1] is not executable"; exit 1; fi'
+          - bash-exec
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     variables:
       - name: ERROR_ON_MISSING_EXEC_BIT
         description: If set to `false`, the `bash-exec` linter will report a warning if a shell script is not executable. If set to `true`, the `bash-exec` linter will report an error instead
@@ -47,6 +98,21 @@ linters:
   # Shellcheck
   - class: ShellcheckLinter
     linter_name: shellcheck
+    can_run_repository_code: false
+    linter_text: |
+      **ShellCheck** is a comprehensive static analysis tool for shell scripts that identifies bugs, security issues, and stylistic problems before they cause runtime failures. It serves as the gold standard for shell script quality assurance and reliability.
+
+      **Key Features:**
+
+      - **Advanced Bug Detection**: Catches common shell scripting mistakes like unquoted variables, incorrect conditionals, and path expansion issues
+      - **Security Analysis**: Identifies potential security vulnerabilities including command injection risks and unsafe variable usage
+      - **Portability Checking**: Warns about bashisms and non-portable constructs to ensure scripts work across different shells (bash, dash, sh)
+      - **Syntax Validation**: Comprehensive parsing that catches syntax errors and malformed constructs
+      - **Best Practices Enforcement**: Promotes modern shell scripting practices and warns against deprecated or dangerous patterns
+      - **Detailed Explanations**: Each warning includes links to explanations with examples and recommended fixes
+      - **Multi-Shell Support**: Analyzes bash, sh, dash, and ksh scripts with shell-specific checking
+      - **SARIF Output**: Modern security report format for integration with development platforms and security tools
+      - **Extensive Rule Coverage**: Over 100 different checks covering everything from quoting to array usage
     name: BASH_SHELLCHECK
     can_output_sarif: true
     descriptor_flavors:
@@ -56,33 +122,77 @@ linters:
       - security
     linter_url: https://github.com/koalaman/shellcheck
     linter_repo: https://github.com/koalaman/shellcheck
+    linter_spdx_license: GPL-3.0
     linter_rules_url: https://github.com/koalaman/shellcheck#gallery-of-bad-code
     linter_rules_inline_disable_url: https://github.com/koalaman/shellcheck/wiki/Ignore
     linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/shellcheck.png
     linter_megalinter_ref_url: never
     cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
     cli_lint_extra_args:
       - "--color=auto"
       - "--external-sources"
     cli_sarif_args:
       - -f
       - json
+    sarif_whole_output: true
     cli_help_arg_name: "--help"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "In .* line .*:.*\\n"
+    config_file_name: .shellcheckrc
+    config_file_names:
+      - .shellcheckrc
+      - shellcheckrc
+    cli_config_arg_name: "--rcfile="
     examples:
       - "shellcheck --color=auto --external-sources myfile.sh"
+      - "shellcheck --color=auto --external-sources --rcfile=.shellcheckrc myfile.sh"
     install:
-      cargo:
-        - shellcheck-sarif
       dockerfile:
         # Also update shellcheck version in action.megalinter-descriptor.yml
-        - FROM koalaman/shellcheck:stable as shellcheck
+        - |-
+          # renovate: datasource=docker depName=koalaman/shellcheck-alpine
+          ARG BASH_SHELLCHECK_VERSION=v0.12.0
+        - FROM koalaman/shellcheck:${BASH_SHELLCHECK_VERSION} AS shellcheck
         - COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
+    native_install:
+      method: binary
+      version: "${BASH_SHELLCHECK_VERSION}"
+      assets:
+        linux/amd64:
+          url: https://github.com/koalaman/shellcheck/releases/download/{{VERSION}}/shellcheck-{{VERSION}}.linux.x86_64.tar.gz
+          archive: tar.gz
+          strip_components: 1
+        linux/arm64:
+          url: https://github.com/koalaman/shellcheck/releases/download/{{VERSION}}/shellcheck-{{VERSION}}.linux.aarch64.tar.gz
+          archive: tar.gz
+          strip_components: 1
+        darwin/amd64:
+          url: https://github.com/koalaman/shellcheck/releases/download/{{VERSION}}/shellcheck-{{VERSION}}.darwin.x86_64.tar.gz
+          archive: tar.gz
+          strip_components: 1
+        darwin/arm64:
+          url: https://github.com/koalaman/shellcheck/releases/download/{{VERSION}}/shellcheck-{{VERSION}}.darwin.aarch64.tar.gz
+          archive: tar.gz
+          strip_components: 1
+        windows/amd64:
+          url: https://github.com/koalaman/shellcheck/releases/download/{{VERSION}}/shellcheck-{{VERSION}}.zip
+          archive: zip
+      provenance:
+        unverified: "koalaman/shellcheck publishes no checksum file, signature or attestation with its releases (the Docker image is the only other source)"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
-      atom:
-        - name: linter-shellcheck
-          url: https://github.com/AtomLinter/linter-shellcheck
       emacs:
         - name: flycheck
           url: https://github.com/flycheck/flycheck
@@ -103,12 +213,31 @@ linters:
           url: https://marketplace.visualstudio.com/items?itemName=timonwong.shellcheck
   # SHFMT
   - linter_name: shfmt
+    can_run_repository_code: false
+    linter_text: |
+      **shfmt** is a powerful shell script formatter and parser that automatically standardizes shell script formatting to ensure consistent style across projects. It serves as both a formatter and validator for shell scripting best practices.
+
+      **Key Features:**
+
+      - **Multi-Shell Support**: Handles bash, POSIX sh, mksh, and bats scripts with shell-specific formatting rules
+      - **Intelligent Formatting**: Smart indentation, spacing, and alignment that respects shell syntax and semantics
+      - **Customizable Styles**: Configurable indentation size, binary operator positioning, and case statement formatting
+      - **Parse Validation**: Built-in parser that catches syntax errors while formatting
+      - **Diff-Friendly Output**: Generates minimal, clean diffs that focus on meaningful changes
+      - **Language Constructs**: Proper handling of functions, conditionals, loops, arrays, and complex expansions
+      - **Zero Dependencies**: Single binary with no external dependencies for easy deployment
     is_formatter: true
     linter_url: https://github.com/mvdan/sh
     linter_repo: https://github.com/mvdan/sh
+    linter_spdx_license: BSD-3-Clause
     linter_megalinter_ref_url: "no"
+    linter_rules_configuration_url: https://github.com/mvdan/sh/blob/master/cmd/shfmt/shfmt.1.scd
+    linter_rules_inline_disable_url: https://github.com/mvdan/sh/blob/master/cmd/shfmt/shfmt.1.scd
     name: BASH_SHFMT
     cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
     cli_lint_extra_args:
       - "-d"
     cli_lint_fix_arg_name: "-w"
@@ -116,6 +245,15 @@ linters:
       - "-d"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "---.*\\n.*\\+\\+\\+.*"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
+    can_output_sarif: true
+    sarif_unified_diff: true
+    sarif_text_default_level: note
+    sarif_text_default_message: The file is not formatted as shfmt expects
+    sarif_whole_output: true
     help_command_return_code: 0
     test_folder: shell_shfmt
     examples:
@@ -123,12 +261,49 @@ linters:
       - "shfmt -w myfile.sh" # Fix
     install:
       dockerfile:
-        - FROM mvdan/shfmt:latest-alpine as shfmt
+        - |-
+          # renovate: datasource=docker depName=mvdan/shfmt
+          ARG BASH_SHFMT_VERSION=v3.15.0-alpine
+        - FROM mvdan/shfmt:${BASH_SHFMT_VERSION} AS shfmt
         - COPY --link --from=shfmt /bin/shfmt /usr/bin/
+    native_install:
+      method: binary
+      # renovate: datasource=github-releases depName=mvdan/sh extractVersion=^v(?<version>.+)$
+      version: "3.15.0"
+      assets:
+        linux/amd64:
+          url: https://github.com/mvdan/sh/releases/download/v{{VERSION}}/shfmt_v{{VERSION}}_linux_amd64
+          archive: none
+          name: shfmt
+        linux/arm64:
+          url: https://github.com/mvdan/sh/releases/download/v{{VERSION}}/shfmt_v{{VERSION}}_linux_arm64
+          archive: none
+          name: shfmt
+        darwin/amd64:
+          url: https://github.com/mvdan/sh/releases/download/v{{VERSION}}/shfmt_v{{VERSION}}_darwin_amd64
+          archive: none
+          name: shfmt
+        darwin/arm64:
+          url: https://github.com/mvdan/sh/releases/download/v{{VERSION}}/shfmt_v{{VERSION}}_darwin_arm64
+          archive: none
+          name: shfmt
+        windows/amd64:
+          url: https://github.com/mvdan/sh/releases/download/v{{VERSION}}/shfmt_v{{VERSION}}_windows_amd64.exe
+          archive: none
+          name: shfmt.exe
+      provenance:
+        github_attestation: mvdan/sh
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
-      atom:
-        - name: format-shell
-          url: https://atom.io/packages/format-shell
       emacs:
         - name: emacs-shfmt
           url: https://github.com/purcell/emacs-shfmt/

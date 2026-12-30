@@ -1,0 +1,35 @@
+/* Shared by the banners: font and shape. Their colors are the ones of https://www.ox.security */
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../docs/assets/fonts/Satoshi-500.woff2") format("woff2");
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../docs/assets/fonts/Satoshi-700.woff2") format("woff2");
+  font-weight: 700;
+}
+
+html,
+body {
+  margin: 0;
+  width: 1660px;
+  height: 180px;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Satoshi", sans-serif;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.banner {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 1660px;
+  height: 180px;
+  border-radius: 32px;
+  overflow: hidden;
+}

@@ -1,3 +1,4 @@
+---
 descriptor_id: DOCKERFILE
 descriptor_type: tooling_format
 descriptor_flavors:
@@ -5,12 +6,50 @@ descriptor_flavors:
   - ci_light
   - cupcake
 file_names_regex:
-  - "Dockerfile"
+  - "Containerfile"
+  - "(.*\\.)?Dockerfile"
 test_folder: docker
 linters:
   # Hadolint
   - linter_name: hadolint
+    can_run_repository_code: false
+    linter_text: |
+      **Hadolint** is a smarter Dockerfile linter that helps you build best practice Docker images. The linter parses the Dockerfile into an AST and performs rules on top of the AST. It stands on the shoulders of **ShellCheck** to lint the Bash code inside `RUN` instructions.
+
+      **Key Features:**
+
+      - **AST-based Analysis**: Parses Dockerfile into Abstract Syntax Tree for comprehensive analysis
+      - **ShellCheck Integration**: Automatically lints Bash/shell code within RUN instructions using ShellCheck
+      - **Best Practice Enforcement**: Validates against Docker best practices and security guidelines
+      - **Extensive Rule Set**: 60+ rules covering security, performance, maintainability, and style
+      - **Multiple Output Formats**: Supports TTY, JSON, CheckStyle, CodeClimate, SARIF, and more
+      - **Label Schema Validation**: Validates Docker labels against predefined schemas (semver, RFC3339, SPDX, etc.)
+      - **Flexible Configuration**: Highly configurable via YAML config files or command-line options
+      - **Trusted Registry Support**: Warns when using images from untrusted registries
+      - **Multi-shell Support**: Handles non-POSIX shells (e.g., PowerShell for Windows containers)
+
+      **Common checks include:**
+
+      - **Security**: Non-root user requirements, sudo usage, trusted base images
+      - **Performance**: Layer optimization, package manager best practices, caching strategies
+      - **Maintainability**: Explicit versioning, proper instruction order, WORKDIR usage
+      - **Style**: Consistent formatting, proper JSON notation for CMD/ENTRYPOINT
+      - **Shell Safety**: Proper quoting, pipefail options, variable handling
+
+      **Advanced features:**
+
+      - Inline and global ignore pragmas for rule exceptions
+      - Custom severity levels (error, warning, info, style)
+      - Support for both Dockerfile and Containerfile formats
+
+      Hadolint ensures your Dockerfiles are secure, efficient, and maintainable while following industry best practices.
     name: DOCKERFILE_HADOLINT
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^.+?:[0-9]+(?::[0-9]+)? (?:(?:DL|SC)[0-9]+ (?:error|warning|info|style): |unexpected )"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     descriptor_flavors:
       - all_flavors # Applicable to CI in any language project
@@ -19,6 +58,7 @@ linters:
       - security
     linter_url: https://github.com/hadolint/hadolint
     linter_repo: https://github.com/hadolint/hadolint
+    linter_spdx_license: GPL-3.0-only
     linter_rules_url: https://github.com/hadolint/hadolint#rules
     linter_image_url: https://hadolint.github.io/hadolint/img/cat_container.png
     linter_icon_png_url: https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/icons/linters/hadolint.png
@@ -26,22 +66,76 @@ linters:
     linter_rules_inline_disable_url: https://github.com/hadolint/hadolint#inline-ignores
     linter_megalinter_ref_url: https://github.com/hadolint/hadolint/blob/master/docs/INTEGRATION.md#mega-linter
     cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
     cli_config_arg_name: "--config"
     config_file_name: .hadolint.yaml
+    config_file_names:
+      - .hadolint.yaml
+      - .hadolint.yml
     cli_sarif_args:
       - --format
       - sarif
+    common_linter_errors:
+      - identifier: DOCKERFILE_HADOLINT_ERROR_CONFIG_PARSE
+        regex: "Error parsing your config file in"
+        message: |-
+          Hadolint could not parse its configuration file (.hadolint.yaml / .hadolint.yml).
+          Validate the YAML syntax and ensure all keys (`ignored`, `trustedRegistries`, `override`, `failure-threshold`) match the hadolint config schema.
+      - identifier: DOCKERFILE_HADOLINT_ERROR_CONFIG_READ
+        regex: "Failed reading .*\\.hadolint"
+        message: |-
+          Hadolint could not read the configuration file passed via `--config`.
+          Check that the file path exists inside the container and that the file is readable.
     examples:
       - "hadolint Dockerfile"
       - "hadolint --config .hadolint.yml Dockerfile"
     install:
       dockerfile:
-        - FROM hadolint/hadolint:v2.12.0-alpine as hadolint
+        - |-
+          # renovate: datasource=docker depName=hadolint/hadolint
+          ARG DOCKERFILE_HADOLINT_VERSION=v2.16.1-alpine
+        - FROM hadolint/hadolint:${DOCKERFILE_HADOLINT_VERSION} AS hadolint
         - COPY --link --from=hadolint /bin/hadolint /usr/bin/hadolint
+    native_install:
+      method: binary
+      # renovate: datasource=github-releases depName=hadolint/hadolint extractVersion=^v(?<version>.+)$
+      version: "2.16.1"
+      assets:
+        linux/amd64:
+          url: https://github.com/hadolint/hadolint/releases/download/v{{VERSION}}/hadolint-linux-x86_64
+          archive: none
+          name: hadolint
+        linux/arm64:
+          url: https://github.com/hadolint/hadolint/releases/download/v{{VERSION}}/hadolint-linux-arm64
+          archive: none
+          name: hadolint
+        darwin/amd64:
+          url: https://github.com/hadolint/hadolint/releases/download/v{{VERSION}}/hadolint-macos-x86_64
+          archive: none
+          name: hadolint
+        darwin/arm64:
+          url: https://github.com/hadolint/hadolint/releases/download/v{{VERSION}}/hadolint-macos-arm64
+          archive: none
+          name: hadolint
+        windows/amd64:
+          url: https://github.com/hadolint/hadolint/releases/download/v{{VERSION}}/hadolint-windows-x86_64.exe
+          archive: none
+          name: hadolint.exe
+      provenance:
+        github_attestation: hadolint/hadolint
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
-      atom:
-        - name: linter-hadolint
-          url: https://atom.io/packages/linter-hadolint
       vscode:
         - name: hadolint
           url: https://marketplace.visualstudio.com/items?itemName=exiasr.hadolint

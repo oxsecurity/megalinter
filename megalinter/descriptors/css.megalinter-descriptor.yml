@@ -1,3 +1,4 @@
+---
 descriptor_id: CSS
 descriptor_type: format
 descriptor_flavors:
@@ -9,8 +10,27 @@ file_extensions:
   - ".saas"
 linters:
   # StyleLint
-  - linter_name: stylelint
+  - class: StyleLintLinter
+    linter_name: stylelint
+    can_output_sarif: true
+    cli_sarif_args:
+      - "--formatter"
+      - "json"
+    linter_text: |
+      **Stylelint** is a mighty CSS linter that helps you avoid errors and enforce coding conventions in your stylesheets. It's designed to catch both syntax errors and problematic patterns while maintaining code consistency across projects.
+
+      **Key Features:**
+
+      - **Comprehensive Rule Set**: Over 100 built-in rules covering modern CSS syntax, features, and best practices
+      - **Multi-Language Support**: Handles CSS, SCSS, Sass, Less, SugarSS, and CSS-in-JS with embedded style extraction
+      - **Automatic Fixing**: Automatically repairs problems where possible, saving manual effort
+      - **Highly Extensible**: Plugin architecture allows custom rules and shareable configurations
+      - **Error Prevention**: Detects invalid syntax, problematic patterns, unknown properties, and malformed selectors
+      - **Convention Enforcement**: Enforces naming patterns, limits complexity, and maintains consistent code style
+      - **Robust Testing**: 15,000+ unit tests ensure reliability and accuracy
+      - **Industry Trusted**: Used by major companies like Google and GitHub for production codebases
     name: CSS_STYLELINT
+    linter_spdx_license: MIT
     linter_url: https://stylelint.io
     linter_rules_url: https://stylelint.io/user-guide/rules/list
     linter_repo: https://github.com/stylelint/stylelint
@@ -19,23 +39,122 @@ linters:
     linter_rules_inline_disable_url: https://stylelint.io/user-guide/ignore-code
     # linter_megalinter_ref_url: https://stylelint.io/user-guide/integrations/other#analysis-platform-engines
     cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+      - project
+    cli_lint_mode_project_exclude_arg_name: "--ignore-pattern"
     config_file_name: .stylelintrc.json
+    config_file_names:
+      - .stylelintrc
+      - .stylelintrc.json
+      - .stylelintrc.yaml
+      - .stylelintrc.yml
+      - .stylelintrc.js
+      - .stylelintrc.cjs
+      - .stylelintrc.mjs
+      - stylelint.config.js
+      - stylelint.config.cjs
+      - stylelint.config.mjs
     cli_config_arg_name: "--config"
     cli_lint_fix_arg_name: "--fix"
+    # Native mode: unchanged files are not linted again
+    cli_lint_cache_args:
+      - "--cache"
+      - "--cache-location"
+      - "{{LINTER_CACHE_DIR}}/cache"
+      - "--cache-strategy"
+      - "content"
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "([0-9]+) errors"
+    cli_lint_warnings_count: regex_number
+    cli_lint_warnings_regex: "([0-9]+) warnings"
+    common_linter_errors:
+      - identifier: CSS_STYLELINT_ERROR_PLUGIN_NOT_FOUND
+        regex: '(Could not find "?stylelint-|Cannot find module ''stylelint-|Could not load plugin)'
+        message: |-
+          stylelint could not load a plugin referenced in your `.stylelintrc.*` (e.g. `stylelint-order`, `stylelint-scss`, `stylelint-prettier`). The plugin is not installed in MegaLinter's bundled `node_modules` (`/node-deps/node_modules`).
+          Resolutions:
+            - Pre-install the missing plugin into MegaLinter's npm root via a pre-command in your .mega-linter.yml:
+                CSS_STYLELINT_PRE_COMMANDS:
+                  - command: "npm install stylelint-order"
+                    cwd: "root"
+                    continue_if_failed: false
+            - Note: `stylelint-scss` is already bundled and does not need to be re-installed. `stylelint-config-sass-guidelines` is no longer bundled (it does not support stylelint 18): install it yourself if you still need it.
+            - Or install your project's dependencies and run stylelint from the workspace binary:
+                CSS_STYLELINT_PRE_COMMANDS:
+                  - command: yarn install --frozen-lockfile --ignore-scripts
+                    cwd: workspace
+                    continue_if_failed: false
+                CSS_STYLELINT_CLI_EXECUTABLE: node_modules/.bin/stylelint
+      - identifier: CSS_STYLELINT_ERROR_CONFIG_NOT_FOUND
+        regex: '(Could not find "?stylelint-config-|Cannot find module ''stylelint-config-|Could not (find|load) config|Failed to extend)'
+        message: |-
+          stylelint could not resolve a shareable config referenced via `extends` (e.g. `stylelint-config-recommended`, `stylelint-config-prettier`).
+          Resolutions:
+            - Pre-install the config package via a pre-command in your .mega-linter.yml:
+                CSS_STYLELINT_PRE_COMMANDS:
+                  - command: "npm install stylelint-config-recommended"
+                    cwd: "root"
+                    continue_if_failed: false
+            - Note: `stylelint-config-standard` is already bundled. `stylelint-config-sass-guidelines` is no longer bundled (it does not support stylelint 18).
+            - Verify the config name in `.stylelintrc.*` matches the published npm package name exactly.
+      - identifier: CSS_STYLELINT_ERROR_CUSTOM_SYNTAX_NOT_FOUND
+        regex: '(Cannot resolve custom syntax|Could not load "?customSyntax|Cannot find module ''postcss-)'
+        message: |-
+          stylelint could not load the `customSyntax` plugin referenced in your config (e.g. `postcss-scss`, `postcss-less`, `postcss-html`).
+          Resolutions:
+            - Pre-install the postcss syntax plugin via a pre-command in your .mega-linter.yml:
+                CSS_STYLELINT_PRE_COMMANDS:
+                  - command: "npm install postcss-scss postcss-html"
+                    cwd: "root"
+                    continue_if_failed: false
+            - For `.scss` files, stylelint v15+ auto-loads `postcss-scss` if `stylelint-scss` is present (bundled in MegaLinter); explicit `customSyntax` is usually unnecessary.
+      - identifier: CSS_STYLELINT_ERROR_NO_CONFIG
+        regex: '(No configuration provided|No "stylelint" configuration)'
+        message: |-
+          stylelint ran but no configuration was found. stylelint requires a config file (no built-in default rules).
+          Resolutions:
+            - Add a `.stylelintrc.json` (or `.stylelintrc.yml`, `stylelint.config.js`, or `stylelint` key in `package.json`) to your repository root, e.g.:
+                {
+                  "extends": "stylelint-config-standard"
+                }
+            - `stylelint-config-standard` is bundled in MegaLinter and can be used directly.
     examples:
       - "stylelint myfile.css"
       - "stylelint --config .stylelintrc.json myfile.css myfile2.css myfile3.css"
       - "stylelint --fix --config .stylelintrc.json myfile.css myfile2.css myfile3.css"
     install:
+      dockerfile:
+        - |-
+          # renovate: datasource=npm depName=stylelint
+          ARG NPM_STYLELINT_VERSION=18.2.0
+        - |-
+          # renovate: datasource=npm depName=stylelint-config-standard
+          ARG NPM_STYLELINT_CONFIG_STANDARD_VERSION=41.1.0
+        - |-
+          # renovate: datasource=npm depName=stylelint-scss
+          ARG NPM_STYLELINT_SCSS_VERSION=7.5.0
       npm:
-        - stylelint
-        - stylelint-config-standard
-        - stylelint-config-sass-guidelines
-        - stylelint-scss
+        - stylelint@${NPM_STYLELINT_VERSION}
+        - stylelint-config-standard@${NPM_STYLELINT_CONFIG_STANDARD_VERSION}
+        - stylelint-scss@${NPM_STYLELINT_SCSS_VERSION}
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
+    native_install:
+      method: npm
+      requires:
+        - runtime: node
+          version: ">=20.19.0"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     ide:
-      atom:
-        - name: linter-stylelint
-          url: https://github.com/AtomLinter/linter-stylelint
       emacs:
         - name: flycheck
           url: https://github.com/flycheck/flycheck
@@ -50,35 +169,13 @@ linters:
       vscode:
         - name: vscode-stylelint
           url: https://marketplace.visualstudio.com/items?itemName=stylelint.vscode-stylelint
-  # SCSS Lint
-  - linter_name: scss-lint
-    name: CSS_SCSS_LINT
-    deprecated: true
-    deprecated_description: https://github.com/sds/scss-lint#notice-consider-other-tools-before-adopting-scss-lint
+  # BIOME
+  - extends: biome
+    linter_name: biome
     file_extensions:
-      - ".scss"
-      - ".saas"
-    linter_url: https://github.com/sds/scss-lint
-    linter_repo: https://github.com/sds/scss-lint
-    linter_banner_image_url: https://raw.githubusercontent.com/sds/scss-lint/master/logo/horizontal.png
-    linter_rules_configuration_url: https://github.com/sds/scss-lint#configuration
-    linter_rules_inline_disable_url: https://stylelint.io/user-guide/ignore-code
-    config_file_name: .scss-lint.yml
-    test_folder: scss
+      - ".css"
+    test_folder: css_biome
     examples:
-      - "scss-lint myfile.scss"
-      - "scss-lint -config .scss-lint.yml myfile.scss"
-    install:
-      gem:
-        - scss_lint
-    ide:
-      atom:
-        - name: linter-scss-lint
-          url: https://atom.io/packages/linter-scss-lint
-      idea:
-        - name: scss-lint-plugin
-          url: https://plugins.jetbrains.com/plugin/7530-scss-lint
-          id: com.wix.scss.lint
-      vscode:
-        - name: scss-lint
-          url: https://marketplace.visualstudio.com/items?itemName=adamwalzer.scss-lint
+      - "biome check myfile.css"
+      - "biome check --config-path biome.json myfile.css"
+      - "biome check --write myfile.css"

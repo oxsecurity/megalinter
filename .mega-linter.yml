@@ -1,6 +1,6 @@
+---
 # Configuration file for MegaLinter
 # See all available variables at https://megalinter.io/configuration/ and in linters documentation
-
 APPLY_FIXES: all
 # ENABLE: # If you use ENABLE variable, all other languages/formats/tooling formats will be disabled by default
 # ENABLE_LINTERS: # If you use ENABLE_LINTERS variable, all other linters will be disabled by default
@@ -11,41 +11,76 @@ DISABLE:
   - EDITORCONFIG
   # - SPELL # Uncomment to disable checks of spelling mistakes
   - JAVASCRIPT
-  - TEKTON
 DISABLE_LINTERS:
   - JSON_PRETTIER
-  - REPOSITORY_GITLEAKS
-  - REPOSITORY_KICS
+  - MARKDOWN_RUMDL
+  - PYTHON_PYRIGHT
+  - SPELL_CODESPELL
   - SPELL_PROSELINT
-  - SPELL_MISSPELL
   - SPELL_VALE
 DISABLE_ERRORS_LINTERS:
   - PYTHON_BANDIT
-  - PYTHON_PYRIGHT
+  - PYTHON_TY
   - REPOSITORY_DEVSKIM
-  - REPOSITORY_GRYPE
   - REPOSITORY_SEMGREP
-  - REPOSITORY_TRUFFLEHOG
+  - SPELL_LYCHEE
+  - YAML_YAMLLINT
 PRINT_ALL_FILES: false
-FILTER_REGEX_EXCLUDE: '(\.automation/test|\.automation/generated|\.venv|\.github/workflows|docs/javascripts|docs/overrides|docs/json-schemas|flavors|clj-kondo|TEMPLATES)'
-JSON_JSONLINT_FILTER_REGEX_EXCLUDE: '(\.vscode/)'
-YAML_YAMLLINT_FILTER_REGEX_EXCLUDE: '(templates/\.mega-linter\.yml)'
-YAML_PRETTIER_FILTER_REGEX_EXCLUDE: '(templates/\.mega-linter\.yml|mkdocs\.yml)'
-YAML_V8R_FILTER_REGEX_EXCLUDE: '(descriptors|templates/\.mega-linter\.yml|\.codecov\.yml)'
+FILTER_REGEX_EXCLUDE: '(\.automation/test|\.automation/generated|megalinter/descriptors/native-locks|\.venv|docs/javascripts|docs/overrides|docs/json-schemas|flavors|clj-kondo|TEMPLATES|\.megalinter-cache)'
+JSON_JSONLINT_FILTER_REGEX_EXCLUDE: '(\.devcontainer/devcontainer\.json|\.vscode/)'
+YAML_YAMLLINT_FILTER_REGEX_EXCLUDE: '(templates/\.mega-linter\.yml|\.github/workflows)'
+YAML_PRETTIER_FILTER_REGEX_EXCLUDE: '(templates/\.mega-linter\.yml|mkdocs\.yml|\.github/workflows)'
+YAML_V8R_FILTER_REGEX_EXCLUDE: '(descriptors|templates/\.mega-linter\.yml|templates/\.gitlab-ci\.yml|\.codecov\.yml|\.github/workflows|mkdocs\.yml)'
+# Fix guides carry hundreds of external documentation URLs already verified at authoring time:
+# checking them all makes lychee the slowest linter of the run
+SPELL_LYCHEE_FILTER_REGEX_EXCLUDE: '(valestyles|\.github|docs/licenses|skills/megalinter-fix/linters)'
 BASH_FILTER_REGEX_EXCLUDE: "(lib)"
-MARKDOWN_FILTER_REGEX_EXCLUDE: '(license\.md|docs/licenses)'
-MARKDOWN_MARKDOWN_LINK_CHECK_DISABLE_ERRORS: true
+# The generated linter guides carry error-format regexes whose significant
+# trailing space markdownlint --fix strips (MD038), corrupting the regex and
+# leaving the tree dirty on every run. They are generated, and already
+# excluded from cspell and lychee for the same reason.
+# docs/used-by-stats.md and docs/descriptors are generated too: markdownlint
+# --fix rewrote them in every PR, and the auto-update workflow restored them.
+MARKDOWN_FILTER_REGEX_EXCLUDE: '(license\.md|docs/licenses|docs/used-by-stats|docs/descriptors|skills/megalinter-fix/linters)'
 SPELL_VALE_FILE_EXTENSIONS:
   - .md
 SPELL_FILTER_REGEX_EXCLUDE: (valestyles|\.github|docs/licenses)
-DOCKERFILE_HADOLINT_ARGUMENTS: "--ignore DL3003 --ignore DL3007 --ignore DL3013 --ignore DL3016 --ignore DL3018 --ignore DL3028 --ignore DL3059 --ignore DL4001 --ignore DL4006 --ignore SC2015 --ignore SC2016 --ignore SC2039 --ignore SC2086 --ignore SC1091 --ignore SC3046"
+DOCKERFILE_HADOLINT_ARGUMENTS: "--ignore DL3003 --ignore DL3007 --ignore DL3013 --ignore DL3016 --ignore DL3018 --ignore DL3028 --ignore DL3059 --ignore DL3064 --ignore DL4001 --ignore DL4006 --ignore SC2015 --ignore SC2016 --ignore SC2039 --ignore SC2086 --ignore SC1091 --ignore SC3046"
 REPOSITORY_TRIVY_ARGUMENTS:
   - "--skip-dirs"
   - ".automation/test"
   - "--skip-dirs"
   - ".venv"
+  - "--skip-dirs"
+  - "github_conf"
+REPOSITORY_TRUFFLEHOG_ARGUMENTS:
+  - --exclude-paths=.trufflehogignore
+  # The Lob detector matches python test function names (test_<35+ chars>) and
+  # reports them as verified secrets: false positives on this repository
+  - --exclude-detectors=lob
+REPOSITORY_KINGFISHER_ARGUMENTS:
+  - "--exclude"
+  - ".automation/generated"
+  - "--exclude"
+  - ".automation/test"
+  - "--exclude"
+  - "docs"
+  - "--exclude"
+  - "gitleaks-default.toml"
+  # Same as gitleaks-default.toml above: the vendored betterleaks ruleset stores
+  # detection patterns that kingfisher v2 reports as the secrets themselves
+  - "--exclude"
+  - "betterleaks-default.toml"
+REPOSITORY_OSV_SCANNER_ARGUMENTS:
+  - "--experimental-exclude=g:**/.automation/test/**"
+  # Disable transitive-dep resolution: it calls deps.dev which has been
+  # returning 'service unavailable'. Direct deps from uv.lock, yarn.lock,
+  # and requirements.txt are still scanned against OSV.
+  - "--no-resolve"
+REPORTERS_MARKDOWN_SUMMARY_TYPE: sections
 SHOW_ELAPSED_TIME: true
 FLAVOR_SUGGESTIONS: false
+NATIVE_SUGGESTIONS: false
 EMAIL_REPORTER: false
 FILEIO_REPORTER: false
 JSON_REPORTER: true
@@ -58,3 +93,5 @@ PRE_COMMANDS:
 POST_COMMANDS:
   - command: echo "This is MegaLinter POST_COMMAND on own MegaLinter ! :)"
     cwd: "workspace"
+ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES:
+  - GITHUB_TOKEN

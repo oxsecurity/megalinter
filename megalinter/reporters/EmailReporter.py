@@ -2,6 +2,7 @@
 """
 Send reports artifacts by email
 """
+
 import logging
 import os
 import smtplib
@@ -10,8 +11,10 @@ import zipfile
 from email import encoders
 from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
+from email.utils import formataddr, parseaddr
 
 from megalinter import Reporter, config
+from megalinter.constants import NETWORK_TIMEOUT_SECONDS, NETWORK_UPLOAD_TIMEOUT_SECONDS
 
 
 class EmailReporter(Reporter):
@@ -42,8 +45,8 @@ class EmailReporter(Reporter):
             and config.get(
                 self.master.request_id, "EMAIL_REPORTER_SEND_SUCCESS", "false"
             )
-            == "true"
-            and self.master.has_updated_sources is False
+            != "true"
+            and self.master.has_updated_sources == 0
         ):
             logging.info(
                 "[Email Reporter] No mail sent, "
@@ -57,8 +60,10 @@ class EmailReporter(Reporter):
         )
         smtp_port = config.get(self.master.request_id, "EMAIL_REPORTER_SMTP_PORT", 465)
         recipients = config.get_list(self.master.request_id, "EMAIL_REPORTER_EMAIL", [])
-        sender = config.get(
-            self.master.request_id, "EMAIL_REPORTER_SENDER", "megalinter@gmail.com"
+        # An empty variable falls back to the default address too
+        sender = (
+            config.get(self.master.request_id, "EMAIL_REPORTER_SENDER", "")
+            or "megalinter@gmail.com"
         )
         smtp_username = config.get(
             self.master.request_id, "EMAIL_REPORTER_SMTP_USERNAME", sender
@@ -88,32 +93,36 @@ class EmailReporter(Reporter):
         zip_file.close()
         zf.seek(0)
 
-        # Create the message
-        the_msg = MIMEMultipart()
-        the_msg["Subject"] = "MegaLinter report"
-        the_msg["To"] = ", ".join(recipients)
-        the_msg["From"] = "mega-linter@gmail.com"
-        the_msg.preamble = "I am not using a MIME-aware mail reader.\n"
-        msg = MIMEBase("application", "zip")
-        msg.set_payload(zf.read())
-        encoders.encode_base64(msg)
-        msg.add_header(
-            "Content-Disposition", "attachment", filename="mega-linter-reports" + ".zip"
-        )
-        the_msg.attach(msg)
-        the_msg = the_msg.as_string()
-
-        # send the message
         try:
+            # Create the message
+            the_msg = MIMEMultipart()
+            the_msg["Subject"] = "MegaLinter report"
+            the_msg["To"] = ", ".join(recipients)
+            the_msg["From"] = formataddr(parseaddr(sender))
+            the_msg.preamble = "I am not using a MIME-aware mail reader.\n"
+            msg = MIMEBase("application", "zip")
+            msg.set_payload(zf.read())
+            encoders.encode_base64(msg)
+            msg.add_header(
+                "Content-Disposition",
+                "attachment",
+                filename="mega-linter-reports" + ".zip",
+            )
+            the_msg.attach(msg)
+            the_msg = the_msg.as_string()
+
+            # send the message
             server = smtplib.SMTP_SSL(
                 smtp_host,
                 smtp_port,
+                timeout=NETWORK_TIMEOUT_SECONDS,
             )
             server.ehlo()
             server.login(
                 smtp_username,
                 smtp_password,
             )
+            server.sock.settimeout(NETWORK_UPLOAD_TIMEOUT_SECONDS)
             server.sendmail(sender, recipients, the_msg)
             server.quit()
         except smtplib.SMTPAuthenticationError as e:

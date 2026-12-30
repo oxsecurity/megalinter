@@ -1,3 +1,4 @@
+---
 descriptor_id: EDITORCONFIG
 descriptor_type: tooling_format
 descriptor_flavors:
@@ -11,19 +12,83 @@ test_folder: editorconfig-checker
 linters:
   # EDITORCONFIG-CHECKER
   - linter_name: editorconfig-checker
+    can_run_repository_code: false
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "([0-9]+) errors? found"
+    can_output_sarif: true
+    cli_sarif_args:
+      - "-format"
+      - "gcc"
+      - "-no-color"
+    sarif_text_regex: '^(?P<path>.+?):(?P<line>\d+):(?P<column>\d+): error: (?P<message>.+)$'
+    sarif_text_rule_id: editorconfig-checker
+    sarif_whole_output: true
+    linter_text: |
+      **editorconfig-checker** is a language-agnostic tool that validates files against EditorConfig definitions to ensure consistent formatting across your entire codebase. Unlike language-specific linters, it works for every file type and programming language.
+
+      **Key Features:**
+
+      - **Universal Validation**: Works with any file type including code, configuration files, plain text, XML, and more
+      - **EditorConfig Compliance**: Enforces indentation, line endings, character encoding, and whitespace rules from `.editorconfig`
+      - **Multi-Platform Support**: Available as native binaries, npm package, PHP composer package, Python pip package, and Docker image
+      - **Configurable Rules**: Fine-tune validation with `.editorconfig-checker.json` configuration files and command-line flags
+      - **Comprehensive Checks**: Validates indent style, insert final newline, trim trailing whitespace, and end-of-line characters
+      - **Flexible Exclusions**: Exclude specific files, directories, or content types from validation
     linter_url: https://editorconfig-checker.github.io/
     linter_repo: https://github.com/editorconfig-checker/editorconfig-checker
     linter_banner_image_url: https://raw.githubusercontent.com/editorconfig-checker/editorconfig-checker/master/docs/logo.png
     linter_rules_configuration_url: https://github.com/editorconfig-checker/editorconfig-checker#configuration
     linter_rules_inline_disable_url: https://github.com/editorconfig-checker/editorconfig-checker#excluding
     linter_megalinter_ref_url: https://github.com/editorconfig-checker/editorconfig-checker#mega-linter
-    config_file_name: .ecrc
+    linter_spdx_license: MIT
+    config_file_name: .editorconfig-checker.json
     cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+      - project
+    cli_lint_mode_project_exclude_arg_name: "--exclude"
+    cli_lint_mode_project_exclude_arg_value: "(^|/){{DIR}}/"
+    cli_lint_mode_project_exclude_separator: "|"
     cli_config_arg_name: "-config"
     cli_version_arg_name: "-version"
     examples:
       - "editorconfig-checker myfile.js"
     install:
       dockerfile:
-        - FROM mstruebing/editorconfig-checker:2.7.2 as editorconfig-checker
-        - COPY --link --from=editorconfig-checker /usr/bin/ec /usr/bin/editorconfig-checker
+        - |-
+          # renovate: datasource=docker depName=mstruebing/editorconfig-checker
+          ARG EDITORCONFIG_EDITORCONFIG_CHECKER_VERSION=4.0.2
+        - FROM mstruebing/editorconfig-checker:${EDITORCONFIG_EDITORCONFIG_CHECKER_VERSION} AS editorconfig-checker
+        - COPY --link --from=editorconfig-checker /usr/bin/editorconfig-checker /usr/bin/editorconfig-checker
+    native_install:
+      method: binary
+      version: "${EDITORCONFIG_EDITORCONFIG_CHECKER_VERSION}"
+      assets:
+        linux/amd64:
+          url: https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v{{VERSION}}/editorconfig-checker-linux-amd64.tar.gz
+          archive: tar.gz
+        linux/arm64:
+          url: https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v{{VERSION}}/editorconfig-checker-linux-arm64.tar.gz
+          archive: tar.gz
+        darwin/amd64:
+          url: https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v{{VERSION}}/editorconfig-checker-darwin-all.tar.gz
+          archive: tar.gz
+        darwin/arm64:
+          url: https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v{{VERSION}}/editorconfig-checker-darwin-all.tar.gz
+          archive: tar.gz
+        windows/amd64:
+          url: https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v{{VERSION}}/editorconfig-checker-windows-amd64.zip
+          archive: zip
+      provenance:
+        github_attestation: editorconfig-checker/editorconfig-checker
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64

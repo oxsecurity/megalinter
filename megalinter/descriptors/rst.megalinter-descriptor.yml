@@ -1,56 +1,166 @@
+---
 descriptor_id: RST
 descriptor_type: format
 descriptor_flavors:
   - cupcake
+  - formatters
   - python # RST is usually used in python projects
 file_extensions:
   - ".rst"
 linters:
   # restructuredtext-lint
-  - linter_name: rst-lint
+  - class: RstLintLinter
+    linter_name: rst-lint
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: "(?m)^(?:INFO|WARNING|ERROR|SEVERE) .+?:[0-9]+ "
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
+    can_output_sarif: true
+    cli_sarif_args:
+      - "--format"
+      - "json"
+    sarif_whole_output: true
+    linter_text: |
+      **restructuredtext-lint** (rst-lint) is a reStructuredText linter that validates RST syntax and helps prevent frustrating errors when uploading documentation to PyPI. It checks for common reStructuredText issues and provides comprehensive validation for documentation workflows.
+
+      **Key Features:**
+
+      - **Malformed directive detection** catching invalid reStructuredText directives
+      - **Invalid syntax validation** ensuring proper RST document structure
+      - **Title underline problem detection** verifying consistent heading formatting
+      - **Multiple formatting error checks** covering common RST pitfalls
+      - **Docutils integration** leveraging the standard RST parsing library
+      - **Detailed error messages** with precise line numbers for quick fixes
+      - **Multiple output formats** supporting both text and JSON output
+      - **Custom directive support** extensible with custom directives and roles
+      - **Sphinx documentation compatibility** for specialized documentation workflows
+      - **PyPI upload validation** preventing documentation upload failures
+      - **Command-line interface** for easy integration into build processes
+      - **Fast processing** optimized for large documentation projects
+
+      In `project` lint mode, rst-lint walks every `.rst` file below the workspace: it has no exclusion option, so `EXCLUDED_DIRECTORIES` are not applied. Prefer the default `list_of_files` mode when excluded directories contain `.rst` files.
     linter_url: https://github.com/twolfson/restructuredtext-lint
     linter_repo: https://github.com/twolfson/restructuredtext-lint
+    linter_spdx_license: Unlicense
+    linter_rules_configuration_url: https://github.com/twolfson/restructuredtext-lint#cli-utility
+    linter_rules_inline_disable_url: https://docutils.sourceforge.io/docs/ref/rst/directives.html#raw-data-pass-through
     linter_megalinter_ref_url: https://github.com/twolfson/restructuredtext-lint/wiki/Integration-in-other-tools#integration-in-other-tools
+    cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+      - project
+    # rst-lint requires a path: a directory is walked recursively for *.rst files
+    cli_lint_mode_project_extra_args_after:
+      - .
     examples:
       - "rst-lint myfile.rst"
+      - "rst-lint ."
     install:
+      dockerfile:
+        - |-
+          # renovate: datasource=pypi depName=Pygments
+          ARG PIP_PYGMENTS_VERSION=2.21.0
+        - |-
+          # renovate: datasource=pypi depName=restructuredtext_lint
+          ARG PIP_RESTRUCTUREDTEXT_LINT_VERSION=2.0.2
       pip:
-        - restructuredtext_lint
+        - Pygments==${PIP_PYGMENTS_VERSION}
+        - restructuredtext_lint==${PIP_RESTRUCTUREDTEXT_LINT_VERSION}
+    native_install:
+      method: pip
+      requires:
+        - runtime: python
+          version: ">=3.9"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
   # rstcheck
   - linter_name: rstcheck
+    cli_lint_errors_count: sarif_conversion
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
+    can_output_sarif: true
+    sarif_text_regex: '^(?P<path>.+?):(?P<line>\d+): \((?P<severity>[A-Z]+)/\d\) (?P<message>.*)$'
+    sarif_text_levels:
+      "INFO": note
+      "WARNING": warning
+      "ERROR": error
+      "SEVERE": error
+    sarif_whole_output: true
+    linter_text: |
+      **rstcheck** is a comprehensive reStructuredText checker that validates RST syntax while also checking the validity of code blocks in various programming languages. It goes beyond basic RST syntax to ensure code examples and embedded content are also valid.
+
+      **Key Features:**
+
+      - **Multi-language code validation** for Python, C, C++, JSON, XML, and other embedded code blocks
+      - **RST syntax validation** ensuring proper reStructuredText document structure
+      - **Configuration file support** via `.rstcheck.cfg` for project-specific settings
+      - **Sphinx integration** supporting Sphinx-specific directives and extensions
+      - **Detailed error reporting** with precise error locations and descriptions
+      - **Ignore pattern support** for excluding specific files or error types
+      - **Custom error handling** allowing for project-specific validation rules
+      - **Code block syntax checking** validating embedded programming language syntax
+      - **Recursive directory scanning** for bulk validation of documentation trees
+      - **Extensible architecture** supporting custom validation rules and directives
+      - **Performance optimized** for handling large documentation projects efficiently
     linter_url: https://github.com/myint/rstcheck
     linter_repo: https://github.com/myint/rstcheck
+    linter_spdx_license: MIT
     config_file_name: ".rstcheck.cfg"
     linter_rules_configuration_url: https://github.com/myint/rstcheck#configuration-file
     linter_rules_inline_disable_url: https://github.com/myint/rstcheck#ignore-specific-errors
     linter_megalinter_ref_url: https://rstcheck.readthedocs.io/en/latest/usage/integration/#use-with-mega-linter
+    cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+      - project
+    cli_lint_mode_project_extra_args_after:
+      - --recursive
+      - .
     cli_config_arg_name: --config
     cli_help_arg_name: --help
     examples:
       - "rstcheck myfile.rst"
       - "rstcheck -c .rstcheck.cfg myfile.rst"
     install:
+      dockerfile:
+        - |-
+          # renovate: datasource=pypi depName=rstcheck
+          ARG PIP_RSTCHECK_VERSION=6.3.1
+          # renovate: datasource=pypi depName=click
+          ARG PIP_RSTCHECK_CLICK_VERSION=8.5.1
       pip:
-        - rstcheck[toml,sphinx]
+        - click==${PIP_RSTCHECK_CLICK_VERSION} # Downgrade click as 8.2.0 triggers and error
+        - rstcheck[toml,sphinx]==${PIP_RSTCHECK_VERSION}
+    native_install:
+      method: pip
+      requires:
+        - runtime: python
+          version: ">=3.10"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
       vscode:
         - name: vscode-restructuredtext
           url: https://marketplace.visualstudio.com/items/lextudio.restructuredtext
-  # rstfmt
-  - linter_name: rstfmt
-    is_formatter: true
-    linter_url: https://github.com/dzhu/rstfmt
-    linter_megalinter_ref_url: https://github.com/dzhu/rstfmt/pull/1
-    cli_lint_extra_args:
-      - "--check"
-    cli_lint_fix_arg_name: "--megalinter-fix-flag" # Workaround for MegaLinter
-    cli_lint_fix_remove_args:
-      - "--check"
-    test_folder: rst_rstfmt
-    examples:
-      - "rstfmt --check myfile.rst"
-      - "rstfmt myfile.rst" # Format
-    install:
-      pip:
-        - rstfmt
-    version_extract_regex: "(?<=rstfmt )\\d+(\\.\\d+)+"

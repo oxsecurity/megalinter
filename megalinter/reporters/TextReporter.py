@@ -2,6 +2,7 @@
 """
 Text reporter
 """
+
 import logging
 import os
 
@@ -13,6 +14,7 @@ class TextReporter(Reporter):
     name = "TEXT"
     report_type = "detailed"
     scope = "linter"
+    is_local = True
 
     def __init__(self, params=None):
         # report_type is simple by default
@@ -61,6 +63,7 @@ class TextReporter(Reporter):
                 status = (
                     "✅ [SUCCESS]" if file_result["status_code"] == 0 else "❌ [ERROR]"
                 )
+                file_text_lines = []
                 if file_result["file"] is not None:
                     file_nm = utils.normalize_log_string(file_result["file"])
                     file_text_lines = [f"{status} {file_nm}"]
@@ -83,12 +86,13 @@ class TextReporter(Reporter):
             if self.report_type == "detailed" or self.master.status != "success":
                 stdout = utils.normalize_log_string(
                     self.master.stdout_human
-                    if self.master.stdout_human is not None
+                    if self.master.stdout_human
                     else self.master.stdout
                 )
                 text_report_lines += [f"Linter raw log:\n{stdout}"]
         # Complete lines
         text_report_lines += self.master.complete_text_reporter_report(self)
+
         # Write to file
         text_report_sub_folder = config.get(
             self.master.request_id, "TEXT_REPORTER_SUB_FOLDER", "linters_logs"
@@ -96,7 +100,7 @@ class TextReporter(Reporter):
         text_file_name = (
             f"{self.report_folder}{os.path.sep}"
             f"{text_report_sub_folder}{os.path.sep}"
-            f"{self.master.status.upper()}-{self.master.name}.log"
+            f"{self.master.name}-{self.master.status.upper()}.log"
         )
         if not os.path.isdir(os.path.dirname(text_file_name)):
             os.makedirs(os.path.dirname(text_file_name), exist_ok=True)
@@ -106,3 +110,24 @@ class TextReporter(Reporter):
             logging.debug(
                 f"[Text Reporter] Generated {self.name} report: {text_file_name}"
             )
+
+        # Add LLM suggestions if available, in same file name with "suggestions" suffix
+        if self.master.llm_suggestion is not None:
+            suggestions_report_lines = [
+                f"🤖 AI-Powered Fix Suggestions for "
+                f"{self.master.llm_suggestion['linter']} (by {self.master.llm_suggestion['provider']} "
+                f"{self.master.llm_suggestion['model']})",
+                "",
+                f"  {self.master.llm_suggestion['text']}",
+            ]
+            suggestions_file_name = (
+                f"{self.report_folder}{os.path.sep}"
+                f"{text_report_sub_folder}{os.path.sep}"
+                f"{self.master.name}-advisor-suggestions.log"
+            )
+            with open(suggestions_file_name, "w", encoding="utf-8") as suggestions_file:
+                suggestions_file_content = "\n".join(suggestions_report_lines) + "\n"
+                suggestions_file.write(suggestions_file_content)
+                logging.debug(
+                    f"[Text Reporter] Generated {self.name} LLM Advisor suggestions: {suggestions_file_name}"
+                )

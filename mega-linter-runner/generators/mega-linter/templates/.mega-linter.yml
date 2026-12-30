@@ -2,6 +2,10 @@
 #
 # See all available variables at https://megalinter.io/latest/config-file/ and in
 # linters documentation
+---
+# MegaLinter Docker image flavor and version, used by mega-linter-runner and coding agents
+MEGALINTER_FLAVOR: <%= MEGALINTER_FLAVOR %>
+MEGALINTER_VERSION: <%= MEGALINTER_VERSION %>
 
 # all, none, or list of linter keys
 APPLY_FIXES: <%= APPLY_FIXES %>
@@ -15,12 +19,10 @@ APPLY_FIXES: <%= APPLY_FIXES %>
 # ENABLE_LINTERS:
 
 <%= DISABLE %>
-  <%= COPYPASTE %>
-  <%= SPELL %>
+<%= DISABLE_INDENT %><%= COPYPASTE %>
+<%= DISABLE_INDENT %><%= SPELL %>
 
-SHOW_ELAPSED_TIME: <%= SHOW_ELAPSED_TIME %>
-
-FILEIO_REPORTER: <%= FILEIO_REPORTER %>
+SHOW_ELAPSED_TIME: true
 
 # Uncomment if you want MegaLinter to detect errors but not block CI to pass
 # DISABLE_ERRORS: true

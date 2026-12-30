@@ -11,6 +11,7 @@ docker pull --platform linux/amd64 ghcr.io/oxsecurity/megalinter-server:alpha
 DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f server/docker-compose.yml up
 
 """
+
 import logging
 import logging.config
 import os
@@ -22,6 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from redis import Redis
 from rq import Queue
 from server.types import AnalysisRequestInput, AnalysisRequestOutput
+from server.uploads import get_upload_dir, get_upload_file_path
 
 print("MegaLinter Server starting…")
 logging.config.fileConfig("logging.conf", disable_existing_loggers=False)  # type: ignore[attr-defined]
@@ -69,7 +71,7 @@ else:
     status_code=status.HTTP_201_CREATED,
     summary="Requests a new analysis using repository url or snippet",
     description="""If the analysis initialization is successful, an id will be returned.
-    If webHookUrl is provided, everytime a linter will be completed, the result will be sent to this HTTP webhook
+    If webHookUrl is provided, every time a linter will be completed, the result will be sent to this HTTP webhook
     """,
 )
 async def request_analysis(
@@ -77,7 +79,13 @@ async def request_analysis(
 ) -> AnalysisRequestOutput:
     # If file type, check it has been uploaded previously
     if item.fileUploadId:
-        uploaded_file_path = os.path.join("/tmp/server-files", item.fileUploadId)
+        try:
+            uploaded_file_path = get_upload_dir(item.fileUploadId)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid file upload id",
+            )
         if not os.path.isdir(uploaded_file_path):
             raise HTTPException(
                 status_code=500, detail="Unable to load uploaded files for analysis"
@@ -86,7 +94,7 @@ async def request_analysis(
     request_id = "RQ_" + str(uuid1())
     job = q.enqueue(
         "server.server_worker.processAnalysisRequest",
-        item.dict(),
+        item.model_dump(),
         request_id,
         server_id,
     )
@@ -98,10 +106,21 @@ async def request_analysis(
 
 @app.post("/upload-file")
 async def create_upload_file(file: UploadFile):
+    if not file.filename:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file must have a filename",
+        )
     file_upload_id = "FILE_" + str(uuid1())
-    uploaded_file_path = os.path.join("/tmp/server-files", file_upload_id)
+    uploaded_file_path = get_upload_dir(file_upload_id)
+    try:
+        uploaded_file = get_upload_file_path(uploaded_file_path, file.filename)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file has an invalid filename",
+        )
     os.makedirs(uploaded_file_path)
-    uploaded_file = os.path.join(uploaded_file_path, file.filename)
     async with aiofiles.open(uploaded_file, "wb") as out_file:
         content = await file.read()  # async read
         await out_file.write(content)  # async write

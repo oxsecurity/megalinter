@@ -1,3 +1,4 @@
+---
 descriptor_id: LATEX
 descriptor_type: format
 file_extensions:
@@ -5,9 +6,43 @@ file_extensions:
 linters:
   # Check TEX
   - linter_name: chktex
+    can_output_sarif: true
+    cli_sarif_args:
+      - -f
+      - "%f:%l:%c:%k:%n:%m\n"
+    sarif_text_regex: '^(?P<path>.+?):(?P<line>\d+):(?P<column>\d+):(?P<severity>Warning|Error|Message):(?P<rule>\d+):(?P<message>.*)$'
+    sarif_text_levels:
+      Warning: warning
+      Error: error
+      Message: note
+    sarif_whole_output: true
+    linter_text: |
+      **chktex** is a semantic checker and linter for LaTeX documents that catches typographic and stylistic errors that LaTeX's built-in checker might miss. It helps maintain professional LaTeX document quality and catches subtle typographic errors that affect document appearance.
+
+      **Key Features:**
+
+      - **40+ different warnings** covering common LaTeX mistakes and style issues
+      - **Incorrect spacing detection** including missing spaces after periods
+      - **Missing italic corrections** that affect font rendering quality
+      - **Wrong quote type identification** ensuring proper typography
+      - **Math-mode error detection** for mathematical expressions
+      - **Punctuation issue analysis** improving document readability
+      - **Inconsistent formatting detection** across document sections
+      - **Fully customizable rules** via `.chktexrc` configuration files
+      - **Intelligent warning suppression** for context-specific exceptions
+      - **Flexible output formats** for various reporting needs
+      - **\input command support** for multi-file LaTeX projects
+      - **CWEB document support** for literate programming workflows
     linter_url: https://www.nongnu.org/chktex
+    linter_repo: https://git.savannah.nongnu.org/git/chktex.git
+    linter_spdx_license: GPL-2.0
+    linter_rules_url: https://www.nongnu.org/chktex/
     linter_rules_configuration_url: https://github.com/amaloz/dotfiles/blob/master/chktexrc
+    linter_rules_inline_disable_url: https://www.nongnu.org/chktex/
     config_file_name: .chktexrc
+    cli_lint_mode: file
+    supported_cli_lint_modes:
+      - file
     cli_lint_extra_args:
       - "-q"
     cli_config_arg_name: "-l"
@@ -19,13 +54,29 @@ linters:
       - "chktex -q -l .chktexrc myfile.tex"
     install:
       dockerfile:
-        - FROM ghcr.io/assignuser/chktex-alpine:latest as chktex
+        - |-
+          # renovate: datasource=docker depName=ghcr.io/assignuser/chktex-alpine
+          ARG LATEX_CHKTEX_IMAGE_VERSION=v0.2.0
+        - FROM ghcr.io/assignuser/chktex-alpine:${LATEX_CHKTEX_IMAGE_VERSION} AS chktex
         - COPY --link --from=chktex /usr/bin/chktex /usr/bin/
         - RUN cd ~ && touch .chktexrc && cd /
+    native_install:
+      method: runtime_provided
+      suggest:
+        windows: "winget install --id MiKTeX.MiKTeX -e (then: mpm --install=chktex), or install TeX Live from https://tug.org/texlive/windows.html"
+        darwin: "brew install chktex"
+        linux: "Install chktex from your distribution (example: sudo apt install chktex)"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
-      atom:
-        - name: linter-chktex
-          url: https://atom.io/packages/linter-chktex
       vscode:
         - name: latex-workshop
           url: https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop

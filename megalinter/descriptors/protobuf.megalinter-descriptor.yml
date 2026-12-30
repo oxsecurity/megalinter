@@ -1,3 +1,4 @@
+---
 descriptor_id: PROTOBUF
 descriptor_type: format
 descriptor_flavors:
@@ -8,15 +9,50 @@ linters:
   # Protolint
   - class: ProtolintLinter
     linter_name: protolint
+    linter_text: |
+      **protolint** is a fast, pluggable linting and fixing utility for Protocol Buffer files that enforces the official Google Protocol Buffer style guide. It operates without requiring compilation, making it ideal for rapid development feedback.
+
+      **Key Features:**
+
+      - **Official Style Guide Compliance**: Rules correspond exactly to Google's Protocol Buffer style guide recommendations
+      - **Fast Performance**: Operates without compilation, providing rapid feedback during development
+      - **Automatic Fixing**: Built-in auto-fix capability for many style violations and formatting issues
+      - **Proto2 and Proto3 Support**: Full compatibility with both Protocol Buffer syntax versions
+      - **Inline Rule Disabling**: Selective rule disabling through comments for API compatibility requirements
+      - **Pluggable Architecture**: Support for custom rule plugins and organization-specific standards
+      - **Comprehensive Coverage**: Validates naming conventions, field ordering, imports, indentation, and syntax
+      - **Configuration Flexibility**: YAML-based configuration for team-specific linting preferences
     linter_url: https://github.com/yoheimuta/protolint
     linter_repo: https://github.com/yoheimuta/protolint
+    linter_megalinter_ref_url: https://github.com/yoheimuta/protolint#ci-integration
     linter_rules_url: https://github.com/yoheimuta/protolint#rules
     linter_rules_configuration_url: https://github.com/yoheimuta/protolint#rules
+    linter_rules_inline_disable_url: https://github.com/yoheimuta/protolint#configuring
+    linter_spdx_license: MIT
+    cli_lint_errors_count: regex_count
+    cli_lint_errors_regex: '(?m)^\[.+?:[0-9]+:[0-9]+\] '
+    can_output_sarif: true
     config_file_name: .protolintrc.yml
+    config_file_names:
+      - .protolintrc.yml
+      - .protolint.yaml
+      - .protolint.yml
+      - protolint.yaml
+      - protolint.yml
+    cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+      - project
     cli_config_arg_name: "--config_path"
     cli_lint_extra_args:
       - "lint"
+    cli_lint_mode_project_extra_args_after:
+      - .
     cli_lint_fix_arg_name: "--fix"
+    cli_sarif_args:
+      - "--add-reporter"
+      - "sarif:{{SARIF_OUTPUT_FILE}}"
     cli_version_arg_name: "version"
     help_command_return_code: 0
     examples:
@@ -25,8 +61,42 @@ linters:
       - "protolint lint -fix --config_path .protolintrc.yml myfile.proto"
     install:
       dockerfile:
-        - FROM yoheimuta/protolint:latest as protolint
+        - |-
+          # renovate: datasource=docker depName=yoheimuta/protolint
+          ARG PROTOBUF_PROTOLINT_VERSION=0.59.1
+        - FROM yoheimuta/protolint:${PROTOBUF_PROTOLINT_VERSION} AS protolint
         - COPY --link --from=protolint /usr/local/bin/protolint /usr/bin/
+    native_install:
+      method: binary
+      version: "${PROTOBUF_PROTOLINT_VERSION}"
+      assets:
+        linux/amd64:
+          url: https://github.com/yoheimuta/protolint/releases/download/v{{VERSION}}/protolint_{{VERSION}}_linux_amd64.tar.gz
+          archive: tar.gz
+        linux/arm64:
+          url: https://github.com/yoheimuta/protolint/releases/download/v{{VERSION}}/protolint_{{VERSION}}_linux_arm64.tar.gz
+          archive: tar.gz
+        darwin/amd64:
+          url: https://github.com/yoheimuta/protolint/releases/download/v{{VERSION}}/protolint_{{VERSION}}_darwin_amd64.tar.gz
+          archive: tar.gz
+        darwin/arm64:
+          url: https://github.com/yoheimuta/protolint/releases/download/v{{VERSION}}/protolint_{{VERSION}}_darwin_arm64.tar.gz
+          archive: tar.gz
+        windows/amd64:
+          url: https://github.com/yoheimuta/protolint/releases/download/v{{VERSION}}/protolint_{{VERSION}}_windows_amd64.tar.gz
+          archive: tar.gz
+      provenance:
+        checksums_url: https://github.com/yoheimuta/protolint/releases/download/v{{VERSION}}/checksums.txt
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
       idea:
         - name: Protocol Buffer Linter

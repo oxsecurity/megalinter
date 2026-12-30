@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 set -eu
 
-npm install --prefix mega-linter-runner
-npm run --prefix mega-linter-runner generator-samples
-
 PYTHONPATH=.
 export PYTHONPATH
 if type python3 >/dev/null 2>/dev/null; then
@@ -12,14 +9,12 @@ else
   python ./.automation/build.py "$@"
 fi
 
-# Build online documentation
+# Regenerate observability dashboards from the metrics contract
 if type python3 >/dev/null 2>/dev/null; then
-  python3 -m mkdocs build
+  python3 ./.automation/build_dashboards.py
 else
-  python -m mkdocs build
+  python ./.automation/build_dashboards.py
 fi
 
-# Prettify `search_index.json` after `mkdocs`
-# `mkdocs` removed its own prettify few years ago: https://github.com/mkdocs/mkdocs/pull/1128
-python -m json.tool ./site/search/search_index.json >./site/search/search_index_new.json
-mv -f -- ./site/search/search_index_new.json ./site/search/search_index.json
+# Build online documentation
+zensical build

@@ -13,9 +13,6 @@
 #######################################
 # Start the job on all push to main #
 #######################################
-#############################
-# Start the job on all push #
-#############################
 name: "Build & Deploy - DEV"
 on:
   push:
@@ -29,180 +26,247 @@ on:
       - .github/workflows/help-command.yml
       - .github/workflows/build-command.yml
   pull_request:
-    branches-ignore: []
-    paths-ignore:
-      - .github/CONTRIBUTING.md
-      - CHANGELOG.md
-      - README.md
-      - .github/workflows/slash-command-dispatch.yml
-      - .github/workflows/help-command.yml
-      - .github/workflows/build-command.yml
 
 ###############
 # Set the Job #
 ###############
+permissions: {}
+
 concurrency:
   group: ${{ github.ref_name }}-${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:
-
+  ##################################################################
+  # Producer: build the image, populate GHA buildx cache (no push) #
+  ##################################################################
   build:
-    # Name the Job
-    name: Tests + Deploy Docker Image - DEV
-    # Set the agent to run on
+    name: Build Docker Image - DEV
     runs-on: ubuntu-latest
-    permissions: read-all
+    permissions:
+      contents: read
+      # Push the built image to ghcr.io (same-repo branches only)
+      packages: write
     # Prevent duplicate run from happening when a forked push is committed
     if: (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) && !contains(github.event.head_commit.message, 'skip deploy')
-    # Set max build time for the job
-    timeout-minutes: 120
-    ##################
-    # Load all steps #
-    ##################
+    timeout-minutes: 90
+    outputs:
+      image-tag: ${{ steps.setup.outputs.image-tag }}
+      image-version: ${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.version'] }}
+      dockerfile: ${{ steps.setup.outputs.dockerfile }}
+      cache-scope: ${{ steps.setup.outputs.cache-scope }}
+      build-args: ${{ steps.setup.outputs.build-args }}
+      is-quick: ${{ steps.setup.outputs.is-quick }}
     steps:
-      ##########################
-      # Checkout the code base #
-      ##########################
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      #######################
-      # Docker Buildx setup #
-      #######################
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Docker Metadata action
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        id: meta
+        with:
+          images: |
+            ${{ github.repository }}
 
-      ########################
-      # Get the current date #
-      ########################
-      - name: Get current date
-        run: echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >>"$GITHUB_ENV"
-
-      ########################
-      # Build image tag name #
-      ########################
-      - name: Build image tag name
-        id: image_tag
+      - name: Select Dockerfile, cache scope, and build args
+        id: setup
+        shell: bash
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          META_CREATED: ${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
+          META_VERSION: ${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.version'] }}
+          META_REVISION: ${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.revision'] }}
+          META_TAGS: ${{ steps.meta.outputs.tags }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_SHA: ${{ github.sha }}
         run: |
-          BRANCH_NAME="${GITHUB_REF##*/}"
-          TAG="test-${{ github.actor }}-${BRANCH_NAME}"
-          echo "Tag name: ${TAG}"
-          echo "tag=${TAG}" >>"$GITHUB_OUTPUT"
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+          # Image handoff to consumer jobs:
+          # - push event (same-repo branch): push to ghcr.io and let consumers
+          #   docker pull (parallel layer download, no tarball load)
+          # - pull_request event (forked PR: GITHUB_TOKEN cannot push packages):
+          #   export a tarball and hand it over as a workflow artifact
+          if [[ "${EVENT_NAME}" == "push" ]]; then
+            {
+              echo "image-tag=ghcr.io/${GH_REPOSITORY}-dev:${GH_SHA}"
+              echo "docker-outputs=type=image,push=true"
+            } >> "${GITHUB_OUTPUT}"
+          else
+            {
+              echo "image-tag=${META_TAGS}"
+              echo "docker-outputs=type=docker,dest=/tmp/megalinter-image.tar,compression=zstd,compression-level=3,force-compression=true"
+            } >> "${GITHUB_OUTPUT}"
+          fi
+          if [[ "${COMMIT_MSG}" == *"quick build"* ]]; then
+            {
+              echo "is-quick=true"
+              echo "dockerfile=Dockerfile-quick"
+              echo "cache-scope=dev-quick"
+              echo "build-args<<EOF"
+              echo "BUILD_DATE=${META_CREATED}"
+              echo "BUILD_VERSION=${META_VERSION}"
+              echo "BUILD_REVISION=${META_REVISION}"
+              echo "MEGALINTER_BASE_IMAGE=ghcr.io/oxsecurity/megalinter:beta"
+              echo "EOF"
+            } >> "${GITHUB_OUTPUT}"
+          else
+            {
+              echo "is-quick=false"
+              echo "dockerfile=Dockerfile"
+              echo "cache-scope=dev-main"
+              echo "build-args<<EOF"
+              echo "BUILD_DATE=${META_CREATED}"
+              echo "BUILD_VERSION=${META_VERSION}"
+              echo "BUILD_REVISION=${META_REVISION}"
+              echo "EOF"
+            } >> "${GITHUB_OUTPUT}"
+          fi
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
-      # Free disk space
-      - name: Free Disk space
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build once and hand the image over to consumer jobs (see setup step:
+      # ghcr.io push for same-repo branches, tarball artifact for forked PRs).
+      # DEV is read-only on the layer cache: it consumes the warm caches
+      # produced by the BETA workflow on main and never writes back. Writing
+      # a fresh cache for a throwaway PR branch costs ~14 min of cache export
+      # per build that nobody else reads, so we skip `cache-to` entirely here.
+      - name: Build MegaLinter Docker Image
+        id: docker_build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        continue-on-error: true
+        with:
+          context: .
+          file: ${{ steps.setup.outputs.dockerfile }}
+          platforms: linux/amd64
+          build-args: ${{ steps.setup.outputs.build-args }}
+          secrets: |
+            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+          tags: ${{ steps.setup.outputs.image-tag }}
+          cache-from: type=gha,scope=beta-main,ignore-error=true
+          outputs: ${{ steps.setup.outputs.docker-outputs }}
+        timeout-minutes: 90
+
+      # Fallback: if the cached build above failed (e.g. GHA cache returned a
+      # stale manifest pointing to an evicted blob — buildx surfaces this as
+      # 'ERROR: blob sha256:...: not found'), rebuild from scratch with no
+      # cache-from. Slower but never blocks on cache corruption.
+      - name: Build MegaLinter Docker Image (no-cache fallback)
+        if: steps.docker_build.outcome == 'failure'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: ${{ steps.setup.outputs.dockerfile }}
+          platforms: linux/amd64
+          build-args: ${{ steps.setup.outputs.build-args }}
+          secrets: |
+            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+          tags: ${{ steps.setup.outputs.image-tag }}
+          outputs: ${{ steps.setup.outputs.docker-outputs }}
+        timeout-minutes: 90
+
+      - name: Upload image artifact
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: megalinter-image
+          path: /tmp/megalinter-image.tar
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+
+  ###############################################################
+  # Consumer: Run linter test cases against the cached image    #
+  ###############################################################
+  test-cases:
+    name: Run Test Cases - DEV
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      # Require writing security events to upload SARIF file to security tab
+      security-events: write
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
+
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Docker image from ghcr.io
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          DOCKER_IMAGE: ${{ needs.build.outputs.image-tag }}
+        run: |
+          set -euo pipefail
+          docker pull "${DOCKER_IMAGE}"
+          docker image ls
+
+      - name: Download image artifact (forked PR)
+        if: github.event_name != 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: megalinter-image
+          path: /tmp
+
+      - name: Load Docker image (forked PR)
+        if: github.event_name != 'push'
         shell: bash
         run: |
-          sudo rm -rf /usr/local/lib/android  # will release about 10 GB if you don't need Android
-          sudo rm -rf /usr/share/dotnet # will release about 20GB if you don't need .NET
+          set -euo pipefail
+          docker load -i /tmp/megalinter-image.tar
+          rm -f /tmp/megalinter-image.tar
+          docker image ls
 
-      ###################################
-      # Build image locally for testing #
-      ###################################
-      - name: Build MegaLinter Docker Image (quick)
-        if: "contains(github.event.head_commit.message, 'quick build')"
-        id: docker_build_quick
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: Dockerfile-quick
-          platforms: linux/amd64
-          build-args: |
-            BUILD_DATE=${{ env.BUILD_DATE }}
-            BUILD_REVISION=${{ github.sha }}
-            BUILD_VERSION=${{ steps.image_tag.outputs.tag }}
-            MEGA_LINTER_BASE_IMAGE="oxsecurity/megalinter:beta"
-          load: true
-          push: false
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            oxsecurity/megalinter:${{ steps.image_tag.outputs.tag }}
-        timeout-minutes: 90
-
-      #######################################
-      # Build image (full for forked repos) #
-      #######################################
-      - name: Build MegaLinter Docker Image (full from forks)
-        if: |
-          (
-          (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) ||
-          (github.event_name == 'push' && github.repository != 'oxsecurity/megalinter')
-          )
-          &&
-          !contains(github.event.head_commit.message, 'quick build')
-        id: docker_build
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            BUILD_DATE=${{ env.BUILD_DATE }}
-            BUILD_REVISION=${{ github.sha }}
-            BUILD_VERSION=${{ steps.image_tag.outputs.tag }}
-          load: true
-          push: false
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            oxsecurity/megalinter:${{ steps.image_tag.outputs.tag }}
-        timeout-minutes: 90
-
-      ####################################
-      # Build image (full for main repo) #
-      ####################################
-      - name: Build MegaLinter Docker Image (full from main repo) & push
-        if: |
-          (
-          (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
-          (github.event_name == 'push' && github.repository == 'oxsecurity/megalinter')
-          )
-          &&
-          !contains(github.event.head_commit.message, 'quick build')
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            BUILD_DATE=${{ env.BUILD_DATE }}
-            BUILD_REVISION=${{ github.sha }}
-            BUILD_VERSION=${{ steps.image_tag.outputs.tag }}
-          load: true
-          push: false
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            oxsecurity/megalinter:${{ steps.image_tag.outputs.tag }}
-
-      # Clean docker build cache
-      - name: Clean docker build cache
-        run: docker builder prune --force
-
-      #####################################
-      # Run Linter test cases #
-      #####################################
       - name: Run Test Cases
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          GH_REPOSITORY: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          DOCKER_IMAGE: ${{ needs.build.outputs.image-tag }}
+          GH_SHA: ${{ github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Salesforce org auth url used by SALESFORCE_CODE_ANALYZER_APEXGURU.
+          # Empty on pull requests from forks: the ApexGuru tests then skip themselves
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
         run: |
-          GITHUB_REPOSITORY=$([ "${{ github.event_name }}" == "pull_request" ] && echo "${{ github.event.pull_request.head.repo.full_name }}" || echo "${{ github.repository }}")
-          GITHUB_BRANCH=$([ "${{ github.event_name }}" == "pull_request" ] && echo "${{ github.head_ref }}" || echo "${{ github.ref_name }}")
+          GITHUB_REPOSITORY=$([ "$EVENT_NAME" == "pull_request" ] && echo "$PR_HEAD_REPO" || echo "$GH_REPOSITORY")
+          GITHUB_BRANCH=$([ "$EVENT_NAME" == "pull_request" ] && echo "$HEAD_REF" || echo "$REF_NAME")
 
-          export CI_ENV="$(bash <(curl -s https://codecov.io/env)) -e GITHUB_ACTIONS"
+          CI_ENV="$(bash <(curl -s https://codecov.io/env)) -e GITHUB_ACTIONS"
+          export CI_ENV
           TEST_KEYWORDS_TO_USE=""
-          if [[ "${{ github.event.head_commit.message }}" == *"TEST_KEYWORDS="* ]]; then
-            COMMIT_MSG="${{ github.event.head_commit.message }}"
+          if [[ "${COMMIT_MSG}" == *"TEST_KEYWORDS="* ]]; then
             TEST_KEYWORDS_TO_USE=${COMMIT_MSG#*TEST_KEYWORDS=}
             echo "Run only tests with keywords ${TEST_KEYWORDS_TO_USE}"
             if [[ "${TEST_KEYWORDS_TO_USE}" =~ $'\r' ]]; then
@@ -211,74 +275,252 @@ jobs:
             fi
           fi
           docker image ls
-          docker run $CI_ENV -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER=${{ github.sha }} -e OUTPUT_DETAIL=detailed -e GITHUB_SHA=${{ github.sha }} -e GITHUB_REPOSITORY=${GITHUB_REPOSITORY} -e GITHUB_BRANCH=${GITHUB_BRANCH} -e GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v ${GITHUB_WORKSPACE}:/tmp/lint oxsecurity/megalinter:${{ steps.image_tag.outputs.tag }}
-        timeout-minutes: 90
+          # shellcheck disable=SC2086
+          docker run $CI_ENV -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER="${GH_SHA}" -e OUTPUT_DETAIL=detailed -e GITHUB_SHA="${GH_SHA}" -e GITHUB_REPOSITORY="${GITHUB_REPOSITORY}" -e GITHUB_BRANCH="${GITHUB_BRANCH}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e SFDX_AUTH_URL="${SFDX_AUTH_URL}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "${GITHUB_WORKSPACE}:/tmp/lint" "${DOCKER_IMAGE}"
+        timeout-minutes: 120
 
-      #####################################
-      # Run Linter against ALL code base  #
-      #####################################
-      - name: Run against all code base
-        if: "!contains(github.event.head_commit.message, 'quick build')"
-        shell: bash
-        run: docker run -e GITHUB_REPOSITORY="${{ github.repository }}" -e GITHUB_SHA="${{ github.sha }}" -e GITHUB_TOKEN="${{ github.token }}" -e GITHUB_RUN_ID="${{ github.run_id }}" -e GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v ${GITHUB_WORKSPACE}:/tmp/lint oxsecurity/megalinter:${{ steps.image_tag.outputs.tag }}
-        timeout-minutes: 15
-
-      # Upload MegaLinter artifacts
-      - name: Archive production artifacts
-        if: ${{ success() }} || ${{ failure() }}
-        uses: actions/upload-artifact@v3
+      - name: Archive production artifacts (test-cases)
+        if: success() || failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: MegaLinter reports
+          name: MegaLinter reports (test-cases)
+          include-hidden-files: "true"
           path: |
             megalinter-reports
             mega-linter.log
             linter-helps.json
             linter-versions.json
 
-      - name: debug
-        if: ${{ success() }} || ${{ failure() }}
-        run: echo ${{ steps.docker_build.outcome }}
-
-      # Clean disk space
-      - name: Clear disk space
-        run: |
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo swapoff -a || true
-          sudo rm -f /swapfile || true
-          sudo apt clean || true
-
-      # Test mega-linter-runner with newly created image
-      - name: Setup Node
-        if: ${{ steps.docker_build.outcome }} == 'success' && !contains(github.event.head_commit.message, 'quick build')
-        uses: actions/setup-node@v3.8.1
+  ###############################################################
+  # Consumer: Run megalinter against the entire code base       #
+  ###############################################################
+  run-all-code:
+    name: Run against all code base - DEV
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    if: needs.build.outputs.is-quick != 'true'
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          node-version: "18.x"
+          persist-credentials: false
+
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
+
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Docker image from ghcr.io
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          DOCKER_IMAGE: ${{ needs.build.outputs.image-tag }}
+        run: |
+          set -euo pipefail
+          docker pull "${DOCKER_IMAGE}"
+          docker image ls
+
+      - name: Download image artifact (forked PR)
+        if: github.event_name != 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: megalinter-image
+          path: /tmp
+
+      - name: Load Docker image (forked PR)
+        if: github.event_name != 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker load -i /tmp/megalinter-image.tar
+          rm -f /tmp/megalinter-image.tar
+          docker image ls
+
+      - name: Run against all code base
+        shell: bash
+        env:
+          DOCKER_IMAGE: ${{ needs.build.outputs.image-tag }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_SHA: ${{ github.sha }}
+          GH_TOKEN_VALUE: ${{ github.token }}
+          GH_RUN_ID: ${{ github.run_id }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: docker run -e GITHUB_REPOSITORY="${GH_REPOSITORY}" -e GITHUB_SHA="${GH_SHA}" -e GITHUB_TOKEN="${GH_TOKEN_VALUE}" -e GITHUB_RUN_ID="${GH_RUN_ID}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "${GITHUB_WORKSPACE}:/tmp/lint" "${DOCKER_IMAGE}"
+        timeout-minutes: 15
+
+      - name: Archive production artifacts (run-all-code)
+        if: success() || failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: MegaLinter reports (run-all-code)
+          include-hidden-files: "true"
+          path: |
+            megalinter-reports
+            mega-linter.log
+            linter-helps.json
+            linter-versions.json
+
+  ###############################################################
+  # Consumer: mega-linter-runner tests against the cached image #
+  ###############################################################
+  runner-tests:
+    name: mega-linter-runner tests - DEV
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    if: needs.build.outputs.is-quick != 'true'
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
+
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Docker image from ghcr.io
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          DOCKER_IMAGE: ${{ needs.build.outputs.image-tag }}
+        run: |
+          set -euo pipefail
+          docker pull "${DOCKER_IMAGE}"
+          docker image ls
+
+      - name: Download image artifact (forked PR)
+        if: github.event_name != 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: megalinter-image
+          path: /tmp
+
+      - name: Load Docker image (forked PR)
+        if: github.event_name != 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker load -i /tmp/megalinter-image.tar
+          rm -f /tmp/megalinter-image.tar
+          docker image ls
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.x"
+
       - name: Install NPM dependencies
-        if: ${{ steps.docker_build.outcome }} == 'success' && !contains(github.event.head_commit.message, 'quick build')
-        run: cd mega-linter-runner && sudo yarn install --frozen-lockfile && sudo npm link
+        run: cd mega-linter-runner && yarn install --frozen-lockfile && npm link
+
       - name: Run mega-linter-runner tests
-        if: ${{ steps.docker_build.outcome }} == 'success' && !contains(github.event.head_commit.message, 'quick build')
-        run: cd mega-linter-runner && MEGALINTER_RELEASE=${{ steps.image_tag.outputs.tag }} MEGALINTER_NO_DOCKER_PULL=true npm run test
+        env:
+          MEGALINTER_RELEASE: ${{ needs.build.outputs.image-version }}
+          MEGALINTER_IMAGE: ${{ needs.build.outputs.image-tag }}
+        run: cd mega-linter-runner && MEGALINTER_RELEASE="${MEGALINTER_RELEASE}" MEGALINTER_IMAGE="${MEGALINTER_IMAGE}" MEGALINTER_NO_DOCKER_PULL=true npm run test
 
-      # - name: free disk space
-      #   run: |
-      #     sudo swapoff -a || true
-      #     sudo rm -f /swapfile || true
-      #     sudo apt clean || true
+  ###############################################################
+  # Consumer: Trivy vulnerability scan                          #
+  ###############################################################
+  trivy:
+    name: Trivy scan - DEV
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      # ##############################################
-      # # Check Docker image security with Trivy #
-      # ##############################################
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
 
-      # - name: Run Trivy vulnerability scanner
-      #   uses: aquasecurity/trivy-action@master
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Docker image from ghcr.io
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          DOCKER_IMAGE: ${{ needs.build.outputs.image-tag }}
+        run: |
+          set -euo pipefail
+          docker pull "${DOCKER_IMAGE}"
+          docker image ls
+
+      - name: Download image artifact (forked PR)
+        if: github.event_name != 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: megalinter-image
+          path: /tmp
+
+      - name: Load Docker image (forked PR)
+        if: github.event_name != 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker load -i /tmp/megalinter-image.tar
+          rm -f /tmp/megalinter-image.tar
+          docker image ls
+
+      # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
+      # The cache of trivy-action is disabled below: it saved a 1 GB entry per
+      # pull request and per day, which evicted the Docker layer cache.
+      - name: Restore Trivy database cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: cache-trivy-${{ github.run_id }}
+          restore-keys: cache-trivy-
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          cache: "false"
+          # renovate: datasource=github-releases depName=aquasecurity/trivy
+          version: "v0.77.0"
+          image-ref: "${{ needs.build.outputs.image-tag }}"
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          scanners: vuln
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+          timeout: 15m0s
+
+      # - name: Run OSV-Scanner vulnerability scanner
+      #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
       #   with:
-      #     image-ref: "docker.io/oxsecurity/megalinter:${{ steps.image_tag.outputs.tag }}"
-      #     format: 'table'
-      #     exit-code: '1'
-      #     ignore-unfixed: true
-      #     scanners: vuln
-      #     vuln-type: 'os,library'
-      #     severity: 'CRITICAL,HIGH'
-      #     timeout: 15m0s
+      #     scan-args: |-
+      #       --docker ${{ needs.build.outputs.image-tag }}

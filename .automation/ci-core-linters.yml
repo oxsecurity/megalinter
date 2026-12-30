@@ -1,0 +1,41 @@
+# Linters tested in pull requests that change code shared by every linter
+# (megalinter/*.py, pyproject.toml, Dockerfiles...): deploy-DEV-linters.yml runs
+# this subset instead of the 135 standalone linter images, and the full set
+# runs again after merge (deploy-BETA-linters.yml). Add the label full-linters
+# to a pull request, or "full linters" to a commit message, to run them all.
+#
+# Each entry covers a code path of Linter.py that the others do not. Keys are
+# checked by .automation/build.py against .automation/generated/linters_matrix.json.
+linters:
+  - key: python_ruff
+    reason: list_of_files mode, fix mode, native SARIF output
+  - key: python_pylint
+    reason: project mode with cli_lint_mode_project_config_paths_regex
+  - key: python_bandit
+    reason: "{{DIR_PATH}} exclusion forwarding, nested poison fixture"
+  - key: javascript_es
+    reason: linter defined in a shared file (extends eslint), project mode
+  - key: markdown_markdownlint
+    reason: ignore-file exclusion forwarding, configuration file names lookup
+  - key: yaml_v8r
+    reason: "{{DIR_PATH}} forwarding of gitignore-style patterns"
+  - key: yaml_yamllint
+    reason: manage_excluded_directories_config (generated configuration)
+  - key: bash_shellcheck
+    reason: file mode, SARIF output
+  - key: dockerfile_hadolint
+    reason: binary linter in list_of_files mode
+  - key: json_jsonlint
+    reason: "{{WORKSPACE}} exclusion value template"
+  - key: repository_trivy
+    reason: custom linter class, project mode, SARIF output
+  - key: repository_betterleaks
+    reason: secret masking in logs, nested poison fixture
+  - key: spell_cspell
+    reason: custom linter class with a reporter hook
+  - key: copypaste_jscpd
+    reason: project mode without a path argument
+  - key: php_phpstan
+    reason: configuration paths regex and generated include configuration
+  - key: csharp_dotnet_format
+    reason: .NET tool, "./{{DIR_PATH}}/" exclusion forwarding

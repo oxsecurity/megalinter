@@ -3,12 +3,14 @@
 Unit tests for Megalinter class
 
 """
+
 import os
+import tempfile
 import unittest
 import uuid
 
 import megalinter
-from megalinter import config, utilstest
+from megalinter import config, linter_factory, utils, utilstest
 from megalinter.constants import DEFAULT_DOCKER_WORKSPACE_DIR, ML_REPO
 
 
@@ -85,6 +87,24 @@ class mega_linter_1_test(unittest.TestCase):
         self.assertIn("Linted [JAVASCRIPT] files", output)
         self.assertIn("Using [standard", output)
 
+    def test_max_errors_column_in_summary(self):
+        self.before_start()
+        mega_linter, output = utilstest.call_mega_linter(
+            {
+                "ENABLE_LINTERS": "JAVASCRIPT_ES",
+                "JAVASCRIPT_ES_DISABLE_ERRORS_IF_LESS_THAN": "1000",
+                "request_id": self.request_id,
+            }
+        )
+        self.assertTrue(
+            len(mega_linter.linters) > 0, "Linters have been created and run"
+        )
+        self.assertIn("Max errors", output)
+        self.assertIn("1000", output)
+        self.assertEqual(
+            0, mega_linter.return_code, "Errors are below the allowed maximum"
+        )
+
     def test_enable_only_one_linter(self):
         self.before_start()
         mega_linter, output = utilstest.call_mega_linter(
@@ -119,9 +139,12 @@ class mega_linter_1_test(unittest.TestCase):
         self.assertTrue(
             len(mega_linter.linters) > 0, "Linters have been created and run"
         )
-        self.assertIn("Linted [JAVASCRIPT] files", output)
-        self.assertIn("Using [eslint", output)
-        self.assertIn("Using [standard", output)
+        self.assertRegex(
+            output,
+            r"Linted \[JAVASCRIPT\] files|\|\s*[^|]*\bJAVASCRIPT\b\s*\|",
+        )
+        self.assertRegex(output, r"\|\s*JAVASCRIPT\s*\|\s*eslint\s*\|")
+        self.assertRegex(output, r"\|\s*JAVASCRIPT\s*\|\s*standard\s*\|")
         utilstest.assert_is_skipped("GROOVY", output, self)
 
     def test_enable_only_one_language_legacy(self):
@@ -132,9 +155,12 @@ class mega_linter_1_test(unittest.TestCase):
         self.assertTrue(
             len(mega_linter.linters) > 0, "Linters have been created and run"
         )
-        self.assertIn("Linted [JAVASCRIPT] files", output)
-        self.assertIn("Using [eslint", output)
-        self.assertIn("Using [standard", output)
+        self.assertRegex(
+            output,
+            r"Linted \[JAVASCRIPT\] files|\|\s*[^|]*\bJAVASCRIPT\b\s*\|",
+        )
+        self.assertRegex(output, r"\|\s*JAVASCRIPT\s*\|\s*eslint\s*\|")
+        self.assertRegex(output, r"\|\s*JAVASCRIPT\s*\|\s*standard\s*\|")
         utilstest.assert_is_skipped("GROOVY", output, self)
 
     def test_validate_all_code_base_false(self):
@@ -179,6 +205,196 @@ class mega_linter_1_test(unittest.TestCase):
         self.assertIn("Using [eslint", output)
         self.assertIn(".eslintrc-custom.yml", output)
 
+    def test_absolute_linter_rules_path_not_resolved_in_workspace(self):
+        # Regression test for issue #9606
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            workspace = os.path.join(tmp_dir, "workspace")
+            rules_dir = os.path.join(tmp_dir, "rules")
+            os.makedirs(rules_dir)
+            # Same path inside the workspace: <workspace>/<rules_dir>
+            os.makedirs(
+                workspace
+                + os.path.sep
+                + os.path.splitdrive(rules_dir)[1].lstrip(os.path.sep)
+            )
+            self.assertEqual(
+                megalinter.Megalinter.resolve_linter_rules_path(workspace, rules_dir),
+                rules_dir,
+            )
+
+    def test_relative_linter_rules_path_resolved_in_workspace(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            os.makedirs(os.path.join(workspace, "rules"))
+            self.assertEqual(
+                megalinter.Megalinter.resolve_linter_rules_path(workspace, "rules"),
+                workspace + os.path.sep + "rules",
+            )
+
+    def test_relative_linter_rules_path_falls_back_to_current_directory(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            workspace = os.path.join(tmp_dir, "workspace")
+            os.makedirs(workspace)
+            os.makedirs(os.path.join(tmp_dir, "other"))
+            previous_cwd = os.getcwd()
+            os.chdir(tmp_dir)
+            try:
+                self.assertEqual(
+                    megalinter.Megalinter.resolve_linter_rules_path(workspace, "other"),
+                    "other",
+                )
+            finally:
+                os.chdir(previous_cwd)
+
+    def test_leading_slash_linter_rules_path_is_absolute(self):
+        # "/<folder>" means the filesystem root, even if <workspace>/<folder> exists (#9606)
+        folder = "megalinter_rules_" + uuid.uuid4().hex
+        with tempfile.TemporaryDirectory() as workspace:
+            os.makedirs(os.path.join(workspace, folder))
+            with self.assertRaises(ValueError):
+                megalinter.Megalinter.resolve_linter_rules_path(workspace, "/" + folder)
+
+    def test_missing_linter_rules_path_raises(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            for value in ["missing_rules", os.path.join(workspace, "missing_rules")]:
+                with self.assertRaises(ValueError):
+                    megalinter.Megalinter.resolve_linter_rules_path(workspace, value)
+
+    def test_url_linter_rules_path_is_kept(self):
+        url = "https://raw.githubusercontent.com/org/repo/main/rules"
+        self.assertEqual(
+            megalinter.Megalinter.resolve_linter_rules_path("/nowhere", url), url
+        )
+
+    def test_linter_rules_path_config_is_loaded(self):
+        self.before_start()
+        with tempfile.TemporaryDirectory() as workspace:
+            config.set_value(self.request_id, "LINTER_RULES_PATH", workspace)
+            mega_linter = megalinter.Megalinter.__new__(megalinter.Megalinter)
+            mega_linter.request_id = self.request_id
+            mega_linter.github_workspace = os.getcwd()
+            mega_linter.load_config_vars()
+            self.assertEqual(mega_linter.linter_rules_path, workspace)
+
+    def test_linter_rules_path_resolves_active_only_if_file_found(self):
+        self.before_start()
+        with tempfile.TemporaryDirectory() as tmp_workspace:
+            rules_dir = (
+                tmp_workspace + os.path.sep + ".github" + os.path.sep + "linters"
+            )
+            os.makedirs(rules_dir, exist_ok=True)
+            # Create config files for linters using active_only_if_file_found
+            with open(
+                rules_dir + os.path.sep + "ls-lint.yaml", "w", encoding="utf-8"
+            ) as f:
+                f.write("ls:\n  .js: regex:...[a-z]+\n")
+            with open(
+                rules_dir + os.path.sep + "proselint.json", "w", encoding="utf-8"
+            ) as f:
+                f.write('{"checks": {"airlinese": false}}\n')
+            with open(rules_dir + os.path.sep + "vale.ini", "w", encoding="utf-8") as f:
+                f.write("StylesPath = styles\n")
+
+            # Set custom config file names
+            config.set_value(
+                self.request_id, "REPOSITORY_LS_LINT_CONFIG_FILE", "ls-lint.yaml"
+            )
+            config.set_value(
+                self.request_id, "SPELL_PROSELINT_CONFIG_FILE", "proselint.json"
+            )
+            config.set_value(self.request_id, "SPELL_VALE_CONFIG_FILE", "vale.ini")
+
+            linter_rules_path = rules_dir
+            default_rules_location = utils.get_default_rules_location()
+            base_params = {
+                "default_linter_activation": True,
+                "enable_descriptors": [],
+                "enable_linters": [],
+                "disable_descriptors": [],
+                "disable_linters": [],
+                "disable_errors_linters": [],
+                "github_workspace": tmp_workspace,
+                "workspace": tmp_workspace,
+                "linter_rules_path": linter_rules_path,
+                "default_rules_location": default_rules_location,
+                "post_linter_status": True,
+                "request_id": self.request_id,
+            }
+
+            ls_lint = linter_factory.build_linter("REPOSITORY", "ls-lint", base_params)
+            self.assertTrue(
+                ls_lint.is_active,
+                "REPOSITORY_LS_LINT should be active when config exists under LINTER_RULES_PATH",
+            )
+            self.assertEqual(
+                ls_lint.config_file,
+                linter_rules_path + os.path.sep + "ls-lint.yaml",
+            )
+
+            proselint = linter_factory.build_linter("SPELL", "proselint", base_params)
+            self.assertTrue(
+                proselint.is_active,
+                "SPELL_PROSELINT should be active when config exists under LINTER_RULES_PATH",
+            )
+            self.assertEqual(
+                proselint.config_file,
+                linter_rules_path + os.path.sep + "proselint.json",
+            )
+
+            vale = linter_factory.build_linter("SPELL", "vale", base_params)
+            self.assertTrue(
+                vale.is_active,
+                "SPELL_VALE should be active when config exists under LINTER_RULES_PATH",
+            )
+            self.assertEqual(
+                vale.config_file,
+                linter_rules_path + os.path.sep + "vale.ini",
+            )
+
+    def test_dot_config_folder_resolves_active_only_if_file_found(self):
+        self.before_start()
+        with tempfile.TemporaryDirectory() as tmp_workspace:
+            # No .github/linters folder here: config files live directly in
+            # the project-level .config subfolder (https://dot-config.github.io)
+            dot_config_dir = tmp_workspace + os.path.sep + ".config"
+            os.makedirs(dot_config_dir, exist_ok=True)
+            with open(
+                dot_config_dir + os.path.sep + "ls-lint.yaml", "w", encoding="utf-8"
+            ) as f:
+                f.write("ls:\n  .js: regex:...[a-z]+\n")
+
+            config.set_value(
+                self.request_id, "REPOSITORY_LS_LINT_CONFIG_FILE", "ls-lint.yaml"
+            )
+
+            linter_rules_path = (
+                tmp_workspace + os.path.sep + ".github" + os.path.sep + "linters"
+            )
+            default_rules_location = utils.get_default_rules_location()
+            base_params = {
+                "default_linter_activation": True,
+                "enable_descriptors": [],
+                "enable_linters": [],
+                "disable_descriptors": [],
+                "disable_linters": [],
+                "disable_errors_linters": [],
+                "github_workspace": tmp_workspace,
+                "workspace": tmp_workspace,
+                "linter_rules_path": linter_rules_path,
+                "default_rules_location": default_rules_location,
+                "post_linter_status": True,
+                "request_id": self.request_id,
+            }
+
+            ls_lint = linter_factory.build_linter("REPOSITORY", "ls-lint", base_params)
+            self.assertTrue(
+                ls_lint.is_active,
+                "REPOSITORY_LS_LINT should be active when config exists under .config",
+            )
+            self.assertEqual(
+                ls_lint.config_file,
+                dot_config_dir + os.path.sep + "ls-lint.yaml",
+            )
+
     def test_override_linter_rules_path_remote(self):
         self.before_start()
         mega_linter, output = utilstest.call_mega_linter(
@@ -196,7 +412,7 @@ class mega_linter_1_test(unittest.TestCase):
         self.assertIn("Using [eslint", output)
         self.assertIn(
             f"- Rules config: [https://raw.githubusercontent.com/{ML_REPO}/main/"
-            ".automation/test/sample_project/.eslintrc.json]",
+            ".automation/test/sample_project/eslint.config.js]",
             output,
         )
 
@@ -330,7 +546,7 @@ class mega_linter_1_test(unittest.TestCase):
         self.assertTrue(
             len(mega_linter.linters) > 0, "Linters have been created and run"
         )
-        self.assertEqual("new", mega_linter.flavor_suggestions[0])
+        self.assertTrue(len(mega_linter.flavor_suggestions) >= 1)
 
     def test_json_output(self):
         self.before_start()

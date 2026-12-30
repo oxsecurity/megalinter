@@ -1,3 +1,4 @@
+---
 descriptor_id: BICEP
 descriptor_type: tooling_format
 descriptor_flavors:
@@ -11,19 +12,41 @@ linters:
     cli_lint_errors_regex: " : Error "
     cli_lint_extra_args:
       - "build"
+    can_output_sarif: true
+    cli_sarif_args:
+      - "--stdout"
+      - "--diagnostics-format"
+      - "Sarif"
     cli_version_arg_name: --version
+    cli_lint_mode: file
+    supported_cli_lint_modes:
+      - file
     file_extensions:
       - ".bicep"
     linter_image_url: https://raw.githubusercontent.com/Azure/bicep/main/docs/images/BicepLogoImage.png
     linter_name: bicep_linter
     linter_text: |
-      By default, Bicep linter errors are set as warnings. To customize linter settings,
-      use a `bicepconfig.json` file. For more information, see the [documentation for the Bicep Linter](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-config-linter#customize-linter)
+      **Bicep** is a Domain Specific Language (DSL) for deploying Azure resources that provides a cleaner, more maintainable alternative to ARM templates. It serves as a transparent abstraction over ARM templates while offering significantly improved authoring experience and enhanced type safety.
+
+      **Key Features:**
+
+      - **Simplified Syntax**: Drastically cleaner and more readable syntax compared to equivalent ARM Template JSON
+      - **Day 0 Resource Support**: Any Azure resource can be provisioned using Bicep on the day it's available
+      - **Advanced Type Validation**: Built-in type checking based on Azure resource type API definitions
+      - **No State Management**: All deployment state is stored in Azure, eliminating external state file management
+      - **Native Modularity**: Built-in module system for code reuse and better organization
+      - **ARM Template Compatibility**: Transpiles to standard ARM Template JSON files, treating ARM as Intermediate Language
+      - **Built-in Linting**: Comprehensive linting with customizable rules via `bicepconfig.json`
+      - **Zero-Downtime Deployment**: Supports incremental deployments and what-if operations for safe infrastructure changes
+
+      By default, Bicep linter errors are set as warnings. To customize linter settings, use a `bicepconfig.json` file. For more information, see the [documentation for the Bicep Linter](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-config-linter#customize-linter)
     linter_repo: https://github.com/Azure/bicep
+    linter_megalinter_ref_url: https://github.com/Azure/bicep#community-bicep-projects
     linter_rules_configuration_url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-config
     linter_rules_inline_disable_url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter#silencing-false-positives
     linter_rules_url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter#default-rules
     linter_url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter
+    linter_spdx_license: MIT
     examples:
       - |
         # Bicep CLI 
@@ -35,13 +58,64 @@ linters:
       apk:
         - icu-libs
       dockerfile:
+        - ARG TARGETPLATFORM
+        - |-
+          # renovate: datasource=github-tags depName=Azure/bicep
+          ARG BICEP_VERSION=0.49.2
         - ARG BICEP_EXE='bicep'
-        - ARG BICEP_URI='https://github.com/Azure/bicep/releases/latest/download/bicep-linux-musl-x64'
         - ARG BICEP_DIR='/usr/local/bin'
         - |
-          RUN curl --retry 5 --retry-delay 5 -sLo ${BICEP_EXE} "${BICEP_URI}" \
-              && chmod +x "${BICEP_EXE}" \
-              && mv "${BICEP_EXE}" "${BICEP_DIR}"
+          RUN case ${TARGETPLATFORM} in \
+            "linux/amd64")  BICEP_ARCH=musl-x64 ;; \
+            "linux/arm64")  BICEP_ARCH=arm64    ;; \
+          esac \
+          && curl --retry 5 --retry-delay 5 -fsSLo ${BICEP_EXE} "https://github.com/Azure/bicep/releases/download/v${BICEP_VERSION}/bicep-linux-${BICEP_ARCH}" \
+          && chmod +x "${BICEP_EXE}" \
+          && mv "${BICEP_EXE}" "${BICEP_DIR}"
+    native_install:
+      method: binary
+      version: "${BICEP_VERSION}"
+      libc: glibc
+      assets:
+        linux/amd64:
+          url: "https://github.com/Azure/bicep/releases/download/v{{VERSION}}/bicep-linux-x64"
+          archive: none
+          name: bicep
+        linux/arm64:
+          url: "https://github.com/Azure/bicep/releases/download/v{{VERSION}}/bicep-linux-arm64"
+          archive: none
+          name: bicep
+        darwin/amd64:
+          url: "https://github.com/Azure/bicep/releases/download/v{{VERSION}}/bicep-osx-x64"
+          archive: none
+          name: bicep
+        darwin/arm64:
+          url: "https://github.com/Azure/bicep/releases/download/v{{VERSION}}/bicep-osx-arm64"
+          archive: none
+          name: bicep
+        windows/amd64:
+          url: "https://github.com/Azure/bicep/releases/download/v{{VERSION}}/bicep-win-x64.exe"
+          archive: none
+          name: bicep.exe
+      executables:
+        bicep: bicep
+      provenance:
+        unverified: "The Bicep release publishes the binaries without checksum file, signature or GitHub attestation (they only carry a Microsoft Authenticode signature)"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+      overrides:
+        windows/amd64:
+          executables:
+            bicep: bicep.exe
+    supported_platforms:
+      platform:
+        - linux/amd64
+        # https://github.com/Azure/azure-cli/issues/28756 InsufficientExecutionStackException errors.
+        #- linux/arm64
     ide:
       vscode:
         - name: VSCode Bicep

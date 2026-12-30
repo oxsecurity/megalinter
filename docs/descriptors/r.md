@@ -9,9 +9,9 @@ description: lintr is available to analyze R files in MegaLinter
 
 ## Linters
 
-| Linter                                              | Additional                                                                                                           |
-|-----------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| [**lintr**](r_lintr.md)<br/>[_R_LINTR_](r_lintr.md) | [![GitHub stars](https://img.shields.io/github/stars/r-lib/lintr?cacheSeconds=3600)](https://github.com/r-lib/lintr) |
+| Linter                                              | Additional                                                                                                                                                            |
+|-----------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [**lintr**](r_lintr.md)<br/>[_R_LINTR_](r_lintr.md) | [![GitHub stars](https://img.shields.io/github/stars/r-lib/lintr?cacheSeconds=3600)](https://github.com/r-lib/lintr) ![sarif](https://shields.io/badge/-SARIF-orange) |
 
 ## Linted files
 
@@ -23,8 +23,10 @@ description: lintr is available to analyze R files in MegaLinter
 
 ## Configuration in MegaLinter
 
-| Variable               | Description                   | Default value |
-|------------------------|-------------------------------|---------------|
-| R_FILTER_REGEX_INCLUDE | Custom regex including filter |               |
-| R_FILTER_REGEX_EXCLUDE | Custom regex excluding filter |               |
+| Variable               | Description                                     | Default value |
+|------------------------|-------------------------------------------------|---------------|
+| R_PRE_COMMANDS         | List of bash commands to run before the linters | None          |
+| R_POST_COMMANDS        | List of bash commands to run after the linters  | None          |
+| R_FILTER_REGEX_INCLUDE | Custom regex including filter                   |               |
+| R_FILTER_REGEX_EXCLUDE | Custom regex excluding filter                   |               |
 

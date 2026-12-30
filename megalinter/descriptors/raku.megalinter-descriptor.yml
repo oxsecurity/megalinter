@@ -1,3 +1,4 @@
+---
 descriptor_id: RAKU
 descriptor_type: language
 file_extensions:
@@ -11,9 +12,33 @@ linters:
   # Raku internal linter
   - class: RakuLinter
     linter_name: raku
+    cli_lint_errors_count: sarif_conversion
+    can_output_sarif: true
+    sarif_text_regex: '(?s)===SORRY!=== Error while compiling (?P<path>[^\n]+)\n(?P<message>.+?)\nat [^\n]+?:(?P<line>\d+)'
+    sarif_text_rule_id: raku-compile-error
+    sarif_whole_output: true
+    linter_text: |
+      **Raku** compiler provides comprehensive built-in syntax checking and validation through its compile-check mode (`-c` flag). It performs thorough code analysis without execution, ensuring Raku programs are syntactically correct and semantically valid.
+
+      **Key Features:**
+
+      - **Built-in Compiler Validation**: Native syntax checking integrated directly into the Rakudo compiler
+      - **Comprehensive Analysis**: Validates syntax, semantics, type consistency, and language specification compliance
+      - **Type System Integration**: Leverages Raku's gradual type system for enhanced error detection
+      - **Detailed Error Reporting**: Provides comprehensive error messages with line numbers, context, and suggestions
+      - **Module Resolution**: Checks module imports, dependencies, and library path resolution
+      - **Pragma Support**: Validates pragma usage and ensures correct language feature configuration
+      - **Multi-File Analysis**: Can analyze entire project structures with proper library path inclusion
+      - **Zero Execution**: Validates code without running it, making it safe for untrusted or incomplete code
     linter_url: https://raku.org/
     linter_repo: https://github.com/rakudo/rakudo
-    linter_image_url: https://raku.org/camelia-logo.png
+    linter_spdx_license: Artistic-2.0
+    linter_rules_configuration_url: https://docs.raku.org/language/pragmas
+    linter_rules_inline_disable_url: https://docs.raku.org/language/pragmas#no
+    linter_image_url: https://raku.org/img/camelia-logo.png
+    cli_lint_mode: file
+    supported_cli_lint_modes:
+      - file
     config_file_name: META6.json
     cli_lint_extra_args:
       - "-I"
@@ -21,23 +46,41 @@ linters:
       - "-c"
     examples:
       - "raku -I ./lib -c myfile.raku"
+    native_install:
+      method: runtime_provided
+      # Version of the Docker image: a different host version triggers a warning
+      version: "${RAKU_RAKU_VERSION}"
+      suggest:
+        windows: "Install Rakudo Star with the MSI installer from https://rakudo.org/downloads/star"
+        darwin: "brew install rakudo-star"
+        linux: "Install Rakudo from https://rakudo.org/downloads (example: sudo apt install rakudo)"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
     install:
       dockerfile:
+        - ARG TARGETPLATFORM
         - |
-          RUN curl -L https://github.com/nxadm/rakudo-pkg/releases/download/v2020.10-02/rakudo-pkg-Alpine3.12_2020.10-02_x86_64.apk > rakudo-pkg-Alpine3.12_2020.10-02_x86_64.apk \
-              && apk add --no-cache --allow-untrusted rakudo-pkg-Alpine3.12_2020.10-02_x86_64.apk \
-              && rm rakudo-pkg-Alpine3.12_2020.10-02_x86_64.apk \
-              && /opt/rakudo-pkg/bin/add-rakudo-to-path \
-              # && source /root/.profile \
-              && /opt/rakudo-pkg/bin/install-zef-as-user
+          # renovate: datasource=github-tags depName=nxadm/rakudo-pkg extractVersion=^v(?<version>.+)$
+          ARG RAKU_RAKU_VERSION=2026.11
+          ARG RAKU_RAKU_ALPINE_VERSION=3.23
+        - |
+          RUN case ${TARGETPLATFORM} in \
+            "linux/amd64")  RAKU_RAKU_ARCH=x86_64  ;; \
+            "linux/arm64")  RAKU_RAKU_ARCH=aarch64 ;; \
+          esac \
+              && curl -L "https://github.com/nxadm/rakudo-pkg/releases/download/v${RAKU_RAKU_VERSION}/rakudo-pkg-Alpine${RAKU_RAKU_ALPINE_VERSION}_${RAKU_RAKU_VERSION}-01_${RAKU_RAKU_ARCH}.apk" > "rakudo-pkg-Alpine${RAKU_RAKU_ALPINE_VERSION}_${RAKU_RAKU_VERSION}-01_${RAKU_RAKU_ARCH}.apk" \
+              && apk add --no-cache --allow-untrusted "rakudo-pkg-Alpine${RAKU_RAKU_ALPINE_VERSION}_${RAKU_RAKU_VERSION}-01_${RAKU_RAKU_ARCH}.apk" \
+              && rm "rakudo-pkg-Alpine${RAKU_RAKU_ALPINE_VERSION}_${RAKU_RAKU_VERSION}-01_${RAKU_RAKU_ARCH}.apk"
         - ENV PATH="~/.raku/bin:/opt/rakudo-pkg/bin:/opt/rakudo-pkg/share/perl6/site/bin:$PATH"
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
-      atom:
-        - name: language-perl6
-          url: https://atom.io/packages/language-perl6
-      comma:
-        - name: Native Support
-          url: https://commaide.com/
       vscode:
         - name: Perl6 Language Support
           url: https://marketplace.visualstudio.com/items?itemName=scriplit.perl6-lsp

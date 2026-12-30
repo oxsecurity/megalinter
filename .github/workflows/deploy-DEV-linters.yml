@@ -14,241 +14,201 @@
 name: "Build & Deploy - DEV linters"
 on:
   pull_request:
-    branches-ignore: []
-    paths-ignore:
-      - .github/CONTRIBUTING.md
-      - CHANGELOG.md
-      - README.md
-      - .github/workflows/slash-command-dispatch.yml
-      - .github/workflows/help-command.yml
-      - .github/workflows/build-command.yml
 
 ###############
 # Set the Job #
 ###############
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.ref_name }}-${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:
-
-  prepare:
-    name: Prepare matrix
+  get-linters-matrix:
+    name: Get Linters Matrix
     runs-on: ubuntu-latest
     outputs:
-      tag: ${{ steps.image_tag.outputs.tag }}
+      jobs: ${{ steps.set-matrix.outputs.jobs }}
     steps:
-
-    - name: Build image tag name
-      id: image_tag
-      run: |
-        BRANCH_NAME="${GITHUB_REF##*/}"
-        TAG="test-${{ github.actor }}-${BRANCH_NAME}"
-        echo "Tag name: ${TAG}"
-        echo "tag=${TAG}" >>"$GITHUB_OUTPUT"
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      # The rules are in .automation/select_linters_matrix.py, the maps from
+      # source files to linters in .automation/generated/linters_ci_map.json
+      - name: List the files changed by the pull request
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh api --paginate "repos/${GH_REPO}/pulls/${PR_NUMBER}/files?per_page=100" \
+            --jq '.[].filename' > "${RUNNER_TEMP}/changed-files.txt"; then
+            echo "Could not list the changed files: all linters will be tested"
+            rm -f "${RUNNER_TEMP}/changed-files.txt"
+          fi
+      - name: Select the linters to test
+        id: set-matrix
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          COMMIT_MESSAGE="$(git log -1 --pretty=%B)"
+          export COMMIT_MESSAGE
+          CHANGED_FILES_FILE="${RUNNER_TEMP}/changed-files.txt" python3 .automation/select_linters_matrix.py
 
   build:
     # Name the Job
-    name: Deploy Docker Image - DEV - Linters
-    needs: prepare
+    name: DEV/Linters
     # Set the agent to run on
-    runs-on: ${{ matrix.os }}
-    permissions: read-all
+    runs-on: ${{ matrix.runner }}
+    needs: get-linters-matrix
+    permissions:
+      contents: read
+      # Require writing security events to upload SARIF file to security tab
+      security-events: write
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 18
       matrix:
-        os: [ubuntu-latest]
-        # linters-start
-        linter:
-          [
-            "action_actionlint",
-            "ansible_ansible_lint",
-            "arm_arm_ttk",
-            "bash_exec",
-            "bash_shellcheck",
-            "bash_shfmt",
-            "bicep_bicep_linter",
-            "c_cpplint",
-            "clojure_clj_kondo",
-            "clojure_cljstyle",
-            "cloudformation_cfn_lint",
-            "coffee_coffeelint",
-            "copypaste_jscpd",
-            "cpp_cpplint",
-            "csharp_dotnet_format",
-            "csharp_csharpier",
-            "css_stylelint",
-            "css_scss_lint",
-            "dart_dartanalyzer",
-            "dockerfile_hadolint",
-            "editorconfig_editorconfig_checker",
-            "env_dotenv_linter",
-            "gherkin_gherkin_lint",
-            "go_golangci_lint",
-            "go_revive",
-            "graphql_graphql_schema_linter",
-            "groovy_npm_groovy_lint",
-            "html_djlint",
-            "html_htmlhint",
-            "java_checkstyle",
-            "java_pmd",
-            "javascript_es",
-            "javascript_standard",
-            "javascript_prettier",
-            "json_jsonlint",
-            "json_eslint_plugin_jsonc",
-            "json_v8r",
-            "json_prettier",
-            "json_npm_package_json_lint",
-            "jsx_eslint",
-            "kotlin_ktlint",
-            "kubernetes_kubeconform",
-            "kubernetes_helm",
-            "kubernetes_kubescape",
-            "latex_chktex",
-            "lua_luacheck",
-            "makefile_checkmake",
-            "markdown_markdownlint",
-            "markdown_remark_lint",
-            "markdown_markdown_link_check",
-            "markdown_markdown_table_formatter",
-            "openapi_spectral",
-            "perl_perlcritic",
-            "php_phpcs",
-            "php_phpstan",
-            "php_psalm",
-            "php_phplint",
-            "powershell_powershell",
-            "powershell_powershell_formatter",
-            "protobuf_protolint",
-            "puppet_puppet_lint",
-            "python_pylint",
-            "python_black",
-            "python_flake8",
-            "python_isort",
-            "python_bandit",
-            "python_mypy",
-            "python_pyright",
-            "python_ruff",
-            "r_lintr",
-            "raku_raku",
-            "repository_checkov",
-            "repository_devskim",
-            "repository_dustilock",
-            "repository_git_diff",
-            "repository_gitleaks",
-            "repository_grype",
-            "repository_kics",
-            "repository_secretlint",
-            "repository_semgrep",
-            "repository_syft",
-            "repository_trivy",
-            "repository_trivy_sbom",
-            "repository_trufflehog",
-            "rst_rst_lint",
-            "rst_rstcheck",
-            "rst_rstfmt",
-            "ruby_rubocop",
-            "rust_clippy",
-            "salesforce_sfdx_scanner_apex",
-            "salesforce_sfdx_scanner_aura",
-            "salesforce_sfdx_scanner_lwc",
-            "scala_scalafix",
-            "snakemake_lint",
-            "snakemake_snakefmt",
-            "spell_cspell",
-            "spell_proselint",
-            "spell_vale",
-            "spell_lychee",
-            "sql_sql_lint",
-            "sql_sqlfluff",
-            "sql_tsqllint",
-            "swift_swiftlint",
-            "tekton_tekton_lint",
-            "terraform_tflint",
-            "terraform_terrascan",
-            "terraform_terragrunt",
-            "terraform_terraform_fmt",
-            "tsx_eslint",
-            "typescript_es",
-            "typescript_standard",
-            "typescript_prettier",
-            "vbdotnet_dotnet_format",
-            "xml_xmllint",
-            "yaml_prettier",
-            "yaml_yamllint",
-            "yaml_v8r",
-          ]
-# linters-end
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs) }}
     # Only run this on the main repo
     if: |
-        (
-        (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
-        (github.event_name == 'push' && github.repository == 'oxsecurity/megalinter')
-        )
-        && !contains(github.event.head_commit.message, 'skip deploy')
+      (
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.repository == 'oxsecurity/megalinter')
+      )
+      && !contains(github.event.head_commit.message, 'skip deploy')
+      && !contains(github.event.head_commit.message, 'skip linters')
+      && needs.get-linters-matrix.outputs.jobs != '[]'
 
     ##################
     # Load all steps #
     ##################
     steps:
-
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+      - name: Docker Metadata action
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        id: meta
+        with:
+          images: |
+            ${{ github.repository }}-only-${{ matrix.linter }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Get current date
-        run: echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> ${GITHUB_ENV}
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
       - name: Build Image
-        uses: docker/build-push-action@v5
+        id: build_linter
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        continue-on-error: true
         with:
           context: .
           file: linters/${{ matrix.linter }}/Dockerfile
-          platforms: linux/amd64
+          platforms: ${{ matrix.platform }}
           build-args: |
-            BUILD_DATE=${{ env.BUILD_DATE }}
-            BUILD_REVISION=${{ github.sha }}
-            BUILD_VERSION=${{ needs.prepare.outputs.tag }}
+            BUILD_DATE=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
+            BUILD_VERSION=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.version'] }}
+            BUILD_REVISION=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.revision'] }}
           load: true
           push: false
           secrets: |
             GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            oxsecurity/megalinter-only-${{ matrix.linter }}:${{ needs.prepare.outputs.tag }}
+          tags: ${{ steps.meta.outputs.tags }}
+          # Read-only: rely on BETA-linters' warm cache. PR builds don't
+          # write their own cache — the resulting blobs would be read at
+          # most once (by BETA-linters on merge) and burn space the warm
+          # cache needs.
+          cache-from: |
+            type=gha,scope=beta-linter-${{ matrix.linter }}-${{ matrix.platform }},ignore-error=true
+
+      # Fallback: rebuild from scratch when the warm cache returns a stale
+      # manifest with evicted blobs ('blob sha256:...: not found').
+      - name: Build Image (no-cache fallback)
+        if: ${{ steps.build_linter.outcome == 'failure' }}
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: linters/${{ matrix.linter }}/Dockerfile
+          platforms: ${{ matrix.platform }}
+          build-args: |
+            BUILD_DATE=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
+            BUILD_VERSION=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.version'] }}
+            BUILD_REVISION=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.revision'] }}
+          load: true
+          push: false
+          secrets: |
+            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+          tags: ${{ steps.meta.outputs.tags }}
 
       #####################################
       # Run Linter test cases #
       #####################################
       - name: Run Test Cases
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          GH_REPOSITORY: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          MATRIX_LINTER: ${{ matrix.linter }}
+          DOCKER_IMAGE: ${{ fromJson(steps.meta.outputs.json).tags[0] }}
+          GH_SHA: ${{ github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Salesforce org auth url used by SALESFORCE_CODE_ANALYZER_APEXGURU.
+          # Empty on pull requests from forks: the ApexGuru tests then skip themselves
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
         run: |
-          GITHUB_REPOSITORY=$([ "${{ github.event_name }}" == "pull_request" ] && echo "${{ github.event.pull_request.head.repo.full_name }}" || echo "${{ github.repository }}")
-          GITHUB_BRANCH=$([ "${{ github.event_name }}" == "pull_request" ] && echo "${{ github.head_ref }}" || echo "${{ github.ref_name }}")
+          GITHUB_REPOSITORY=$([ "$EVENT_NAME" == "pull_request" ] && echo "$PR_HEAD_REPO" || echo "$GH_REPOSITORY")
+          GITHUB_BRANCH=$([ "$EVENT_NAME" == "pull_request" ] && echo "$HEAD_REF" || echo "$REF_NAME")
 
-          TEST_KEYWORDS_TO_USE_UPPER="${{ matrix.linter }}"
+          TEST_KEYWORDS_TO_USE_UPPER="${MATRIX_LINTER}"
           TEST_KEYWORDS_TO_USE="${TEST_KEYWORDS_TO_USE_UPPER,,}"
           docker image ls
-          docker run -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER=${{ github.sha }} -e OUTPUT_DETAIL=detailed -e GITHUB_SHA=${{ github.sha }} -e GITHUB_REPOSITORY=${GITHUB_REPOSITORY} -e GITHUB_BRANCH=${GITHUB_BRANCH} -e GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v ${GITHUB_WORKSPACE}:/tmp/lint oxsecurity/megalinter-only-${{ matrix.linter }}:${{ needs.prepare.outputs.tag }}
+          # GITHUB_ACTIONS lets tests skip remote service rate limits (ApexGuru 429) in CI only
+          docker run -e GITHUB_ACTIONS -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER="${GH_SHA}" -e OUTPUT_DETAIL=detailed -e GITHUB_SHA="${GH_SHA}" -e GITHUB_REPOSITORY="${GITHUB_REPOSITORY}" -e GITHUB_BRANCH="${GITHUB_BRANCH}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e SFDX_AUTH_URL="${SFDX_AUTH_URL}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "${GITHUB_WORKSPACE}:/tmp/lint" "${DOCKER_IMAGE}"
         timeout-minutes: 30
+
+      # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
+      # The cache of trivy-action is disabled below: it saved a 1 GB entry per
+      # pull request and per day, which evicted the Docker layer cache.
+      - name: Restore Trivy database cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ github.workspace }}/.cache/trivy
+          key: cache-trivy-${{ github.run_id }}
+          restore-keys: cache-trivy-
 
       ##############################################
       # Check Docker image security with Trivy #
       ##############################################
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: 'docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:${{ needs.prepare.outputs.tag }}'
-          format: 'table'
-          exit-code: '1'
+          cache: "false"
+          # renovate: datasource=github-releases depName=aquasecurity/trivy
+          version: "v0.77.0"
+          image-ref: "${{ fromJson(steps.meta.outputs.json).tags[0] }}"
+          format: "table"
+          exit-code: "1"
           ignore-unfixed: true
           scanners: vuln
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
+          vuln-type: "os,library"
+          severity: "CRITICAL,HIGH"
           timeout: 10m0s
+        env:
+            ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # - name: Run OSV-Scanner vulnerability scanner
+      #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
+      #   with:
+      #     scan-args: |-
+      #       --docker ${{ fromJson(steps.meta.outputs.json).tags[0] }}

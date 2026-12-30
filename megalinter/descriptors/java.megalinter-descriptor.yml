@@ -1,3 +1,4 @@
+---
 descriptor_id: JAVA
 descriptor_type: language
 descriptor_flavors:
@@ -5,30 +6,53 @@ descriptor_flavors:
   - java
 file_extensions:
   - ".java"
+supported_platforms:
+  platform:
+    - linux/amd64
+    - linux/arm64
 install:
   apk:
-    - openjdk11
+    - openjdk21
   dockerfile:
-    - ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk
+    - ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk
     - ENV PATH="$JAVA_HOME/bin:${PATH}"
 linters:
   # Java Checkstyle
   - linter_name: checkstyle
+    linter_text: |
+      **Checkstyle** is a comprehensive development tool that helps programmers write Java code adhering to coding standards. It automates the tedious but crucial task of checking Java code for style violations, making it ideal for projects that want to enforce consistent coding practices.
+
+      **Key Features:**
+
+      - **Comprehensive Code Analysis**: Checks class design, method design, code layout, and formatting issues across your entire codebase
+      - **Highly Configurable**: Supports almost any coding standard with extensive configuration options and rule customization
+      - **Standard Compliance**: Built-in support for Sun Code Conventions, Google Java Style, and other popular style guides
+      - **Detailed Reporting**: Generates comprehensive reports highlighting violations with file locations and descriptions
+      - **200+ Built-in Checks**: Covers naming conventions, imports, whitespace, modifiers, blocks, and design patterns
+      - **SARIF Output**: Supports SARIF format for enhanced integration with modern development tools and platforms
     can_output_sarif: true
-    linter_url: https://checkstyle.sourceforge.io
+    linter_url: https://checkstyle.org/
     linter_repo: https://github.com/checkstyle/checkstyle
     linter_spdx_license: LGPL-2.1
-    linter_rules_url: https://checkstyle.sourceforge.io/checks.html
-    linter_banner_image_url: https://checkstyle.sourceforge.io/images/header-checkstyle-logo.png
-    linter_rules_configuration_url: https://checkstyle.sourceforge.io/config.html#Overview
-    linter_rules_inline_disable_url: https://checkstyle.sourceforge.io/filters/suppresswarningsfilter.html#SuppressWarningsFilter
-    linter_megalinter_ref_url: https://checkstyle.sourceforge.io/index.html#Related_Tools_Active_Tools
+    linter_rules_url: https://checkstyle.org/checks.html
+    linter_banner_image_url: https://checkstyle.org/images/header-checkstyle-logo.png
+    linter_rules_configuration_url: https://checkstyle.org/config.html
+    linter_rules_inline_disable_url: https://checkstyle.org/checks/annotation/suppresswarnings.html#SuppressWarnings
+    linter_megalinter_ref_url: https://checkstyle.org/index.html#Related_Tools_Active_Tools
     config_file_name: sun_checks.xml
     cli_executable: java
     cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+      - project
     cli_lint_extra_args:
       - "-jar"
       - "/usr/bin/checkstyle"
+    cli_lint_mode_project_exclude_arg_name: "-x"
+    cli_lint_mode_project_exclude_arg_value: "/{{DIR}}(/|$)"
+    cli_lint_mode_project_extra_args_after:
+      - .
     cli_sarif_args:
       - -f
       - sarif
@@ -39,21 +63,70 @@ linters:
     cli_version_extra_args:
       - "-jar"
       - "/usr/bin/checkstyle"
+    common_linter_errors:
+      - identifier: JAVA_CHECKSTYLE_ERROR_OUT_OF_MEMORY
+        regex: "java\\.lang\\.OutOfMemoryError"
+        message: |-
+          Checkstyle ran out of JVM heap memory while parsing your sources.
+          This typically happens on very large files or large rule sets.
+          Increase the heap by setting the JAVA_CHECKSTYLE_ARGUMENTS variable in your .mega-linter.yml, for example:
+          JAVA_CHECKSTYLE_ARGUMENTS: "-Xmx2g"
+      - identifier: JAVA_CHECKSTYLE_ERROR_UNABLE_TO_PARSE_CONFIGURATION
+        regex: "unable to parse configuration stream"
+        message: |-
+          Checkstyle could not parse the configuration file (sun_checks.xml or your custom config).
+          Check that the file is valid XML and that the DOCTYPE / module names match the installed Checkstyle version.
+          See https://checkstyle.org/config.html for the expected format.
+      - identifier: JAVA_CHECKSTYLE_ERROR_CANNOT_INITIALIZE_MODULE
+        regex: "cannot initialize module"
+        message: |-
+          Checkstyle failed to initialize a module declared in your configuration file.
+          This usually means a module name is misspelled, was removed in your Checkstyle version, or requires a custom checks JAR not on the classpath.
+          Verify the module names at https://checkstyle.org/checks.html and ensure any third-party check JAR is referenced via the classpath.
     examples:
       - "java -jar /usr/bin/checkstyle myfile.java"
       - "java -jar /usr/bin/checkstyle -c sun_checks.xml myfile.java"
     install:
       dockerfile:
-        - |
-          RUN CHECKSTYLE_LATEST=$(curl -s \
-              -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer $(cat /run/secrets/GITHUB_TOKEN)" \
-              https://api.github.com/repos/checkstyle/checkstyle/releases/latest \
-                  | grep browser_download_url \
-                  | grep ".jar" \
-                  | cut -d '"' -f 4) \
-              && curl --retry 5 --retry-delay 5 -sSL $CHECKSTYLE_LATEST \
-                  --output /usr/bin/checkstyle
+        - |-
+          # renovate: datasource=github-releases depName=checkstyle/checkstyle
+          ARG JAVA_CHECKSTYLE_VERSION=12.1.0
+        - |-
+          RUN curl --retry 5 --retry-delay 5 -fsSL \
+              "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-${JAVA_CHECKSTYLE_VERSION}/checkstyle-${JAVA_CHECKSTYLE_VERSION}-all.jar" \
+              --output /usr/bin/checkstyle
+    native_install:
+      method: binary
+      version: "${JAVA_CHECKSTYLE_VERSION}"
+      requires:
+        - runtime: java
+          version: ">=17"
+      assets:
+        any:
+          url: "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-{{VERSION}}/checkstyle-{{VERSION}}-all.jar"
+          archive: none
+          name: checkstyle-all.jar
+      executables:
+        checkstyle:
+          launcher: java
+          args: ["-jar", "{{NATIVE_INSTALL_DIR}}/checkstyle-all.jar"]
+      linter_overrides:
+        cli_lint_extra_args: ["-jar", "{{NATIVE_INSTALL_DIR}}/checkstyle-all.jar"]
+        cli_version_extra_args: ["-jar", "{{NATIVE_INSTALL_DIR}}/checkstyle-all.jar"]
+        # Both path separators (Windows)
+        cli_lint_mode_project_exclude_arg_value: '[/\\]{{DIR}}([/\\]|$)'
+      provenance:
+        unverified: "Checkstyle publishes the all-in-one jar only as a GitHub release asset, without signature, checksum file or attestation (Maven Central only carries the thin jar)"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64
     ide:
       eclipse:
         - name: eclipse-cs
@@ -67,18 +140,42 @@ linters:
           url: https://marketplace.visualstudio.com/items?itemName=shengchen.vscode-checkstyle
   # PMD for java
   - class: JavaPmdLinter
+    cli_lint_errors_count: regex_number
+    cli_lint_errors_regex: "Found ([0-9]+) violations?"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     can_output_sarif: true
     linter_name: pmd
+    linter_text: |
+      **PMD** is an extensible cross-language static code analyzer that finds common programming flaws and code quality issues. It focuses on detecting potential bugs, inefficient code patterns, and maintainability issues rather than just style violations.
+
+      **Key Features:**
+
+      - **Multi-Language Support**: Analyzes Java, JavaScript, Apex, Swift, Kotlin, and 16 other languages with 400+ built-in rules
+      - **Advanced Bug Detection**: Identifies unused variables, empty catch blocks, unnecessary object creation, and potential null pointer exceptions
+      - **Code Quality Analysis**: Detects complex code patterns, inefficient algorithms, and design principle violations
+      - **Copy-Paste Detection**: Includes CPD (Copy-Paste Detector) to find duplicated code across multiple languages
+      - **AST-Based Analysis**: Uses JavaCC and ANTLR parsers to analyze abstract syntax trees for deep code understanding
+      - **Custom Rule Support**: Extensible with custom rules written in Java or XPath queries
+      - **Comprehensive Reporting**: Supports multiple output formats including SARIF for modern toolchain integration
     linter_repo: https://github.com/pmd/pmd
     linter_url: https://pmd.github.io/
-    linter_spdx_license: Apache-2.0
+    linter_spdx_license: BSD-2-Clause
     linter_rules_url: https://docs.pmd-code.org/pmd-doc-6.55.0/pmd_rules_java.html
     linter_rules_configuration_url: https://docs.pmd-code.org/pmd-doc-6.55.0/pmd_userdocs_configuring_rules.html
     linter_rules_inline_disable_url: https://docs.pmd-code.org/pmd-doc-6.55.0/pmd_userdocs_suppressing_warnings.html
-    linter_image_url: https://github.com/pmd/pmd/raw/master/docs/images/logo/PMD.svg
+    linter_image_url: https://pmd.github.io/img/pmd-logo-white-600px.png
     linter_megalinter_ref_url: https://pmd.sourceforge.io/pmd-6.55.0/pmd_userdocs_tools_ci.html
     cli_lint_mode: list_of_files
-    cli_executable: /usr/bin/pmd/bin/run.sh
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+      - project
+    cli_lint_mode_project_exclude_arg_name: "--exclude"
+    cli_lint_mode_project_exclude_arg_value: "{{WORKSPACE}}/{{DIR}}"
+    cli_executable: /usr/bin/pmd/bin/pmd
     config_file_name: java-pmd-ruleset.xml
     cli_config_arg_name: "--rulesets"
     cli_sarif_args:
@@ -92,10 +189,45 @@ linters:
       - "pmd --rulesets java-pmd-ruleset.xml --dir /path/to/sources"
     install:
       dockerfile:
-        - ARG PMD_VERSION=6.55.0
         - |
-          RUN wget --quiet https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip && \
-              unzip pmd-bin-${PMD_VERSION}.zip && \
-              rm pmd-bin-${PMD_VERSION}.zip && \
+          # renovate: datasource=github-tags depName=pmd/pmd extractVersion=^pmd_releases/(?<version>.*)$
+          ARG PMD_VERSION=7.30.0
+        - |
+          RUN curl --retry 5 --retry-delay 5 -fsSLO https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-dist-${PMD_VERSION}-bin.zip && \
+              unzip -q pmd-dist-${PMD_VERSION}-bin.zip && \
+              rm pmd-dist-${PMD_VERSION}-bin.zip && \
               mv pmd-bin-${PMD_VERSION} /usr/bin/pmd && \
-              chmod +x /usr/bin/pmd/bin/run.sh
+              chmod +x /usr/bin/pmd/bin/pmd
+    native_install:
+      method: binary
+      version: "${PMD_VERSION}"
+      requires:
+        - runtime: java
+          version: ">=8"
+      assets:
+        any:
+          url: "https://github.com/pmd/pmd/releases/download/pmd_releases%2F{{VERSION}}/pmd-dist-{{VERSION}}-bin.zip"
+          archive: zip
+          strip_components: 1
+      executables:
+        pmd: bin/pmd
+      linter_overrides:
+        cli_executable: pmd
+      provenance:
+        gpg:
+          keyring: pmd.asc
+          signature_url: "https://github.com/pmd/pmd/releases/download/pmd_releases%2F{{VERSION}}/{{ASSET_NAME}}.asc"
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+      overrides:
+        windows/amd64:
+          executables:
+            pmd: bin/pmd.bat
+    supported_platforms:
+      platform:
+        - linux/amd64
+        - linux/arm64

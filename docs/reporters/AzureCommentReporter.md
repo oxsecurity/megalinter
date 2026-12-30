@@ -11,6 +11,8 @@ Posts Mega-Linter results summary in the comments of the related Azure Pipelines
 
 Click on **MegaLinter-reports** artifact from the main job log to view or download results.
 
+If [LLM Advisor](../llm-advisor.md) is activated, it will also show its suggestions to fix linter errors.
+
 ![Screenshot](../assets/images/AzureCommentReporter.jpg)
 
 ## Configuration
@@ -19,13 +21,21 @@ Click on **MegaLinter-reports** artifact from the main job log to view or downlo
 
 Example:
 
+<!-- # MAJOR-RELEASE-IMPACTED -->
+
 ```yaml
       - script: |
           docker run -v $(System.DefaultWorkingDirectory):/tmp/lint \
             --env-file <(env | grep -e SYSTEM_ -e BUILD_ -e TF_ -e AGENT_) \
             -e SYSTEM_ACCESSTOKEN=$(System.AccessToken) \
+            -e SYSTEM_COLLECTIONURI=$(System.CollectionUri) \
+            -e SYSTEM_PULLREQUEST_PULLREQUESTID=$(System.PullRequest.PullRequestId) \
+            -e SYSTEM_PULLREQUEST_SOURCEREPOSITORYURI=$(System.PullRequest.SourceRepositoryURI) \
+            -e SYSTEM_TEAMPROJECT="$(System.TeamProject)" \
+            -e BUILD_BUILD_ID=$(Build.BuildId) \
+            -e BUILD_REPOSITORY_ID=$(Build.Repository.ID) \
             -e GIT_AUTHORIZATION_BEARER=$(System.AccessToken) \
-            oxsecurity/megalinter:v7
+            ghcr.io/oxsecurity/megalinter:v10
         displayName: Run MegaLinter
 ```
 
@@ -37,8 +47,17 @@ Example:
 
 ![Screenshot](../assets/images/AzureReporterConfigContribute.jpg)
 
-| Variable                          | Description                                                                        | Default value |
-|-----------------------------------|------------------------------------------------------------------------------------|---------------|
-| AZURE_COMMENT_REPORTER            | Activates/deactivates reporter                                                     | true          |
-| AZURE_COMMENT_REPORTER_LINKS_TYPE | Set to `build` if you want comments linking to target Build and not artifacts page | `artifacts`   |
-| REPORTERS_MARKDOWN_TYPE           | Set to `simple` to avoid external images in generated markdown                     | `advanced`    |
+| Variable                                   | Description                                                                                             | Default value    |
+|--------------------------------------------|---------------------------------------------------------------------------------------------------------|------------------|
+| AZURE_COMMENT_REPORTER                     | Activates/deactivates reporter                                                                          | `true`           |
+| AZURE_COMMENT_REPORTER_LINKS_TYPE          | Set to `build` if you want comments linking to target Build and not artifacts page                      | `artifacts`      |
+| AZURE_COMMENT_REPORTER_REPLACE_WITH_SPACES | Do not replaces %20 by spaces in repo name if set to false                                              | `true`           |
+| REPORTERS_MARKDOWN_TYPE                    | Set to `simple` to avoid external images in generated markdown                                          | `advanced`       |
+| REPORTERS_MARKDOWN_SUMMARY_TYPE            | Display summary in PR/MR comments as `sections`, `table` or both (`sections-table` or `table-sections`) | `table-sections` |
+| REPORTERS_ACTION_RUN_URL                   | Override default URL of the CI job visualization page                                                   | <!-- -->         |
+| JOB_SUMMARY_ADDITIONAL_MARKDOWN            | Custom markdown to add at the end of the summary message                                                | <!-- -->         |
+| MEGALINTER_MULTIRUN_KEY                    | Key to identify multirun when multiple MegaLinter runs are executed in the same pipeline (ex: `java`)   | <!-- -->         |
+
+## Jenkins Support
+
+This reporter also works when MegaLinter is triggered from a Jenkins Multibranch Pipeline. See [Jenkins installation guide](../install-jenkins.md#pr-comment-reporting-from-jenkins) for details.

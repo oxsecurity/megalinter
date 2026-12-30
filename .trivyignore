@@ -1,196 +1,1120 @@
-CVE-2017-18640
-CVE-2018-1098
-CVE-2018-25032
-CVE-2018-8292
-CVE-2019-0820
-CVE-2019-0980
-CVE-2019-0981
-CVE-2019-11253
-CVE-2020-13949
-CVE-2020-14040
-CVE-2020-14343
-CVE-2020-16250
-CVE-2022-24450
-CVE-2020-26521
-CVE-2020-26892
-CVE-2020-28469
-CVE-2020-28477
-CVE-2020-29529
-CVE-2020-29529
-CVE-2020-29651
-CVE-2020-29652
-CVE-2020-36242
-CVE-2020-36518
-CVE-2020-7219
-CVE-2020-7219
-CVE-2020-8203
-CVE-2020-8558
-CVE-2020-9283
-CVE-2021-22569
-CVE-2021-23337
-CVE-2021-23358
-CVE-2021-23406
-CVE-2021-23436
-CVE-2021-23566
-CVE-2021-23807
-CVE-2021-24112
-CVE-2021-25741
-CVE-2021-28918
-CVE-2021-29482
-CVE-2021-3121
-CVE-2021-32803
-CVE-2021-32804
-CVE-2021-32810
-CVE-2021-32923
-CVE-2021-33194
-CVE-2021-33503
-CVE-2021-35065
-CVE-2021-3538
-CVE-2021-35515
-CVE-2021-35516
-CVE-2021-35517
-CVE-2021-36090
-CVE-2021-36159
-CVE-2021-36222
-CVE-2021-3711
-CVE-2021-3712
-CVE-2021-37136
-CVE-2021-37219
-CVE-2021-3757
-CVE-2021-37701
-CVE-2021-37712
-CVE-2021-37713
-CVE-2021-37714
-CVE-2021-3538
-CVE-2021-3807
-CVE-2021-38561
-CVE-2021-3918
-CVE-2021-41092
-CVE-2021-41103
-CVE-2021-42374
-CVE-2021-42375
-CVE-2021-42378
-CVE-2021-42379
-CVE-2021-4238
-CVE-2021-42380
-CVE-2021-42381
-CVE-2021-42382
-CVE-2021-42383
-CVE-2021-42384
-CVE-2021-42385
-CVE-2021-42386
-CVE-2021-43138
-CVE-2021-43816
-CVE-2021-44716
-CVE-2021-44906
-CVE-2021-43565
-CVE-2021-45960
-CVE-2021-46143
-CVE-2021-46828
-CVE-2021-46877
-CVE-2022-0235
-CVE-2022-0778
-CVE-2022-1271
-CVE-2022-1304
-CVE-2022-1471
-CVE-2022-1996
-CVE-2022-2097
-CVE-2022-3510
+# MegaLinter .trivyignore
+#
+# All entries below document CVEs that trivy flags inside MegaLinter Docker
+# images but that are not exploitable in the way MegaLinter actually uses
+# the affected tool. The common reasoning across most entries:
+#
+#  - Every linter runs as a short-lived CLI process in CI, against files
+#    in the user's workspace. No tool starts a network server, exposes
+#    an authenticated API, or processes attacker-controlled traffic.
+#  - DoS-class vulnerabilities (ReDoS, parser DoS, infinite loops) cost
+#    a CI minute at worst; there is no live service to take down.
+#  - Path-traversal vulnerabilities only matter if untrusted paths cross
+#    the API boundary — in CI the workspace path is trusted.
+#  - Most "fixed version" entries with a `Remove when X upgraded to Y`
+#    comment can be deleted once renovate ships the upgrade.
+# .trivyignore format: https://trivy.dev/docs/latest/configuration/filtering/#trivyignore
+
+# --- Go stdlib (all Go-based linters) ---
+# Go linters (actionlint, shfmt, golangci-lint, editorconfig-checker, kubeconform,
+# protolint, ls-lint, gitleaks, betterleaks, terragrunt, tflint, snakefmt, and the
+# syft/grype/trivy scanners) ship statically linked against a Go toolchain.
+# These stdlib CVEs are DoS / cert-validation flaws in crypto/x509, crypto/tls, net,
+# net/http2, net/mail and net/url, plus an os.Root symlink-following bug (CVE-2026-39822).
+# Every linter runs as a one-shot CLI over local workspace files: no network server, no
+# TLS termination, no DNS of attacker-controlled hosts, no email parsing, and the workspace
+# path traversed by os.Root is trusted. The vulnerable paths are never entered.
+# Remove once the upstream tool images are rebuilt with a fixed Go toolchain.
+CVE-2025-22874
+CVE-2025-61726
+CVE-2025-61729
+CVE-2025-68121
+CVE-2026-25679
+CVE-2026-27137
+CVE-2026-27145
+CVE-2026-32280
+CVE-2026-32281
+CVE-2026-32283
+CVE-2026-33810
+CVE-2026-33811
+CVE-2026-33814
+CVE-2026-39820
+CVE-2026-39822
+CVE-2026-39836
+CVE-2026-42499
+CVE-2026-42504
+
+# Go 1.26.6 security release (2026-08-13): five more stdlib CVEs. Trivy flags them on
+# every Go binary in the image because it reads the embedded toolchain version and does
+# no symbol reachability analysis, so a binary that never imports net/http or crypto/tls
+# is reported all the same. None of these binaries listens on a socket or terminates TLS.
+# - CVE-2026-56853 (net/http): DoS reachable only from Server.Serve/ListenAndServe with
+#   unencrypted HTTP/2 (h2c) explicitly enabled. A lint CLI binds no listener.
+# - CVE-2026-56862 (crypto/tls): DoS from a client flooding post-handshake KeyUpdate
+#   messages at a TLS *server*. Same reason: no linter terminates TLS.
+# - CVE-2026-56858 (html/template): NVD scores this 6.1 MEDIUM
+#   (AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N) - a reflected-XSS shape whose victim is a
+#   browser rendering the template output, and whose affected symbols are exactly
+#   Template.Execute / Template.ExecuteTemplate. None of these linters renders HTML for
+#   browser consumption at lint time, so the affected symbols are never called.
+# - CVE-2026-56860 (net/url): NVD 5.9 MEDIUM with AC:H - quadratic complexity in
+#   url.Parse on paths containing many ".." segments. url.Parse is widely called, but
+#   exploiting it needs a very long crafted URL and the worst case is a slow CI job.
+# - CVE-2026-56859 (encoding/xml): stack exhaustion on deeply nested XML. Unlike the
+#   entries above we do NOT claim this one is unreachable - linters do parse workspace
+#   files that may be attacker-authored XML. The impact is bounded instead: the worst
+#   case is one linter crashing inside a short-lived CI container, triggered by whoever
+#   committed the hostile file into their own repository. No data exposure, no
+#   long-lived service to take down.
+# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive in-repo
+# (GO_IMAGE_VERSION, renovate-managed); every other Go binary is copied from an upstream
+# vendor image or release archive that is already pinned at its latest version, so their
+# stdlib is upstream's to rebuild. Remove once those images ship a fixed toolchain.
+CVE-2026-56853
+CVE-2026-56858
+CVE-2026-56859
+CVE-2026-56860
+CVE-2026-56862
+
+# Go 1.26.6 security release, second batch (trivy reports these against the toolchain
+# baked into each Go binary; it does no symbol reachability analysis).
+# - CVE-2026-33818 (encoding/asn1): DoS parsing crafted ASN.1. Availability only. The
+#   linters flagged here (actionlint, shfmt, editorconfig-checker, golangci-lint) parse
+#   YAML, shell, text and Go source - none of them decodes ASN.1 or X.509 at lint time.
+# - CVE-2026-46600 (golang.org/x/net/dns/dnsmessage): DoS parsing a malformed DNS
+#   response message. Reaching it requires the binary to perform its own DNS message
+#   parsing against a hostile resolver; these linters resolve no names at lint time,
+#   and the worst case would be one CLI crashing in its short-lived CI container.
+# Fixed in go1.26.6 / go1.25.13. MegaLinter compiles only revive in-repo
+# and it now builds on golang 1.26.7, so it is genuinely fixed; the remaining
+# binaries are copied from upstream vendor images (rhysd/actionlint, mvdan/shfmt,
+# mstruebing/editorconfig-checker) or prebuilt release archives already pinned at their
+# latest version, so their toolchain is upstream's to rebuild.
+# Remove once those vendor images ship a fixed toolchain.
+CVE-2026-33818
+CVE-2026-46600
+
+# Go 1.27.2 / 1.26.9 security release: three more stdlib DoS CVEs, flagged on the
+# toolchain baked into every Go binary of the images.
+# - CVE-2026-78667 (net/http): DoS via crafted HTTP Range headers, in the file-serving
+#   code of an HTTP *server*. No linter serves files over HTTP.
+# - CVE-2026-78669 (net/http HTTP/2): DoS via excessive HTTP/2 SETTINGS frames sent by a
+#   hostile peer. These linters open no HTTP/2 connection at lint time.
+# - CVE-2026-97031 (crypto/tls): DoS via multiple ECH outer extension references in a
+#   ClientHello, i.e. against a TLS *server*. No linter terminates TLS.
+# actionlint 1.7.12, shfmt 3.14.1, editorconfig-checker 4.0.2 are the latest upstream
+# releases, and the other Go binaries (golangci-lint, kubeconform, protolint, ls-lint,
+# betterleaks, vale, terraform/tofu, terragrunt, tflint, grype, syft, trivy) are copied
+# from upstream images or release archives too. revive is compiled
+# in-repo and now builds on golang 1.27.2, so it is genuinely fixed.
+# Remove once those binaries are built with go >= 1.27.2 / 1.26.9.
+CVE-2026-78667
+CVE-2026-78669
+CVE-2026-97031
+
+# Go 1.27.4 / 1.26.11 security release: one more stdlib CVE, flagged on the toolchain
+# baked into every Go binary of the images.
+# - CVE-2026-97054 (net/http, HIGH): for HTTP/1 *servers*, exceeding a MaxBytesReader
+#   limit leaves the connection open instead of closing it. Only a process accepting
+#   HTTP/1 requests from a hostile client is affected; every linter runs as a one-shot
+#   CLI over workspace files and binds no listener (trivy and vale run as clients only).
+# revive (compiled in-repo, GO_IMAGE_VERSION) and betterleaks (v1.10.1) are
+# genuinely fixed by PR #9554. The other Go binaries have no release built with a fixed
+# toolchain yet: golangci-lint 2.15.0, vale 3.27.0, actionlint 1.7.12, editorconfig-checker
+# 4.0.2, kubeconform 0.8.0, ls-lint 2.3.2, protolint 0.58.0, shfmt 3.14.1, terraform,
+# tflint 0.66.0, tofu 1.13.9, terragrunt (alpine/terragrunt 1.17.1), grype 0.122.1,
+# syft 1.57.2 and trivy 0.76.2 are all copied from upstream images or release archives.
+# Remove once those binaries are built with go >= 1.27.4 / 1.26.11.
+CVE-2026-97054
+
+# Go 1.27.5 / 1.26.12 security release (2026-12-08): five more stdlib CVEs, flagged on the
+# toolchain baked into every Go binary of the images (trivy reads the embedded Go version
+# and does no symbol reachability analysis). Advisories: pkg.go.dev/vuln/GO-2026-7051,
+# -7052, -7037, -7039 and -7049, checked against their affected symbols:
+# - CVE-2026-97044 (GO-2026-7051, HIGH): converting a Unicode hostname to ASCII did not
+#   limit DNS label length, so a long invalid hostname costs excessive CPU. CLIENT side
+#   (Client.Do, Transport.RoundTrip, Request.Write): the hostname must come from a URL the
+#   tool dials, i.e. a registry or release host, or a host written in the analyzed
+#   repository's own configuration. Impact is CPU only: a slow one-shot CI job. Trivy also
+#   flags golang.org/x/net < 0.64.0 (idna.ToASCII, same flaw, fixed in v0.64.0) in vale,
+#   protolint, terraform, terragrunt, tflint, tofu, grype, syft and trivy: same reasoning.
+# - CVE-2026-97047 (GO-2026-7052): a malicious backend returning a very large number of
+#   trailers makes ReverseProxy.ServeHTTP and the HTTP/2 server (x/net/http2 < 0.64.0) waste
+#   resources. SERVER-side code only. No linter starts an HTTP server or a reverse proxy
+#   (trivy server mode and similar are never run).
+# - CVE-2026-97048 and CVE-2026-97049 (GO-2026-7037, GO-2026-7039): a crafted Content-Type
+#   or Content-Disposition header (many RFC 2231 continuation parameters, or a very long
+#   value) forces large allocations or keeps the header in memory. The affected code is
+#   HTTP form parsing (Request.ParseMultipartForm, FormValue), ReverseProxy and
+#   mime/multipart (Reader.ReadForm, Part.FileName, Part.FormName). The impact is memory
+#   use only: a denial of service of a one-shot CI process. No linter serves HTTP forms.
+# - CVE-2026-97053 (GO-2026-7049, HIGH): with a client configured to use an https:// proxy,
+#   the TLS connection to the proxy can be pooled under the target host's address after a
+#   plain-http request to that host, so a later HTTPS request to the target is sent to the
+#   proxy, which then sees its content. It needs an operator-configured https:// proxy AND
+#   a plain-http request to a host that the same process later contacts over HTTPS. The
+#   only party that could observe the content is that proxy. The one residual case is an
+#   operator who uses an https:// proxy they do not trust.
+# Genuinely fixed: revive, compiled in-repo (GO_IMAGE_VERSION=1.27.5). Not fixed, because
+# no upstream release is built with a fixed toolchain (checked on 2026-12-16: the Go build
+# version embedded in the release binaries published after 2026-12-08 was read, the others
+# predate Go 1.27.5): golangci-lint 2.15.0 (latest 2.16.0 is built with go1.27.4), vale
+# v3.29.0 (latest 3.32.0, go1.27.3), actionlint 1.7.12, editorconfig-checker 4.0.2,
+# kubeconform 0.8.0, ls-lint 2.3.2, protolint 0.58.0, shfmt 3.14.1, terraform, tflint
+# 0.65.0, tofu 1.13.2, terragrunt (alpine/terragrunt 1.17.1), grype 0.122.1, syft 1.57.2,
+# trivy 0.77.0, the tsc binary of @typescript/typescript-linux-x64 shipped in the
+# Salesforce CLI (go1.26.4) and the shfmt bundled in the snakefmt venv (go1.27.4). The only
+# build with go1.27.5 is betterleaks 2.0.2, a major upgrade from the pinned v1.10.1.
+# Remove once those binaries are built with go >= 1.27.5 / 1.26.12 and
+# golang.org/x/net >= 0.64.0.
+CVE-2026-97044
+CVE-2026-97047
+CVE-2026-97048
+CVE-2026-97049
+CVE-2026-97053
+
+# Go 1.27.5 security release (2026-12-08): encoding/json excessive memory consumption,
+# flagged on the toolchain baked into the Go binaries of the images (trivy reads the
+# embedded Go version and does no symbol reachability analysis).
+# - CVE-2026-97050 (GO-2026-7038, golang/go#83251, HIGH): when the
+#   ReportErrorsWithLegacySemantics(true) option is enabled (always set by encoding/json,
+#   off by default in encoding/json/v2), a malicious input makes decoding construct many
+#   error values, so CPU and/or memory use is disproportionate to the input size. The
+#   affected symbols are encoding/json Decoder.Decode and Unmarshal, and the
+#   encoding/json/v2 Marshal* and Unmarshal* functions. The attacker must control the JSON
+#   a binary decodes, and the impact is resource consumption only (a slow or out of
+#   memory one-shot CI job), with no code execution and no data disclosure. Go 1.27.0 to
+#   1.27.4 are affected, fixed in 1.27.5 (Go announcement m-SiZ8ZdQyI).
+# Genuinely fixed: revive, compiled in-repo (GO_IMAGE_VERSION=1.27.5). Not fixed, because
+# no upstream release is built with a fixed toolchain (Go version embedded as read by trivy
+# on the DEV image, 2026-12-17): golangci-lint (go1.27.0), editorconfig-checker (go1.27.1),
+# ls-lint (go1.27.2), shfmt (go1.27.0), terragrunt, tofu and grype (go1.27.3), vale,
+# betterleaks, trivy and the shfmt bundled in the snakefmt venv (go1.27.4).
+# Remove once those binaries are built with go >= 1.27.5.
+CVE-2026-97050
+
+# --- Go x/mod module-authentication (editorconfig-checker, syft, trivy) ---
+# CVE-2026-56864 and CVE-2026-56865 are supply-chain integrity flaws in
+# golang.org/x/mod < 0.40.0: a malicious GOSUMDB could serve arbitrary module content
+# (56864) and a malicious GOPROXY could forge module content (56865). Both live in
+# x/mod's sumdb / module-proxy client, i.e. the code the go command runs while
+# DOWNLOADING and verifying modules.
+# That code is never executed by the linters that embed it. editorconfig-checker links
+# x/mod only to parse go.mod syntax and compare semver strings, and syft/trivy use it to
+# resolve module metadata while INSPECTING a checked-out tree: none of them fetches a
+# module, contacts a proxy or verifies a checksum database at lint time, so the
+# sumdb/proxy paths are dead code in those binaries. Module downloads during MegaLinter's
+# own Docker build are performed by the go toolchain's own copy of x/mod (now golang
+# 1.26.7) against the default proxy.golang.org / sum.golang.org, not by any linter.
+# golangci-lint and revive, which also embedded a vulnerable x/mod, have been upgraded to
+# 2.13.1 and v1.16.0 respectively - both vendor the fixed x/mod v0.40.0. No upgrade path
+# remains for the other three: editorconfig-checker v3.11.1 (x/mod v0.37.0), syft 1.50.0
+# and trivy 0.73.0 (both x/mod v0.38.0) are each the latest upstream release and all
+# predate the fix.
+# Remove once those three ship releases built with x/mod >= 0.40.0.
+CVE-2026-56864
+CVE-2026-56865
+
+# --- Go x/text PRECIS Nickname profile (betterleaks, kubeconform, tflint...) ---
+# CVE-2026-56851 (GO-2026-6629): golang.org/x/text/secure/precis < 0.41.0 can panic
+# with an out-of-bounds slice error when the Nickname profile processes crafted input.
+# Availability-only (no confidentiality or integrity impact). PRECIS is used to normalize
+# user names and nicknames in identity/messaging protocols (XMPP, SASL). Linters link
+# x/text for encoding and Unicode handling, not to enforce PRECIS profiles on workspace
+# content, so the vulnerable path is not exercised. Even if it were, the worst case is a
+# crashed one-shot linter process, i.e. a failed CI job.
+# No upgrade path yet: betterleaks v1.9.0 (x/text v0.39.0), kubeconform v0.8.0
+# (x/text v0.37.0) and tflint v0.64.0 (x/text v0.39.0) are the latest upstream releases
+# and all predate the fix (tflint's main branch already has x/text v0.43.0, unreleased).
+# Remove once those tools ship releases built with golang.org/x/text >= 0.41.0.
+CVE-2026-56851
+
+# --- Go x/crypto, x/net, x/oauth2 (Go-based linters) ---
+# Transitive golang.org/x/* CVEs embedded in the same Go linters/scanners above.
+# SSH/crypto, HTTP/2, HTML and OAuth2 DoS or parsing flaws — none reachable from a
+# one-shot CLI that neither serves traffic nor performs an OAuth handshake at lint time.
+# Remove once upstream tools bump their x/* dependencies.
+CVE-2025-47913
+CVE-2026-25681
+CVE-2026-27136
+CVE-2026-39821
+CVE-2026-39827
+CVE-2026-39828
+CVE-2026-39829
+CVE-2026-39830
+CVE-2026-39831
+CVE-2026-39832
+CVE-2026-39835
+CVE-2026-42502
+CVE-2026-42508
+CVE-2026-46595
+CVE-2026-46597
+# CVE-2026-78661 (golang.org/x/net/html, HIGH, fixed in x/net 0.62.0): quadratic CPU and
+# memory use when html.Parse coalesces text nodes of crafted HTML, so a service parsing
+# attacker-controlled HTML can be taken down. Only terraform 1.17.1, tflint 0.66.0 and
+# trivy 0.76.2 ship x/net 0.62.0; the latest opentofu (0.57), grype and syft (0.61),
+# protolint (0.58), vale (0.57) and terragrunt (0.61) do not, so bumping pins cannot clear
+# the finding. None of these CLIs renders or serves HTML from untrusted sources: they read
+# the user's own workspace, and the worst case is a CPU-bound CI step, not a service outage.
+# Remove once opentofu, grype, syft, protolint, vale and terragrunt release with x/net >= 0.62.0.
+CVE-2026-78661
+
+# --- Go modules embedded in scanner / k8s / IaC linters ---
+# Library CVEs in Go modules that trivy, grype, syft, terragrunt and tflint statically
+# embed (docker/docker, grpc, oras-go, ...). Used as static-analysis libraries only: no
+# container runtime, no registry/gRPC/policy server and no remote fetch of attacker-
+# controlled artifacts during a lint run. Remove once the tool upgrades the dependency.
+CVE-2026-33186
+CVE-2026-34040
+CVE-2026-48702
+CVE-2026-50151
+CVE-2026-50163
+
+# --- Java deps (pmd, npm-groovy-lint, scalafix, salesforce-code-analyzer) ---
+# Transitive JVM library CVEs. netty-* are network-framework parsing/DoS flaws, but these
+# linters run no netty listener/client at lint time. jackson-databind ACE requires
+# polymorphic default-typing on untrusted JSON, which the linters never enable on external
+# input. protobuf-java, lz4-java, commons-beanutils and jline flaws likewise need attacker
+# -controlled protobuf/compressed/bean/telnet input that a source-code analyzer never
+# receives. Remove once the tools ship updated JVM dependencies.
+CVE-2024-7254
+CVE-2025-12183
+CVE-2025-48734
+CVE-2025-59419
+CVE-2026-33870
+CVE-2026-33871
+CVE-2026-42579
+CVE-2026-42583
+CVE-2026-42584
+CVE-2026-42587
+CVE-2026-44249
+CVE-2026-44250
+CVE-2026-44890
+CVE-2026-44891
+CVE-2026-44893
+CVE-2026-45416
+CVE-2026-45674
+CVE-2026-46340
+CVE-2026-47691
+CVE-2026-48006
+CVE-2026-48059
+CVE-2026-50010
+CVE-2026-50011
+CVE-2026-54512
+CVE-2026-54513
+GHSA-2r2c-cx56-8933
+GHSA-47qp-hqvx-6r3f
+
+# --- npm deps (gherkin-lint, npm-groovy-lint, salesforce-code-analyzer) ---
+# Transitive Node package CVEs. protobufjs ACE/DoS needs compilation of attacker-controlled
+# .proto or crafted protobuf; the linters parse .feature/.js/.cls source, not untrusted
+# schemas. lodash/underscore prototype-pollution, minimatch/picomatch/linkify-it ReDoS,
+# undici/ws/form-data/fast-uri HTTP/URI DoS and tmp symlink issues all require untrusted
+# input or outbound HTTP that a one-shot CLI over local files never performs. adm-zip's
+# crafted-ZIP DoS and websocket-driver's frame-length message corruption live in the
+# Salesforce CLI (sf) that backs salesforce-code-analyzer: sf runs as a local source-code
+# analyzer and neither extracts attacker-controlled archives nor opens a Streaming-API
+# websocket to an untrusted server at lint time, so neither code path is entered.
+# Remove once the linters bump their npm dependencies.
+CVE-2026-39244
+CVE-2026-54466
+CVE-2026-12143
+CVE-2026-12151
+CVE-2026-1526
+CVE-2026-2229
+CVE-2026-26996
+CVE-2026-27601
+CVE-2026-27903
+CVE-2026-27904
+CVE-2026-33671
+CVE-2026-41242
+CVE-2026-44289
+CVE-2026-44290
+CVE-2026-44291
+CVE-2026-44293
+CVE-2026-44705
+CVE-2026-4800
+CVE-2026-48712
+CVE-2026-48779
+CVE-2026-48801
+CVE-2026-6321
+CVE-2026-6322
+
+# --- npm brace-expansion (image node packages + mega-linter-runner/yarn.lock) ---
+# CVE-2026-14257 is an unbounded-memory DoS in brace-expansion's expand(): chaining brace
+# groups keeps the result count under the `max` cap while each result string keeps growing,
+# until the Node process hits an uncatchable OOM. Availability only (CVSS A:H, no
+# confidentiality or integrity impact). brace-expansion is only reached through
+# minimatch/glob pattern expansion, and every pattern MegaLinter expands comes from the
+# repository's own .mega-linter.yml or a linter's own config file - never from network
+# traffic or any other attacker-controlled source. The worst case is a repo owner writing a
+# pathological glob in their own config and killing their own one-shot CI job; there is no
+# long-lived service to take down.
+# No upgrade path today: the fix ships only in 5.0.8, with no backport to the 1.x and 2.x
+# lines that the image's bundled node packages and mega-linter-runner/yarn.lock (2.1.2, held
+# there by minimatch's ^2.0.2 range) resolve to. Forcing 5.0.8 via a yarn `resolutions`
+# override would break minimatch's declared range and raise the runtime floor to Node >= 20.
+# Remove once minimatch and the bundled linters depend on brace-expansion >= 5.0.8.
+CVE-2026-14257
+# CVE-2026-69152 is a follow-up to CVE-2026-14257: same expand() DoS reached through
+# another unbounded intermediate array, bypassing the previous mitigation. The
+# exploitability reasoning above applies unchanged: brace-expansion only expands glob
+# patterns coming from the repository's own configuration, so the worst case remains a
+# repo owner DoS-ing their own one-shot CI job. Currently resolved at 1.1.14 through
+# gherkin-lint's glob@7/minimatch@3 chain (fix backports exist: 1.1.18 / 2.1.4 / 3.0.6).
+# Remove once the bundled linters' dependency trees resolve a fixed brace-expansion.
+CVE-2026-69152
+
+# --- .NET deps (roslynator) ---
+# Microsoft.Build.Tasks.Core CVE-2025-26646 only affects projects that run the MSBuild
+# DownloadFile task, which roslynator's static analysis pass never invokes.
+# Remove once roslynator.dotnet.cli ships a build with Microsoft.Build >= 17.8.29.
+CVE-2025-26646
+
+# --- .NET deps (PowerShell-based linters: arm-ttk, powershell, powershell_formatter) ---
+# System.Security.Cryptography.Xml 10.0.6 ships inside the .NET runtime bundled with
+# PowerShell 7.6.4, which is the latest release (renovate tracks PowerShell/PowerShell
+# github-tags); no PowerShell build carries the fixed 10.0.10 yet, so there is no
+# upgrade path. The assembly implements XML digital signatures and encryption
+# (SignedXml / EncryptedXml). The linters that ship it analyse ARM template JSON and
+# PowerShell scripts — they never verify, sign or decrypt XML, so the vulnerable code
+# paths are never loaded. Four of the five are DoS (CVE-2026-47302, CVE-2026-50525,
+# CVE-2026-50527, CVE-2026-50648) and one is a signature-verification bypass
+# (CVE-2026-47304) that requires the process to be validating an XML signature.
+# Remove once a PowerShell release bundles .NET >= 10.0.10.
+CVE-2026-47302
+CVE-2026-47304
+CVE-2026-50525
+CVE-2026-50527
+CVE-2026-50648
+# CVE-2026-62901 is a DoS in System.Net.WebSockets, shipped by the same bundled .NET
+# runtime: a crafted permessage-deflate message ends its DEFLATE stream with BFINAL=1
+# while leaving compressed bytes unconsumed, so the inflater stops making forward
+# progress and the WebSocket receive loop hangs (CVSS 7.5, availability only, E:U - no
+# known exploit). The vulnerable runtime 10.0.10 ships inside PowerShell 7.6.4 and the
+# fix is runtime 10.0.11, but PowerShell 7.6.5 (2026-08-14) is still built against .NET
+# SDK 10.0.302, which carries runtime 10.0.10 - so bumping the pin does not clear the
+# finding and there is no upgrade path today. arm-ttk analyses ARM template JSON and the
+# powershell linters analyse .ps1 scripts: none of them ever opens a WebSocket, so the
+# vulnerable receive loop is never entered. Remove once a PowerShell release bundles
+# .NET runtime >= 10.0.11.
+CVE-2026-62901
+# System.Security.Cryptography.Pkcs and System.Security.Cryptography.Xml 10.0.10 are still
+# bundled with PowerShell 7.6.7 (2026-10-13), the latest release: it moved the runtime to
+# 10.0.13 but kept these packages, fixed in 10.0.13, so there is no upgrade path today.
+# All four are denial of service, in CMS/PKCS (SignedCms, EnvelopedCms) and XML signature /
+# encryption (SignedXml, EncryptedXml) processing: arm-ttk analyses ARM template JSON and the
+# powershell linters analyse .ps1 scripts, none of them signs, verifies or decrypts CMS or
+# XML content, and a one-shot CI run has no availability to deny. Remove once a PowerShell
+# release bundles these packages >= 10.0.13.
+CVE-2026-84008
+CVE-2026-96958
+CVE-2026-96959
+CVE-2026-96960
+
+# --- Python deps (semgrep) ---
+# semgrep bundles the MCP Python SDK (mcp) for its experimental `semgrep mcp` server mode.
+# All three CVEs are in the MCP server transports: HTTP session auth (CVE-2026-52869),
+# experimental task handlers (CVE-2026-52870) and WebSocket Host/Origin validation
+# (CVE-2026-59950). MegaLinter runs semgrep as a one-shot `semgrep --config` CLI scan over
+# workspace source; it never starts semgrep's MCP server, so none of the vulnerable server
+# transport paths are ever invoked. Remove once semgrep bumps mcp to >= 1.28.1.
+CVE-2026-52869
+CVE-2026-52870
+CVE-2026-59950
+
+# --- Python deps (checkov) ---
+# CVE-2026-69244: heap out-of-bounds read in aiohttp's C HTTP parser while building
+# the error message for a malformed chunked response — a malicious or broken server
+# can crash the client process (availability impact only, CVSS 7.1). aiohttp sits in
+# checkov's venv, and checkov pins aiohttp<3.14.0 while the fix only exists in
+# 3.14.3, so there is no upgrade path today (MegaLinter's own aiohttp, used by the
+# server components, is already 3.14.3). checkov uses aiohttp solely as an HTTP
+# client towards its fixed policy/registry endpoints during a one-shot CLI scan of
+# workspace files; the worst case is that linter run crashing in its short-lived CI
+# container. Remove once checkov allows aiohttp >= 3.14.3.
+CVE-2026-69244
+
+# --- Go deps (protolint, terraform, terragrunt, tofu, tflint, grype, syft, trivy) ---
+# google.golang.org/grpc < 1.82.1 is statically linked into these Go binaries by
+# their upstream release builds; MegaLinter pins each tool at its latest release
+# (renovate-managed) and cannot rebuild them, so there is no upgrade path until
+# upstream ships a build with grpc >= 1.82.1. Every one of these linters runs as
+# a one-shot CLI over workspace files: none of them start a gRPC server or dial
+# an attacker-controlled gRPC endpoint, so the vulnerable transport code is never
+# reached. Remove once the pinned releases embed grpc >= 1.82.1.
+GHSA-hrxh-6v49-42gf
+
+# CVE-2026-84304 (GHSA-vp52-pcj8-j9qc, published 2026-09-01) is a heap-exhaustion DoS
+# in google.golang.org/grpc < 1.83.1: a peer that fragments a stream into millions of
+# 1-byte HTTP/2 DATA frames makes the receiver allocate per-fragment tracking
+# structures until it OOMs or panics. CVSS 4.0 scores it 8.7, but availability only
+# (AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H) - no confidentiality or integrity impact.
+# Five binaries in the image embed a vulnerable grpc from their upstream release build,
+# and every MegaLinter pin is already the newest release available:
+#  - protolint 0.57.0 -> grpc v1.79.1 (latest release; master still on v1.79.1)
+#  - tofu 1.12.6 -> grpc v1.79.3 (latest stable; main on v1.83.0, still vulnerable)
+#  - tflint 0.64.0 -> grpc v1.82.0 (latest release; master on v1.83.1, unreleased)
+#  - terraform 1.16.0, grype 0.117.0, syft 1.51.0, trivy 0.74.0 -> grpc v1.82.1
+#  - terragrunt from alpine/terragrunt:1.16.0 -> grpc v1.83.0
+# grype 0.118.0 and syft 1.51.1 are newer but still ship grpc v1.83.0, so no bump fixes
+# this today. None of these binaries listens on a gRPC socket: the scanners reach grpc
+# only through their OpenTelemetry OTLP exporter (client side, disabled by default), and
+# terraform, tofu and tflint speak grpc over a local pipe to plugin processes they spawn
+# themselves. The one path that genuinely enters the vulnerable receive code is
+# TERRAFORM_TOFU_VALIDATE, which runs `tofu init -backend=false` and then talks to the
+# provider plugins declared by the repository under analysis. The impact there is
+# bounded rather than absent: the worst case is that one linter process exhausting
+# memory inside its short-lived CI container, triggered by whoever declared the provider
+# in their own repository. No data exposure, and no long-lived service to take down.
+# Remove once the pinned releases embed grpc >= 1.83.1.
+CVE-2026-84304
+# CVE-2026-84445 (GHSA-2v4p-qf9q-27wj, published 2026-09-08): gRPC-Go servers created
+# with xds.NewGRPCServer() panic when a request carries neither `:authority` nor `Host`,
+# killing the server process (DoS). Fixed in grpc 1.82.2 / 1.83.2. The same eight
+# binaries embed an affected grpc (v1.79.1 to v1.83.0). Only terraform has a fixed
+# release (1.16.2, grpc v1.83.2), but the image takes terraform from the pinned
+# alpine/terragrunt tag; protolint 0.57.0, tofu 1.12.6, tflint 0.64.0, terragrunt,
+# grype 0.118.0, syft 1.51.1 and trivy 0.74.0 latest releases still embed an affected
+# grpc. The flaw is confined to xDS-enabled servers, and none of these projects imports
+# google.golang.org/grpc/xds, so the panicking interceptor is never installed.
+# Remove once the pinned releases embed grpc >= 1.82.2 / 1.83.2.
+CVE-2026-84445
+
+# --- Go x/text norm.Iter infinite loop (all Go-based linters + bundled scanners) ---
+# CVE-2026-56852: golang.org/x/text/unicode/norm's norm.Iter can spin forever on
+# input containing invalid UTF-8 bytes. CVSS 7.5 but availability-only
+# (AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H) - no confidentiality or integrity impact.
+# It is statically linked by upstream release builds into nine binaries in the
+# image: golangci-lint, betterleaks, editorconfig-checker, gitleaks, kubeconform,
+# protolint, revive, the terraform binary copied from alpine/terragrunt, and the
+# trivy scanner itself. Unlike the other Go entries above we do not claim the code
+# path is unreachable: linters do read workspace files that may contain invalid
+# UTF-8. The impact is bounded instead - every linter is a one-shot CLI in a
+# short-lived CI container, so the worst case is one linter burning CPU until the
+# job timeout kills it. There is no long-lived service to hang and no data exposure.
+# No upgrade path: MegaLinter already pins each of these at its latest upstream
+# release (renovate-managed) and cannot rebuild them; none embed x/text >= 0.39.0
+# yet. trivy's main branch is already on x/text v0.40.0, so its next release fixes
+# that copy. Remove once the pinned releases embed x/text >= 0.39.0.
+CVE-2026-56852
+
+# --- Python deps vendored by pip (pip seeded into /venvs/* by uv venv --seed) ---
+# Both entries come from pip's own CycloneDX SBOM of its vendored libraries,
+# pip/_vendor/bom.cdx.json, which pip 26.2 started shipping. Trivy imports it as
+# packages with no file path, which is why they surface under the aggregate
+# "Python (python-pkg)" target rather than a *.dist-info/METADATA path. They are
+# metadata only - the vulnerable code is not on disk:
+# - GHSA-6v7p-g79w-8964 (msgpack 1.1.2): the use-after-free / SEGV on Unpacker reuse
+#   was fixed in _unpacker.pyx and unpack_template.h, i.e. the compiled C extension.
+#   pip vendors only msgpack's pure-Python fallback.py; no _cmsgpack extension ships.
+# - CVE-2025-47273 (setuptools 70.3.0): the path traversal lives in
+#   setuptools/package_index.py (PackageIndex, the easy_install download path). pip
+#   vendors setuptools solely to obtain pkg_resources; pip/_vendor/ contains no
+#   setuptools package and no package_index.py at all. Every real setuptools in the
+#   image is 83.0.0.
+# No upgrade path either way: pip 26.2 is the latest release and still pins
+# msgpack==1.1.2 and setuptools==70.3.0 in src/pip/_vendor/vendor.txt.
+# Remove once pip revendors msgpack >= 1.2.1 / setuptools >= 78.1.1.
+GHSA-6v7p-g79w-8964
+CVE-2025-47273
+
+# --- Java deps (pmd, scalafix, salesforce code analyzer, npm-groovy-lint) ---
+# jline-remote-telnet is JLine's *telnet server* component, bundled transitively
+# by PMD and scalafix. MegaLinter runs both as batch CLIs and never starts JLine's
+# telnet daemon, so the listener code is never loaded.
+CVE-2026-56740
+CVE-2026-56741
+# netty is a network application framework pulled in transitively by Salesforce
+# Code Analyzer. The flagged artifacts are all server/protocol codecs — HTTP,
+# HAProxy, XML and the OCSP stapling handler. Code Analyzer runs as a local
+# static-analysis CLI: it serves no HTTP, terminates no TLS and parses no
+# attacker-supplied network frames, so none of these codecs are exercised.
+CVE-2026-55831
+CVE-2026-55833
+CVE-2026-55851
+CVE-2026-56745
+CVE-2026-56817
+CVE-2026-56819
+CVE-2026-56820
+CVE-2026-56821
+CVE-2026-56822
+CVE-2026-59901
+GHSA-v74w-7mr3-4qg3
+# CVE-2026-73507 (netty-codec-xml) and CVE-2026-59902 (netty-transport-sctp) are two
+# more of the same, found in salesforce/code-analyzer-sfge-engine/dist/java-lib/. They
+# sit in the XML protocol codec and the SCTP transport - a wire-protocol decoder and a
+# niche network transport. The Salesforce Graph Engine walks Apex source locally to
+# build a call graph; it opens no socket, speaks no SCTP and decodes no network XML
+# frames, so neither jar is ever loaded. @salesforce/plugin-code-analyzer 5.15.0, which
+# vendors them, is the latest release, so there is no upgrade path.
+CVE-2026-59902
+CVE-2026-73507
+# CVE-2026-75595 (GHSA-c4c3-7fpv-j4q5, CRITICAL) is an SNI-routing bypass in
+# netty-handler's SslClientHelloHandler: a fragmented TLS ClientHello makes a TLS
+# *server* fall back to its default SslContext, defeating deployments that enforce
+# mTLS only through per-SNI SslContext selection. Same jar folder and situation as
+# above: netty-handler 4.1.127.Final ships in
+# salesforce/code-analyzer-sfge-engine/dist/java-lib/, and code-analyzer-sfge-engine
+# 0.25.0 (shrinkwrapped by code-analyzer 5.16.0) is the latest release. The Graph
+# Engine terminates no TLS and accepts no inbound connection, so SslClientHelloHandler
+# is never instantiated. Remove once code-analyzer-sfge-engine bundles
+# netty-handler >= 4.1.137.Final.
+CVE-2026-75595
+# jackson-core is bundled by npm-groovy-lint and Salesforce Code Analyzer for
+# parsing their own configuration and report files, not untrusted network input.
+# Worst case is a parser DoS that aborts the linter container it runs in.
+GHSA-r7wm-3cxj-wff9
+
+# --- npm deps bundled inside linter images (gherkin-lint, salesforce code analyzer) ---
+# These live in the linters' own vendored node_modules, shipped by the upstream
+# releases MegaLinter pins; they are not MegaLinter's dependencies and cannot be
+# bumped without an upstream release. All are reached only while the linter parses
+# its own config/report data or the workspace sources it was asked to analyse, in
+# a short-lived one-shot CLI container:
+# - brace-expansion 1.1.14 and linkify-it: glob/link expansion DoS
+# - fast-uri, fast-xml-parser, js-yaml: parser DoS on crafted input
+#   (incl. js-yaml quadratic CPU in !!omap resolution, CVE-2026-59870, fixed in
+#   4.3.1 published 2026-07-31 — sf CLI and its plugins do not vendor it yet)
+# - axios: request-side issue in a client that only talks to Salesforce APIs
+# Remove once the pinned linter releases vendor the fixed versions.
+CVE-2026-13149
+CVE-2026-13676
+CVE-2026-16221
+CVE-2026-59869
+CVE-2026-59870
+CVE-2026-59887
+GHSA-5p4m-2wfm-xmqj
+GHSA-8r6m-32jq-jx6q
+GHSA-gcfj-64vw-6mp9
+# image-size 1.2.1 is pulled into /usr/local/share/sf/node_modules by sfdx-hardis ->
+# pptxgenjs@4.0.1 (latest, unmaintained since 2025-06), which declares it but never
+# require()s it: pptxgenjs sizes images via 'sizeof' (gitbrent/PptxGenJS#1474), and
+# sfdx-hardis does not import it either, so the vulnerable JXL/HEIF/ICNS parsers are
+# never loaded. No 1.x fix exists (fixed only in 2.0.3). Remove when pptxgenjs drops
+# or upgrades image-size, or sfdx-hardis replaces pptxgenjs.
+CVE-2025-71329
+CVE-2025-71330
+# CVE-2026-18446 is a host-confusion flaw in fast-uri's URI parsing: a crafted URL
+# can make the parsed host differ from what a browser/other parser would see, which
+# matters when fast-uri output feeds security decisions (SSRF allowlists, redirect
+# validation). @salesforce/cli (pinned 2.148.3) now shrinkwraps fast-uri 3.1.5, which
+# carries the fix, but @salesforce/plugin-code-analyzer (pinned 5.15.0, and 5.16.0
+# too) still shrinkwraps 3.1.4, so a vulnerable copy remains and there is no upgrade
+# path yet. At lint time sf runs as a local static-analysis CLI: fast-uri is reached
+# through ajv's JSON-schema validation of the CLI's own config and schema files, never
+# to parse attacker-controlled URLs for trust decisions. Remove once
+# @salesforce/plugin-code-analyzer shrinkwraps fast-uri >= 3.1.5.
+CVE-2026-18446
+# CVE-2026-75899, CVE-2026-75931, CVE-2026-75975 and CVE-2026-76172 (advisories
+# published 2026-09-02) are four more host-confusion / SSRF-shaped parsing flaws in
+# fast-uri, all fixed in 3.1.6. CVSS 7.5 but integrity only (C:N/I:H/A:N): they matter
+# when the parsed host feeds a security decision - an SSRF allowlist or a redirect
+# validation. Two vulnerable copies ship in the salesforce images, and both are frozen
+# by an upstream npm-shrinkwrap.json, which npm applies to that dependency's whole
+# subtree, so no install-time resolution can lift them:
+#  - fast-uri 3.1.5, shrinkwrapped by @salesforce/cli (pinned 2.148.3; the newest sf
+#    release, 2.151.6, still pins 3.1.5)
+#  - fast-uri 3.1.4, shrinkwrapped by @salesforce/plugin-code-analyzer (pinned 5.15.0;
+#    5.16.0 still pins 3.1.4)
+# In both trees the only package requiring fast-uri is ajv 8.20.0, with range ^3.0.1,
+# which uses it to resolve the JSON-Schema $id/$ref of the CLI's own config and schema
+# files. ajv fetches no URL, and no linter hands an attacker-controlled URL to fast-uri
+# for a trust decision: sf and sfdx-hardis only ever dial the Salesforce endpoints of
+# the org they are authenticated against, through axios/undici and not through fast-uri.
+# Remove once @salesforce/cli and @salesforce/plugin-code-analyzer shrinkwrap
+# fast-uri >= 3.1.6.
+CVE-2026-75899
+CVE-2026-75931
+CVE-2026-75975
+CVE-2026-76172
+# CVE-2026-84375 (GHSA-2883-xcg3-v3hh) is a CPU-exhaustion DoS in js-yaml merge keys:
+# maxTotalMergeKeys does not count empty mappings, so merging a long sequence of `{}`
+# many times costs O(N*K) CPU. Fixed in 4.3.2 / 3.15.2. sfdx-hardis 8.7.1 pins 4.3.2,
+# but @cparra/apexdocs 3.24.2 (pins js-yaml 4.1.1 exactly) and
+# @salesforce/plugin-code-analyzer 5.16.0 (shrinkwraps 4.3.1) are both the latest
+# releases, so their copies have no upgrade path. Availability only: the worst case is
+# one CPU-bound process in a short-lived CI container, with no data exposure.
+# Remove once apexdocs and code-analyzer depend on js-yaml >= 4.3.2.
+CVE-2026-84375
+# CVE-2026-69192 (ip-address) and CVE-2026-13697 (undici) live in the same
+# @salesforce/cli vendored node_modules (/usr/local/share/sf) of the standalone
+# salesforce-code-analyzer images, with the same no-upgrade-path situation (sf
+# 2.145.6 is the latest release). ip-address is an IP parsing flaw only reachable
+# through sf's proxy-agent chain when a user configures their own outbound proxy;
+# undici's cache-interceptor issue requires a malicious server response, but at
+# lint time sf/code-analyzer runs fully local static analysis and only ever talks
+# to Salesforce endpoints. Remove once @salesforce/cli bundles ip-address >= 10.3.1
+# and undici >= 7.29.0.
+CVE-2026-69192
+CVE-2026-13697
+# CVE-2026-73566 is a node-tar DoS: a crafted archive with a pathological long path
+# drives quadratic work in the path parser, hanging the process (availability only).
+# The vulnerable tar 7.5.19 is vendored in the Salesforce CLI's own node_modules.
+# node-tar is exercised when sf EXTRACTS an archive, which happens while installing
+# plugins at Docker build time from the npm registry - not at lint time, when
+# code-analyzer only reads workspace sources. A hostile .tar committed to a repository
+# is never handed to sf's extractor.
+# Remove once the pinned @salesforce/cli release vendors tar >= 7.5.21.
+CVE-2026-73566
+# Five more advisories in the Salesforce CLI's vendored node_modules. @salesforce/cli
+# 2.153.5, the latest release, still shrinkwraps basic-ftp 5.3.1, fast-uri 3.1.5,
+# source-map-js 1.2.1 and undici 6.28.0 / 7.29.0 / 8.9.0, so there is no upgrade path.
+# - CVE-2026-102990 (basic-ftp): DoS while parsing a crafted Unix directory listing sent
+#   by an FTP server. basic-ftp is only reached through sf's proxy-agent chain for an
+#   ftp:// PAC/proxy URL the user would configure themselves; nothing lists FTP folders
+#   at lint time.
+# - CVE-2026-84292 (fast-uri): authority injection when SERIALIZING a URI object with an
+#   unvalidated port. fast-uri is ajv's URI resolver, used to validate sf's own JSON
+#   schemas; no URI is built from workspace content.
+# - CVE-2026-93749 (source-map-js): DoS on a malformed indexed source map. Availability
+#   only, bounded to one linter crashing in its short-lived CI container.
+# - CVE-2026-19534 (undici): DoS when a WebSocket server answers with an unrequested
+#   subprotocol. code-analyzer opens no WebSocket.
+# - CVE-2026-84961 (undici): BalancedPool drops its `connect` options, so a custom TLS
+#   configuration is not applied to the pooled connections. Only code that builds a
+#   BalancedPool is affected; @jsforce/jsforce-node 3.10.24, which carries the flagged
+#   undici 8.9.0 and performs the org calls (ApexGuru), contains no BalancedPool usage.
+# Remove once the pinned @salesforce/cli release vendors basic-ftp >= 6.2.1,
+# fast-uri >= 3.1.7, source-map-js >= 1.2.2 and undici >= 6.28.1 / 7.29.1 / 8.10.2.
+CVE-2026-102990
+CVE-2026-84292
+CVE-2026-93749
+CVE-2026-19534
+CVE-2026-84961
+# CVE-2026-68494 (jackson-core 2.15.2) and CVE-2026-75140 (jsoup 1.22.2) are two more
+# jars shipped by @salesforce/plugin-code-analyzer 5.16.0, the latest release. Both are
+# parser DoS: jackson-core's async (non-blocking) JSON parser, which the engines do not
+# use to read their own config/report files, and jsoup on deeply nested XML. jsoup can
+# be fed workspace files, so this one is not claimed unreachable: the worst case is the
+# linter crashing in its CI container on a file committed to the analysed repository.
+# Remove once code-analyzer bundles jackson-core >= 2.18.8 and jsoup >= 1.23.2.
+CVE-2026-68494
+CVE-2026-75140
+# CVE-2026-71556 is a symlink-follow flaw in go-git worktree WRITE operations: an
+# attacker who plants a symlink in a worktree can make the application overwrite
+# files (e.g. .git/config) when it writes through that path. The vulnerable
+# go-git v5.19.1 is vendored inside the trivy, grype and syft binaries themselves;
+# their latest upstream releases (trivy 0.73.0, grype 0.116.1, syft 1.50.0) all
+# predate the go-git 5.19.2 fix, so there is no upgrade path yet. MegaLinter only
+# runs these tools on the local workspace (fs/dir scans): they never perform
+# go-git worktree writes on attacker-controlled repositories, so the vulnerable
+# path is unreachable. Remove once trivy/grype/syft ship releases built with
+# go-git >= 5.19.2.
+CVE-2026-71556
+
+# --- npm DoS advisories, October 2026 (Salesforce CLI tree, /usr/local/share/sf + /node-deps) ---
+# Three availability-only advisories in transitive npm packages that the pinned linters
+# vendor through upstream npm-shrinkwrap.json files or exact pins, so no install-time
+# resolution can lift them. All run in a one-shot CLI container on local workspace files.
+# - CVE-2026-109869 (undici < 6.29.1 / 7.30.1 / 8.12.2): a malicious HTTP server answers
+#   with an excessive number of content encodings then closes the connection, crashing the
+#   client. Flagged copies: @salesforce/cli 2.153.5 shrinkwraps undici 6.28.0 (bundled npm,
+#   node-gyp), 7.29.0 and 8.9.0 (@jsforce/jsforce-node); @salesforce/plugin-code-analyzer
+#   5.16.0 (latest) shrinkwraps 7.29.0; sfdx-hardis 8.16.0 pins 8.11.2. Even the newest
+#   @salesforce/cli (2.155.7) still ships 6.28.0, 7.30.0 and 8.11.2, so there is no upgrade
+#   path. sf / code-analyzer / sfdx-hardis only ever connect to the Salesforce org the user
+#   authenticated against (and npm's registry at image build time), never to an
+#   attacker-chosen server; worst case is one crashed linter run.
+# - CVE-2023-54404 (zod < 4.6.6): validating a huge array of invalid items with an
+#   unbounded array schema allocates one issue object per element (memory DoS). Flagged
+#   copies: zod 4.4.3 (@salesforce/cli 2.153.5 and plugin-code-analyzer 5.16.0 shrinkwraps)
+#   and 3.25.76 (code-analyzer -> retire, and sfdx-hardis -> puppeteer-core -> chromium-bidi).
+#   zod validates the tools' own config / protocol messages, not attacker-supplied arrays
+#   of arbitrary size; worst case is one OOM-killed linter process.
+# - CVE-2026-111759 (markdown-it < 14.3.2 / 15.0.2, flagged 12.3.2): quadratic time in the
+#   smartquotes rule, reachable ONLY when the `typographer: true` option is enabled, on
+#   crafted Markdown. Trivy reports this copy under the aggregate "Node.js" target without
+#   a file path; no linter MegaLinter runs renders workspace Markdown with typographer
+#   enabled, and the worst case is a CPU-bound CI step.
+# Remove once @salesforce/cli, @salesforce/plugin-code-analyzer and sfdx-hardis ship
+# undici >= 6.29.1 / 7.30.1 / 8.12.2 and zod >= 4.6.6 (sfdx-hardis 8.20.0 already pins
+# undici 8.12.2), and the markdown-it 12.3.2 copy is upgraded.
+CVE-2026-109869
+CVE-2023-54404
+CVE-2026-111759
+
+# --- Dockerfile misconfigurations (REPOSITORY_TRIVY misconfig scan) ---
+# These are trivy's own Dockerfile checks fired against MegaLinter's generated
+# Dockerfiles — the images that RUN the linters. They intentionally run as root
+# (DS-0002), install tools with both curl and wget (DS-0014), don't pin every
+# base image tag (DS-0001), expose no service but trip port/HEALTHCHECK/WORKDIR
+# style checks (DS-0004/DS-0013/DS-0026). None are a security risk for a
+# short-lived CI linter-runner container, and hadolint already lints these
+# Dockerfiles for real issues. Both the AVD-DS-* and short DS-* ids are listed
+# so the ignore matches regardless of the trivy id form. Remove if MegaLinter
+# ever ships rootless images.
+AVD-DS-0001
+DS-0001
+AVD-DS-0002
+DS-0002
+AVD-DS-0004
+DS-0004
+AVD-DS-0013
+DS-0013
+AVD-DS-0014
+DS-0014
+AVD-DS-0026
+DS-0026
+
+# --- OpenTofu binary (TERRAFORM_TOFU_FMT) ---
+# CVE-2026-39883 (GHSA-hfvc-g4fc-pqhx) is a PATH hijacking flaw in
+# go.opentelemetry.io/otel/sdk <= 1.42.0: the host-ID resource detector runs
+# `kenv -q smbios.system.uuid` as a bare command name, so a local attacker owning an
+# earlier $PATH entry gets code execution. CVSS is AV:L/PR:L - a local escalation
+# primitive, not remote code execution. The SDK is vendored in the OpenTofu binary
+# copied from ghcr.io/opentofu/opentofu:1.12.6-minimal, the latest release, and
+# MegaLinter cannot rebuild it against otel/sdk 1.43.0. Unreachable here for three
+# independent reasons:
+#  - Build tags: host_id_bsd.go is `dragonfly || freebsd || netbsd || openbsd ||
+#    solaris`, and host_id_exec.go which defines execCommand has no `linux` tag, so
+#    the exec.Command call site is not compiled into MegaLinter's linux/amd64 and
+#    linux/arm64 images. The linux reader only reads /etc/machine-id. Verified on the
+#    shipped binary: the `smbios.system.uuid` argument string is absent, while the
+#    linux reader's `machine-id` is present.
+#  - OpenTofu builds its OTel resource with resource.WithHost(), never
+#    resource.WithHostID(), so the vulnerable detector is in no detector set on any OS.
+#  - OpenTofu only initializes OpenTelemetry when OTEL_TRACES_EXPORTER=otlp, and
+#    MegaLinter runs tofu only as a local formatter (`tofu fmt`), setting no OTEL_ vars.
+# Remove once an OpenTofu release ships otel/sdk >= 1.43.0.
+CVE-2026-39883
+
+# --- OpenTofu binary, oras-go symlink extraction (TERRAFORM_TOFU_FMT / TOFU_VALIDATE) ---
+# CVE-2026-85731 is an arbitrary file write in oras.land/oras-go/v2 < 2.6.2: file.Store's
+# tar extraction follows a symlink chain inside a pulled OCI artifact, letting a malicious
+# artifact write outside the destination directory. Fixed in oras-go 2.6.2. It is flagged
+# against usr/bin/tofu, the OpenTofu binary copied from
+# ghcr.io/opentofu/opentofu:1.12.6-minimal, the latest stable release, which still vendors
+# oras-go 2.6.1 - the fix ships only in the unreleased v1.13.0-rc1/beta1, so there is no
+# upgrade path today. OpenTofu vendors oras-go for OCI provider-mirror and module-source
+# support (internal/getproviders/oci_registry_mirror_source.go,
+# internal/getmodules/oci_getter.go), reachable only when the analyzed repository declares
+# an OCI registry as a provider or module source, during `tofu init -backend=false` in
+# TERRAFORM_TOFU_VALIDATE; `tofu fmt` never runs init. Same bounded-impact reasoning as
+# CVE-2026-84304 above, on the same binary.
+# Remove once a stable OpenTofu release embeds oras-go >= 2.6.2.
+CVE-2026-85731
+
+# --- Go x/crypto/ssh source-address bypass (vale, betterleaks, tflint, tofu) ---
+# CVE-2026-56854 (GO-2026-6303) extends the CVE-2026-46595 fix above: the
+# source-address critical option in the Permissions returned by an auth callback was
+# only enforced on the PublicKeyCallback / VerifiedPublicKeyCallback paths, so a
+# restriction set by PasswordCallback, KeyboardInteractiveCallback,
+# NoClientAuthCallback or GSSAPIWithMICConfig.AllowLogin was silently ignored. The Go
+# vuln DB lists a single affected symbol, ssh.NewServerConn: this is a SERVER-side
+# authorization bypass, reachable only by an application that terminates SSH itself and
+# uses source-address as an authz control. NVD scores it 7.5 HIGH
+# (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N, confidentiality only), and CISA's SSVC record
+# says exploitation=none; trivy's CRITICAL rating is a vendor rating, not NVD's.
+# No binary in the image runs an SSH server, and for two of the four the vulnerable
+# package is not even linked:
+#  - vale reaches x/crypto only through Masterminds/sprig, which imports exactly
+#    bcrypt and scrypt; there is no crypto/ssh reference anywhere in the vale tree.
+#  - betterleaks is the same shape through go-sprout/sprout (bcrypt + scrypt only).
+#  - tflint links x/crypto/ssh for a single call, ssh.ParseRawPrivateKey in the HCL
+#    rsadecrypt function, plus x/crypto/openpgp for plugin release signatures. No
+#    ServerConfig, no handshake, no listener.
+#  - tofu links x/crypto/ssh through its remote-exec/file provisioner communicator,
+#    which is client-only (ssh.NewClientConn, ssh.Dial, ssh.ClientConfig) and runs only
+#    during `apply`. MegaLinter runs tofu as `tofu fmt` and `tofu validate
+#    -backend=false`, so no communicator is ever built.
+# No upgrade path for these four: vale v3.19.0 and its v3 branch still carry x/crypto
+# v0.52.0, betterleaks v1.8.1 and main carry v0.53.0, tflint 0.64.0 is the latest
+# release and carries v0.53.0 (its master branch is already on v0.55.0, so the next
+# release fixes that copy), and OpenTofu's stable v1.12 branch is still on v0.52.0
+# (only main and 1.13.0-beta1 carry v0.55.0). The terragrunt and terraform binaries had
+# a real fix and were upgraded instead, via alpine/terragrunt 1.16.0 (terragrunt v1.1.4
+# and terraform 1.16.0, both on x/crypto >= 0.55.0).
+# Remove once vale, betterleaks, tflint and OpenTofu ship releases built with
+# x/crypto >= 0.55.0.
+CVE-2026-56854
+
+# --- urllib3 vendored in pip (all images) ---
+# pip 26.2.1, the latest pip release, vendors urllib3 2.7.0 (pip/_vendor/urllib3). The urllib3
+# installed for MegaLinter itself is already on the fixed 2.8.0: only pip's private copy is
+# flagged, and it can not be upgraded independently of pip.
+# CVE-2026-97687: target-server TLS settings leak onto the HTTPS proxy connection when an
+# application configures proxy_ssl_context / use_forwarding_for_https together with distinct
+# target TLS settings. pip does not configure HTTPS forwarding nor per-target TLS identities.
+# CVE-2026-97689: unbounded memory allocation when a malicious server sends an unterminated
+# chunk-size line. Availability only.
+# pip is used while building the images, and at runtime only if the user explicitly runs it
+# in a pre/post command, against the package index they chose themselves.
+# These ids also cover the urllib3 used by MegaLinter (2.8.0, fixed): keep it >= 2.8.0.
+# Remove once pip vendors urllib3 >= 2.8.0.
+CVE-2026-97687
+CVE-2026-97689
+
+# --- npm braces (mega-linter-runner/yarn.lock) ---
+# CVE-2026-93687 is a stack-exhaustion DoS in braces' recursive AST walkers: a deeply nested
+# brace pattern terminates the Node process with an uncaught RangeError. Availability only.
+# mega-linter-runner only reaches braces through micromatch (fast-glob / globby), expanding
+# glob patterns taken from its own code and from the user's local paths - never from network
+# traffic or any other attacker-controlled source - in a one-shot CLI.
+# No upgrade path today: the advisory covers every release up to 3.0.3, which is the latest.
+# Remove once a patched braces release ships.
+CVE-2026-93687
+
+# --- npm http-cache-semantics (mega-linter-runner/yarn.lock) ---
+# CVE-2026-93748 lets a client using a large max-stale directive read another user's response
+# from a SHARED HTTP cache. mega-linter-runner only reaches http-cache-semantics through
+# make-fetch-happen (npm-registry-fetch, sigstore, tuf-js), whose cache is the local on-disk
+# npm cache of the single user running the CLI: there is no shared cache and no other user
+# whose responses could be disclosed.
+# No upgrade path today: the advisory covers every release up to 4.2.0, which is the latest.
+# Remove once a patched http-cache-semantics release ships.
+CVE-2026-93748
+
+# --- npm axios (npm-groovy-lint) ---
+# npm-groovy-lint 18.0.0, its latest release, pins axios 1.18.1 (fixed in 1.20.0).
+# npm-groovy-lint uses axios for one thing only: plain HTTP/1.1 calls from its CLI to the
+# CodeNarc server it spawns itself on 127.0.0.1 (lib/codenarc-caller.js). None of the
+# vulnerable paths is entered:
+#  - CVE-2026-101898, CVE-2026-101901: HTTP/2 adapter only (httpVersion: 2 is never set).
+#  - CVE-2026-101907: fetch adapter with maxRedirects: 0 (the default Node http adapter is
+#    used, and the local server never redirects).
+#  - CVE-2026-101903: ReDoS on an attacker-controlled data: URL (only the fixed local
+#    http://127.0.0.1 URL is requested).
+#  - CVE-2026-101906: ReDoS on a crafted redirect Location (same: no redirect from the
+#    local CodeNarc server).
+#  - CVE-2026-101905, CVE-2026-101909: prototype-pollution gadgets that need a separate
+#    prototype-pollution flaw in the same process, fed by attacker-controlled input.
+# Remove once npm-groovy-lint ships a release depending on axios >= 1.20.0.
+CVE-2026-101898
+CVE-2026-101901
+CVE-2026-101903
+CVE-2026-101905
+CVE-2026-101906
+CVE-2026-101907
+CVE-2026-101909
+
+# --- Java jackson (npm-groovy-lint) ---
+# npm-groovy-lint 18.0.0, its latest release, bundles jackson-core and jackson-databind
+# 2.22.0 with CodeNarc (fixed in 2.22.3). All five are parser / deserializer DoS flaws
+# (ReDoS on stringified numbers, unbounded error-token buffer, unbounded Duration parsing,
+# type id cache growth, quadratic forward-reference completion). Jackson is used there to
+# read the linter's own configuration and the requests sent by its own CLI on 127.0.0.1,
+# not untrusted network input. Worst case is a DoS aborting the one-shot linter container.
+# Remove once npm-groovy-lint bundles jackson >= 2.22.3.
+CVE-2026-89407
+CVE-2026-89425
+CVE-2026-68497
+CVE-2026-91776
+CVE-2026-91777
+
+# --- npm brace-expansion (gherkin-lint) ---
+# Two more stack-exhaustion DoS in brace-expansion (parseCommaParts recursion, nested brace
+# groups), same context as CVE-2026-14257 / CVE-2026-69152 above: brace-expansion 1.1.14 is
+# resolved through gherkin-lint's glob@7 / minimatch@3 chain and only expands glob patterns
+# coming from the repository's own configuration, so the worst case remains a repo owner
+# DoS-ing their own one-shot CI job. gherkin-lint 4.2.4 (2023) is its latest release.
+# Remove once the bundled linters' dependency trees resolve brace-expansion >= 1.1.20.
+CVE-2026-102276
+CVE-2026-102278
+
+# --- Go golang.org/x/text (betterleaks, kubeconform, revive, tflint, tofu) ---
+# CVE-2026-56851 is an out-of-bounds slice panic in the precis Nickname profile, fixed in
+# x/text 0.41.0. betterleaks v1.9.0, kubeconform v0.8.0, revive v1.17.1 and tflint v0.64.0
+# (their latest releases) still embed 0.37.0 to 0.39.0, and none of the five tools imports
+# x/text/secure/precis: the panic is only reachable by code normalizing user nicknames,
+# which one-shot static analysis CLIs never do. Worst case is a crash of a single linter run.
+# Remove once these tools release builds with golang.org/x/text >= 0.41.0 (tflint master
+# already has 0.43.0, opentofu 1.13.1 has 0.41.0).
+CVE-2026-56851
+
+# --- Go klauspost/compress S2 dictionary overflow (betterleaks) ---
+# CVE-2026-63209 is a signed integer overflow in github.com/klauspost/compress/s2 NewDict()
+# (>= 1.16.0, < 1.18.7): a crafted dictionary passes the repeat-index check, then
+# Dict.Encode() reads out of bounds and the process crashes (SIGSEGV). Availability-only.
+# Exploitation needs an application that builds an S2 *encoder* from an attacker-supplied
+# dictionary; a secret scanner only reads and decompresses workspace content, it never
+# compresses with a caller-provided S2 dictionary. Worst case is one crashed one-shot CLI.
+# tflint (0.65.0) and tofu (1.13.2) were upgraded past the fix; betterleaks v1.9.0, the
+# latest release, still embeds klauspost/compress 1.18.6.
+# Remove once betterleaks ships a release built with klauspost/compress >= 1.18.7.
+CVE-2026-63209
+
+# --- Go stdlib crypto/x509 eMudhra intermediates denylist (many Go linters) ---
+# CVE-2026-111943 (GO-2026-6809): Go 1.26.10 / 1.27.3 hard-deny 8 eMudhra intermediates
+# under "emSign ECC Root CA - G3" whose private keys were found to be weak. Older Go builds
+# still accept them in Certificate.Verify. Exploitation needs an attacker who has recovered
+# one of those keys AND sits on the CI network path.
+# Upgraded past the fix: terraform/terragrunt (alpine/terragrunt 1.17.0), tflint 0.65.0,
+# tofu 1.13.2, trivy/trivy-sbom 0.76.1, revive (golang 1.27.3 builder).
+# No network TLS at lint time (not reachable): golangci-lint, vale (no `vale sync`),
+# actionlint, editorconfig-checker, ls-lint, protolint, shfmt (+ snakefmt's copy),
+# betterleaks (TLS only with --validate, not passed by default).
+# Reachable, accepted risk until upstream ships rebuilds: grype (vuln DB download from
+# grype.anchore.io), syft (update check), kubeconform (schema download over HTTPS).
+# Remove once grype, syft, kubeconform and the binaries above ship Go >= 1.26.10 builds.
+CVE-2026-111943
+
+# --- Image-wide advisories, late October 2026 (blocked every Renovate PR's DEV scan) ---
+# - CVE-2026-56857 (Go stdlib os.Root, CRITICAL, fixed in Go 1.26.9 / 1.27.2): Root.Mkdir /
+#   Root.MkdirAll can create a directory outside the root when the last path component is a
+#   Windows junction. Windows-only: junctions do not exist on Linux, and every MegaLinter image
+#   is Linux (amd64/arm64), so the vulnerable code path is never reached. Flagged in golangci-lint, vale, actionlint, betterleaks, editorconfig-checker,
+#   kubeconform, protolint, shfmt (+ snakefmt's copy), grype and syft.
+# - CVE-2026-116587 (go-jose/v4 < 4.1.6): CPU DoS when parsing a JWK holding a crafted RSA key.
+#   Flagged in terraform, terragrunt, tflint, tofu (v4.1.4) and grype, syft, trivy (v4.1.5).
+#   These tools only parse JWKs from OIDC/registry auth they initiate themselves, never from
+#   workspace files; worst case is one CPU-bound CI step. trivy 0.76.1 is the latest release.
+# - CVE-2026-102554 (guava < 33.7.2): uncontrolled allocation during Java *native
+#   deserialization* of CompactHashMap/CompactHashSet/MapMakerInternalMap. Flagged copies
+#   33.4.8, 33.6.0 and 33.7.1 (pmd, salesforce code analyzer, npm-groovy-lint). None of these
+#   CLIs deserializes Java object streams from the workspace or the network; memory DoS only.
+# - CVE-2026-87018 (undici): uncaught assertion when a TLS 1.2 server renegotiates with a
+#   different certificate; a crash of one linter run, and only against a malicious server.
+# - CVE-2026-109829 (undici): shared-cache poisoning, reachable only with an originless Agent
+#   composing compose(redirect(), cache()) with type 'shared'. No bundled tool configures the
+#   undici cache interceptor that way.
+# - CVE-2026-109383 (undici): a custom tls.checkServerIdentity callback passed to Agent is
+#   dropped. Node's default hostname and chain validation still apply; only extra pinning
+#   written by the caller is lost. The Salesforce tools do not set checkServerIdentity.
+#   undici copies: @salesforce/cli 2.155.7 (6.28.0, 7.30.0, 8.11.2), plugin-code-analyzer
+#   5.16.0 (latest, 7.29.0). sfdx-hardis was upgraded to 8.20.1, which pins undici 8.12.2.
+# - CVE-2026-114613 (msgpack < 1.2.3): memory leak in the _cmsgpack *C extension*. The 1.1.2
+#   copy is pip's vendored SBOM entry (see "Python deps vendored by pip" above): pip ships only
+#   msgpack's pure-Python fallback, which the advisory states is not affected.
+# Remove once the Go tools ship builds with go-jose >= 4.1.6, guava >= 33.7.2 reaches pmd /
+# code analyzer / npm-groovy-lint, @salesforce/cli + plugin-code-analyzer ship undici
+# >= 6.29.1 / 7.30.1 / 8.12.2, and pip revendors msgpack >= 1.2.3. CVE-2026-56857 can stay
+# until the Go binaries are rebuilt with Go >= 1.26.9 (not exploitable on Linux regardless).
+CVE-2026-56857
+CVE-2026-116587
+CVE-2026-102554
+CVE-2026-87018
+CVE-2026-109829
+CVE-2026-109383
+CVE-2026-114613
+
+# --- npm marked 2.1.3 (Salesforce CLI -> @salesforce/plugin-info -> marked-terminal) ---
+# CVE-2022-21680 / CVE-2022-21681: ReDoS in marked's block.def and inline.reflinkSearch
+# regexes on crafted Markdown. @salesforce/cli >= 2.156 ships @salesforce/plugin-info 4.0.18,
+# whose marked-terminal 4.2.0 peer-depends on marked ^1 || ^2, so npm now installs marked
+# 2.1.3 for it (older CLIs resolved an out-of-range 4.3.0). marked-terminal only renders
+# Salesforce's own release notes for `sf info releasenotes display`, which no MegaLinter
+# linter calls; workspace Markdown never reaches it. Worst case is a CPU-bound CI step.
+# Remove once @salesforce/plugin-info drops marked-terminal 4.x or moves to marked >= 4.0.10.
 CVE-2022-21680
 CVE-2022-21681
-CVE-2022-22822
-CVE-2022-22823
-CVE-2022-22824
-CVE-2022-22825
-CVE-2022-22826
-CVE-2022-22827
-CVE-2022-23524
-CVE-2022-23525
-CVE-2022-23526
-CVE-2022-23529
-CVE-2022-23639
-CVE-2022-23648
-CVE-2022-23852
-CVE-2022-23990
-CVE-2022-24433
-CVE-2022-24713
-CVE-2022-25235
-CVE-2022-25236
-CVE-2022-25314
-CVE-2022-25315
-CVE-2022-25647
-CVE-2022-25857
-CVE-2022-25881
-CVE-2022-25883
-CVE-2022-26945
-CVE-2022-27191
-CVE-2022-27664
-CVE-2022-28391
-CVE-2022-28946
-CVE-2022-28948
-CVE-2022-29458
-CVE-2022-30065
-CVE-2022-30321
-CVE-2022-30322
-CVE-2022-30323
-CVE-2022-3171
-CVE-2022-32149
-CVE-2022-33082
-CVE-2022-33980
-CVE-2022-3509
-CVE-2022-3517
-CVE-2022-36067
-CVE-2022-36085
-CVE-2022-36944
-CVE-2022-37434
-CVE-2022-37616
-CVE-2022-38013
-CVE-2022-39286
-CVE-2022-39353
-CVE-2022-40674
-CVE-2022-40897
-CVE-2022-40898
-CVE-2022-41032
-CVE-2022-41721
-CVE-2022-41723
-CVE-2022-41881
-CVE-2022-42003
-CVE-2022-42004
-CVE-2022-42898
-CVE-2022-42889
-CVE-2022-43680
-CVE-2022-46175
-CVE-2023-0286
-CVE-2023-0842
-CVE-2023-2253
-CVE-2023-2650
-CVE-2023-26115
-CVE-2023-28840
-CVE-2023-2976
-CVE-2023-29017
-CVE-2023-29199
-CVE-2023-29331
-CVE-2023-29337
-CVE-2023-29491
-CVE-2023-30547
-CVE-2023-30551
-CVE-2023-32309
-CVE-2023-32314
-CVE-2023-33170
-CVE-2023-34104
-CVE-2023-36414
-CVE-2023-36665
-CVE-2023-39325
-CVE-2023-4759
-CVE-2023-43646
-CVE-2023-45133
-DS001
-DS002
-DS003
-DS004
-DS013
-DS014
-DS026
-GHSA-5crp-9r3c-p9vr
-GHSA-8x6c-cv3v-vp6g
-GHSA-m425-mq94-257g
+# tar 7.5.24 in mega-linter-runner/yarn.lock: 19 node-tar advisories (symlink and PAX
+# header escapes, extraction hangs and memory exhaustion) that all need tar to EXTRACT or
+# PARSE a crafted archive. Not exploitable here: tar is reached only through @npmcli/arborist
+# and pacote (yeoman-environment installing generator packages from npm) and node-gyp
+# (native addon builds). mega-linter-runner runs only the generators bundled in its own
+# package, so it never downloads, extracts nor builds a package at runtime.
+# The fixes ship only in tar 8, a rewrite without callbacks and Node.js streams, which pacote
+# and node-gyp (tar ^7) do not support. Remove once they depend on tar >= 8.
+CVE-2026-140252
+CVE-2026-140250
+CVE-2026-140249
+CVE-2026-140248
+CVE-2026-140241
+CVE-2026-140240
+CVE-2026-140251
+CVE-2026-140231
+CVE-2026-140239
+CVE-2026-140247
+CVE-2026-140246
+CVE-2026-140245
+CVE-2026-140244
+CVE-2026-140238
+CVE-2026-140237
+CVE-2026-140236
+CVE-2026-140235
+CVE-2026-140234
+CVE-2026-140230
+
+# --- Salesforce Code Analyzer and Salesforce CLI npm dependencies, December 2026 ---
+# @salesforce/plugin-code-analyzer 5.17.0 (latest) locks these versions in its
+# npm-shrinkwrap.json, so they can not be upgraded from MegaLinter.
+# cross-spawn 7.0.6: command and argument injection on Windows only (batch files,
+# backslashes before a double quote). The image is Linux: the vulnerable code
+# path is never used.
+CVE-2026-137199
+CVE-2026-137198
+# ws 8.21.1: memory exhaustion of a WebSocket peer flooded with pings. Code
+# Analyzer is only a client of the user's own Salesforce org (ApexGuru engine),
+# never a server reachable by an attacker.
+CVE-2026-140009
+# tar 7.5.22 bundled in npm 11.21.3, a dependency of @salesforce/cli
+# (@oclif/plugin-plugins, @salesforce/plugin-trust require npm ^11.21.0, and
+# every npm 11 release bundles tar 7.5.22). A PAX size of Infinity drops an
+# entry: this npm only extracts registry tarballs with verified integrity while
+# the image is built. Remove when npm 11 bundles tar >= 7.5.24.
+CVE-2026-140242
+# unzipper 0.10.14 (CVE-2026-59972, GHSA-2756-j7rr-9464) in the sf plugins
+# folder, pulled by exceljs 4.4.0 (latest, requires unzipper ^0.10.11) that
+# sfdx-hardis pins. Zip Slip when unzipper EXTRACTS an archive to disk: exceljs
+# only calls unzipper.Parse to read xlsx entries in memory, and never writes
+# them to the filesystem. Remove when exceljs depends on unzipper >= 0.12.4.
+CVE-2026-59972
+# tar 7.5.22 / 7.5.24 (CVE-2026-140229, GHSA-9239-v992-p74f): memory exhaustion
+# when extracting a crafted archive. Fixed only in tar 8 (major), and every
+# parent still requires tar ^7: node-gyp 13.1.0 and pacote 22.0.2 (pulled by
+# fly-import in mega-linter-runner), npm 11 in @salesforce/cli. They only
+# extract npm registry tarballs with verified integrity, in a one-shot process:
+# a denial of service of the run itself, not reachable by an attacker. Remove
+# when node-gyp, pacote and npm accept tar 8.
+CVE-2026-140229
+# tar 7.5.24 (CVE-2026-140118, GHSA-343g-5v7x-x325 and CVE-2026-140119,
+# GHSA-5qxq-cgm8-6j7r): out-of-memory denial of service when extracting a crafted
+# archive whose symlinks have a deep or uncapped linkpath. Fixed only in tar 8
+# (major), and every parent still requires tar ^7: node-gyp and pacote (pulled by
+# fly-import in mega-linter-runner), npm 11 in @salesforce/cli. They only extract
+# npm registry tarballs with verified integrity, at worst a denial of service of
+# the run itself. Remove when node-gyp, pacote and npm accept tar 8.
+CVE-2026-140118
+CVE-2026-140119
+# cross-spawn 7.0.6 (CVE-2026-137197, GHSA-w3gc-668g-rf8f) in node-deps and the
+# Salesforce CLI: command injection on Windows only (batch file detection
+# bypass). The image is Linux: the vulnerable code path is never used.
+CVE-2026-137197
+# websocket-driver 0.8.2 (CVE-2026-144302, CVE-2026-144303) in the Salesforce
+# CLI: crash or memory exhaustion of a WebSocket SERVER. The CLI is only a
+# client of the user's own Salesforce org, never a server reachable by an
+# attacker. Remove when @salesforce/cli ships websocket-driver >= 0.8.3.
+CVE-2026-144302
+CVE-2026-144303
+# klauspost/compress (CVE-2026-116591, zstd): denial of service via crafted zstd
+# compressed input. Fixed in 1.20.2. Trivy is upgraded, but the still-affected
+# binaries are betterleaks, terragrunt, terraform (copied from alpine/terragrunt
+# 1.17.1) and tofu, with no upstream release carrying the fix yet. They are
+# one-shot CI CLIs reading local workspace files: at worst one failed CI job.
+# Remove when betterleaks, terragrunt, opentofu ship klauspost/compress >= 1.20.2
+# and alpine/terragrunt ships terraform >= 1.17.2.
+CVE-2026-116591
+# --- Alpine 3.24 aarch64 OS packages (busybox, sqlite-libs), December 2026 ---
+# The fixed packages (busybox / busybox-binsh / ssl_client 1.37.0-r35, sqlite-libs
+# 3.54.1-r1) are published for Alpine 3.24 x86_64, so the amd64 images get them
+# through `apk -U upgrade`. The Alpine 3.24 aarch64 builder has published nothing
+# since 2026-12-15, so every linux/arm64 image still has busybox 1.37.0-r32 and
+# sqlite-libs 3.54.1-r0, and blocks the BETA flavors publication.
+# - CVE-2026-124747: heap overflow in the busybox wget applet when resuming an FTP
+#   download. MegaLinter never runs busybox wget at runtime, and never on FTP.
+# - CVE-2026-38754: denial of service via a heap overflow in ifsbreakup() of the
+#   busybox shell. At worst a crash of one CI step, no live service.
+# - CVE-2026-119586: command execution via the `.recover` command of the sqlite3
+#   SHELL. Only the library (sqlite-libs) is installed, not the sqlite3 CLI.
+# Remove when the Alpine 3.24 aarch64 repository ships busybox >= 1.37.0-r35 and
+# sqlite-libs >= 3.54.1-r1.
+CVE-2026-124747
+CVE-2026-38754
+CVE-2026-119586
+# pillow 13.0.0 (CVE-2026-137940, GHSA-rr9w-vmjp-9cg9) in
+# .config/python/dev/requirements.txt: crash when ImageMath divides a crafted
+# 32-bit TIFF by -1. Development dependency, ImageMath is never used, and only our
+# own images are opened. 13.0.0 is the latest release: no fixed version exists.
+# Remove when a pillow release fixes it (also in osv-scanner.toml).
+CVE-2026-137940
+# YamlDotNet 16.3.0 (CVE-2026-142212, fixed in 18.1.2) in csharpier 1.4.2 and
+# devskim 1.0.103: stack exhaustion on crafted YAML. One-shot CI CLIs reading local
+# workspace files: at worst one failed CI job, no live service.
+# Remove when csharpier and devskim ship YamlDotNet >= 18.1.2.
+CVE-2026-142212
+# docutils 0.22.4 (CVE-2026-144963, fixed in 0.23.1) in the snakemake venv: TeX
+# injection through image URIs in the LaTeX writer. snakemake 9.27.2, the latest
+# release, requires docutils < 0.23. MegaLinter only runs snakemake --lint, which
+# never writes LaTeX. Remove when snakemake accepts docutils 0.23.
+CVE-2026-144963

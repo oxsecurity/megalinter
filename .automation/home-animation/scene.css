@@ -1,0 +1,343 @@
+/* Frames of 1280x720 in the colors of ox.security: hero gradient (blue, violet, pink, mint), white titles,
+   lime call-to-action pills with navy text, dark product windows. Reads well on light and dark pages */
+@font-face {
+  font-family: "Satoshi";
+  font-weight: 700;
+  src: url("../../docs/assets/fonts/Satoshi-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Satoshi";
+  font-weight: 900;
+  src: url("../../docs/assets/fonts/Satoshi-900.woff2") format("woff2");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 720px;
+  margin: 0;
+  overflow: hidden;
+  width: 1280px;
+}
+
+#stage {
+  background: linear-gradient(
+    180deg,
+    #1c37ed 0%,
+    #5a4ff0 28%,
+    #9164f0 52%,
+    #e8a2f3 80%,
+    #d1f1f2 100%
+  );
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  font-family: Satoshi, "Segoe UI", sans-serif;
+  height: 720px;
+  padding: 28px 48px 40px;
+  width: 1280px;
+}
+
+#caption {
+  font-size: 26px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+#caption b {
+  background: #c6f43c;
+  border-radius: 8px;
+  color: #061c37;
+  padding: 2px 12px;
+}
+
+#caption i {
+  border: 1px solid #fff;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-style: normal;
+  padding: 1px 8px;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.card-scene {
+  align-items: center;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* The banner is drawn for light backgrounds */
+.card-scene .banner {
+  background: #f7f7ff;
+  border-radius: 22px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 45%);
+  margin-bottom: 40px;
+  padding: 26px 40px;
+  width: 860px;
+}
+
+.card-scene .tagline,
+.card-scene .ways {
+  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0;
+  text-shadow: 0 2px 12px rgb(6 28 55 / 35%);
+}
+
+.card-scene .ways span + span::before {
+  color: #fff;
+  content: " · ";
+}
+
+.card-scene .site {
+  background: #c6f43c;
+  border-radius: 10px;
+  color: #061c37;
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 26px;
+  padding: 8px 22px;
+}
+
+.window {
+  background: #111114;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgb(6 28 55 / 45%);
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.window-bar {
+  align-items: center;
+  background: #1c1c22;
+  display: flex;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+}
+
+.dot {
+  border-radius: 50%;
+  height: 12px;
+  width: 12px;
+}
+
+.dot.red {
+  background: #ff5f57;
+}
+
+.dot.yellow {
+  background: #febc2e;
+}
+
+.dot.green {
+  background: #28c840;
+}
+
+.window-title,
+.url {
+  color: #9fb3c8;
+  flex: 1;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 15px;
+  text-align: center;
+}
+
+.url {
+  background: #111114;
+  border-radius: 8px;
+  flex: 0 1 620px;
+  margin: 0 auto;
+  padding: 4px 12px;
+}
+
+.console {
+  color: #dbe6f3;
+  display: flex;
+  flex: 1;
+  font-family: "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  gap: 24px;
+  line-height: 1.45;
+  margin: 0;
+  padding: 18px 22px;
+}
+
+.console .main {
+  flex: 1;
+  white-space: pre;
+}
+
+.agent .console .main {
+  flex: 0 0 470px;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 17px;
+  white-space: pre-wrap;
+}
+
+.console .side {
+  background: #18181d;
+  border: 1px solid #2c2c36;
+  border-radius: 10px;
+  flex: 1;
+  overflow: hidden;
+  padding: 12px 16px;
+  white-space: pre;
+}
+
+.side-title {
+  color: #9fb3c8;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.prompt,
+.step {
+  color: #c6f43c;
+  font-weight: 700;
+}
+
+.cursor {
+  background: #c6f43c;
+}
+
+.b {
+  font-weight: 700;
+}
+
+.red {
+  color: #ff6b6b;
+}
+
+.green {
+  color: #4ade80;
+}
+
+.yellow {
+  color: #fbbf24;
+}
+
+.cyan {
+  color: #67e8f9;
+}
+
+.blue {
+  color: #93c5fd;
+}
+
+.add {
+  color: #4ade80;
+}
+
+.del {
+  color: #ff6b6b;
+}
+
+.hunk {
+  color: #67e8f9;
+}
+
+/* Pull request page, dark like the GitHub dark theme */
+.viewport {
+  background: #0d1117;
+  flex: 1;
+  overflow: hidden;
+}
+
+.page {
+  color: #e6edf3;
+  font-family: "Segoe UI", sans-serif;
+  padding: 22px 60px;
+}
+
+.pr-title {
+  font-size: 30px;
+  font-weight: 400;
+  margin: 0 0 10px;
+}
+
+.pr-number {
+  color: #7d8590;
+}
+
+.pr-state {
+  color: #7d8590;
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+
+.pr-state .open {
+  background: #238636;
+  border-radius: 14px;
+  color: #fff;
+  margin-right: 8px;
+  padding: 4px 12px;
+}
+
+.comment {
+  border: 1px solid #30363d;
+  border-radius: 8px;
+}
+
+.comment-head {
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  color: #7d8590;
+  font-size: 15px;
+  padding: 10px 16px;
+}
+
+.comment-head b {
+  color: #e6edf3;
+}
+
+.bot {
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.comment-body {
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 6px 18px 14px;
+}
+
+.comment-body h2,
+.comment-body h3 {
+  font-size: 20px;
+  margin: 12px 0 8px;
+}
+
+.comment-body a {
+  color: #4493f8;
+  text-decoration: none;
+}
+
+.comment-body table {
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.comment-body th,
+.comment-body td {
+  border: 1px solid #30363d;
+  padding: 4px 10px;
+}
+
+.comment-body img {
+  vertical-align: middle;
+}

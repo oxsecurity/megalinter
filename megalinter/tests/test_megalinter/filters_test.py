@@ -3,18 +3,22 @@
 Unit tests for utils class
 
 """
+
+import os
 import re
+import tempfile
 import unittest
+import uuid
 
-from megalinter import utils
+from megalinter import config, linter_factory, utils
 
 
-class utilsTest(unittest.TestCase):
+class filters_test(unittest.TestCase):
     def test_file_contains_true(self):
         repo_home = utils.REPO_HOME_DEFAULT
         regex_list = ["#!/usr/bin/env perl", "#!/usr/bin/perl"]
         regex_object = re.compile("|".join(regex_list), flags=re.MULTILINE)
-        file = f"{repo_home}/.automation/test/perl/perl_good_2"
+        file = f"{repo_home}/.automation/test/perl/good/perl_good_2.pl"
         file_contains_res = utils.file_contains(file, regex_object)
         self.assertTrue(file_contains_res, f"{file} matching with {str(regex_list)}")
 
@@ -28,7 +32,7 @@ class utilsTest(unittest.TestCase):
 
     def test_file_is_generated_true(self):
         repo_home = utils.REPO_HOME_DEFAULT
-        file = f"{repo_home}/docs/index.md"
+        file = f"{repo_home}/docs/mega-linter-runner.md"
         file_contains_res = utils.file_is_generated(file)
         self.assertTrue(file_contains_res, f"{file} should be identified as generated")
 
@@ -39,6 +43,9 @@ class utilsTest(unittest.TestCase):
         self.assertFalse(
             file_contains_res, f"{file} should not be identified as generated"
         )
+
+    def test_file_is_generated_missing_file(self):
+        self.assertFalse(utils.file_is_generated("missing-file.py"))
 
     def test_file_is_generated_false_2(self):
         repo_home = utils.REPO_HOME_DEFAULT
@@ -147,4 +154,132 @@ class utilsTest(unittest.TestCase):
             sorted(filtered_files),
             sorted(["target/foo.md"]),
             "check regex_exclude_multilevel",
+        )
+
+    def test_filter_regex_include_list(self):
+        all_files = [
+            "src/foo.ext",
+            "lib/bar.ext",
+            "other/baz.ext",
+        ]
+        filtered_files = utils.filter_files(
+            all_files=all_files,
+            filter_regex_include=["(src)", "(lib)"],
+            filter_regex_exclude=[],
+            file_names_regex=[],
+            file_extensions=["*"],
+            ignored_files=[],
+            ignore_generated_files=False,
+        )
+        self.assertListEqual(
+            sorted(filtered_files),
+            sorted(["src/foo.ext", "lib/bar.ext"]),
+            "check regex_include_list matches any (OR)",
+        )
+
+    def test_filter_regex_include_string_still_works(self):
+        all_files = [
+            "src/foo.ext",
+            "other/baz.ext",
+        ]
+        filtered_files = utils.filter_files(
+            all_files=all_files,
+            filter_regex_include="(src)",
+            filter_regex_exclude=[],
+            file_names_regex=[],
+            file_extensions=["*"],
+            ignored_files=[],
+            ignore_generated_files=False,
+        )
+        self.assertListEqual(
+            sorted(filtered_files),
+            sorted(["src/foo.ext"]),
+            "check regex_include single string still works",
+        )
+
+    def test_filter_regex_exclude_list(self):
+        all_files = [
+            "src/foo.ext",
+            "test/bar.ext",
+            "vendor/baz.ext",
+        ]
+        filtered_files = utils.filter_files(
+            all_files=all_files,
+            filter_regex_include=None,
+            filter_regex_exclude=["(test)", "(vendor)"],
+            file_names_regex=[],
+            file_extensions=["*"],
+            ignored_files=[],
+            ignore_generated_files=False,
+        )
+        self.assertListEqual(
+            sorted(filtered_files),
+            sorted(["src/foo.ext"]),
+            "check regex_exclude_list matches any (OR)",
+        )
+
+    def test_filter_regex_exclude_nested_list(self):
+        all_files = [
+            "src/foo.ext",
+            "test/bar.ext",
+            "vendor/baz.ext",
+        ]
+        filtered_files = utils.filter_files(
+            all_files=all_files,
+            filter_regex_include=None,
+            filter_regex_exclude=[["(test)"], "(vendor)", None],
+            file_names_regex=[],
+            file_extensions=["*"],
+            ignored_files=[],
+            ignore_generated_files=False,
+        )
+        self.assertListEqual(
+            sorted(filtered_files),
+            sorted(["src/foo.ext"]),
+            "check regex_exclude nested list flattens",
+        )
+
+    def test_kubernetes_json_manifests_are_collected(self):
+        files = {
+            "kubernetes/deployment.json": '{\n  "apiVersion": "apps/v1",\n'
+            '  "kind": "Deployment"\n}\n',
+            "kubernetes/service.json": '{"apiVersion":"v1","kind":"Service"}\n',
+            "kubernetes/pod.yaml": "apiVersion: v1\nkind: Pod\n",
+            "kubernetes/settings.json": '{"replicas": 1}\n',
+            # Azure ARM templates have dated API versions
+            "kubernetes/azure.json": '{"apiVersion": "2025-04-01"}\n',
+        }
+        request_id = str(uuid.uuid1())
+        with tempfile.TemporaryDirectory() as workspace:
+            os.makedirs(os.path.join(workspace, "kubernetes"))
+            for name, content in files.items():
+                with open(os.path.join(workspace, name), "w", encoding="utf-8") as f:
+                    f.write(content)
+            config.set_config(request_id, {"DEFAULT_WORKSPACE": workspace})
+            try:
+                linter = linter_factory.build_linter(
+                    "KUBERNETES",
+                    "kubeconform",
+                    {
+                        "default_linter_activation": True,
+                        "enable_descriptors": [],
+                        "enable_linters": [],
+                        "disable_descriptors": [],
+                        "disable_linters": [],
+                        "disable_errors_linters": [],
+                        "workspace": workspace,
+                        "request_id": request_id,
+                    },
+                )
+                linter.collect_files(list(files))
+            finally:
+                config.delete(request_id)
+
+        self.assertListEqual(
+            sorted(linter.files),
+            [
+                "kubernetes/deployment.json",
+                "kubernetes/pod.yaml",
+                "kubernetes/service.json",
+            ],
         )

@@ -18,26 +18,81 @@ on:
   release:
     # Want to run the automation when a release is created
     types: ["created"]
-    paths:
-      - "Dockerfile"
-      - "megalinter/**"
-      - "mega-linter-runner/**"
-      - "flavors/**"
-      - "**/linter-versions.json"
-      - "**/.sh"
 
 ###############
 # Set the Job #
 ###############
+permissions: {}
+
 jobs:
+  # Nothing is published while the native install locks are stale
+  native_locks:
+    name: Check native locks
+    uses: ./.github/workflows/check-native-locks.yml
+    permissions:
+      contents: read
+
+  publish_runner:
+    name: Publish mega-linter-runner (release)
+    needs: native_locks
+    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Trigger deploy-mega-linter-runner workflow
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: ".github/workflows/deploy-mega-linter-runner.yml",
+              ref: "main",
+              inputs: {
+                "dist-tag": "latest",
+                prerelease: "false",
+                preid: "beta"
+              },
+            });
+
+  # Native mode: release of the megalinter Python package, like mega-linter-runner (manual approval)
+  publish_pypi:
+    name: Publish megalinter to PyPI (release)
+    needs: native_locks
+    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Trigger deploy-megalinter-pypi workflow
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: ".github/workflows/deploy-megalinter-pypi.yml",
+              ref: "main",
+              inputs: {
+                channel: "stable"
+              },
+            });
+
   build:
     # Name the Job
     name: Deploy Docker Image - RELEASE
+    needs: native_locks
     # Set the agent to run on
     runs-on: ubuntu-latest
     # Only run on main repo
     if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
     permissions:
+      actions: write
       packages: write
     environment:
       name: release
@@ -49,81 +104,249 @@ jobs:
       # Checkout the code base #
       ##########################
       - name: Checkout Code
-        uses: actions/checkout@v4
-
-      ########################################################
-      # Publish updated version of mega-linter-runner on NPM #
-      ########################################################
-      - uses: actions/setup-node@v3.8.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          node-version: "18.x"
-          registry-url: "https://registry.npmjs.org"
-      - run: cd mega-linter-runner && npm install
-      - run: cd mega-linter-runner && npm publish || echo "mega-linter-runner not published"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          persist-credentials: false
 
       - name: Login to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Free disk space
+      - name: Free Disk space
+        shell: bash
+        run: |
+          sudo rm -rf /usr/local/lib/android  # will release about 10 GB if you don't need Android
+          sudo rm -rf /usr/share/dotnet # will release about 20GB if you don't need .NET
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          sudo rm -rf /opt/hostedtoolcache/CodeQL # large cache
+          sudo rm -rf /opt/hostedtoolcache/go # Go toolcache
+
+      - name: Get current date
+        run: echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "${GITHUB_ENV}"
+
+      - name: Build Image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: Dockerfile-release
+          platforms: linux/amd64
+          build-args: |
+            MEGALINTER_BASE_IMAGE=ghcr.io/oxsecurity/megalinter:beta
+            BUILD_DATE=${{ env.BUILD_DATE }}
+            BUILD_REVISION=${{ github.sha }}
+            BUILD_VERSION=${{ github.event.release.tag_name }}
+          load: false
+          push: true
+          secrets: |
+            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+          # MAJOR-RELEASE-IMPACTED
+          tags: |
+            ghcr.io/oxsecurity/megalinter:v10
+            ghcr.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}
+            ghcr.io/oxsecurity/megalinter:latest
+          # Release is one-shot per tag — read BETA's warm cache only. No
+          # cache-to since nobody reads release-* entries.
+          cache-from: type=gha,scope=beta-main,ignore-error=true
+
+      # Docker Hub mirroring is disabled — MegaLinter is published to ghcr.io only.
+      # - name: Invoke Mirror docker image workflow (Main image)
+      #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
+      #   with:
+      #     workflow: mirror-docker-image.yml
+      #     # MAJOR-RELEASE-IMPACTED
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:v10" }'
+      #     ref: main
+      # - name: Invoke Mirror docker image workflow (Main image)
+      #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
+      #   with:
+      #     workflow: mirror-docker-image.yml
+      #     # MAJOR-RELEASE-IMPACTED
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}" }'
+      #     ref: main
+      # - name: Invoke Mirror docker image workflow (Main image)
+      #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
+      #   with:
+      #     workflow: mirror-docker-image.yml
+      #     # MAJOR-RELEASE-IMPACTED
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:latest" }'
+      #     ref: main
+
+      # - name: Build Worker Image
+      #   uses: docker/build-push-action@v7
+      #   with:
+      #     context: .
+      #     file: Dockerfile-release
+      #     platforms: linux/amd64
+      #     build-args: |
+      #       MEGALINTER_BASE_IMAGE=ghcr.io/oxsecurity/megalinter-worker:beta
+      #       BUILD_DATE=${{ env.BUILD_DATE }}
+      #       BUILD_REVISION=${{ github.sha }}
+      #       BUILD_VERSION=${{ github.event.release.tag_name }}
+      #     load: false
+      #     push: true
+      #     secrets: |
+      #       GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+      #     tags: |
+      #       ghcr.io/oxsecurity/megalinter-worker:v10
+      #       ghcr.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}
+      #       ghcr.io/oxsecurity/megalinter-worker:latest
+
+      # - name: Invoke Mirror docker image workflow (Worker image)
+      #   uses: benc-uk/workflow-dispatch@v1
+      #   with:
+      #     workflow: mirror-docker-image.yml
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:v10" }'
+      # - name: Invoke Mirror docker image workflow (Worker image)
+      #   uses: benc-uk/workflow-dispatch@v1
+      #   with:
+      #     workflow: mirror-docker-image.yml
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}" }'
+      # - name: Invoke Mirror docker image workflow (Worker image)
+      #   uses: benc-uk/workflow-dispatch@v1
+      #   with:
+      #     workflow: mirror-docker-image.yml
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:latest" }'
+
+
+  build-custom-flavor-builder:
+    strategy:
+      matrix:
+        include:
+        - platform: linux/amd64
+          runner: ubuntu-latest
+        - platform: linux/arm64
+          runner: ubuntu-24.04-arm
+
+    # Name the Job
+    name: Deploy Docker Image (Custom Flavor Builder) - RELEASE
+    needs: native_locks
+    # Set the agent to run on
+    runs-on: ${{ matrix.runner }}
+    # Only run on main repo
+    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
+    permissions:
+      actions: write
+      packages: write
+    environment:
+      name: release
+    ##################
+    # Load all steps #
+    ##################
+    steps:
+      ##########################
+      # Checkout the code base #
+      ##########################
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare
+        run: |
+          platform=${{ matrix.platform }}
+          echo "PLATFORM_PAIR=${platform//\//-}" >> "${GITHUB_ENV}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Get current date
-        run: echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> ${GITHUB_ENV}
+        run: echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "${GITHUB_ENV}"
 
-      - name: Build Image
-        uses: docker/build-push-action@v5
+      - name: Build Flavor Builder Image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
-          file: Dockerfile-release
-          platforms: linux/amd64
+          file: Dockerfile-custom-flavor
+          platforms: ${{ matrix.platform }}
           build-args: |
-            MEGALINTER_BASE_IMAGE=docker.io/oxsecurity/megalinter:beta
             BUILD_DATE=${{ env.BUILD_DATE }}
             BUILD_REVISION=${{ github.sha }}
             BUILD_VERSION=${{ github.event.release.tag_name }}
-          load: false
-          push: true
           secrets: |
             GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            docker.io/oxsecurity/megalinter:v7
-            docker.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}
-            docker.io/oxsecurity/megalinter:latest
-            ghcr.io/oxsecurity/megalinter:v7
-            ghcr.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}
-            ghcr.io/oxsecurity/megalinter:latest
+          # MAJOR-RELEASE-IMPACTED
+          outputs: type=image,"name=ghcr.io/${{ github.repository }}-custom-flavor-builder",push-by-digest=true,name-canonical=true,push=true
 
-      - name: Build Worker Image
-        uses: docker/build-push-action@v5
+      - name: Export digest
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          digest="${BUILD_DIGEST}"
+          touch "${RUNNER_TEMP}/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          context: .
-          file: Dockerfile-release
-          platforms: linux/amd64
-          build-args: |
-            MEGALINTER_BASE_IMAGE=docker.io/oxsecurity/megalinter-worker:beta
-            BUILD_DATE=${{ env.BUILD_DATE }}
-            BUILD_REVISION=${{ github.sha }}
-            BUILD_VERSION=${{ github.event.release.tag_name }}
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+          name: custom-flavor-builder-digests-${{ env.PLATFORM_PAIR }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge-custom-flavor-builder:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    needs:
+      - build-custom-flavor-builder
+
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: custom-flavor-builder-digests-*
+          merge-multiple: true
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6
+        with:
+          images: ghcr.io/${{ github.repository }}-custom-flavor-builder
           tags: |
-            docker.io/oxsecurity/megalinter-worker:v7
-            docker.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}
-            docker.io/oxsecurity/megalinter-worker:latest
-            ghcr.io/oxsecurity/megalinter-worker:v7
-            ghcr.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}
-            ghcr.io/oxsecurity/megalinter-worker:latest
+            type=raw,value=v10
+            type=raw,value=${{ github.event.release.tag_name }}
+            type=raw,value=latest
+
+      - name: Create manifest list and push
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          # shellcheck disable=SC2046
+          docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf 'ghcr.io/${{ github.repository }}-custom-flavor-builder@sha256:%s ' *)
+
+      - name: Inspect image
+        run: |
+          docker buildx imagetools inspect ghcr.io/${{ github.repository }}-custom-flavor-builder:"${STEPS_META_OUTPUTS_VERSION}"
+        env:
+          STEPS_META_OUTPUTS_VERSION: ${{ steps.meta.outputs.version }}
 
   deploy_doc:
     runs-on: ubuntu-latest
@@ -134,47 +357,71 @@ jobs:
     environment:
       name: release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          # Keep the GITHUB_TOKEN in the git config so the documentation can be pushed to gh-pages.
+          persist-credentials: true
       - name: Get release version
         id: version
+        # Match only full semver tags (vN.N.N) so the moving major-version tag (e.g. `v10`) is ignored.
         run: |
           {
-            echo "cversion=$(git describe --tags --match='v*' --abbrev=0 | cut -c2-)"
-            echo "ctag=$(git describe --tags --match='v*' --abbrev=0)"
-            echo "pversion=$(git describe --abbrev=0 --match='v*' --tags "$(git rev-list --tags --skip=1 --max-count=1)" | cut -c2-)"
-            echo "ptag=$(git describe --abbrev=0 --match='v*' --tags "$(git rev-list --tags --skip=1 --max-count=1)")"
+            echo "cversion=$(git describe --tags --match='v[0-9]*.[0-9]*.[0-9]*' --abbrev=0 | cut -c2-)"
+            echo "ctag=$(git describe --tags --match='v[0-9]*.[0-9]*.[0-9]*' --abbrev=0)"
+            echo "pversion=$(git describe --abbrev=0 --match='v[0-9]*.[0-9]*.[0-9]*' --tags "$(git rev-list --tags='v[0-9]*.[0-9]*.[0-9]*' --skip=1 --max-count=1)" | cut -c2-)"
+            echo "ptag=$(git describe --abbrev=0 --match='v[0-9]*.[0-9]*.[0-9]*' --tags "$(git rev-list --tags='v[0-9]*.[0-9]*.[0-9]*' --skip=1 --max-count=1)")"
           } >>"$GITHUB_OUTPUT"
       - name: Print tags
         run: |
-          echo "prev tag ${{ steps.version.outputs.ptag }}"
-          echo "curr tag ${{ steps.version.outputs.ctag }}"
-          echo "prev ver ${{ steps.version.outputs.pversion }}"
-          echo "curr ver ${{ steps.version.outputs.cversion }}"
-      - uses: actions/setup-python@v4.5.0
+          echo "prev tag ${STEPS_VERSION_OUTPUTS_PTAG}"
+          echo "curr tag ${STEPS_VERSION_OUTPUTS_CTAG}"
+          echo "prev ver ${STEPS_VERSION_OUTPUTS_PVERSION}"
+          echo "curr ver ${STEPS_VERSION_OUTPUTS_CVERSION}"
+        env:
+          STEPS_VERSION_OUTPUTS_PTAG: ${{ steps.version.outputs.ptag }}
+          STEPS_VERSION_OUTPUTS_CTAG: ${{ steps.version.outputs.ctag }}
+          STEPS_VERSION_OUTPUTS_PVERSION: ${{ steps.version.outputs.pversion }}
+          STEPS_VERSION_OUTPUTS_CVERSION: ${{ steps.version.outputs.cversion }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: 3.x
+          python-version-file: .python-version
       - run: pip install --upgrade -r .config/python/dev/requirements.txt
       - run: cd .automation && bash build_schemas_doc.sh && cd ..
-      # - run: mkdocs gh-deploy --force
       - run: |
           git config --global user.name megalinter-bot
-          git config --global user.email nicolas.vuillamy@ox.security
+          git config --global user.email 129584137+megalinter-bot@users.noreply.github.com
           git stash
       - name: Checkout previous tag
         run: |
-          git checkout ${{ steps.version.outputs.ptag }}
+          git checkout "${STEPS_VERSION_OUTPUTS_PTAG}"
+        env:
+          STEPS_VERSION_OUTPUTS_PTAG: ${{ steps.version.outputs.ptag }}
       - name: Mike deploy previous version
         run: |
-          mike delete ${{ steps.version.outputs.pversion }} || echo 'version does not exists yet'
-          mike deploy ${{ steps.version.outputs.pversion }}
+          mike delete "${STEPS_VERSION_OUTPUTS_PVERSION}" || echo 'version does not exists yet'
+          mike deploy "${STEPS_VERSION_OUTPUTS_PVERSION}"
+        env:
+          STEPS_VERSION_OUTPUTS_PVERSION: ${{ steps.version.outputs.pversion }}
       - name: Checkout current tag
         run: |
-          git checkout ${{ steps.version.outputs.ctag }}
+          git checkout "${STEPS_VERSION_OUTPUTS_CTAG}"
+        env:
+          STEPS_VERSION_OUTPUTS_CTAG: ${{ steps.version.outputs.ctag }}
       - name: Mike deploy current version
+        # The moving major-version doc is derived from the released version, so it never
+        # goes stale: it was hardcoded to "9" and kept overwriting /9/ with v10 content.
+        # mike version names are the major number without the "v" prefix (e.g. "10", not "v10").
+        # The final command deploys the "latest" version with the full release as an alias
+        # (matches the historical layout in versions.json: {"version": "latest", "aliases": ["x.y.z"]}).
         run: |
-          mike delete latest
-          mike delete v7 || true
-          mike deploy v7 || true
-          mike deploy --push latest ${{ steps.version.outputs.cversion }}
+          MAJOR="${STEPS_VERSION_OUTPUTS_CVERSION%%.*}"
+          mike delete latest || true
+          mike delete "${MAJOR}" || true
+          mike deploy "${MAJOR}"
+          mike deploy latest "${STEPS_VERSION_OUTPUTS_CVERSION}"
+          # Markdown pages for coding agents
+          python .automation/publish_docs_markdown.py latest
+          git push origin gh-pages
+        env:
+          STEPS_VERSION_OUTPUTS_CVERSION: ${{ steps.version.outputs.cversion }}
