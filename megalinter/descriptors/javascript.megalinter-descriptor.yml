@@ -176,7 +176,7 @@ linters:
       - identifier: JAVASCRIPT_ES_ERROR_PARSER_NOT_FOUND
         regex: "(Cannot find module '@?[A-Za-z0-9_/.-]*parser'|Failed to load parser '|Could not resolve parser)"
         message: |-
-          ESLint could not load the parser referenced in your config (e.g. `@babel/eslint-parser`, `vue-eslint-parser`). The parser package is not bundled in MegaLinter and must be installed.
+          ESLint could not load the parser referenced in your config (e.g. `@typescript-eslint/parser`, `@babel/eslint-parser`, `vue-eslint-parser`). MegaLinter bundles `@typescript-eslint/parser` when installed natively; for other parsers install them explicitly.
           Resolutions:
             - Pre-install the parser via a pre-command in your .mega-linter.yml:
                 JAVASCRIPT_ES_PRE_COMMANDS:
