@@ -98,10 +98,10 @@
     "diff": "^9.0.0",
     "glob": "^15.0.0",
     "ip-address": "^10.1.1",
-    "minimatch": "^11.0.1",
+    "minimatch": "^11.0.25",
     "serialize-javascript": "^7.0.5",
     "semver": "7.8.6",
-    "tar": "^8.2.2",
-    "tmp": "0.2.7"
+    "tmp": "0.2.7",
+    "tar": "^8.2.2"
   }
 }
