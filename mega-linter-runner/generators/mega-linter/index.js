@@ -251,7 +251,9 @@ When you don't know what option to select, please use default values`,
       this.validateAllCodeBaseGha += "            ${{\n";
       this.validateAllCodeBaseGha +=
         "              github.event_name == 'push' &&\n";
-      this.validateAllCodeBaseGha += `              github.ref == 'refs/heads/${this.props.defaultBranch}'\n`;
+      // Read at run time: published samples are copied into repositories using master
+      this.validateAllCodeBaseGha +=
+        "              github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n";
       this.validateAllCodeBaseGha += "            }}";
     }
     // persist-credentials
