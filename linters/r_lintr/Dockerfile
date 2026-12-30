@@ -171,10 +171,11 @@ ENV PATH="/node-deps/node_modules/.bin:${PATH}" \
 # R packages are compiled from source during installation: the
 # toolchain and -dev headers are only needed within this RUN and
 # evicted from the final layers
+# install.packages only warns when a download fails: retry, then fail the build
 RUN apk add --no-cache --virtual .r-build-deps gcc g++ make musl-dev linux-headers libffi-dev libxml2-dev R-dev \
     && mkdir -p /home/r-library \
     && cp -R /usr/lib/R/library/ /home/r-library/ \
-    && Rscript -e "install.packages(c('lintr','purrr','jsonlite'), repos = 'https://cloud.r-project.org/')" \
+    && Rscript -e "pkgs <- c('lintr','purrr','jsonlite'); for (attempt in 1:3) { todo <- setdiff(pkgs, rownames(installed.packages(noCache = TRUE))); if (length(todo) == 0) break; if (attempt > 1) Sys.sleep(60); install.packages(todo, repos = 'https://cloud.r-project.org/') }; stopifnot(pkgs %in% rownames(installed.packages(noCache = TRUE)))" \
     && R -e "install.packages(list.dirs('/home/r-library',recursive = FALSE), repos = NULL, type = 'source')" \
     && apk del .r-build-deps
 
