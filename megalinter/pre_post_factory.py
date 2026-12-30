@@ -53,7 +53,11 @@ def run_linter_pre_commands(mega_linter, linter, run_before_linters=None):
                     filtered_commands.append(command_info)
 
         return run_commands(
-            filtered_commands, "[Pre][" + linter.name + "]", mega_linter, linter
+            filtered_commands,
+            "[Pre][" + linter.name + "]",
+            mega_linter,
+            linter,
+            setting=linter.name + "_PRE_COMMANDS",
         )
     return []
 
@@ -71,7 +75,11 @@ def run_linter_post_commands(mega_linter, linter, run_after_linters=None):
                     filtered_commands.append(command_info)
 
         return run_commands(
-            filtered_commands, "[Post][" + linter.name + "]", mega_linter, linter
+            filtered_commands,
+            "[Post][" + linter.name + "]",
+            mega_linter,
+            linter,
+            setting=linter.name + "_POST_COMMANDS",
         )
     return []
 
@@ -91,11 +99,11 @@ def run_pre_post_commands(key, log_key, mega_linter, tag="default"):
         ) or (tag != "default" and "tag" in command and command["tag"] == tag):
             applicable_pre_post_commands += [command]
     # Run matching commands
-    return run_commands(applicable_pre_post_commands, log_key, mega_linter)
+    return run_commands(applicable_pre_post_commands, log_key, mega_linter, setting=key)
 
 
-# Perform run of commands
-def run_commands(all_commands, log_key, mega_linter, linter=None):
+# Perform run of commands. setting: variable declaring them in the configuration
+def run_commands(all_commands, log_key, mega_linter, linter=None, setting=None):
     pre_commands_results: list = []
     if all_commands is None:
         logging.debug(f"{log_key} No commands declared in user configuration")
@@ -110,10 +118,13 @@ def run_commands(all_commands, log_key, mega_linter, linter=None):
         if skipped_number > 0:
             logging.warning(
                 f"{log_key} Skipped {skipped_number} command(s) declared in the "
-                "repository configuration (native mode): approve the repository with "
-                "--approve-repo, or trust it for this run with --trust-repo-commands (or "
-                "NATIVE_TRUST_REPO_COMMANDS=true in the environment), to run them on this machine"
+                "repository configuration (native mode): they only run when the user of this "
+                "machine has approved the repository in a terminal (--approve-repo), or trusts it "
+                "for this run (--trust-repo-commands, or NATIVE_TRUST_REPO_COMMANDS=true in "
+                "the environment)"
             )
+            if setting is not None:
+                config.add_ignored_setting(mega_linter.ignored_settings, setting)
         all_commands = internal_commands
     for command_info in all_commands:
         pre_command_result = run_command(command_info, log_key, mega_linter, linter)

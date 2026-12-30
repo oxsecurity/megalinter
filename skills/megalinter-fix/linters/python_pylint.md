@@ -38,6 +38,20 @@ Messages are prefixed by a category letter — fix them in this priority order:
 - `R` (refactor): code smells like overly complex functions. Split functions/classes or simplify.
 
 Read each message's page in the rules index (it includes problematic/correct code pairs) before editing.
+
+`E0401` (`import-error`) on a third-party package of the project (`requests`, `yaml`...) is not a code
+defect: MegaLinter does not install the project's dependencies. Install them where pylint runs, with a
+pre-command in `.mega-linter.yml`. In the Docker image every Python linter has its own virtual
+environment, so the command needs **`venv: pylint`**, otherwise the packages go to another environment and
+the error stays:
+
+```yaml
+# MegaLinter does not install the project's dependencies: pylint needs them to resolve the imports
+PYTHON_PYLINT_PRE_COMMANDS:
+  - command: pip install requests pyyaml
+    venv: pylint
+    continue_if_failed: false
+```
 On large legacy codebases, start with `pylint --errors-only`, then progressively re-enable categories
 (e.g. drop `--disable=C,R`) as the code is cleaned up.
 

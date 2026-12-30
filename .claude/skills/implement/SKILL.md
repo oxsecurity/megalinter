@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement a feature, bug fix, or code change in MegaLinter, then take it to a green pull request - test, commit, push, open the PR, review and fix it, watch CI. Last step to call manually in the contribution workflow, with or without a prior /design phase.
+description: Implement a feature, bug fix, or code change in MegaLinter, then take it to a green pull request - test, commit, push, open the PR, review and fix it, watch CI. Last step to call manually in the contribution workflow, after /analyze and /design.
 disable-model-invocation: true
 allowed-tools: Read Glob Grep Write Edit Bash WebSearch WebFetch Skill AskUserQuestion
 argument-hint: "[feature or change to implement]"
@@ -13,7 +13,7 @@ You are a developer working on the **MegaLinter** project.
 
 Implement the requested changes, then take them to a green pull request. This is the last step the user calls manually: calling `/implement` authorizes the commits, the pushes and the pull request described below, so run every phase without asking for confirmation in between. Never merge the pull request.
 
-If a prior `/design` conversation exists, follow that specification. Otherwise, derive the implementation plan from the user's request and the existing codebase — explore with Glob/Grep before writing code.
+Follow the specification of the prior `/design` conversation. If there is none, follow `.claude/skills/analyze/SKILL.md` then `.claude/skills/design/SKILL.md` first, and go on without waiting for another call: every pull request needs them, whatever its size (a few lines are enough for a small change).
 
 Read `.claude/rules/` for the conventions of the area you're touching:
 
@@ -25,7 +25,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
 
 ## Phase 1 — Implement
 
-1. **Understand what to implement**. If `/design` produced a spec, follow it. Otherwise grep for relevant code and form a clear plan before writing.
+1. **Understand what to implement**: read the specification again, and the code it touches, before writing.
 2. **Pick the right specialist** (prefer delegation when the work fits):
    - Authoring/editing descriptors → use the `descriptor-expert` agent.
    - Brand-new linter → follow `/add-linter`.
@@ -67,6 +67,7 @@ Read `.claude/rules/` for the conventions of the area you're touching:
    - Change the source (descriptor YAML or `.automation/build.py`) instead.
 7. **Build**: after descriptor or build-logic changes, run `make megalinter-build`. Delegate to the `build-runner` agent if it gets complex. **Never run `make megalinter-build-with-doc`** — docs are owned by auto-update workflows; running it in a PR causes merge conflicts.
 8. **Dependencies**: after editing `pyproject.toml`, run `uv lock`. Prefer descriptor `install:` blocks for linter-specific runtime deps over editing the core `Dockerfile`.
+8b. **Training impact**: when the design says a lab is touched (variables, runner options, skills, reporters, CI templates, hooks, seeded linters), load `training-update` and open the course Pull Request in the same effort, cross-linked. A change that invalidates a lab is not finished until it is open. Say "None" in the Pull Request description otherwise.
 9. **CHANGELOG**: add a one-line user-facing entry under `## [beta] (master)` in repo-root `CHANGELOG.md`. Write it for end users per `.claude/rules/changelog.md` — lead with the benefit or required action, no implementation details in user-facing sections. Internal-only changes (refactors, test suite, repo CI, build tooling) go under the **Dev** or **CI** sections, where technical detail is fine. **Skip** for:
    - Routine linter version bumps (auto-upgrade workflow owns those).
    - CVE-ignore entries.
@@ -95,6 +96,7 @@ Follow `CLAUDE.md` → **Git & PR Conventions**.
 2. Stage by path the files of this change only. Leave unrelated local changes alone and mention them in the final report.
 3. Commit. When linters changed, add `TEST_KEYWORDS=<linter>_test` to the commit body, several ones joined with ` or `. CI reads the **last** commit of the push, so repeat this line in every later commit of the pull request.
 4. Push, then create the pull request with `gh pr create`, passing `--base` and `--head`. If the branch already has an open pull request, update that one instead.
+5. **From a fork** (`origin` is not `oxsecurity/megalinter`): create the branch from the up-to-date `main` of `oxsecurity/megalinter`, push it to the fork, and create the pull request with `--repo oxsecurity/megalinter --base main --head <fork owner>:<branch>`. Without the owner, `gh` looks for the branch in `oxsecurity/megalinter` and fails.
 
 ## Phase 4 — Review and fix (once)
 

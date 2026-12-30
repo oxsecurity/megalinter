@@ -10,7 +10,7 @@ Optimized for pure C/C++ projects
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/c_cpp@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/c_cpp@beta**
 
 - Docker images:
 

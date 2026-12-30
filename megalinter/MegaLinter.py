@@ -99,6 +99,8 @@ class Megalinter:
         # Actionable advice and skipped linters, for the JSON report
         self.tips = []
         self.skipped_linters_details = []
+        # Settings of an untrusted repository that can change the result, but were not used
+        self.ignored_settings = []
 
         # Files of the commit, given by the native git hooks
         self.files_to_lint: list | None = None
@@ -123,7 +125,9 @@ class Megalinter:
             if sys.platform == "win32":
                 require_git_bash()
         # Do not send secrets to linter executables
-        config.init_config(self.request_id, self.workspace, params)
+        config.init_config(
+            self.request_id, self.workspace, params, self.ignored_settings
+        )
 
         # Map Jenkins CI env vars to native platform vars for comment reporters
         apply_jenkins_ci_vars(self.request_id)
@@ -211,14 +215,20 @@ class Megalinter:
         self.flavor_suggestions = None
         self.native_suggestion = None
 
-        # Initialize plugins
+        # Initialize plugins. Their descriptors belong to this run: in native mode, the folder of
+        # MegaLinter is shared by all the repositories of the machine
+        self.plugin_descriptors = {}
         self.pre_commands_results = pre_post_factory.run_pre_commands(
             self, "before_plugins"
         )
         # Standalone single-linter images embed only their built-in linter, that a
         # plugin can not provide: skip plugin descriptors download and install commands
         if config.get(self.request_id, "SINGLE_LINTER", "") == "":
-            plugin_factory.initialize_plugins(self.request_id)
+            plugin_descriptors = plugin_factory.initialize_plugins(self.request_id)
+            if plugin_descriptors is None:
+                config.add_ignored_setting(self.ignored_settings, "PLUGINS")
+            else:
+                self.plugin_descriptors = plugin_descriptors
         else:
             logging.debug(
                 "[Plugins] Skipped plugins initialization (single linter image)"
@@ -438,6 +448,7 @@ class Megalinter:
         self.post_commands_results = pre_post_factory.run_post_commands(self)
 
         self.manage_updated_sources()
+        self.collect_ignored_settings()
 
         # Generate reports
         for reporter in self.reporters:
@@ -887,11 +898,13 @@ class Megalinter:
             and config.get(self.request_id, "FLAVOR_SUGGESTIONS", "true") != "true"
         ):
             all_linters = linter_factory.list_flavor_linters(
-                linter_init_params, self.megalinter_flavor
+                linter_init_params, self.megalinter_flavor, self.plugin_descriptors
             )
         else:
             # main flavor
-            all_linters = linter_factory.list_all_linters(linter_init_params)
+            all_linters = linter_factory.list_all_linters(
+                linter_init_params, self.plugin_descriptors
+            )
 
         # A single linter image only knows its own linter
         if self.megalinter_flavor != "none":
@@ -1093,8 +1106,7 @@ class Megalinter:
                 {"key": linter.name, "reason": "repository not approved"}
             )
         logging.warning(
-            native_selection.NOT_APPROVED_MESSAGE
-            + ", ".join(sorted(linter.name for linter in skipped))
+            native_selection.not_approved_message([linter.name for linter in skipped])
         )
 
     # A tool taken from the host can differ from the one of the Docker image used in CI
@@ -1741,10 +1753,45 @@ class Megalinter:
                     "the environment to a folder outside of the repository"
                 )
 
+    # A setting of a linter that did not run has no effect on the result
+    def collect_ignored_settings(self):
+        executables = {
+            linter.name + "_CLI_EXECUTABLE" for linter in self.active_linters
+        }
+        self.ignored_settings = [
+            setting
+            for setting in self.ignored_settings
+            if not config.EXECUTABLE_VARIABLE_REGEX.search(setting["key"])
+            or setting["key"] in executables
+        ]
+        for linter in self.active_linters:
+            for setting in linter.ignored_settings:
+                if setting not in self.ignored_settings:
+                    self.ignored_settings.append(setting)
+
+    # Next to the last message, the only one that many users and coding agents read. Not in
+    # server mode, where the user can not choose to trust the repository
+    def show_ignored_settings(self):
+        if self.native_mode is not True or len(self.ignored_settings) == 0:
+            return
+        names = dict.fromkeys(
+            f"remote {setting['key']}" if "url" in setting else setting["key"]
+            for setting in self.ignored_settings
+        )
+        logging.warning(
+            utils.yellow(
+                f"⚠️ Repository settings ignored in native mode: {', '.join(names)}. "
+                "This result can differ from CI. They are used with --trust-repo-commands "
+                "(or NATIVE_TRUST_REPO_COMMANDS=true in the environment), for a repository "
+                "that you fully trust"
+            )
+        )
+
     def check_results(self):
         get_ci_provider(self.request_id).set_output(
             "has_updated_sources", str(self.has_updated_sources)
         )
+        self.show_ignored_settings()
         if self.status == "success":
             logging.info(utils.green("✅ Successfully linted all files without errors"))
             config.delete(self.request_id)

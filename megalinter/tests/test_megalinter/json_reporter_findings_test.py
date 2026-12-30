@@ -53,6 +53,7 @@ class json_reporter_findings_test(unittest.TestCase):
                 status="error",
                 tips=tips or [],
                 skipped_linters_details=skipped or [],
+                ignored_settings=[{"key": "EXTENDS", "url": "https://example.test/"}],
                 flavor_suggestions=flavor_suggestions,
             )
             reporter = JsonReporter({"master": master, "report_folder": folder})
@@ -115,6 +116,10 @@ class json_reporter_findings_test(unittest.TestCase):
             ["PYTHON_FLAKE8", "PYTHON_BLACK"],
         )
         self.assertNotIn("skipped_linters_details", report)
+        self.assertEqual(
+            report["ignored_settings"],
+            [{"key": "EXTENDS", "url": "https://example.test/"}],
+        )
 
     def test_existing_fields_are_unchanged(self):
         report = self.produce([fake_linter("PYTHON_FLAKE8")])

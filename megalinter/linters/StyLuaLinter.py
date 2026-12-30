@@ -27,6 +27,7 @@ class StyLuaLinter(Linter):
     # .styluaignore and .gitignore are restated as negations so they still apply
     def manage_excluded_directories_config(self, cmd):
         if any(arg in ("-g", "--glob") for arg in cmd):
+            self.project_exclude_forwarding_skipped = True
             return cmd
         cmd += ["-g", "**/*.lua", "-g", "**/*.luau"]
         for ignore_file in [".gitignore", ".styluaignore"]:

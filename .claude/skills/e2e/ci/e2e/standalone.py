@@ -7,7 +7,7 @@ import shutil
 from common import FAIL, IMAGE_ROOT, SKIP, WARN, read_report
 
 # renovate: datasource=pypi depName=pyyaml
-PYYAML_VERSION = "6.0.4"
+PYYAML_VERSION = "6.0.5"
 # Applied by mega-linter-runner, which also stops the container
 LINT_TIMEOUT = 1200
 

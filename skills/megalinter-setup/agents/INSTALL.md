@@ -6,7 +6,7 @@ Load only the section matching the platform you are running on. In every case: c
 
 ## Installed as an agent plugin — nothing to do
 
-If MegaLinter was installed as an [agent plugin](https://megalinter.io/latest/agent-plugins/), the three definitions ship with it: the plugin declares them for Claude Code and Cursor, and carries them as `com.github.copilot/agents/*.agent.md` for the Copilot clients (VS Code, Copilot CLI, the Copilot app). Do not copy them anywhere — a second set would drift on the next plugin update.
+If MegaLinter was installed as an [agent plugin](https://megalinter.io/beta/agent-plugins/), the three definitions ship with it: the plugin declares them for Claude Code and Cursor, and carries them as `com.github.copilot/agents/*.agent.md` for the Copilot clients (VS Code, Copilot CLI, the Copilot app). Do not copy them anywhere — a second set would drift on the next plugin update.
 
 Depending on the platform they are listed either under a namespaced name (`megalinter:megalinter-watcher`) or under the bare name (`megalinter-watcher`). **Do not try to infer the install mode from the name.** If you cannot see the three agents in the list of agents available to you, ask the user whether MegaLinter was installed as a plugin or as skills, and only follow the sections below if they confirm it was installed as skills.
 

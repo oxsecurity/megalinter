@@ -43,10 +43,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Linters and missing language runtimes are installed in `~/.megalinter` from **verified downloads**, without administrator rights. Pin the MegaLinter version with **`NATIVE_VERSION`**
     - **Unchanged files are not linted again** by the most common linters and formatters ([faster repeated runs](https://megalinter.io/latest/install-native/#faster-repeated-runs)). Disable these caches with `NATIVE_RESULTS_CACHE: false` and `NATIVE_LINTER_CACHE: false`
     - Commands, plugins, remote `EXTENDS` and sensitive settings of the analyzed repository are **ignored** unless you pass `--trust-repo-commands` ([security model](https://megalinter.io/latest/install-native/#security-model)). Docker remains the recommended mode for code you do not fully trust
+    - The end of the run, and **`ignored_settings`** in the JSON report, name the ignored settings that can make the result differ from CI ([#10212](https://github.com/oxsecurity/megalinter/issues/10212))
     - Not available on **Intel Macs**: use Docker there
     - Docker runs without `NATIVE_LINTERS` now suggest trying it: hide this with `NATIVE_SUGGESTIONS: false`
   - **Git hooks** (native mode), without the pre-commit framework: `npx mega-linter-runner@beta --install-hooks` checks only your staged changes, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
     - Linters able to run code of the repository are skipped until you approve it with `--approve-repo`
+    - The approval is **kept when only comments, timeouts or error thresholds change** in `.mega-linter.yml` ([#10209](https://github.com/oxsecurity/megalinter/issues/10209)), see [Approve a repository](https://megalinter.io/latest/install-native/#approve-a-repository). Repositories already approved with the beta must be **approved once more**
+    - **`--always-approve-repo`** (**dangerous**) never asks again, whatever the configuration becomes: any future commit can run code on your machine. With `--native`, it applies to one run, for CI. See [the risks](https://megalinter.io/latest/install-native/#always-approve-a-repository)
     - [pre-commit](https://megalinter.io/latest/install-native/#pre-commit-hook) users get the `megalinter-native-*` hooks
   - **Smaller Docker images**, compressed linux/amd64 download compared with v10.2.0:
 
@@ -120,6 +123,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **`--native-setup <KEYS>`** adds the given linters to the `NATIVE_LINTERS` already configured instead of silently replacing them. `--native-setup-replace` replaces the list, and says which linters it removed ([#10207](https://github.com/oxsecurity/megalinter/issues/10207))
   - **Reporters no longer stop or block a run** when their server refuses the request or does not answer ([#10121](https://github.com/oxsecurity/megalinter/issues/10121))
   - **Pull request comments**
     - GitHub keeps only one summary comment per pull request ([#9775](https://github.com/oxsecurity/megalinter/issues/9775))
@@ -135,11 +139,16 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
     - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
     - Hiding private keys no longer removes the results located between them ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
+    - **Native mode: a plugin is only known by the run that loads it**, no longer by every repository of your machine ([#10233](https://github.com/oxsecurity/megalinter/issues/10233))
+      - The plugins left by the previous betas are ignored. If a repository now fails with `Unknown linter(s) in NATIVE_LINTERS`, trust it at each run with `--trust-repo-commands`. For the **git hooks**, set `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, or use `--always-approve-repo`
+      - A plugin using the descriptor file name or a linter key of MegaLinter is refused. Docker only shows a warning
   - **Files analyzed**
     - `VALIDATE_ALL_CODEBASE: false` now lints changed files with non-ASCII names, or in a `DEFAULT_WORKSPACE` folder ([#10125](https://github.com/oxsecurity/megalinter/issues/10125))
     - `FILTER_REGEX_EXCLUDE` no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)
+    - A **`<LINTER_KEY>_FILTER_REGEX_EXCLUDE`** or `_FILTER_REGEX_INCLUDE` that a linter in `project` mode ignores is now reported in its log: exclude files in the configuration of the linter, see [Filter linted files](https://megalinter.io/latest/config-filtering/#linters-running-in-project-mode) ([#10237](https://github.com/oxsecurity/megalinter/issues/10237))
     - osv-scanner skips nested excluded directories ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
     - Broken symbolic links are ignored instead of failing linters ([#10137](https://github.com/oxsecurity/megalinter/issues/10137))
+    - **JSON Kubernetes manifests** are now linted by kubeconform, no longer silently skipped. Errors in them can now fail your run
   - **Configuration**
     - Mistakes end with a clear message instead of a Python traceback ([#10139](https://github.com/oxsecurity/megalinter/issues/10139)), and unknown linter names or missing `<LINTER_KEY>_CONFIG_FILE` log a warning
     - Spaces in comma-separated variables are ignored ([#9605](https://github.com/oxsecurity/megalinter/issues/9605))
@@ -162,6 +171,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Warnings are counted correctly (phpcs, prettier, SARIF linters)
     - clippy no longer ignores the first of `RUST_CLIPPY_ARGUMENTS`: remove any placeholder you added
     - grype no longer times out while preparing its database (limit now 15 minutes, [#10141](https://github.com/oxsecurity/megalinter/issues/10141))
+    - **osv-scanner** passes without warning nor error message when a repository has **no lock file**, also with `SARIF_REPORTER` ([#10232](https://github.com/oxsecurity/megalinter/issues/10232))
+      - A repository whose only lock file **can not be read** now fails, instead of passing without being scanned
     - trivy and trivy-sbom no longer stop the run when a registry limits the downloads of the vulnerability database ([#8807](https://github.com/oxsecurity/megalinter/issues/8807)): they try every official mirror, wait longer between retries, then use the last downloaded database. Settings: `REPOSITORY_TRIVY_DB_*` and `REPOSITORY_TRIVY_SBOM_DB_*`
     - zizmor and TFLint no longer fail with a 401 when `GITHUB_TOKEN` is hidden from them. To give them the token, add it to `ACTION_ZIZMOR_UNSECURED_ENV_VARIABLES` or `TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES`
     - pylint (`suggestion-mode`, [#8419](https://github.com/oxsecurity/megalinter/issues/8419)) and sqlfluff (`--format`) no longer fail on an unknown option
@@ -171,6 +182,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - An image is no longer built without a linter, or with a broken one, when a download fails (perlcritic, golangci-lint, ktlint, detekt, checkstyle, PMD, grype, bicep...)
   - **LLM Advisor** works with local models without an API key, and loads once per run
   - **Custom flavors** including kingfisher build again ([#9992](https://github.com/oxsecurity/megalinter/issues/9992))
+  - **Custom flavors**: a build from beta, or from an older MegaLinter version, no longer publishes the **`latest`** tag. Before your first release, [use the `beta` tag](https://megalinter.io/latest/custom-flavors/#use-a-beta-build) ([#10210](https://github.com/oxsecurity/megalinter/issues/10210))
   - **SSH mode** no longer logs `Unsupported option UsePAM` ([#9578](https://github.com/oxsecurity/megalinter/issues/9578))
 
 - Reporters
@@ -188,19 +200,22 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - **[Free training](https://megalinter.io/latest/training/)**: 28 hands-on labs to embed MegaLinter in the delivery of an existing repository with your coding agent, in English, French and Spanish, with a **badge** for each of the 3 levels
   - New [home page](https://megalinter.io/latest/), shorter README, and a new [Configuration](https://megalinter.io/latest/configuration/) overview
   - New [MegaLinter for coding agents](https://megalinter.io/latest/agentic-engineering/) page, and every linter page explains how to fix its errors with an agent
   - The [SARIF reporter](https://megalinter.io/latest/reporters/SarifReporter/) page shows how to get findings in the **GitLab** Security tab ([#9981](https://github.com/oxsecurity/megalinter/issues/9981))
   - Images are published on **ghcr.io only** (Docker Hub stays at v9.4.0), and pages no longer show Docker Hub badges ([#9752](https://github.com/oxsecurity/megalinter/issues/9752))
-  - New in the plugins catalog: [gawk](https://github.com/wesley-dean/mega-linter-plugin-gawk), [DocFlags](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags), [raivana](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md) and [minutelint](https://github.com/kundan121/minutelint#install). `repolinter` is deprecated
+  - New in the plugins catalog: [gawk](https://github.com/wesley-dean/mega-linter-plugin-gawk), [DocFlags](https://github.com/KronossAi/docflags/tree/main/mega-linter-plugin-docflags), [raivana](https://github.com/michaelcgood/raivana/blob/main/integrations/megalinter/README.md), [minutelint](https://github.com/kundan121/minutelint#install), [ryl](https://ryl-docs.pages.dev/getting-started/installation/#megalinter), [groovyfmt](https://github.com/costajohnt/groovyfmt/blob/main/mega-linter-plugin-groovyfmt/README.md) and [dns-zone-check](https://arabyhost.com/docs/dns-zone-check/howto/before-deploy/#in-megalinter). `repolinter` is deprecated
   - **[Comparison pages](https://megalinter.io/latest/comparisons/)** say when to choose MegaLinter or another tool: Super-Linter (rewritten), pre-commit and prek, reviewdog, Qlty, Trunk, CodeRabbit, SonarQube, Codacy and DeepSource
   - **[llms.txt](https://megalinter.io/llms.txt)** lists the pages of the documentation for AI assistants, with links to their **Markdown version**, now published too: replace the `/` at the end of a URL with `.md`
+  - The [Post-commands](https://megalinter.io/latest/config-postcommands/) page says which reports do not exist yet when `POST_COMMANDS` run, and how to use them in a later CI step ([#10211](https://github.com/oxsecurity/megalinter/issues/10211))
 
 - mega-linter-runner
 
   - **Native mode commands**: `--native`, `--native-setup`, `--install-linters`, `--uninstall-linters`, `--list-linters`, `--doctor`, `--prune-cache`
-  - **Git hooks commands**: `--install-hooks`, `--uninstall-hooks`, `--approve-repo`, `--revoke-repo`
+  - **Git hooks commands**: `--install-hooks`, `--uninstall-hooks`, `--approve-repo`, `--always-approve-repo`, `--revoke-repo`
   - New **`--sarif`** option, and **`--check-plugin`** for plugin authors
+    - It refuses a linter that would **never receive a file**, or never run, and so pass without checking anything ([#10259](https://github.com/oxsecurity/megalinter/issues/10259)). To check every file, write `file_extensions: ["*"]`, see [Files to lint](https://megalinter.io/latest/plugins/#files-to-lint)
   - **`--install`** now writes files that pass MegaLinter on the first run, with third-party actions pinned to a commit SHA ([#9760](https://github.com/oxsecurity/megalinter/issues/9760))
   - **`--custom-flavor-setup --no-prompt`** no longer asks anything
   - **License**: the npm package now declares **AGPL-3.0**, the license of the MegaLinter repository, instead of MIT by mistake
@@ -214,17 +229,24 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - The exit code is now 1 when the container engine can not start with `--nodockerpull`: CI jobs passed without checking anything
     - `--no-remove-container` keeps the container ([#10146](https://github.com/oxsecurity/megalinter/issues/10146))
     - `--path` refuses a missing folder, and wrong options show a message instead of a stack trace
+    - `--install` shows a working link to the instructions when you choose another CI, as do the **flavor pages** for GitHub Actions ([#10247](https://github.com/oxsecurity/megalinter/issues/10247))
     - `--upload-dashboards` no longer reports success when the service refuses them ([#10150](https://github.com/oxsecurity/megalinter/issues/10150))
     - Behind HTTPS inspection, the error now tells which variables to set ([#9761](https://github.com/oxsecurity/megalinter/issues/9761))
 
 - Agent Skills
 
   - **megalinter-setup** now asks where MegaLinter should run (CI, your machine or both), proposes the native linters and offers git or pre-commit hooks
+    - It asks, too, when you only say "install MegaLinter", instead of setting up CI alone
   - **megalinter-setup** can create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own tool or rules, and tests it
   - **megalinter-setup** upgrades to the **latest** MegaLinter even with an older runner on your machine, applies the **breaking changes** that concern your repository, and updates `NATIVE_VERSION` and the native hooks
-  - **megalinter-fix** can make MegaLinter **pass today and pay the errors back later**, during setup only, never for security linters ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
+  - **megalinter-fix** can make MegaLinter **pass today and pay the errors back later**, during setup only, never for security linters nor by raising a limit of a linter's own configuration ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later))
+  - **megalinter-fix** no longer proposes `<LINTER_KEY>_FILTER_REGEX_EXCLUDE` to exclude files from linters that ignore it, such as devskim or trivy: it uses their own configuration ([#10237](https://github.com/oxsecurity/megalinter/issues/10237))
   - **megalinter-check** lints natively when `NATIVE_LINTERS` is set, re-checks fixes in one fast run, and tells you when an error threshold can go down
   - **megalinter-check** no longer force-pushes after a MegaLinter fix commit
+  - **megalinter-check** tells you which linters the **git hooks skipped** because the repository is not approved, and leaves the approval to you ([#10208](https://github.com/oxsecurity/megalinter/issues/10208))
+  - **megalinter-check** no longer says that your **shared configuration was ignored** when you approved the repository with `--always-approve-repo`, and stops reminding you of this approval at each run ([#10256](https://github.com/oxsecurity/megalinter/issues/10256))
+  - **megalinter-setup** knows how to send the findings to the **GitHub Security tab**: it uploads the merged SARIF report, so the run of `main` no longer fails with `Only 25 runs allowed` ([#10254](https://github.com/oxsecurity/megalinter/issues/10254))
+  - The **documentation links** of the skills open again: agents got a 404 on some of them, and could copy them in your files ([#10231](https://github.com/oxsecurity/megalinter/issues/10231))
   - The skills work with **MegaLinter 10.2.0 and every later version**, betas included, except the creation of plugins, which needs v11 or the beta
   - Recommended install: the **agent plugin** (with Claude Code: `claude plugin marketplace add oxsecurity/megalinter`, then `claude plugin install megalinter@megalinter`)
 
@@ -241,6 +263,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Plugins audit** (`plugin_audit.py`) generates the plugin documentation pages and catalog
   - **Documentation** pages are edited directly in `docs/`, no longer generated from `README.md`
   - **Contributor skills**: new `/e2e`, `/implement` goes up to a green pull request, and linters are only run locally on request
+  - **Pull requests written with a coding agent** must follow `/analyze`, `/design` and `/implement`, whatever their size. A new **`AGENTS.md`** sends every coding agent to the instructions of `CLAUDE.md`
+  - **Training skills**: `training-impact`, `training-update`, `training-publish`, `training-feedback` and the `training` scenario of `/e2e`. `/analyze`, `/design` and `/implement` state the training impact of a change, and `training_impact.py` names the labs it touches
   - **Secrets masking** uses the betterleaks 2 rules
   - **Salesforce CLI** 2.162.7 fixes a high severity vulnerability of `es-toolkit` (CVE-2026-144776)
 
@@ -493,6 +517,14 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.36.0@ to **Psalm.7.37.0@** on 2026-12-26
   - [npm-package-json-lint](https://npmpackagejsonlint.org/) from 11.4.0 to **11.6.0** on 2026-12-26
   - [biome](https://biomejs.dev) from 2.6.10 to **2.6.11** on 2026-12-26
+  - [stylua](https://github.com/JohnnyMorganz/StyLua) from 2.6.0 to **2.7.0** on 2026-12-27
+  - [psalm](https://psalm.dev) from Psalm.7.37.0@ to **Psalm.7.38.0@** on 2026-12-27
+  - [roslynator](https://github.com/dotnet/Roslynator) from 1.0.1.0 to **1.0.2.0** on 2026-12-28
+  - [snakefmt](https://github.com/snakemake/snakefmt) from 2.1.0 to **2.1.1** on 2026-12-28
+  - [csharpier](https://csharpier.com/) from 1.4.2 to **1.4.3** on 2026-12-28
+  - [psalm](https://psalm.dev) from Psalm.7.38.0@ to **Psalm.7.39.0@** on 2026-12-28
+  - [checkov](https://www.checkov.io/) from 3.4.14 to **3.4.15** on 2026-12-29
+  - [psalm](https://psalm.dev) from Psalm.7.39.0@ to **Psalm.7.40.0@** on 2026-12-29
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

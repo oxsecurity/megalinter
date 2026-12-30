@@ -24,6 +24,7 @@ description: kubeconform, helm, kubescape are available to analyze KUBERNETES fi
 
 - Detected file content:
   - `apiVersion:`
+  - `"apiVersion"\s*:\s*"([a-z0-9.-]+/)?v[0-9]`
   - `kustomize\.config\.k8s\.io`
   - `tekton`
 

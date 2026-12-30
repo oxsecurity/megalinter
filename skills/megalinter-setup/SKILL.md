@@ -1,6 +1,6 @@
 ---
 name: megalinter-setup
-description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), update MegaLinter configuration or version, change .mega-linter.yml (exclude files or folders from MegaLinter, configure a linter), or says "install megalinter", "setup linting", "add code quality checks", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a MegaLinter custom flavor repository, or creates a MegaLinter plugin (own linter), when the user explicitly asks for one.
+description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), choose again which linters run on their machine (NATIVE_LINTERS), update MegaLinter configuration or version, change .mega-linter.yml, even one line (exclude files or folders, configure a linter, know what MegaLinter forwards to each linter), or says "install megalinter", "setup linting", "add code quality checks", "which linters should run on my machine", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a custom flavor repository, or creates a MegaLinter plugin (own linter), when the user explicitly asks for one.
 argument-hint: "[install|upgrade|native|custom-flavor|plugin] [flavor, e.g. python|javascript|all]"
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, WebFetch, Skill, AskUserQuestion
 user-invocable: true
@@ -19,7 +19,7 @@ Install or upgrade MegaLinter on the current repository. **Always use `npx mega-
 
 Gather what you need to answer the installer's options:
 
-- **Flavor**: detect the main technology and pick a [flavor](https://megalinter.io/flavors/) (`python`, `javascript`, `java`, `go`, `php`, `ruby`, `rust`, `salesforce`, `swift`, `terraform`, `dotnet`, `dotnetweb`, `c_cpp`, `documentation`, `formatters`, `security`, ...). Mixed or unclear → `all`.
+- **Flavor**: detect the main technology and pick a [flavor](https://megalinter.io/beta/flavors/) (`python`, `javascript`, `java`, `go`, `php`, `ruby`, `rust`, `salesforce`, `swift`, `terraform`, `dotnet`, `dotnetweb`, `c_cpp`, `documentation`, `formatters`, `security`, ...). Mixed or unclear → `all`.
 - **CI system**: from existing config (`.github/` → `gitHubActions`, `.gitlab-ci.yml` → `gitLabCI`, `azure-pipelines.yml` → `azure`, `bitbucket-pipelines.yml` → `bitbucket`, `Jenkinsfile` → `jenkins`, `.drone.yml` → `droneCI`) or the git remote host. None → `other`.
 - **Default branch**: `git remote show origin` or the current repository default.
 
@@ -33,7 +33,7 @@ MegaLinter can run in CI (Docker, every active linter), natively on the user's m
 | **CI only**                          | step 2 (`--install`)                     | CI checks every active linter. Local runs use Docker                                                               |
 | **Native only** (no CI, or CI later) | "Native mode" alone, skip `--install`    | The user's machine runs the `NATIVE_LINTERS` subset. `--native-setup` creates `.mega-linter.yml` when it is absent |
 
-- Without an answer (non-interactive run, or a request that only says "install MegaLinter"), do **CI only**.
+- A request that only says "install MegaLinter" does not answer this question: ask it, before step 2. Only when nobody can answer (non-interactive run), do **CI only**.
 - Always run `--install` **before** `--native-setup`: the installer backs up and overwrites `.mega-linter.yml`. When adding CI to a native-only repository, re-apply `NATIVE_LINTERS` from the `.megalinter-setup.bak` file.
 - `NATIVE_LINTERS` is a subset of what CI runs: never copy the CI list into it.
 - Native mode is the fast local path, not a replacement for Docker: it works next to CI and Docker, so do not offer it only to users without a container engine.
@@ -87,6 +87,24 @@ Once the runner has generated/upgraded the files, you may adjust `.mega-linter.y
 
 Validate the file against its JSON schema: <https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json>
 
+### GitHub Security tab
+
+Only when the user wants the findings in the **Security** tab of GitHub (code scanning). Set `SARIF_REPORTER: true` in `.mega-linter.yml`, add `security-events: write` to the permissions of the MegaLinter job (and `actions: read` in a private repository, where GitHub Code Security must be enabled: ask the user), and add this step right after the MegaLinter one:
+
+```yaml
+- name: Upload MegaLinter scan results to GitHub Security tab
+  if: success() || failure()
+  uses: github/codeql-action/upload-sarif@<commit SHA> # v4
+  with:
+    sarif_file: megalinter-reports/megalinter-report.sarif
+```
+
+- **Pin the action**, or `ACTION_ZIZMOR` reports it: `gh api repos/github/codeql-action/commits/v4 --jq .sha` gives the commit SHA
+- **Never upload the `megalinter-reports/sarif` folder**: it has one report per linter, and GitHub refuses an upload with more than 25 runs. A pull request that lints only its changed files can be green, then the run of `main` fails
+- **The merged report must have one run**, named `MegaLinter`: MegaLinter v11 or later writes it this way. When the workflow uses an older version (after `@` in its `uses:` line), or when `runs` has one entry per linter in `megalinter-report.sarif`, the same limit applies to this file: set `SARIF_REPORTER_LINTERS` to at most 20 linter keys, security linters first, and tell the user which ones are left out
+
+See <https://megalinter.io/beta/reporters/SarifReporter/>.
+
 ### Native mode (beta)
 
 Native mode lints on the user's machine without Docker, and a run takes seconds. Recommend it next to CI (step 1b), and propose it when the user wants fast local checks, has no container engine, or asks for pre-commit hooks. For a **native-only** setup, run this section without `--install`.
@@ -107,7 +125,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
    Read `megalinter-reports/prerun-report.json`. The suggestion whose `variable` is `NATIVE_LINTERS` has the recommended keys in `values` and one row per active linter in `details`: `recommended`, `reason`, `in_flavor` (`false` when the `MEGALINTER_FLAVOR` image, so CI, does not run it), `cli_lint_mode`, `linter_speed`, `measured_seconds` (from the previous run), `native_status`.
 
-2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
+2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. Write these lists in a message **before** asking (a table or one line per linter): the question alone does not show them, and the user can not ask why a linter stays in CI without seeing it there. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
 3. **Apply** with the confirmed keys. This writes `NATIVE_LINTERS` in `.mega-linter.yml`, installs the linters and runs a first lint:
 
    ```bash
@@ -118,7 +136,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
    - which linters applied fixes: the ones with `number_fixed` above 0 in `linters[]` of `megalinter-reports/mega-linter-report.json`
    - which files changed: show `git diff --stat`
-   - on Windows, that the files listed by `git status` but not by `git diff --stat` only had their line endings rewritten (CRLF to LF): there is nothing to review or commit in them. When there are some, offer to add the `.gitattributes` described in <https://megalinter.io/latest/install-native/#line-endings-on-windows>
+   - on Windows, that the files listed by `git status` but not by `git diff --stat` only had their line endings rewritten (CRLF to LF): there is nothing to review or commit in them. When there are some, offer to add the `.gitattributes` described in <https://megalinter.io/beta/install-native/#line-endings-on-windows>
 
    Without the runner option (`--help` does not list it) or when the prerun fails because the installed core does not know it, add `NATIVE_LINTERS` to `.mega-linter.yml` yourself, choosing the linters from the technologies of the repository, then run `<runner> --install-linters`.
 
@@ -135,7 +153,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
    When the repository has no `.pre-commit-config.yaml` and `<runner> --help` lists `--install-hooks`, use the git hooks of MegaLinter, without the pre-commit framework, then stop here:
 
    - Run `<runner> --install-hooks` (`<runner> --install-hooks pre-commit pre-push` for the commit and push choice). Each teammate runs it once. When it says that a hook already exists, ask the user before adding `--force`
-   - The hooks skip the linters able to run code of the repository until the user approves it. **Never approve it yourself**: ask the user to review the configuration, then to run `<runner> --approve-repo` in their own terminal
+   - The hooks skip the linters able to run code of the repository until the user approves it. **Never approve it yourself**: ask the user to review the configuration, then to run `<runner> --approve-repo` in their own terminal. Until then, tell them which linters each hook names after `Not run:`
 
    With an existing `.pre-commit-config.yaml` (or an older runner), use pre-commit:
 
@@ -193,9 +211,9 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
       pre-commit install --hook-type pre-commit
       ```
 
-   See <https://megalinter.io/latest/install-native/#pre-commit-hook>.
+   See <https://megalinter.io/beta/install-native/#pre-commit-hook>.
 
-Requirements: `uv` and Node.js, plus Git Bash on Windows. Linters run with the user's privileges: native mode is for repositories the user trusts, and `--trust-repo-commands` is never passed on your own initiative.
+Requirements: `uv` and Node.js, plus Git Bash on Windows. Linters run with the user's privileges: native mode is for repositories the user trusts, and `--trust-repo-commands` and `--always-approve-repo` are never passed on your own initiative.
 
 ## 4. Install or refresh the MegaLinter sub-agents (if your platform supports them)
 
@@ -218,7 +236,7 @@ the skills degrade gracefully to inline execution.
 
 ## 5. Observability dashboards (optional)
 
-MegaLinter can send its results to observability platforms (Grafana, Datadog, Elastic, New Relic) and ships ready-to-use dashboards: quality gate, error trends, top rules and files across repositories. Documentation: <https://megalinter.io/latest/observability/>
+MegaLinter can send its results to observability platforms (Grafana, Datadog, Elastic, New Relic) and ships ready-to-use dashboards: quality gate, error trends, top rules and files across repositories. Documentation: <https://megalinter.io/beta/observability/>
 
 Offer this to the user only if they seem interested in monitoring or already use one of these platforms. If accepted:
 

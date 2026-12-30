@@ -172,9 +172,12 @@ def is_github_raw_url(url):
     )
 
 
-def init_config(request_id, workspace=None, params=None):
+# ignored_settings: list of the caller, completed by add_ignored_setting
+def init_config(request_id, workspace=None, params=None, ignored_settings=None):
     if params is None:
         params = {}
+    if ignored_settings is None:
+        ignored_settings = []
     global RUN_CONFIGS
     global _ENV_CACHE
     _ENV_CACHE = None  # Invalidate env cache on config init
@@ -258,12 +261,16 @@ def init_config(request_id, workspace=None, params=None):
             RUN_CONFIGS[request_id]["CONFIG_SOURCE"],
             # An EXTENDS set in the environment is not written in the remote file
             parent_url=None if "EXTENDS" in env_plus_params else config_url,
+            ignored_settings=ignored_settings,
         )
         runtime_config = combined_config
     warn_private_hosts_in_config_file(runtime_config)
     if native_repo_untrusted():
         runtime_config = drop_repository_endpoints(runtime_config, env_plus_params)
-        runtime_config = drop_repository_executables(runtime_config, env_plus_params)
+        declared = runtime_config
+        runtime_config = drop_repository_executables(declared, env_plus_params)
+        for key in sorted(declared.keys() - runtime_config.keys()):
+            add_ignored_setting(ignored_settings, key)
         runtime_config = drop_repository_host_settings(
             runtime_config, env_plus_params, workspace
         )
@@ -281,6 +288,24 @@ def native_repo_untrusted():
         os.environ.get("MEGALINTER_NATIVE", "false") == "true"
         or os.environ.get("MEGALINTER_SERVER", "false") == "true"
     ) and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
+
+
+# Setting of an untrusted repository that is not used although it can change the result of
+# the linters, for the end of the run and the JSON report. The list belongs to a single run:
+# in server mode, several requests share the process
+def add_ignored_setting(ignored_settings, key, url=None):
+    setting = {"key": key}
+    if url is not None:
+        setting["url"] = hide_url_credentials(url)
+    if setting not in ignored_settings:
+        ignored_settings.append(setting)
+
+
+# Without user, password, query string (it can hold a token) and fragment. Not urlsplit,
+# which fails on a malformed URL
+def hide_url_credentials(url):
+    without_user = re.sub(r"^(\w+://)[^/]*@", r"\1", url)
+    return re.split(r"[?#]", without_user, maxsplit=1)[0]
 
 
 # Commands of the repository (PRE_COMMANDS, POST_COMMANDS): also allowed when the user of
@@ -491,7 +516,17 @@ def parse_config(content, source):
 
 
 # parent_url: URL the config was downloaded from, None for a local config
-def combine_config(workspace, config, combined_config, config_source, parent_url=None):
+# ignored_settings: completed with the remote EXTENDS that are not used
+def combine_config(
+    workspace,
+    config,
+    combined_config,
+    config_source,
+    parent_url=None,
+    ignored_settings=None,
+):
+    if ignored_settings is None:
+        ignored_settings = []
     config_properties_to_append = []
 
     if "CONFIG_PROPERTIES_TO_APPEND" in config:
@@ -504,10 +539,11 @@ def combine_config(workspace, config, combined_config, config_source, parent_url
         extends_url = resolve_extends_url(extends_item, parent_url)
         if extends_url is not None and native_repo_untrusted():
             logging.warning(
-                f"[native] Remote EXTENDS {extends_url} ignored: trust the repository "
-                "with --trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the "
-                "environment) to use it"
+                f"[native] Remote EXTENDS {hide_url_credentials(extends_url)} ignored: "
+                "trust the repository with --trust-repo-commands (or "
+                "NATIVE_TRUST_REPO_COMMANDS=true in the environment) to use it"
             )
+            add_ignored_setting(ignored_settings, "EXTENDS", extends_url)
             continue
         if extends_url is not None:
             headers = {}
@@ -544,6 +580,7 @@ def combine_config(workspace, config, combined_config, config_source, parent_url
                 combined_config,
                 config_source,
                 parent_url=extends_url,
+                ignored_settings=ignored_settings,
             )
     merge_dicts(combined_config, config, config_properties_to_append)
     return config_source
@@ -640,7 +677,9 @@ def get(request_id, config_var=None, default=None):
     return val
 
 
-def get_first_var_set(request_id, config_vars=[], default=None):
+def get_first_var_set(request_id, config_vars=None, default=None):
+    if config_vars is None:
+        config_vars = []
     for config_var in config_vars:
         val = get(request_id, config_var, None)
         if val is not None and val != "":
@@ -761,7 +800,9 @@ def delete(request_id=None, key=None):
 HIDDEN_VALUE = "HIDDEN_BY_MEGALINTER"
 
 
-def build_env(request_id, secured=True, allow_list=[]):
+def build_env(request_id, secured=True, allow_list=None):
+    if allow_list is None:
+        allow_list = []
     secured_env_variables = []
     secured_env_variables_regex = []
     if secured is True:

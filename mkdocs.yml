@@ -103,6 +103,7 @@ extra:
 nav:
   - "Home": "index.md"
   - "Quick Start": "quick-start.md"
+  - "Free training": "training.md"
   - "Coding Agents":
     - "MegaLinter for coding agents": "agentic-engineering.md"
     - "Skills and sub-agents": "coding-agents.md"
@@ -465,6 +466,7 @@ nav:
           - "blinter": "plugins/blinter.md"
           - "docflags": "plugins/docflags.md"
           - "gawk": "plugins/gawk.md"
+          - "groovyfmt": "plugins/groovyfmt.md"
           - "nitpick": "plugins/nitpick.md"
           - "onpush-census": "plugins/onpush-census.md"
           - "repolinter": "plugins/repolinter.md"
@@ -473,7 +475,9 @@ nav:
           - "j2lint": "plugins/j2lint.md"
           - "jupyfmt": "plugins/jupyfmt.md"
           - "linkcheck": "plugins/linkcheck.md"
+          - "ryl": "plugins/ryl.md"
       - "Infrastructure and CI/CD":
+          - "dns-zone-check": "plugins/dns-zone-check.md"
           - "docker-compose-linter": "plugins/docker-compose-linter.md"
           - "minutelint": "plugins/minutelint.md"
           - "mustache": "plugins/mustache.md"

@@ -112,7 +112,7 @@ To keep a configuration file from reaching internal services (cloud metadata end
 
 If this configuration is hosted on an internal server, set `REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true` in the **environment** of the job. The variable is ignored in `.mega-linter.yml`, which belongs to the analyzed repository and can not allow it for itself.
 
-In [native mode](install-native.md), the analyzed repository is not trusted unless you pass `--trust-repo-commands`:
+In [native mode](install-native.md), the analyzed repository is not trusted unless you pass `--trust-repo-commands` or [`--always-approve-repo`](install-native.md#always-approve-a-repository):
 
 - Its remote `LINTER_RULES_PATH`, `EXTENDS` and `PLUGINS` are ignored (a `LINTER_RULES_PATH` set in the environment is used)
 - The linter configuration and ignore files it chooses outside of the repository are ignored

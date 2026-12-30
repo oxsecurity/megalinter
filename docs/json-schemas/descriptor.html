@@ -534,7 +534,7 @@
             />
         </svg>
     <a href="#file_extensions" onclick="anchorLink('file_extensions')">file_extensions</a></div><h4>Allowed file extensions</h4><span class="badge badge-dark value-type">Type: array of string</span> <span class="badge badge-success default-value">Default: []</span><br/>
-<span class="description"><p>File extension filters. Empty list excludes all files. Can be overridden at linter level</p>
+<span class="description"><p>File extension filters. <code>"*"</code> selects every file, <code>""</code> the files without extension. Empty list selects no file. Can be overridden at linter level</p>
 </span>
         
 
@@ -672,7 +672,7 @@
             />
         </svg>
     <a href="#file_names_regex" onclick="anchorLink('file_names_regex')">file_names_regex</a></div><h4>File name regex filters</h4><span class="badge badge-dark value-type">Type: array of string</span> <span class="badge badge-success default-value">Default: []</span><br/>
-<span class="description"><p>Regular expression list for filtering files by their base names using regex full match. Empty list includes all files. Can be overridden at linter level</p>
+<span class="description"><p>Regular expression list for selecting files by their base names using regex full match, in addition to the ones selected by file_extensions. Empty list selects no file. Can be overridden at linter level</p>
 </span>
         
 
@@ -1395,7 +1395,7 @@
             />
         </svg>
     <a href="#lint_all_files" onclick="anchorLink('lint_all_files')">lint_all_files</a></div><h4>Lint all files</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
-<span class="description"><p>If set to true, this descriptor linters will always lint all files, undepending their name/extensions/content</p>
+<span class="description"><p>If set to true, keeps the linters of this descriptor active even when no file is selected. Only for the project mode: in file and list<em>of</em>files modes, the files still come from file<em>extensions (<code>"*"</code> for every file), file</em>names<em>regex or lint</em>all<em>other</em>linters_files</p>
 </span>
         
 
@@ -6561,7 +6561,7 @@
             />
         </svg>
     <a href="#linters_items_file_names_regex" onclick="anchorLink('linters_items_file_names_regex')">file_names_regex</a></div><h4>File name regex filters</h4><span class="badge badge-dark value-type">Type: array of string</span> <span class="badge badge-success default-value">Default: []</span><br/>
-<span class="description"><p>Regular expression list for filtering files by their base names using regex full match. Empty list includes all files. Can be overridden at linter level</p>
+<span class="description"><p>Regular expression list for selecting files by their base names using regex full match, in addition to the ones selected by file_extensions. Empty list selects no file. Can be overridden at linter level</p>
 </span>
         
 
@@ -7911,7 +7911,7 @@
             />
         </svg>
     <a href="#linters_items_lint_all_files" onclick="anchorLink('linters_items_lint_all_files')">lint_all_files</a></div><h4>Lint all files</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
-<span class="description"><p>If set to true, this linter will always lint all files, undepending their name/extensions/content</p>
+<span class="description"><p>If set to true, keeps this linter active even when no file is selected. Only for the project mode: in file and list<em>of</em>files modes, the files still come from file<em>extensions (<code>"*"</code> for every file), file</em>names<em>regex or lint</em>all<em>other</em>linters_files</p>
 </span>
         
 

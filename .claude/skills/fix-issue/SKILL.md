@@ -1,7 +1,7 @@
 ---
 name: fix-issue
 description: End-to-end workflow to fix a GitHub issue — collect context, analyze, implement on a branch, open a PR, then hand off to /pr-watch-fix until CI is green.
-allowed-tools: Bash Read Grep Glob Edit Write AskUserQuestion WebFetch WebSearch
+allowed-tools: Bash Read Grep Glob Edit Write AskUserQuestion WebFetch WebSearch Skill Agent
 argument-hint: "[github issue URL or #number]"
 user-invocable: true
 model: opus
@@ -18,6 +18,8 @@ Resolve the GitHub issue `$ARGUMENTS` end-to-end.
 > - **Security-related issues**: delegate CVE analysis to `security-analyst` (opus) — but you're already on opus, so do it inline if cheaper.
 
 Global git/PR rules (no AI attribution, commit-as-user, no pushes to `main`, no `--force`, stage by path) live in `CLAUDE.md` → **Git & PR Conventions**. Follow them — do not restate them here.
+
+This skill applies the mandatory workflow of `CLAUDE.md` to an issue. Read `.claude/skills/analyze/SKILL.md`, `.claude/skills/design/SKILL.md` and `.claude/skills/implement/SKILL.md`: Step 3 follows the first two, Steps 5 to 8 the third one. The steps below only add what is specific to an issue.
 
 ## Step 1 — Resolve the issue
 
@@ -36,9 +38,9 @@ Read body **and all comments** in full — context often lives in a comment. If 
 - Read the relevant descriptor (`megalinter/descriptors/`), subclass (`megalinter/linters/`), reporter (`megalinter/reporters/`), or fixtures (`.automation/test/`)
 - Fetch external links with WebFetch — upstream release notes often contain the fix
 
-## Step 3 — Analyze and propose
+## Step 3 — Analyze and design
 
-Form a concrete hypothesis. **Ask via `AskUserQuestion`** when any of these are true:
+Write the summary of `/analyze`, then the specification of `/design`: a few lines each for a small fix. Form a concrete hypothesis. **Ask via `AskUserQuestion`** when any of these are true:
 
 - Root cause is ambiguous and you have more than one plausible explanation
 - Multiple valid fix approaches with real tradeoffs (descriptor vs. subclass, version bump vs. behavior patch, rename vs. alias)
@@ -104,7 +106,7 @@ BASE_BRANCH="$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
 git push -u origin "$HEAD_BRANCH"
 ```
 
-Pass `--base` and `--head` explicitly so `gh` never prompts and never picks the wrong target (especially with forks):
+Pass `--base` and `--head` explicitly so `gh` never prompts and never picks the wrong target. From a fork, use the options given in Phase 3 of `/implement` instead:
 
 ```bash
 gh pr create --base "$BASE_BRANCH" --head "$HEAD_BRANCH" --title "<title>" --body "$(cat <<'EOF'
@@ -128,9 +130,9 @@ EOF
 
 Capture the PR number and URL.
 
-## Step 8 — Hand off to /pr-watch-fix
+## Step 8 — Review, then hand off to /pr-watch-fix
 
-Invoke `/pr-watch-fix`. It owns the 5-minute polling loop, log inspection, fix-commit-push cycle, bot-rebase handling, and stop conditions.
+Run the review of Phase 4 of `/implement`, once, and push its fixes. Then invoke `/pr-watch-fix`. It owns the 5-minute polling loop, log inspection, fix-commit-push cycle, bot-rebase handling, and stop conditions.
 
 One nuance to apply before invoking: CI-fix commits should use `Refs #<N>` (not `Fixes #<N>`) so a later squash-merge of a follow-up doesn't prematurely close the issue.
 

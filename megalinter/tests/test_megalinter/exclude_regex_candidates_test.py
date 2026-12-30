@@ -7,7 +7,10 @@ file below it
 
 import unittest
 
-from megalinter.utils import extract_dir_candidates_from_regex
+from megalinter.utils import (
+    extract_dir_candidates_from_regex,
+    is_regex_excluding_more_than_directories,
+)
 
 
 class ExcludeRegexCandidatesTest(unittest.TestCase):
@@ -63,6 +66,23 @@ class ExcludeRegexCandidatesTest(unittest.TestCase):
     def test_no_literal_folder(self):
         self.assert_candidates(r"(.*_bad_.*|.*\/bad\/.*)", [])
         self.assert_candidates(r"", [])
+
+    def test_regex_excluding_more_than_directories(self):
+        for regex, directories, expected in (
+            ("(web/dist/|web/vendor/)", ["web/dist"], False),
+            ("^docs/.*", [], False),
+            ("(test|examples)", ["test", "examples"], False),
+            ("(test|examples)", ["test"], True),
+            (r"(^|/)skills-lock\.json$", ["web"], True),
+            (r"skills-lock\.json", [], True),
+            (r"(web/dist/|.*\.min\.js)", ["web/dist"], True),
+            (r"test/.*\.js", ["test"], True),
+        ):
+            with self.subTest(regex=regex, directories=directories):
+                self.assertIs(
+                    expected,
+                    is_regex_excluding_more_than_directories(regex, directories),
+                )
 
 
 if __name__ == "__main__":

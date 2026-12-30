@@ -10,7 +10,7 @@ Optimized for TERRAFORM based projects
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/terraform@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/terraform@beta**
 
 - Docker images:
 

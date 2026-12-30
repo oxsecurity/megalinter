@@ -15,6 +15,12 @@ Follow [MegaLinter installation guide](https://megalinter.io/latest/install-assi
 - **GitHub Action**: On MegaLinter step in `.github/workflows/mega-linter.yml`, define `uses: <%= CUSTOM_FLAVOR_GITHUB_ACTION %>@main`
 - **Docker image**: Replace official MegaLinter image with `<%= DOCKER_IMAGE_VERSION %>`
 
+Both use the `latest` tag, which **exists only after a release of this repository built from the latest MegaLinter version**. Before it, or to test a beta build, use the `beta` tag:
+
+- **GitHub Action**: `uses: docker://ghcr.io/<%= CUSTOM_FLAVOR_REPO.toLowerCase() %>/megalinter-custom-flavor:beta`
+- **Docker image**: `ghcr.io/<%= CUSTOM_FLAVOR_REPO.toLowerCase() %>/megalinter-custom-flavor:beta`
+- **On your computer**: `npx mega-linter-runner --image ghcr.io/<%= CUSTOM_FLAVOR_REPO.toLowerCase() %>/megalinter-custom-flavor:beta`
+
 ## How the flavor is generated and updated
 
 This custom flavor is automatically kept up to date with MegaLinter releases:
@@ -29,7 +35,7 @@ This custom flavor is automatically kept up to date with MegaLinter releases:
 3. **Available image tags**:
    - Release tags (e.g., `v9.0.0`): Built from MegaLinter releases
    - `beta` tag: Built from non-main branch pushes for testing
-   - `latest` tag: Points to the most recent release
+   - `latest` tag: Points to the most recent release built from the latest MegaLinter version, never to a `beta` build
 
 ## Configuration requirements
 
