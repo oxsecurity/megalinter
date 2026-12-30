@@ -107,7 +107,7 @@ ARG NPM_SALESFORCE_CLI_VERSION=2.162.7
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
-ARG SFDX_HARDIS_VERSION=8.28.1
+ARG SFDX_HARDIS_VERSION=8.32.0
 # renovate: datasource=pypi depName=zizmor
 ARG PIP_ZIZMOR_VERSION=1.33.1
 # renovate: datasource=pypi depName=ansible-lint
@@ -153,7 +153,7 @@ ARG NPM_MARKDOWN_TABLE_FORMATTER_VERSION=2.1.0
 # renovate: datasource=pypi depName=rumdl
 ARG PIP_RUMDL_VERSION=0.4.2
 # renovate: datasource=pypi depName=checkov
-ARG PIP_CHECKOV_VERSION=3.4.14
+ARG PIP_CHECKOV_VERSION=3.4.15
 # renovate: datasource=github-tags depName=anchore/grype
 ARG REPOSITORY_GRYPE_VERSION=0.122.1
 # renovate: datasource=github-releases depName=loeffel-io/ls-lint extractVersion=^v(?<version>.+)$
@@ -194,7 +194,7 @@ ARG PIP_YAMLLINT_VERSION=1.38.0
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.17.5
+ARG PIP_VIRTUALENV_VERSION=21.18.1
 
 ARG ACTION_ACTIONLINT_VERSION
 ARG BASH_SHELLCHECK_VERSION

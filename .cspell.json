@@ -27,6 +27,8 @@
         ".lycheeignore"
     ],
     "ignoreWords": [
+        "arabyhost",
+        "DMARC",
         "docflags",
         "Kronoss",
         "djlintrc",
@@ -1384,6 +1386,9 @@
         "postgres",
         "posthog",
         "racc",
+        "rownames",
+        "setdiff",
+        "stopifnot",
         "SUBPATTERN",
         "unescaped",
         "mapbox",
@@ -2046,6 +2051,8 @@
         "Sorout",
         "Lamont",
         "owenlamont",
-        "ryl"
+        "ryl",
+        "costajohnt",
+        "groovyfmt"
     ]
 }

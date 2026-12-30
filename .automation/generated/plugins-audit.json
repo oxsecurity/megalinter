@@ -228,7 +228,7 @@
       "status": "incomplete"
     },
     "cve-lite-cli": {
-      "changed_at": "2026-12-26",
+      "changed_at": "2026-12-29",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors",
@@ -267,7 +267,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN npm install -g --ignore-scripts cve-lite-cli@1.50.0"
+                "RUN npm install -g --ignore-scripts cve-lite-cli@1.51.1"
               ]
             },
             "linter_icon_png_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/assets/logo-with-title-removebg-preview.png",
@@ -303,14 +303,14 @@
         ]
       },
       "descriptor_id": "REPOSITORY",
-      "descriptor_sha256": "2145ad815ee8ecd65493dc3e3a0836f9d5b9cf298457fd55ab522fd732d5dbce",
+      "descriptor_sha256": "fa8617057d30133b28f94ba9cb7d3e9d82bb3fea1af7744371333da3b19975a6",
       "descriptor_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-26",
+      "last_success_at": "2026-12-29",
       "linters": {
         "REPOSITORY_CVE_LITE_CLI": {
           "linter_name": "cve-lite-cli",
@@ -345,7 +345,7 @@
       },
       "lock": "none",
       "name": "cve-lite-cli",
-      "pinned_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/8081f6f9e2c11e8723e5838ed7b9feb177c78321/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/d18101154f24c587e9742636d84cc47cf44af1e0/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/OWASP/cve-lite-cli/main/templates/mega-linter-plugin-cve-lite-cli/cve-lite-cli.megalinter-descriptor.yml",
       "repository": "OWASP/cve-lite-cli",
       "repository_info": {
@@ -360,6 +360,141 @@
       },
       "required_missing": [],
       "status": "incomplete"
+    },
+    "dns-zone-check": {
+      "changed_at": "2026-12-28",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "DNS",
+        "descriptor_type": "format",
+        "file_contains_regex": [
+          "\\bSOA\\b",
+          "^\\$(ORIGIN|TTL)\\b"
+        ],
+        "file_extensions": [
+          ".zone",
+          ".db"
+        ],
+        "file_names_regex": [
+          "db\\..+",
+          "zone\\..+"
+        ],
+        "linters": [
+          {
+            "can_output_sarif": true,
+            "cli_help_arg_name": "--help",
+            "cli_lint_errors_count": "regex_count",
+            "cli_lint_errors_regex": "(?m)^.+?:[0-9]+:[0-9]+: error: ",
+            "cli_lint_mode": "list_of_files",
+            "cli_lint_warnings_count": "regex_count",
+            "cli_lint_warnings_regex": "(?m)^.+?:[0-9]+:[0-9]+: warning: ",
+            "cli_sarif_args": [
+              "--format",
+              "sarif"
+            ],
+            "cli_version_arg_name": "--version",
+            "examples": [
+              "dns-zone-check example.com.zone",
+              "dns-zone-check db.example.com db.example.net"
+            ],
+            "install": {
+              "dockerfile": [
+                "RUN python3 -m venv /venvs/dns-zone-check && \\\n    /venvs/dns-zone-check/bin/pip install --no-cache-dir \"dns-zone-check==1.1.0\" && \\\n    ln -sf /venvs/dns-zone-check/bin/dns-zone-check /usr/local/bin/dns-zone-check"
+              ]
+            },
+            "linter_name": "dns-zone-check",
+            "linter_repo": "https://github.com/arabyhost/dns-zone-check",
+            "linter_rules_configuration_url": "https://arabyhost.com/docs/dns-zone-check/howto/before-deploy/#in-megalinter",
+            "linter_rules_url": "https://arabyhost.com/docs/dns-zone-check/reference/records/",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 5,
+            "linter_text": "**dns-zone-check** finds the mistakes in a DNS zone file before they are live: a missing dot at the end of a name, a CNAME beside other records, wrong addresses, and SPF, DKIM and DMARC records that do not say what they should. Each finding is a sentence about what will happen.\n\nIt reads the files of BIND, NSD, Knot and PowerDNS and the exports of cPanel and Cloudflare. It runs offline and asks no DNS server.\n",
+            "linter_url": "https://github.com/arabyhost/dns-zone-check",
+            "name": "DNS_ZONE_CHECK",
+            "native_install": {
+              "method": "pip",
+              "packages": [
+                "dns-zone-check==1.1.0"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "python",
+                  "version": ">=3.8"
+                }
+              ]
+            },
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          }
+        ]
+      },
+      "descriptor_id": "DNS",
+      "descriptor_sha256": "8307b3f98c11fe9bbd23501b06df894dde814e21e6f37fc8d6fe18bd515134bf",
+      "descriptor_url": "https://raw.githubusercontent.com/arabyhost/dns-zone-check/9c43f8f968b7c6a7eb16f4b9f2359b2a79f2df79/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml",
+      "errors": [],
+      "flags": [
+        "new_repository",
+        "new_owner"
+      ],
+      "install_findings": [],
+      "last_success_at": "2026-12-28",
+      "linters": {
+        "DNS_ZONE_CHECK": {
+          "linter_name": "dns-zone-check",
+          "linter_url": "https://github.com/arabyhost/dns-zone-check",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "ok",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_inline_disable_url",
+            "linter_rules_ignore_config_url",
+            "linter_icon_png_url",
+            "ide",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "native"
+        }
+      },
+      "lock": "none",
+      "name": "dns-zone-check",
+      "pinned_url": "https://raw.githubusercontent.com/arabyhost/dns-zone-check/9c43f8f968b7c6a7eb16f4b9f2359b2a79f2df79/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml",
+      "raw_url": "https://raw.githubusercontent.com/arabyhost/dns-zone-check/9c43f8f968b7c6a7eb16f4b9f2359b2a79f2df79/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml",
+      "repository": "arabyhost/dns-zone-check",
+      "repository_info": {
+        "archived": false,
+        "created_at": "2026-12-23",
+        "inactive_since": null,
+        "license": "MIT",
+        "name": "arabyhost/dns-zone-check",
+        "owner_created_at": "2026-12-01",
+        "owner_type": "User",
+        "scorecard": false
+      },
+      "required_missing": [],
+      "status": "ok"
     },
     "docflags": {
       "changed_at": "2026-12-26",
@@ -835,7 +970,7 @@
       "status": "incomplete"
     },
     "glsec": {
-      "changed_at": "2026-12-26",
+      "changed_at": "2026-12-28",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -868,7 +1003,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN GLSEC_VERSION=1.31.0 && \\\n    case \"$(uname -m)\" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo \"glsec: unsupported architecture $(uname -m)\" >&2 && exit 1 ;; esac && \\\n    GLSEC_ASSET=\"glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz\" && \\\n    GLSEC_URL=\"https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}\" && \\\n    GLSEC_TMP=\"$(mktemp -d)\" && \\\n    wget -qO \"${GLSEC_TMP}/${GLSEC_ASSET}\" \"${GLSEC_URL}/${GLSEC_ASSET}\" && \\\n    wget -qO \"${GLSEC_TMP}/checksums.txt\" \"${GLSEC_URL}/checksums.txt\" && \\\n    awk -v f=\"${GLSEC_ASSET}\" '$2 == f' \"${GLSEC_TMP}/checksums.txt\" > \"${GLSEC_TMP}/sum\" && \\\n    test -s \"${GLSEC_TMP}/sum\" && \\\n    (cd \"${GLSEC_TMP}\" && sha256sum -c sum) && \\\n    tar -xzf \"${GLSEC_TMP}/${GLSEC_ASSET}\" -C \"${GLSEC_TMP}\" glsec && \\\n    install -m 0755 \"${GLSEC_TMP}/glsec\" /usr/local/bin/glsec && \\\n    rm -rf \"${GLSEC_TMP}\""
+                "RUN GLSEC_VERSION=1.32.1 && \\\n    case \"$(uname -m)\" in x86_64|amd64) GLSEC_ARCH=amd64 ;; aarch64|arm64) GLSEC_ARCH=arm64 ;; *) echo \"glsec: unsupported architecture $(uname -m)\" >&2 && exit 1 ;; esac && \\\n    GLSEC_ASSET=\"glsec_${GLSEC_VERSION}_linux_${GLSEC_ARCH}.tar.gz\" && \\\n    GLSEC_URL=\"https://github.com/glsec/glsec/releases/download/v${GLSEC_VERSION}\" && \\\n    GLSEC_TMP=\"$(mktemp -d)\" && \\\n    wget -qO \"${GLSEC_TMP}/${GLSEC_ASSET}\" \"${GLSEC_URL}/${GLSEC_ASSET}\" && \\\n    wget -qO \"${GLSEC_TMP}/checksums.txt\" \"${GLSEC_URL}/checksums.txt\" && \\\n    awk -v f=\"${GLSEC_ASSET}\" '$2 == f' \"${GLSEC_TMP}/checksums.txt\" > \"${GLSEC_TMP}/sum\" && \\\n    test -s \"${GLSEC_TMP}/sum\" && \\\n    (cd \"${GLSEC_TMP}\" && sha256sum -c sum) && \\\n    tar -xzf \"${GLSEC_TMP}/${GLSEC_ASSET}\" -C \"${GLSEC_TMP}\" glsec && \\\n    install -m 0755 \"${GLSEC_TMP}/glsec\" /usr/local/bin/glsec && \\\n    rm -rf \"${GLSEC_TMP}\""
               ]
             },
             "linter_name": "glsec",
@@ -893,14 +1028,14 @@
         ]
       },
       "descriptor_id": "GITLAB",
-      "descriptor_sha256": "ed10d00a5ac3676faa8ec2737e42dbeeda49b0431922d66b907b76a68479c085",
+      "descriptor_sha256": "17aca762d3897da1f6d965449dd7dcfa9273650e8f55c92cb88f5fd071bb77f6",
       "descriptor_url": "https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-26",
+      "last_success_at": "2026-12-28",
       "linters": {
         "GITLAB_GLSEC": {
           "linter_name": "glsec",
@@ -928,7 +1063,7 @@
       },
       "lock": "none",
       "name": "glsec",
-      "pinned_url": "https://raw.githubusercontent.com/glsec/glsec/02df033a4406824e9f37ab0ce1f2bded99dc5ca6/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/glsec/glsec/6f10cf3f682138efea63f7dd584be19afca038e1/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/glsec/glsec/main/mega-linter-plugin-glsec/glsec.megalinter-descriptor.yml",
       "repository": "glsec/glsec",
       "repository_info": {
@@ -944,8 +1079,229 @@
       "required_missing": [],
       "status": "incomplete"
     },
-    "j2lint": {
+    "groovyfmt": {
       "changed_at": "2026-12-28",
+      "descriptor": {
+        "descriptor_flavors": [
+          "all_flavors"
+        ],
+        "descriptor_id": "GROOVY",
+        "descriptor_type": "language",
+        "file_extensions": [
+          ".groovy",
+          ".gvy",
+          ".gradle"
+        ],
+        "file_names_regex": [
+          "Jenkinsfile"
+        ],
+        "install": {
+          "dockerfile": [
+            "RUN set -eu; v=0.33.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=5baf8d905ad900aff3a96b04fe1b902f09872865eb1f1104fc0dc21c511ba3c4 ;; \\\n      aarch64) sum=3f9b67330c63bb1cb4fa46e995a5ba34fb0e07130d6ddba77d23ce52e3b2612a ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
+          ]
+        },
+        "linters": [
+          {
+            "can_output_sarif": true,
+            "cli_lint_errors_count": "regex_count",
+            "cli_lint_errors_regex": "(?m)^.+?:\\d+:\\d+: [A-Z][A-Za-z0-9]+: ",
+            "cli_lint_extra_args": [
+              "--lint"
+            ],
+            "cli_lint_fix_arg_name": "--fix",
+            "cli_lint_mode": "list_of_files",
+            "cli_sarif_args": [
+              "--output-format",
+              "sarif"
+            ],
+            "examples": [
+              "groovyfmt --lint Jenkinsfile build.gradle",
+              "groovyfmt --lint --fix Jenkinsfile build.gradle"
+            ],
+            "ide": {
+              "vscode": [
+                {
+                  "name": "groovyfmt",
+                  "url": "https://marketplace.visualstudio.com/items?itemName=groovyfmt.groovyfmt"
+                }
+              ]
+            },
+            "linter_name": "groovyfmt",
+            "linter_repo": "https://github.com/costajohnt/groovyfmt",
+            "linter_rules_configuration_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/configuration.md",
+            "linter_rules_ignore_config_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/configuration.md#exclude",
+            "linter_rules_inline_disable_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/lint.md#suppressing-reports",
+            "linter_rules_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/lint.md#rules",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 5,
+            "linter_text": "**groovyfmt --lint** finds likely mistakes in Groovy code, Gradle build scripts and Jenkinsfiles, without a JVM. `APPLY_FIXES` applies the fixes of its fixable rules.\n\nA file it can't parse is skipped and does not fail the run. Nextflow files (`.nf`) are not supported.",
+            "linter_url": "https://github.com/costajohnt/groovyfmt",
+            "native_install": {
+              "method": "npm",
+              "packages": [
+                "groovyfmt@0.33.0"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "node"
+                }
+              ]
+            },
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          },
+          {
+            "can_output_sarif": true,
+            "cli_lint_errors_count": "regex_count",
+            "cli_lint_errors_regex": "(?m)^--- a/",
+            "cli_lint_extra_args": [
+              "--check",
+              "--diff"
+            ],
+            "cli_lint_fix_remove_args": [
+              "--check",
+              "--diff"
+            ],
+            "cli_lint_mode": "list_of_files",
+            "examples": [
+              "groovyfmt --check --diff Jenkinsfile build.gradle",
+              "groovyfmt Jenkinsfile build.gradle"
+            ],
+            "ide": {
+              "vscode": [
+                {
+                  "name": "groovyfmt",
+                  "url": "https://marketplace.visualstudio.com/items?itemName=groovyfmt.groovyfmt"
+                }
+              ]
+            },
+            "is_formatter": true,
+            "linter_name": "groovyfmt",
+            "linter_repo": "https://github.com/costajohnt/groovyfmt",
+            "linter_rules_configuration_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/configuration.md",
+            "linter_rules_ignore_config_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/configuration.md#exclude",
+            "linter_rules_url": "https://github.com/costajohnt/groovyfmt/blob/main/docs/formatting.md",
+            "linter_spdx_license": "MIT",
+            "linter_speed": 5,
+            "linter_text": "**groovyfmt** formats Groovy code, Gradle build scripts and Jenkinsfiles. By default it changes only whitespace. `APPLY_FIXES` rewrites the files; otherwise it shows the changes as a diff.\n\nA file it can't parse is left alone and does not fail the run. Nextflow files (`.nf`) are not supported.",
+            "linter_url": "https://github.com/costajohnt/groovyfmt",
+            "name": "GROOVY_GROOVYFMT_FORMAT",
+            "native_install": {
+              "method": "npm",
+              "packages": [
+                "groovyfmt@0.33.0"
+              ],
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64",
+                "darwin/amd64",
+                "darwin/arm64",
+                "windows/amd64"
+              ],
+              "requires": [
+                {
+                  "runtime": "node"
+                }
+              ]
+            },
+            "sarif_unified_diff": true,
+            "supported_cli_lint_modes": [
+              "file",
+              "list_of_files"
+            ]
+          }
+        ]
+      },
+      "descriptor_id": "GROOVY",
+      "descriptor_sha256": "792d29588163de57fdfe64c18192a236012c5f4affebf01e73263ced87ba9d1c",
+      "descriptor_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "errors": [],
+      "flags": [
+        "new_repository",
+        "moving_url"
+      ],
+      "install_findings": [],
+      "last_success_at": "2026-12-28",
+      "linters": {
+        "GROOVY_GROOVYFMT": {
+          "linter_name": "groovyfmt",
+          "linter_url": "https://github.com/costajohnt/groovyfmt",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "ok",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_icon_png_url",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "native"
+        },
+        "GROOVY_GROOVYFMT_FORMAT": {
+          "linter_name": "groovyfmt",
+          "linter_url": "https://github.com/costajohnt/groovyfmt",
+          "lock": "none",
+          "native": {
+            "errors": [],
+            "platforms": [
+              "darwin/amd64",
+              "darwin/arm64",
+              "linux/amd64",
+              "linux/arm64",
+              "windows/amd64"
+            ],
+            "status": "ok",
+            "unsupported": {}
+          },
+          "recommended_missing": [
+            "linter_rules_inline_disable_url",
+            "linter_icon_png_url",
+            "config_file_name",
+            "test_folder"
+          ],
+          "required_missing": [],
+          "sarif": "unified_diff"
+        }
+      },
+      "lock": "none",
+      "name": "groovyfmt",
+      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/44007cf6b555bcafbd089620e46c3c5359971435/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "raw_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "repository": "costajohnt/groovyfmt",
+      "repository_info": {
+        "archived": false,
+        "created_at": "2026-11-09",
+        "inactive_since": null,
+        "license": "MIT",
+        "name": "costajohnt/groovyfmt",
+        "owner_created_at": "2015-09-16",
+        "owner_type": "User",
+        "scorecard": false
+      },
+      "required_missing": [],
+      "status": "ok"
+    },
+    "j2lint": {
+      "changed_at": "2026-12-29",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors",
@@ -1006,7 +1362,7 @@
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-28",
+      "last_success_at": "2026-12-29",
       "linters": {
         "PYTHON_J2LINT": {
           "linter_name": "j2lint",

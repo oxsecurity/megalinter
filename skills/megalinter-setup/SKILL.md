@@ -19,7 +19,7 @@ Install or upgrade MegaLinter on the current repository. **Always use `npx mega-
 
 Gather what you need to answer the installer's options:
 
-- **Flavor**: detect the main technology and pick a [flavor](https://megalinter.io/flavors/) (`python`, `javascript`, `java`, `go`, `php`, `ruby`, `rust`, `salesforce`, `swift`, `terraform`, `dotnet`, `dotnetweb`, `c_cpp`, `documentation`, `formatters`, `security`, ...). Mixed or unclear → `all`.
+- **Flavor**: detect the main technology and pick a [flavor](https://megalinter.io/beta/flavors/) (`python`, `javascript`, `java`, `go`, `php`, `ruby`, `rust`, `salesforce`, `swift`, `terraform`, `dotnet`, `dotnetweb`, `c_cpp`, `documentation`, `formatters`, `security`, ...). Mixed or unclear → `all`.
 - **CI system**: from existing config (`.github/` → `gitHubActions`, `.gitlab-ci.yml` → `gitLabCI`, `azure-pipelines.yml` → `azure`, `bitbucket-pipelines.yml` → `bitbucket`, `Jenkinsfile` → `jenkins`, `.drone.yml` → `droneCI`) or the git remote host. None → `other`.
 - **Default branch**: `git remote show origin` or the current repository default.
 
@@ -87,6 +87,24 @@ Once the runner has generated/upgraded the files, you may adjust `.mega-linter.y
 
 Validate the file against its JSON schema: <https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json>
 
+### GitHub Security tab
+
+Only when the user wants the findings in the **Security** tab of GitHub (code scanning). Set `SARIF_REPORTER: true` in `.mega-linter.yml`, add `security-events: write` to the permissions of the MegaLinter job (and `actions: read` in a private repository, where GitHub Code Security must be enabled: ask the user), and add this step right after the MegaLinter one:
+
+```yaml
+- name: Upload MegaLinter scan results to GitHub Security tab
+  if: success() || failure()
+  uses: github/codeql-action/upload-sarif@<commit SHA> # v4
+  with:
+    sarif_file: megalinter-reports/megalinter-report.sarif
+```
+
+- **Pin the action**, or `ACTION_ZIZMOR` reports it: `gh api repos/github/codeql-action/commits/v4 --jq .sha` gives the commit SHA
+- **Never upload the `megalinter-reports/sarif` folder**: it has one report per linter, and GitHub refuses an upload with more than 25 runs. A pull request that lints only its changed files can be green, then the run of `main` fails
+- **The merged report must have one run**, named `MegaLinter`: MegaLinter v11 or later writes it this way. When the workflow uses an older version (after `@` in its `uses:` line), or when `runs` has one entry per linter in `megalinter-report.sarif`, the same limit applies to this file: set `SARIF_REPORTER_LINTERS` to at most 20 linter keys, security linters first, and tell the user which ones are left out
+
+See <https://megalinter.io/beta/reporters/SarifReporter/>.
+
 ### Native mode (beta)
 
 Native mode lints on the user's machine without Docker, and a run takes seconds. Recommend it next to CI (step 1b), and propose it when the user wants fast local checks, has no container engine, or asks for pre-commit hooks. For a **native-only** setup, run this section without `--install`.
@@ -118,7 +136,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
    - which linters applied fixes: the ones with `number_fixed` above 0 in `linters[]` of `megalinter-reports/mega-linter-report.json`
    - which files changed: show `git diff --stat`
-   - on Windows, that the files listed by `git status` but not by `git diff --stat` only had their line endings rewritten (CRLF to LF): there is nothing to review or commit in them. When there are some, offer to add the `.gitattributes` described in <https://megalinter.io/latest/install-native/#line-endings-on-windows>
+   - on Windows, that the files listed by `git status` but not by `git diff --stat` only had their line endings rewritten (CRLF to LF): there is nothing to review or commit in them. When there are some, offer to add the `.gitattributes` described in <https://megalinter.io/beta/install-native/#line-endings-on-windows>
 
    Without the runner option (`--help` does not list it) or when the prerun fails because the installed core does not know it, add `NATIVE_LINTERS` to `.mega-linter.yml` yourself, choosing the linters from the technologies of the repository, then run `<runner> --install-linters`.
 
@@ -193,9 +211,9 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
       pre-commit install --hook-type pre-commit
       ```
 
-   See <https://megalinter.io/latest/install-native/#pre-commit-hook>.
+   See <https://megalinter.io/beta/install-native/#pre-commit-hook>.
 
-Requirements: `uv` and Node.js, plus Git Bash on Windows. Linters run with the user's privileges: native mode is for repositories the user trusts, and `--trust-repo-commands` is never passed on your own initiative.
+Requirements: `uv` and Node.js, plus Git Bash on Windows. Linters run with the user's privileges: native mode is for repositories the user trusts, and `--trust-repo-commands` and `--always-approve-repo` are never passed on your own initiative.
 
 ## 4. Install or refresh the MegaLinter sub-agents (if your platform supports them)
 
@@ -218,7 +236,7 @@ the skills degrade gracefully to inline execution.
 
 ## 5. Observability dashboards (optional)
 
-MegaLinter can send its results to observability platforms (Grafana, Datadog, Elastic, New Relic) and ships ready-to-use dashboards: quality gate, error trends, top rules and files across repositories. Documentation: <https://megalinter.io/latest/observability/>
+MegaLinter can send its results to observability platforms (Grafana, Datadog, Elastic, New Relic) and ships ready-to-use dashboards: quality gate, error trends, top rules and files across repositories. Documentation: <https://megalinter.io/beta/observability/>
 
 Offer this to the user only if they seem interested in monitoring or already use one of these platforms. If accepted:
 

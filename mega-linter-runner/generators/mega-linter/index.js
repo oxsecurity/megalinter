@@ -178,7 +178,7 @@ When you don't know what option to select, please use default values`,
     this._generateConcourseCI();
     if (this.props.ci === "other") {
       this.log(
-        "Please follow manual instructions to define CI job at https://megalinter.io/installation/",
+        "Please follow manual instructions to define CI job at https://megalinter.io/latest/install-docker/",
       );
       this.log(
         "You may call `npx mega-linter-runner` to run MegaLinter from any system (requires node.js & docker)",

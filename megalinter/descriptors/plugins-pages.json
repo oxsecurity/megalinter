@@ -1,6 +1,8 @@
 {
   "andreoliwa/nitpick/nitpick.megalinter-descriptor.yml": "nitpick",
+  "arabyhost/dns-zone-check/dns-zone-check.megalinter-descriptor.yml": "dns-zone-check",
   "batchlang/blinter/blinter.megalinter-descriptor.yml": "blinter",
+  "costajohnt/groovyfmt/groovyfmt.megalinter-descriptor.yml": "groovyfmt",
   "glsec/glsec/glsec.megalinter-descriptor.yml": "glsec",
   "hermes-labs-ai/lintlang/lintlang.megalinter-descriptor.yml": "lintlang",
   "kpj/jupyfmt/jupyfmt.megalinter-descriptor.yml": "jupyfmt",

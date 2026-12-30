@@ -10,7 +10,7 @@ Optimized for JAVA based projects
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/java@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/java@beta**
 
 - Docker images:
 

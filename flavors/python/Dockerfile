@@ -171,7 +171,7 @@ ARG PIP_RUFF_VERSION=0.17.7
 # renovate: datasource=pypi depName=ty
 ARG PIP_TY_VERSION=1.4.0
 # renovate: datasource=pypi depName=checkov
-ARG PIP_CHECKOV_VERSION=3.4.14
+ARG PIP_CHECKOV_VERSION=3.4.15
 # renovate: datasource=github-tags depName=anchore/grype
 ARG REPOSITORY_GRYPE_VERSION=0.122.1
 # renovate: datasource=github-releases depName=loeffel-io/ls-lint extractVersion=^v(?<version>.+)$
@@ -218,7 +218,7 @@ ARG PIP_YAMLLINT_VERSION=1.38.0
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.17.5
+ARG PIP_VIRTUALENV_VERSION=21.18.1
 
 ARG ACTION_ACTIONLINT_VERSION
 ARG BASH_SHELLCHECK_VERSION

@@ -79,7 +79,7 @@ ARG POWERSHELL_VERSION=7.7.1
 # renovate: datasource=npm depName=typescript
 ARG NPM_TYPESCRIPT_VERSION=6.0.3
 # renovate: datasource=nuget depName=csharpier
-ARG CSHARP_CSHARPIER_VERSION=1.4.2
+ARG CSHARP_CSHARPIER_VERSION=1.4.3
 # renovate: datasource=nuget depName=roslynator.dotnet.cli
 ARG CSHARP_ROSLYNATOR_VERSION=1.0.2
 # renovate: datasource=npm depName=prettier
@@ -106,7 +106,7 @@ ARG SPELL_TYPOS_VERSION=1.53.0
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.17.5
+ARG PIP_VIRTUALENV_VERSION=21.18.1
 
 ARG BASH_SHFMT_VERSION
 ARG TERRAFORM_TERRAGRUNT_VERSION

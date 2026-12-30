@@ -4,7 +4,7 @@ import re
 import shutil
 import threading
 
-from common import FAIL, read_file, read_report, write_files
+from common import FAIL, WARN, read_file, read_report, write_files
 from dashboards import upload_dashboards
 from demo import CLEAN_FILES, FIXED_PYTHON, UNFIXABLE_PYTHON, config, yaml_list
 from edge_cases import crashed
@@ -184,14 +184,23 @@ def check_plugin(context):
     found = os.path.join(source, ".automation", "test", "mega-linter-plugin-test")
     descriptor = os.path.join(found, "test.megalinter-descriptor.yml")
     folder = ruff_folder(context, "plugin")
+    without_files = "mega-linter-plugin-e2e/files.megalinter-descriptor.yml"
     write_files(
-        folder, {"empty.megalinter-descriptor.yml": "---\ndescriptor_id: E2E\n"}
+        folder,
+        {
+            "empty.megalinter-descriptor.yml": "---\ndescriptor_id: E2E\n",
+            without_files: "---\ndescriptor_id: E2E\ndescriptor_type: other\n"
+            "lint_all_files: true\nlinters:\n  - linter_name: grep\n"
+            "    linter_url: https://example.com\n    examples: [grep TODO file.txt]\n"
+            "    cli_lint_mode: list_of_files\n",
+        },
     )
     results = {}
     for name, path in (
         ("KNOWN", descriptor),
         ("INVALID", "empty.megalinter-descriptor.yml"),
         ("MISSING", "missing.megalinter-descriptor.yml"),
+        ("FILES", without_files),
     ):
         results[name] = context.run_runner(
             f"plugin-{name.lower()}", folder, "--check-plugin", path
@@ -205,6 +214,13 @@ def check_plugin(context):
             f"{name}: exit code {result.code}, {result.excerpt(lines=1)}"
             for name, result in results.items()
         ),
+    )
+    context.check(
+        "OPTION-CHECK-PLUGIN-FILES",
+        results["FILES"].code != 0 and "Selection of the files" in results["FILES"].log,
+        "a linter that never receives a file is refused: "
+        + results["FILES"].excerpt(lines=2),
+        WARN,
     )
 
 

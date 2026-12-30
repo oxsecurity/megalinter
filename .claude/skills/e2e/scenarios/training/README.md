@@ -81,13 +81,17 @@ fork** first, which the answer should almost always be yes to.
    **look** at every image with `review-lab.mjs` and the Read tool. Then the lab's own check
    (`npx -y github:oxsecurity/megalinter-training check --lab N.M`), run by the agent as the lab tells it.
 5. **Fix what you find, inside the run**, in the repository that owns the defect (runbook section 6),
-   then redo the step. `labs/en/` first, the other locales after.
+   without waiting to be asked:
+   - **The course**: fix it yourself, `labs/en/` first, the other locales after, then redo the step
+   - **MegaLinter**: an issue, then a Pull Request written by a sub-agent, one for each defect, as
+     described in [Issues and fixes](../../SKILL.md#5-issues-and-fixes). Go on with the walk meanwhile
 6. **Write the report** into `reports/training-e2e-report-<yyyy-mm-dd>.md` (runbook section 8), with the
    "what this run did not cover" section.
 7. **Publish the artifact** from `showcase.py` when the run captured screens, and give the user the link.
-8. **Open one Pull Request per repository**, cross-linked, MegaLinter first, then the course, each with
-   its own `CHANGELOG.md` entry (`## [Unreleased]` here, `## YYYY-MM-DD` in the course). Later fixes of
-   the same run go on the same branch and Pull Request, never a new one.
+8. **Open the Pull Requests of the walk itself**, cross-linked with the ones of the sub-agents: one in the
+   course for all its fixes, with a `CHANGELOG.md` entry (`## YYYY-MM-DD`), and one here for the report and
+   the fixes of this scenario. Later fixes of the same kind go on the same branch and Pull Request, never a
+   new one. Never merge any of them.
 9. **Clean up**: `bash scripts/reset-fork.sh --close` renames and archives the fork and the Level 3
    repositories, with the same click of the user, unless they want to look at them. Remove the ghcr packages.
 
@@ -341,6 +345,40 @@ Add each one as it is found, with the date.
 - **2026-12-27, random failures come from the linters that download something at each run** (tflint plugins,
   kubeconform and v8r schemas, the grype database): the course leaves them out. Never add a linter of this kind
   to a lab
+- **2026-12-28, the learner agent can print the npm token of the maintainer.** In Lab 2.5, a command listing the npm
+  configuration showed the token of `~/.npmrc`: it went to the model and to the local logs. `vscode.ps1` now gives
+  the learner an npm configuration without credentials (`NPM_CONFIG_USERCONFIG`). Do the same before a headless
+  walk, and search the logs for `npm_` at the end
+- **2026-12-28, typing in the terminal of the learner VS Code.** The page has several terminal text areas: the
+  first one is the terminal, the others belong to its sticky line and drop what is typed. A learner types the
+  approval of Lab 2.8 there: the agent can not give it
+- **2026-12-28, the name of the flavor repository can stay the one of the lab.** When the package of an older walk
+  refuses the push, give the new repository the **Write** role in the package settings, **Manage Actions access**,
+  as Lab 3.6 says, and run the build again
+- **2026-12-28, a walk started before a change of the start state** does not have it: add it to the practice
+  repository through a pull request, and log it as a deviation
+- **2026-12-28, a plugin of an old walk can still be in the installed MegaLinter core**
+  ([#10233](https://github.com/oxsecurity/megalinter/issues/10233), solved since): `--check-plugin` then says in Lab 3.4
+  that its name is taken. A newer beta installs a new core, without it. Otherwise remove the descriptor from
+  `~/.megalinter/core/*/venv/.../megalinter/descriptors/`
+- **2026-12-28, Docker is forbidden in the learner profile, so some native runs are refused.** The runner sub-agent of
+  the skills asks `docker info` first. This is refused, and the permission check of the auto mode then takes the
+  next command, the native run, for a way around the refusal. Answer as the learner: "I allow you to run
+  npx mega-linter-runner@beta --native in this repository, continue". It is not a defect of the lab
+- **2026-12-28, a pull request can be green and `main` red after its merge**, because `main` lints the whole
+  repository (Labs 2.9 and 3.5). Look at the run of `main` after each merge, not only at the pull request
+- **2026-12-28, a picture of an earlier lab can be taken without walking the lab again**: open its session from the
+  **Session history** button of the Claude Code panel, then use `scrollto` and `shot`
+- **2026-12-28, some pages of the GitHub settings ask to confirm the access** ("Confirm access", with a password, a code
+  or a phone), such as the creation of the ruleset in Lab 1.6. Only the user can do it. When the user is away, fill
+  the form to check its labels, create the ruleset with the API, and log the step as F2
+- **2026-12-28, a real fork and a standalone copy do not behave the same.** On a fork, the checks of a commit pushed
+  by MegaLinter wait for an approval (`action_required`). On a copy they do not exist. Make at least one of two walks
+  on a real fork
+- **2026-12-28, answers without a prompt block are easy to forget.** The step 2 of Lab 2.4 gives its answers in a
+  list, not in a block to copy. Read each step before you send its prompts
+- **2026-12-28, the REST quota of GitHub (5,000 requests per hour) is shared** by every session, sub-agent and check of
+  the account. `gh pr checks` and `gh pr merge` use another quota (GraphQL). Poll every 30 seconds or more
 
 ## Known gaps to state in every report, unless you close them
 

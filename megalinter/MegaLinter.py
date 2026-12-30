@@ -215,15 +215,20 @@ class Megalinter:
         self.flavor_suggestions = None
         self.native_suggestion = None
 
-        # Initialize plugins
+        # Initialize plugins. Their descriptors belong to this run: in native mode, the folder of
+        # MegaLinter is shared by all the repositories of the machine
+        self.plugin_descriptors = {}
         self.pre_commands_results = pre_post_factory.run_pre_commands(
             self, "before_plugins"
         )
         # Standalone single-linter images embed only their built-in linter, that a
         # plugin can not provide: skip plugin descriptors download and install commands
         if config.get(self.request_id, "SINGLE_LINTER", "") == "":
-            if plugin_factory.initialize_plugins(self.request_id) is False:
+            plugin_descriptors = plugin_factory.initialize_plugins(self.request_id)
+            if plugin_descriptors is None:
                 config.add_ignored_setting(self.ignored_settings, "PLUGINS")
+            else:
+                self.plugin_descriptors = plugin_descriptors
         else:
             logging.debug(
                 "[Plugins] Skipped plugins initialization (single linter image)"
@@ -893,11 +898,13 @@ class Megalinter:
             and config.get(self.request_id, "FLAVOR_SUGGESTIONS", "true") != "true"
         ):
             all_linters = linter_factory.list_flavor_linters(
-                linter_init_params, self.megalinter_flavor
+                linter_init_params, self.megalinter_flavor, self.plugin_descriptors
             )
         else:
             # main flavor
-            all_linters = linter_factory.list_all_linters(linter_init_params)
+            all_linters = linter_factory.list_all_linters(
+                linter_init_params, self.plugin_descriptors
+            )
 
         # A single linter image only knows its own linter
         if self.megalinter_flavor != "none":

@@ -785,7 +785,11 @@ class AlwaysApprovedTest(GitRepositoryTestCase):
             run_command.assert_called_once()
         config.set_value("always-test", "PLUGINS", ["https://a.example/x.yml"])
         with (
-            mock.patch.object(plugin_factory, "load_plugin") as load_plugin,
+            mock.patch.object(
+                plugin_factory,
+                "load_plugin",
+                return_value=("x.yml", {"descriptor_id": "X", "linters": []}),
+            ) as load_plugin,
             mock.patch.object(plugin_factory, "install_plugin"),
         ):
             plugin_factory.initialize_plugins("always-test")

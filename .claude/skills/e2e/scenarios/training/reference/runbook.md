@@ -84,9 +84,9 @@ A lab ends only when the three passes and the check are done. Record the result 
 - Lab 2.7 (`APPLY_FIXES`) needs a Pull Request from the same repository: a bot commit on a fork's Pull
   Request to the same fork works, but a Pull Request to the upstream course must never be opened
 - Lab 2.8 installs the git hooks (`--install-hooks`), then the learner approves the repository in a terminal
-  (`--approve-repo`), which no agent can do. The approval is stored in `~/.megalinter` of this computer: ask
-  the user before giving it, and revoke it at the end of the walk (`--revoke-repo`). Each change of the
-  configuration asks for it again
+  (`--approve-repo`, then `--always-approve-repo` for their own fork), which no agent can do. The approval is stored
+  in `~/.megalinter` of this computer: ask the user before giving it, and revoke it at the end of the walk
+  (`--revoke-repo`)
 - Lab 2.9 needs code scanning, which is on for public repositories only
 - Lab 2.10 needs a Google AI Studio key: report it as not covered without one
 
@@ -111,7 +111,7 @@ A lab ends only when the three passes and the check are done. Record the result 
   **Required** while red. `rulesets/main.json` must be in `megalinter-training-config`
 - Lab 3.6 (custom flavor) builds an image: start it first, read on while it runs, expect about
   5 minutes. A package left by an older repository of the same name gives `permission_denied: write_package`:
-  rename the flavor repository, and audit with a copy of the course whose `training-universe.json` has that name
+  give the new repository the Write role in the package settings, as the lab says
 - Labs 3.8 and 3.9 build on the same legacy repository: keep its state between labs, and verify each
   step's outcome before the next
 
@@ -139,12 +139,12 @@ Rules:
 
 ## 6. Where to fix a defect
 
-Fix it **inside the run**, in the repository that owns it, then redo the step.
+Fix it **inside the run**, in the repository that owns it, without waiting to be asked.
 
 | Symptom                                                        | Owner                  | Fix in                                               |
 |:---------------------------------------------------------------|:-----------------------|:-----------------------------------------------------|
 | The prompt is unclear, or the agent can not do it as written   | The lab                | `labs/en/` first, then the translations              |
-| The lab promises a result MegaLinter does not give             | The lab, or MegaLinter | Decide which is wrong. MegaLinter side: `/fix-issue` |
+| The lab promises a result MegaLinter does not give             | The lab, or MegaLinter | Decide which is wrong, then fix it as described next |
 | A skill asks a question the lab did not prepare, or misbehaves | MegaLinter (`skills/`) | This repository, with a `training-impact` section    |
 | `mega-linter-runner` or an option breaks                       | MegaLinter             | This repository                                      |
 | The audit fails on a correct state, or passes on a wrong one   | The course             | `scripts/verify/rules.mjs`, assert outcomes          |
@@ -153,7 +153,14 @@ Fix it **inside the run**, in the repository that owns it, then redo the step.
 | A screenshot shows a stale page                                | The course             | Recapture and re-annotate                            |
 | A free service changed its limits or screens                   | The lab                | The lab text and its "If it goes wrong" section      |
 
-Each fix is its own commit in its own branch and Pull Request. Never fix the environment quietly.
+- **The course**: fix it yourself, one commit for each defect, all in the course Pull Request of the run, then
+  redo the step
+- **MegaLinter**: each defect gets its issue, then its own Pull Request written by a sub-agent, as described in
+  [Issues and fixes](../../../SKILL.md#5-issues-and-fixes). Go on with the walk meanwhile. The lab stays `OPEN`
+  in the report, with both links, until the step was redone with the fix: after its merge and the next beta, or
+  with `E2E_PLUGIN_REF=<branch>` when only `skills/` changed
+
+Never fix the environment quietly.
 
 ## 7. Traps
 

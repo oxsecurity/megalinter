@@ -7,7 +7,7 @@
 - Official documentation: <https://htmlhint.com/>
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.htmlhintrc` (custom path can be defined with `HTML_HTMLHINT_CONFIG_FILE`)
-- Rules index: <https://htmlhint.com/docs/user-guide/list-rules>
+- Rules index: <https://htmlhint.com/rules/>
 - Rules configuration: <https://htmlhint.com/configuration/>
 - How to disable rules inline: <https://htmlhint.com/configuration/>
 - Error line format (regex): `found ([0-9]+) errors in`

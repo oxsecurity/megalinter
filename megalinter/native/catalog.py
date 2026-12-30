@@ -1,19 +1,12 @@
-import glob
-import os
-
 import yaml
 from megalinter.constants import DESCRIPTOR_YAML_LOADER
-from megalinter.linter_factory import resolve_linter_extends
+from megalinter.linter_factory import list_descriptor_files, resolve_linter_extends
 from megalinter.native.resolve import NativeLinterSpec
-from megalinter.utils import get_descriptor_dir
 
 
 def load_native_specs(descriptor_dir=None, only=None):
-    descriptor_dir = descriptor_dir or get_descriptor_dir()
     specs = []
-    for descriptor_file in sorted(
-        glob.glob(os.path.join(descriptor_dir, "*.megalinter-descriptor.yml"))
-    ):
+    for descriptor_file in list_descriptor_files(descriptor_dir):
         with open(descriptor_file, "r", encoding="utf-8") as f:
             descriptor = yaml.load(f, Loader=DESCRIPTOR_YAML_LOADER)
         descriptor_id = descriptor["descriptor_id"]
