@@ -90,6 +90,19 @@ async def request_analysis(
             raise HTTPException(
                 status_code=500, detail="Unable to load uploaded files for analysis"
             )
+    # Defense in depth: a DNS name resolving to a private address at request time
+    # must not reach the worker, even if it was public when the model validated it
+    from megalinter.remote_fetch import RemoteFetchBlocked, check_public_url
+
+    for url in (item.repositoryUrl, item.webHookUrl):
+        if url:
+            try:
+                check_public_url(url)
+            except RemoteFetchBlocked:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="repositoryUrl and webHookUrl must be public http(s) URLs",
+                )
     # Enqueue request in python RQ, so the worker handles it
     request_id = "RQ_" + str(uuid1())
     job = q.enqueue(

@@ -2,7 +2,18 @@
 # Analysis status enum
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from megalinter.remote_fetch import RemoteFetchBlocked, check_public_url
+from pydantic import BaseModel, Field, field_validator
+
+
+def validate_public_url(value: str | None) -> str | None:
+    if value:
+        try:
+            check_public_url(value)
+        except RemoteFetchBlocked as e:
+            raise ValueError(f"{value} is not a public http(s) URL: {e}") from e
+    return value
+
 
 # API types
 
@@ -50,6 +61,11 @@ class AnalysisRequestInput(BaseModel):
         description="WebHook URL to receive results",
         example="https://9faea506-7e84-4f5d-a68f-86bbdfgT5t.mock.pstmn.io/webhook",
     )
+
+    @field_validator("repositoryUrl", "webHookUrl")
+    @classmethod
+    def public_url_only(cls, value: str | None) -> str | None:
+        return validate_public_url(value)
 
 
 # Analysis request output

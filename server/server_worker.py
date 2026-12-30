@@ -8,6 +8,7 @@ from typing import List
 
 import git
 from megalinter import MegaLinter
+from megalinter.remote_fetch import RemoteFetchBlocked, check_public_url
 from megalinter.run import enable_crash_diagnostics
 from pygments import lexers
 from server.errors import MegalinterServerException
@@ -51,6 +52,18 @@ class MegaLinterAnalysis:
         self.server_id = server_id
         self.status = AnalysisStatus.NEW
         self.request_input = request_input
+        for url in (request_input.repositoryUrl, request_input.webHookUrl):
+            if url:
+                try:
+                    check_public_url(url)
+                except RemoteFetchBlocked as e:
+                    err = MegalinterServerException(
+                        f"Refusing non-public URL {url}: {e}",
+                        "privateUrlBlocked",
+                        self.id,
+                    )
+                    err.send_redis_message()
+                    raise err
         if request_input.webHookUrl:
             self.web_hook_url = request_input.webHookUrl
         logger.info(f"Analysis request {self.id} has been initialized")
