@@ -101,6 +101,7 @@
     "minimatch": "^11.0.1",
     "serialize-javascript": "^7.0.5",
     "semver": "7.8.6",
+    "tar": "^8.2.2",
     "tmp": "0.2.7"
   }
 }
