@@ -1,5 +1,6 @@
 # mypy: ignore-errors
 # Analysis status enum
+import socket
 from enum import StrEnum
 
 from megalinter.remote_fetch import RemoteFetchBlocked, check_public_url
@@ -10,7 +11,7 @@ def validate_public_url(value: str | None) -> str | None:
     if value:
         try:
             check_public_url(value)
-        except RemoteFetchBlocked as e:
+        except (RemoteFetchBlocked, socket.gaierror) as e:
             raise ValueError(f"{value} is not a public http(s) URL: {e}") from e
     return value
 

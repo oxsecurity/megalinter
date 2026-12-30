@@ -15,6 +15,7 @@ DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f server/docker-compose.yml 
 import logging
 import logging.config
 import os
+import socket
 from uuid import uuid1
 
 import aiofiles
@@ -98,7 +99,7 @@ async def request_analysis(
         if url:
             try:
                 check_public_url(url)
-            except RemoteFetchBlocked:
+            except (RemoteFetchBlocked, socket.gaierror):
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="repositoryUrl and webHookUrl must be public http(s) URLs",

@@ -605,6 +605,9 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
             f" with {reporter.master.linter_name}"
         )
     try:
+        from megalinter.remote_fetch import RemoteFetchBlocked, check_public_url
+
+        check_public_url(hook_url)
         response = requests.post(
             hook_url,
             headers=build_webhook_headers(reporter.master.request_id),
@@ -623,6 +626,10 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
     except requests.exceptions.RequestException as e:
         logging.warning(
             f"[WebHook Reporter] Error posting {success_label}{context}: {str(e)}"
+        )
+    except RemoteFetchBlocked as e:
+        logging.warning(
+            f"[WebHook Reporter] Refusing non-public webhook {hook_url}{context}: {e}"
         )
 
 

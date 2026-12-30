@@ -197,11 +197,11 @@ def check_public_url(url):
             host, parts.port or DEFAULT_PORTS[parts.scheme], type=socket.SOCK_STREAM
         )
     except socket.gaierror:
-        # Behind a proxy, names are resolved by the proxy: a literal address never
-        # reaches this branch, as resolving it can not fail
-        if is_proxied(parts.scheme, host):
-            return
-        raise
+        # Behind a proxy the name is resolved remotely: refuse instead of bypassing,
+        # so a private address can never be reached through the proxy
+        raise RemoteFetchBlocked(
+            f"{host} could not be resolved to a public address"
+        ) from None
     for address in addresses:
         if is_blocked_ip(address[4][0]):
             raise RemoteFetchBlocked(

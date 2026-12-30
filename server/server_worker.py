@@ -2,6 +2,7 @@ import glob
 import logging
 import os
 import shutil
+import socket
 import tempfile
 import zipfile
 from typing import List
@@ -56,7 +57,7 @@ class MegaLinterAnalysis:
             if url:
                 try:
                     check_public_url(url)
-                except RemoteFetchBlocked as e:
+                except (RemoteFetchBlocked, socket.gaierror) as e:
                     err = MegalinterServerException(
                         f"Refusing non-public URL {url}: {e}",
                         "privateUrlBlocked",

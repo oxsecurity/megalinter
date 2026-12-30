@@ -94,13 +94,14 @@ class CheckPublicUrlTest(unittest.TestCase):
     def test_unresolvable_host_fails_without_proxy(self):
         with mock.patch("socket.getaddrinfo", side_effect=socket.gaierror("nope")):
             with mock.patch.object(remote_fetch, "is_proxied", return_value=False):
-                with self.assertRaises(socket.gaierror):
+                with self.assertRaises(RemoteFetchBlocked):
                     remote_fetch.check_public_url("https://rules.example.test/")
 
-    def test_unresolvable_host_is_left_to_the_proxy(self):
+    def test_unresolvable_host_behind_a_proxy_is_blocked(self):
         with mock.patch("socket.getaddrinfo", side_effect=socket.gaierror("nope")):
             with mock.patch.object(remote_fetch, "is_proxied", return_value=True):
-                remote_fetch.check_public_url("https://rules.example.test/")
+                with self.assertRaises(RemoteFetchBlocked):
+                    remote_fetch.check_public_url("https://rules.example.test/")
 
 
 class RedirectTest(unittest.TestCase):
