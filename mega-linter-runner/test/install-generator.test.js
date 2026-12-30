@@ -69,6 +69,41 @@ describe("Install generator (--install)", function () {
     assert.match(gitignore, /megalinter-reports\//);
   });
 
+  // The workflow published in TEMPLATES and in the documentation is the installer output
+  it("matches the published workflow samples", async () => {
+    const tmpDir = await runGenerator({
+      applyFixes: true,
+      validateAllCodeBase: "diff",
+      copyPaste: true,
+      spellingMistakes: true,
+    });
+    const workflow = fs.readFileSync(
+      path.join(tmpDir, ".github", "workflows", "mega-linter.yml"),
+      "utf8",
+    );
+    const repo = path.join(__dirname, "..", "..");
+    const templatePath = path.join(repo, "TEMPLATES", "mega-linter.yml");
+    const docPath = path.join(repo, "docs", "install-github.md");
+    const read = (file) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    const doc = read(docPath);
+    const block =
+      /(<!-- install-github-workflow-start -->\n\n```yml\n)[\s\S]*?(```\n\n<!-- install-github-workflow-end -->)/;
+    assert.match(doc, block, `markers not found in ${docPath}`);
+    const newDoc = doc.replace(
+      block,
+      (match, start, end) => start + workflow + end,
+    );
+
+    if (process.env.npm_lifecycle_event === "update-samples") {
+      fs.writeFileSync(templatePath, workflow);
+      fs.writeFileSync(docPath, newDoc);
+      return;
+    }
+    const help = "outdated: run `npm run update-samples` in mega-linter-runner";
+    assert.strictEqual(read(templatePath), workflow, `${templatePath} ${help}`);
+    assert.strictEqual(doc, newDoc, `${docPath} ${help}`);
+  });
+
   it("pins the third-party actions of the GitHub Actions workflow to a commit SHA", async () => {
     const tmpDir = await runGenerator({});
     const workflow = await fs.promises.readFile(

@@ -119,7 +119,7 @@ jobs:
           # VALIDATE_ALL_CODEBASE: >-
           #   ${{
           #     github.event_name == 'push' &&
-          #     github.ref == 'refs/heads/main'
+          #     github.ref == 'refs/heads/<%= DEFAULT_BRANCH %>'
           #   }}
           VALIDATE_ALL_CODEBASE: <%- VALIDATE_ALL_CODE_BASE_GHA %>
 

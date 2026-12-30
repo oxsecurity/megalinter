@@ -248,11 +248,10 @@ When you don't know what option to select, please use default values`,
       this.validateAllCodeBaseGha = "true";
     } else {
       this.validateAllCodeBaseGha = ">-\n";
-      this.validateAllCodeBaseGha += "            ${{";
+      this.validateAllCodeBaseGha += "            ${{\n";
       this.validateAllCodeBaseGha +=
-        "              github.event_name == 'push' &&";
-      this.validateAllCodeBaseGha +=
-        "              github.ref == 'refs/heads/main'";
+        "              github.event_name == 'push' &&\n";
+      this.validateAllCodeBaseGha += `              github.ref == 'refs/heads/${this.props.defaultBranch}'\n`;
       this.validateAllCodeBaseGha += "            }}";
     }
     // persist-credentials
