@@ -104,6 +104,39 @@ describe("Install generator (--install)", function () {
     assert.strictEqual(doc, newDoc, `${docPath} ${help}`);
   });
 
+  it("handles a default branch other than main and master", async () => {
+    const readWorkflow = async (defaultBranch) => {
+      const tmpDir = await runGenerator(
+        {},
+        {
+          noPrompt: true,
+          promptAnswers: { defaultBranch, validateAllCodeBase: "diff" },
+        },
+      );
+      return yamlLoad(
+        fs.readFileSync(
+          path.join(tmpDir, ".github", "workflows", "mega-linter.yml"),
+          "utf8",
+        ),
+      );
+    };
+    const workflow = await readWorkflow("develop");
+    assert.deepStrictEqual(workflow.on.pull_request.branches, [
+      "main",
+      "master",
+      "develop",
+    ]);
+    const step = workflow.jobs.megalinter.steps.find((s) => s.id === "ml");
+    assert.match(
+      step.env.VALIDATE_ALL_CODEBASE,
+      /format\('refs\/heads\/\{0\}', github\.event\.repository\.default_branch\)/,
+    );
+    assert.deepStrictEqual(
+      (await readWorkflow("main")).on.pull_request.branches,
+      ["main", "master"],
+    );
+  });
+
   it("pins the third-party actions of the GitHub Actions workflow to a commit SHA", async () => {
     const tmpDir = await runGenerator({});
     const workflow = await fs.promises.readFile(
