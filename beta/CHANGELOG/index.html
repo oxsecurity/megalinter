@@ -16647,6 +16647,17 @@
 <li><code>docker-compose.yml</code> now publishes the <strong>API (8000) and Redis (6379) on <code>127.0.0.1</code> only</strong>: to reach the API from another machine, put a reverse proxy that authenticates in front of it</li>
 </ul>
 </li>
+<li><strong>MegaLinter server chooses the arguments of the linters</strong>: the ones written in the configuration of the analyzed files are ignored, and named in the log, see <a href="https://megalinter.io/latest/config-variables-security/#configuration-of-the-analyzed-files">Configuration of the analyzed files</a><ul>
+<li>It applies to <code>&lt;LINTER_KEY&gt;_ARGUMENTS</code>, <code>&lt;LINTER_KEY&gt;_COMMAND_REMOVE_ARGUMENTS</code>, similar options such as <code>REPOSITORY_SEMGREP_RULESETS</code>, and <strong>variables that are not MegaLinter ones</strong></li>
+<li>If you host the server, set them in the environment of the worker, or trust the analyzed files with <strong><code>NATIVE_TRUST_REPO_COMMANDS=true</code></strong></li>
+<li>CI and local runs do not change</li>
+</ul>
+</li>
+<li><strong>MegaLinter server ignores the git folders of uploaded archives</strong>: all the uploaded files are analyzed, see <a href="https://megalinter.io/latest/config-variables-security/#uploaded-files">Uploaded files</a><ul>
+<li><code>.gitignore</code> files and <code>VALIDATE_ALL_CODEBASE: false</code> have no effect on them: leave the files you do not want to analyze out of the archive, or use <code>repositoryUrl</code></li>
+<li><strong>Files fixed by the linters</strong> are no longer reported for them, and <code>FAIL_IF_UPDATED_SOURCES: true</code> has no effect</li>
+</ul>
+</li>
 <li><strong>betterleaks 2</strong> ignores configuration written for betterleaks 1 or gitleaks: follow the <a href="https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks">migration guide</a><ul>
 <li>Remove <strong><code>-v</code></strong> from <code>REPOSITORY_BETTERLEAKS_ARGUMENTS</code>: it now <strong>sends the secrets found to their providers</strong> to check them</li>
 </ul>
@@ -16942,6 +16953,7 @@
 <li><code>FILTER_REGEX_EXCLUDE</code> no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)</li>
 <li>A <strong><code>&lt;LINTER_KEY&gt;_FILTER_REGEX_EXCLUDE</code></strong> or <code>_FILTER_REGEX_INCLUDE</code> that a linter in <code>project</code> mode ignores is now reported in its log: exclude files in the configuration of the linter, see <a href="https://megalinter.io/latest/config-filtering/#linters-running-in-project-mode">Filter linted files</a> (<a href="https://github.com/oxsecurity/megalinter/issues/10237">#10237</a>)</li>
 <li>osv-scanner skips nested excluded directories (<a href="https://github.com/oxsecurity/megalinter/issues/9758">#9758</a>)</li>
+<li><strong><code>REPOSITORY_GIT_DIFF</code></strong> is skipped when the workspace is not in a git repository, instead of failing</li>
 <li>Broken symbolic links are ignored instead of failing linters (<a href="https://github.com/oxsecurity/megalinter/issues/10137">#10137</a>)</li>
 <li><strong>JSON Kubernetes manifests</strong> are now linted by kubeconform, no longer silently skipped. Errors in them can now fail your run</li>
 </ul>
@@ -16951,6 +16963,7 @@
 <li>Spaces in comma-separated variables are ignored (<a href="https://github.com/oxsecurity/megalinter/issues/9605">#9605</a>)</li>
 <li>Relative <code>REPORT_OUTPUT_FOLDER</code> and <code>DEFAULT_WORKSPACE</code> start from your repository (<a href="https://github.com/oxsecurity/megalinter/issues/10135">#10135</a>), and an absolute <code>LINTER_RULES_PATH</code> is used as is</li>
 <li><code>SHOW_ELAPSED_TIME</code>, <code>CONSOLE_REPORTER_SECTIONS</code> and <code>LOG_LEVEL</code> follow their documentation, and documented default values are corrected (<a href="https://github.com/oxsecurity/megalinter/issues/10131">#10131</a>, <a href="https://github.com/oxsecurity/megalinter/issues/10133">#10133</a>)</li>
+<li>Editors no longer mark <code>JIRA_REPORTER</code>, its options, <code>REPOSITORY_SEMGREP_RULESETS_TYPE</code> and <code>TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS</code> as <strong>unknown variables</strong></li>
 <li>Pre-commands with <code>venv</code> and <code>cwd: workspace</code> run in your workspace</li>
 <li>A comment or trailing comma in <code>package.json</code> no longer stops the run</li>
 <li>Temporary server errors are retried when downloading remote plugins and rules (<a href="https://github.com/oxsecurity/megalinter/issues/10122">#10122</a>)</li>

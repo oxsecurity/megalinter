@@ -1339,6 +1339,39 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#isolate-the-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Isolate the worker
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configuration-of-the-analyzed-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuration of the analyzed files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uploaded-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Uploaded files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#allow-internal-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13360,6 +13393,39 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#isolate-the-worker" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Isolate the worker
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configuration-of-the-analyzed-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuration of the analyzed files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uploaded-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Uploaded files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#allow-internal-hosts" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13531,6 +13597,36 @@
 <li><code>WEBHOOK_REPORTER_BEARER_TOKEN</code> is sent only to the <code>WEBHOOK_REPORTER_URL</code> of the environment, never to the <code>webHookUrl</code> of a request. To authenticate the calls to your own webhook, use a secret in its URL</li>
 <li>The linters also run on the submitted files, and some of them open the links they contain. <strong>Restrict the outgoing network of the worker</strong> (firewall, network policy) if it can reach internal services</li>
 </ul>
+<h3 id="isolate-the-worker">Isolate the worker</h3>
+<p>The worker runs linters on files that you did not write. <strong>Linter configuration files can be code</strong>: <code>eslint.config.js</code>, for example, is a JavaScript program that ESLint runs, and other linters load plugins or scripts named in their configuration. Run the worker as an isolated component:</p>
+<ul>
+<li><strong>No secrets</strong> in its environment, its files or its volumes</li>
+<li><strong>Restricted outgoing network</strong>: only what the linters, the reporters and the repositories to clone need</li>
+<li><strong>API reachable only by trusted callers</strong></li>
+<li>No access to the Docker socket, nor to folders of the host other than the uploaded files</li>
+</ul>
+<h3 id="configuration-of-the-analyzed-files">Configuration of the analyzed files</h3>
+<p>The <code>.mega-linter.yml</code> of the analyzed files can choose the linters, the files and the severity of the errors. These settings are ignored when they come from it, and named in the log of the worker:</p>
+<ul>
+<li><strong>Arguments of the linters</strong>: <code>&lt;LINTER_KEY&gt;_ARGUMENTS</code>, <code>&lt;LINTER_KEY&gt;_COMMAND_REMOVE_ARGUMENTS</code>, <code>TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS</code>, <code>REPOSITORY_SEMGREP_RULESETS</code>, the <code>_DB_REPOSITORIES</code> of trivy, and the <code>_PR_SOURCE_SHA</code> and <code>_PR_TARGET_SHA</code> of betterleaks</li>
+<li><strong>Variables that are not in the <a href="../configuration/">configuration of MegaLinter</a></strong>, as the linters would receive them as environment variables. The ones of your plugins are among them</li>
+<li><code>PRE_COMMANDS</code>, <code>POST_COMMANDS</code>, <code>PLUGINS</code>, remote <code>EXTENDS</code> and rules files, <code>&lt;LINTER_KEY&gt;_CLI_EXECUTABLE</code>, server URLs, and the <a href="#settings-acting-on-your-machine">settings acting on the machine</a></li>
+</ul>
+<p>To use these settings:</p>
+<ul>
+<li>Set them in the <strong>environment of the worker</strong>: they apply to every analysis</li>
+<li>Or set <code>NATIVE_TRUST_REPO_COMMANDS=true</code> in this environment, only if you <strong>fully trust everything that is submitted</strong>: all the settings above are then read from the analyzed files</li>
+</ul>
+<p>A configuration file named by <code>MEGALINTER_CONFIG</code> follows the same rules as the <code>.mega-linter.yml</code> of the analyzed files.</p>
+<h3 id="uploaded-files">Uploaded files</h3>
+<p>Files sent with <code>/upload-file</code>, alone or in a <code>.zip</code> archive, are analyzed as plain files, not as a git repository:</p>
+<ul>
+<li>The <strong>git folders of the archive are ignored</strong> (<code>.git</code>, at any level, and folders laid out as a bare repository)</li>
+<li><strong>All the files are analyzed</strong>, except the ones excluded by the configuration: <code>.gitignore</code> files are not used by MegaLinter to select them, and <code>VALIDATE_ALL_CODEBASE: false</code> has no effect. Leave the files you do not want to analyze out of the archive</li>
+<li>Linters that need a git repository, such as <code>REPOSITORY_GIT_DIFF</code>, are skipped</li>
+<li><strong>Files fixed by the linters are not detected</strong>, as git lists them: with <code>APPLY_FIXES</code>, they are not counted as fixed nor copied to the reports, and <code>FAIL_IF_UPDATED_SOURCES: true</code> has no effect</li>
+</ul>
+<p>To analyze only the files tracked by git, use <code>repositoryUrl</code>.</p>
 <h3 id="allow-internal-hosts">Allow internal hosts</h3>
 <p>If your Git server or your webhook is on a private network, list its host names in <code>MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS</code>, in the environment of <strong>both the API and the worker</strong>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">environment</span><span class="p">:</span>
