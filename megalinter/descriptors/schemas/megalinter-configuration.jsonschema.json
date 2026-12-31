@@ -267,6 +267,7 @@
         "FILEIO_REPORTER",
         "GITHUB_COMMENT_REPORTER",
         "GITLAB_COMMENT_REPORTER",
+        "JIRA_REPORTER",
         "MARKDOWN_REPORTER",
         "SARIF_REPORTER",
         "TEXT_REPORTER",
@@ -282,6 +283,7 @@
         "FileIO Reporter",
         "GitHub Reporter",
         "GitLab Reporter",
+        "Jira Reporter",
         "Markdown Reporter",
         "SARIF Reporter",
         "Text Reporter",
@@ -13973,6 +13975,36 @@
       "x-category": "JAVA",
       "x-order": 500000,
       "x-section": "PREPOSTCOMMANDS"
+    },
+    "JIRA_REPORTER": {
+      "default": true,
+      "description": "Posts MegaLinter results in the comments of the Jira tickets referenced by the labels of the pull request (active only if the Jira variables are set)",
+      "title": "Activate Jira comments reporter",
+      "type": "boolean",
+      "x-category": "JIRA_REPORTER",
+      "x-doc-key": "reporters/JiraReporter",
+      "x-order": 950900,
+      "x-section": "GENERAL"
+    },
+    "JIRA_REPORTER_LABEL_REGEX": {
+      "default": "^(?:jira[:/])?([A-Za-z][A-Za-z0-9_]+-\\d+)$",
+      "description": "Regular expression matching the pull request labels that reference a Jira ticket",
+      "title": "Regex of the labels referencing Jira tickets",
+      "type": "string",
+      "x-category": "JIRA_REPORTER",
+      "x-doc-key": "reporters/JiraReporter",
+      "x-order": 950950,
+      "x-section": "GENERAL"
+    },
+    "JIRA_REPORTER_OVERWRITE_COMMENT": {
+      "default": true,
+      "description": "Set to false to disable the overwrite of existing MegaLinter comments on the Jira ticket in case of new run",
+      "title": "Overwrite Jira comment",
+      "type": "boolean",
+      "x-category": "JIRA_REPORTER",
+      "x-doc-key": "reporters/JiraReporter",
+      "x-order": 950975,
+      "x-section": "GENERAL"
     },
     "JOB_SUMMARY_ADDITIONAL_MARKDOWN": {
       "description": "Custom markdown to add at the end of the summary message posted on a PR/MR",
@@ -29938,6 +29970,23 @@
       "x-order": 900999,
       "x-section": "GENERAL"
     },
+    "REPOSITORY_SEMGREP_RULESETS_TYPE": {
+      "default": "",
+      "description": "REPOSITORY_SEMGREP: List of semgrep rulesets predefined by MegaLinter, used when REPOSITORY_SEMGREP_RULESETS is not defined",
+      "enum": [
+        "",
+        "security"
+      ],
+      "enumNames": [
+        "None",
+        "Security"
+      ],
+      "title": "REPOSITORY_SEMGREP: Predefined rulesets",
+      "type": "string",
+      "x-category": "REPOSITORY_SEMGREP",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
     "REPOSITORY_SEMGREP_TIMEOUT_SECONDS": {
       "description": "REPOSITORY_SEMGREP: Maximum duration in seconds of the REPOSITORY_SEMGREP run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
@@ -40929,6 +40978,25 @@
       "x-doc-key": "config-filtering",
       "x-order": 300000,
       "x-section": "SCOPE"
+    },
+    "TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS": {
+      "default": [
+        "-backend=false",
+        "-input=false",
+        "-no-color"
+      ],
+      "description": "TERRAFORM_TOFU_VALIDATE: Arguments sent to tofu init before validating each directory",
+      "items": {
+        "type": "string"
+      },
+      "title": "TERRAFORM_TOFU_VALIDATE: Arguments of tofu init",
+      "type": [
+        "array",
+        "string"
+      ],
+      "x-category": "TERRAFORM_TOFU_VALIDATE",
+      "x-order": 200020,
+      "x-section": "LINTER_COMMAND"
     },
     "TERRAFORM_TOFU_VALIDATE_POST_COMMANDS": {
       "description": "TERRAFORM_TOFU_VALIDATE: Define bash commands to run after running TERRAFORM_TOFU_VALIDATE",
