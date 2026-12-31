@@ -16900,6 +16900,7 @@
 <li>
 <p>Fixes</p>
 <ul>
+<li><strong>JSONC configuration values containing <code>,}</code> or <code>,]</code></strong> are no longer corrupted when a linter configuration file is read to forward excluded directories: only a real trailing comma is removed, never one inside a string</li>
 <li><strong><code>--native-setup &lt;KEYS&gt;</code></strong> adds the given linters to the <code>NATIVE_LINTERS</code> already configured instead of silently replacing them. <code>--native-setup-replace</code> replaces the list, and says which linters it removed (<a href="https://github.com/oxsecurity/megalinter/issues/10207">#10207</a>)</li>
 <li><strong>Reporters no longer stop or block a run</strong> when their server refuses the request or does not answer (<a href="https://github.com/oxsecurity/megalinter/issues/10121">#10121</a>)</li>
 <li><strong>Pull request comments</strong><ul>
@@ -17449,6 +17450,9 @@
 <li><a href="https://psalm.dev">psalm</a> from Psalm.7.38.0@ to <strong>Psalm.7.39.0@</strong> on 2026-12-28</li>
 <li><a href="https://www.checkov.io/">checkov</a> from 3.4.14 to <strong>3.4.15</strong> on 2026-12-29</li>
 <li><a href="https://psalm.dev">psalm</a> from Psalm.7.39.0@ to <strong>Psalm.7.40.0@</strong> on 2026-12-29</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter">bicep_linter</a> from 0.49.2 to <strong>0.50.24</strong> on 2026-12-31</li>
+<li><a href="https://djlint.com/">djlint</a> from 1.54.8 to <strong>1.54.9</strong> on 2026-12-31</li>
+<li><a href="https://prettier.io/">prettier</a> from 3.10.2 to <strong>3.10.3</strong> on 2026-12-31</li>
 </ul>
 </li>
 </ul>
