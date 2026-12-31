@@ -177,7 +177,6 @@ def repository_commands(context, native):
         {"key": "PRE_COMMANDS"} in report.get("ignored_settings", [])
         and "ignored in native mode: PRE_COMMANDS" in result.log,
         "PRE_COMMANDS named at the end of the run and in the JSON report",
-        WARN,
     )
     native.run("commands-trusted", folder, "--native", "--trust-repo-commands")
     context.check(
@@ -225,7 +224,6 @@ def plugin(context, native):
         "NATIVE-PLUGIN-ISOLATED",
         result.code != 0 and "Unknown linter(s) in NATIVE_LINTERS" in result.log,
         f"in another repository: {result.excerpt(lines=2)}",
-        WARN,
     )
 
 

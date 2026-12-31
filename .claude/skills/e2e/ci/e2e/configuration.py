@@ -4,7 +4,7 @@ import os
 import re
 import shutil
 
-from common import FAIL, WARN, failing, read_file, read_report, write_files
+from common import FAIL, failing, read_file, read_report, write_files
 from demo import (
     CLEAN_FILES,
     DEMO_FILES,
@@ -563,7 +563,6 @@ def linter_modes(context):
         "CONF-FILTER-IGNORED",
         "PYTHON_RUFF_FILTER_REGEX_EXCLUDE is ignored" in ignored.log,
         "a filter of files with a linter in project mode is reported",
-        WARN,
     )
 
 

@@ -6,7 +6,7 @@ import re
 import shutil
 import sys
 
-from common import FAIL, SKIP, WARN, failing, read_file, read_report, write_files
+from common import FAIL, SKIP, failing, read_file, read_report, write_files
 from demo import CLEAN_FILES, FIXED_PYTHON, UNFIXABLE_PYTHON, config, yaml_list
 from native_mode import Native
 
@@ -399,7 +399,6 @@ def notebook(context, runner):
         "EDGE-NOTEBOOK",
         found == 1,
         f"exit code {result.code}, {found} errors for 1 notebook of 3 cells",
-        WARN,
     )
 
 
