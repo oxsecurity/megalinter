@@ -96,6 +96,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - The MegaLinter default name still comes first. Each linter page lists the names searched
   - **LLM Advisor** no longer depends on LangChain, and now also works in `megalinter-only-*` images
     - New `ANTHROPIC_BASE_URL` and `GOOGLE_BASE_URL`. The default Anthropic model is now **`claude-sonnet-5-5`**
+    - The default Google model is now **`gemini-3.5-flash-lite`**, as Google deprecated `gemini-2.5-flash`: update `LLM_MODEL_NAME` if you set it ([#10309](https://github.com/oxsecurity/megalinter/issues/10309))
+    - **`LLM_TEMPERATURE`** is no longer sent to Gemini 3.5 and later models, which ignore it
     - For local Hugging Face models, run `pip install transformers torch` in `PRE_COMMANDS`
   - **Community plugins**: each one has its [own documentation page](https://megalinter.io/latest/plugins/), with a URL **pinned to a commit** to use in `PLUGINS`
     - A plugin can run any command and access your repository: read the [risks](https://megalinter.io/latest/plugins/#risks-of-community-plugins)

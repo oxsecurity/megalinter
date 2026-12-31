@@ -340,7 +340,7 @@ class TestGoogleProvider(LLMProviderHttpTestBase):
         self.assertEqual(
             call["url"],
             "https://generativelanguage.googleapis.com/v1beta/models/"
-            "gemini-2.5-flash:generateContent",
+            "gemini-3.5-flash-lite:generateContent",
         )
         self.assertEqual(call["headers"]["x-goog-api-key"], API_KEY)
         self.assertNotIn(API_KEY, call["url"])
@@ -349,13 +349,46 @@ class TestGoogleProvider(LLMProviderHttpTestBase):
             {
                 "contents": [{"role": "user", "parts": [{"text": USER_PROMPT}]}],
                 "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-                "generationConfig": {
-                    "candidateCount": 1,
-                    "temperature": 0.1,
-                    "maxOutputTokens": 1000,
-                },
+                "generationConfig": {"maxOutputTokens": 1000},
             },
         )
+
+    def test_temperature_by_model(self):
+        cases = {
+            "gemini-2.5-flash-lite": True,
+            "gemini-2.5-pro": True,
+            "models/gemini-2.5-flash-lite": True,
+            "gemini-3-flash-preview": True,
+            "gemini-3.1-pro-preview": True,
+            "google/gemini-3.1-flash-lite": True,
+            "gemma-4-31b-it": True,
+            "my-gateway-model": True,
+            "gemini-3.5-flash": False,
+            "gemini-3.5-flash-lite": False,
+            "models/gemini-3.5-flash-lite": False,
+            "google/gemini-3.8-flash": False,
+            "gemini-4-carbon": False,
+            "gemini-10-flash": False,
+            "gemini-helium": False,
+            "gemini-flash-latest": False,
+        }
+        for model_name, expected in cases.items():
+            with self.subTest(model=model_name):
+                self.env.clear()
+                provider = self.create(
+                    "google",
+                    {
+                        "GOOGLE_API_KEY": API_KEY,
+                        "LLM_MODEL_NAME": model_name,
+                        "LLM_TEMPERATURE": "0.7",
+                    },
+                )
+                generation_config = provider.build_payload(USER_PROMPT)[
+                    "generationConfig"
+                ]
+                self.assertEqual(
+                    generation_config.get("temperature"), 0.7 if expected else None
+                )
 
     def test_blocked_prompt(self):
         provider = self.create("google", {"GOOGLE_API_KEY": API_KEY})
@@ -732,19 +765,19 @@ class TestBaseUrlOverrides(LLMProviderHttpTestBase):
         cases = [
             (
                 "https://gemini.example.com",
-                "https://gemini.example.com/v1beta/models/gemini-2.5-flash:generateContent",
+                "https://gemini.example.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
             ),
             (
                 "https://gemini.example.com/",
-                "https://gemini.example.com/v1beta/models/gemini-2.5-flash:generateContent",
+                "https://gemini.example.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
             ),
             (
                 "https://gemini.example.com/v1beta/",
-                "https://gemini.example.com/v1beta/models/gemini-2.5-flash:generateContent",
+                "https://gemini.example.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
             ),
             (
                 "https://gemini.example.com/v1",
-                "https://gemini.example.com/v1/models/gemini-2.5-flash:generateContent",
+                "https://gemini.example.com/v1/models/gemini-3.5-flash-lite:generateContent",
             ),
         ]
         for base_url, expected_url in cases:
