@@ -58,13 +58,15 @@ REQUIRED_CHECKS = {
     "descriptor_file_unique": {
         "short": "unique descriptor file name",
         "label": "Descriptor file name different from the descriptors of MegaLinter",
-        "impact": "In Docker, the plugin file replaces the MegaLinter descriptor of the same name",
+        "impact": "Native mode refuses to load the plugin. In Docker, the plugin file replaces "
+        "the MegaLinter descriptor of the same name",
         "fix": "Rename the descriptor file",
     },
     "linter_key_unique": {
         "short": "unique linter key",
         "label": "Linter key different from the linters of MegaLinter",
-        "impact": "The plugin linter conflicts with a MegaLinter linter",
+        "impact": "The plugin linter conflicts with a MegaLinter linter, and native mode refuses "
+        "to load the plugin",
         "fix": "Set a unique `name`, or rename `descriptor_id` / `linter_name`",
     },
     "native_install": {
@@ -101,6 +103,16 @@ REQUIRED_CHECKS = {
         "label": "`cli_lint_mode`",
         "impact": "MegaLinter calls the tool once per file, which may not be how it works",
         "fix": "Set `cli_lint_mode` to `file`, `list_of_files` or `project`",
+    },
+    "files_selection": {
+        "short": "files to lint",
+        "label": "Selection of the files to lint",
+        "impact": "The linter never receives a file, or never runs in `project` mode: the run is "
+        "green without checking anything",
+        "fix": 'Set `file_extensions` (`["*"]` for every file), `file_names_regex`, or '
+        "`lint_all_other_linters_files: true` (files of the other active linters). "
+        "`lint_all_files: true` selects no file: it is enough only in `project` mode, where "
+        "the tool finds the files itself",
     },
     "native_lock_fresh": {
         "short": "native lock matching the descriptor",
@@ -318,6 +330,22 @@ def linter_lock_status(spec, lock, lock_known=True):
     return "fresh" if entry.get("spec_hash") == expected else "stale"
 
 
+# Properties read by utils.filter_files to select files: the others only remove some of them.
+# lint_all_files only keeps a linter active without any file: enough in project mode, where a
+# linter with neither files nor lint_all_files is deactivated by Megalinter.collect_files
+def never_checks_anything(descriptor, linter):
+    attributes = {**descriptor, **linter}
+    if (
+        attributes.get("file_extensions")
+        or attributes.get("file_names_regex")
+        or attributes.get("lint_all_other_linters_files")
+    ):
+        return False
+    return attributes.get("cli_lint_mode") != "project" or not attributes.get(
+        "lint_all_files"
+    )
+
+
 def audit_linter(descriptor, linter, core, lock, lock_known=True):
     descriptor_id = descriptor.get("descriptor_id") or ""
     resolved = linter_factory.resolve_linter_extends(linter)
@@ -334,6 +362,8 @@ def audit_linter(descriptor, linter, core, lock, lock_known=True):
     required_missing += [
         prop for prop in REQUIRED_LINTER_PROPERTIES if not resolved.get(prop)
     ]
+    if never_checks_anything(descriptor, resolved):
+        required_missing.append("files_selection")
     lock_status = linter_lock_status(spec, lock, lock_known)
     if lock_status == "stale":
         required_missing.append("native_lock_fresh")

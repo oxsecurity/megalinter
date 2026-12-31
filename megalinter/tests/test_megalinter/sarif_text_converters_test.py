@@ -1005,6 +1005,36 @@ class FormatterConvertersTest(unittest.TestCase):
             ],
         )
 
+    # The diff of a notebook has one part by cell, with the lines of the cell
+    def test_black_gives_one_result_by_notebook(self):
+        def diff(file, cell, line):
+            before, after = "2026-12-27 01:47:02.505620", "2026-12-27 01:48:23.729500"
+            return (
+                f"--- {file}\t{before}+00:00{cell}\n+++ {file}\t{after}+00:00{cell}\n"
+                f"@@ -{line},2 +{line},2 @@\n-x=1\n+x = 1\n"
+            )
+
+        stdout = (
+            diff("nb/my demo.ipynb", ":cell_6", 1)
+            + diff("nb/my demo.ipynb", ":cell_8", 4)
+            + diff("src/bad.py", "", 3)
+            + diff("nb/other.ipynb", ":cell_1", 1)
+            + "would reformat nb/my demo.ipynb\nwould reformat src/bad.py\n"
+            "would reformat nb/other.ipynb\n\nOh no!\n3 files would be reformatted.\n"
+        )
+        self.assertEqual(
+            summary(
+                convert_with_descriptor(
+                    "python.megalinter-descriptor.yml", "black", stdout
+                )
+            ),
+            [
+                ("black", "note", "nb/my demo.ipynb", None, None),
+                ("black", "note", "src/bad.py", 3, None),
+                ("black", "note", "nb/other.ipynb", None, None),
+            ],
+        )
+
     def test_isort_diff_names_the_sides_of_the_file(self):
         stdout = (
             f"ERROR: {WORKSPACE_URI}/bad_imports.py Imports are incorrectly sorted "

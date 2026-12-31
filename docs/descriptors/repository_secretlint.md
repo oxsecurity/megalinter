@@ -7,7 +7,7 @@ description: How to use secretlint (configure, ignore files, ignore errors, help
 
 <div align="center">
   <a href="https://github.com/secretlint/secretlint#readme" target="blank" title="Visit linter Web Site">
-    <img src="https://github.com/secretlint/secretlint/raw/master/docs/assets/SecretLintLP.png" alt="secretlint" height="150px" class="megalinter-banner">
+    <img src="https://raw.githubusercontent.com/secretlint/secretlint/main/docs/assets/SecretLintLP.png" alt="secretlint" height="150px" class="megalinter-banner">
   </a>
 </div>
 

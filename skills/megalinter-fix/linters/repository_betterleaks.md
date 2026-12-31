@@ -16,7 +16,7 @@
   - `DISABLE_LINTERS`: add `REPOSITORY_BETTERLEAKS` to fully disable this linter
   - `REPOSITORY_BETTERLEAKS_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `REPOSITORY_BETTERLEAKS_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `REPOSITORY_BETTERLEAKS_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `REPOSITORY_BETTERLEAKS_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). betterleaks runs in `project` mode, where a regex matching files is ignored: exclude files with the options of betterleaks itself (`.betterleaks.toml` or `.betterleaksignore`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `REPOSITORY_BETTERLEAKS_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `REPOSITORY_BETTERLEAKS_ERROR_V1_CONFIG`
@@ -42,7 +42,7 @@ secrets found to their providers.
 
 If the output contains `unknown configuration fields`, the configuration was written for betterleaks v1 or
 gitleaks: convert it with the
-[migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks).
+[migration guide](https://megalinter.io/beta/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks).
 
 ## Inline disable
 
@@ -85,6 +85,14 @@ useDefault = true
 
 A rule with the id of a default rule replaces it completely: copy its other properties, like its default
 `filter`. `.gitleaks.toml` files are not read.
+
+## With MegaLinter v10
+
+MegaLinter v10 embeds betterleaks v1. The log shows its version. Until the repository is upgraded:
+
+- Do **not** convert the configuration: betterleaks v1 reads its own format, and a `.gitleaks.toml` when there is no `.betterleaks.toml`
+- There is no `betterleaks fingerprint` command. In `.betterleaksignore`, list the fingerprints exactly as printed in the scan output: `commit:file:rule-id:start-line` for git scans, `file:rule-id:start-line` for directory scans
+- In a `prefilter`, write `filter.matchesAny(get(attributes, "path", ""), [...])` instead of `matchesAny(attributes["path"], [...])`
 
 ## When disabling is legitimate
 

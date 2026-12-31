@@ -4,12 +4,27 @@ Load this guide **only when the user explicitly asks to create or maintain a Meg
 
 Do not confuse it with the MegaLinter _agent plugin_, which installs these skills in a coding agent.
 
-Full documentation: <https://megalinter.io/latest/plugins/#create-your-own-plugin>
+Full documentation: <https://megalinter.io/beta/plugins/#create-your-own-plugin>
+
+## Required version: MegaLinter v11 or beta
+
+The plugins created with this guide need **MegaLinter v11 or later, or the beta**: v10 does not know `sarif_text_regex`, `sarif_unified_diff` nor `native_install`. Check the version of the repository using the plugin before anything else (`MEGALINTER_VERSION` in `.mega-linter.yml`, else the version in its CI file):
+
+- **`beta`, `v11` or later**: continue
+- **`v10` or older**: do not create the plugin yet. Ask the user to choose between an upgrade to v11 when it is released (`upgrade.md`), and the beta (`MEGALINTER_VERSION: beta`, and the `beta` tag in the CI file)
+- **`latest`, or no version** (dedicated repository): continue with `beta` as long as v11 is not released
+
+v11 is released when `npx mega-linter-runner@latest --version` prints `11` or more. In the commands below:
+
+| Repository version               | `<runner>`                      | `<release>`                                  |
+|:---------------------------------|:--------------------------------|:---------------------------------------------|
+| `beta`, or v11 not released yet  | `npx mega-linter-runner@beta`   | `beta`                                       |
+| `v11` or later, `latest` or none | `npx mega-linter-runner@latest` | the version of the repository, else `latest` |
 
 ## 1. Check that a plugin is needed
 
-1. Look for the tool in the [linters list](https://megalinter.io/latest/all_linters/): when it is embedded, enable it instead.
-2. Look for it in the [plugins catalog](https://megalinter.io/latest/plugins/): when a plugin exists, propose to use it, after the user read the risks listed on that page.
+1. Look for the tool in the [linters list](https://megalinter.io/beta/all_linters/): when it is embedded, enable it instead.
+2. Look for it in the [plugins catalog](https://megalinter.io/beta/plugins/): when a plugin exists, propose to use it, after the user read the risks listed on that page.
 3. A rule that an embedded linter can check with its own configuration (custom rules of semgrep, eslint, pylint...) needs no plugin.
 
 ## 2. Choose the source and the hosting
@@ -44,7 +59,7 @@ mega-linter-plugin-<name>/
 
 MegaLinter refuses a folder whose name does not start with `mega-linter-plugin-`, and a file whose name does not end with `.megalinter-descriptor.yml`.
 
-The format is the one of the [embedded descriptors](https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors), described by the [JSON schema](https://megalinter.io/json-schemas/descriptor.html): read the one of a similar linter for the less common properties.
+The format is the one of the [embedded descriptors](https://github.com/oxsecurity/megalinter/tree/main/megalinter/descriptors), described by the [JSON schema](https://megalinter.io/beta/json-schemas/descriptor.html): read the one of a similar linter for the less common properties.
 
 ### Existing tool
 
@@ -129,13 +144,14 @@ The script path is relative to the linted repository, so this works for a local 
 
 ### Traps
 
+- **To check every file, write `file_extensions: ["*"]`**. In `file` and `list_of_files` modes, the files come only from `file_extensions`, `file_names_regex` or `lint_all_other_linters_files`. `lint_all_files: true` gives **no file** to the linter, and the run is green without checking anything: use it only in `project` mode, where the tool finds the files itself. A `project` linter with neither `lint_all_files: true` nor one of these properties never runs. `lint_all_other_linters_files: true` gives the files of the other active linters, so none in the test runs of section 5, where the plugin is alone.
 - **Only `install.dockerfile` is run**, each entry as a shell command, at every MegaLinter start. `install.pip`, `install.npm`, `install.apk`... are ignored.
 - **No `ARG`, `FROM`, `COPY` or `ENV`**: only `RUN`. An `ARG` entry, common in the embedded descriptors, stops the whole MegaLinter run with `ARG: command not found`. Write the version in the command.
 - **Pin exact versions** and verify downloads (`sha256sum -c`). Never pipe `curl` into a shell: the catalog reports it to the users as _Unverified install_.
 - **Install Python tools in their own virtualenv**, as above: a plain `pip install` can change the packages MegaLinter itself runs on.
 - **Flavors**: `python3` and `bash` are in every image, other runtimes (Node.js, Java, Go...) only in some flavors. Test with the flavor of the user.
 - **Linter key**: `name`, or `<descriptor_id>_<linter_name>` in upper case. It must not exist in MegaLinter, and neither must the descriptor file name. Adding a linter to an existing `descriptor_id`, like `PYTHON`, is allowed.
-- **Native mode never runs the install commands of plugins**, and ignores `PLUGINS` without `--trust-repo-commands`. `native_install` is still a requirement: list each of the 5 platforms in `platforms`, or in `unsupported` with the reason.
+- **Native mode never runs the install commands of plugins**, and ignores `PLUGINS` unless the user trusts the repository, with `--trust-repo-commands` or an approval stored by `--always-approve-repo` (`--approve-repo` does not load them). The user decides: never pass these options on your own initiative. `native_install` is still a requirement: list each of the 5 platforms in `platforms`, or in `unsupported` with the reason.
 
 ### SARIF
 
@@ -148,7 +164,7 @@ Use the first one that fits:
 ## 4. Validate the descriptor
 
 ```bash
-npx mega-linter-runner@beta --check-plugin mega-linter-plugin-<name>/<name>.megalinter-descriptor.yml
+<runner> --check-plugin mega-linter-plugin-<name>/<name>.megalinter-descriptor.yml
 ```
 
 It runs the checks of the plugins catalog on the local file (or on an `https://` URL), without Docker. It needs `uv`. Add `--json` for a machine-readable result.
@@ -157,7 +173,7 @@ It runs the checks of the plugins catalog on the local file (or on an `https://`
 - `[install]`: pin the version or verify the download
 - `[recommended]`: fill the properties that exist for the tool, and never invent a URL
 
-If the command is not available (`Invalid option` or `invalid choice: 'check-plugin'` with an older version, Intel Mac, no `uv`), check the descriptor against the JSON schema with `pipx run check-jsonschema --schemafile https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json <descriptor>`, then go through the [requirements checked by MegaLinter](https://megalinter.io/latest/plugins/#requirements-checked-by-megalinter) yourself.
+If the command is not available (Intel Mac, no `uv`), check the descriptor against the JSON schema with `pipx run check-jsonschema --schemafile https://raw.githubusercontent.com/oxsecurity/megalinter/main/megalinter/descriptors/schemas/megalinter-descriptor.jsonschema.json <descriptor>`, then go through the [requirements checked by MegaLinter](https://megalinter.io/beta/plugins/#requirements-checked-by-megalinter) yourself.
 
 ## 5. Test it with MegaLinter
 
@@ -177,7 +193,7 @@ FLAVOR_SUGGESTIONS: false
 From the root of the repository, run it on the good files, then on the bad files (replace both `good` by `bad`):
 
 ```bash
-npx mega-linter-runner@latest --flavor ci_light --remove-container \
+<runner> --release <release> --flavor ci_light --remove-container \
   -e "MEGALINTER_CONFIG=mega-linter-plugin-<name>/test.mega-linter.yml" \
   -e "FILTER_REGEX_INCLUDE=mega-linter-plugin-<name>/tests/good/" \
   -e "REPORT_OUTPUT_FOLDER=/tmp/lint/megalinter-reports/good"
@@ -185,7 +201,7 @@ npx mega-linter-runner@latest --flavor ci_light --remove-container \
 
 `ci_light` is the smallest image: use another flavor when the tool needs a runtime it does not have. The plugin works when all of these are true:
 
-- **Good files**: exit code `0`, and the linter is in the summary with at least 1 file. A linter missing from the summary did not run: check `file_extensions` and the linter key
+- **Good files**: exit code `0`, and the linter is in the summary with at least 1 file. A linter missing from the summary, or `has no file to lint` in the log, means that nothing was checked: check `file_extensions` and the linter key
 - **Bad files**: exit code `1`, with the **expected number of errors**. Any other number means that `cli_lint_errors_regex` is wrong
 - `megalinter-reports/bad/megalinter-report.sarif` has one result per finding, with its file, line and rule
 - No `Unable to get version` in the log: set `cli_version_arg_name` when the tool does not know `--version`
@@ -211,7 +227,7 @@ A local plugin is finished here.
 Ask the user before creating a repository and before each push.
 
 1. Push the `mega-linter-plugin-<name>/` folder to a **public** repository with a license. For a dedicated repository, confirm its owner and name (`mega-linter-plugin-<name>`) first.
-2. Add to its README what the linter checks, and the `PLUGINS` example.
+2. Add to its README what the linter checks, the `PLUGINS` example, and that it needs MegaLinter v11 or the beta.
 3. Give the user the URL **pinned to a commit**. A branch URL lets the plugin change without its users knowing, and MegaLinter logs a warning:
 
    ```yaml

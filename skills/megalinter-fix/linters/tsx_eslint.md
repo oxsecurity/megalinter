@@ -8,7 +8,7 @@
 - Auto-fix support: **yes** — add `TSX_ESLINT` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter TSX_ESLINT --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Configuration file: `eslint.config.cjs` (else `eslint.config.js`, `eslint.config.mjs`, in that order; custom path can be defined with `TSX_ESLINT_CONFIG_FILE`)
 - Rules index: <https://eslint-react.xyz/docs/rules/overview>
-- Rules configuration: <https://eslint-react.xyz/docs/getting-started/installation>
+- Rules configuration: <https://eslint-react.xyz/docs/getting-started/typescript>
 - How to disable rules inline: <https://eslint.org/docs/latest/use/configure/rules#disabling-rules>
 - How to ignore files and directories: <https://eslint.org/docs/latest/use/configure/ignore#the-eslintignore-file>
 - Error line format (regex): `✖ ([0-9]+) problem`

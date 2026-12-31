@@ -222,7 +222,7 @@ linters:
     linter_repo: https://github.com/rvben/rumdl
     linter_megalinter_ref_url: https://github.com/rvben/rumdl#megalinter
     linter_spdx_license: MIT
-    linter_rules_url: https://github.com/rvben/rumdl/blob/main/docs/RULES.md
+    linter_rules_url: https://github.com/rvben/rumdl/blob/main/docs/rules.md
     linter_rules_configuration_url: https://github.com/rvben/rumdl/blob/main/docs/global-settings.md
     linter_rules_inline_disable_url: https://github.com/rvben/rumdl/blob/main/docs/inline-configuration.md
     config_file_name: .rumdl.toml

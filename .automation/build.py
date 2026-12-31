@@ -164,6 +164,17 @@ IDE_LIST = {
     "vscode": {"label": "Visual Studio Code", "url": "https://code.visualstudio.com/"},
 }
 
+# Vulnerability database settings of the trivy linters, added to the generated
+# MegaLinter configuration schema from their descriptor variables
+TRIVY_DB_SCHEMA_LINTERS = ["REPOSITORY_TRIVY", "REPOSITORY_TRIVY_SBOM"]
+TRIVY_DB_SCHEMA_VARIABLE_TITLES = {
+    "DB_REPOSITORIES": "Vulnerability database repositories",
+    "JAVA_DB_REPOSITORIES": "Java vulnerability database repositories",
+    "DB_RETRY_ATTEMPTS": "Vulnerability database download attempts",
+    "DB_RETRY_INITIAL_DELAY": "Vulnerability database first retry delay",
+    "DB_RETRY_MAX_DELAY": "Vulnerability database maximum retry delay",
+}
+
 # Logos of the README and of the home page: (icon, label, page of /docs)
 INTEGRATION_LOGOS = [
     ("github", "GitHub", "reporters/GitHubCommentReporter.md"),
@@ -243,7 +254,7 @@ USED_BY_STATS_ROW_REGEX = re.compile(
 )
 USED_BY_TOTAL_REGEX = re.compile(r"label=Used%20by&message=(?P<total>\d+)")
 # The docker pulls count of this badge is updated by .automation/docker_stats.py
-DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.6M-blue"
+DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.7M-blue"
 
 DESCRIPTORS_FOR_BUILD_CACHE = None
 
@@ -447,6 +458,13 @@ branding:
     return dockerfile
 
 
+# "RUN set -eu; ..." can not be appended with && to the RUN of the previous linters:
+# in "install A && set -eu; install B", a failure of A is lost at the first ";",
+# and the image is built without A
+def starts_with_shell_options(dockerfile_run: str) -> bool:
+    return re.match(r"RUN\s+(\\\s*)?set\s+-", dockerfile_run) is not None
+
+
 def build_dockerfile(
     dockerfile,
     descriptor_and_linters,
@@ -526,7 +544,10 @@ def build_dockerfile(
                     docker_other += [dockerfile_item_cmd]
                     is_docker_other_run = False
                 # RUN (start)
-                elif dockerfile_item.startswith("RUN") and is_docker_other_run is False:
+                elif dockerfile_item.startswith("RUN") and (
+                    is_docker_other_run is False
+                    or starts_with_shell_options(dockerfile_item)
+                ):
                     docker_other += [dockerfile_item]
                     is_docker_other_run = True
                 # RUN (append)
@@ -1410,7 +1431,7 @@ def generate_flavor_documentation(flavor_id, flavor, linters_tables_md):
         "",
         "## Usage",
         "",
-        f"- [GitHub Action]({MKDOCS_URL_ROOT}/installation/#github-action): **{flavor_github_action}**",
+        f"- [GitHub Action]({MKDOCS_URL_ROOT}/install-github/): **{flavor_github_action}**",
         "",
         "- Docker images:",
         "",
@@ -1841,6 +1862,12 @@ def build_linter_doc_body(linter, plugin=None):
                 ],
             ]
         )
+    # Trivy linters expose vulnerability database mirrors and download
+    # retry settings consumed by TrivyLinter. Same narrow approach as
+    # betterleaks above: their descriptor variables are converted into
+    # configuration schema entries from their known name suffixes.
+    if linter.name in TRIVY_DB_SCHEMA_LINTERS:
+        add_schema(build_trivy_db_config_schema_variables(linter, title_prefix))
     linter_doc_md += [
         f"| {linter.name}_ARGUMENTS | User custom arguments to add in linter CLI call<br/>"
         f'Ex: `-s --foo "bar"` |  |'
@@ -2469,6 +2496,9 @@ def build_common_linter_errors_md(linter):
 
 
 AGENT_SKILLS_FIX_LINTERS_DIR = f"{REPO_HOME}/skills/megalinter-fix/linters"
+# Oldest MegaLinter version supported by the agent skills: the fix guides of the linters removed
+# since then are kept, as this version still runs them (.claude/rules/agent-skills.md)
+AGENT_SKILLS_MIN_VERSION = (10, 2, 0)
 AGENT_SKILLS_MARKER_START = "<!-- generated-descriptor-info-start -->"
 AGENT_SKILLS_MARKER_END = "<!-- generated-descriptor-info-end -->"
 
@@ -2522,6 +2552,33 @@ def build_agent_fix_md(linter):
                 "`NATIVE_LINTERS` so your agent checks its changes in seconds.",
             ]
     return md + ["", "</div>"]
+
+
+# A project-mode linter finds the files by itself: the filter reaches it only as whole folders,
+# when MegaLinter can forward them
+def build_agent_skills_exclude_filter_md(linter):
+    key = linter.name
+    if linter.cli_lint_mode != "project":
+        return f"  - `{key}_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter"
+    config_files = [
+        f"`{file_name}`"
+        for file_name in (linter.config_file_name, linter.ignore_file_name)
+        if file_name is not None
+    ]
+    own_config = f" ({' or '.join(config_files)})" if len(config_files) > 0 else ""
+    if linter.has_project_exclude_forwarding():
+        return (
+            f"  - `{key}_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/`"
+            f" (ex: `(web/dist/|web/vendor/)`). {linter.linter_name} runs in `project` mode, where a"
+            f" regex matching files is ignored: exclude files with the options of"
+            f" {linter.linter_name} itself{own_config}."
+            " `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter"
+        )
+    return (
+        f"  - `{key}_FILTER_REGEX_EXCLUDE` and `ADDITIONAL_EXCLUDED_DIRECTORIES` are **ignored**:"
+        f" {linter.linter_name} runs in `project` mode. Files can only be excluded with its own"
+        f" options, if it has any{own_config}"
+    )
 
 
 def build_agent_skills_descriptor_info_md(linter):
@@ -2580,7 +2637,7 @@ def build_agent_skills_descriptor_info_md(linter):
         f"  - `{key}_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error"
         " count reaches the threshold — useful on a first install to accept the"
         " existing technical debt while preventing it from growing",
-        f"  - `{key}_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter",
+        build_agent_skills_exclude_filter_md(linter),
         f"  - `{key}_ARGUMENTS`: additional CLI arguments for the linter",
     ]
     common_errors = getattr(linter, "common_linter_errors", None) or []
@@ -2609,6 +2666,18 @@ def replace_between_markers(file_path, start, end, content):
         + file_content[end_pos:]
     )
     Path(file_path).write_text(new_content, encoding="utf-8")
+
+
+def list_agent_skills_removed_linters_guides():
+    guides = {}
+    for key, info in REMOVED_LINTERS.items():
+        file_name = f"{key.lower()}.md"
+        removed_in = tuple(int(part) for part in info["removed_in"].split("."))
+        if removed_in > AGENT_SKILLS_MIN_VERSION and os.path.isfile(
+            os.path.join(AGENT_SKILLS_FIX_LINTERS_DIR, file_name)
+        ):
+            guides[key] = file_name
+    return guides
 
 
 def generate_agent_skills_fix_files():
@@ -2662,6 +2731,9 @@ def generate_agent_skills_fix_files():
         index_rows += [
             f"| {linter.name} | {linter.descriptor_id} | [{file_name}]({file_name}) |"
         ]
+    for key, file_name in list_agent_skills_removed_linters_guides().items():
+        valid_files.add(file_name)
+        index_rows += [f"| {key} | {key.split('_')[0]} | [{file_name}]({file_name}) |"]
     index_md = "\n".join(
         [
             "<!-- This file is automatically @generated by .automation/build.py,"
@@ -4266,6 +4338,31 @@ def validate_config_schema_root_x_metadata() -> None:
         raise Exception("Config schema root properties missing x-keys")
 
 
+def build_trivy_db_config_schema_variables(linter, title_prefix):
+    schema_variables = []
+    for variable in linter.variables:
+        suffix = variable["name"].replace(f"{linter.name}_", "", 1)
+        if suffix not in TRIVY_DB_SCHEMA_VARIABLE_TITLES:
+            continue
+        default_value = variable["default_value"]
+        variable_schema = {
+            "description": f"{linter.name}: {variable['description']}",
+            "title": (
+                f"{title_prefix}{linter.name}: "
+                f"{TRIVY_DB_SCHEMA_VARIABLE_TITLES[suffix]}"
+            ),
+        }
+        if suffix.endswith("_REPOSITORIES"):
+            variable_schema["type"] = ["array", "string"]
+            variable_schema["items"] = {"type": "string"}
+            variable_schema["default"] = default_value.split(",")
+        else:
+            variable_schema["type"] = "integer"
+            variable_schema["default"] = int(default_value)
+        schema_variables += [[variable["name"], variable_schema]]
+    return schema_variables
+
+
 def add_in_config_schema_file(variables):
     with open(CONFIG_JSON_SCHEMA, "r", encoding="utf-8") as json_file:
         json_schema = json.load(json_file)
@@ -4317,11 +4414,10 @@ def copy_md_file(source_file, target_file):
 # Introduction of the README, and description of the documentation site
 def update_welcome_phrase(linters_by_type):
     welcome_phrase = (
-        "MegaLinter is an **open-source** tool for **CI/CD workflows** "
-        + "that analyzes the **consistency of your "
-        + "code**, **IaC**, **configuration**, and **scripts** in your repository "
-        + "to **ensure all your project sources are clean and formatted**, no matter which IDE or toolbox is used by "
-        + "your developers. Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
+        "**One command to lint your whole repository, for you and your coding agent.**\n\n"
+        + "MegaLinter is a free and **open-source** tool that lints and formats "
+        + "**code**, **IaC**, **configuration** and **scripts**, in your CI or on your machine. "
+        + "Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
         + f"Supports [**{count_active_linters(linters_by_type['language'])}** languages]"
         + f"({DOCS_URL_ROOT}/supported-linters.md#languages), "
         + f"[**{count_active_linters(linters_by_type['format'])}** formats]"
@@ -5706,5 +5802,8 @@ if __name__ == "__main__":
         from generate_runner_vars import generate as generate_runner_vars
 
         generate_runner_vars()
+        from generate_llms_txt import generate as generate_llms_txt
+
+        generate_llms_txt()
         if RELEASE is True:
             generate_version()

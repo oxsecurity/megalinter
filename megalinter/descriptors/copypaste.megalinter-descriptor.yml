@@ -11,7 +11,7 @@ linters:
   - class: JsCpdLinter
     linter_name: jscpd
     can_output_sarif: true
-    linter_url: https://github.com/kucherenko/jscpd/tree/master/apps/jscpd
+    linter_url: https://github.com/kucherenko/jscpd
     linter_repo: https://github.com/kucherenko/jscpd
     linter_speed: 1
     linter_spdx_license: MIT
@@ -46,8 +46,8 @@ linters:
       }
       ```
     linter_banner_image_url: https://raw.githubusercontent.com/kucherenko/jscpd/master/assets/logo.svg?sanitize=true
-    linter_rules_configuration_url: https://github.com/kucherenko/jscpd/tree/master/apps/jscpd#config-file
-    linter_rules_inline_disable_url: https://github.com/kucherenko/jscpd/tree/master/apps/jscpd#ignored-blocks
+    linter_rules_configuration_url: https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#config-file
+    linter_rules_inline_disable_url: https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#ignoring-source-regions
     linter_megalinter_ref_url: https://github.com/kucherenko/jscpd#who-uses-jscpd
     config_file_name: .jscpd.json
     cli_lint_mode: project

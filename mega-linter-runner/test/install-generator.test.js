@@ -4,6 +4,7 @@ import { TestAdapter } from "@yeoman/adapter/testing";
 import * as path from "path";
 import os from "os";
 import fs from "fs";
+import { load as yamlLoad } from "js-yaml";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 
@@ -86,6 +87,29 @@ describe("Install generator (--install)", function () {
     assert.ok(thirdParty.length > 0, "third-party actions should be found");
     for (const ref of thirdParty) {
       assert.match(ref, /^[^@]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    }
+  });
+
+  it("never pushes the fixes directly to the default branch", async () => {
+    const tmpDir = await runGenerator({ applyFixes: true });
+    const workflow = yamlLoad(
+      fs.readFileSync(
+        path.join(tmpDir, ".github", "workflows", "mega-linter.yml"),
+        "utf8",
+      ),
+    );
+    const commitSteps = Object.values(workflow.jobs)
+      .flatMap((job) => job.steps)
+      .filter((step) =>
+        String(step.if).includes("env.APPLY_FIXES_MODE == 'commit'"),
+      );
+    assert.strictEqual(commitSteps.length, 2);
+    for (const step of commitSteps) {
+      assert.match(
+        step.if.replace(/\s+/g, " "),
+        /!contains\( fromJSON\(format\('\["main", "master", "\{0\}"\]', github\.event\.repository\.default_branch\)\), github\.head_ref \|\| github\.ref_name \) &&/,
+        step.name,
+      );
     }
   });
 
@@ -287,5 +311,29 @@ describe("Install generator (--install)", function () {
       fs.existsSync(path.join(tmpDir, ".mega-linter.yml")),
       ".mega-linter.yml is still created when ci=other",
     );
+  });
+
+  it("links only existing pages of the documentation", async () => {
+    const generatorsDir = path.join(__dirname, "..", "generators");
+    const docsDir = path.join(__dirname, "..", "..", "docs");
+    const files = await fs.promises.readdir(generatorsDir, {
+      recursive: true,
+      withFileTypes: true,
+    });
+    for (const file of files.filter((entry) => entry.isFile())) {
+      const filePath = path.join(file.parentPath, file.name);
+      const content = await fs.promises.readFile(filePath, "utf8");
+      // The links built with a variable (${...}) are not checked
+      for (const [link, page] of content.matchAll(
+        /https:\/\/megalinter\.io\/([\w./-]+)(?![\w./-]*\$)/g,
+      )) {
+        const [version, ...pagePath] = page.replace(/\/$/, "").split("/");
+        assert.ok(
+          ["latest", "beta"].includes(version) &&
+            fs.existsSync(path.join(docsDir, `${pagePath.join("/")}.md`)),
+          `${link} in ${file.name}: no such page`,
+        );
+      }
+    }
   });
 });

@@ -19,7 +19,7 @@ description: How to use vale (configure, ignore files, ignore errors, help & ver
 
 Beyond the built-in style guides, the community maintains additional Vale packages for specialized use cases such as [inclusive language](https://vale.sh/hub/) and [speciesist language](https://github.com/Open-Paws/vale-speciesism) checks. These can be installed via `vale sync` and added to your `.vale.ini`.
 
-To be active within MegaLinter, you need to [initialize a .vale.ini configuration file](https://vale.sh/docs/vale-cli/structure/) at the root of your repository.
+To be active within MegaLinter, you need to [initialize a .vale.ini configuration file](https://docs.vale.sh/topics/.vale.ini) at the root of your repository.
 MegaLinter analyze markdown and restructuredText files by default, you can change that using SPELL_VALE_FILE_EXTENSIONS variable.
 
 <div class="ml-agent-fix" markdown>
@@ -38,7 +38,7 @@ vale also runs [without Docker](https://megalinter.io/beta/install-native/), but
 - Visit [Official Web Site](https://vale.sh/){target=_blank}
 - See [How to configure vale rules](https://vale.sh/explorer/){target=_blank}
 - MegaLinter uses `.vale.ini` when found in the workspace or in its rules directories, otherwise the first of `vale.ini`, `_vale.ini` found there
-- See [How to disable vale rules in files](https://vale.sh/docs/topics/vocab/){target=_blank}
+- See [How to disable vale rules in files](https://docs.vale.sh/keys/vocabularies){target=_blank}
 - See [Index of problems detected by vale](https://vale.sh/hub/){target=_blank}
 
 [![vale - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=errata-ai&repo=vale&show_owner=true)](https://github.com/errata-ai/vale){target=_blank}

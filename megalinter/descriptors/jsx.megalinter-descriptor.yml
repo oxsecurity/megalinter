@@ -77,7 +77,7 @@ linters:
     linter_repo: https://github.com/Rel1cx/eslint-react
     linter_rules_url: https://eslint-react.xyz/docs/rules/overview
     linter_banner_image_url: https://d33wubrfki0l68.cloudfront.net/3b5ac7586466159bb6f237b633bfc4f5a8d5acf8/ee0a1/assets/img/posts/eslint-collective.png
-    linter_rules_configuration_url: https://eslint-react.xyz/docs/getting-started/installation
+    linter_rules_configuration_url: https://eslint-react.xyz/docs/getting-started/javascript
     linter_rules_ignore_config_url: https://eslint.org/docs/latest/user-guide/configuring/ignoring-code#the-eslintignore-file
     config_file_name: eslint.config.cjs
     common_linter_errors:

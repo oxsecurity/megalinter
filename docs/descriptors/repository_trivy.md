@@ -29,6 +29,14 @@ description: How to use trivy (configure, ignore files, ignore errors, help & ve
 
 **Note**: You can ignore specific findings by defining a [.trivyignore file](https://aquasecurity.github.io/trivy/latest/docs/configuration/filtering/#by-finding-ids) at your repository root.
 
+**Vulnerability database download**: the registries hosting the trivy database apply rate limits, and a busy CI can be throttled with a `TOOMANYREQUESTS` error. MegaLinter mitigates it out of the box:
+
+- trivy is pointed at all official database mirrors (`mirror.gcr.io`, `ghcr.io` and `public.ecr.aws`), and uses the first one that answers
+- a download failure is retried with increasing waits, so the retries span more than one rate limit window
+- if every attempt fails, trivy runs against the database downloaded by a previous run or shipped within the MegaLinter docker image, when there is one
+
+You can tune this behaviour with `REPOSITORY_TRIVY_DB_REPOSITORIES`, `REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES`, `REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS`, `REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY` and `REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY`. Setting `TRIVY_DB_REPOSITORY` or `TRIVY_JAVA_DB_REPOSITORY`, or defining `db.repository` in your trivy configuration file, disables the MegaLinter mirrors and uses yours instead. Caching the trivy database folder (`TRIVY_CACHE_DIR`) between CI runs avoids the download altogether.
+
 **Tip**: if you see errors related to files that do not exist, you can bypass them using "--skip-dirs"
 
 Example:
@@ -65,23 +73,28 @@ trivy also runs [without Docker](https://megalinter.io/beta/install-native/), bu
 - Enable trivy by adding `REPOSITORY_TRIVY` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 - Disable trivy by adding `REPOSITORY_TRIVY` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
 
-| Variable                                      | Description                                                                                                                                                                                                                                                             | Default value                                   |
-|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| REPOSITORY_TRIVY_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                 |
-| REPOSITORY_TRIVY_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                 |
-| REPOSITORY_TRIVY_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with REPOSITORY_TRIVY_CLI_LINT_MODE = project                                                                                                                                                   | Exclude no file                                 |
-| REPOSITORY_TRIVY_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with REPOSITORY_TRIVY_CLI_LINT_MODE = project                                                                                                                                             | Exclude no file                                 |
-| REPOSITORY_TRIVY_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `project`: Call the linter from the root of the project                                                                                                                               | `project`                                       |
-| REPOSITORY_TRIVY_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                          |
-| REPOSITORY_TRIVY_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                            |
-| REPOSITORY_TRIVY_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                            |
-| REPOSITORY_TRIVY_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling REPOSITORY_TRIVY and its pre/post commands                                                                                                                                                                 | None                                            |
-| REPOSITORY_TRIVY_CONFIG_FILE                  | trivy configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                        | `trivy.yaml`                                    |
-| REPOSITORY_TRIVY_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules |
-| REPOSITORY_TRIVY_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                         |
-| REPOSITORY_TRIVY_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                             |
-| REPOSITORY_TRIVY_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                           |
-| REPOSITORY_TRIVY_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['trivy']`                                     |
+| Variable                                      | Description                                                                                                                                                                                                                                                             | Default value                                                                                                            |
+|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| REPOSITORY_TRIVY_DB_REPOSITORIES              | OCI repositories where the vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults                                                                                                                           | `mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2`                |
+| REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES         | OCI repositories where the Java vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults                                                                                                                      | `mirror.gcr.io/aquasec/trivy-java-db:1,ghcr.io/aquasecurity/trivy-java-db:1,public.ecr.aws/aquasecurity/trivy-java-db:1` |
+| REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS            | Number of times trivy is run again when the vulnerability database can not be downloaded                                                                                                                                                                                | `5`                                                                                                                      |
+| REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY       | Number of seconds waited before the first database download retry, doubled at each new attempt                                                                                                                                                                          | `10`                                                                                                                     |
+| REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY           | Maximum number of seconds waited between two database download retries                                                                                                                                                                                                  | `60`                                                                                                                     |
+| REPOSITORY_TRIVY_ARGUMENTS                    | User custom arguments to add in linter CLI call<br/>Ex: `-s --foo "bar"`                                                                                                                                                                                                |                                                                                                                          |
+| REPOSITORY_TRIVY_COMMAND_REMOVE_ARGUMENTS     | User custom arguments to remove from command line before calling the linter<br/>Ex: `-s --foo "bar"`                                                                                                                                                                    |                                                                                                                          |
+| REPOSITORY_TRIVY_FILTER_REGEX_INCLUDE         | Custom regex including filter<br/>Ex: `(src\|lib)`<br/>⚠️ Not available with REPOSITORY_TRIVY_CLI_LINT_MODE = project                                                                                                                                                   | Exclude no file                                                                                                          |
+| REPOSITORY_TRIVY_FILTER_REGEX_EXCLUDE         | Custom regex excluding filter<br/>Ex: `(test\|examples)`<br/>⚠️ Not available with REPOSITORY_TRIVY_CLI_LINT_MODE = project                                                                                                                                             | Exclude no file                                                                                                          |
+| REPOSITORY_TRIVY_CLI_LINT_MODE                | Override default CLI lint mode<br/>- `file`: Calls the linter for each file<br/>- `project`: Call the linter from the root of the project                                                                                                                               | `project`                                                                                                                |
+| REPOSITORY_TRIVY_FORWARD_EXCLUDED_DIRECTORIES | In project CLI lint mode, forward excluded directories (EXCLUDED_DIRECTORIES + ADDITIONAL_EXCLUDED_DIRECTORIES, and .gitignored directories when IGNORE_GITIGNORED_FILES is true) to the linter through its native exclusion arguments or generated ignore/config files | `true`                                                                                                                   |
+| REPOSITORY_TRIVY_PRE_COMMANDS                 | List of bash commands to run before the linter                                                                                                                                                                                                                          | None                                                                                                                     |
+| REPOSITORY_TRIVY_POST_COMMANDS                | List of bash commands to run after the linter                                                                                                                                                                                                                           | None                                                                                                                     |
+| REPOSITORY_TRIVY_UNSECURED_ENV_VARIABLES      | List of env variables explicitly not filtered before calling REPOSITORY_TRIVY and its pre/post commands                                                                                                                                                                 | None                                                                                                                     |
+| REPOSITORY_TRIVY_CONFIG_FILE                  | trivy configuration file name</br>Use `LINTER_DEFAULT` to let the linter find it                                                                                                                                                                                        | `trivy.yaml`                                                                                                             |
+| REPOSITORY_TRIVY_RULES_PATH                   | Path where to find linter configuration file                                                                                                                                                                                                                            | Workspace folder, then MegaLinter default rules                                                                          |
+| REPOSITORY_TRIVY_DISABLE_ERRORS               | Run linter but consider errors as warnings                                                                                                                                                                                                                              | `false`                                                                                                                  |
+| REPOSITORY_TRIVY_DISABLE_ERRORS_IF_LESS_THAN  | Errors stop blocking when there are fewer than this number                                                                                                                                                                                                              | `0`                                                                                                                      |
+| REPOSITORY_TRIVY_TIMEOUT_SECONDS              | Maximum duration in seconds of the linter run, after which the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS. 0 disables the timeout                                                     | `300`                                                                                                                    |
+| REPOSITORY_TRIVY_CLI_EXECUTABLE               | Override CLI executable                                                                                                                                                                                                                                                 | `['trivy']`                                                                                                              |
 
 ## IDE Integration
 
@@ -310,17 +323,19 @@ TOOMANYREQUESTS
 **Resolution guidance:**
 
 ```text
-trivy was rate-limited by GitHub Container Registry (ghcr.io) while downloading the vulnerability database.
+trivy was rate-limited by a container registry while downloading its vulnerability database.
 This is a registry rate limit, not a vulnerability finding.
+MegaLinter already tries every official mirror (mirror.gcr.io, ghcr.io, public.ecr.aws) and retries with increasing waits before giving up.
 Workarounds:
-  - Retry the run later (the limit is per-namespace and resets quickly).
-  - Authenticate pulls so requests count against your own quota. MegaLinter strips token/password env vars by default, so whitelist them for this linter in your .mega-linter.yml:
-      REPOSITORY_TRIVY_UNSECURED_ENV_VARIABLES:
-        - GITHUB_TOKEN
-        - TRIVY_USERNAME
-        - TRIVY_PASSWORD
-  - Mirror the trivy-db to your own registry and point trivy at it via `TRIVY_DB_REPOSITORY`.
-  - Cache `~/.cache/trivy` across CI runs.
+  - Persist the trivy cache folder between CI runs and point `TRIVY_CACHE_DIR` at it: no download, no rate limit.
+  - Give the retries more time in your .mega-linter.yml:
+      REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS: 8
+      REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY: 120
+  - Mirror the trivy database to a registry you control and list it first:
+      REPOSITORY_TRIVY_DB_REPOSITORIES:
+        - my.registry.example.com/trivy-db:2
+        - mirror.gcr.io/aquasec/trivy-db:2
+        - ghcr.io/aquasecurity/trivy-db:2
   - Temporarily mark the linter as non-blocking by adding to your .mega-linter.yml:
       DISABLE_ERRORS_LINTERS:
         - REPOSITORY_TRIVY
@@ -337,11 +352,29 @@ Workarounds:
 **Resolution guidance:**
 
 ```text
-trivy could not download or refresh its vulnerability database from the configured registry.
+trivy could not download or refresh its vulnerability database from any of the configured registries.
 Workarounds:
   - Retry the run; this is often transient.
-  - Set `TRIVY_DB_REPOSITORY` to an alternative mirror (e.g. an internal registry or AWS ECR Public Gallery).
-  - Pre-populate `~/.cache/trivy` in CI.
+  - Persist the trivy cache folder between CI runs and point `TRIVY_CACHE_DIR` at it.
+  - List a mirror you control first in `REPOSITORY_TRIVY_DB_REPOSITORIES` (the value replaces the default mirrors, so keep the official ones after yours).
+  - Check that your runner can reach mirror.gcr.io, ghcr.io and public.ecr.aws; a corporate proxy intercepting TLS makes every mirror fail with a certificate error.
+```
+
+### REPOSITORY_TRIVY_ERROR_FIRST_RUN_NO_DB
+
+**Detection pattern (regex):**
+
+```text
+--skip-db-update cannot be specified on the first run
+```
+
+**Resolution guidance:**
+
+```text
+trivy was asked to skip the database update while no database has ever been downloaded, which it refuses to do.
+Resolutions:
+  - Remove `--skip-db-update` from `REPOSITORY_TRIVY_ARGUMENTS` and from `db.skip-update` in your trivy configuration file, or run trivy once with network access to populate its cache.
+  - When running in an air-gapped environment, download the database elsewhere and mount it into the folder pointed at by `TRIVY_CACHE_DIR`.
 ```
 
 ### REPOSITORY_TRIVY_ERROR_REGISTRY_UNAUTHORIZED

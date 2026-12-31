@@ -69,7 +69,7 @@ npx mega-linter-runner --install
 <div class="ml-stats" markdown="0">
 <div class="ml-stat"><strong>129</strong><span>linters, and your own with plugins</span></div>
 <div class="ml-stat"><strong>66</strong><span>languages, and 42 file formats</span></div>
-<div class="ml-stat"><strong>30.6M</strong><span>Docker pulls</span></div>
+<div class="ml-stat"><strong>30.7M</strong><span>Docker pulls</span></div>
 <div class="ml-stat"><strong>6,541</strong><span>repositories use it</span></div>
 </div>
 <!-- home-stats-end -->
@@ -468,7 +468,7 @@ Projects need clean code to **avoid technical debt**, which makes maintenance ha
 
 MegaLinter runs them all at **each pull request**, on **all the languages of your repository**. Developers **learn best practices** from its reports, and each linter page lists the **IDE extensions** to use. It **works out of the box** after a [quick setup](quick-start.md), runs [in any CI](install-assisted.md) or [on your machine](mega-linter-runner.md), and **your code never leaves your tooling ecosystem**.
 
-Already using Super-Linter? MegaLinter is a hard fork of it: [switch and keep your configuration](mega-linter-vs-super-linter.md).
+Using Super-Linter? MegaLinter started as a hard fork of it: [see how they compare and how to switch](mega-linter-vs-super-linter.md).
 
 <div class="ml-cta" markdown>
 <div markdown>

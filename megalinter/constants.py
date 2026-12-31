@@ -118,7 +118,7 @@ DEFAULT_DOCKERFILE_PIP_ARGS = [
 ]
 
 DEFAULT_DOCKERFILE_PIPENV_ARGS = [
-    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.17.4",
+    "# renovate: datasource=pypi depName=virtualenv\nARG PIP_VIRTUALENV_VERSION=21.18.1",
 ]
 
 DEFAULT_DOCKERFILE_RUST_ARGS = [
@@ -128,6 +128,6 @@ DEFAULT_DOCKERFILE_RUST_ARGS = [
 OX_MARKDOWN_LINK = (
     "[![MegaLinter is provided by OX Security]"
     + "(https://raw.githubusercontent.com/oxsecurity/megalinter/main/"
-    + "docs/assets/images/ox-banner.png)]"
+    + "docs/assets/images/ox-banner-light.png)]"
     + "(https://www.ox.security/?ref=megalinter)"
 )

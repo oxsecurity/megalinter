@@ -15,7 +15,7 @@
   - `DISABLE_LINTERS`: add `SALESFORCE_CODE_ANALYZER_AURA` to fully disable this linter
   - `SALESFORCE_CODE_ANALYZER_AURA_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `SALESFORCE_CODE_ANALYZER_AURA_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `SALESFORCE_CODE_ANALYZER_AURA_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `SALESFORCE_CODE_ANALYZER_AURA_FILTER_REGEX_EXCLUDE` and `ADDITIONAL_EXCLUDED_DIRECTORIES` are **ignored**: code-analyzer-aura runs in `project` mode. Files can only be excluded with its own options, if it has any (`code-analyzer.yml`)
   - `SALESFORCE_CODE_ANALYZER_AURA_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `SALESFORCE_CODE_ANALYZER_AURA_ERROR_CONFIG_INVALID`

@@ -1,6 +1,6 @@
 ---
 name: megalinter-check
-description: "Collect MegaLinter lint errors for the current repository. Use when the user wants to know if the code passes linting, why the MegaLinter CI job fails, or before/after fixing lint errors. Two modes - watch a CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) and parse its logs, or run MegaLinter locally: natively without Docker when the repository lists NATIVE_LINTERS (seconds per run), otherwise with Docker (full run or fast parallel standalone linter runs). Also says when an accepted-debt threshold (DISABLE_ERRORS_IF_LESS_THAN) can be lowered."
+description: "Collect MegaLinter lint errors for the current repository. Use when the user wants to know if the code passes linting, why the MegaLinter CI job fails, or before/after fixing lint errors. Two modes - watch a CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) and parse its logs, or run MegaLinter locally: natively without Docker when the repository lists NATIVE_LINTERS (seconds per run), otherwise with Docker (full run or fast parallel standalone linter runs). Also says when an accepted-debt threshold (DISABLE_ERRORS_IF_LESS_THAN) can be lowered, and relays the advice MegaLinter prints in its log: a smaller image (flavor or custom flavor) for the linters in use, slow linters, folders to exclude. Use it too when the user asks whether MegaLinter can be faster or use a smaller image."
 argument-hint: "[mode: watch|local] [PR/job URL or linter keys]"
 allowed-tools: Bash, Read, Grep, Glob, Write, Agent, AskUserQuestion
 user-invocable: true
@@ -36,6 +36,7 @@ Collect the current MegaLinter errors and produce a compact error list that the 
 A repository using `APPLY_FIXES` with `APPLY_FIXES_MODE: commit` lets the MegaLinter job **push its fixes back onto the watched branch**, as a commit whose subject is `[MegaLinter] Apply linters fixes` (the `commit_message` of the CI templates — adapt the pattern below if the repository customized it). This has two consequences:
 
 - Your local branch is behind, so any later work must start by pulling.
+- **A green run is not a green pull request.** Before reporting success, compare the head of the branch (`gh pr view --json headRefOid`) with the commit of the run: when an auto-fix commit landed on top, the required check is missing on the new head (on GitHub its run may wait in `action_required`, or not exist at all) and the pull request can not be merged. Apply the steps below, then report on the run of the new head.
 - **The checks are not re-run.** CI providers deliberately ignore pushes made with the CI token to prevent workflow loops, so the branch keeps the now-stale results of the run that produced the fixes — commonly leaving the PR stuck on pending or failed checks that the fixes have already resolved.
 
 A push under the user's own credentials is a genuine push event and re-triggers the checks. Pushing an **empty commit** on top of the auto-fix commit does that without rewriting the history: **these skills never force-push**, and coding agents running in an automatic permission mode refuse force-pushes anyway.
@@ -97,7 +98,7 @@ timeout 10 podman info --format '{{.Version.Version}}'
 Native mode runs the linters directly on the user's machine, without Docker: no image to pull, and a warm run takes seconds. It is the local mode when `.mega-linter.yml` lists `NATIVE_LINTERS`, and the alternative to offer when no container engine answers (see the engine preflight): in that case the repository has no `NATIVE_LINTERS` yet, so run the "Native mode" setup of `megalinter-setup` first.
 
 - Only the linters listed in `NATIVE_LINTERS` run. CI still runs every active linter, so a green native run is **not** a green CI: the linters it skipped are returned in `skipped_linters` (below), and you tell the user they are left to CI. Never use `all` without explicit, informed consent: it installs every matching linter and trusts all of them.
-- **Runner command**: use `mega-linter-runner` from `PATH` when its `--help` lists `--native`, otherwise `npx mega-linter-runner@beta`. While native mode is in beta (until MegaLinter v11), always check `--help`: a global runner installed before native mode does not know it, and `npx` without `@beta` resolves such a runner. Never pass `--release` for native commands: `beta` is the default. A `PATH` runner needs no refresh to get the latest MegaLinter beta (it looks for one at most once an hour), so keep using it across fix and re-check loops.
+- **Runner command**: use `mega-linter-runner` from `PATH` when its `--help` lists `--native`. Otherwise use `npx mega-linter-runner@latest` when `MEGALINTER_VERSION` is not `beta` and its `--help` lists `--native`, else `npx mega-linter-runner@beta`. Always check `--help`: a runner released before native mode (`10.2.0` and older) does not know it. Never pass `--release` for native commands: the runner uses `NATIVE_VERSION` of `.mega-linter.yml`, else its own default. Keep the same runner across fix and re-check loops.
 - Run it, with both reports enabled through `-e` (it works with every runner version that knows `--native`):
 
   ```bash
@@ -108,19 +109,24 @@ Native mode runs the linters directly on the user's machine, without Docker: no 
 - Read `megalinter-reports/mega-linter-report.json`, not the console:
   - `linters[]`: `name`, `status`, `blocking`, `total_number_errors` (the error count; `number_errors` counts the files in error), `elapsed_time_s`, and `findings` (`file`, `line`, `column`, `rule`, `level`, `message`). `findings` is present when SARIF output was on; without it (a core older than the field, or a linter that did not produce SARIF) read `megalinter-reports/linters_logs/ERROR-*.log`.
   - `skipped_linters[]`: `key` and `reason` of the linters that did not run (not in `NATIVE_LINTERS`, not installed, disabled, excluded CLI lint mode).
+  - `ignored_settings[]`: `key`, and `url` when remote, of the repository settings that were not used because the repository is not trusted (remote `EXTENDS`, `PLUGINS`, `PRE_COMMANDS`...). When it is not empty, tell the user which ones, that the result can differ from CI in both ways, and that `--trust-repo-commands` applies them: the user decides, you never add it. When the field is absent (older version), look for `[native] ... ignored` and `Skipped ... command(s)` in the console output (not in the log file, which misses some of them), except the lines about servers or settings acting on the machine: they do not change the result. A remote `EXTENDS`, `PLUGINS` or command that is neither in this field, nor in these lines when the field is absent, was used: never conclude from the missing option that it was ignored.
   - `tips[]`: `category` and `message` of the advice met during the run (performance, activation, deprecation, timeout, host tool version).
 - Requirements: `uv` and Node.js, plus Git Bash on Windows. A missing `uv` is reported with the command that installs it.
 - **Diagnose with the runner, never with the engine**: always go through `<runner>`, and never call `megalinter` or install it (`uv tool install megalinter`) yourself: the runner is the only entry that verifies it. When a native run fails before linting (missing `uv`, Git Bash or language runtime, broken install), and `--help` lists `--doctor`:
   - `<runner> --doctor` checks the prerequisites: relay what it reports.
   - `<runner> --list-linters --json` gives the native status of every linter (installed, unsupported on this platform, host tool missing).
   - A linter whose install is broken: ask the user, then `<runner> --uninstall-linters KEY` and run again. `<runner> --prune-cache` empties the download caches.
-- Linters run with the user's privileges: use native mode only on a repository the user trusts, and never pass `--trust-repo-commands` on your own (repository `PRE_COMMANDS`, `POST_COMMANDS` and `PLUGINS` are ignored without it).
+- Linters run with the user's privileges: use native mode only on a repository the user trusts, and never pass `--trust-repo-commands` on your own. Without it, the `PRE_COMMANDS`, `POST_COMMANDS`, `PLUGINS` and remote `EXTENDS` of the repository are ignored, unless the user stored an approval on this machine: `--always-approve-repo` allows all of them, `--approve-repo` only the commands, and only until the configuration changes.
+- **Linters skipped by the git hooks**: the output of `git commit` or `git push` can say that the repository is `not approved on this machine`, followed by `Not run:` and the names of the linters. These linters checked nothing, even when the commit succeeds.
+  - Tell the user which linters did not run, and why: they can run code of the repository, and its current configuration is not approved. The user can review it and approve it in their own terminal, see <https://megalinter.io/beta/install-native/#approve-a-repository>.
+  - The approval is the user's decision: never run `--approve-repo`, and never work around it. Older versions word this message as a command to run: it is meant for the user too.
 - Installs failing with `invalid peer certificate: UnknownIssuer` mean the network inspects HTTPS: re-run with `UV_NATIVE_TLS=1` (and `NODE_USE_SYSTEM_CA=1` for Node.js linters) in the environment of the command. Never write these to `.mega-linter.yml`.
 - `Unknown linter(s) in NATIVE_LINTERS: X (removed in ..., use Y instead)`: replace the key in `.mega-linter.yml` after telling the user.
 - The first run of a freshly installed linter can be far slower than the next ones (tens of seconds on Windows): do not report it as slow, and re-run before drawing a performance conclusion.
+- Never run `--always-approve-repo` nor propose it by yourself: any future commit of the repository could then run code on the user's machine. When the console says `--always-approve-repo is active`, the user chose it: mention it at most once, not at each run, and do not ask to revoke it.
 - `PARALLEL_PROCESS_NUMBER` and the time bound apply too. For a hung run, wrap the command with `timeout <seconds>`, or pass `--timeout <seconds>` when `--help` lists it.
 
-**Docker commands.** Flavor and version are resolved automatically from `MEGALINTER_FLAVOR` / `MEGALINTER_VERSION` in `.mega-linter.yml` — do not pass `--flavor` or `--release` yourself.
+**Docker commands.** Flavor and version are resolved automatically from `MEGALINTER_FLAVOR` / `MEGALINTER_VERSION` in `.mega-linter.yml` — do not pass `--flavor` or `--release` yourself, unless `MEGALINTER_VERSION` is missing (see "Version rule" below).
 
 ```bash
 npx mega-linter-runner                            # docker
@@ -130,9 +136,13 @@ npx mega-linter-runner --container-engine podman  # podman
 Tip: for repeated local runs (e.g. fix → re-check loops), install the runner once with `npm install -g mega-linter-runner` and call `mega-linter-runner` directly — it avoids the `npx` package resolution overhead on every invocation.
 
 - Add `--fix` if `.mega-linter.yml` defines `APPLY_FIXES` other than `none` (the repository has opted into auto-fixing).
+  The fixes stay in the working tree: **keep them**. Restore only a file whose change is line endings alone
+  (`git diff --ignore-cr-at-eol --quiet -- <file>` succeeds); a file with a real change is an auto-fix that CI
+  reports in its **Fixed** column, to commit with the other fixes.
 - **Cap parallelism on local machines**: MegaLinter defaults to one parallel linter process per CPU core, which can saturate a dev machine where Docker shares resources with everything else. When running on a local computer — not in CI (no `CI`/`GITHUB_ACTIONS`/`GITLAB_CI`-style environment variable set) — add `-e PARALLEL_PROCESS_NUMBER=4` to full runs (use the machine's core count instead if it has fewer than 4). Skip this when the repository configuration already sets `PARALLEL_PROCESS_NUMBER`; never write it into `.mega-linter.yml`, where it would also slow down CI.
 - **Always add `-e JSON_REPORTER=true`** to full runs: the JSON report is **not generated by default** (`JSON_REPORTER` defaults to `false`), and this env variable overrides the repository configuration, guaranteeing `megalinter-reports/mega-linter-report.json`.
 - Then read `megalinter-reports/mega-linter-report.json` and `megalinter-reports/linters_logs/ERROR-*.log` instead of parsing the console output, and extract the console tips from the persisted log file (see "Console tips" below) - do not re-read the whole console stream for them.
+- **MegaLinter v10 reports hold less**: `blocking`, `findings`, `skipped_linters` and `tips` exist only from v11 (and in the beta). When they are absent, a linter is blocking when its `return_code` is not `0`, and the files, lines and rules are in `linters_logs/ERROR-*.log`. Many v10 linters also count **1 error** whatever they found: read their log before giving a number.
 - **A missing report file never means "wait"**: the runner is synchronous — once the command has exited, no report
   file will ever appear afterwards. Do not poll, sleep, or re-run for it. If the expected files are absent (the
   repository may set `REPORT_OUTPUT_FOLDER` to a custom folder or `none`, `TEXT_REPORTER: false`, or a different
@@ -144,7 +154,7 @@ Tip: for repeated local runs (e.g. fix → re-check loops), install the runner o
 
 Local runs can hang for environmental reasons (engine backend down, Windows bind-mount stalls - see below), so give **every** local invocation (prerun, full run, targeted re-check) an explicit bound:
 
-1. Prefer the runner's own flag when available: check `npx mega-linter-runner --help` for `--timeout`, and pass `--timeout <seconds>` if listed - on expiry it also stops and removes the container. Do not assume it exists (older runner versions / pinned `MEGALINTER_VERSION`).
+1. Prefer the runner's own flag when available: check `npx mega-linter-runner --help` for `--timeout`, and pass `--timeout <seconds>` if listed - on expiry it also stops and removes the container. Do not assume it exists (older runner versions).
 2. Fallback: wrap with the shell coreutils command - `timeout <seconds> npx mega-linter-runner ...`. This kills the wrapper only, **not** the container: after it fires, do the orphan cleanup below.
 3. Launch in the background with output going to a log file and check it every 1-2 minutes; never sit in a single indefinite blocking call.
 
@@ -169,7 +179,7 @@ Killing the wrapping command (shell `timeout` expiring, Ctrl-C, killing the npx 
 
 Before the **first** local full run on a repository (fresh `megalinter-setup`, or no `megalinter-reports/mega-linter-report.json` from a previous run), start with a prerun analysis so the real run is not wasted on a badly tuned configuration. Also use it later whenever the user asks to tune MegaLinter performances.
 
-Prerun requires MegaLinter v10 or beta: check `MEGALINTER_VERSION` in `.mega-linter.yml` and skip this step (go straight to the full run) when the pinned version is older.
+Prerun works with MegaLinter v10 and every later version, betas included. Skip this step (go straight to the full run) only when `MEGALINTER_VERSION` in `.mega-linter.yml` is older than v10.
 
 1. Run MegaLinter in analysis-only mode (fast: no linter is run, and the image pull is reused by the real run right after):
 
@@ -205,7 +215,9 @@ wait
 
 (`-e JSON_REPORTER=true` for the same reason as in full runs: the JSON report is not generated by default.)
 
-**Version rule (all skills)**: runner and Docker image versions always follow `MEGALINTER_VERSION` from `.mega-linter.yml` — invoke `npx mega-linter-runner@beta` when it is `beta`, plain `npx mega-linter-runner` otherwise, and never pass `--release` yourself. Caveat until MegaLinter v10: standalone `megalinter-only-*` images are only multi-arch on the `beta` tag, so if a standalone run fails with a platform error while `MEGALINTER_VERSION` is not `beta`, inform the user and propose either pinning `MEGALINTER_VERSION: beta` or falling back to a full-image re-check.
+**Version rule (all skills)**: these skills work with MegaLinter `10.2.0` and every later version, betas included. With an older version, propose an upgrade (`megalinter-setup`) first. Runner and Docker image versions follow `MEGALINTER_VERSION` from `.mega-linter.yml` — invoke `npx mega-linter-runner@beta` when it is `beta`, plain `npx mega-linter-runner` otherwise, and do not pass `--release` yourself.
+
+**Exception, no `MEGALINTER_VERSION`**: the runner does not read the CI files, and uses `latest`, which can be another major version than the CI. When the CI file pins a version (`uses: oxsecurity/megalinter/flavors/python@v10`, `image: ghcr.io/oxsecurity/megalinter-python:v10`, or the comment next to a commit SHA), pass it with its flavor to every Docker command (`--release v10 --flavor python`, without `--flavor` for `--linter` runs), and propose to add `MEGALINTER_VERSION` and `MEGALINTER_FLAVOR` to `.mega-linter.yml`.
 
 - Pass the fixed files as arguments for file-scoped linters; omit the file list for project-scoped linters (e.g. `REPOSITORY_*`, `COPYPASTE_JSCPD`).
 - Each run writes its reports to `megalinter-reports/<linter_key_lower>/` — no conflict between parallel runs.
@@ -228,12 +240,14 @@ Whatever the mode, summarize the result in this shape (this is what `megalinter-
       "samples": ["src/a.py:10:5 E501 line too long"]
     }
   ],
-  "skipped_linters": [{"key": "SPELL_CSPELL", "reason": "not listed in NATIVE_LINTERS"}]
+  "skipped_linters": [{"key": "SPELL_CSPELL", "reason": "not listed in NATIVE_LINTERS"}],
+  "ignored_settings": [{"key": "EXTENDS", "url": "https://example.com/base.yml"}]
 }
 ```
 
 - `samples`: at most 10 lines per linter. In native mode, build them from the report `findings` as `file:line:column rule message`.
 - `skipped_linters`: native mode only. These linters did not run, and CI still runs them: tell the user the result is not a full equivalent of the CI job.
+- `ignored_settings`: native mode only, omitted when empty (the remote `EXTENDS`, `PLUGINS` and commands were then used, unless `status` is `failure`). Relay it even when the run is green.
 
 Distinguish **blocking** linters (❌, fail the job) from non-blocking ones (⚠️, `DISABLE_ERRORS: true`, and ☑️, errors accepted as debt below their threshold). `errors` is the error count (`Errors` column, `total_number_errors` of the JSON report). A `failure` status means the job/run itself broke (container engine, network, configuration): include a `"failure_reason"` field with a short cause excerpt instead of linter errors. In watch mode, a `"job_url"` field may be added for reference. Add the optional `"tips"` field when console tips were found (see below).
 

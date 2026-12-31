@@ -167,6 +167,9 @@ class RepositoryHostSettingsTest(unittest.TestCase):
         settings = {
             "BITBUCKET_BRANCH": "main",
             "SYSTEM_PULLREQUEST_SOURCEBRANCH": "main",
+            "SYSTEM_PULLREQUEST_ISFORK": "False",
+            "BITBUCKET_COMMIT": "abcdef",
+            "SYSTEM_PULLREQUEST_SOURCECOMMITID": "abcdef",
             "DEFAULT_WORKSPACE": self.outside,
             "GITHUB_OUTPUT": "file",
             "GITHUB_STEP_SUMMARY": "file",
@@ -332,6 +335,7 @@ class RemoteRulesPathTest(unittest.TestCase):
         linter.linter_rules_path = "https://rules.example.test/"
         linter.name = "PYTHON_PYLINT"
         linter.descriptor_id = "PYTHON"
+        linter.ignored_settings = []
         return linter
 
     def test_remote_rules_from_the_environment_are_fetched_when_untrusted(self):
@@ -354,6 +358,9 @@ class RemoteRulesPathTest(unittest.TestCase):
 
     def test_remote_rules_are_not_fetched_when_untrusted(self):
         linter = self.build_linter()
+        config.set_value(linter.request_id, "PYTHON_RULES_PATH", "https://...")
+        user_info = "user:to-hide"
+        linter.linter_rules_path = f"https://{user_info}@rules.example.test/"
         with mock.patch.dict(os.environ, {"MEGALINTER_NATIVE": "true"}):
             for name in [
                 "NATIVE_TRUST_REPO_COMMANDS",
@@ -370,6 +377,11 @@ class RemoteRulesPathTest(unittest.TestCase):
         self.assertIsNone(label)
         self.assertIsNone(to_delete)
         self.assertIn("--trust-repo-commands", error)
+        self.assertIn("https://rules.example.test/.pylintrc ignored", error)
+        self.assertEqual(
+            linter.ignored_settings,
+            [{"key": "PYTHON_RULES_PATH", "url": "https://rules.example.test/"}],
+        )
 
     def test_remote_rules_are_fetched_when_trusted(self):
         linter = self.build_linter()

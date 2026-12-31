@@ -5,7 +5,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { spawnSync } from "child_process";
-import { NativeRunner } from "../lib/native.js";
+import { NativeRunner, storesAlwaysApproval } from "../lib/native.js";
 import { optionsDefinition } from "../lib/options.js";
 
 function jsonResponse(body) {
@@ -174,6 +174,88 @@ describe("mega-linter-runner native mode", () => {
           .buildArguments({ trustRepoCommands: true })
           .includes("--trust-repo-commands"),
       );
+    });
+
+    describe("--always-approve-repo", () => {
+      const parse = (...args) =>
+        optionsDefinition.parse([
+          "node",
+          "mega-linter-runner",
+          "--always-approve-repo",
+          ...args,
+        ]);
+      const input = ["--input", path.resolve("/work")];
+
+      it("is stored when it is used alone", () => {
+        const runner = makeRunner(async () => {});
+        for (const args of [[], ["--release", "beta"], ["--debug"]]) {
+          const options = parse("--path", "/work", ...args);
+          assert.ok(storesAlwaysApproval(options));
+          runner.assertSupportedOptions(options);
+          assert.deepStrictEqual(runner.buildArguments(options), [
+            "always-approve-repo",
+            ...input,
+          ]);
+        }
+        assert.ok(!storesAlwaysApproval({}));
+      });
+
+      it("applies to one run with --native", () => {
+        const runner = makeRunner(async () => {});
+        for (const [args, command] of [
+          [[], "run"],
+          [["--fix", "--json"], "run"],
+          [["--prerun"], "prerun"],
+        ]) {
+          const options = parse("--native", "--path", "/work", ...args);
+          assert.ok(!storesAlwaysApproval(options));
+          runner.assertSupportedOptions(options);
+          assert.deepStrictEqual(runner.buildArguments(options), [
+            command,
+            ...input,
+            "--always-approve-repo",
+          ]);
+        }
+        assert.ok(
+          !runner
+            .buildArguments({ native: true })
+            .includes("--always-approve-repo"),
+        );
+      });
+
+      it("stores nothing for a run with Docker", () => {
+        for (const args of [
+          ["--fix"],
+          ["--flavor", "python"],
+          ["--image", "x"],
+          ["--env", "A=b"],
+          ["--no-remove-container"],
+          ["--container-engine", "podman"],
+          ["--prerun"],
+          ["a.py"],
+        ]) {
+          assert.ok(!storesAlwaysApproval(parse(...args)), args.join(" "));
+        }
+      });
+
+      it("is refused with the other native commands", () => {
+        const runner = makeRunner(async () => {});
+        for (const flag of [
+          "--approve-repo",
+          "--revoke-repo",
+          "--install-hooks",
+          "--install-linters",
+          "--native-setup",
+          "--doctor",
+        ]) {
+          for (const native of [[], ["--native"]]) {
+            assert.throws(
+              () => runner.assertSupportedOptions(parse(flag, ...native)),
+              /can not be combined/,
+            );
+          }
+        }
+      });
     });
 
     it("maps runner options to environment variables", () => {
@@ -458,6 +540,22 @@ describe("mega-linter-runner native mode", () => {
           path.resolve("/work"),
           "--runtimes",
           "never",
+        ],
+      );
+      assert.deepStrictEqual(
+        runner.buildArguments({
+          nativeSetup: true,
+          nativeSetupReplace: true,
+          _: ["GO_REVIVE"],
+          path: "/work",
+        }),
+        [
+          "setup",
+          "--linters",
+          "GO_REVIVE",
+          "--replace",
+          "--input",
+          path.resolve("/work"),
         ],
       );
     });
