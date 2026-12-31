@@ -823,6 +823,12 @@
             "title": "Active if one of file names found",
             "type": "array"
           },
+          "active_only_in_git_repository": {
+            "default": false,
+            "description": "The linter reads the git repository of the workspace: it is deactivated when the workspace is not in a git repository",
+            "title": "Active only in a git repository",
+            "type": "boolean"
+          },
           "can_output_sarif": {
             "default": false,
             "description": "Shows if the linter is capable of output SARIF report within MegaLinter",

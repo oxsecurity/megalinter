@@ -410,10 +410,20 @@ def strip_jsonc(content: str) -> str:
         elif content.startswith("/*", index):
             comment_end = content.find("*/", index + 2)
             index = len(content) if comment_end == -1 else comment_end + 2
+        elif char in "}]":
+            # Drop a trailing comma before the closing bracket, but only outside
+            # strings: a ",}" inside a string value must be kept as is
+            tail = len(result) - 1
+            while tail >= 0 and result[tail] in " \t\r\n":
+                tail -= 1
+            if tail >= 0 and result[tail] == ",":
+                result.pop(tail)
+            result.append(char)
+            index += 1
         else:
             result.append(char)
             index += 1
-    return re.sub(r",(\s*[}\]])", r"\1", "".join(result))
+    return "".join(result)
 
 
 # A file whose first meaningful line is a [section] header is INI (.flake8,
@@ -996,11 +1006,12 @@ def diff_updated_files_snapshots(before, after):
     )
 
 
-def is_git_repo(path):
-    try:
-        with git.Repo(path) as repo:
-            _ = repo.git_dir
+def is_in_git_repository(path):
+    if "GIT_DIR" in os.environ:
         return True
+    try:
+        with git.Repo(path, search_parent_directories=True):
+            return True
     except git.InvalidGitRepositoryError:
         return False
 

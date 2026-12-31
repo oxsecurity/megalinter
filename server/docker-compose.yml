@@ -4,8 +4,10 @@ services:
   # Redis server to manage request queues and results
   megalinter_server_redis:
     image: redis:8.12.2-alpine
+    # Redis has no password: it is only reachable from this machine, to read the results.
+    # Remove "ports" if you receive them with a webhook
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - ./redis:/data
 
@@ -17,8 +19,12 @@ services:
       - MEGALINTER_SERVER_REDIS_HOST=megalinter_server_redis
       - MEGALINTER_SERVER_REDIS_PORT=6379
       - MEGALINTER_SERVER_REDIS_QUEUE=megalinter:queue:requests
+      # Internal hosts allowed in repositoryUrl and webHookUrl (same value for the API and the worker)
+      # - MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS=git.example.internal,hooks.example.internal
+    # The API has no authentication: it is only reachable from this machine.
+    # To open it to other machines, put a reverse proxy that authenticates in front of it
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       - megalinter_server_redis
     links:
@@ -38,6 +44,8 @@ services:
       - NATIVE_SUGGESTIONS=false
       # Worker variables
       - MEGALINTER_SERVER=true
+      # Internal hosts allowed in repositoryUrl and webHookUrl (same value for the API and the worker)
+      # - MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS=git.example.internal,hooks.example.internal
       - MEGALINTER_SERVER_REDIS_HOST=megalinter_server_redis
       - MEGALINTER_SERVER_REDIS_PORT=6379
       - MEGALINTER_SERVER_REDIS_QUEUE=megalinter:queue:requests

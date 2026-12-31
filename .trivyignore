@@ -1118,3 +1118,19 @@ CVE-2026-142212
 # release, requires docutils < 0.23. MegaLinter only runs snakemake --lint, which
 # never writes LaTeX. Remove when snakemake accepts docutils 0.23.
 CVE-2026-144963
+# --- npm deps locked by Salesforce Code Analyzer, December 2026 ---
+# @salesforce/plugin-code-analyzer 5.17.0, the latest release, ships an
+# npm-shrinkwrap.json with js-yaml 4.3.2 (fixed in 4.3.3) and ws 8.21.1 (fixed in
+# 8.23.4), so no version bump can fix them.
+# - CVE-2026-162278: denial of service of js-yaml on a crafted YAML file. The only
+#   YAML read is the Code Analyzer configuration of the repository itself: at worst
+#   one failed CI job.
+# - CVE-2026-162250 to CVE-2026-162253: denial of service of ws through crafted
+#   WebSocket frames. Code Analyzer is a one-shot CLI reading local files, and
+#   opens no WebSocket to an untrusted server.
+# Remove when plugin-code-analyzer ships js-yaml >= 4.3.3 and ws >= 8.23.4.
+CVE-2026-162278
+CVE-2026-162250
+CVE-2026-162251
+CVE-2026-162252
+CVE-2026-162253

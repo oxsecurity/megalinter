@@ -1241,7 +1241,10 @@ class Megalinter:
                         + (",…(full list in DEBUG)" if len(ignored_files) > 10 else "")
                     )
             except git.InvalidGitRepositoryError as git_err:
-                logging.warning(f"Unable to list git ignored files ({str(git_err)})")
+                logging.warning(
+                    f"Unable to list git ignored files: {str(git_err)} is not a git "
+                    "repository, its .gitignore files are not used"
+                )
                 ignored_files = []
             except Exception as git_err:
                 logging.warning(f"Unable to list git ignored files ({str(git_err)})")

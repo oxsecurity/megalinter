@@ -106,7 +106,6 @@ Use only the mode that the user asked for, never switch to the other one by your
 
 - `quick build` in commit message body skips a full Docker rebuild (~15 min vs ~45 min) — fine for iterations.
 - `TEST_KEYWORDS=<linter>_test` in commit body filters CI to one linter's tests.
-- Maintainers can comment `/build` on a PR to trigger the build workflow.
 - The last commit before PR merge must be a full build.
 
 Continue fixing and re-running until all checks pass. Do not stop to ask mid-loop.

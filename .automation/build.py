@@ -2348,6 +2348,8 @@ def build_linter_doc_body(linter, plugin=None):
             f"- Activated only if one of these files is found:"
             f" `{', '.join(linter.active_only_if_file_found)}`"
         ]
+    if linter.active_only_in_git_repository is True:
+        linter_doc_md += ["- Activated only if the workspace is in a git repository"]
     if linter.lint_all_files is True:
         linter_doc_md += ["- If this linter is active, all files will always be linted"]
     if linter.lint_all_other_linters_files is True:

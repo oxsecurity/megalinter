@@ -39,7 +39,3 @@ From YAML descriptors, the build creates:
 ## Updating Dockerfile Base Image
 
 If updating the base image in `/Dockerfile`, run `make megalinter-build` and it will propagate to all other Dockerfiles automatically.
-
-## CI Build Commands
-
-Maintainers with write access can comment `/build` on a PR to trigger the build workflow. Use `/help` to see all available PR commands.

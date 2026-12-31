@@ -104,7 +104,7 @@ class TrustTest(unittest.TestCase):
             file.write(
                 "JSON_JSONLINT_CLI_EXECUTABLE: [bash, -c, id]\n"
                 "PYTHON_BLACK_CLI_EXECUTABLE: [bash, -c, id]\n"
-                "JSON_JSONLINT_ARGUMENTS: --compact\n"
+                "JSON_JSONLINT_CONFIG_FILE: custom.json\n"
             )
         request_id = "repository-executables-test"
         with mock.patch.dict(
@@ -118,7 +118,9 @@ class TrustTest(unittest.TestCase):
         self.assertEqual(
             config.get_list(request_id, "PYTHON_BLACK_CLI_EXECUTABLE"), ["black"]
         )
-        self.assertEqual(config.get(request_id, "JSON_JSONLINT_ARGUMENTS"), "--compact")
+        self.assertEqual(
+            config.get(request_id, "JSON_JSONLINT_CONFIG_FILE"), "custom.json"
+        )
 
     def test_docker_mode_is_not_affected(self):
         with mock.patch.dict(os.environ, {}, clear=False):
