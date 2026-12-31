@@ -270,6 +270,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - **R packages** installation in Docker images is retried, and the build fails when one is missing, instead of publishing an image without `lintr`
   - **DEV linters** tests only the linter images a pull request can affect (label `full-linters` to run all)
 
     | Linter image jobs (30 last merged pull requests) | Before | After | Delta |
