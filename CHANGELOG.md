@@ -123,6 +123,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **JSONC configuration values containing `,}` or `,]`** are no longer corrupted when a linter configuration file is read to forward excluded directories: only a real trailing comma is removed, never one inside a string
   - **`--native-setup <KEYS>`** adds the given linters to the `NATIVE_LINTERS` already configured instead of silently replacing them. `--native-setup-replace` replaces the list, and says which linters it removed ([#10207](https://github.com/oxsecurity/megalinter/issues/10207))
   - **Reporters no longer stop or block a run** when their server refuses the request or does not answer ([#10121](https://github.com/oxsecurity/megalinter/issues/10121))
   - **Pull request comments**
@@ -273,6 +274,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - Remove the **`/build` and `/help` pull request commands** and their workflows, as `/build` ran the code of the pull request with a token that can write to the repository ([#10252](https://github.com/oxsecurity/megalinter/issues/10252)). Run `make megalinter-build` locally instead
   - **DEV linters** tests only the linter images a pull request can affect (label `full-linters` to run all)
 
     | Linter image jobs (30 last merged pull requests) | Before | After | Delta |
@@ -528,6 +530,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.38.0@ to **Psalm.7.39.0@** on 2026-12-28
   - [checkov](https://www.checkov.io/) from 3.4.14 to **3.4.15** on 2026-12-29
   - [psalm](https://psalm.dev) from Psalm.7.39.0@ to **Psalm.7.40.0@** on 2026-12-29
+  - [bicep_linter](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter) from 0.49.2 to **0.50.24** on 2026-12-31
+  - [djlint](https://djlint.com/) from 1.54.8 to **1.54.9** on 2026-12-31
+  - [prettier](https://prettier.io/) from 3.10.2 to **3.10.3** on 2026-12-31
+  - [sqlfluff](https://www.sqlfluff.com/) from 4.6.0 to **4.6.1** on 2026-12-31
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

@@ -46,7 +46,7 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/costajohnt/groovyfmt/a9e25b2a438f318b69b4f3a054c3c81c5d5da0b6/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/costajohnt/groovyfmt/e7a04543f09c78a28e953402a1ffa26bb9f892e5/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml
 ```
 
 This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
@@ -131,10 +131,10 @@ groovyfmt --lint --fix Jenkinsfile build.gradle
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN set -eu; v=0.35.0; arch="$(uname -m)"; \
+RUN set -eu; v=0.36.2; arch="$(uname -m)"; \
     case "$arch" in \
-      x86_64) sum=2db3af42be16f09ebea374a793fd0e53f7600758a8787255092d2629cd9697ea ;; \
-      aarch64) sum=56fe7939d872d8e6c1ff70cbc0755d99adcedc3d6614ef409e95d7813c288f84 ;; \
+      x86_64) sum=191c547fbe6bc51950bd2e8a517d0c56756163bea974f83f760738fe0b7a1f09 ;; \
+      aarch64) sum=55ec34c641e26b490a8fcdd80f9e59367e2189b869fb27d4c60ea1eb613ad4c9 ;; \
       *) echo "groovyfmt has no Linux binary for $arch"; exit 1 ;; \
     esac; \
     n="groovyfmt-v$v-$arch-unknown-linux-musl"; t="$(mktemp -d)"; \
@@ -166,7 +166,7 @@ The plugin declares the following installation details:
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/GROOVY_GROOVYFMT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "groovyfmt@0.35.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "groovyfmt@0.36.2"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
@@ -247,10 +247,10 @@ groovyfmt Jenkinsfile build.gradle
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN set -eu; v=0.35.0; arch="$(uname -m)"; \
+RUN set -eu; v=0.36.2; arch="$(uname -m)"; \
     case "$arch" in \
-      x86_64) sum=2db3af42be16f09ebea374a793fd0e53f7600758a8787255092d2629cd9697ea ;; \
-      aarch64) sum=56fe7939d872d8e6c1ff70cbc0755d99adcedc3d6614ef409e95d7813c288f84 ;; \
+      x86_64) sum=191c547fbe6bc51950bd2e8a517d0c56756163bea974f83f760738fe0b7a1f09 ;; \
+      aarch64) sum=55ec34c641e26b490a8fcdd80f9e59367e2189b869fb27d4c60ea1eb613ad4c9 ;; \
       *) echo "groovyfmt has no Linux binary for $arch"; exit 1 ;; \
     esac; \
     n="groovyfmt-v$v-$arch-unknown-linux-musl"; t="$(mktemp -d)"; \
@@ -282,7 +282,7 @@ The plugin declares the following installation details:
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/GROOVY_GROOVYFMT_FORMAT"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "groovyfmt@0.35.0"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "groovyfmt@0.36.2"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```
@@ -290,7 +290,7 @@ The plugin declares the following installation details:
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-30, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-31, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

@@ -7,12 +7,12 @@
         "@microsoft/eslint-formatter-sarif": "3.1.0",
         "eslint": "10.17.0",
         "eslint-config-prettier": "10.2.0",
-        "eslint-plugin-import-x": "4.20.2",
+        "eslint-plugin-import-x": "4.20.3",
         "eslint-plugin-jest": "29.17.5",
         "eslint-plugin-n": "18.6.0",
         "eslint-plugin-prettier": "5.5.7",
         "eslint-plugin-promise": "7.3.0",
-        "prettier": "3.10.2",
+        "prettier": "3.10.3",
         "prettyjson": "1.2.5",
         "typescript": "6.0.3",
         "typescript-eslint": "8.76.0"
@@ -31,12 +31,12 @@
             "@microsoft/eslint-formatter-sarif": "3.1.0",
             "eslint": "10.17.0",
             "eslint-config-prettier": "10.2.0",
-            "eslint-plugin-import-x": "4.20.2",
+            "eslint-plugin-import-x": "4.20.3",
             "eslint-plugin-jest": "29.17.5",
             "eslint-plugin-n": "18.6.0",
             "eslint-plugin-prettier": "5.5.7",
             "eslint-plugin-promise": "7.3.0",
-            "prettier": "3.10.2",
+            "prettier": "3.10.3",
             "prettyjson": "1.2.5",
             "typescript": "6.0.3",
             "typescript-eslint": "8.76.0"
@@ -1378,10 +1378,10 @@
           "engines": {
             "node": "20 || >=22"
           },
-          "integrity": "sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==",
+          "integrity": "sha512-+yXzsV+RwvCAGqV8W0WILg2cuoFtwpbbgup8JMlffopXf4sr/IJIewUK3tzaoO7oapMGKT4OEBFOh6bvxIy3rA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.4.tgz",
-          "version": "5.1.4"
+          "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.5.tgz",
+          "version": "5.1.5"
         },
         "node_modules/cacheable": {
           "dependencies": {
@@ -1526,10 +1526,10 @@
           "engines": {
             "node": ">=10.13.0"
           },
-          "integrity": "sha512-Cpp3nuaI7ZdgEsvVP6zzk08uxrfGTSUnDwijv6PZfe8qHjcUYv5X9bJF71WTt5HwOeaeVandf9zACK4jcWroNw==",
+          "integrity": "sha512-2NjfiEb9rnQdwYRribMsOKy+XV7pCs4tMw3Irqmdfw6re4dHxGdTkrbdXH54kdkOy2SOPN191ORPDpWN4K9zQQ==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz",
-          "version": "5.27.2"
+          "resolved": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.3.tgz",
+          "version": "5.27.3"
         },
         "node_modules/es-module-lexer": {
           "integrity": "sha512-dxejjGGOnn4W1HOwgTTXHJS6aFcjtxe78wgC5RqzukY/OtlU7xkXmWN0EwNfYvMO1obVaWVrghLsyqm8ego/qw==",
@@ -1705,7 +1705,7 @@
           "funding": {
             "url": "https://opencollective.com/eslint-plugin-import-x"
           },
-          "integrity": "sha512-l0GUt3ZsTJTl+/hyjLDgvqTUbdGhVg2TYfjUvqXEIItxQAh7bF4/2359Y14XLGnV+Hno47VwWXEZ/QSbvj9+VA==",
+          "integrity": "sha512-dxbjBU0dCHzJSFn6x5kaABeJNwuSACgu6P6kVLZSRPuIufHukNKFrxTJQjShvWMEWp3sYoeIkUV0KjzeOuwePg==",
           "license": "MIT",
           "peerDependencies": {
             "@typescript-eslint/parser": "*",
@@ -1724,8 +1724,8 @@
               "optional": true
             }
           },
-          "resolved": "https://registry.npmjs.org/eslint-plugin-import-x/-/eslint-plugin-import-x-4.20.2.tgz",
-          "version": "4.20.2"
+          "resolved": "https://registry.npmjs.org/eslint-plugin-import-x/-/eslint-plugin-import-x-4.20.3.tgz",
+          "version": "4.20.3"
         },
         "node_modules/eslint-plugin-jest": {
           "dependencies": {
@@ -2522,10 +2522,10 @@
           "funding": {
             "url": "https://github.com/prettier/prettier?sponsor=1"
           },
-          "integrity": "sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==",
+          "integrity": "sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==",
           "license": "MIT",
-          "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.10.2.tgz",
-          "version": "3.10.2"
+          "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.10.3.tgz",
+          "version": "3.10.3"
         },
         "node_modules/prettier-linter-helpers": {
           "dependencies": {
@@ -2968,5 +2968,5 @@
   "generator": 2,
   "linter": "TYPESCRIPT_ES",
   "method": "npm",
-  "spec_hash": "676df82f48670ca6bb5bdbbc6fb73fac8bc5969f763d6180ead614413f7a2aa1"
+  "spec_hash": "5e36eb99d230b9c32e6451129ae1f2ae60c1442781136066a588afbff653df7c"
 }

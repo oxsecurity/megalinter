@@ -201,5 +201,31 @@ describe("Custom flavor generator (--custom-flavor-setup)", function () {
       );
       assert.match(flavorYml, /YAML_PRETTIER/);
     });
+
+    it("lowercases owner and repository name in Docker image URL for action.yml and README.md", async () => {
+      const tmpDir = await makeGitRepo(
+        "https://github.com/My-Org/megalinter-custom-flavor-Demo.git",
+      );
+      await runGenerator(tmpDir, {
+        customFlavorLabel: "DemoFlavor",
+        selectedLinters: ["YAML_PRETTIER"],
+      });
+      const actionYml = await fs.promises.readFile(
+        path.join(tmpDir, "action.yml"),
+        "utf8",
+      );
+      const readme = await fs.promises.readFile(
+        path.join(tmpDir, "README.md"),
+        "utf8",
+      );
+      assert.match(
+        actionYml,
+        /docker:\/\/ghcr\.io\/my-org\/megalinter-custom-flavor-demo\/megalinter-custom-flavor:latest/,
+      );
+      assert.match(
+        readme,
+        /ghcr\.io\/my-org\/megalinter-custom-flavor-demo\/megalinter-custom-flavor:latest/,
+      );
+    });
   });
 });
