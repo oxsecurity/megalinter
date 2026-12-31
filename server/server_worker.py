@@ -8,6 +8,13 @@ from typing import List
 
 import git
 from megalinter import MegaLinter
+from megalinter.remote_fetch import RemoteFetchBlocked
+from megalinter.request_url import (
+    REFUSED_URL_MESSAGE,
+    build_clone_options,
+    check_request_url,
+    find_refused_field,
+)
 from megalinter.run import enable_crash_diagnostics
 from pygments import lexers
 from server.errors import MegalinterServerException
@@ -51,9 +58,23 @@ class MegaLinterAnalysis:
         self.server_id = server_id
         self.status = AnalysisStatus.NEW
         self.request_input = request_input
+        # Already checked by the API, but a request can also be added to the queue directly
+        refused_field = find_refused_field(request_input)
+        if refused_field:
+            raise self.build_refused_url_error(refused_field)
         if request_input.webHookUrl:
             self.web_hook_url = request_input.webHookUrl
         logger.info(f"Analysis request {self.id} has been initialized")
+
+    def build_refused_url_error(self, field):
+        err = MegalinterServerException(
+            f"{field} {REFUSED_URL_MESSAGE}",
+            "requestUrlRefused",
+            self.id,
+            {"field": field},
+        )
+        err.send_redis_message()
+        return err
 
     # Initialize files for analysis
     def initialize_files(self):
@@ -81,9 +102,21 @@ class MegaLinterAnalysis:
 
     # Init by cloning a remote repository
     def init_from_repository(self):
+        repository_url = self.request_input.repositoryUrl
+        try:
+            addresses = check_request_url(repository_url)
+        except RemoteFetchBlocked as e:
+            logger.warning(f"repositoryUrl refused: {e}")
+            raise self.build_refused_url_error("repositoryUrl") from e
         temp_dir = self.create_temp_dir()
         try:
-            git.Repo.clone_from(self.request_input.repositoryUrl, temp_dir)
+            git.Repo.clone_from(
+                repository_url,
+                temp_dir,
+                multi_options=build_clone_options(repository_url, addresses),
+                # GitPython refuses -c by default: these options are not chosen by the caller
+                allow_unsafe_options=True,
+            )
         except Exception as e:
             err = MegalinterServerException(
                 f"Unable to clone repository {self.request_input.repositoryUrl}",
@@ -215,6 +248,10 @@ class MegaLinterAnalysis:
             "request_id": self.id,
             "workspace": self.workspace,
             "SARIF_REPORTER": "true",
+            # Always defined, so that the configuration of the repository can not set it
+            "WEBHOOK_REPORTER_URL_FROM_REQUEST": (
+                "true" if self.web_hook_url else "false"
+            ),
         }
         if self.web_hook_url:
             megalinter_params["WEBHOOK_REPORTER"] = "true"

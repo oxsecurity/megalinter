@@ -42,12 +42,18 @@ class AnalysisRequestInput(BaseModel):
     )
     repositoryUrl: str | None = Field(
         default=None,
-        description="Input a public repository url",
+        description=(
+            "Input a public repository url"
+            + " (http or https, redirects are not followed)"
+        ),
         example="https://github.com/nvuillam/github-dependents-info",
     )
     webHookUrl: str | None = Field(
         default=None,
-        description="WebHook URL to receive results",
+        description=(
+            "Public WebHook URL to receive results"
+            + " (http or https, redirects are not followed)"
+        ),
         example="https://9faea506-7e84-4f5d-a68f-86bbdfgT5t.mock.pstmn.io/webhook",
     )
 
