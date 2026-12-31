@@ -95,9 +95,9 @@ The scenarios run on published versions. A check of something that is not releas
 
 Once the fix is in the tested version, make the check strict and remove the line.
 
-| Finding                                                                                           | Issue  | Check to make strict                                                           |
-|---------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|
-| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763  | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
+| Finding                                                                                           | Issue | Check to make strict                                                           |
+|---------------------------------------------------------------------------------------------------|-------|--------------------------------------------------------------------------------|
+| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763 | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
 
 ## Expected behaviors
 
