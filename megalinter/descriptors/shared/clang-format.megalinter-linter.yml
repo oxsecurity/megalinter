@@ -38,7 +38,7 @@ native_install:
   # Docker uses the Alpine clang-format package (LLVM 21): the PyPI wheels of the same major version are the official portable builds
   packages:
     # renovate: datasource=pypi depName=clang-format versioning=pep440
-    - clang-format==23.1.5
+    - clang-format==23.1.8
   requires:
     - runtime: python
       version: ">=3.7"
