@@ -410,10 +410,20 @@ def strip_jsonc(content: str) -> str:
         elif content.startswith("/*", index):
             comment_end = content.find("*/", index + 2)
             index = len(content) if comment_end == -1 else comment_end + 2
+        elif char in "}]":
+            # Drop a trailing comma before the closing bracket, but only outside
+            # strings: a ",}" inside a string value must be kept as is
+            tail = len(result) - 1
+            while tail >= 0 and result[tail] in " \t\r\n":
+                tail -= 1
+            if tail >= 0 and result[tail] == ",":
+                result.pop(tail)
+            result.append(char)
+            index += 1
         else:
             result.append(char)
             index += 1
-    return re.sub(r",(\s*[}\]])", r"\1", "".join(result))
+    return "".join(result)
 
 
 # A file whose first meaningful line is a [section] header is INI (.flake8,

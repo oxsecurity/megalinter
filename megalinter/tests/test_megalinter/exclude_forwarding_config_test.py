@@ -116,6 +116,17 @@ class ExcludeForwardingConfigTest(unittest.TestCase):
         )
         self.assertEqual({}, utils.load_config_file_content(invalid_file))
 
+    def test_load_config_file_content_jsonc_trailing_comma_in_string(self):
+        # A ",}" or ",]" inside a string value is not a trailing comma: removing it
+        # would silently corrupt the value (ex: an ignore pattern)
+        json_file = self.write_workspace_file(
+            ".groovylintrc.json",
+            '{\n  "ignorepattern": "a,}",\n  "list": ["x,]",],\n}\n',
+        )
+        content = utils.load_config_file_content(json_file)
+        self.assertEqual("a,}", content["ignorepattern"])
+        self.assertEqual(["x,]"], content["list"])
+
     def test_find_config_key_value_wildcard_section(self):
         content = {"MASTER": {"ignore": "CVS,legacy"}, "REPORTS": {}}
         self.assertEqual(
