@@ -154,4 +154,25 @@ TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES:
 
 In [native mode](install-native.md), define it in the environment: it is [ignored in `.mega-linter.yml`](#settings-acting-on-your-machine) unless you trust the repository.
 
+## MegaLinter Server
 
+MegaLinter Server (folder [`server`](https://github.com/oxsecurity/megalinter/tree/main/server) of the repository) is an API that lints repositories, files and snippets on request. Host it with these rules in mind:
+
+- **The API has no authentication**: anyone who can reach it can start analyses. Keep it behind a reverse proxy, or another component, that authenticates its callers. The `docker-compose.yml` file publishes the API and Redis on `127.0.0.1` only
+- `repositoryUrl` and `webHookUrl` must be `http` or `https` URLs of **public hosts**. Other URLs are refused with a `400` error, and checked again by the worker (error `requestUrlRefused`)
+- **Redirects are not followed**: use the final URL of the repository (with `.git` at the end on GitLab) and of the webhook
+- `WEBHOOK_REPORTER_BEARER_TOKEN` is sent only to the `WEBHOOK_REPORTER_URL` of the environment, never to the `webHookUrl` of a request. To authenticate the calls to your own webhook, use a secret in its URL
+- The linters also run on the submitted files, and some of them open the links they contain. **Restrict the outgoing network of the worker** (firewall, network policy) if it can reach internal services
+
+### Allow internal hosts
+
+If your Git server or your webhook is on a private network, list its host names in `MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS`, in the environment of **both the API and the worker**:
+
+```yaml
+environment:
+  - MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS=git.example.internal,hooks.example.internal
+```
+
+- The names are compared exactly, without port nor wildcard. An IP address can be listed too
+- Every caller of the API can then use these hosts, on any port: list only the ones you need
+- If the server reaches the internet through a proxy and can not resolve public names itself, list the public hosts you use (such as `github.com`) too. With a proxy, the final address is chosen by the proxy: its own rules must block internal services

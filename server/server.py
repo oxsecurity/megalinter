@@ -19,7 +19,9 @@ from uuid import uuid1
 
 import aiofiles
 from fastapi import FastAPI, HTTPException, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from megalinter.request_url import REFUSED_URL_MESSAGE, find_refused_field
 from redis import Redis
 from rq import Queue
 from server.types import AnalysisRequestInput, AnalysisRequestOutput
@@ -90,6 +92,13 @@ async def request_analysis(
             raise HTTPException(
                 status_code=500, detail="Unable to load uploaded files for analysis"
             )
+    # Resolving a name can be slow: do not block the other requests
+    refused_field = await run_in_threadpool(find_refused_field, item)
+    if refused_field:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"{refused_field} {REFUSED_URL_MESSAGE}",
+        )
     # Enqueue request in python RQ, so the worker handles it
     request_id = "RQ_" + str(uuid1())
     job = q.enqueue(

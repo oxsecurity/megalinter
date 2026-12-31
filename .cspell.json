@@ -597,6 +597,7 @@
         "CSSFILE",
         "CTAN",
         "ctype",
+        "curlopt",
         "customrules",
         "CWEB",
         "cyclomatic",
