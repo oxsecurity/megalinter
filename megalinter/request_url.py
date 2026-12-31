@@ -39,6 +39,16 @@ HTTP_URL_REGEX = re.compile(
     re.IGNORECASE,
 )
 
+CLONE_OPTIONS = [
+    # Also disables the alternates of the dumb HTTP protocol, which can be on another host
+    "-c http.followRedirects=false",
+    # Git LFS downloads from the server named in the .lfsconfig of the repository, which is
+    # not checked: its files stay pointers
+    "-c filter.lfs.smudge=",
+    "-c filter.lfs.process=",
+    "-c filter.lfs.required=false",
+]
+
 
 class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -81,10 +91,11 @@ def check_request_url(url: str) -> list[str]:
     return addresses
 
 
-# Read from the environment only (no request id), never from the analyzed repository
+# Read from the environment only (no request id), never from the analyzed repository.
+# Not config.get_list: it reads an IPv6 address in brackets, as in a URL, as invalid JSON
 def is_allowed_private_host(host: str) -> bool:
-    allowed_hosts = config.get_list(None, ALLOWED_PRIVATE_HOSTS_VARIABLE, [])
-    return host in [allowed_host.lower() for allowed_host in allowed_hosts]
+    allowed_hosts = config.get(None, ALLOWED_PRIVATE_HOSTS_VARIABLE, "")
+    return host in re.split(r"[\s,\"\[\]]+", allowed_hosts.lower())
 
 
 def resolve_host(host: str, port: int) -> list[str]:
@@ -102,8 +113,7 @@ def resolve_host(host: str, port: int) -> list[str]:
 # Options of git clone. They are also stored in the configuration of the clone, so that a
 # later fetch (list of updated files) is protected too
 def build_clone_options(url: str, addresses: list[str]) -> list[str]:
-    # Also disables the alternates of the dumb HTTP protocol, which can be on another host
-    options = ["-c http.followRedirects=false"]
+    options = [*CLONE_OPTIONS]
     parts = urlsplit(url)
     host = parts.hostname or ""
     is_ip_address = ":" in host or parse_legacy_ipv4(host) is not None
@@ -115,7 +125,7 @@ def build_clone_options(url: str, addresses: list[str]) -> list[str]:
 
 
 # Without redirects, without the token of WEBHOOK_REPORTER_BEARER_TOKEN, and with a check
-# of the address actually connected to, before anything is sent to it.
+# of the address actually connected to, before the request is sent to it.
 # An answer other than 2xx raises an HTTPError
 def post_json(url: str, payload: object, timeout: int):
     handlers: list = [NoRedirectHandler()]
@@ -124,8 +134,13 @@ def post_json(url: str, payload: object, timeout: int):
         handlers += [PublicOnlyHTTPHandler(), PublicOnlyHTTPSHandler(context=context)]
     else:
         handlers += [urllib.request.HTTPSHandler(context=context)]
-    headers = {"Accept": "application/json", "Content-Type": "application/json"}
-    # urllib does not support https://user:password@host
+    headers = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        # Some web application firewalls refuse the default value of urllib
+        "User-Agent": "MegaLinter",
+    }
+    # urllib does not support credentials in the URL
     parts = urlsplit(url)
     credentials, _, host = parts.netloc.rpartition("@")
     if credentials:

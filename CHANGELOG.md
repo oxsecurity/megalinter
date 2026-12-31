@@ -28,7 +28,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **MegaLinter server** treats submitted repositories as untrusted: their commands, plugins, remote `EXTENDS` and rules files, custom executables, server URLs and settings acting on the server (such as `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`) are ignored. Set them in the environment of the server, or trust repositories with `NATIVE_TRUST_REPO_COMMANDS=true`
   - **MegaLinter server only reaches public URLs**: `repositoryUrl` and `webHookUrl` must be `http(s)` URLs of public hosts ([#10251](https://github.com/oxsecurity/megalinter/issues/10251)). If you host it, see [MegaLinter Server](https://megalinter.io/latest/config-variables-security/#megalinter-server)
     - For an internal Git server or webhook, list its host in **`MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS`**, for both the API and the worker
+    - Behind an **outgoing proxy**, if the API or the worker can not resolve public names itself, also list the public hosts you use (such as `github.com`)
     - **Redirects are no longer followed**: use the final URL, with `.git` at the end on GitLab
+    - **Git LFS files** of the repositories are no longer downloaded
     - `WEBHOOK_REPORTER_BEARER_TOKEN` is no longer sent to the `webHookUrl` of a request
     - `docker-compose.yml` now publishes the **API (8000) and Redis (6379) on `127.0.0.1` only**: to reach the API from another machine, put a reverse proxy that authenticates in front of it
   - **betterleaks 2** ignores configuration written for betterleaks 1 or gitleaks: follow the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)

@@ -248,11 +248,14 @@ class MegaLinterAnalysis:
             "request_id": self.id,
             "workspace": self.workspace,
             "SARIF_REPORTER": "true",
+            # Always defined, so that the configuration of the repository can not set it
+            "WEBHOOK_REPORTER_URL_FROM_REQUEST": (
+                "true" if self.web_hook_url else "false"
+            ),
         }
         if self.web_hook_url:
             megalinter_params["WEBHOOK_REPORTER"] = "true"
             megalinter_params["WEBHOOK_REPORTER_URL"] = self.web_hook_url
-            megalinter_params["WEBHOOK_REPORTER_URL_FROM_REQUEST"] = "true"
         mega_linter = MegaLinter.Megalinter(megalinter_params)
         self.change_status(AnalysisStatus.IN_PROGRESS)
         mega_linter.run()

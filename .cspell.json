@@ -1053,6 +1053,7 @@
         "leveldb",
         "levn",
         "lexstatic",
+        "lfsconfig",
         "libc",
         "libcurl",
         "libffi",

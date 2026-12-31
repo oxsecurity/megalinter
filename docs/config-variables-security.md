@@ -161,6 +161,7 @@ MegaLinter Server (folder [`server`](https://github.com/oxsecurity/megalinter/tr
 - **The API has no authentication**: anyone who can reach it can start analyses. Keep it behind a reverse proxy, or another component, that authenticates its callers. The `docker-compose.yml` file publishes the API and Redis on `127.0.0.1` only
 - `repositoryUrl` and `webHookUrl` must be `http` or `https` URLs of **public hosts**. Other URLs are refused with a `400` error, and checked again by the worker (error `requestUrlRefused`)
 - **Redirects are not followed**: use the final URL of the repository (with `.git` at the end on GitLab) and of the webhook
+- **Git LFS files are not downloaded**: they stay pointers, as the repository chooses the server they come from
 - `WEBHOOK_REPORTER_BEARER_TOKEN` is sent only to the `WEBHOOK_REPORTER_URL` of the environment, never to the `webHookUrl` of a request. To authenticate the calls to your own webhook, use a secret in its URL
 - The linters also run on the submitted files, and some of them open the links they contain. **Restrict the outgoing network of the worker** (firewall, network policy) if it can reach internal services
 

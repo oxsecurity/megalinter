@@ -114,9 +114,12 @@ class ServerUrlTestCase(unittest.TestCase):
 
 class CheckRequestUrlTest(ServerUrlTestCase):
     def test_public_url_returns_the_checked_addresses(self):
+        credentials = "user:pw"
         with resolve_to(PUBLIC_IP, PUBLIC_IP, PUBLIC_IPV6):
             self.assertEqual(
-                request_url.check_request_url("https://user:pw@example.test/repo.git"),
+                request_url.check_request_url(
+                    f"https://{credentials}@example.test/repo.git"
+                ),
                 [PUBLIC_IP, PUBLIC_IPV6],
             )
 
@@ -149,6 +152,15 @@ class CheckRequestUrlTest(ServerUrlTestCase):
         with mock.patch.object(socket, "getaddrinfo", side_effect=AssertionError):
             for url in ("http://GIT.example.internal:3000/a", "http://10.0.0.5/a"):
                 self.assertEqual(request_url.check_request_url(url), [])
+
+    def test_allowed_hosts_formats(self):
+        for hosts in ("::1", "[::1]", "[::1],git.internal", '["git.internal", "::1"]'):
+            with self.subTest(hosts=hosts):
+                self.allow_hosts(hosts)
+                addresses = request_url.check_request_url("http://[::1]:3000/")
+                self.assertEqual(addresses, [])
+                with self.assertRaises(RemoteFetchBlocked):
+                    request_url.check_request_url("http://127.0.0.1/")
 
     def test_allowed_host_does_not_allow_others(self):
         self.allow_hosts("git.example.internal")
@@ -188,7 +200,7 @@ class CloneOptionsTest(ServerUrlTestCase):
                 "https://example.test/repo", [PUBLIC_IP, PUBLIC_IPV6]
             ),
             [
-                "-c http.followRedirects=false",
+                *request_url.CLONE_OPTIONS,
                 "-c http.curloptResolve="
                 f"example.test:443:{PUBLIC_IP},[{PUBLIC_IPV6}]",
             ],
@@ -202,7 +214,7 @@ class CloneOptionsTest(ServerUrlTestCase):
         ):
             self.assertEqual(
                 request_url.build_clone_options(url, addresses),
-                ["-c http.followRedirects=false"],
+                request_url.CLONE_OPTIONS,
             )
 
     # The name does not exist: git reaches the server only if it uses the pinned address
@@ -213,6 +225,44 @@ class CloneOptionsTest(ServerUrlTestCase):
         )
         paths = [path for path, _headers, _body in server.received]
         self.assertEqual(paths, ["/repo/info/refs?service=git-upload-pack"])
+
+    # .lfsconfig belongs to the cloned repository: Git LFS must not call its server
+    def test_git_lfs_server_of_the_repository_is_not_called(self):
+        server = self.start_server()
+        pointer = (
+            "version https://git-lfs.github.com/spec/v1\n"
+            f"oid sha256:{'a' * 64}\nsize 12\n"
+        )
+        files = {
+            ".gitattributes": "*.bin filter=lfs -text\n",
+            ".lfsconfig": f"[lfs]\n\turl = http://127.0.0.1:{server.server_port}/\n",
+            "file.bin": pointer,
+        }
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            source = os.path.join(folder, "source")
+            clone = os.path.join(folder, "clone")
+            with git.Repo.init(source) as repo:
+                with repo.config_writer() as writer:
+                    writer.set_value("user", "name", "test")
+                    writer.set_value("user", "email", "test@example.test")
+                for name, content in files.items():
+                    with open(
+                        os.path.join(source, name), "w", encoding="utf-8", newline="\n"
+                    ) as file:
+                        file.write(content)
+                repo.git.add("--all")
+                repo.git.commit("-m", "test", "--no-gpg-sign")
+            git.Repo.clone_from(
+                source,
+                clone,
+                multi_options=request_url.build_clone_options(
+                    "https://example.test/repo", []
+                ),
+                allow_unsafe_options=True,
+            ).close()
+            with open(os.path.join(clone, "file.bin"), encoding="utf-8") as file:
+                self.assertEqual(file.read(), pointer)
+        self.assertEqual(server.received, [])
 
 
 class RequestWebhookTest(ServerUrlTestCase):
@@ -254,6 +304,7 @@ class RequestWebhookTest(ServerUrlTestCase):
         [(path, headers, body)] = server.received
         self.assertEqual(path, "/hook?key=1")
         self.assertNotIn("authorization", [name.lower() for name in headers])
+        self.assertEqual(headers["User-Agent"], "MegaLinter")
         self.assertEqual(body, b'{"a": "\\u00e9"}')
 
     def test_credentials_of_the_url_are_sent(self):
@@ -427,21 +478,28 @@ class ServerWorkerTest(ServerUrlTestCase):
         self.assertEqual(
             clone.call_args.kwargs["multi_options"],
             [
-                "-c http.followRedirects=false",
+                *request_url.CLONE_OPTIONS,
                 f"-c http.curloptResolve=example.test:443:{PUBLIC_IP}",
             ],
         )
 
-    def test_webhook_of_the_request_is_flagged(self):
-        with self.worker() as (worker, _send, _clone), resolve_to(PUBLIC_IP):
-            analysis = self.initialize(worker, webHookUrl="https://example.test/hook")
-            with mock.patch.object(
-                worker.MegaLinter, "Megalinter", side_effect=InterruptedError
-            ) as megalinter:
-                with self.assertRaises(InterruptedError):
-                    analysis.process()
-        params = megalinter.call_args.args[0]
-        self.assertEqual(params["WEBHOOK_REPORTER_URL_FROM_REQUEST"], "true")
+    # Always defined, as the parameters have priority over the configuration of the
+    # repository, which could otherwise change how the webhook of the server is called
+    def test_origin_of_the_webhook_is_always_given(self):
+        for url, expected in (("https://example.test/hook", "true"), (None, "false")):
+            with (
+                self.subTest(url=url),
+                self.worker() as (worker, _send, _clone),
+                resolve_to(PUBLIC_IP),
+            ):
+                analysis = self.initialize(worker, webHookUrl=url)
+                with mock.patch.object(
+                    worker.MegaLinter, "Megalinter", side_effect=InterruptedError
+                ) as megalinter:
+                    with self.assertRaises(InterruptedError):
+                        analysis.process()
+                params = megalinter.call_args.args[0]
+                self.assertEqual(params["WEBHOOK_REPORTER_URL_FROM_REQUEST"], expected)
 
 
 class RemoteFetchUnchangedTest(ServerUrlTestCase):
