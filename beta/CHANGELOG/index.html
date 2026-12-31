@@ -16638,6 +16638,15 @@
 </ul>
 </li>
 <li><strong>MegaLinter server</strong> treats submitted repositories as untrusted: their commands, plugins, remote <code>EXTENDS</code> and rules files, custom executables, server URLs and settings acting on the server (such as <code>&lt;LINTER_KEY&gt;_UNSECURED_ENV_VARIABLES</code>) are ignored. Set them in the environment of the server, or trust repositories with <code>NATIVE_TRUST_REPO_COMMANDS=true</code></li>
+<li><strong>MegaLinter server only reaches public URLs</strong>: <code>repositoryUrl</code> and <code>webHookUrl</code> must be <code>http(s)</code> URLs of public hosts (<a href="https://github.com/oxsecurity/megalinter/issues/10251">#10251</a>). If you host it, see <a href="https://megalinter.io/latest/config-variables-security/#megalinter-server">MegaLinter Server</a><ul>
+<li>For an internal Git server or webhook, list its host in <strong><code>MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS</code></strong>, for both the API and the worker</li>
+<li>Behind an <strong>outgoing proxy</strong>, if the API or the worker can not resolve public names itself, also list the public hosts you use (such as <code>github.com</code>)</li>
+<li><strong>Redirects are no longer followed</strong>: use the final URL, with <code>.git</code> at the end on GitLab</li>
+<li><strong>Git LFS files</strong> of the repositories are no longer downloaded</li>
+<li><code>WEBHOOK_REPORTER_BEARER_TOKEN</code> is no longer sent to the <code>webHookUrl</code> of a request</li>
+<li><code>docker-compose.yml</code> now publishes the <strong>API (8000) and Redis (6379) on <code>127.0.0.1</code> only</strong>: to reach the API from another machine, put a reverse proxy that authenticates in front of it</li>
+</ul>
+</li>
 <li><strong>betterleaks 2</strong> ignores configuration written for betterleaks 1 or gitleaks: follow the <a href="https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks">migration guide</a><ul>
 <li>Remove <strong><code>-v</code></strong> from <code>REPOSITORY_BETTERLEAKS_ARGUMENTS</code>: it now <strong>sends the secrets found to their providers</strong> to check them</li>
 </ul>

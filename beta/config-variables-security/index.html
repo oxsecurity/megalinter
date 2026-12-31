@@ -1326,6 +1326,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#megalinter-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MegaLinter Server
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="MegaLinter Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#allow-internal-hosts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Allow internal hosts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13319,6 +13347,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#megalinter-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MegaLinter Server
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="MegaLinter Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#allow-internal-hosts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Allow internal hosts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13465,6 +13521,26 @@
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITHUB_TOKEN</span><span class="w"> </span><span class="c1"># Can contain string only, not regex</span>
 </code></pre></div>
 <p>In <a href="../install-native/">native mode</a>, define it in the environment: it is <a href="#settings-acting-on-your-machine">ignored in <code>.mega-linter.yml</code></a> unless you trust the repository.</p>
+<h2 id="megalinter-server">MegaLinter Server</h2>
+<p>MegaLinter Server (folder <a href="https://github.com/oxsecurity/megalinter/tree/main/server"><code>server</code></a> of the repository) is an API that lints repositories, files and snippets on request. Host it with these rules in mind:</p>
+<ul>
+<li><strong>The API has no authentication</strong>: anyone who can reach it can start analyses. Keep it behind a reverse proxy, or another component, that authenticates its callers. The <code>docker-compose.yml</code> file publishes the API and Redis on <code>127.0.0.1</code> only</li>
+<li><code>repositoryUrl</code> and <code>webHookUrl</code> must be <code>http</code> or <code>https</code> URLs of <strong>public hosts</strong>. Other URLs are refused with a <code>400</code> error, and checked again by the worker (error <code>requestUrlRefused</code>)</li>
+<li><strong>Redirects are not followed</strong>: use the final URL of the repository (with <code>.git</code> at the end on GitLab) and of the webhook</li>
+<li><strong>Git LFS files are not downloaded</strong>: they stay pointers, as the repository chooses the server they come from</li>
+<li><code>WEBHOOK_REPORTER_BEARER_TOKEN</code> is sent only to the <code>WEBHOOK_REPORTER_URL</code> of the environment, never to the <code>webHookUrl</code> of a request. To authenticate the calls to your own webhook, use a secret in its URL</li>
+<li>The linters also run on the submitted files, and some of them open the links they contain. <strong>Restrict the outgoing network of the worker</strong> (firewall, network policy) if it can reach internal services</li>
+</ul>
+<h3 id="allow-internal-hosts">Allow internal hosts</h3>
+<p>If your Git server or your webhook is on a private network, list its host names in <code>MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS</code>, in the environment of <strong>both the API and the worker</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">environment</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS=git.example.internal,hooks.example.internal</span>
+</code></pre></div>
+<ul>
+<li>The names are compared exactly, without port nor wildcard. An IP address can be listed too</li>
+<li>Every caller of the API can then use these hosts, on any port: list only the ones you need</li>
+<li>If the server reaches the internet through a proxy and can not resolve public names itself, list the public hosts you use (such as <code>github.com</code>) too. With a proxy, the final address is chosen by the proxy: its own rules must block internal services</li>
+</ul>
 
 
 
