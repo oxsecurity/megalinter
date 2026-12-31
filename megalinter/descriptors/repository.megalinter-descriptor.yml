@@ -240,6 +240,7 @@ linters:
     sarif_text_rule_id: whitespace-error
     sarif_whole_output: true
     lint_all_files: true
+    active_only_in_git_repository: true
     test_folder: git_diff
     linter_text: |
       **git diff** is a conflict detection checker that scans files for Git conflict markers and other merge-related issues that may have been inadvertently left in the codebase after resolving merge conflicts.

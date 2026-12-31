@@ -33,6 +33,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Git LFS files** of the repositories are no longer downloaded
     - `WEBHOOK_REPORTER_BEARER_TOKEN` is no longer sent to the `webHookUrl` of a request
     - `docker-compose.yml` now publishes the **API (8000) and Redis (6379) on `127.0.0.1` only**: to reach the API from another machine, put a reverse proxy that authenticates in front of it
+  - **MegaLinter server ignores the git folders of uploaded archives**: all the uploaded files are analyzed, see [Uploaded files](https://megalinter.io/latest/config-variables-security/#uploaded-files)
+    - `.gitignore` files and `VALIDATE_ALL_CODEBASE: false` have no effect on them: leave the files you do not want to analyze out of the archive, or use `repositoryUrl`
   - **betterleaks 2** ignores configuration written for betterleaks 1 or gitleaks: follow the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)
     - Remove **`-v`** from `REPOSITORY_BETTERLEAKS_ARGUMENTS`: it now **sends the secrets found to their providers** to check them
   - **ktlint 2** enables new rules and renames others (`no-semi` → `semicolon`, `context-receiver-list-wrapping` → `context-parameter-list-wrapping`): update your `.editorconfig` and `@Suppress` annotations (#10009)
@@ -155,6 +157,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - `FILTER_REGEX_EXCLUDE` no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)
     - A **`<LINTER_KEY>_FILTER_REGEX_EXCLUDE`** or `_FILTER_REGEX_INCLUDE` that a linter in `project` mode ignores is now reported in its log: exclude files in the configuration of the linter, see [Filter linted files](https://megalinter.io/latest/config-filtering/#linters-running-in-project-mode) ([#10237](https://github.com/oxsecurity/megalinter/issues/10237))
     - osv-scanner skips nested excluded directories ([#9758](https://github.com/oxsecurity/megalinter/issues/9758))
+    - **`REPOSITORY_GIT_DIFF`** is skipped when the workspace is not in a git repository, instead of failing
     - Broken symbolic links are ignored instead of failing linters ([#10137](https://github.com/oxsecurity/megalinter/issues/10137))
     - **JSON Kubernetes manifests** are now linted by kubeconform, no longer silently skipped. Errors in them can now fail your run
   - **Configuration**

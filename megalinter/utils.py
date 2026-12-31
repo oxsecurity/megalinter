@@ -1006,11 +1006,12 @@ def diff_updated_files_snapshots(before, after):
     )
 
 
-def is_git_repo(path):
-    try:
-        with git.Repo(path) as repo:
-            _ = repo.git_dir
+def is_in_git_repository(path):
+    if "GIT_DIR" in os.environ:
         return True
+    try:
+        with git.Repo(path, search_parent_directories=True):
+            return True
     except git.InvalidGitRepositoryError:
         return False
 

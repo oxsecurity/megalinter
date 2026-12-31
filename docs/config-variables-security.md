@@ -165,6 +165,16 @@ MegaLinter Server (folder [`server`](https://github.com/oxsecurity/megalinter/tr
 - `WEBHOOK_REPORTER_BEARER_TOKEN` is sent only to the `WEBHOOK_REPORTER_URL` of the environment, never to the `webHookUrl` of a request. To authenticate the calls to your own webhook, use a secret in its URL
 - The linters also run on the submitted files, and some of them open the links they contain. **Restrict the outgoing network of the worker** (firewall, network policy) if it can reach internal services
 
+### Uploaded files
+
+Files sent with `/upload-file`, alone or in a `.zip` archive, are analyzed as plain files, not as a git repository:
+
+- The **git folders of the archive are ignored** (`.git`, at any level, and folders laid out as a bare repository)
+- **All the files are analyzed**, except the ones excluded by the configuration: `.gitignore` files are not used by MegaLinter to select them, and `VALIDATE_ALL_CODEBASE: false` has no effect. Leave the files you do not want to analyze out of the archive
+- Linters that need a git repository, such as `REPOSITORY_GIT_DIFF`, are skipped
+
+To analyze only the files tracked by git, use `repositoryUrl`.
+
 ### Allow internal hosts
 
 If your Git server or your webhook is on a private network, list its host names in `MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS`, in the environment of **both the API and the worker**:

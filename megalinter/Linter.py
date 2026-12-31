@@ -148,6 +148,7 @@ class Linter:
         self.file_contains_regex_extensions = []
         self.file_names_not_ends_with = []
         self.active_only_if_file_found = []
+        self.active_only_in_git_repository = False
         self.lint_all_files = False
         self.lint_all_other_linters_files = False
         self.is_plugin = False
@@ -521,6 +522,18 @@ class Linter:
                         f"[Activation] {self.name} has been set inactive, as none of these files has been found:"
                         f" {str(self.active_only_if_file_found)}"
                     )
+
+            # Some linters read the git index: without a repository, they only fail
+            if (
+                self.active_only_in_git_repository is True
+                and self.is_active is True
+                and not utils.is_in_git_repository(self.workspace)
+            ):
+                self.is_active = False
+                logging.info(
+                    f"[Activation] {self.name} has been set inactive, as the workspace "
+                    "is not in a git repository"
+                )
 
             # Load MegaLinter reporters
             self.load_reporters()

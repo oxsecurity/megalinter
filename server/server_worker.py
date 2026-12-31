@@ -19,9 +19,11 @@ from megalinter.run import enable_crash_diagnostics
 from pygments import lexers
 from server.errors import MegalinterServerException
 from server.types import AnalysisRequestInput, AnalysisStatus
-from server.uploads import get_upload_dir
+from server.uploads import get_upload_dir, remove_git_repositories
 
 logger = logging.getLogger(__name__)
+
+BARE_REPOSITORY_SETTING = "safe.bareRepository"
 
 
 def processAnalysisRequest(
@@ -32,6 +34,7 @@ def processAnalysisRequest(
     # Server mode does not go through megalinter.run.main(), so apply the same
     # crash diagnostics and thread stack size before any linters pool is created
     enable_crash_diagnostics()
+    restrict_git_discovery()
     analysis = MegaLinterAnalysis()
     analysis.initialize(
         AnalysisRequestInput.parse_obj(request_input), request_id, server_id
@@ -39,6 +42,20 @@ def processAnalysisRequest(
     analysis.initialize_files()
     analysis.process()
     return analysis.__dict__
+
+
+# For the git commands of MegaLinter and of the linters: a repository is found by its .git,
+# in the analyzed folder or below. Not in the parents of the analyzed folder, nor in a
+# folder of the analyzed files laid out as a bare repository
+def restrict_git_discovery():
+    if BARE_REPOSITORY_SETTING in os.environ.values():
+        return
+    os.environ["GIT_CEILING_DIRECTORIES"] = tempfile.gettempdir()
+    # Added to the settings the server can already give this way
+    index = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+    os.environ[f"GIT_CONFIG_KEY_{index}"] = BARE_REPOSITORY_SETTING
+    os.environ[f"GIT_CONFIG_VALUE_{index}"] = "explicit"
+    os.environ["GIT_CONFIG_COUNT"] = str(index + 1)
 
 
 # Analysis processor class
@@ -144,6 +161,12 @@ class MegaLinterAnalysis:
                 # No zip file
                 shutil.copytree(upload_dir, temp_dir, dirs_exist_ok=True)
             logger.info(f"Copied uploaded files from {self.id} in temp dir {temp_dir}")
+            removed = remove_git_repositories(temp_dir)
+            logger.info(
+                f"Uploaded files are not analyzed as a git repository ({removed} git "
+                "folder(s) ignored): .gitignore files and VALIDATE_ALL_CODEBASE: false "
+                "have no effect, all the files are analyzed"
+            )
             self.workspace = temp_dir
             self.repository = self.request_input.repositoryUrl
         else:
