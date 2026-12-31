@@ -540,7 +540,7 @@ linters:
     cli_lint_errors_regex: "Error: "
     variables:
       - name: TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS
-        default_value: "-backend=false -input=false -no-color"
+        default_value: "-backend=false,-input=false,-no-color"
         description: Arguments sent to **tofu init** before validating each directory. Keep `-backend=false` unless you really want MegaLinter to initialize your backend and access your state.
     common_linter_errors:
       - identifier: TERRAFORM_TOFU_VALIDATE_ERROR_PROVIDER_UNAVAILABLE
