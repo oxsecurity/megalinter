@@ -161,7 +161,7 @@ ARG NPM_SALESFORCE_CLI_VERSION=2.162.7
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
 ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
 # renovate: datasource=npm depName=sfdx-hardis
-ARG SFDX_HARDIS_VERSION=8.28.1
+ARG SFDX_HARDIS_VERSION=8.32.0
 # renovate: datasource=npm depName=typescript
 ARG NPM_TYPESCRIPT_VERSION=6.0.3
 # renovate: datasource=pypi depName=zizmor
@@ -208,7 +208,7 @@ ARG GO_GOLANGCI_LINT_VERSION=2.16.0
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.2
 # renovate: datasource=pypi depName=djlint
-ARG PIP_DJLINT_VERSION=1.54.8
+ARG PIP_DJLINT_VERSION=1.54.9
 # renovate: datasource=npm depName=htmlhint
 ARG NPM_HTMLHINT_VERSION=1.9.2
 # renovate: datasource=github-releases depName=checkstyle/checkstyle
@@ -1135,10 +1135,11 @@ ENV MYPY_CACHE_DIR=/tmp/.mypy_cache
 # R packages are compiled from source during installation: the
 # toolchain and -dev headers are only needed within this RUN and
 # evicted from the final layers
+# install.packages only warns when a download fails: retry on another mirror, then fail the build
 RUN apk add --no-cache --virtual .r-build-deps gcc g++ make musl-dev linux-headers libffi-dev libxml2-dev R-dev \
     && mkdir -p /home/r-library \
     && cp -R /usr/lib/R/library/ /home/r-library/ \
-    && Rscript -e "install.packages(c('lintr','purrr','jsonlite'), repos = 'https://cloud.r-project.org/')" \
+    && Rscript -e "options(warn = 1); pkgs <- c('lintr','purrr','jsonlite'); for (repo in c('https://cloud.r-project.org/', 'https://cran.r-project.org/', 'https://cran.r-project.org/')) { todo <- setdiff(pkgs, rownames(installed.packages(noCache = TRUE))); if (length(todo) == 0) break; install.packages(todo, repos = repo) }; stopifnot(pkgs %in% rownames(installed.packages(noCache = TRUE)))" \
     && R -e "install.packages(list.dirs('/home/r-library',recursive = FALSE), repos = NULL, type = 'source')" \
     && apk del .r-build-deps
 
