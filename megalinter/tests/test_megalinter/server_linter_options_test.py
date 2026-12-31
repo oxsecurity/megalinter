@@ -29,7 +29,7 @@ LINTER_OPTIONS = {
     "VARIABLE_OF_A_TOOL": "value",
     # Same suffixes as variables of MegaLinter
     "TOOL_CONFIG_FILE": "tool.toml",
-    "TOOL_IGNORE_FILE": ".toolignore",
+    "TOOL_IGNORE_FILE": ".customignore",
 }
 ALLOWED_SETTINGS = {
     "DISABLE_LINTERS": ["PYTHON_BLACK"],
