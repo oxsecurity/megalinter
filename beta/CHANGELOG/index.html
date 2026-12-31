@@ -17123,6 +17123,7 @@
 <li>
 <p>CI</p>
 <ul>
+<li>Remove the <strong><code>/build</code> and <code>/help</code> pull request commands</strong> and their workflows, as <code>/build</code> ran the code of the pull request with a token that can write to the repository (<a href="https://github.com/oxsecurity/megalinter/issues/10252">#10252</a>). Run <code>make megalinter-build</code> locally instead</li>
 <li>
 <p><strong>DEV linters</strong> tests only the linter images a pull request can affect (label <code>full-linters</code> to run all)</p>
 <table>
