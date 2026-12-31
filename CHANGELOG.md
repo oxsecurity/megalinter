@@ -33,6 +33,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Git LFS files** of the repositories are no longer downloaded
     - `WEBHOOK_REPORTER_BEARER_TOKEN` is no longer sent to the `webHookUrl` of a request
     - `docker-compose.yml` now publishes the **API (8000) and Redis (6379) on `127.0.0.1` only**: to reach the API from another machine, put a reverse proxy that authenticates in front of it
+  - **MegaLinter server chooses the arguments of the linters**: the ones written in the configuration of the analyzed files are ignored, and named in the log, see [Configuration of the analyzed files](https://megalinter.io/latest/config-variables-security/#configuration-of-the-analyzed-files)
+    - It applies to `<LINTER_KEY>_ARGUMENTS`, `<LINTER_KEY>_COMMAND_REMOVE_ARGUMENTS`, similar options such as `REPOSITORY_SEMGREP_RULESETS`, and **variables that are not MegaLinter ones**
+    - If you host the server, set them in the environment of the worker, or trust the analyzed files with **`NATIVE_TRUST_REPO_COMMANDS=true`**
+    - CI and local runs do not change
   - **MegaLinter server ignores the git folders of uploaded archives**: all the uploaded files are analyzed, see [Uploaded files](https://megalinter.io/latest/config-variables-security/#uploaded-files)
     - `.gitignore` files and `VALIDATE_ALL_CODEBASE: false` have no effect on them: leave the files you do not want to analyze out of the archive, or use `repositoryUrl`
   - **betterleaks 2** ignores configuration written for betterleaks 1 or gitleaks: follow the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)

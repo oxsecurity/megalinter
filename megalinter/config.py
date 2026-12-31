@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import functools
 import http.client
 import json
 import logging
@@ -60,6 +61,13 @@ HOST_VARIABLES = frozenset(
     ]
 )
 HOST_VARIABLE_REGEX = re.compile(r"(_UNSECURED_ENV_VARIABLES|_SECURED_ENV)$")
+# Server mode only. Variables whose value becomes arguments of a linter, or of a command it
+# needs: arguments added or removed, rules and databases to download, git revisions
+LINTER_ARGUMENTS_VARIABLE_REGEX = re.compile(
+    r"(_ARGUMENTS|_RULESETS|_DB_REPOSITORIES|_PR_(SOURCE|TARGET)_SHA)$"
+)
+# Variables of MegaLinter that are not in the JSON schema of its configuration
+UNLISTED_VARIABLE_REGEX = re.compile(r"^VALIDATE_[A-Z0-9_]+$|^[A-Z0-9_]+_IGNORE_FILE$")
 REPORT_FOLDER_VARIABLES = ("REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER")
 # Files and folders written inside the report folder
 REPORT_PATH_VARIABLE_REGEX = re.compile(
@@ -274,6 +282,11 @@ def init_config(request_id, workspace=None, params=None, ignored_settings=None):
         runtime_config = drop_repository_host_settings(
             runtime_config, env_plus_params, workspace
         )
+    if server_repo_untrusted():
+        declared = runtime_config
+        runtime_config = drop_repository_linter_options(declared, env_plus_params)
+        for key in sorted(declared.keys() - runtime_config.keys()):
+            add_ignored_setting(ignored_settings, key)
     # Print & set config in cache
     print(f"[config] {RUN_CONFIGS[request_id]['CONFIG_SOURCE']}")
     set_config(request_id, runtime_config)
@@ -288,6 +301,13 @@ def native_repo_untrusted():
         os.environ.get("MEGALINTER_NATIVE", "false") == "true"
         or os.environ.get("MEGALINTER_SERVER", "false") == "true"
     ) and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
+
+
+def server_repo_untrusted():
+    return (
+        os.environ.get("MEGALINTER_SERVER", "false") == "true"
+        and native_repo_untrusted()
+    )
 
 
 # Setting of an untrusted repository that is not used although it can change the result of
@@ -392,6 +412,47 @@ def drop_repository_host_settings(runtime_config, trusted_values, workspace):
             "You can also set them in the environment"
         )
     return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+# The server analyzes the files of anyone submitting them: they choose which linters and
+# files are analyzed, not the arguments of the linters. Variables unknown to MegaLinter are
+# ignored too: the server gives the whole configuration to the linters as environment
+# variables, and many tools read options from there
+def drop_repository_linter_options(runtime_config, trusted_values):
+    known_variables = list_schema_variables()
+    dropped = sorted(
+        key
+        for key in runtime_config
+        if key not in trusted_values
+        and (
+            LINTER_ARGUMENTS_VARIABLE_REGEX.search(key)
+            or not (key in known_variables or UNLISTED_VARIABLE_REGEX.search(key))
+        )
+    )
+    if len(dropped) > 0:
+        # A name can hold line breaks
+        names = ", ".join(key if key.isprintable() else repr(key) for key in dropped)
+        logging.warning(
+            f"[server] {names} ignored: linter arguments, and variables unknown to "
+            "MegaLinter, are not read from the configuration of the analyzed files. Set "
+            "them in the environment of the server, or trust the analyzed files with "
+            "NATIVE_TRUST_REPO_COMMANDS=true in this environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+@functools.lru_cache(maxsize=None)
+def list_schema_variables():
+    # Import here: utils imports config, so a module level import cycles
+    from megalinter import utils
+
+    schema_file = os.path.join(
+        utils.get_descriptor_dir(),
+        "schemas",
+        "megalinter-configuration.jsonschema.json",
+    )
+    with open(schema_file, encoding="utf-8") as f:
+        return frozenset(json.load(f)["properties"])
 
 
 def is_host_setting(key, value, workspace, report_base=None):

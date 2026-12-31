@@ -165,6 +165,30 @@ MegaLinter Server (folder [`server`](https://github.com/oxsecurity/megalinter/tr
 - `WEBHOOK_REPORTER_BEARER_TOKEN` is sent only to the `WEBHOOK_REPORTER_URL` of the environment, never to the `webHookUrl` of a request. To authenticate the calls to your own webhook, use a secret in its URL
 - The linters also run on the submitted files, and some of them open the links they contain. **Restrict the outgoing network of the worker** (firewall, network policy) if it can reach internal services
 
+### Isolate the worker
+
+The worker runs linters on files that you did not write. **Linter configuration files can be code**: `eslint.config.js`, for example, is a JavaScript program that ESLint runs, and other linters load plugins or scripts named in their configuration. Run the worker as an isolated component:
+
+- **No secrets** in its environment, its files or its volumes
+- **Restricted outgoing network**: only what the linters, the reporters and the repositories to clone need
+- **API reachable only by trusted callers**
+- No access to the Docker socket, nor to folders of the host other than the uploaded files
+
+### Configuration of the analyzed files
+
+The `.mega-linter.yml` of the analyzed files can choose the linters, the files and the severity of the errors. These settings are ignored when they come from it, and named in the log of the worker:
+
+- **Arguments of the linters**: `<LINTER_KEY>_ARGUMENTS`, `<LINTER_KEY>_COMMAND_REMOVE_ARGUMENTS`, `TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS`, `REPOSITORY_SEMGREP_RULESETS`, the `_DB_REPOSITORIES` of trivy, and the `_PR_SOURCE_SHA` and `_PR_TARGET_SHA` of betterleaks
+- **Variables that are not in the [configuration of MegaLinter](configuration.md)**, as the linters would receive them as environment variables. The ones of your plugins are among them
+- `PRE_COMMANDS`, `POST_COMMANDS`, `PLUGINS`, remote `EXTENDS` and rules files, `<LINTER_KEY>_CLI_EXECUTABLE`, server URLs, and the [settings acting on the machine](#settings-acting-on-your-machine)
+
+To use these settings:
+
+- Set them in the **environment of the worker**: they apply to every analysis
+- Or set `NATIVE_TRUST_REPO_COMMANDS=true` in this environment, only if you **fully trust everything that is submitted**: all the settings above are then read from the analyzed files
+
+A configuration file named by `MEGALINTER_CONFIG` follows the same rules as the `.mega-linter.yml` of the analyzed files.
+
 ### Uploaded files
 
 Files sent with `/upload-file`, alone or in a `.zip` archive, are analyzed as plain files, not as a git repository:
