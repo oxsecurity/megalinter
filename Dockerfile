@@ -208,7 +208,7 @@ ARG GO_GOLANGCI_LINT_VERSION=2.16.0
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.2
 # renovate: datasource=pypi depName=djlint
-ARG PIP_DJLINT_VERSION=1.54.8
+ARG PIP_DJLINT_VERSION=1.54.9
 # renovate: datasource=npm depName=htmlhint
 ARG NPM_HTMLHINT_VERSION=1.9.2
 # renovate: datasource=github-releases depName=checkstyle/checkstyle
@@ -1134,12 +1134,12 @@ ENV MYPY_CACHE_DIR=/tmp/.mypy_cache
 # lintr installation
 # R packages are compiled from source during installation: the
 # toolchain and -dev headers are only needed within this RUN and
-# evicted from the final layers. install.packages only warns when a
-# download fails: retry, then fail the build if a package is missing
+# evicted from the final layers
+# install.packages only warns when a download fails: retry on another mirror, then fail the build
 RUN apk add --no-cache --virtual .r-build-deps gcc g++ make musl-dev linux-headers libffi-dev libxml2-dev R-dev \
     && mkdir -p /home/r-library \
     && cp -R /usr/lib/R/library/ /home/r-library/ \
-    && Rscript -e "pkgs <- c('lintr','purrr','jsonlite'); for (attempt in 1:5) { todo <- setdiff(pkgs, rownames(installed.packages())); if (length(todo) == 0) break; if (attempt > 1) Sys.sleep(30); install.packages(todo, repos = 'https://cloud.r-project.org/') }; stopifnot(all(pkgs %in% rownames(installed.packages())))" \
+    && Rscript -e "options(warn = 1); pkgs <- c('lintr','purrr','jsonlite'); for (repo in c('https://cloud.r-project.org/', 'https://cran.r-project.org/', 'https://cran.r-project.org/')) { todo <- setdiff(pkgs, rownames(installed.packages(noCache = TRUE))); if (length(todo) == 0) break; install.packages(todo, repos = repo) }; stopifnot(pkgs %in% rownames(installed.packages(noCache = TRUE)))" \
     && R -e "install.packages(list.dirs('/home/r-library',recursive = FALSE), repos = NULL, type = 'source')" \
     && apk del .r-build-deps
 

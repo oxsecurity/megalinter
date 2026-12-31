@@ -1386,6 +1386,9 @@
         "postgres",
         "posthog",
         "racc",
+        "rownames",
+        "setdiff",
+        "stopifnot",
         "SUBPATTERN",
         "unescaped",
         "mapbox",
@@ -2050,9 +2053,6 @@
         "owenlamont",
         "ryl",
         "costajohnt",
-        "groovyfmt",
-        "rownames",
-        "setdiff",
-        "stopifnot"
+        "groovyfmt"
     ]
 }
