@@ -116,7 +116,7 @@
     "snakemake": "9.27.2",
     "spectral": "6.17.1",
     "sql-lint": "1.0.0",
-    "sqlfluff": "4.6.0",
+    "sqlfluff": "4.6.1",
     "standard": "17.1.2",
     "stylelint": "18.2.0",
     "stylua": "2.7.0",

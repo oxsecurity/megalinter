@@ -530,6 +530,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [bicep_linter](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter) from 0.49.2 to **0.50.24** on 2026-12-31
   - [djlint](https://djlint.com/) from 1.54.8 to **1.54.9** on 2026-12-31
   - [prettier](https://prettier.io/) from 3.10.2 to **3.10.3** on 2026-12-31
+  - [sqlfluff](https://www.sqlfluff.com/) from 4.6.0 to **4.6.1** on 2026-12-31
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
