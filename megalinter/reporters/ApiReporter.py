@@ -137,7 +137,7 @@ class ApiReporter(Reporter):
                 linter_payload_data["isFormatter"] = linter.is_formatter is True
                 # Linter output for humans
                 linter_payload_data["output"] = utils.normalize_log_string(
-                    linter.stdout_human if linter.stdout_human else linter.stdout
+                    linter.get_displayed_output()
                 )
                 # Number of files & errors
                 linter_payload_data["cliLintMode"] = linter.cli_lint_mode

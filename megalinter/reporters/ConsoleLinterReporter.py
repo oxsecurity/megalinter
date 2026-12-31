@@ -179,11 +179,7 @@ class ConsoleLinterReporter(Reporter):
                 logging.error(utils.red(f"--Error detail:\n{res['stdout']}"))
         # Output stdout if not file by file
         if self.master.cli_lint_mode in ["list_of_files", "project"]:
-            stdout = (
-                self.master.stdout_human
-                if self.master.stdout_human
-                else self.master.stdout
-            )
+            stdout = self.master.get_displayed_output()
             if self.master.status != "success":
                 logging.error(f"--Error detail:\n{stdout}")
             elif self.report_type == "detailed":

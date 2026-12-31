@@ -1345,45 +1345,10 @@ class Linter:
         try:
             llm_advisor = LLMAdvisor(self.request_id)
             if llm_advisor.should_analyze_linter(self):
-                # Get raw linter output for AI analysis
-                raw_linter_output = ""
-                if self.stdout is not None:
-                    raw_linter_output = self.stdout
-                else:
-                    # Try to read from the linter output file
-                    text_report_sub_folder = config.get(
-                        self.request_id, "TEXT_REPORTER_SUB_FOLDER", "linters_logs"
-                    )
-                    text_file_name = (
-                        f"{self.report_folder}{os.path.sep}"
-                        f"{text_report_sub_folder}{os.path.sep}"
-                        f"{self.name}-{self.status.upper()}.log"
-                    )
-                    if os.path.isfile(text_file_name):
-                        try:
-                            with open(
-                                text_file_name, "r", encoding="utf-8"
-                            ) as text_file:
-                                full_output = text_file.read()
-                                # Extract raw linter output (after "Linter raw log:" separator if present)
-                                separator_pos = full_output.find("Linter raw log:")
-                                if separator_pos != -1:
-                                    next_newline = full_output.find("\n", separator_pos)
-                                    if next_newline != -1:
-                                        raw_linter_output = full_output[
-                                            next_newline + 1 :
-                                        ].strip()
-                                else:
-                                    raw_linter_output = full_output.strip()
-                        except Exception as e:
-                            logging.warning(
-                                f"Error reading linter output for LLM analysis: {str(e)}"
-                            )
-
-                # Get AI suggestions if we have output to analyze
-                if raw_linter_output.strip():
+                linter_output = self.get_output_with_problems()
+                if linter_output.strip():
                     self.llm_suggestion = llm_advisor.get_fix_suggestions(
-                        self, raw_linter_output
+                        self, linter_output
                     )
                 else:
                     logging.debug(
@@ -1426,6 +1391,22 @@ class Linter:
                 logging.error("Unable to process reporter " + reporter.name + str(e))
 
         return self
+
+    # Output of a run on several files, as displayed by the reporters: the text converted
+    # from the SARIF when there is one
+    def get_displayed_output(self):
+        return self.stdout_human if self.stdout_human else self.stdout
+
+    def get_output_with_problems(self):
+        if self.cli_lint_mode != "file":
+            return self.get_displayed_output() or ""
+        # stdout_human is the one of the last file only
+        return "\n\n".join(
+            f"{result['file']}\n{result['stdout'].strip()}"
+            for result in self.files_lint_results
+            if (result["status_code"] != 0 or result["warnings_number"] > 0)
+            and result["stdout"].strip()
+        )
 
     def replace_vars(self, args, additional_variables=None):
         default_variables = {

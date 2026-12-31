@@ -198,6 +198,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - black, isort and yamllint use the version pinned by MegaLinter, and see the packages added to their environment with `PRE_COMMANDS`
     - An image is no longer built without a linter, or with a broken one, when a download fails (perlcritic, golangci-lint, ktlint, detekt, checkstyle, PMD, grype, bicep...)
   - **LLM Advisor** works with local models without an API key, and loads once per run
+    - With **`SARIF_REPORTER: true`**, suggestions are no longer missing or based on raw SARIF: the model gets the errors displayed by MegaLinter ([#10308](https://github.com/oxsecurity/megalinter/issues/10308))
+    - Linters that run **file by file** now get suggestions too, no longer none or the ones of a previous run
   - **Custom flavors** including kingfisher build again ([#9992](https://github.com/oxsecurity/megalinter/issues/9992))
   - **Custom flavors**: a build from beta, or from an older MegaLinter version, no longer publishes the **`latest`** tag. Before your first release, [use the `beta` tag](https://megalinter.io/latest/custom-flavors/#use-a-beta-build) ([#10210](https://github.com/oxsecurity/megalinter/issues/10210))
   - **SSH mode** no longer logs `Unsupported option UsePAM` ([#9578](https://github.com/oxsecurity/megalinter/issues/9578))
