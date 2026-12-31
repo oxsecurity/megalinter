@@ -118,7 +118,7 @@ They can look like bugs. Never open an issue for them, and add here the ones the
 - The report folder holds the configuration generated for some linters, even when every reporter is disabled
 - Native installs give `uv` only the variables that MegaLinter allows: `UV_CACHE_DIR` needs `NATIVE_ENV_ALLOWLIST`, otherwise an "offline" install succeeds from the usual cache
 - The log names the broken links that MegaLinter leaves out: check what the linters receive, not the whole log
-- `edge-big-file` takes 25 to 50 seconds, and `edge-many-files` 5 to 11 seconds on Windows, with the same version. Even a rise over four runs was only the runner (on 2026-12-31: 52 seconds, then 27 half an hour later): run the scenario again before looking for a cause
+- `edge-big-file` takes 25 to 50 seconds, and `edge-many-files` 4 to 11 seconds on Windows, with the same version. Even a rise over four runs was only the runner (on 2026-12-31: 52 seconds, then 27 half an hour later): run the scenario again before looking for a cause
 - kingfisher 2.22 compiles more rules at each run: 25 seconds instead of 9 on the fixtures. Version 2.25 makes it faster
 - Preparing the database of grype takes 80 to 300 seconds on a runner, whatever the version of MegaLinter: a slower flavor can be grype alone
 - The `beta` git tag and branch are from July 2025: only the images are up to date. The lists of flavors and linters, the fixtures and the `pre-commit` hooks of `beta` are read from `main` (`SOURCE_REFS` in `ci/e2e/common.py`)
