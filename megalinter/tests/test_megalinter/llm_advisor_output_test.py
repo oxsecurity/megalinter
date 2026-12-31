@@ -80,18 +80,12 @@ class LlmAdvisorOutputTest(unittest.TestCase):
         )
         params = {
             "default_linter_activation": True,
-            "enable_descriptors": [],
-            "enable_linters": [],
-            "disable_descriptors": [],
-            "disable_linters": [],
-            "disable_errors_linters": [],
             "github_workspace": self.workspace,
             "workspace": self.workspace,
             "linter_rules_path": self.workspace,
             "default_rules_location": utils.get_default_rules_location(),
             "report_folder": self.report_folder,
             "output_sarif": sarif is not None,
-            "post_linter_status": False,
             "request_id": self.request_id,
         }
         linter = linter_factory.build_linter("PYTHON", "ruff", params)
