@@ -26,6 +26,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Relative `EXTENDS` in a remote configuration** now resolves against its URL, no longer against your workspace ([#2371](https://github.com/oxsecurity/megalinter/issues/2371))
     - If you get `Unable to retrieve EXTENDS config file`, list your local file in the `EXTENDS` of your `.mega-linter.yml` (in the `EXTENDS` environment variable if you use a remote `MEGALINTER_CONFIG`), see [Extend another configuration file](https://megalinter.io/latest/config-file/#extend-another-configuration-file)
   - **MegaLinter server** treats submitted repositories as untrusted: their commands, plugins, remote `EXTENDS` and rules files, custom executables, server URLs and settings acting on the server (such as `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`) are ignored. Set them in the environment of the server, or trust repositories with `NATIVE_TRUST_REPO_COMMANDS=true`
+  - **MegaLinter server only reaches public URLs**: `repositoryUrl` and `webHookUrl` must be `http(s)` URLs of public hosts ([#10251](https://github.com/oxsecurity/megalinter/issues/10251)). If you host it, see [MegaLinter Server](https://megalinter.io/latest/config-variables-security/#megalinter-server)
+    - For an internal Git server or webhook, list its host in **`MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS`**, for both the API and the worker
+    - Behind an **outgoing proxy**, if the API or the worker can not resolve public names itself, also list the public hosts you use (such as `github.com`)
+    - **Redirects are no longer followed**: use the final URL, with `.git` at the end on GitLab
+    - **Git LFS files** of the repositories are no longer downloaded
+    - `WEBHOOK_REPORTER_BEARER_TOKEN` is no longer sent to the `webHookUrl` of a request
+    - `docker-compose.yml` now publishes the **API (8000) and Redis (6379) on `127.0.0.1` only**: to reach the API from another machine, put a reverse proxy that authenticates in front of it
   - **betterleaks 2** ignores configuration written for betterleaks 1 or gitleaks: follow the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)
     - Remove **`-v`** from `REPOSITORY_BETTERLEAKS_ARGUMENTS`: it now **sends the secrets found to their providers** to check them
   - **ktlint 2** enables new rules and renames others (`no-semi` → `semicolon`, `context-receiver-list-wrapping` → `context-parameter-list-wrapping`): update your `.editorconfig` and `@Suppress` annotations (#10009)
@@ -123,6 +130,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Fixes
 
+  - **JSONC configuration values containing `,}` or `,]`** are no longer corrupted when a linter configuration file is read to forward excluded directories: only a real trailing comma is removed, never one inside a string
   - **`--native-setup <KEYS>`** adds the given linters to the `NATIVE_LINTERS` already configured instead of silently replacing them. `--native-setup-replace` replaces the list, and says which linters it removed ([#10207](https://github.com/oxsecurity/megalinter/issues/10207))
   - **Reporters no longer stop or block a run** when their server refuses the request or does not answer ([#10121](https://github.com/oxsecurity/megalinter/issues/10121))
   - **Pull request comments**
@@ -270,6 +278,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - Remove the **`/build` and `/help` pull request commands** and their workflows, as `/build` ran the code of the pull request with a token that can write to the repository ([#10252](https://github.com/oxsecurity/megalinter/issues/10252)). Run `make megalinter-build` locally instead
   - **DEV linters** tests only the linter images a pull request can affect (label `full-linters` to run all)
 
     | Linter image jobs (30 last merged pull requests) | Before | After | Delta |
@@ -525,6 +534,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [psalm](https://psalm.dev) from Psalm.7.38.0@ to **Psalm.7.39.0@** on 2026-12-28
   - [checkov](https://www.checkov.io/) from 3.4.14 to **3.4.15** on 2026-12-29
   - [psalm](https://psalm.dev) from Psalm.7.39.0@ to **Psalm.7.40.0@** on 2026-12-29
+  - [bicep_linter](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter) from 0.49.2 to **0.50.24** on 2026-12-31
+  - [djlint](https://djlint.com/) from 1.54.8 to **1.54.9** on 2026-12-31
+  - [prettier](https://prettier.io/) from 3.10.2 to **3.10.3** on 2026-12-31
+  - [sqlfluff](https://www.sqlfluff.com/) from 4.6.0 to **4.6.1** on 2026-12-31
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

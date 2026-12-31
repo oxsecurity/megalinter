@@ -1,10 +1,11 @@
 # flake8: noqa: E203
+import http.client
 import json
 import logging
 import os
 import re
 
-from megalinter import ci_providers, config, utils
+from megalinter import ci_providers, config, remote_fetch, request_url, utils
 from megalinter.constants import (
     DEFAULT_RELEASE,
     ML_DOC_URL,
@@ -604,6 +605,15 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
             f" for {reporter.master.descriptor_id}"
             f" with {reporter.master.linter_name}"
         )
+    # URL given by the caller of MegaLinter Server
+    if (
+        config.get(
+            reporter.master.request_id, "WEBHOOK_REPORTER_URL_FROM_REQUEST", "false"
+        )
+        == "true"
+    ):
+        post_request_webhook_message(hook_url, payload, f"{success_label}{context}")
+        return
     try:
         response = requests.post(
             hook_url,
@@ -624,6 +634,18 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
         logging.warning(
             f"[WebHook Reporter] Error posting {success_label}{context}: {str(e)}"
         )
+
+
+def post_request_webhook_message(hook_url: str, payload: object, label: str):
+    try:
+        request_url.post_json(hook_url, payload, NETWORK_TIMEOUT_SECONDS)
+        logging.debug(f"[WebHook Reporter] Successfully posted {label}")
+    except (
+        remote_fetch.RemoteFetchBlocked,
+        OSError,
+        http.client.HTTPException,
+    ) as e:
+        logging.warning(f"[WebHook Reporter] Error posting {label}: {e}")
 
 
 def send_redis_message(reporter_self, message_data):

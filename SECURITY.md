@@ -15,4 +15,6 @@ You can also use fixed version of v10.x.x, but make sure to have tools like depe
 
 ## Reporting a Vulnerability
 
-If you see a vulnerability, please [post an issue](https://github.com/oxsecurity/megalinter/issues)
+If you see a vulnerability, please [report it privately](https://github.com/oxsecurity/megalinter/security/advisories/new) (**Security** tab of the repository, then **Report a vulnerability**), and do not post a public issue.
+
+Describe the affected version, the impact, and how to reproduce the problem.
