@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2951,
+    "variable_count": 2956,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -79,6 +79,7 @@
       "JAVASCRIPT_STANDARD": 15,
       "JAVA_CHECKSTYLE": 17,
       "JAVA_PMD": 17,
+      "JIRA_REPORTER": 3,
       "JSON": 6,
       "JSON_BIOME": 17,
       "JSON_ESLINT_PLUGIN_JSONC": 15,
@@ -153,7 +154,7 @@
       "REPOSITORY_LS_LINT": 15,
       "REPOSITORY_OSV_SCANNER": 15,
       "REPOSITORY_SECRETLINT": 15,
-      "REPOSITORY_SEMGREP": 14,
+      "REPOSITORY_SEMGREP": 15,
       "REPOSITORY_SYFT": 15,
       "REPOSITORY_TRIVY": 20,
       "REPOSITORY_TRIVY_SBOM": 20,
@@ -205,7 +206,7 @@
       "TERRAFORM_TERRASCAN": 15,
       "TERRAFORM_TFLINT": 18,
       "TERRAFORM_TOFU_FMT": 14,
-      "TERRAFORM_TOFU_VALIDATE": 14,
+      "TERRAFORM_TOFU_VALIDATE": 15,
       "TEXT_REPORTER": 3,
       "TSX": 4,
       "TSX_BIOME": 17,
@@ -12306,6 +12307,33 @@
       ],
       "category": "JAVA",
       "section": "PREPOSTCOMMANDS"
+    },
+    "JIRA_REPORTER": {
+      "name": "JIRA_REPORTER",
+      "type": "boolean",
+      "title": "Activate Jira comments reporter",
+      "description": "Posts MegaLinter results in the comments of the Jira tickets referenced by the labels of the pull request (active only if the Jira variables are set)",
+      "default": true,
+      "category": "JIRA_REPORTER",
+      "section": "GENERAL"
+    },
+    "JIRA_REPORTER_LABEL_REGEX": {
+      "name": "JIRA_REPORTER_LABEL_REGEX",
+      "type": "string",
+      "title": "Regex of the labels referencing Jira tickets",
+      "description": "Regular expression matching the pull request labels that reference a Jira ticket",
+      "default": "^(?:jira[:/])?([A-Za-z][A-Za-z0-9_]+-\\d+)$",
+      "category": "JIRA_REPORTER",
+      "section": "GENERAL"
+    },
+    "JIRA_REPORTER_OVERWRITE_COMMENT": {
+      "name": "JIRA_REPORTER_OVERWRITE_COMMENT",
+      "type": "boolean",
+      "title": "Overwrite Jira comment",
+      "description": "Set to false to disable the overwrite of existing MegaLinter comments on the Jira ticket in case of new run",
+      "default": true,
+      "category": "JIRA_REPORTER",
+      "section": "GENERAL"
     },
     "JOB_SUMMARY_ADDITIONAL_MARKDOWN": {
       "name": "JOB_SUMMARY_ADDITIONAL_MARKDOWN",
@@ -25879,6 +25907,19 @@
       "section": "GENERAL",
       "items_type": "string"
     },
+    "REPOSITORY_SEMGREP_RULESETS_TYPE": {
+      "name": "REPOSITORY_SEMGREP_RULESETS_TYPE",
+      "type": "string",
+      "title": "REPOSITORY_SEMGREP: Predefined rulesets",
+      "description": "REPOSITORY_SEMGREP: List of semgrep rulesets predefined by MegaLinter, used when REPOSITORY_SEMGREP_RULESETS is not defined",
+      "default": "",
+      "enum": [
+        "",
+        "security"
+      ],
+      "category": "REPOSITORY_SEMGREP",
+      "section": "GENERAL"
+    },
     "REPOSITORY_SEMGREP_TIMEOUT_SECONDS": {
       "name": "REPOSITORY_SEMGREP_TIMEOUT_SECONDS",
       "type": "integer",
@@ -35090,6 +35131,23 @@
       "description": "",
       "category": "TERRAFORM_TOFU_VALIDATE",
       "section": "SCOPE",
+      "items_type": "string"
+    },
+    "TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS": {
+      "name": "TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS",
+      "type": [
+        "array",
+        "string"
+      ],
+      "title": "TERRAFORM_TOFU_VALIDATE: Arguments of tofu init",
+      "description": "TERRAFORM_TOFU_VALIDATE: Arguments sent to tofu init before validating each directory",
+      "default": [
+        "-backend=false",
+        "-input=false",
+        "-no-color"
+      ],
+      "category": "TERRAFORM_TOFU_VALIDATE",
+      "section": "LINTER_COMMAND",
       "items_type": "string"
     },
     "TERRAFORM_TOFU_VALIDATE_POST_COMMANDS": {

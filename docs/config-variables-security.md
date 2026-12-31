@@ -196,6 +196,7 @@ Files sent with `/upload-file`, alone or in a `.zip` archive, are analyzed as pl
 - The **git folders of the archive are ignored** (`.git`, at any level, and folders laid out as a bare repository)
 - **All the files are analyzed**, except the ones excluded by the configuration: `.gitignore` files are not used by MegaLinter to select them, and `VALIDATE_ALL_CODEBASE: false` has no effect. Leave the files you do not want to analyze out of the archive
 - Linters that need a git repository, such as `REPOSITORY_GIT_DIFF`, are skipped
+- **Files fixed by the linters are not detected**, as git lists them: with `APPLY_FIXES`, they are not counted as fixed nor copied to the reports, and `FAIL_IF_UPDATED_SOURCES: true` has no effect
 
 To analyze only the files tracked by git, use `repositoryUrl`.
 

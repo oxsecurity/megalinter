@@ -39,6 +39,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - CI and local runs do not change
   - **MegaLinter server ignores the git folders of uploaded archives**: all the uploaded files are analyzed, see [Uploaded files](https://megalinter.io/latest/config-variables-security/#uploaded-files)
     - `.gitignore` files and `VALIDATE_ALL_CODEBASE: false` have no effect on them: leave the files you do not want to analyze out of the archive, or use `repositoryUrl`
+    - **Files fixed by the linters** are no longer reported for them, and `FAIL_IF_UPDATED_SOURCES: true` has no effect
   - **betterleaks 2** ignores configuration written for betterleaks 1 or gitleaks: follow the [migration guide](https://megalinter.io/latest/descriptors/repository_betterleaks/#migration-from-betterleaks-v1-or-gitleaks)
     - Remove **`-v`** from `REPOSITORY_BETTERLEAKS_ARGUMENTS`: it now **sends the secrets found to their providers** to check them
   - **ktlint 2** enables new rules and renames others (`no-semi` → `semicolon`, `context-receiver-list-wrapping` → `context-parameter-list-wrapping`): update your `.editorconfig` and `@Suppress` annotations (#10009)
@@ -169,6 +170,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - Spaces in comma-separated variables are ignored ([#9605](https://github.com/oxsecurity/megalinter/issues/9605))
     - Relative `REPORT_OUTPUT_FOLDER` and `DEFAULT_WORKSPACE` start from your repository ([#10135](https://github.com/oxsecurity/megalinter/issues/10135)), and an absolute `LINTER_RULES_PATH` is used as is
     - `SHOW_ELAPSED_TIME`, `CONSOLE_REPORTER_SECTIONS` and `LOG_LEVEL` follow their documentation, and documented default values are corrected ([#10131](https://github.com/oxsecurity/megalinter/issues/10131), [#10133](https://github.com/oxsecurity/megalinter/issues/10133))
+    - Editors no longer mark `JIRA_REPORTER`, its options, `REPOSITORY_SEMGREP_RULESETS_TYPE` and `TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS` as **unknown variables**
     - Pre-commands with `venv` and `cwd: workspace` run in your workspace
     - A comment or trailing comma in `package.json` no longer stops the run
     - Temporary server errors are retried when downloading remote plugins and rules ([#10122](https://github.com/oxsecurity/megalinter/issues/10122))

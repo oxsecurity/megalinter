@@ -27,6 +27,9 @@ LINTER_OPTIONS = {
     "REPOSITORY_TRIVY_DB_REPOSITORIES": ["example.test/db"],
     "REPOSITORY_BETTERLEAKS_PR_SOURCE_SHA": "abcdef",
     "VARIABLE_OF_A_TOOL": "value",
+    # Same suffixes as variables of MegaLinter
+    "TOOL_CONFIG_FILE": "tool.toml",
+    "TOOL_IGNORE_FILE": ".toolignore",
 }
 ALLOWED_SETTINGS = {
     "DISABLE_LINTERS": ["PYTHON_BLACK"],
@@ -36,6 +39,14 @@ ALLOWED_SETTINGS = {
     "PYTHON_RUFF_DISABLE_ERRORS": True,
     "PYTHON_RUFF_CLI_LINT_MODE": "project",
     "VALIDATE_PYTHON_BLACK": False,
+    # Read by MegaLinter, but not in the JSON schema of its configuration
+    "PYTHON_CONFIG_FILE": "custom.toml",
+    "PYTHON_DISABLE_ERRORS": True,
+    "PYTHON_IGNORE_FILE": ".customignore",
+    "PYTHON_RULES_PATH": "rules",
+    "JSON_REPORTER_FILE_NAME": "report.json",
+    "SARIF_REPORTER_NORMALIZE_LINTERS_OUTPUT": False,
+    "TAP_REPORTER_OUTPUT_DETAIL": "detailed",
 }
 # Every other variable of a linter was read: it chooses files, severities, a mode among the
 # ones of the descriptor, durations, or a value checked before it is used
@@ -44,7 +55,7 @@ ALLOWED_VARIABLES = re.compile(
     r"|TIMEOUT_SECONDS|FILE_EXTENSIONS|FILE_NAMES_REGEX|CONFIG_FILE|FILE_NAME|RULES_PATH"
     r"|FORWARD_EXCLUDED_DIRECTORIES|DIRECTORY|DEFAULT_STYLE|ANALYZE_FILE_NAMES"
     r"|PR_COMMITS_SCAN|DB_RETRY_(ATTEMPTS|INITIAL_DELAY|MAX_DELAY)|OUTPUT_ENCODING"
-    r"|AUTOFORMAT|INDENT)$|^ERROR_ON_MISSING_EXEC_BIT$"
+    r"|AUTOFORMAT|INDENT|RULESETS_TYPE)$|^ERROR_ON_MISSING_EXEC_BIT$"
 )
 # Kept in the configuration, but never run (pre_post_factory.run_commands)
 COMMAND_VARIABLES = re.compile(r"_(PRE|POST)_COMMANDS$")

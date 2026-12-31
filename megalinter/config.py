@@ -67,7 +67,15 @@ LINTER_ARGUMENTS_VARIABLE_REGEX = re.compile(
     r"(_ARGUMENTS|_RULESETS|_DB_REPOSITORIES|_PR_(SOURCE|TARGET)_SHA)$"
 )
 # Variables of MegaLinter that are not in the JSON schema of its configuration
-UNLISTED_VARIABLE_REGEX = re.compile(r"^VALIDATE_[A-Z0-9_]+$|^[A-Z0-9_]+_IGNORE_FILE$")
+UNLISTED_VARIABLE_REGEX = re.compile(
+    r"^(VALIDATE_[A-Z0-9_]+|JSON_REPORTER_FILE_NAME|TAP_REPORTER_OUTPUT_DETAIL"
+    r"|SARIF_REPORTER_NORMALIZE_LINTERS_OUTPUT)$"
+)
+# Same thing for the variables of a descriptor or of a linter, whose key is before the suffix
+UNLISTED_LINTER_VARIABLE_REGEX = re.compile(
+    r"^([A-Z0-9_]+)_(CONFIG_FILE|DISABLE_ERRORS|FILE_EXTENSIONS|FILE_NAME"
+    r"|FILE_NAMES_REGEX|IGNORE_FILE|RULES_PATH)$"
+)
 REPORT_FOLDER_VARIABLES = ("REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER")
 # Files and folders written inside the report folder
 REPORT_PATH_VARIABLE_REGEX = re.compile(
@@ -419,14 +427,13 @@ def drop_repository_host_settings(runtime_config, trusted_values, workspace):
 # ignored too: the server gives the whole configuration to the linters as environment
 # variables, and many tools read options from there
 def drop_repository_linter_options(runtime_config, trusted_values):
-    known_variables = list_schema_variables()
     dropped = sorted(
         key
         for key in runtime_config
         if key not in trusted_values
         and (
             LINTER_ARGUMENTS_VARIABLE_REGEX.search(key)
-            or not (key in known_variables or UNLISTED_VARIABLE_REGEX.search(key))
+            or not is_megalinter_variable(key)
         )
     )
     if len(dropped) > 0:
@@ -439,6 +446,16 @@ def drop_repository_linter_options(runtime_config, trusted_values):
             "NATIVE_TRUST_REPO_COMMANDS=true in this environment"
         )
     return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+def is_megalinter_variable(key):
+    known_variables = list_schema_variables()
+    if key in known_variables or UNLISTED_VARIABLE_REGEX.search(key):
+        return True
+    # Every descriptor and every linter has a _FILTER_REGEX_INCLUDE in the schema. Other
+    # prefixes are not the ones of MegaLinter (ex: TF_CLI_CONFIG_FILE, read by terraform)
+    match = UNLISTED_LINTER_VARIABLE_REGEX.search(key)
+    return match is not None and f"{match[1]}_FILTER_REGEX_INCLUDE" in known_variables
 
 
 @functools.lru_cache(maxsize=None)
