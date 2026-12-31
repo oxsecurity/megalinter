@@ -159,6 +159,7 @@ jobs:
             }}
 
           # Disable LLM Advisor for bot PRs (dependabot, renovate, etc.)
+          # This wins over LLM_ADVISOR_ENABLED of .mega-linter.yml
           LLM_ADVISOR_ENABLED: >-
             ${{
               github.event_name != 'pull_request' ||

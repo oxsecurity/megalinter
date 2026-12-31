@@ -15,7 +15,7 @@ on: # yamllint disable-line rule:truthy
       - main
       - master
 <% if (!["main", "master"].includes(DEFAULT_BRANCH)) { -%>
-      - <%- DEFAULT_BRANCH %>
+      - <%- JSON.stringify(DEFAULT_BRANCH) %>
 <% } -%>
 
 # Comment env block if you do not want to apply fixes
@@ -127,6 +127,7 @@ jobs:
           VALIDATE_ALL_CODEBASE: <%- VALIDATE_ALL_CODE_BASE_GHA %>
 
           # Disable LLM Advisor for bot PRs (dependabot, renovate, etc.)
+          # This wins over LLM_ADVISOR_ENABLED of .mega-linter.yml
           LLM_ADVISOR_ENABLED: >-
             ${{
               github.event_name != 'pull_request' ||

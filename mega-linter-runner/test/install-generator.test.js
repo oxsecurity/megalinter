@@ -120,12 +120,16 @@ describe("Install generator (--install)", function () {
         ),
       );
     };
-    const workflow = await readWorkflow("develop");
-    assert.deepStrictEqual(workflow.on.pull_request.branches, [
-      "main",
-      "master",
-      "develop",
-    ]);
+    // Unquoted, YAML would read 8.0 as a number
+    let workflow;
+    for (const branch of ["8.0", "develop"]) {
+      workflow = await readWorkflow(branch);
+      assert.deepStrictEqual(workflow.on.pull_request.branches, [
+        "main",
+        "master",
+        branch,
+      ]);
+    }
     const step = workflow.jobs.megalinter.steps.find((s) => s.id === "ml");
     assert.match(
       step.env.VALIDATE_ALL_CODEBASE,
