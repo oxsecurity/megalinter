@@ -6,7 +6,6 @@ rules:
     disable: true
   artipacked:
     ignore:
-      - build-command.yml
       - mega-linter-for-runner.yml
       - mega-linter.yml
   # ref-version-mismatch flags cosmetic mismatches between pinned SHA refs
@@ -17,7 +16,6 @@ rules:
   ref-version-mismatch:
     ignore:
       - auto-update-linters.yml
-      - build-command.yml
       - build-deploy-docs.yml
       - cache-cleanup.yml
       - deploy-ALPHA.yml
@@ -31,11 +29,9 @@ rules:
       - deploy-RELEASE.yml
       - deploy-RELEASE-flavors.yml
       - deploy-RELEASE-linters.yml
-      - help-command.yml
       - mega-linter.yml
       - mega-linter-for-runner.yml
       - mirror-docker-image.yml
-      - slash-command-dispatch.yml
       - stale.yml
       - test-agent-plugins.yml
       - test-docs.yml
