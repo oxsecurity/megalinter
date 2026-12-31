@@ -76,7 +76,7 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/michaelcgood/raivana/4a3abb0e84762025d03bb16ef8973cc3a75bbb5b/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/michaelcgood/raivana/d9ed092de171cf5b0b97e8c09c367571f2aca0db/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml
 ```
 
 This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
@@ -149,7 +149,7 @@ raivana scan . --fail-on low --sarif raivana.sarif
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN pip install --no-cache-dir raivana==0.3.17
+RUN pip install --no-cache-dir raivana==0.3.22
 ```
 
 ### Installation without Docker (native mode)
@@ -174,7 +174,7 @@ The plugin declares the following installation details:
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_RAIVANA"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "raivana==0.3.17"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "raivana==0.3.22"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -183,14 +183,14 @@ The plugin declares the following installation details:
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_RAIVANA"
     uv venv "$INSTALL_DIR" --python ">=3.10"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "raivana==0.3.17"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "raivana==0.3.22"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-30, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2026-12-31, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                                        |
 |:-------------|:--------------------------------------------------------------|
