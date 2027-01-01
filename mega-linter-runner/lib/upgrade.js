@@ -378,13 +378,15 @@ jobs:
       },
       // Docker image flavors
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v6\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v6\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "oxsecurity/megalinter-python:v6.1.2",
         testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
       },
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v6(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v6(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "oxsecurity/megalinter-python:v6",
         testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
@@ -431,13 +433,15 @@ jobs:
       },
       // Docker image flavors
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v7\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v7\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "oxsecurity/megalinter-python:v7.1.2",
         testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
       },
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v7(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v7(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "oxsecurity/megalinter-python:v7",
         testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
@@ -519,13 +523,15 @@ jobs:
       },
       // Docker image flavors
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v8\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v8\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "oxsecurity/megalinter-python:v8.1.2",
         testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
       },
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v8(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v8(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "oxsecurity/megalinter-python:v8",
         testRes: `oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
@@ -573,13 +579,15 @@ jobs:
       },
       // Docker image flavors
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v9\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v9\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "ghcr.io/oxsecurity/megalinter-python:v9.1.2",
         testRes: `ghcr.io/oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
       },
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v9(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v9(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "ghcr.io/oxsecurity/megalinter-python:v9",
         testRes: `ghcr.io/oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
@@ -626,13 +634,15 @@ jobs:
       },
       // Docker image flavors
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v10\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v10\.[\w.-]+(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "ghcr.io/oxsecurity/megalinter-python:v10.1.2",
         testRes: `ghcr.io/oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
       },
       {
-        regex: /oxsecurity\/megalinter-([a-z0-9_-]+):v10(?:@sha256:[0-9a-f]+)?/gm,
+        regex:
+          /oxsecurity\/megalinter-([a-z0-9_-]+):v10(?:@sha256:[0-9a-f]+)?/gm,
         replacement: `oxsecurity/megalinter-$1:${DEFAULT_RELEASE}`,
         test: "ghcr.io/oxsecurity/megalinter-python:v10",
         testRes: `ghcr.io/oxsecurity/megalinter-python:${DEFAULT_RELEASE}`,
