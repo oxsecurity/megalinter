@@ -72,6 +72,8 @@ jobs:
     name: Deploy Docker Image - ALPHA
     # Set the agent to run on
     runs-on: ubuntu-latest
+    environment:
+      name: alpha
     permissions:
       actions: write
       packages: write
@@ -170,6 +172,8 @@ jobs:
     name: Deploy Docker Image (Custom Flavor Builder) - ALPHA
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
+    environment:
+      name: alpha
     permissions:
       actions: write
       packages: write
@@ -239,6 +243,8 @@ jobs:
 
   merge-custom-flavor-builder:
     runs-on: ubuntu-latest
+    environment:
+      name: alpha
 
     permissions:
       contents: read
