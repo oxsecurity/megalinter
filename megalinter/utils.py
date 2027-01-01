@@ -809,6 +809,22 @@ def format_hyphens(str_in):
     return "{s:{c}^{n}}".format(s=str_in, n=100, c="-")
 
 
+def build_github_retry():
+    # Imported on use: loading this library at startup slows down every run
+    from urllib3.util import Retry
+
+    # By default, PyGithub sleeps until the API rate limit resets, up to one hour. Retry only
+    # the server errors, for a few seconds: a run never waits for a comment or a label
+    return Retry(
+        total=3,
+        backoff_factor=1,
+        status_forcelist=[500, 502, 503, 504],
+        allowed_methods=Retry.DEFAULT_ALLOWED_METHODS | {"POST", "PATCH"},
+        respect_retry_after_header=False,
+        raise_on_status=False,
+    )
+
+
 def is_git_hook():
     return os.environ.get("MEGALINTER_GIT_HOOK", "false") == "true"
 
