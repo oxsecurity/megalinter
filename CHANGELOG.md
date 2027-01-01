@@ -217,7 +217,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **JSON report** gives agents and tools each linter's `blocking` flag and `findings` (with SARIF enabled), plus `skipped_linters` and `tips`
   - **PR/MR comments** have cleaner headings and footers ([#9488](https://github.com/oxsecurity/megalinter/issues/9488)), and plugin linters are flagged **(plugin)**
   - **PR/MR comments** are shorter: flavor and native mode advice is now in **collapsed sections** (expanded on Bitbucket and Jira)
-  - **Custom flavor advice** now gives a prompt for your coding agent, says where to run the command, and no longer lists plugin linters, which made it fail
+  - **Custom flavor advice** now gives a prompt for your coding agent, says where to run the command, lists the **linters missing from your current flavor** too, and no longer lists plugin linters, which made it fail
 
 - Flavors
 

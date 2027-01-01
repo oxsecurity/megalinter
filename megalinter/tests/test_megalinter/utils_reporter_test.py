@@ -18,6 +18,7 @@ from megalinter.utils_reporter import (
     _build_missing_output_message,
     _build_table_content,
     _sort_linters_by_icon_severity,
+    build_custom_flavor_suggestion,
     build_markdown_summary,
     build_markdown_summary_header,
     build_native_suggestion,
@@ -160,6 +161,7 @@ class MarkdownSummaryTest(unittest.TestCase):
             SimpleNamespace(name="PYTHON_RUFF", is_plugin=False),
             SimpleNamespace(name="PLUGIN_TOOL", is_plugin=True),
         ]
+        self.master.missing_flavor_linters = []
         self.master.flavor_suggestions = [
             {"new_flavor_linter_names": ["PYTHON_RUFF"]},
             {"flavor": "python", "linters_number": 12},
@@ -183,6 +185,18 @@ class MarkdownSummaryTest(unittest.TestCase):
         )
         self.assertIn("--custom-flavor-linters PYTHON_RUFF" + os.linesep, summary)
         self.assertNotIn("PLUGIN_TOOL", summary)
+
+    def test_custom_flavor_advice_lists_missing_linters(self):
+        self.set_suggestions()
+        self.master.missing_flavor_linters = [
+            SimpleNamespace(name="JAVASCRIPT_ES", is_plugin=False)
+        ]
+        suggestion = build_custom_flavor_suggestion(self.master)
+        for field in ("agent_prompt", "command"):
+            with self.subTest(field=field):
+                self.assertTrue(
+                    suggestion[field].endswith(" PYTHON_RUFF,JAVASCRIPT_ES")
+                )
 
     def test_advice_without_html_details(self):
         self.set_suggestions()

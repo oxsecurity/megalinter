@@ -145,9 +145,10 @@ class json_reporter_findings_test(unittest.TestCase):
             fake_linter("PYTHON_FLAKE8", ignore_for_flavor_suggestions=False),
             fake_linter("REPOSITORY_TRIVY", ignore_for_flavor_suggestions=True),
         ]
-        suggestions = flavor_factory.get_megalinter_flavor_suggestions(linters)
+        missing = [fake_linter("JAVASCRIPT_ES", ignore_for_flavor_suggestions=False)]
+        suggestions = flavor_factory.get_megalinter_flavor_suggestions(linters, missing)
         report = self.produce(linters, flavor_suggestions=suggestions)
         self.assertEqual(
             report["flavor_suggestions"][0]["new_flavor_linter_names"],
-            ["PYTHON_FLAKE8"],
+            ["PYTHON_FLAKE8", "JAVASCRIPT_ES"],
         )

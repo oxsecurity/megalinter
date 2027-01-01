@@ -300,7 +300,9 @@ def build_custom_flavor_suggestion(master):
         return None
     # The generator of custom flavors rejects the keys of plugin linters
     linters = ",".join(
-        linter.name for linter in master.active_linters if linter.is_plugin is False
+        linter.name
+        for linter in [*master.active_linters, *master.missing_flavor_linters]
+        if linter.is_plugin is False
     )
     if not linters:
         return None

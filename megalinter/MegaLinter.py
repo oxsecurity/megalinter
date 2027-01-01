@@ -198,6 +198,7 @@ class Megalinter:
         self.reporters = []
         self.linters: list[Linter] = []
         self.active_linters: list[Linter] = []
+        self.missing_flavor_linters: list[Linter] = []
         self.all_diff_files = []
         self.found_files_count = 0
         self.kept_files = []
@@ -314,7 +315,15 @@ class Megalinter:
             )
             is False
         ):
-            # Remove linters that are not existing in the flavor
+            # Remove linters that are not existing in the flavor, but remember them:
+            # a custom flavor for this project must contain them. Repository linters are
+            # left out of flavors on purpose, and missing them gives no warning either
+            self.missing_flavor_linters = [
+                linter
+                for linter in self.active_linters
+                if linter.is_active is False
+                and not flavor_factory.are_all_repository_linters([linter.name])
+            ]
             self.active_linters = [
                 linter for linter in self.active_linters if linter.is_active is True
             ]
@@ -437,7 +446,7 @@ class Megalinter:
             and self.native_mode is not True
         ):
             self.flavor_suggestions = flavor_factory.get_megalinter_flavor_suggestions(
-                self.active_linters
+                self.active_linters, self.missing_flavor_linters
             )
 
         self.native_suggestion = build_native_suggestion(

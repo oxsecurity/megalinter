@@ -130,7 +130,7 @@ def check_active_linters_match_flavor(active_linters, request_id):
 
 
 # Compare active linters with available flavors to make suggestions to improve CI performances
-def get_megalinter_flavor_suggestions(active_linters):
+def get_megalinter_flavor_suggestions(active_linters, missing_flavor_linters=()):
     all_flavors = get_all_flavors()
     matching_flavors = []
     current_flavor = get_image_flavor()
@@ -169,7 +169,7 @@ def get_megalinter_flavor_suggestions(active_linters):
     # A list, not a lazy iterator: the JSON reporter serializes it after removing linter fields
     new_flavor_linters_names = [
         linter.name
-        for linter in active_linters
+        for linter in [*active_linters, *missing_flavor_linters]
         if linter.ignore_for_flavor_suggestions is False
     ]
     results += [{"new_flavor_linter_names": new_flavor_linters_names}]
