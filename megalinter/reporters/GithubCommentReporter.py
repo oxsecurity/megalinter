@@ -173,13 +173,15 @@ class GithubCommentReporter(Reporter):
                         f"[GitHub Comment Reporter] Posted summary as comment on {github_repo} #PR{pr.number}"
                     )
                 except github.GithubException as e:
-                    logging.warning(
-                        f"[GitHub Comment Reporter] Unable to post pull request comment: {str(e)}.\n"
-                        "To enable this function, please add permissions in your Github Actions Workflow:\n"
-                        "permissions:\n"
-                        "  issues: write\n"
-                        "  pull-requests: write"
-                    )
+                    message = f"[GitHub Comment Reporter] Unable to post pull request comment: {str(e)}."
+                    if "rate limit" not in str(e).lower():
+                        message += (
+                            "\nTo enable this function, please add permissions in your Github Actions Workflow:\n"
+                            "permissions:\n"
+                            "  issues: write\n"
+                            "  pull-requests: write"
+                        )
+                    logging.warning(message)
                 except Exception as e:
                     logging.warning(
                         f"[GitHub Comment Reporter] Error while posting comment: \n{str(e)}"

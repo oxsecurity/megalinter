@@ -819,6 +819,7 @@ def build_github_retry():
         total=3,
         backoff_factor=1,
         status_forcelist=[500, 502, 503, 504],
+        allowed_methods=Retry.DEFAULT_ALLOWED_METHODS | {"POST", "PATCH"},
         respect_retry_after_header=False,
         raise_on_status=False,
     )
