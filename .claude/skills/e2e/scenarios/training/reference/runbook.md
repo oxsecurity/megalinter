@@ -120,13 +120,13 @@ A lab ends only when the three passes and the check are done. Record the result 
 `agent-run.sh` runs the headless mode of the chosen agent, in `$RUN/megalinter-training`, with the prompt
 on standard input or as an argument, a timeout, and the log written to `$REPORT_DIR`:
 
-| Agent       | Headless command used                                | Notes                                                      |
-|:------------|:-----------------------------------------------------|:-----------------------------------------------------------|
-| Claude Code | `claude -p "<prompt>" --permission-mode acceptEdits` | Plugin `megalinter@megalinter` must be installed (Lab 1.1) |
-| Codex       | `codex exec "<prompt>"`                              | Skills via the committed `.agents` layout or the plugin    |
-| Gemini CLI  | `gemini -p "<prompt>"`                               | Extension installed from the repository URL                |
-| Copilot CLI | `copilot -p "<prompt>"`                              | Plugin marketplace add, then install                       |
-| Cursor      | not headless: walked at F1/F2                        | Report as not covered with an agent run                    |
+| Agent       | Headless command used                         | Notes                                                      |
+|:------------|:----------------------------------------------|:-----------------------------------------------------------|
+| Claude Code | `claude -p "<prompt>" --permission-mode auto` | Plugin `megalinter@megalinter` must be installed (Lab 1.1) |
+| Codex       | `codex exec "<prompt>"`                       | Skills via the committed `.agents` layout or the plugin    |
+| Gemini CLI  | `gemini -p "<prompt>"`                        | Extension installed from the repository URL                |
+| Copilot CLI | `copilot -p "<prompt>"`                       | Plugin marketplace add, then install                       |
+| Cursor      | not headless: walked at F1/F2                 | Report as not covered with an agent run                    |
 
 Rules:
 
