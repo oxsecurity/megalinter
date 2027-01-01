@@ -35562,7 +35562,7 @@
     },
     "SHOW_STAR_MESSAGE": {
       "default": true,
-      "description": "Displays in reports and at the end of the console log an invitation to star the MegaLinter repository. Set to false to hide it",
+      "description": "Displays in reports and in the console log summary an invitation to star the MegaLinter repository. Set to false to hide it",
       "title": "Star invitation",
       "type": "boolean",
       "x-category": "GENERAL",

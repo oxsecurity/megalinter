@@ -354,13 +354,13 @@ def build_star_message(master, markdown=False):
     errors = sum(
         linter.total_number_errors for linter in linters if linter.number_errors > 0
     )
-    # Several linters can fix the same file
-    fixed_files = {
-        result["file"]
-        for linter in linters
-        for result in linter.files_lint_results
-        if result["fixed"] is True
-    }
+    # Files changed during this run: the "fixed" results of the linters also hold the files
+    # with changes not committed before it, and miss the fixes of the project lint mode
+    fixed_files = (
+        master.updated_sources_files
+        if any(linter.try_fix is True for linter in linters)
+        else []
+    )
     if errors > 0:
         result = f"MegaLinter caught {errors} {'error' if errors == 1 else 'errors'} for you."
     elif fixed_files:

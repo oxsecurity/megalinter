@@ -57,7 +57,6 @@ class FakeLinter:
         self.cli_lint_mode = "list_of_files"
         self.files = []
         self.number_fixed = 0
-        self.files_lint_results = []
         self.try_fix = False
         self.elapsed_time_s = 1.0
         self.is_active = True
@@ -182,18 +181,27 @@ class StarMessageTest(unittest.TestCase):
         )
 
     def test_files_fixed(self):
+        self.master.updated_sources_files = ["a.py"]
+        # Without any linter applying fixes, MegaLinter fixed nothing
+        self.assertIn(
+            "**1 linter just checked your code.**", self.message(FakeLinter())
+        )
+        # A project mode linter has no result by file
         fixer = FakeLinter()
-        fixer.files_lint_results = [
-            {"file": "a.py", "fixed": True},
-            {"file": "b.py", "fixed": False},
-        ]
-        # The same file fixed by two linters is counted once
+        fixer.cli_lint_mode = "project"
+        fixer.try_fix = True
         self.assertIn(
             "**MegaLinter fixed 1 file for you.**", self.message(fixer, fixer)
         )
+        # Files reported as fixed, but that did not change during the run
+        self.master.updated_sources_files = []
+        fixer.number_fixed = 3
+        self.assertIn("**1 linter just checked your code.**", self.message(fixer))
 
     def test_nothing_found(self):
-        self.assertIn("**1 linter just checked your code.**", self.message(FakeLinter()))
+        self.assertIn(
+            "**1 linter just checked your code.**", self.message(FakeLinter())
+        )
         self.assertIn(
             "**2 linters just checked your code.**",
             self.message(FakeLinter(), FakeLinter()),
@@ -220,9 +228,7 @@ class StarMessageTest(unittest.TestCase):
         reporter = Reporter({"master": master, "report_folder": ""})
         link = "(https://github.com/oxsecurity/megalinter)"
         for summary_type in ("table", "sections", "table-sections", "sections-table"):
-            config.set(
-                self.request_id, "REPORTERS_MARKDOWN_SUMMARY_TYPE", summary_type
-            )
+            config.set(self.request_id, "REPORTERS_MARKDOWN_SUMMARY_TYPE", summary_type)
             for enabled, expected in (("true", 1), ("false", 0)):
                 with self.subTest(summary_type=summary_type, enabled=enabled):
                     config.set(self.request_id, "SHOW_STAR_MESSAGE", enabled)
