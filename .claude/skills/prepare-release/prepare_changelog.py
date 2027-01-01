@@ -191,8 +191,9 @@ def cmd_apply(args):
                     continue
                 if line.strip() == "":
                     # A table is rendered only with an empty line before and after it
-                    around = content[max(j - 1, 0) : j + 2]
-                    if any(is_table_row(near) for near in around):
+                    before = content[j - 1] if j > 0 else ""
+                    after = content[j + 1] if j + 1 < len(content) else ""
+                    if is_table_row(before) or is_table_row(after):
                         released.append("")
                     continue
                 cid = ids.get((name, j))
