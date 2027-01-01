@@ -177,6 +177,8 @@ In `file` and `list_of_files` modes, MegaLinter gives the linter the files selec
 | `file_names_regex: ["Dockerfile.*"]` | The files whose name matches, in addition to the ones of the extensions |
 | `lint_all_other_linters_files: true` | The files of the other active linters, so none when the plugin is alone |
 
+With `"*"`, cspell checks every file too, as it checks the files of all the other linters: it can then find unknown words in files it did not check before.
+
 `lint_all_files: true` selects **no file**. It keeps the linter active without any file, which is only useful in `project` mode, where the tool finds the files itself. In the other modes, the linter would check nothing and the run would be green.
 
 In `project` mode, set `lint_all_files: true` or one of the properties of the table: without any of them, the linter never runs.

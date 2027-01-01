@@ -375,6 +375,23 @@ Add each one as it is found, with the date.
 - **2026-12-28, a real fork and a standalone copy do not behave the same.** On a fork, the checks of a commit pushed
   by MegaLinter wait for an approval (`action_required`). On a copy they do not exist. Make at least one of two walks
   on a real fork
+- **2026-12-31, a headless walk needs its own learner profile too.** `agent-run.sh` used the Claude configuration of the
+  maintainer: its instructions, its memory and its npm token. It now uses the profile of `vscode.ps1`
+  (`megalinter-e2e-claude`), removes the variables of the calling session, denies `docker` and `podman`, and runs in
+  permission mode `auto` (`E2E_PERMISSION_MODE` to change it)
+- **2026-12-31, send a conditional step only when its condition is true.** A script sent step 2 of Lab 2.7 ("make
+  MegaLinter commit its fixes") while the fixes were on: the agent looked for something to change, and removed the
+  guard that keeps fix commits out of a failed run. Read "skip this step" before each prompt
+- **2026-12-31, the approval of Labs 2.8 and 3.9 without VS Code** needs a real terminal: a pseudo terminal (`pywinpty`
+  on Windows, `pty` elsewhere) works, after the agreement of the user. Read what it lists before the answer, and
+  check `~/.megalinter/approved-repositories.json` after the `--revoke-repo` of the end
+- **2026-12-31, the image of the flavor without a browser.** The package of an older walk refuses the push, and only the
+  user can change its settings. When the user is away, rename the new flavor repository: its image gets a new package.
+  Then run the audit from a copy of the course, with this name in `training-universe.json`, and log the deviation
+- **2026-12-31, two labs at the same time.** From Lab 3.4, the legacy repository (Lab 3.8) can be walked while the
+  labs of Patchwork go on, with one agent session for each. Lab 3.9 needs the flavor of Lab 3.6
+- **2026-12-31, test a corrected prompt in a copy.** Clone the practice repository at the commit where the step starts,
+  with a local bare repository as `origin`: the agent can not reach GitHub, and the walk goes on meanwhile
 - **2026-12-28, answers without a prompt block are easy to forget.** The step 2 of Lab 2.4 gives its answers in a
   list, not in a block to copy. Read each step before you send its prompts
 - **2026-12-28, the REST quota of GitHub (5,000 requests per hour) is shared** by every session, sub-agent and check of
