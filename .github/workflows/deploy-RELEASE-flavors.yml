@@ -16,8 +16,8 @@
 name: "Build & Deploy - RELEASE - Flavors"
 on:
   release:
-    # Want to run the automation when a release is created
-    types: ["created"]
+    # Not "created": GitHub does not send it for a release first saved as a draft
+    types: ["published"]
 
 ###############
 # Set the Job #
