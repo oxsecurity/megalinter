@@ -80,6 +80,8 @@ jobs:
     needs: native_locks
     # Set the agent to run on
     runs-on: ubuntu-latest
+    environment:
+      name: release
     permissions:
       actions: write
       packages: write
@@ -179,6 +181,8 @@ jobs:
     needs: native_locks
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
+    environment:
+      name: release
     permissions:
       actions: write
       packages: write
@@ -248,6 +252,8 @@ jobs:
 
   merge-custom-flavor-builder:
     runs-on: ubuntu-latest
+    environment:
+      name: release
 
     permissions:
       contents: read

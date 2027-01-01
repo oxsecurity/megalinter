@@ -85,7 +85,7 @@ jobs:
       # Require writing security events to upload SARIF file to security tab
       security-events: write
     environment:
-      name: beta
+      name: release
     strategy:
       fail-fast: false
       matrix:
@@ -285,7 +285,7 @@ jobs:
       contents: read
       packages: write
     environment:
-      name: beta
+      name: release
     strategy:
       fail-fast: false
       matrix:
