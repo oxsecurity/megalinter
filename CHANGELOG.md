@@ -322,6 +322,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Trivy database** is cached once a day, freeing 8.4 GB of Actions cache
   - **BETA flavors** are built per platform, amd64 and arm64, and never published with a platform missing
+  - **BETA and DEV linters** are built by one job matrix per platform: together, they exceeded the limit of 256 jobs of GitHub, and no beta image was built
   - **Native mode**: new workflows to test it and the git hooks on 5 platforms, generate and check the locks, publish to PyPI and benchmark
   - **Renovate**: 14-day release cooldown (security fixes excepted, `skip-release-cooldown` to bypass), no more automerge, and Alpine versions read from the Alpine index
   - **Docker builds** stop at the first failed tool download, and retry the scalafix install

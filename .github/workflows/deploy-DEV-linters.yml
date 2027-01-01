@@ -30,7 +30,8 @@ jobs:
     name: Get Linters Matrix
     runs-on: ubuntu-latest
     outputs:
-      jobs: ${{ steps.set-matrix.outputs.jobs }}
+      jobs_amd64: ${{ steps.set-matrix.outputs.jobs_amd64 }}
+      jobs_arm64: ${{ steps.set-matrix.outputs.jobs_arm64 }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -61,7 +62,9 @@ jobs:
           export COMMIT_MESSAGE
           CHANGED_FILES_FILE="${RUNNER_TEMP}/changed-files.txt" python3 .automation/select_linters_matrix.py
 
-  build:
+  # One build job per platform: GitHub refuses a matrix of more than 256 jobs,
+  # and all the linters of both platforms together exceed it
+  build-amd64:
     # Name the Job
     name: DEV/Linters
     # Set the agent to run on
@@ -73,9 +76,10 @@ jobs:
       security-events: write
     strategy:
       fail-fast: false
-      max-parallel: 18
+      # 18 jobs at the same time for both platforms together
+      max-parallel: ${{ needs.get-linters-matrix.outputs.jobs_arm64 == '[]' && 18 || 9 }}
       matrix:
-        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs) }}
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_amd64) }}
     # Only run this on the main repo
     if: |
       (
@@ -84,12 +88,12 @@ jobs:
       )
       && !contains(github.event.head_commit.message, 'skip deploy')
       && !contains(github.event.head_commit.message, 'skip linters')
-      && needs.get-linters-matrix.outputs.jobs != '[]'
+      && needs.get-linters-matrix.outputs.jobs_amd64 != '[]'
 
     ##################
     # Load all steps #
     ##################
-    steps:
+    steps: &build-steps
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -212,3 +216,27 @@ jobs:
       #   with:
       #     scan-args: |-
       #       --docker ${{ fromJson(steps.meta.outputs.json).tags[0] }}
+
+  build-arm64:
+    name: DEV/Linters
+    runs-on: ${{ matrix.runner }}
+    needs: get-linters-matrix
+    permissions:
+      contents: read
+      # Require writing security events to upload SARIF file to security tab
+      security-events: write
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_arm64) }}
+    # Only run this on the main repo
+    if: |
+      (
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.repository == 'oxsecurity/megalinter')
+      )
+      && !contains(github.event.head_commit.message, 'skip deploy')
+      && !contains(github.event.head_commit.message, 'skip linters')
+      && needs.get-linters-matrix.outputs.jobs_arm64 != '[]'
+    steps: *build-steps

@@ -57,7 +57,8 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.BETA_LINTERS_ENABLED != 'false' }}
     runs-on: ubuntu-latest
     outputs:
-      jobs: ${{ steps.set-matrix.outputs.jobs }}
+      jobs_amd64: ${{ steps.set-matrix.outputs.jobs_amd64 }}
+      jobs_arm64: ${{ steps.set-matrix.outputs.jobs_arm64 }}
       linters: ${{ steps.set-matrix.outputs.linters }}
     steps:
       - name: Checkout Code
@@ -69,13 +70,15 @@ jobs:
         run: |
           amd_jobs=$(jq -c '[.["linux/amd64"][] | {linter: ., platform: "linux/amd64", runner: "ubuntu-latest"}]' .automation/generated/linters_matrix.json)
           arm_jobs=$(jq -c '[.["linux/arm64"][] | {linter: ., platform: "linux/arm64", runner: "ubuntu-24.04-arm"}]' .automation/generated/linters_matrix.json)
-          jobs=$(jq -cn --argjson amd "${amd_jobs}" --argjson arm "${arm_jobs}" '$amd + $arm')
-          echo "jobs=${jobs}" >> "${GITHUB_OUTPUT}"
+          echo "jobs_amd64=${amd_jobs}" >> "${GITHUB_OUTPUT}"
+          echo "jobs_arm64=${arm_jobs}" >> "${GITHUB_OUTPUT}"
           # Unique list of linters across platforms, used by the manifest-merge job
           linters=$(jq -c '([.["linux/amd64"][]] + [.["linux/arm64"][]]) | unique' .automation/generated/linters_matrix.json)
           echo "linters=${linters}" >> "${GITHUB_OUTPUT}"
 
-  build:
+  # One build job per platform: GitHub refuses a matrix of more than 256 jobs,
+  # and the linters of both platforms together exceed it
+  build-amd64:
     name: BETA/Linters
     runs-on: ${{ matrix.runner }}
     needs: get-linters-matrix
@@ -89,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs) }}
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_amd64) }}
     # Only run this on the main repo
     if: >-
       (
@@ -101,7 +104,7 @@ jobs:
     ##################
     # Load all steps #
     ##################
-    steps:
+    steps: &build-steps
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -263,23 +266,50 @@ jobs:
       #     scan-args: |-
       #       --docker ${{ fromJson(steps.meta.outputs.json).tags[0]}}
 
+  build-arm64:
+    name: BETA/Linters
+    runs-on: ${{ matrix.runner }}
+    needs: get-linters-matrix
+    permissions:
+      actions: write
+      packages: write
+      # Require writing security events to upload SARIF file to security tab
+      security-events: write
+    environment:
+      name: beta
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_arm64) }}
+    # Only run this on the main repo
+    if: >-
+      (
+           github.repository == 'oxsecurity/megalinter'
+        && !contains(github.event.head_commit.message, 'skip deploy')
+        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
+        && (github.event_name == 'workflow_dispatch' || vars.BETA_LINTERS_ENABLED != 'false')
+      )
+    steps: *build-steps
+
   # Assemble a multi-arch manifest list per linter from the per-platform digests
-  # pushed by the build job, then publish it under the :beta (and dated) tags.
+  # pushed by the build jobs, then publish it under the :beta (and dated) tags.
   merge:
     name: BETA/Linters Merge
     runs-on: ubuntu-latest
     needs:
       - get-linters-matrix
-      - build
+      - build-amd64
+      - build-arm64
     # get-linters-matrix must have succeeded: when it is skipped (BETA linters
     # disabled), its outputs are empty and `fromJson` below would abort the run.
-    # build must not be skipped either, otherwise there is no digest to merge.
+    # The builds must not be skipped either, otherwise there is no digest to merge.
     if: >-
       (
            !cancelled()
         && github.repository == 'oxsecurity/megalinter'
         && needs.get-linters-matrix.result == 'success'
-        && needs.build.result != 'skipped'
+        && needs.build-amd64.result != 'skipped'
+        && needs.build-arm64.result != 'skipped'
       )
     permissions:
       contents: read
@@ -333,7 +363,7 @@ jobs:
           # Without this guard the glob below stays literal and imagetools
           # fails on an "*" reference instead of saying what actually happened.
           if [ ${#digests[@]} -eq 0 ]; then
-            echo "::error::No tested image digest was published for ${MATRIX_LINTER}: every platform build failed its test cases or vulnerability scan. The previously published manifest is left untouched."
+            echo "::error::No tested image digest was published for ${MATRIX_LINTER}: its BETA/Linters jobs failed (build, test cases or vulnerability scan), or never started. The previously published manifest is left untouched."
             exit 1
           fi
           # shellcheck disable=SC2046
