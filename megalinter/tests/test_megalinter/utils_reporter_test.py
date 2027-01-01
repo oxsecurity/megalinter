@@ -70,6 +70,21 @@ class FakeReporter:
     master = FakeMaster()
 
 
+def fake_master(request_id):
+    return SimpleNamespace(
+        request_id=request_id,
+        return_code=0,
+        status="success",
+        result_message="",
+        validate_all_code_base=True,
+        flavor_suggestions=None,
+        native_suggestion=None,
+        linters=[FakeLinter()],
+        show_elapsed_time=False,
+        user_notifications={},
+    )
+
+
 class MarkdownSummaryTest(unittest.TestCase):
     maxDiff = None
 
@@ -84,18 +99,7 @@ class MarkdownSummaryTest(unittest.TestCase):
                 ML_DOC_URL_DESCRIPTORS_ROOT="https://megalinter.io/latest/descriptors",
             )
         )
-        self.master = SimpleNamespace(
-            request_id=self.request_id,
-            return_code=0,
-            status="success",
-            result_message="",
-            validate_all_code_base=True,
-            flavor_suggestions=None,
-            native_suggestion=None,
-            linters=[FakeLinter()],
-            show_elapsed_time=False,
-            user_notifications={},
-        )
+        self.master = fake_master(self.request_id)
         self.reporter = Reporter({"master": self.master, "report_folder": ""})
 
     def test_heading(self):
@@ -213,18 +217,7 @@ class StarMessageTest(unittest.TestCase):
         self.assertIsNone(self.message(FakeLinter()))
 
     def test_one_invitation_by_summary(self):
-        master = SimpleNamespace(
-            request_id=self.request_id,
-            return_code=0,
-            status="success",
-            result_message="",
-            validate_all_code_base=True,
-            flavor_suggestions=None,
-            native_suggestion=None,
-            linters=[FakeLinter()],
-            show_elapsed_time=False,
-            user_notifications={},
-        )
+        master = fake_master(self.request_id)
         reporter = Reporter({"master": master, "report_folder": ""})
         link = "(https://github.com/oxsecurity/megalinter)"
         for summary_type in ("table", "sections", "table-sections", "sections-table"):
