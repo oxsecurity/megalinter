@@ -306,7 +306,18 @@ def build_custom_flavor_suggestion(master):
     )
     if not linters:
         return None
+    # A flavor can lack linters on purpose: name the added ones, so that the reader
+    # can remove them, and do not promise a faster run with more linters
+    missing_linters = ", ".join(
+        f"`{linter.name}`" for linter in master.missing_flavor_linters
+    )
     return {
+        "missing_linters_notice": (
+            f"The list includes linters missing from your current flavor: {missing_linters}. "
+            "Remove the ones you do not want."
+            if missing_linters
+            else None
+        ),
         "agent_prompt": f"Create a MegaLinter custom flavor with these linters: {linters}",
         "command": f"npx mega-linter-runner@{ML_VERSION} --custom-flavor-setup "
         f"--custom-flavor-linters {linters}",
@@ -363,12 +374,18 @@ def _build_markdown_flavor_blocks(reporter_self):
 
     custom_flavor = build_custom_flavor_suggestion(master)
     if custom_flavor is not None:
+        missing_linters_notice = custom_flavor["missing_linters_notice"]
         blocks.append(
             _build_collapsible_block(
                 reporter_self,
-                "Run faster with a custom flavor",
+                (
+                    "Run all the linters you need with a custom flavor"
+                    if missing_linters_notice
+                    else "Run faster with a custom flavor"
+                ),
                 ": a Docker image with only your linters",
                 [
+                    *([missing_linters_notice, ""] if missing_linters_notice else []),
                     "With the [MegaLinter agent plugin]"
                     f"({custom_flavor['agent_plugin_documentation']}), ask your coding agent:",
                     "",

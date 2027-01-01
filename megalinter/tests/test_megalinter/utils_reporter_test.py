@@ -197,6 +197,18 @@ class MarkdownSummaryTest(unittest.TestCase):
                 self.assertTrue(
                     suggestion[field].endswith(" PYTHON_RUFF,JAVASCRIPT_ES")
                 )
+        # More linters than in the current image: named, and no promise of a faster run
+        notice = "missing from your current flavor: `JAVASCRIPT_ES`."
+        summary = build_markdown_summary(self.reporter)
+        self.assertIn(notice, summary)
+        self.assertNotIn("Run faster with a custom flavor", summary)
+        self.master.reporters = []
+        reporter = ConsoleReporter({"master": self.master, "report_folder": ""})
+        with self.assertLogs(level="INFO") as logs:
+            reporter.produce_report()
+        output = "\n".join(logs.output)
+        self.assertIn(notice, output)
+        self.assertNotIn("improve runtime performances", output)
 
     def test_advice_without_html_details(self):
         self.set_suggestions()

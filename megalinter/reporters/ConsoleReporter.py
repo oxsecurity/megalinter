@@ -141,12 +141,22 @@ class ConsoleReporter(Reporter):
             custom_flavor = build_custom_flavor_suggestion(self.master)
             custom_flavor_message = None
             if custom_flavor is not None:
+                missing_linters_notice = custom_flavor["missing_linters_notice"]
                 custom_flavor_message = (
                     blue(
                         "Your project could benefit from a custom flavor, "
-                        + "which would allow you to run only the linters you need, "
-                        + "and thus improve runtime performances. "
+                        + "which would allow you to run only the linters you need"
+                        + (
+                            ". "
+                            if missing_linters_notice
+                            else ", and thus improve runtime performances. "
+                        )
                         + "(Skip this info by defining `FLAVOR_SUGGESTIONS: false`)\n"
+                    )
+                    + (
+                        f"- {missing_linters_notice}\n"
+                        if missing_linters_notice
+                        else ""
                     )
                     + f"- Documentation: {custom_flavor['documentation']}\n"
                     + "- With a coding agent: install the MegaLinter agent plugin "
