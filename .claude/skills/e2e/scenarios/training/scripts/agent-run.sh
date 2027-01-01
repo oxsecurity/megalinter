@@ -22,7 +22,9 @@ cd "$cwd" || {
 # What a learner approves when the agent asks: the commands the labs name (git, gh, npx, the runner) and
 # what native mode runs (uv, uvx, node). Any other denial is logged and is a finding about the lab
 learner_tools=("Bash(git:*)" "Bash(gh:*)" "Bash(npx:*)" "Bash(node:*)" "Bash(uv:*)" "Bash(uvx:*)"
-  "Bash(mega-linter-runner:*)" "Bash(cd:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(mkdir:*)" "Skill" "Read" "Glob" "Grep")
+  "Bash(mega-linter-runner:*)" "Bash(cd:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(mkdir:*)" "Skill" "Read" "Glob" "Grep"
+  # Claude Code starts in Manual mode when auto is not available: the edits in the clone stay allowed
+  "Edit(./**)")
 # Claude Code on Windows also has a PowerShell tool, and often prefers it to Bash: same commands, its own rules
 for tool in git gh npx node uv uvx mega-linter-runner cd ls cat mkdir Set-Location Get-ChildItem Get-Content; do
   learner_tools+=("PowerShell($tool:*)")
@@ -52,22 +54,38 @@ resume=()
 
 # The learner's Claude configuration (the one of vscode.ps1): the maintainer's memory, skills and CLAUDE.md stay
 # out of the walk. Its npm configuration holds no token, and Docker never runs on this computer
-if [ -n "${LOCALAPPDATA:-}" ]; then
+if [ -n "${E2E_CLAUDE_PROFILE:-}" ]; then
+  learner_config="$E2E_CLAUDE_PROFILE"
+elif [ -n "${LOCALAPPDATA:-}" ]; then
   learner_config="$(cygpath -m "$LOCALAPPDATA")/megalinter-e2e-claude"
 else
   learner_config="$HOME/.local/share/megalinter-e2e-claude"
 fi
-learner_env=(-u MEGALINTER_HOME -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT -u CLAUDE_CODE_SESSION_ID -u ANTHROPIC_API_KEY)
-if [ -d "$learner_config" ]; then
-  learner_env+=("CLAUDE_CONFIG_DIR=$learner_config")
-  [ -f "$learner_config/npmrc" ] && learner_env+=("NPM_CONFIG_USERCONFIG=$learner_config/npmrc")
+if [ "$agent" = "claude" ] && [ ! -d "$learner_config" ]; then
+  echo "no learner Claude configuration $learner_config: ask the user to run 'claude auth login' with CLAUDE_CONFIG_DIR set to this folder"
+  exit 1
 fi
-learner_settings='{"attribution":{"commit":"","pr":""},"permissions":{"deny":["Bash(docker:*)","Bash(docker-compose:*)","Bash(podman:*)","PowerShell(docker:*)","PowerShell(podman:*)"]}}'
+# The npm configuration of the maintainer without its credentials, with the filter of vscode.ps1
+learner_npmrc="$(dirname "$RUN")/learner-npmrc"
+mkdir -p "$(dirname "$RUN")"
+grep -viE '^[[:space:]]*//|_auth|_password|username|email|token' "$HOME/.npmrc" >"$learner_npmrc" 2>/dev/null
+# Every variable of the calling Claude session is removed, as vscode.ps1 does
+learner_env=(-u MEGALINTER_HOME)
+while IFS= read -r name; do
+  case "$name" in
+  CLAUDE_ENV_FILE) ;;
+  CLAUDE* | ANTHROPIC_*) learner_env+=(-u "$name") ;;
+  esac
+done < <(compgen -e)
+# No container engine answers there: the runner starts docker itself, which the deny rules below do not see
+learner_env+=("CLAUDE_CONFIG_DIR=$learner_config" "NPM_CONFIG_USERCONFIG=$learner_npmrc"
+  "DOCKER_HOST=tcp://127.0.0.1:1" "CONTAINER_HOST=tcp://127.0.0.1:1")
+learner_settings='{"attribution":{"commit":"","pr":""},"permissions":{"deny":["Bash(docker:*)","Bash(docker-compose:*)","Bash(podman:*)","PowerShell(docker:*)","PowerShell(docker-compose:*)","PowerShell(podman:*)"]}}'
 
 case "$agent" in
 # Learner fidelity: only the MegaLinter plugin (E2E_PLUGIN_DIR, a clone of oxsecurity/megalinter main, as
 # /plugin install gives it), never the maintainer's user plugins and settings (--setting-sources)
-claude) cmd=(claude -p "$prompt" "${resume[@]}" --model "$E2E_AGENT_MODEL" --permission-mode "${E2E_PERMISSION_MODE:-auto}"
+claude) cmd=(claude -p "$prompt" ${resume[@]+"${resume[@]}"} --model "$E2E_AGENT_MODEL" --permission-mode "${E2E_PERMISSION_MODE:-auto}"
   --setting-sources "project,local" --settings "$learner_settings"
   --plugin-dir "$E2E_PLUGIN_DIR" --output-format stream-json --verbose --allowedTools "${learner_tools[@]}") ;;
 # Headless modes refuse edits and commands unless told otherwise (codex exec: read-only sandbox,
