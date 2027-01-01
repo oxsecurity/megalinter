@@ -19,7 +19,8 @@
     "mega-linter-runner": "lib/index.js"
   },
   "scripts": {
-    "test": "mocha \"test/**/*.test.js\""
+    "test": "mocha \"test/**/*.test.js\"",
+    "update-samples": "mocha test/install-generator.test.js --grep \"published workflow\""
   },
   "keywords": [
     "mega-linter",
