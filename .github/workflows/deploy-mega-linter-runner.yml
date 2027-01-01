@@ -74,7 +74,7 @@ jobs:
           TIMESTAMP=$(date '+%Y%m%d%H%M')
           npm version prerelease --preid="${PREID}${TIMESTAMP}"
 
-      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on npmjs.com
+      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on the npm website
       - name: Stage on npm
         working-directory: ${{ env.PACKAGE_DIR }}
         env:
@@ -105,5 +105,5 @@ jobs:
             echo "Attempt ${attempt}/60: ${NAME}@${VERSION} not available yet (dist-tag ${DIST_TAG}: ${TAGGED:-none})"
             sleep 30
           done
-          echo "::error::${NAME}@${VERSION} is still not available on npm after 30 minutes: approve it in Staged Packages on npmjs.com if nobody did"
+          echo "::error::${NAME}@${VERSION} is still not available on npm after 30 minutes: approve it in Staged Packages on the npm website if nobody did"
           exit 1
