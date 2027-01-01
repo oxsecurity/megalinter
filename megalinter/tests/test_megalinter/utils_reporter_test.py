@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from megalinter import Reporter, config, utilstest
+from megalinter.reporters.ConsoleReporter import ConsoleReporter
 from megalinter.utils_reporter import (
     _build_missing_output_message,
     _build_table_content,
@@ -18,6 +19,7 @@ from megalinter.utils_reporter import (
     build_markdown_summary,
     build_markdown_summary_header,
     build_native_suggestion,
+    build_star_message,
     get_linter_doc_url,
     get_linter_status_icon,
     get_linter_summary_data,
@@ -55,6 +57,7 @@ class FakeLinter:
         self.cli_lint_mode = "list_of_files"
         self.files = []
         self.number_fixed = 0
+        self.files_lint_results = []
         self.try_fix = False
         self.elapsed_time_s = 1.0
         self.is_active = True
@@ -158,6 +161,102 @@ class MarkdownSummaryTest(unittest.TestCase):
         self.assertIsNotNone(build_native_suggestion(self.request_id, False))
         config.set(self.request_id, "NATIVE_SUGGESTIONS", "false")
         self.assertIsNone(build_native_suggestion(self.request_id, False))
+
+
+class StarMessageTest(unittest.TestCase):
+    def setUp(self):
+        self.request_id = str(uuid.uuid4())
+        config.set_config(self.request_id, {})
+        self.addCleanup(config.RUN_CONFIGS.pop, self.request_id)
+        self.master = SimpleNamespace(request_id=self.request_id, linters=[])
+
+    def message(self, *linters):
+        self.master.linters = list(linters)
+        return build_star_message(self.master, markdown=True)
+
+    def test_errors_caught(self):
+        failed = FakeLinter(number_errors=1, total_number_errors=1)
+        self.assertIn("**MegaLinter caught 1 error for you.**", self.message(failed))
+        self.assertIn(
+            "**MegaLinter caught 2 errors for you.**", self.message(failed, failed)
+        )
+
+    def test_files_fixed(self):
+        fixer = FakeLinter()
+        fixer.files_lint_results = [
+            {"file": "a.py", "fixed": True},
+            {"file": "b.py", "fixed": False},
+        ]
+        # The same file fixed by two linters is counted once
+        self.assertIn(
+            "**MegaLinter fixed 1 file for you.**", self.message(fixer, fixer)
+        )
+
+    def test_nothing_found(self):
+        self.assertIn("**1 linter just checked your code.**", self.message(FakeLinter()))
+        self.assertIn(
+            "**2 linters just checked your code.**",
+            self.message(FakeLinter(), FakeLinter()),
+        )
+        self.assertIsNone(self.message())
+
+    def test_disabled(self):
+        config.set(self.request_id, "SHOW_STAR_MESSAGE", "false")
+        self.assertIsNone(self.message(FakeLinter()))
+
+    def test_one_invitation_by_summary(self):
+        master = SimpleNamespace(
+            request_id=self.request_id,
+            return_code=0,
+            status="success",
+            result_message="",
+            validate_all_code_base=True,
+            flavor_suggestions=None,
+            native_suggestion=None,
+            linters=[FakeLinter()],
+            show_elapsed_time=False,
+            user_notifications={},
+        )
+        reporter = Reporter({"master": master, "report_folder": ""})
+        link = "(https://github.com/oxsecurity/megalinter)"
+        for summary_type in ("table", "sections", "table-sections", "sections-table"):
+            config.set(
+                self.request_id, "REPORTERS_MARKDOWN_SUMMARY_TYPE", summary_type
+            )
+            for enabled, expected in (("true", 1), ("false", 0)):
+                with self.subTest(summary_type=summary_type, enabled=enabled):
+                    config.set(self.request_id, "SHOW_STAR_MESSAGE", enabled)
+                    summary = build_markdown_summary(reporter)
+                    self.assertEqual(expected, summary.count(link))
+                    self.assertIn("ox.security", summary)
+
+    def test_console(self):
+        master = SimpleNamespace(
+            request_id=self.request_id,
+            linters=[FakeLinter()],
+            reporters=[],
+            flavor_suggestions=None,
+            native_suggestion=None,
+            show_elapsed_time=False,
+            user_notifications={},
+        )
+        reporter = ConsoleReporter({"master": master, "report_folder": ""})
+        for enabled, expected in (("true", 1), ("false", 0)):
+            with self.subTest(enabled=enabled):
+                config.set(self.request_id, "SHOW_STAR_MESSAGE", enabled)
+                with self.assertLogs(level="INFO") as logs:
+                    reporter.produce_report()
+                self.assertEqual(
+                    expected, sum("Star it on GitHub" in line for line in logs.output)
+                )
+        # Git hooks only display warnings
+        config.set(self.request_id, "SHOW_STAR_MESSAGE", "true")
+        with self.assertLogs(level="INFO") as logs:
+            reporter.produce_report()
+        self.assertEqual(
+            ["INFO"],
+            [r.levelname for r in logs.records if "Star it" in r.getMessage()],
+        )
 
 
 class utils_reporter_test(unittest.TestCase):

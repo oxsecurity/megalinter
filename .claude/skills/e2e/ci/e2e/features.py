@@ -106,6 +106,11 @@ def default_run(context):
         if not any(re.search(pattern, name) for name in names)
     ]
     context.check("REPORT-FILES", not missing, f"missing: {missing} in {names[:40]}")
+    # WARN: versions older than SHOW_STAR_MESSAGE have no invitation in the log
+    invitations = result.log.count("Star it on GitHub")
+    context.check(
+        "STAR-MESSAGE", invitations == 1, f"{invitations} in the log, expected 1", WARN
+    )
     check_sarif(context, read_file(reports, "megalinter-report.sarif"))
 
 
@@ -161,7 +166,14 @@ def check_sarif(context, content):
 
 
 def clean_run(context):
-    _folder, result, _report, linters = lint_demo(context, "clean", files=CLEAN_FILES)
+    _folder, result, _report, linters = lint_demo(
+        context, "clean", files=CLEAN_FILES, extra="SHOW_STAR_MESSAGE: false\n"
+    )
+    context.check(
+        "STAR-MESSAGE-OFF",
+        "Star it on GitHub" not in result.log,
+        "no invitation with SHOW_STAR_MESSAGE: false",
+    )
     context.check(
         "CLEAN-RUN",
         result.code == 0 and len(linters) == len(LINTERS) and not failing(linters),

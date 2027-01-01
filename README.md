@@ -33,6 +33,19 @@ Supports [**66** languages](https://github.com/oxsecurity/megalinter/tree/main/d
 
 MegaLinter has **native integrations** with popular CI/CD tools, and is **the guardrail your [coding agents](https://megalinter.io/latest/coding-agents/) need**, checking their changes in seconds and guiding their fixes.
 
+<!-- welcome-phrase-end -->
+
+![MegaLinter in action: a native run on your machine, the report on the pull request, then a coding agent fixing the errors](https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/megalinter-tour.gif)
+
+**The full documentation is on [megalinter.io](https://megalinter.io/latest/).**
+
+## Three ways to run MegaLinter
+
+- **In your CI, with Docker** (default): `npx mega-linter-runner --install` generates the workflow for [GitHub Actions](https://megalinter.io/latest/install-github/), [GitLab CI](https://megalinter.io/latest/install-gitlab/), [Azure Pipelines](https://megalinter.io/latest/install-azure/), [Bitbucket Pipelines](https://megalinter.io/latest/install-bitbucket/), [Jenkins](https://megalinter.io/latest/install-jenkins/) and [other CI tools](https://megalinter.io/latest/install-assisted/).
+- **On your machine, without Docker** ([native mode](https://megalinter.io/latest/install-native/), beta): `npx mega-linter-runner@beta --native-setup` proposes the linters your repository needs and installs only those, then `npx mega-linter-runner@beta --native` lints in seconds, on Linux, macOS (Apple Silicon), Windows (Git Bash) or WSL.
+- **With your coding agent**: `claude plugin marketplace add oxsecurity/megalinter` then `claude plugin install megalinter@megalinter`, then ask your agent to _"setup megalinter"_. It sets MegaLinter up, runs it and fixes the errors it finds. Works with [Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and more](https://megalinter.io/latest/coding-agents/).
+
+<!-- logo-rows-start -->
 <div align="center">
 <a href="https://github.com/oxsecurity/megalinter/tree/main/docs/reporters/GitHubCommentReporter.md"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/integrations/github.png" alt="GitHub" height="40" style="height:40px;vertical-align:middle;margin:4px" class="off-glb"></a>
 <a href="https://github.com/oxsecurity/megalinter/tree/main/docs/reporters/GitlabCommentReporter.md"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/integrations/gitlab.png" alt="GitLab" height="40" style="height:40px;vertical-align:middle;margin:4px" class="off-glb"></a>
@@ -68,17 +81,7 @@ MegaLinter has **native integrations** with popular CI/CD tools, and is **the gu
 </div>
 
 
-<!-- welcome-phrase-end -->
-
-![MegaLinter in action: a native run on your machine, the report on the pull request, then a coding agent fixing the errors](https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/megalinter-tour.gif)
-
-**The full documentation is on [megalinter.io](https://megalinter.io/latest/).**
-
-## Three ways to run MegaLinter
-
-- **In your CI, with Docker** (default): `npx mega-linter-runner --install` generates the workflow for [GitHub Actions](https://megalinter.io/latest/install-github/), [GitLab CI](https://megalinter.io/latest/install-gitlab/), [Azure Pipelines](https://megalinter.io/latest/install-azure/), [Bitbucket Pipelines](https://megalinter.io/latest/install-bitbucket/), [Jenkins](https://megalinter.io/latest/install-jenkins/) and [other CI tools](https://megalinter.io/latest/install-assisted/).
-- **On your machine, without Docker** ([native mode](https://megalinter.io/latest/install-native/), beta): `npx mega-linter-runner@beta --native-setup` proposes the linters your repository needs and installs only those, then `npx mega-linter-runner@beta --native` lints in seconds, on Linux, macOS (Apple Silicon), Windows (Git Bash) or WSL.
-- **With your coding agent**: `claude plugin marketplace add oxsecurity/megalinter` then `claude plugin install megalinter@megalinter`, then ask your agent to _"setup megalinter"_. It sets MegaLinter up, runs it and fixes the errors it finds. Works with [Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and more](https://megalinter.io/latest/coding-agents/).
+<!-- logo-rows-end -->
 
 ## What MegaLinter does
 
@@ -90,6 +93,8 @@ MegaLinter has **native integrations** with popular CI/CD tools, and is **the gu
 - **Runs your own linters**: [write a plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own linter, internal or public, with a YAML descriptor, or use the [community plugins](https://megalinter.io/latest/plugins/). [Flavors](https://megalinter.io/latest/flavors/) and [custom flavors](https://megalinter.io/latest/custom-flavors/) keep only the linters you need, and [everything is configurable](https://megalinter.io/latest/config-file/).
 - **Shows trends**: send the results to [Grafana, Datadog, New Relic or Elastic](https://megalinter.io/latest/observability/).
 - **Free for all uses**: 100% open source, your code never leaves your CI or your machine.
+
+⭐ **Like MegaLinter?** [Star it on GitHub](https://github.com/oxsecurity/megalinter), it helps other teams discover it.
 
 ## Community plugins
 

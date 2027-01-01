@@ -4431,7 +4431,6 @@ def update_welcome_phrase(linters_by_type):
         + "MegaLinter has **native integrations** with popular CI/CD tools, and is "
         + "**the guardrail your [coding agents](https://megalinter.io/latest/coding-agents/) need**, "
         + "checking their changes in seconds and guiding their fixes.\n\n"
-        + logo_rows_html(f"{DOCS_URL_ROOT}/", f"{DOCS_URL_RAW_ROOT}/")
     )
     # Update README.md file
     replace_in_file(
@@ -4439,6 +4438,13 @@ def update_welcome_phrase(linters_by_type):
         "<!-- welcome-phrase-start -->",
         "<!-- welcome-phrase-end -->",
         welcome_phrase,
+    )
+    # Icons further down in README.md, so that the demo comes first
+    replace_in_file(
+        f"{REPO_HOME}/README.md",
+        "<!-- logo-rows-start -->",
+        "<!-- logo-rows-end -->",
+        logo_rows_html(f"{DOCS_URL_ROOT}/", f"{DOCS_URL_RAW_ROOT}/"),
     )
     # Update mkdocs.yml file
     replace_in_file(
