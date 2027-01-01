@@ -28,9 +28,20 @@ GRAFANA_URL=https://yourstack.grafana.net GRAFANA_TOKEN=glsa_xxx \
 | `GRAFANA_URL`   | Base URL of your Grafana instance (e.g. `https://yourstack.grafana.net`)                                                           |
 | `GRAFANA_TOKEN` | [Service account token](https://grafana.com/docs/grafana/latest/administration/service-accounts/) with dashboards write permission |
 
-The dashboards are created in a **MegaLinter** folder and updated in place on subsequent uploads. Each dashboard has datasource pickers, so you can select your Loki and Prometheus datasources on first display.
+The dashboards are created in a **MegaLinter** folder and updated in place on subsequent uploads.
+
+The dashboards select your datasources automatically, and show no datasource picker: they use the first Prometheus and the first Loki datasource in alphabetical order, without the internal ones of Grafana Cloud.
 
 The dashboards are linked together: click a repository in the Org Overview table or charts to open its *Repository* dashboard, and click a linter in the Repository dashboard to open its *Linter Detail* dashboard.
+
+### Use another datasource
+
+If you have several Prometheus or Loki datasources, and the dashboards are empty or show the wrong data, select yours with the variables `DS_PROMETHEUS` and `DS_LOKI` (the *Org Overview* and *Why this rating?* dashboards only have `DS_PROMETHEUS`):
+
+- **For one visit**: add the names of your datasources to the [URL of the dashboard](https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/create-dashboard-url-variables/), for example `?var-DS_PROMETHEUS=my-prometheus&var-DS_LOKI=my-loki`. The **MegaLinter dashboards** menu keeps them, the links in the tables and charts do not
+- **For everyone**: edit each dashboard, open these variables in its [list of variables](https://grafana.com/docs/grafana/latest/visualizations/dashboards/variables/add-template-variables/), replace their **Name filter** (**Instance name filter** in older Grafana versions) with the name of your datasource, for example `/^my-loki$/`, and save the dashboard. To get a picker instead, set **Display** to **Above dashboard**
+
+Uploading the dashboards again replaces these changes.
 
 ## Sending data
 

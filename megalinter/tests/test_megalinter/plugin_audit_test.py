@@ -6,7 +6,15 @@ import unittest
 from unittest import mock
 
 import yaml
-from megalinter import cli, config, plugin_audit, plugin_factory, utilstest
+from megalinter import (
+    cli,
+    config,
+    linter_factory,
+    plugin_audit,
+    plugin_factory,
+    utils,
+    utilstest,
+)
 from megalinter.native.lock import LOCK_FORMAT_VERSION, compute_spec_hash
 from megalinter.native.resolve import NativeLinterSpec, resolve_native_install
 
@@ -240,6 +248,71 @@ class plugin_audit_test(unittest.TestCase):
             stale["linters"]["AUDIT_TEST_AUDIT_LINT"]["required_missing"],
         )
 
+    # The check must say the same as the selection of the files made by a run
+    def test_linter_that_never_receives_a_file(self):
+        for descriptor, linter, without_files in [
+            ({"lint_all_files": True}, {"cli_lint_mode": "list_of_files"}, True),
+            ({}, {"cli_lint_mode": "file", "lint_all_files": True}, True),
+            # The default mode is file
+            ({"lint_all_files": True}, {}, True),
+            ({"file_extensions": []}, {"file_names_regex": []}, True),
+            ({"file_contains_regex": ["TODO"]}, {}, True),
+            ({"file_extensions": ["*"]}, {"file_extensions": []}, True),
+            (
+                {"lint_all_other_linters_files": True},
+                {"lint_all_other_linters_files": False},
+                True,
+            ),
+            ({"file_extensions": ["*"]}, {"cli_lint_mode": "list_of_files"}, False),
+            ({}, {"file_extensions": [".txt"]}, False),
+            ({"file_names_regex": ["file.*"]}, {}, False),
+            ({}, {"lint_all_other_linters_files": True}, False),
+        ]:
+            with self.subTest(descriptor=descriptor, linter=linter):
+                self.assertEqual(
+                    plugin_audit.never_checks_anything(descriptor, linter),
+                    without_files,
+                )
+                attributes = {**descriptor, **linter}
+                files = utils.filter_files(
+                    all_files=["file.txt"],
+                    filter_regex_include=None,
+                    filter_regex_exclude=[],
+                    file_names_regex=attributes.get("file_names_regex", []),
+                    file_extensions=attributes.get("file_extensions", []),
+                    ignored_files=[],
+                    lint_all_other_linters_files=attributes.get(
+                        "lint_all_other_linters_files", False
+                    ),
+                )
+                self.assertEqual(files == [], without_files)
+
+    # Without any file, a run keeps a linter active only with lint_all_files
+    def test_project_mode_needs_files_or_lint_all_files(self):
+        for descriptor, linter, never_runs in [
+            ({"lint_all_files": True}, {}, False),
+            ({}, {"lint_all_files": True}, False),
+            ({"file_extensions": [".txt"]}, {}, False),
+            ({}, {}, True),
+            ({"lint_all_files": True}, {"lint_all_files": False}, True),
+        ]:
+            with self.subTest(descriptor=descriptor, linter=linter):
+                self.assertEqual(
+                    plugin_audit.never_checks_anything(
+                        descriptor, {"cli_lint_mode": "project", **linter}
+                    ),
+                    never_runs,
+                )
+
+    def test_every_linter_of_megalinter_receives_files(self):
+        for descriptor_file in linter_factory.list_descriptor_files():
+            descriptor = linter_factory.build_descriptor_info(descriptor_file)
+            for linter in descriptor["linters"]:
+                self.assertFalse(
+                    plugin_audit.never_checks_anything(descriptor, linter),
+                    f"{descriptor['descriptor_id']} {linter['linter_name']}",
+                )
+
     def test_url_rules(self):
         url = "https://raw.githubusercontent.com/owner/repo/main/plugin/linter.yml"
         get = fake_get({})
@@ -292,10 +365,6 @@ class plugin_audit_test(unittest.TestCase):
         name = "complete.megalinter-descriptor.yml"
         text = read_fixture("mega-linter-plugin-complete", name)
         with (
-            tempfile.TemporaryDirectory() as folder,
-            mock.patch.object(
-                plugin_factory.utils, "get_descriptor_dir", return_value=folder
-            ),
             mock.patch.object(
                 plugin_factory, "list_plugins", return_value=[COMPLETE_URL]
             ),
@@ -303,22 +372,17 @@ class plugin_audit_test(unittest.TestCase):
         ):
             fetch.return_value = mock.Mock(status_code=200, content=text.encode())
             os.environ.pop("NATIVE_TRUST_REPO_COMMANDS", None)
-            plugin_factory.initialize_plugins("test")
+            self.assertIsNone(plugin_factory.initialize_plugins("test"))
             fetch.assert_not_called()
 
             os.environ["NATIVE_TRUST_REPO_COMMANDS"] = "true"
-            plugin_factory.initialize_plugins("test")
-            self.assertTrue(os.path.isfile(os.path.join(folder, name)))
+            self.assertEqual(list(plugin_factory.initialize_plugins("test")), [name])
             install.assert_not_called()
 
     def test_plugin_download_is_retried(self):
         name = "complete.megalinter-descriptor.yml"
         text = read_fixture("mega-linter-plugin-complete", name)
         with (
-            tempfile.TemporaryDirectory() as folder,
-            mock.patch.object(
-                plugin_factory.utils, "get_descriptor_dir", return_value=folder
-            ),
             mock.patch.object(config.time, "sleep"),
             mock.patch.object(config.remote_fetch, "get") as fetch,
         ):
@@ -326,8 +390,7 @@ class plugin_audit_test(unittest.TestCase):
                 mock.Mock(status_code=503, content=b""),
                 mock.Mock(status_code=200, content=text.encode()),
             ]
-            plugin_factory.load_plugin(COMPLETE_URL)
-            self.assertTrue(os.path.isfile(os.path.join(folder, name)))
+            self.assertEqual(plugin_factory.load_plugin(COMPLETE_URL)[0], name)
 
     def test_unreachable_keeps_previous_results(self):
         text = read_fixture(
@@ -480,6 +543,24 @@ class CheckPluginCommandTest(unittest.TestCase):
         self.assertIn("incomplete", output)
         self.assertIn("[required] MINIMAL_TEST_MINIMAL_LINT: SARIF output", output)
         self.assertIn("[install] A package is installed without", output)
+
+    def test_plugin_without_files_fails(self):
+        text = read_fixture(
+            "mega-linter-plugin-complete", "complete.megalinter-descriptor.yml"
+        ).replace('file_extensions:\n  - ".audit"\n', "lint_all_files: true\n")
+        self.assertIn("lint_all_files", text)
+        with tempfile.TemporaryDirectory() as root:
+            path = write_complete_plugin(root, text)
+            result = plugin_audit.audit_local_plugin(path)
+            exit_code, output = self.check(path)
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(
+            plugin_audit.missing_requirements(result),
+            [("AUDIT_TEST_AUDIT_LINT", "files_selection")],
+        )
+        self.assertEqual(exit_code, 1)
+        self.assertIn("[required] AUDIT_TEST_AUDIT_LINT: Selection of", output)
+        self.assertIn('`file_extensions` (`["*"]` for every file)', output)
 
     def test_wrong_folder_and_file_name(self):
         with tempfile.TemporaryDirectory() as folder:

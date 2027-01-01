@@ -28,7 +28,7 @@ Set up native mode in one command:
 npx mega-linter-runner@beta --native-setup
 ```
 
-It analyzes your repository, proposes the linters to run on your machine, writes them in `NATIVE_LINTERS` (your comments and the rest of `.mega-linter.yml` are kept), installs them and runs a first lint. In a terminal, it asks you to confirm or edit the proposed list. Give the linter keys as arguments to skip the question (`--native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT`).
+It analyzes your repository, proposes the linters to run on your machine, writes them in `NATIVE_LINTERS` (your comments and the rest of `.mega-linter.yml` are kept), installs them and runs a first lint. In a terminal, it asks you to confirm or edit the proposed list. Give the linter keys as arguments to skip the question (`--native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT`). The keys you give are **added** to the `NATIVE_LINTERS` already in `.mega-linter.yml` (no duplicates). Add `--native-setup-replace` to replace the list with the given keys instead: the log then names the linters that were removed from it.
 
 Then lint whenever you want:
 
@@ -190,6 +190,8 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 ## Security model
 
 - Commands declared by the analyzed repository (`PRE_COMMANDS`, `POST_COMMANDS`), `PLUGINS`, remote `EXTENDS`, remote `LINTER_RULES_PATH` / `<LINTER>_RULES_PATH`, `<LINTER>_CLI_EXECUTABLE` and the servers it declares (`OPENAI_BASE_URL`, `API_REPORTER_URL`, `JIRA_URL`... see [remote configuration fetches](config-variables-security.md#remote-configuration-fetches)) are **ignored** in native mode, because they would run on your machine with your privileges. Use `--trust-repo-commands` (or `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, never in `.mega-linter.yml`) only for a repository you fully trust. To allow only its commands, until its configuration changes, [approve it](#approve-a-repository). It is not available with `--native-setup`: set up native mode first, then run `--native --trust-repo-commands`.
+- A plugin is known only by the run that loads it: the other repositories of your machine, and the next runs that do not trust the repository, do not see it. If `NATIVE_LINTERS` lists a linter of a plugin, these runs fail with `Unknown linter(s) in NATIVE_LINTERS`. The git hooks have no `--trust-repo-commands` option, and `--approve-repo` does not load the plugins: they need `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, or [`--always-approve-repo`](#always-approve-a-repository). A plugin using the descriptor file name or a linter key of MegaLinter is refused.
+- When one of these settings can change the result (all of them except the servers), the end of the run names it, as the result can differ from CI. The JSON report lists them in `ignored_settings`.
 - Linter configuration and ignore files **outside of the repository** are ignored when the repository chooses them (`<LINTER>_CONFIG_FILE`, `LINTER_RULES_PATH`, symbolic links). Set `LINTER_RULES_PATH` in the environment to use yours.
 - Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`, in the environment.
 - The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
@@ -210,6 +212,7 @@ Run everything through `mega-linter-runner`, which calls the `megalinter` engine
 | `mega-linter-runner --list-linters [--json]`    | Show the native status of every linter                                                          |
 | `mega-linter-runner --install-hooks [HOOK...]`  | Install the [git hooks](#git-hooks) (`--uninstall-hooks` removes them)                          |
 | `mega-linter-runner --approve-repo`             | [Approve the repository](#approve-a-repository) (`--revoke-repo` removes the approval)          |
+| `mega-linter-runner --always-approve-repo`      | **Dangerous**: [always approve the repository](#always-approve-a-repository), whatever changes  |
 | `mega-linter-runner --doctor`                   | Check Git Bash, uv, runtimes and the install folder                                             |
 | `mega-linter-runner --prune-cache`              | Empty the download and linter caches                                                            |
 
@@ -217,7 +220,7 @@ The engine installed by the runner is not on your `PATH`. As a shortcut, you can
 
 ### Reports for tools and coding agents
 
-`run` and `setup` accept `--json` (equivalent to `JSON_REPORTER=true`) and `--sarif` (equivalent to `SARIF_REPORTER=true`); `mega-linter-runner` has the same options. With both, `megalinter-reports/mega-linter-report.json` gives each linter's findings (`file`, `line`, `column`, `rule`, `level`, `message`) next to its status, whether it is blocking, and its time. It also lists the `skipped_linters` with their reason, and the `tips` met during the run (performance advice, deprecations, timeouts). The linters that did not produce SARIF have no `findings`.
+`run` and `setup` accept `--json` (equivalent to `JSON_REPORTER=true`) and `--sarif` (equivalent to `SARIF_REPORTER=true`); `mega-linter-runner` has the same options. With both, `megalinter-reports/mega-linter-report.json` gives each linter's findings (`file`, `line`, `column`, `rule`, `level`, `message`) next to its status, whether it is blocking, and its time. It also lists the `skipped_linters` with their reason, the [`ignored_settings`](#security-model) of the repository, and the `tips` met during the run (performance advice, deprecations, timeouts). The linters that did not produce SARIF have no `findings`.
 
 ### Faster commands
 
@@ -287,9 +290,38 @@ PRE_COMMANDS:
     continue_if_failed: false
 ```
 
-The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes, also in a submodule: you are told to review it and to approve it again. Going back to a configuration that you already approved does not ask again. Remove it with `--revoke-repo`.
+The approval ends when the MegaLinter configuration, or a linter configuration able to load code (`eslint.config.js`, `.pylintrc`, `[tool]` tables of `pyproject.toml`...), changes, also in a submodule. The hooks then name the linters they skip, until you review the change and approve the repository again. Going back to a configuration that you already approved does not ask again. Remove it with `--revoke-repo`.
+
+In the MegaLinter configuration (`.mega-linter.yml` and the local files it `EXTENDS`), these changes keep the approval, because they can not run anything:
+
+- Comments, blank lines and formatting
+- Timeouts: `LINTER_TIMEOUT_SECONDS`, `<LINTER>_TIMEOUT_SECONDS`
+- Errors that block or not: `DISABLE_ERRORS`, `DISABLE_ERRORS_LINTERS`, `FORMATTERS_DISABLE_ERRORS`, `<LINTER>_DISABLE_ERRORS`, `<DESCRIPTOR>_DISABLE_ERRORS`, `<LINTER>_DISABLE_ERRORS_IF_LESS_THAN`
+- Display: `SHOW_ELAPSED_TIME`, `SHOW_STAR_MESSAGE`, `PRINT_ALPACA`
+
+Any other setting ends it, also an unknown or misspelled one, one of these with an unexpected value (such as a text instead of a number), or settings written in another order. In the linter configurations, comments count too.
 
 The approval does not watch the scripts and plugins these files call: approve only a repository whose contributors you trust. The other protections of the [security model](#security-model) stay active (servers, executables, remote configuration, plugins).
+
+### Always approve a repository
+
+!!! danger "Any future commit can run code on your machine"
+
+    With `--always-approve-repo`, MegaLinter uses **everything** the configuration of the repository asks for, and never asks again, whatever the configuration becomes. A commit from the branch or the pull request of somebody else, that you only check out, can then run code with your rights, and read your files and your secrets. Prefer `--approve-repo`.
+
+It allows what `--approve-repo` and `--trust-repo-commands` allow: the commands, the linters able to run code in the git hooks, `PLUGINS`, remote `EXTENDS` and rules, `<LINTER>_CLI_EXECUTABLE`, the servers, and the [settings acting on your machine](config-variables-security.md#settings-acting-on-your-machine), which choose the variables of your environment given to the linters.
+
+| Command                                                      | Effect                                                                                                    |
+|:-------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------|
+| `npx mega-linter-runner@beta --always-approve-repo`          | Stored on this machine, for this folder, until `--revoke-repo`. Asks to type `always`, in a terminal only |
+| `npx mega-linter-runner@beta --native --always-approve-repo` | For this run only: nothing is asked or stored. For native mode in CI                                      |
+
+- **In CI, never use it on pull requests from forks**: their configuration is written by strangers, who could take the secrets of the job. Keep it for the branches that only your team can push to
+- It is stored for the **folder**, whatever repository you put in it later
+- It is never read from the repository: no file, `.mega-linter.yml` included, can enable it. It has no effect in server mode
+- Each run using it displays a warning, and `--doctor` shows the approval of the current folder
+- With Docker, it changes nothing: the container already uses the whole configuration of the repository
+- Downloads are still verified, and [private addresses](config-variables-security.md#remote-configuration-fetches) still refused. Secrets are still hidden from the linters, but the configuration of the repository can now change which ones
 
 ## Pin the version
 

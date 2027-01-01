@@ -16,7 +16,7 @@
   - `DISABLE_LINTERS`: add `REPOSITORY_SECRETLINT` to fully disable this linter
   - `REPOSITORY_SECRETLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `REPOSITORY_SECRETLINT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `REPOSITORY_SECRETLINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `REPOSITORY_SECRETLINT_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). secretlint runs in `project` mode, where a regex matching files is ignored: exclude files with the options of secretlint itself (`.secretlintrc.json` or `.secretlintignore`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `REPOSITORY_SECRETLINT_ARGUMENTS`: additional CLI arguments for the linter
 <!-- generated-descriptor-info-end -->
 

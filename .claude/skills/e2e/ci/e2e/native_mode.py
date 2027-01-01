@@ -15,11 +15,40 @@ from demo import (
     FIXED_PYTHON,
     UNFIXABLE_PYTHON,
     config,
+    misplaced_findings,
     yaml_list,
 )
 
 NATIVE_CONFIG = config(yaml_list("NATIVE_LINTERS", FILE_LINTERS))
 WARM_RUNS = 4
+# git is on every machine: nothing to install for this plugin
+PLUGIN_FILE = "mega-linter-plugin-e2e/e2e.megalinter-descriptor.yml"
+PLUGIN_DESCRIPTOR = """---
+descriptor_id: E2E
+descriptor_type: format
+file_extensions:
+  - .md
+linters:
+  - linter_name: git
+    linter_url: https://git-scm.com
+    examples:
+      - git --version
+    cli_lint_mode: project
+    cli_lint_extra_args:
+      - --version
+    native_install:
+      method: runtime_provided
+      suggest:
+        windows: winget install --id Git.Git -e
+        darwin: brew install git
+        linux: sudo apt install git
+      platforms:
+        - linux/amd64
+        - linux/arm64
+        - darwin/amd64
+        - darwin/arm64
+        - windows/amd64
+"""
 
 
 class Native:
@@ -49,7 +78,7 @@ def run(context):
     native = Native(context)
     if not setup(context, native):
         return
-    for case in (lint, repository_commands, linters_management, git_hooks):
+    for case in (lint, repository_commands, plugin, linters_management, git_hooks):
         try:
             case(context, native)
         except Exception as error:
@@ -107,6 +136,10 @@ def lint(context, native):
         name for name in failing(linters) if not linters[name].get("findings")
     ]
     context.check("NATIVE-FINDINGS", not without_findings, without_findings)
+    misplaced = misplaced_findings(linters)
+    context.check(
+        "NATIVE-FINDINGS-FILES", not misplaced, f"wrong files: {misplaced}", WARN
+    )
     context.metric("native-run", statistics.median(seconds[1:]), "s")
     result = native.run("fix", folder, "--native", "--fix")
     context.check(
@@ -132,17 +165,65 @@ def repository_commands(context, native):
         "PRE_COMMANDS:\n  - command: echo pre > pre-command.txt\n    cwd: workspace\n"
     )
     folder = context.workspace("commands", CLEAN_FILES, NATIVE_CONFIG + extra)
-    native.run("commands-untrusted", folder, "--native")
+    result = native.run("commands-untrusted", folder, "--native", "--json")
     context.check(
         "UNTRUSTED-COMMANDS",
         read_file(folder, "pre-command.txt") == "",
         "PRE_COMMANDS ignored",
+    )
+    report, _linters = read_report(folder)
+    context.check(
+        "UNTRUSTED-COMMANDS-REPORTED",
+        {"key": "PRE_COMMANDS"} in report.get("ignored_settings", [])
+        and "ignored in native mode: PRE_COMMANDS" in result.log,
+        "PRE_COMMANDS named at the end of the run and in the JSON report",
     )
     native.run("commands-trusted", folder, "--native", "--trust-repo-commands")
     context.check(
         "TRUSTED-COMMANDS",
         read_file(folder, "pre-command.txt").strip() == "pre",
         "PRE_COMMANDS run with --trust-repo-commands",
+    )
+    os.remove(os.path.join(folder, "pre-command.txt"))
+    result = native.run("commands-always", folder, "--native", "--always-approve-repo")
+    if re.search("Invalid option", result.log):
+        context.record("ALWAYS-APPROVED-RUN", SKIP, "this version has no such option")
+        return
+    context.check(
+        "ALWAYS-APPROVED-RUN",
+        read_file(folder, "pre-command.txt").strip() == "pre",
+        "PRE_COMMANDS run with --native --always-approve-repo",
+    )
+    os.remove(os.path.join(folder, "pre-command.txt"))
+    native.run("commands-always-ended", folder, "--native")
+    context.check(
+        "ALWAYS-APPROVED-NOT-STORED",
+        read_file(folder, "pre-command.txt") == "",
+        "PRE_COMMANDS ignored again by the next run",
+    )
+
+
+# The plugin of a repository stays unknown to the other ones of the machine
+def plugin(context, native):
+    linters = config(yaml_list("NATIVE_LINTERS", ["E2E_GIT"]), linters=["E2E_GIT"])
+    folder = context.workspace(
+        "native-plugin",
+        {**CLEAN_FILES, PLUGIN_FILE: PLUGIN_DESCRIPTOR},
+        linters + f"PLUGINS:\n  - file://{PLUGIN_FILE}\n",
+    )
+    result = native.run("plugin-trusted", folder, "--native", "--trust-repo-commands")
+    _report, active = read_report(folder)
+    context.check(
+        "NATIVE-PLUGIN",
+        result.code == 0 and "E2E_GIT" in active,
+        f"active: {sorted(active)}, {result.excerpt(lines=2)}",
+    )
+    folder = context.workspace("native-plugin-other", CLEAN_FILES, linters)
+    result = native.run("plugin-other", folder, "--native")
+    context.check(
+        "NATIVE-PLUGIN-ISOLATED",
+        result.code != 0 and "Unknown linter(s) in NATIVE_LINTERS" in result.log,
+        f"in another repository: {result.excerpt(lines=2)}",
     )
 
 

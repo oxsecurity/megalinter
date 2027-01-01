@@ -99,7 +99,7 @@ ARG PIP_BANDIT_VERSION=1.9.4
 # renovate: datasource=pypi depName=bandit_sarif_formatter
 ARG PIP_BANDIT_SARIF_FORMATTER_VERSION=1.1.1
 # renovate: datasource=pypi depName=checkov
-ARG PIP_CHECKOV_VERSION=3.4.14
+ARG PIP_CHECKOV_VERSION=3.4.15
 # renovate: datasource=nuget depName=Microsoft.CST.DevSkim.CLI
 ARG REPOSITORY_DEVSKIM_VERSION=1.0.103
 # renovate: datasource=github-tags depName=anchore/grype
@@ -122,7 +122,7 @@ ARG REPOSITORY_TRIVY_SBOM_VERSION=0.77.0
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.17.4
+ARG PIP_VIRTUALENV_VERSION=21.18.1
 
 ARG BASH_SHELLCHECK_VERSION
 ARG DOCKERFILE_HADOLINT_VERSION
@@ -283,7 +283,8 @@ ENV PATH="/node-deps/node_modules/.bin:${PATH}" \
 # ansible-lint installation
 # bash-exec installation
 RUN printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: File:[$1] is not executable"; exit 1; fi' > /usr/bin/bash-exec \
-    && chmod +x /usr/bin/bash-exec \
+    && chmod +x /usr/bin/bash-exec
+
 # shellcheck installation
 # Managed with COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
 # cfn-lint installation
@@ -292,7 +293,7 @@ RUN printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: Fil
 # kubeconform installation
 # Managed with COPY --link --from=kubeconform /kubeconform /usr/bin/
 # kubescape installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \

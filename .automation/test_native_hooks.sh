@@ -102,6 +102,15 @@ output_has_not "Not run:"
 grep -q "pylint" "${marker}" || fail "pylint should run with the configuration of the repository"
 grep -q "pre-command" "${marker}" || fail "the commands of the repository should run"
 
+echo "== A comment or a timeout in the MegaLinter configuration keeps the approval"
+rm "${marker}"
+printf '# comment\nLINTER_TIMEOUT_SECONDS: 200\n' >>.mega-linter.yml
+printf 'x = 55\n' >a.py
+git add .
+run git commit -m "harmless" || true
+output_has_not "Not run:"
+grep -q "pylint" "${marker}" || fail "pylint should still run"
+
 echo "== A change of configuration ends the approval"
 rm "${marker}"
 printf '# changed\n' >>.pylintrc

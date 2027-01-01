@@ -121,7 +121,7 @@ ARG DOTENV_LINTER_VERSION=4.0.0
 # renovate: datasource=npm depName=npm-groovy-lint
 ARG NPM_GROOVY_LINT_VERSION=19.0.2
 # renovate: datasource=pypi depName=djlint
-ARG PIP_DJLINT_VERSION=1.54.8
+ARG PIP_DJLINT_VERSION=1.54.9
 # renovate: datasource=npm depName=htmlhint
 ARG NPM_HTMLHINT_VERSION=1.9.2
 # renovate: datasource=npm depName=@prantlf/jsonlint
@@ -129,7 +129,7 @@ ARG NPM_PRANTLF_JSONLINT_VERSION=17.0.1
 # renovate: datasource=npm depName=v8r
 ARG NPM_V8R_VERSION=6.1.0
 # renovate: datasource=npm depName=prettier
-ARG NPM_PRETTIER_VERSION=3.10.2
+ARG NPM_PRETTIER_VERSION=3.10.3
 # renovate: datasource=github-tags depName=pinterest/ktlint
 ARG KTLINT_VERSION=2.0.0
 
@@ -145,7 +145,7 @@ ARG NPM_MARKDOWN_TABLE_FORMATTER_VERSION=2.1.0
 # renovate: datasource=pypi depName=rumdl
 ARG PIP_RUMDL_VERSION=0.4.2
 # renovate: datasource=pypi depName=checkov
-ARG PIP_CHECKOV_VERSION=3.4.14
+ARG PIP_CHECKOV_VERSION=3.4.15
 # renovate: datasource=github-tags depName=anchore/grype
 ARG REPOSITORY_GRYPE_VERSION=0.122.1
 # renovate: datasource=github-releases depName=loeffel-io/ls-lint extractVersion=^v(?<version>.+)$
@@ -168,7 +168,7 @@ ARG REPOSITORY_TRIVY_SBOM_VERSION=0.77.0
 # renovate: datasource=pypi depName=snakemake
 ARG PIP_SNAKEMAKE_VERSION=9.27.2
 # renovate: datasource=pypi depName=snakefmt
-ARG PIP_SNAKEFMT_VERSION=2.1.0
+ARG PIP_SNAKEFMT_VERSION=2.1.1
 # renovate: datasource=npm depName=cspell
 ARG NPM_CSPELL_VERSION=10.7.0
 # renovate: datasource=pypi depName=proselint
@@ -178,13 +178,13 @@ ARG PIP_CODESPELL_VERSION=2.4.3
 # renovate: datasource=github-releases depName=crate-ci/typos extractVersion=^v(?<version>.+)$
 ARG SPELL_TYPOS_VERSION=1.53.0
 # renovate: datasource=pypi depName=sqlfluff
-ARG PIP_SQLFLUFF_VERSION=4.6.0
+ARG PIP_SQLFLUFF_VERSION=4.6.1
 # renovate: datasource=pypi depName=yamllint
 ARG PIP_YAMLLINT_VERSION=1.38.0
 # renovate: datasource=pypi depName=pip
 ARG PIP_PIP_VERSION=26.3.1
 # renovate: datasource=pypi depName=virtualenv
-ARG PIP_VIRTUALENV_VERSION=21.17.4
+ARG PIP_VIRTUALENV_VERSION=21.18.1
 
 ARG ACTION_ACTIONLINT_VERSION
 ARG BASH_SHELLCHECK_VERSION
@@ -414,7 +414,8 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
     && rm -rf /root/.npm \
 # bash-exec installation
     && printf '#!/bin/bash \n\nif [[ -x "$1" ]]; then exit 0; else echo "Error: File:[$1] is not executable"; exit 1; fi' > /usr/bin/bash-exec \
-    && chmod +x /usr/bin/bash-exec \
+    && chmod +x /usr/bin/bash-exec
+
 # shellcheck installation
 # Managed with # Next COPY line commented because already managed by another linter
 #              # COPY --link --from=shellcheck /bin/shellcheck /usr/bin/shellcheck
@@ -427,7 +428,7 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
 # editorconfig-checker installation
 # Managed with COPY --link --from=editorconfig-checker /usr/bin/editorconfig-checker /usr/bin/editorconfig-checker
 # dotenv-linter installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=x86_64 ;; \
       linux/arm64) ARCH=aarch64 ;; \
@@ -457,11 +458,12 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
     chmod a+x detekt-cli-${DETEKT_VERSION}/lib/* && \
     mv -n detekt-cli-${DETEKT_VERSION}/bin/* usr/bin && \
     mv -n detekt-cli-${DETEKT_VERSION}/lib/* usr/lib && \
-    rm -rf detekt-cli-${DETEKT_VERSION}.zip detekt-cli-${DETEKT_VERSION} \
+    rm -rf detekt-cli-${DETEKT_VERSION}.zip detekt-cli-${DETEKT_VERSION}
+
 # kubeconform installation
 # Managed with COPY --link --from=kubeconform /kubeconform /usr/bin/
 # kubescape installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \
@@ -482,9 +484,10 @@ RUN npm --no-cache install --ignore-scripts --omit=dev --prefix /node-deps-spect
 # grype installation
     && curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
     && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
-    && rm /tmp/install-grype.sh \
+    && rm /tmp/install-grype.sh
+
 # ls-lint installation
-    && set -eu; \
+RUN set -eu; \
     case "$TARGETPLATFORM" in \
       linux/amd64) ARCH=amd64 ;; \
       linux/arm64) ARCH=arm64 ;; \

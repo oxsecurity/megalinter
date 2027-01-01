@@ -178,7 +178,7 @@ When you don't know what option to select, please use default values`,
     this._generateConcourseCI();
     if (this.props.ci === "other") {
       this.log(
-        "Please follow manual instructions to define CI job at https://megalinter.io/installation/",
+        "Please follow manual instructions to define CI job at https://megalinter.io/latest/install-docker/",
       );
       this.log(
         "You may call `npx mega-linter-runner` to run MegaLinter from any system (requires node.js & docker)",
@@ -248,11 +248,12 @@ When you don't know what option to select, please use default values`,
       this.validateAllCodeBaseGha = "true";
     } else {
       this.validateAllCodeBaseGha = ">-\n";
-      this.validateAllCodeBaseGha += "            ${{";
+      this.validateAllCodeBaseGha += "            ${{\n";
       this.validateAllCodeBaseGha +=
-        "              github.event_name == 'push' &&";
+        "              github.event_name == 'push' &&\n";
+      // Read at run time: published samples are copied into repositories using master
       this.validateAllCodeBaseGha +=
-        "              github.ref == 'refs/heads/main'";
+        "              github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n";
       this.validateAllCodeBaseGha += "            }}";
     }
     // persist-credentials

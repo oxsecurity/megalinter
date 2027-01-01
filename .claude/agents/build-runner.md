@@ -64,8 +64,6 @@ Auto-reloads on `.md` file changes. Documentation generation for production is h
 
 ## CI Integration
 
-- Maintainers can comment `/build` on a PR to trigger the build workflow remotely
-- Use `/help` in PR comments to list available slash commands
 - `quick build` in commit message body = faster CI (~15 min), copies Python files only
 - Full build with all tests ~45 min — required for the last commit before PR merge
 

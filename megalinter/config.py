@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import functools
 import http.client
 import json
 import logging
@@ -36,6 +37,11 @@ HOST_VARIABLES = frozenset(
         # Branch the updated sources reporter commits and pushes the fixes to
         "BITBUCKET_BRANCH",
         "SYSTEM_PULLREQUEST_SOURCEBRANCH",
+        # Commit of this branch the fixes are applied to
+        "BITBUCKET_COMMIT",
+        "SYSTEM_PULLREQUEST_SOURCECOMMITID",
+        # Prevents this push when the pull request comes from a fork
+        "SYSTEM_PULLREQUEST_ISFORK",
         "DEFAULT_WORKSPACE",
         "GITHUB_OUTPUT",
         # Where the GitHub reporters publish with the token of the environment
@@ -55,6 +61,21 @@ HOST_VARIABLES = frozenset(
     ]
 )
 HOST_VARIABLE_REGEX = re.compile(r"(_UNSECURED_ENV_VARIABLES|_SECURED_ENV)$")
+# Server mode only. Variables whose value becomes arguments of a linter, or of a command it
+# needs: arguments added or removed, rules and databases to download, git revisions
+LINTER_ARGUMENTS_VARIABLE_REGEX = re.compile(
+    r"(_ARGUMENTS|_RULESETS|_DB_REPOSITORIES|_PR_(SOURCE|TARGET)_SHA)$"
+)
+# Variables of MegaLinter that are not in the JSON schema of its configuration
+UNLISTED_VARIABLE_REGEX = re.compile(
+    r"^(VALIDATE_[A-Z0-9_]+|JSON_REPORTER_FILE_NAME|TAP_REPORTER_OUTPUT_DETAIL"
+    r"|SARIF_REPORTER_NORMALIZE_LINTERS_OUTPUT)$"
+)
+# Same thing for the variables of a descriptor or of a linter, whose key is before the suffix
+UNLISTED_LINTER_VARIABLE_REGEX = re.compile(
+    r"^([A-Z0-9_]+)_(CONFIG_FILE|DISABLE_ERRORS|FILE_EXTENSIONS|FILE_NAME"
+    r"|FILE_NAMES_REGEX|IGNORE_FILE|RULES_PATH)$"
+)
 REPORT_FOLDER_VARIABLES = ("REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER")
 # Files and folders written inside the report folder
 REPORT_PATH_VARIABLE_REGEX = re.compile(
@@ -167,9 +188,12 @@ def is_github_raw_url(url):
     )
 
 
-def init_config(request_id, workspace=None, params=None):
+# ignored_settings: list of the caller, completed by add_ignored_setting
+def init_config(request_id, workspace=None, params=None, ignored_settings=None):
     if params is None:
         params = {}
+    if ignored_settings is None:
+        ignored_settings = []
     global RUN_CONFIGS
     global _ENV_CACHE
     _ENV_CACHE = None  # Invalidate env cache on config init
@@ -253,15 +277,24 @@ def init_config(request_id, workspace=None, params=None):
             RUN_CONFIGS[request_id]["CONFIG_SOURCE"],
             # An EXTENDS set in the environment is not written in the remote file
             parent_url=None if "EXTENDS" in env_plus_params else config_url,
+            ignored_settings=ignored_settings,
         )
         runtime_config = combined_config
     warn_private_hosts_in_config_file(runtime_config)
     if native_repo_untrusted():
         runtime_config = drop_repository_endpoints(runtime_config, env_plus_params)
-        runtime_config = drop_repository_executables(runtime_config, env_plus_params)
+        declared = runtime_config
+        runtime_config = drop_repository_executables(declared, env_plus_params)
+        for key in sorted(declared.keys() - runtime_config.keys()):
+            add_ignored_setting(ignored_settings, key)
         runtime_config = drop_repository_host_settings(
             runtime_config, env_plus_params, workspace
         )
+    if server_repo_untrusted():
+        declared = runtime_config
+        runtime_config = drop_repository_linter_options(declared, env_plus_params)
+        for key in sorted(declared.keys() - runtime_config.keys()):
+            add_ignored_setting(ignored_settings, key)
     # Print & set config in cache
     print(f"[config] {RUN_CONFIGS[request_id]['CONFIG_SOURCE']}")
     set_config(request_id, runtime_config)
@@ -276,6 +309,31 @@ def native_repo_untrusted():
         os.environ.get("MEGALINTER_NATIVE", "false") == "true"
         or os.environ.get("MEGALINTER_SERVER", "false") == "true"
     ) and os.environ.get("NATIVE_TRUST_REPO_COMMANDS", "false") != "true"
+
+
+def server_repo_untrusted():
+    return (
+        os.environ.get("MEGALINTER_SERVER", "false") == "true"
+        and native_repo_untrusted()
+    )
+
+
+# Setting of an untrusted repository that is not used although it can change the result of
+# the linters, for the end of the run and the JSON report. The list belongs to a single run:
+# in server mode, several requests share the process
+def add_ignored_setting(ignored_settings, key, url=None):
+    setting = {"key": key}
+    if url is not None:
+        setting["url"] = hide_url_credentials(url)
+    if setting not in ignored_settings:
+        ignored_settings.append(setting)
+
+
+# Without user, password, query string (it can hold a token) and fragment. Not urlsplit,
+# which fails on a malformed URL
+def hide_url_credentials(url):
+    without_user = re.sub(r"^(\w+://)[^/]*@", r"\1", url)
+    return re.split(r"[?#]", without_user, maxsplit=1)[0]
 
 
 # Commands of the repository (PRE_COMMANDS, POST_COMMANDS): also allowed when the user of
@@ -362,6 +420,56 @@ def drop_repository_host_settings(runtime_config, trusted_values, workspace):
             "You can also set them in the environment"
         )
     return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+# The server analyzes the files of anyone submitting them: they choose which linters and
+# files are analyzed, not the arguments of the linters. Variables unknown to MegaLinter are
+# ignored too: the server gives the whole configuration to the linters as environment
+# variables, and many tools read options from there
+def drop_repository_linter_options(runtime_config, trusted_values):
+    dropped = sorted(
+        key
+        for key in runtime_config
+        if key not in trusted_values
+        and (
+            LINTER_ARGUMENTS_VARIABLE_REGEX.search(key)
+            or not is_megalinter_variable(key)
+        )
+    )
+    if len(dropped) > 0:
+        # A name can hold line breaks
+        names = ", ".join(key if key.isprintable() else repr(key) for key in dropped)
+        logging.warning(
+            f"[server] {names} ignored: linter arguments, and variables unknown to "
+            "MegaLinter, are not read from the configuration of the analyzed files. Set "
+            "them in the environment of the server, or trust the analyzed files with "
+            "NATIVE_TRUST_REPO_COMMANDS=true in this environment"
+        )
+    return {key: value for key, value in runtime_config.items() if key not in dropped}
+
+
+def is_megalinter_variable(key):
+    known_variables = list_schema_variables()
+    if key in known_variables or UNLISTED_VARIABLE_REGEX.search(key):
+        return True
+    # Every descriptor and every linter has a _FILTER_REGEX_INCLUDE in the schema. Other
+    # prefixes are not the ones of MegaLinter (ex: TF_CLI_CONFIG_FILE, read by terraform)
+    match = UNLISTED_LINTER_VARIABLE_REGEX.search(key)
+    return match is not None and f"{match[1]}_FILTER_REGEX_INCLUDE" in known_variables
+
+
+@functools.lru_cache(maxsize=None)
+def list_schema_variables():
+    # Import here: utils imports config, so a module level import cycles
+    from megalinter import utils
+
+    schema_file = os.path.join(
+        utils.get_descriptor_dir(),
+        "schemas",
+        "megalinter-configuration.jsonschema.json",
+    )
+    with open(schema_file, encoding="utf-8") as f:
+        return frozenset(json.load(f)["properties"])
 
 
 def is_host_setting(key, value, workspace, report_base=None):
@@ -486,7 +594,17 @@ def parse_config(content, source):
 
 
 # parent_url: URL the config was downloaded from, None for a local config
-def combine_config(workspace, config, combined_config, config_source, parent_url=None):
+# ignored_settings: completed with the remote EXTENDS that are not used
+def combine_config(
+    workspace,
+    config,
+    combined_config,
+    config_source,
+    parent_url=None,
+    ignored_settings=None,
+):
+    if ignored_settings is None:
+        ignored_settings = []
     config_properties_to_append = []
 
     if "CONFIG_PROPERTIES_TO_APPEND" in config:
@@ -499,10 +617,11 @@ def combine_config(workspace, config, combined_config, config_source, parent_url
         extends_url = resolve_extends_url(extends_item, parent_url)
         if extends_url is not None and native_repo_untrusted():
             logging.warning(
-                f"[native] Remote EXTENDS {extends_url} ignored: trust the repository "
-                "with --trust-repo-commands (or NATIVE_TRUST_REPO_COMMANDS=true in the "
-                "environment) to use it"
+                f"[native] Remote EXTENDS {hide_url_credentials(extends_url)} ignored: "
+                "trust the repository with --trust-repo-commands (or "
+                "NATIVE_TRUST_REPO_COMMANDS=true in the environment) to use it"
             )
+            add_ignored_setting(ignored_settings, "EXTENDS", extends_url)
             continue
         if extends_url is not None:
             headers = {}
@@ -539,6 +658,7 @@ def combine_config(workspace, config, combined_config, config_source, parent_url
                 combined_config,
                 config_source,
                 parent_url=extends_url,
+                ignored_settings=ignored_settings,
             )
     merge_dicts(combined_config, config, config_properties_to_append)
     return config_source
@@ -635,7 +755,9 @@ def get(request_id, config_var=None, default=None):
     return val
 
 
-def get_first_var_set(request_id, config_vars=[], default=None):
+def get_first_var_set(request_id, config_vars=None, default=None):
+    if config_vars is None:
+        config_vars = []
     for config_var in config_vars:
         val = get(request_id, config_var, None)
         if val is not None and val != "":
@@ -756,7 +878,9 @@ def delete(request_id=None, key=None):
 HIDDEN_VALUE = "HIDDEN_BY_MEGALINTER"
 
 
-def build_env(request_id, secured=True, allow_list=[]):
+def build_env(request_id, secured=True, allow_list=None):
+    if allow_list is None:
+        allow_list = []
     secured_env_variables = []
     secured_env_variables_regex = []
     if secured is True:

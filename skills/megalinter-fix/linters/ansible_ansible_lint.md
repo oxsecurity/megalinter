@@ -15,7 +15,7 @@
   - `DISABLE_LINTERS`: add `ANSIBLE_ANSIBLE_LINT` to fully disable this linter
   - `ANSIBLE_ANSIBLE_LINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `ANSIBLE_ANSIBLE_LINT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `ANSIBLE_ANSIBLE_LINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `ANSIBLE_ANSIBLE_LINT_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). ansible-lint runs in `project` mode, where a regex matching files is ignored: exclude files with the options of ansible-lint itself (`.ansible-lint`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `ANSIBLE_ANSIBLE_LINT_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `ANSIBLE_ANSIBLE_LINT_ERROR_GALAXY_INSTALL_FAILED`

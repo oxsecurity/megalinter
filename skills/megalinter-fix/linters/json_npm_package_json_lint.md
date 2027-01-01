@@ -15,7 +15,7 @@
   - `DISABLE_LINTERS`: add `JSON_NPM_PACKAGE_JSON_LINT` to fully disable this linter
   - `JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `JSON_NPM_PACKAGE_JSON_LINT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `JSON_NPM_PACKAGE_JSON_LINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `JSON_NPM_PACKAGE_JSON_LINT_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). npm-package-json-lint runs in `project` mode, where a regex matching files is ignored: exclude files with the options of npm-package-json-lint itself (`.npmpackagejsonlintrc.json` or `.npmpackagejsonlintignore`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `JSON_NPM_PACKAGE_JSON_LINT_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `JSON_NPM_PACKAGE_JSON_LINT_ERROR_CONFIG_DEFAULT_REMOVED`
@@ -64,4 +64,4 @@ To skip whole files, list gitignore-style patterns in the ignore file at the pro
 - Fixture, template or test `package.json` files that intentionally violate rules: exclude them via the ignore file rather than weakening rules globally.
 - Private or internal packages where publication-oriented rules (`require-license`, `require-author`, `valid-values-license`) do not apply: turn those rules off through `overrides`.
 - Opinionated `prefer-*` rules (property order, alphabetical dependencies, no-peerDependencies) that conflict with a deliberate project convention: set them to `"off"` in the configuration.
-- Prefer rule-level or file-level configuration in the linter itself; disabling at MegaLinter level (`DISABLE_LINTERS`, `..._DISABLE_ERRORS`, `..._FILTER_REGEX_EXCLUDE`) is the last resort.
+- Prefer rule-level or file-level configuration in the linter itself; disabling at MegaLinter level (`DISABLE_LINTERS`, `..._DISABLE_ERRORS`) is the last resort.

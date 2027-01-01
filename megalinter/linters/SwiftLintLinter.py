@@ -16,6 +16,7 @@ class SwiftLintLinter(Linter):
     # paths so their base does not matter
     def manage_excluded_directories_config(self, cmd):
         if "--config" in cmd:
+            self.project_exclude_forwarding_skipped = True
             return cmd
         workspace_abs = os.path.abspath(self.workspace).replace("\\", "/")
         config_lines = []

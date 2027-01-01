@@ -7,6 +7,8 @@ We're thrilled that you'd like to contribute to this project. Your help is essen
 
 MegaLinter ships with a [`CLAUDE.md`](../CLAUDE.md) file and a set of Claude Code skills that automate the most common contribution tasks. If you use [Claude Code](https://claude.ai/code), these skills handle the repetitive work so you can focus on the logic.
 
+**If you use a coding agent**, Claude Code or another one, it must prepare your pull request with `/analyze`, `/design`, then `/implement`. Agents that read `AGENTS.md` are sent to the same instructions. If you write your code by hand, just follow [How to Contribute](#how-to-contribute).
+
 ### Available skills
 
 | Skill                                       | What it does                                                              |
@@ -85,26 +87,6 @@ Consider sponsoring the maintainer via [GitHub](https://github.com/sponsors/nvui
 5. Run `make megalinter-build` or `bash build.sh` to regenerate dockerfile from updated sources (run `make megalinter-build --doc` or `bash build.sh --doc` if you want to also regenerate documentation)
 6. Push and [submit a pull request][pr]
 7. Pat yourself on the back and wait for your pull request to be reviewed and merged.
-
-Maintainers with write access can also comment on pull requests with a command to run the build script on the PR, for example:
-
-```text
-/build
-```
-
-Available commands can be listed with the help command by posting the following comment:
-
-```text
-/help
-```
-
-Which returns:
->
-> Command        | Description
-> ---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-> /build         | Updates the Dockerfile, documentation, and other files from the yml descriptors
-> /build [ref=…] | Same as /build, but executes workflow in any branch using the ref named argument. The reference can be a branch, tag, or a commit SHA. This can be useful to test workflows in PR branches before merging.
-> /help          | Returns this help message
 
 ### Without write access
 

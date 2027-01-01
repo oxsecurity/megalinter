@@ -10,6 +10,8 @@ See detailed reports in [MegaLinter artifacts](https://ci.example/run/1)
 
 _Set `VALIDATE_ALL_CODEBASE: true` in mega-linter.yml to validate all sources, not only the diff_
 
-[MegaLinter](https://megalinter.io/) is brought to you by [OX Security](https://www.ox.security/?ref=megalinter). Please consider supporting the project by [starring the repository](https://github.com/oxsecurity/megalinter).
+⭐ **1 linter just checked your code.** Useful? [Star it on GitHub](https://github.com/oxsecurity/megalinter), it helps other teams discover it.
+
+[MegaLinter](https://megalinter.io/) is brought to you by [OX Security](https://www.ox.security/?ref=megalinter).
 
 <!-- Project-specific notes -->

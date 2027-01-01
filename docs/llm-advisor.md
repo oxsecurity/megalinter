@@ -81,6 +81,7 @@ Notes:
 - Hugging Face runs the model locally, so it has no endpoint to configure
 - To use [Ollama cloud](https://docs.ollama.com/api/authentication), set `OLLAMA_BASE_URL: https://ollama.com` and the `OLLAMA_API_KEY` secret variable (not needed for a local Ollama server)
 - `ANTHROPIC_API_VERSION` (default `2023-06-01`) sets the `anthropic-version` header. With `2026-10-21` or later, `LLM_TEMPERATURE` is not sent, as this API version removed it. Claude 4.7 and later models never receive it either, as they only accept the default temperature
+- `LLM_TEMPERATURE` is not sent to Gemini 3.5 and later models, which ignore it, see [Google GenAI](llm-provider/llm_provider_google_genai.md#models)
 - Proxies are taken from `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`. A custom CA bundle can be set with `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE` or `SSL_CERT_DIR`
 - Requests failing with a connection error, HTTP 429 or HTTP 5xx are retried twice, honoring the `Retry-After` header
 

@@ -14,11 +14,10 @@
   - `DISABLE_LINTERS`: add `REPOSITORY_OSV_SCANNER` to fully disable this linter
   - `REPOSITORY_OSV_SCANNER_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `REPOSITORY_OSV_SCANNER_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `REPOSITORY_OSV_SCANNER_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `REPOSITORY_OSV_SCANNER_FILTER_REGEX_EXCLUDE`: **whole folders only**, written with a final `/` (ex: `(web/dist/|web/vendor/)`). osv-scanner runs in `project` mode, where a regex matching files is ignored: exclude files with the options of osv-scanner itself (`osv-scanner.toml`). `ADDITIONAL_EXCLUDED_DIRECTORIES` excludes folder names from every linter
   - `REPOSITORY_OSV_SCANNER_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `REPOSITORY_OSV_SCANNER_ERROR_SERVICE_UNAVAILABLE`
-  - `REPOSITORY_OSV_SCANNER_ERROR_NO_PACKAGE_SOURCES`
   - `REPOSITORY_OSV_SCANNER_ERROR_LOCKFILE_PARSE`
 <!-- generated-descriptor-info-end -->
 

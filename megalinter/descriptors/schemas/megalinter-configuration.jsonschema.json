@@ -267,6 +267,7 @@
         "FILEIO_REPORTER",
         "GITHUB_COMMENT_REPORTER",
         "GITLAB_COMMENT_REPORTER",
+        "JIRA_REPORTER",
         "MARKDOWN_REPORTER",
         "SARIF_REPORTER",
         "TEXT_REPORTER",
@@ -282,6 +283,7 @@
         "FileIO Reporter",
         "GitHub Reporter",
         "GitLab Reporter",
+        "Jira Reporter",
         "Markdown Reporter",
         "SARIF Reporter",
         "Text Reporter",
@@ -13973,6 +13975,36 @@
       "x-category": "JAVA",
       "x-order": 500000,
       "x-section": "PREPOSTCOMMANDS"
+    },
+    "JIRA_REPORTER": {
+      "default": true,
+      "description": "Posts MegaLinter results in the comments of the Jira tickets referenced by the labels of the pull request (active only if the Jira variables are set)",
+      "title": "Activate Jira comments reporter",
+      "type": "boolean",
+      "x-category": "JIRA_REPORTER",
+      "x-doc-key": "reporters/JiraReporter",
+      "x-order": 950900,
+      "x-section": "GENERAL"
+    },
+    "JIRA_REPORTER_LABEL_REGEX": {
+      "default": "^(?:jira[:/])?([A-Za-z][A-Za-z0-9_]+-\\d+)$",
+      "description": "Regular expression matching the pull request labels that reference a Jira ticket",
+      "title": "Regex of the labels referencing Jira tickets",
+      "type": "string",
+      "x-category": "JIRA_REPORTER",
+      "x-doc-key": "reporters/JiraReporter",
+      "x-order": 950950,
+      "x-section": "GENERAL"
+    },
+    "JIRA_REPORTER_OVERWRITE_COMMENT": {
+      "default": true,
+      "description": "Set to false to disable the overwrite of existing MegaLinter comments on the Jira ticket in case of new run",
+      "title": "Overwrite Jira comment",
+      "type": "boolean",
+      "x-category": "JIRA_REPORTER",
+      "x-doc-key": "reporters/JiraReporter",
+      "x-order": 950975,
+      "x-section": "GENERAL"
     },
     "JOB_SUMMARY_ADDITIONAL_MARKDOWN": {
       "description": "Custom markdown to add at the end of the summary message posted on a PR/MR",
@@ -29938,6 +29970,23 @@
       "x-order": 900999,
       "x-section": "GENERAL"
     },
+    "REPOSITORY_SEMGREP_RULESETS_TYPE": {
+      "default": "",
+      "description": "REPOSITORY_SEMGREP: List of semgrep rulesets predefined by MegaLinter, used when REPOSITORY_SEMGREP_RULESETS is not defined",
+      "enum": [
+        "",
+        "security"
+      ],
+      "enumNames": [
+        "None",
+        "Security"
+      ],
+      "title": "REPOSITORY_SEMGREP: Predefined rulesets",
+      "type": "string",
+      "x-category": "REPOSITORY_SEMGREP",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
     "REPOSITORY_SEMGREP_TIMEOUT_SECONDS": {
       "description": "REPOSITORY_SEMGREP: Maximum duration in seconds of the REPOSITORY_SEMGREP run. When elapsed, the linter process and its child processes are killed and reported as an error (exit code 124). Overrides LINTER_TIMEOUT_SECONDS (default: 300). Set 0 to disable the timeout",
       "examples": [
@@ -30251,6 +30300,52 @@
       "x-order": 200010,
       "x-section": "LINTER_COMMAND"
     },
+    "REPOSITORY_TRIVY_DB_REPOSITORIES": {
+      "default": [
+        "mirror.gcr.io/aquasec/trivy-db:2",
+        "ghcr.io/aquasecurity/trivy-db:2",
+        "public.ecr.aws/aquasecurity/trivy-db:2"
+      ],
+      "description": "REPOSITORY_TRIVY: OCI repositories where the vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults",
+      "items": {
+        "type": "string"
+      },
+      "title": "REPOSITORY_TRIVY: Vulnerability database repositories",
+      "type": [
+        "array",
+        "string"
+      ],
+      "x-category": "REPOSITORY_TRIVY",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_DB_RETRY_ATTEMPTS": {
+      "default": 5,
+      "description": "REPOSITORY_TRIVY: Number of times trivy is run again when the vulnerability database can not be downloaded",
+      "title": "REPOSITORY_TRIVY: Vulnerability database download attempts",
+      "type": "integer",
+      "x-category": "REPOSITORY_TRIVY",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_DB_RETRY_INITIAL_DELAY": {
+      "default": 10,
+      "description": "REPOSITORY_TRIVY: Number of seconds waited before the first database download retry, doubled at each new attempt",
+      "title": "REPOSITORY_TRIVY: Vulnerability database first retry delay",
+      "type": "integer",
+      "x-category": "REPOSITORY_TRIVY",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_DB_RETRY_MAX_DELAY": {
+      "default": 60,
+      "description": "REPOSITORY_TRIVY: Maximum number of seconds waited between two database download retries",
+      "title": "REPOSITORY_TRIVY: Vulnerability database maximum retry delay",
+      "type": "integer",
+      "x-category": "REPOSITORY_TRIVY",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
     "REPOSITORY_TRIVY_DISABLE_ERRORS": {
       "default": false,
       "description": "REPOSITORY_TRIVY: If true, REPOSITORY_TRIVY doesn't make MegaLinter fail even if errors are found",
@@ -30304,6 +30399,25 @@
       "description": "REPOSITORY_TRIVY: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "title": "REPOSITORY_TRIVY: Forward excluded directories in project lint mode",
       "type": "boolean",
+      "x-category": "REPOSITORY_TRIVY",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_JAVA_DB_REPOSITORIES": {
+      "default": [
+        "mirror.gcr.io/aquasec/trivy-java-db:1",
+        "ghcr.io/aquasecurity/trivy-java-db:1",
+        "public.ecr.aws/aquasecurity/trivy-java-db:1"
+      ],
+      "description": "REPOSITORY_TRIVY: OCI repositories where the Java vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults",
+      "items": {
+        "type": "string"
+      },
+      "title": "REPOSITORY_TRIVY: Java vulnerability database repositories",
+      "type": [
+        "array",
+        "string"
+      ],
       "x-category": "REPOSITORY_TRIVY",
       "x-order": 900999,
       "x-section": "GENERAL"
@@ -30435,6 +30549,52 @@
       "x-order": 200010,
       "x-section": "LINTER_COMMAND"
     },
+    "REPOSITORY_TRIVY_SBOM_DB_REPOSITORIES": {
+      "default": [
+        "mirror.gcr.io/aquasec/trivy-db:2",
+        "ghcr.io/aquasecurity/trivy-db:2",
+        "public.ecr.aws/aquasecurity/trivy-db:2"
+      ],
+      "description": "REPOSITORY_TRIVY_SBOM: OCI repositories where the vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults",
+      "items": {
+        "type": "string"
+      },
+      "title": "REPOSITORY_TRIVY_SBOM: Vulnerability database repositories",
+      "type": [
+        "array",
+        "string"
+      ],
+      "x-category": "REPOSITORY_TRIVY_SBOM",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_SBOM_DB_RETRY_ATTEMPTS": {
+      "default": 5,
+      "description": "REPOSITORY_TRIVY_SBOM: Number of times trivy is run again when the vulnerability database can not be downloaded",
+      "title": "REPOSITORY_TRIVY_SBOM: Vulnerability database download attempts",
+      "type": "integer",
+      "x-category": "REPOSITORY_TRIVY_SBOM",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_SBOM_DB_RETRY_INITIAL_DELAY": {
+      "default": 10,
+      "description": "REPOSITORY_TRIVY_SBOM: Number of seconds waited before the first database download retry, doubled at each new attempt",
+      "title": "REPOSITORY_TRIVY_SBOM: Vulnerability database first retry delay",
+      "type": "integer",
+      "x-category": "REPOSITORY_TRIVY_SBOM",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_SBOM_DB_RETRY_MAX_DELAY": {
+      "default": 60,
+      "description": "REPOSITORY_TRIVY_SBOM: Maximum number of seconds waited between two database download retries",
+      "title": "REPOSITORY_TRIVY_SBOM: Vulnerability database maximum retry delay",
+      "type": "integer",
+      "x-category": "REPOSITORY_TRIVY_SBOM",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
     "REPOSITORY_TRIVY_SBOM_DISABLE_ERRORS": {
       "default": false,
       "description": "REPOSITORY_TRIVY_SBOM: If true, REPOSITORY_TRIVY_SBOM doesn't make MegaLinter fail even if errors are found",
@@ -30488,6 +30648,25 @@
       "description": "REPOSITORY_TRIVY_SBOM: In project CLI lint mode, forward excluded directories to the linter through its native exclusion arguments or generated ignore/config files",
       "title": "REPOSITORY_TRIVY_SBOM: Forward excluded directories in project lint mode",
       "type": "boolean",
+      "x-category": "REPOSITORY_TRIVY_SBOM",
+      "x-order": 900999,
+      "x-section": "GENERAL"
+    },
+    "REPOSITORY_TRIVY_SBOM_JAVA_DB_REPOSITORIES": {
+      "default": [
+        "mirror.gcr.io/aquasec/trivy-java-db:1",
+        "ghcr.io/aquasecurity/trivy-java-db:1",
+        "public.ecr.aws/aquasecurity/trivy-java-db:1"
+      ],
+      "description": "REPOSITORY_TRIVY_SBOM: OCI repositories where the Java vulnerability database is downloaded from, tried in order. Set to an empty value to let trivy use its own defaults",
+      "items": {
+        "type": "string"
+      },
+      "title": "REPOSITORY_TRIVY_SBOM: Java vulnerability database repositories",
+      "type": [
+        "array",
+        "string"
+      ],
       "x-category": "REPOSITORY_TRIVY_SBOM",
       "x-order": 900999,
       "x-section": "GENERAL"
@@ -35379,6 +35558,15 @@
       "type": "boolean",
       "x-category": "GENERAL",
       "x-order": 700050,
+      "x-section": "OUTPUT"
+    },
+    "SHOW_STAR_MESSAGE": {
+      "default": true,
+      "description": "Displays in reports and in the console log summary an invitation to star the MegaLinter repository. Set to false to hide it",
+      "title": "Star invitation",
+      "type": "boolean",
+      "x-category": "GENERAL",
+      "x-order": 700117,
       "x-section": "OUTPUT"
     },
     "SKIP_CLI_LINT_MODES": {
@@ -40799,6 +40987,25 @@
       "x-doc-key": "config-filtering",
       "x-order": 300000,
       "x-section": "SCOPE"
+    },
+    "TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS": {
+      "default": [
+        "-backend=false",
+        "-input=false",
+        "-no-color"
+      ],
+      "description": "TERRAFORM_TOFU_VALIDATE: Arguments sent to tofu init before validating each directory",
+      "items": {
+        "type": "string"
+      },
+      "title": "TERRAFORM_TOFU_VALIDATE: Arguments of tofu init",
+      "type": [
+        "array",
+        "string"
+      ],
+      "x-category": "TERRAFORM_TOFU_VALIDATE",
+      "x-order": 200020,
+      "x-section": "LINTER_COMMAND"
     },
     "TERRAFORM_TOFU_VALIDATE_POST_COMMANDS": {
       "description": "TERRAFORM_TOFU_VALIDATE: Define bash commands to run after running TERRAFORM_TOFU_VALIDATE",

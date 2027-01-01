@@ -52,7 +52,7 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/BatchLang/Blinter/319c8667bc475884a70407ece784adb8260f1d82/mega-linter-plugin-blinter/blinter.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/BatchLang/Blinter/849bd909932dc31d0e83f1160654e2642504eb33/mega-linter-plugin-blinter/blinter.megalinter-descriptor.yml
 ```
 
 This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
@@ -128,7 +128,7 @@ blinter . --summary
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN pip install --no-cache-dir "Blinter==1.1.79"
+RUN pip install --no-cache-dir "Blinter==1.1.80"
 ```
 
 ### Installation without Docker (native mode)
@@ -139,7 +139,7 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-24, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2027-01-01, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

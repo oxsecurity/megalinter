@@ -4,6 +4,7 @@ Unit tests for utils_reporter
 
 """
 
+import os
 import unittest
 import uuid
 from pathlib import Path
@@ -11,13 +12,17 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from megalinter import Reporter, config, utilstest
+from megalinter.reporters.ConsoleReporter import ConsoleReporter
+from megalinter.reporters.JiraReporter import markdown_to_jira
 from megalinter.utils_reporter import (
     _build_missing_output_message,
     _build_table_content,
     _sort_linters_by_icon_severity,
+    build_custom_flavor_suggestion,
     build_markdown_summary,
     build_markdown_summary_header,
     build_native_suggestion,
+    build_star_message,
     get_linter_doc_url,
     get_linter_status_icon,
     get_linter_summary_data,
@@ -68,6 +73,21 @@ class FakeReporter:
     master = FakeMaster()
 
 
+def fake_master(request_id):
+    return SimpleNamespace(
+        request_id=request_id,
+        return_code=0,
+        status="success",
+        result_message="",
+        validate_all_code_base=True,
+        flavor_suggestions=None,
+        native_suggestion=None,
+        linters=[FakeLinter()],
+        show_elapsed_time=False,
+        user_notifications={},
+    )
+
+
 class MarkdownSummaryTest(unittest.TestCase):
     maxDiff = None
 
@@ -82,18 +102,7 @@ class MarkdownSummaryTest(unittest.TestCase):
                 ML_DOC_URL_DESCRIPTORS_ROOT="https://megalinter.io/latest/descriptors",
             )
         )
-        self.master = SimpleNamespace(
-            request_id=self.request_id,
-            return_code=0,
-            status="success",
-            result_message="",
-            validate_all_code_base=True,
-            flavor_suggestions=None,
-            native_suggestion=None,
-            linters=[FakeLinter()],
-            show_elapsed_time=False,
-            user_notifications={},
-        )
+        self.master = fake_master(self.request_id)
         self.reporter = Reporter({"master": self.master, "report_folder": ""})
 
     def test_heading(self):
@@ -147,6 +156,90 @@ class MarkdownSummaryTest(unittest.TestCase):
         )
         self.assertIn("`megalinter-setup` skill", summary)
 
+    def set_suggestions(self):
+        self.master.active_linters = [
+            SimpleNamespace(name="PYTHON_RUFF", is_plugin=False),
+            SimpleNamespace(name="PLUGIN_TOOL", is_plugin=True),
+        ]
+        self.master.missing_flavor_linters = []
+        self.master.flavor_suggestions = [
+            {"new_flavor_linter_names": ["PYTHON_RUFF"]},
+            {"flavor": "python", "linters_number": 12},
+        ]
+        self.master.native_suggestion = build_native_suggestion(self.request_id, False)
+        self.master.user_notifications = {
+            "removed": {"template": "Removed items are ignored", "values": []}
+        }
+
+    def console_output(self):
+        self.master.reporters = []
+        reporter = ConsoleReporter({"master": self.master, "report_folder": ""})
+        with self.assertLogs(level="INFO") as logs:
+            reporter.produce_report()
+        return "\n".join(logs.output)
+
+    def test_collapsed_advice(self):
+        self.set_suggestions()
+        summary = build_markdown_summary(self.reporter)
+        self.assertEqual(3, summary.count("<details>"))
+        self.assertEqual(3, summary.count("</summary>" + os.linesep * 2))
+        # Notifications stay visible
+        self.assertLess(
+            summary.index("Removed items are ignored"), summary.index("<details>")
+        )
+        self.assertIn(
+            "Create a MegaLinter custom flavor with these linters: PYTHON_RUFF", summary
+        )
+        self.assertIn("--custom-flavor-linters PYTHON_RUFF" + os.linesep, summary)
+        self.assertNotIn("PLUGIN_TOOL", summary)
+
+    def test_custom_flavor_advice_lists_missing_linters(self):
+        self.set_suggestions()
+        self.master.missing_flavor_linters = [
+            SimpleNamespace(name="JAVASCRIPT_ES", is_plugin=False)
+        ]
+        suggestion = build_custom_flavor_suggestion(self.master)
+        for field in ("agent_prompt", "command"):
+            with self.subTest(field=field):
+                self.assertTrue(
+                    suggestion[field].endswith(" PYTHON_RUFF,JAVASCRIPT_ES")
+                )
+        # More linters than in the current image: named, and no promise of a faster run
+        notice = "missing from your current flavor: `JAVASCRIPT_ES`."
+        summary = build_markdown_summary(self.reporter)
+        self.assertIn(notice, summary)
+        self.assertNotIn("Run faster with a custom flavor", summary)
+        output = self.console_output()
+        self.assertIn(notice, output)
+        self.assertNotIn("improve runtime performances", output)
+
+    def test_advice_without_html_details(self):
+        self.set_suggestions()
+        self.reporter.markdown_supports_html_details = False
+        summary = build_markdown_summary(self.reporter)
+        self.assertNotIn("<details>", summary)
+        self.assertIn("**Run faster with a custom flavor**", summary)
+        jira = markdown_to_jira(summary)
+        self.assertIn("*Run faster with a custom flavor*", jira)
+        self.assertIn("{code}" + "\n" + "Create a MegaLinter custom flavor", jira)
+
+    def test_no_custom_flavor_advice_on_a_custom_flavor(self):
+        self.set_suggestions()
+        with patch("megalinter.utils_reporter.is_custom_flavor", return_value=True):
+            summary = build_markdown_summary(self.reporter)
+        self.assertNotIn("custom flavor", summary)
+        self.assertIn("smaller MegaLinter flavor", summary)
+
+    def test_console_custom_flavor_advice(self):
+        self.set_suggestions()
+        output = self.console_output()
+        self.assertIn(
+            "then ask it: Create a MegaLinter custom flavor with these linters: PYTHON_RUFF",
+            output,
+        )
+        self.assertIn("--custom-flavor-linters PYTHON_RUFF`", output)
+        self.assertNotIn("PLUGIN_TOOL", output)
+
     def test_native_suggestion_conditions(self):
         self.assertIsNotNone(build_native_suggestion(self.request_id, False))
         # Already running natively
@@ -158,6 +251,98 @@ class MarkdownSummaryTest(unittest.TestCase):
         self.assertIsNotNone(build_native_suggestion(self.request_id, False))
         config.set(self.request_id, "NATIVE_SUGGESTIONS", "false")
         self.assertIsNone(build_native_suggestion(self.request_id, False))
+
+
+class StarMessageTest(unittest.TestCase):
+    def setUp(self):
+        self.request_id = str(uuid.uuid4())
+        config.set_config(self.request_id, {})
+        self.addCleanup(config.RUN_CONFIGS.pop, self.request_id)
+        self.master = SimpleNamespace(request_id=self.request_id, linters=[])
+
+    def message(self, *linters):
+        self.master.linters = list(linters)
+        return build_star_message(self.master, markdown=True)
+
+    def test_errors_caught(self):
+        failed = FakeLinter(number_errors=1, total_number_errors=1)
+        self.assertIn("**MegaLinter caught 1 error for you.**", self.message(failed))
+        self.assertIn(
+            "**MegaLinter caught 2 errors for you.**", self.message(failed, failed)
+        )
+
+    def test_files_fixed(self):
+        self.master.updated_sources_files = ["a.py"]
+        # Without any linter applying fixes, MegaLinter fixed nothing
+        self.assertIn(
+            "**1 linter just checked your code.**", self.message(FakeLinter())
+        )
+        # A project mode linter has no result by file
+        fixer = FakeLinter()
+        fixer.cli_lint_mode = "project"
+        fixer.try_fix = True
+        self.assertIn(
+            "**MegaLinter fixed 1 file for you.**", self.message(fixer, fixer)
+        )
+        # Files reported as fixed, but that did not change during the run
+        self.master.updated_sources_files = []
+        fixer.number_fixed = 3
+        self.assertIn("**1 linter just checked your code.**", self.message(fixer))
+
+    def test_nothing_found(self):
+        self.assertIn(
+            "**1 linter just checked your code.**", self.message(FakeLinter())
+        )
+        self.assertIn(
+            "**2 linters just checked your code.**",
+            self.message(FakeLinter(), FakeLinter()),
+        )
+        self.assertIsNone(self.message())
+
+    def test_disabled(self):
+        config.set(self.request_id, "SHOW_STAR_MESSAGE", "false")
+        self.assertIsNone(self.message(FakeLinter()))
+
+    def test_one_invitation_by_summary(self):
+        master = fake_master(self.request_id)
+        reporter = Reporter({"master": master, "report_folder": ""})
+        link = "(https://github.com/oxsecurity/megalinter)"
+        for summary_type in ("table", "sections", "table-sections", "sections-table"):
+            config.set(self.request_id, "REPORTERS_MARKDOWN_SUMMARY_TYPE", summary_type)
+            for enabled, expected in (("true", 1), ("false", 0)):
+                with self.subTest(summary_type=summary_type, enabled=enabled):
+                    config.set(self.request_id, "SHOW_STAR_MESSAGE", enabled)
+                    summary = build_markdown_summary(reporter)
+                    self.assertEqual(expected, summary.count(link))
+                    self.assertIn("ox.security", summary)
+
+    def test_console(self):
+        master = SimpleNamespace(
+            request_id=self.request_id,
+            linters=[FakeLinter()],
+            reporters=[],
+            flavor_suggestions=None,
+            native_suggestion=None,
+            show_elapsed_time=False,
+            user_notifications={},
+        )
+        reporter = ConsoleReporter({"master": master, "report_folder": ""})
+        for enabled, expected in (("true", 1), ("false", 0)):
+            with self.subTest(enabled=enabled):
+                config.set(self.request_id, "SHOW_STAR_MESSAGE", enabled)
+                with self.assertLogs(level="INFO") as logs:
+                    reporter.produce_report()
+                self.assertEqual(
+                    expected, sum("Star it on GitHub" in line for line in logs.output)
+                )
+        # Git hooks only display warnings
+        config.set(self.request_id, "SHOW_STAR_MESSAGE", "true")
+        with self.assertLogs(level="INFO") as logs:
+            reporter.produce_report()
+        self.assertEqual(
+            ["INFO"],
+            [r.levelname for r in logs.records if "Star it" in r.getMessage()],
+        )
 
 
 class utils_reporter_test(unittest.TestCase):

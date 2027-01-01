@@ -10,7 +10,7 @@ Optimized for CI items (Dockerfile, Jenkinsfile, JSON/YAML schemas,XML
 
 ## Usage
 
-- [GitHub Action](https://megalinter.io/beta/installation/#github-action): **oxsecurity/megalinter/flavors/ci_light@beta**
+- [GitHub Action](https://megalinter.io/beta/install-github/): **oxsecurity/megalinter/flavors/ci_light@beta**
 
 - Docker images:
 

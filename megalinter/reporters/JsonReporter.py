@@ -30,6 +30,7 @@ class JsonReporter(Reporter):
         "flavor_suggestions",
         "native_suggestion",
         "skipped_linters",
+        "ignored_settings",
         "tips",
         "pre_commands_results",
         "post_commands_results",

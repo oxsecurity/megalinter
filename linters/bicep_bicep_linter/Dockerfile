@@ -66,7 +66,7 @@ RUN python -c 'import sys; assert sys.version_info >= (3, 14, 7), "Python 3.14.7
 ARG TARGETPLATFORM
 ARG TARGETARCH
 # renovate: datasource=github-tags depName=Azure/bicep
-ARG BICEP_VERSION=0.49.2
+ARG BICEP_VERSION=0.50.24
 ARG BICEP_EXE='bicep'
 ARG BICEP_DIR='/usr/local/bin'
 #ARG__END
@@ -173,7 +173,7 @@ RUN case ${TARGETPLATFORM} in \
   "linux/amd64")  BICEP_ARCH=musl-x64 ;; \
   "linux/arm64")  BICEP_ARCH=arm64    ;; \
 esac \
-&& curl --retry 5 --retry-delay 5 -sLo ${BICEP_EXE} "https://github.com/Azure/bicep/releases/download/v${BICEP_VERSION}/bicep-linux-${BICEP_ARCH}" \
+&& curl --retry 5 --retry-delay 5 -fsSLo ${BICEP_EXE} "https://github.com/Azure/bicep/releases/download/v${BICEP_VERSION}/bicep-linux-${BICEP_ARCH}" \
 && chmod +x "${BICEP_EXE}" \
 && mv "${BICEP_EXE}" "${BICEP_DIR}"
 

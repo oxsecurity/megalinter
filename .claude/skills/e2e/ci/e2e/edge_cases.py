@@ -1,5 +1,6 @@
 # Unusual repositories and file names, in Docker and in native mode on each platform: the tools and
 # git do not agree on quoting, paths, links and line ends, and a skipped file makes a green run
+import json
 import os
 import re
 import shutil
@@ -68,6 +69,7 @@ def run(context):
         symbolic_links,
         line_ends,
         encodings,
+        notebook,
         broken_sources,
         big_file,
         many_files,
@@ -369,6 +371,34 @@ def encodings(context, runner):
         "EDGE-ENCODINGS",
         not crashed(result) and result.code == 1 and "PYTHON_RUFF" in failing(linters),
         f"exit code {result.code}, problems in {failing(linters)}, {result.excerpt(lines=2)}",
+    )
+
+
+# black prints one diff by cell, and leaves the notebooks out when its Jupyter extra is missing
+def notebook(context, runner):
+    cells = [
+        {
+            "cell_type": "code",
+            "execution_count": None,
+            "id": f"cell{index}",
+            "metadata": {},
+            "outputs": [],
+            "source": [f"value_{index}=1"],
+        }
+        for index in range(3)
+    ]
+    content = {"cells": cells, "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+    folder = context.workspace(
+        "notebook",
+        {"src/demo.ipynb": json.dumps(content, indent=1) + "\n"},
+        runner.config(linters=["PYTHON_BLACK"]),
+    )
+    result, linters = runner.lint("notebook", folder)
+    found = linters.get("PYTHON_BLACK", {}).get("total_number_errors")
+    context.check(
+        "EDGE-NOTEBOOK",
+        found == 1,
+        f"exit code {result.code}, {found} errors for 1 notebook of 3 cells",
     )
 
 

@@ -34,10 +34,11 @@ grep -rn "MAJOR-RELEASE-IMPACTED" . --include='*.py' --include='*.js' --include=
 Fix every marked spot, then sweep for leftovers (`grep -rn 'megalinter[@:]vP\b\|tag: vP\b\|DEFAULT_RELEASE'` excluding `docs/`, `CHANGELOG.md`, `node_modules`, `.claude/worktrees`, `megalinter-reports`, `linter-helps.json`). Known spots (as of v10):
 
 - **Core defaults**: `megalinter/constants.py` (`DEFAULT_RELEASE`), `mega-linter-runner/lib/config.js` (`DEFAULT_RELEASE`).
+- **Native mode, v11 only**: ask the user if native runs still use the beta by default (`NATIVE_DEFAULT_RELEASE` in `mega-linter-runner/lib/native.js`, its help text, and `docs/install-native.md`). The agent skills work in both cases.
 - **Runner upgrade rules**: add a new "VP to VN migration rules" block at the end of `getUpgradeItems()` in `mega-linter-runner/lib/upgrade.js`, mirroring the previous major's 8 rules (flavors `@vP`/`@vP.x`, docker flavors `:vP`/`:vP.x`, main action `@vP`/`@vP.x`, main image `:vP`/`:vP.x`). The bare `oxsecurity/...` regexes also match `ghcr.io/`-prefixed references and keep the prefix. Verify with `npx mocha test/megalinter-upgrade.test.js` (each rule has `test`/`testRes` self-checks).
 - **Release workflows**: `deploy-RELEASE.yml`, `deploy-RELEASE-flavors.yml`, `deploy-RELEASE-linters.yml` (moving `:vP` image tags, `type=raw,value=vP`, including the commented Docker-Hub mirror blocks), `mirror-docker-image.yml` (the `contains(...,'vP')` guard). Do **not** touch `actions/github-script@... # v9`-style pin comments — that's the github-script action's own version.
 - **Docs**: the pages of `docs/` are the source of truth (`docs/install-*.md`, `docs/quick-start.md`, `docs/reporters/AzureCommentReporter.md`...): edit all their `@vP` / `:vP` / `tag: vP` current-version references directly. Keep **historical** version mentions as-is (e.g. the Docker-Hub registry-freeze note's "since v9.5.0" / "frozen at v9.4.0"), but reword sentences that would become nonsensical with the new tag. `README.md` is a short introduction: check it too.
-- **Other standalone files**: `SECURITY.md` (supported versions), `TEMPLATES/mega-linter.yml` (`uses: oxsecurity/megalinter@vP`), `.automation/test/yaml_schema/good/action_good_*.yml` fixtures, `skills/megalinter-setup/SKILL.md` example tags, `mega-linter-runner/lib/options.js` help-text examples.
+- **Other standalone files**: `SECURITY.md` (supported versions), `TEMPLATES/mega-linter.yml` and the workflow of `docs/install-github.md` (never by hand: bump `DEFAULT_RELEASE` in `mega-linter-runner/lib/config.js`, then `npm run update-samples` in `mega-linter-runner`), `.automation/test/yaml_schema/good/action_good_*.yml` fixtures, `skills/megalinter-setup/SKILL.md` example tags, `mega-linter-runner/lib/options.js` help-text examples.
 - **Config schema**: `megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json` — the `MEGALINTER_VERSION` property's `description` example and `examples` array. Then regenerate the runner copy: `python .automation/generate_runner_vars.py` (also re-run automatically by the build).
 - **Runner tests**: tests must reference `DEFAULT_RELEASE` imported from `../lib/config.js`, never a hardcoded major (fix any that regressed). Run `cd mega-linter-runner && npx mocha "test/**/*.test.js"` — the Docker-based `(Module) run on own code base` test may fail locally on Windows (MSYS mount mangling), rely on CI for it.
 
@@ -147,6 +148,18 @@ python .automation/native_lock.py --check
 
 - Exit 0: continue.
 - Any `native lock missing or stale` line: **stop**. Tell the user to merge the open "[automation] Auto-update linters version, help, documentation and native locks" pull request (or run the **Native locks** workflow manually from main), then re-invoke `/prepare-release RELEASE_VERSION`.
+
+## Step 4c — Check the training
+
+The MegaLinter training teaches one released version (`course.megalinterVersion` in the `megalinter-training` repository). Before tagging, make sure the labs still match what ships:
+
+```bash
+python .automation/training_impact.py --base <previous release tag>
+```
+
+- No lab named: continue.
+- Labs named: load `training-impact`, classify each, and open the course Pull Request with `training-update` before the release is published. The course Pull Request bumps `course.megalinterVersion` to the new release and states which labs it re-verified.
+- On a **major or minor** release, ask the user to run the `e2e` skill (scenario `training`) on Level 1 at least, and put the report link in the release notes work. Never block a patch release on it.
 
 ## Step 5 — Run the release build (manual, in a separate terminal)
 

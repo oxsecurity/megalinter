@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
+import json
 import sys
+import threading
+import time
 import unittest
 import uuid
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
-from megalinter import config
+import github
+from megalinter import config, utils
+from megalinter.ci_providers import CiProviderGithubActions
 from megalinter.reporters.GithubCommentReporter import GithubCommentReporter
 
+RATE_LIMIT_MESSAGE = "API rate limit exceeded for installation."
 MARKER = "<!-- megalinter: github-comment-reporter workflow='CI' jobid='lint' -->"
 
 
@@ -81,6 +88,27 @@ class FakeGithubModule:
 
     def get_repo(self, slug):
         return self.repo
+
+
+class FakeGithubApi(BaseHTTPRequestHandler):
+    def answer(self):
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self.server.requests_count += 1
+        status, message = self.server.answers.pop(0)
+        body = json.dumps({"message": message}).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        if status == 403:
+            self.send_header("X-RateLimit-Remaining", "0")
+            self.send_header("X-RateLimit-Reset", str(int(time.time()) + 3600))
+        self.end_headers()
+        self.wfile.write(body)
+
+    do_GET = do_POST = do_PATCH = answer
+
+    def log_message(self, format, *args):
+        pass
 
 
 class GithubCommentReporterTest(unittest.TestCase):
@@ -171,3 +199,62 @@ class GithubCommentReporterTest(unittest.TestCase):
         self.run_report(pr)
         self.assertIsNotNone(old.edited_body)
         self.assertFalse(old.deleted)
+
+    def start_github_api(self, answers):
+        server = HTTPServer(("127.0.0.1", 0), FakeGithubApi)
+        server.answers = answers
+        server.requests_count = 0
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        api_url = f"http://127.0.0.1:{server.server_port}"
+        config.set_value(self.request_id, "GITHUB_API_URL", api_url)
+        sleep_patch = mock.patch("urllib3.util.retry.time.sleep")
+        self.sleep = sleep_patch.start()
+        self.addCleanup(sleep_patch.stop)
+        return server
+
+    def assert_rate_limit_not_awaited(self, server, logs):
+        self.assertEqual(1, server.requests_count)
+        self.sleep.assert_not_called()
+        self.assertIn("API rate limit exceeded", "\n".join(logs.output))
+
+    def test_rate_limit_does_not_block_the_run(self):
+        server = self.start_github_api([(403, RATE_LIMIT_MESSAGE)] * 2)
+        with self.assertLogs(level="WARNING") as logs:
+            self.build_reporter().produce_report()
+        self.assert_rate_limit_not_awaited(server, logs)
+
+    def test_rate_limit_does_not_block_the_labels(self):
+        server = self.start_github_api([(403, RATE_LIMIT_MESSAGE)] * 2)
+        provider = CiProviderGithubActions(self.request_id)
+        with self.assertLogs(level="WARNING") as logs:
+            self.assertIsNone(provider.get_pr_labels())
+        self.assert_rate_limit_not_awaited(server, logs)
+
+    def test_server_error_is_retried(self):
+        for method in ["GET", "POST", "PATCH"]:
+            with self.subTest(method=method):
+                server = self.start_github_api([(502, "Bad Gateway"), (200, "ok")])
+                api = github.Github(
+                    base_url=config.get(self.request_id, "GITHUB_API_URL"),
+                    retry=utils.build_github_retry(),
+                )
+                api.requester.requestJsonAndCheck(method, "/comments", input={})
+                self.assertEqual(2, server.requests_count)
+
+    def test_permissions_are_suggested_only_when_they_can_help(self):
+        for error, suggested in [
+            ("Resource not accessible by integration", True),
+            ("You have exceeded a secondary rate limit", False),
+        ]:
+            with self.subTest(error=error):
+                pr = FakePR()
+                pr.create_issue_comment = mock.Mock(
+                    side_effect=FakeGithubModule.GithubException(error)
+                )
+                with self.assertLogs(level="WARNING") as logs:
+                    self.run_report(pr)
+                output = "\n".join(logs.output)
+                self.assertIn(error, output)
+                self.assertEqual(suggested, "pull-requests: write" in output)

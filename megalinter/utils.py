@@ -95,10 +95,13 @@ elif os.path.normpath(DEFAULT_WORKSPACE) != ".":
 
 
 # Returns directory where all .yml language descriptors are defined
+DOCKER_DESCRIPTOR_DIR = "/megalinter-descriptors"
+
+
 def get_descriptor_dir():
     # Compiled version (copied from DockerFile)
-    if os.path.isdir("/megalinter-descriptors"):
-        return "/megalinter-descriptors"
+    if os.path.isdir(DOCKER_DESCRIPTOR_DIR):
+        return DOCKER_DESCRIPTOR_DIR
     # Dev / Test version
     else:
         descriptor_dir = os.path.realpath(
@@ -407,10 +410,20 @@ def strip_jsonc(content: str) -> str:
         elif content.startswith("/*", index):
             comment_end = content.find("*/", index + 2)
             index = len(content) if comment_end == -1 else comment_end + 2
+        elif char in "}]":
+            # Drop a trailing comma before the closing bracket, but only outside
+            # strings: a ",}" inside a string value must be kept as is
+            tail = len(result) - 1
+            while tail >= 0 and result[tail] in " \t\r\n":
+                tail -= 1
+            if tail >= 0 and result[tail] == ",":
+                result.pop(tail)
+            result.append(char)
+            index += 1
         else:
             result.append(char)
             index += 1
-    return re.sub(r",(\s*[}\]])", r"\1", "".join(result))
+    return "".join(result)
 
 
 # A file whose first meaningful line is a [section] header is INI (.flake8,
@@ -487,19 +500,38 @@ def is_root_anchored_regex(regex) -> bool:
 # "." is kept as a literal realization since callers verify the candidate's
 # existence on disk anyway.
 def extract_dir_candidates_from_regex(regex: str) -> list[str]:
+    candidates = []
+    for literal in _dir_literals_from_regex(regex):
+        candidate = literal.strip("/") if literal is not None else ""
+        if candidate != "" and candidate not in candidates:
+            candidates.append(candidate)
+    return candidates
+
+
+# True when an exclusion regex also excludes something else than the given
+# directories: a file, or a part of a folder. A folder written with a final "/"
+# that is not in the workspace excludes nothing
+def is_regex_excluding_more_than_directories(regex: str, directories) -> bool:
+    return any(
+        literal is None
+        or (literal.strip("/") not in directories and not literal.endswith("/"))
+        for literal in _dir_literals_from_regex(regex)
+    )
+
+
+# Literal of each alternative of an exclusion regex, or None when it excludes
+# only a part of the files below it
+def _dir_literals_from_regex(regex: str) -> list[Optional[str]]:
     regex = _SEPARATOR_CLASS_REGEX.sub(
         lambda match: "/" if "/" in match.group(1) else match.group(0),
         str(regex).strip(),
     )
-    candidates = []
+    literals: list[Optional[str]] = []
     for alternative in _expand_regex_alternatives(regex):
-        alternative = alternative.lstrip("^")
-        literal, rest = _regex_literal_prefix(alternative)
-        literal = literal.strip("/")
-        if rest in _MATCH_ANYTHING_REMAINDERS and literal != "":
-            if literal not in candidates:
-                candidates.append(literal)
-    return candidates
+        literal, rest = _regex_literal_prefix(alternative.lstrip("^"))
+        is_dir = rest in _MATCH_ANYTHING_REMAINDERS and literal.strip("/") != ""
+        literals.append(literal if is_dir else None)
+    return literals
 
 
 # Character classes made of "/", "\/" and "\\" only: "[/]", "[\/]", "[\\/]", "[/\\]"
@@ -777,6 +809,22 @@ def format_hyphens(str_in):
     return "{s:{c}^{n}}".format(s=str_in, n=100, c="-")
 
 
+def build_github_retry():
+    # Imported on use: loading this library at startup slows down every run
+    from urllib3.util import Retry
+
+    # By default, PyGithub sleeps until the API rate limit resets, up to one hour. Retry only
+    # the server errors, for a few seconds: a run never waits for a comment or a label
+    return Retry(
+        total=3,
+        backoff_factor=1,
+        status_forcelist=[500, 502, 503, 504],
+        allowed_methods=Retry.DEFAULT_ALLOWED_METHODS | {"POST", "PATCH"},
+        respect_retry_after_header=False,
+        raise_on_status=False,
+    )
+
+
 def is_git_hook():
     return os.environ.get("MEGALINTER_GIT_HOOK", "false") == "true"
 
@@ -974,11 +1022,12 @@ def diff_updated_files_snapshots(before, after):
     )
 
 
-def is_git_repo(path):
-    try:
-        with git.Repo(path) as repo:
-            _ = repo.git_dir
+def is_in_git_repository(path):
+    if "GIT_DIR" in os.environ:
         return True
+    try:
+        with git.Repo(path, search_parent_directories=True):
+            return True
     except git.InvalidGitRepositoryError:
         return False
 

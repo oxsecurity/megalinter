@@ -112,7 +112,7 @@ To keep a configuration file from reaching internal services (cloud metadata end
 
 If this configuration is hosted on an internal server, set `REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true` in the **environment** of the job. The variable is ignored in `.mega-linter.yml`, which belongs to the analyzed repository and can not allow it for itself.
 
-In [native mode](install-native.md), the analyzed repository is not trusted unless you pass `--trust-repo-commands`:
+In [native mode](install-native.md), the analyzed repository is not trusted unless you pass `--trust-repo-commands` or [`--always-approve-repo`](install-native.md#always-approve-a-repository):
 
 - Its remote `LINTER_RULES_PATH`, `EXTENDS` and `PLUGINS` are ignored (a `LINTER_RULES_PATH` set in the environment is used)
 - The linter configuration and ignore files it chooses outside of the repository are ignored
@@ -130,6 +130,8 @@ For the same reason, native mode ignores these settings when they come from the 
 - `GITLAB_CUSTOM_CERTIFICATE` and `GITLAB_CERTIFICATE_PATH`
 - `DEFAULT_WORKSPACE`, `GITHUB_WORKSPACE`, `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY`
 - `BITBUCKET_BRANCH` and `SYSTEM_PULLREQUEST_SOURCEBRANCH`: the branch where the fixes are pushed
+- `BITBUCKET_COMMIT` and `SYSTEM_PULLREQUEST_SOURCECOMMITID`: the commit the pushed fixes are applied to
+- `SYSTEM_PULLREQUEST_ISFORK`: fixes are not pushed when the pull request comes from a fork
 - `REPORT_OUTPUT_FOLDER`, when it is not a subfolder of the workspace, or is in a `.git` folder
 - `LOG_FILE` and the file names and subfolders of the reporters, when they leave the report folder or name a `.git` folder
 
@@ -152,4 +154,61 @@ TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES:
 
 In [native mode](install-native.md), define it in the environment: it is [ignored in `.mega-linter.yml`](#settings-acting-on-your-machine) unless you trust the repository.
 
+## MegaLinter Server
 
+MegaLinter Server (folder [`server`](https://github.com/oxsecurity/megalinter/tree/main/server) of the repository) is an API that lints repositories, files and snippets on request. Host it with these rules in mind:
+
+- **The API has no authentication**: anyone who can reach it can start analyses. Keep it behind a reverse proxy, or another component, that authenticates its callers. The `docker-compose.yml` file publishes the API and Redis on `127.0.0.1` only
+- `repositoryUrl` and `webHookUrl` must be `http` or `https` URLs of **public hosts**. Other URLs are refused with a `400` error, and checked again by the worker (error `requestUrlRefused`)
+- **Redirects are not followed**: use the final URL of the repository (with `.git` at the end on GitLab) and of the webhook
+- **Git LFS files are not downloaded**: they stay pointers, as the repository chooses the server they come from
+- `WEBHOOK_REPORTER_BEARER_TOKEN` is sent only to the `WEBHOOK_REPORTER_URL` of the environment, never to the `webHookUrl` of a request. To authenticate the calls to your own webhook, use a secret in its URL
+- The linters also run on the submitted files, and some of them open the links they contain. **Restrict the outgoing network of the worker** (firewall, network policy) if it can reach internal services
+
+### Isolate the worker
+
+The worker runs linters on files that you did not write. **Linter configuration files can be code**: `eslint.config.js`, for example, is a JavaScript program that ESLint runs, and other linters load plugins or scripts named in their configuration. Run the worker as an isolated component:
+
+- **No secrets** in its environment, its files or its volumes
+- **Restricted outgoing network**: only what the linters, the reporters and the repositories to clone need
+- **API reachable only by trusted callers**
+- No access to the Docker socket, nor to folders of the host other than the uploaded files
+
+### Configuration of the analyzed files
+
+The `.mega-linter.yml` of the analyzed files can choose the linters, the files and the severity of the errors. These settings are ignored when they come from it, and named in the log of the worker:
+
+- **Arguments of the linters**: `<LINTER_KEY>_ARGUMENTS`, `<LINTER_KEY>_COMMAND_REMOVE_ARGUMENTS`, `TERRAFORM_TOFU_VALIDATE_INIT_ARGUMENTS`, `REPOSITORY_SEMGREP_RULESETS`, the `_DB_REPOSITORIES` of trivy, and the `_PR_SOURCE_SHA` and `_PR_TARGET_SHA` of betterleaks
+- **Variables that are not in the [configuration of MegaLinter](configuration.md)**, as the linters would receive them as environment variables. The ones of your plugins are among them
+- `PRE_COMMANDS`, `POST_COMMANDS`, `PLUGINS`, remote `EXTENDS` and rules files, `<LINTER_KEY>_CLI_EXECUTABLE`, server URLs, and the [settings acting on the machine](#settings-acting-on-your-machine)
+
+To use these settings:
+
+- Set them in the **environment of the worker**: they apply to every analysis
+- Or set `NATIVE_TRUST_REPO_COMMANDS=true` in this environment, only if you **fully trust everything that is submitted**: all the settings above are then read from the analyzed files
+
+A configuration file named by `MEGALINTER_CONFIG` follows the same rules as the `.mega-linter.yml` of the analyzed files.
+
+### Uploaded files
+
+Files sent with `/upload-file`, alone or in a `.zip` archive, are analyzed as plain files, not as a git repository:
+
+- The **git folders of the archive are ignored** (`.git`, at any level, and folders laid out as a bare repository)
+- **All the files are analyzed**, except the ones excluded by the configuration: `.gitignore` files are not used by MegaLinter to select them, and `VALIDATE_ALL_CODEBASE: false` has no effect. Leave the files you do not want to analyze out of the archive
+- Linters that need a git repository, such as `REPOSITORY_GIT_DIFF`, are skipped
+- **Files fixed by the linters are not detected**, as git lists them: with `APPLY_FIXES`, they are not counted as fixed nor copied to the reports, and `FAIL_IF_UPDATED_SOURCES: true` has no effect
+
+To analyze only the files tracked by git, use `repositoryUrl`.
+
+### Allow internal hosts
+
+If your Git server or your webhook is on a private network, list its host names in `MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS`, in the environment of **both the API and the worker**:
+
+```yaml
+environment:
+  - MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS=git.example.internal,hooks.example.internal
+```
+
+- The names are compared exactly, without port nor wildcard. An IP address can be listed too
+- Every caller of the API can then use these hosts, on any port: list only the ones you need
+- If the server reaches the internet through a proxy and can not resolve public names itself, list the public hosts you use (such as `github.com`) too. With a proxy, the final address is chosen by the proxy: its own rules must block internal services

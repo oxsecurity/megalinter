@@ -15,6 +15,18 @@ Only for the GitHub Actions workflow file, if you use it:
 - **APPLY_FIXES_EVENT**: `all`, `push`, `pull_request`, `none` _(use none in case of use of [Updated sources reporter](reporters/UpdatedSourcesReporter.md))_
 - **APPLY_FIXES_MODE**: `commit` to create a new commit and push it on the same branch, or `pull_request` to create a new PR targeting the branch.
 
+Fixes are never pushed directly to the default branch of your repository, nor to `main` or `master`: open a pull request to get them in its branch.
+
+## Azure Pipelines and Bitbucket
+
+MegaLinter commits and pushes the fixes itself to the source branch, so the pipeline needs git credentials allowed to push.
+
+- Only the files updated by the linters and by `POST_COMMANDS` are committed. The files changed before, for example by `PRE_COMMANDS`, are left out
+- In a pull request, the pipeline checks out a merge of the source and target branches. The fixes are applied to the source branch only, and the fixes of changes coming from the target branch are left out. In native mode, it requires git 2.40 or later
+- After this push, a next step of the same pipeline must fetch the source branch before pushing to it
+- Nothing is pushed when an Azure Pipelines pull request comes from a fork
+- When the push fails, the fixes stay as uncommitted changes in the workspace
+
 ## Fail if sources are updated
 
 If you do not want MegaLinter to commit the fixes, for example because you use the [Updated sources reporter](reporters/UpdatedSourcesReporter.md), set **FAIL_IF_UPDATED_SOURCES** to `true`: the run fails when sources have been updated by a linter, a formatter or a `POST_COMMANDS` command, so a developer commits the fixes.

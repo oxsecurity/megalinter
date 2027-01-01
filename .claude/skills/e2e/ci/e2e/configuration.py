@@ -552,6 +552,18 @@ def linter_modes(context):
         set(counts.values()) == {(1, 2)},
         f"exit code and errors by mode: {counts}",
     )
+    ignored = lint(
+        context,
+        "filter-project-mode",
+        "PYTHON_RUFF_CLI_LINT_MODE: project\n"
+        "PYTHON_RUFF_FILTER_REGEX_EXCLUDE: 'totals\\.py$'\n",
+        linters=RUFF_ONLY,
+    )
+    context.check(
+        "CONF-FILTER-IGNORED",
+        "PYTHON_RUFF_FILTER_REGEX_EXCLUDE is ignored" in ignored.log,
+        "a filter of files with a linter in project mode is reported",
+    )
 
 
 def linter_commands(context):
@@ -798,8 +810,10 @@ def sarif_options(context):
 
 
 def markdown_summary(context):
+    # The advice of the footer is collapsed too: only linter sections must be counted
     base = (
         "MARKDOWN_SUMMARY_REPORTER: true\nJOB_SUMMARY_ADDITIONAL_MARKDOWN: E2E-ADDED\n"
+        "NATIVE_SUGGESTIONS: false\n"
     )
     texts = {}
     for kind in ("sections", "table", "sections-table", "table-sections"):

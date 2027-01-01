@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import unittest
 import uuid
+from types import SimpleNamespace
 from unittest import mock
 
 import megalinter
@@ -122,6 +123,18 @@ sys.exit(cli.main(sys.argv[1:]))
             self.assertIn(call, script)
             with open(path, "w", encoding="utf-8", newline="\n") as file:
                 file.write(script.replace(call, hooks.shell_path(driver)))
+
+    # --install-hooks as a script or a coding agent runs it, without installing the linters
+    def install_hooks_without_terminal(self):
+        arguments = SimpleNamespace(
+            input=self.workspace, hooks=[], force=False, runtimes=None
+        )
+        with (
+            mock.patch.object(cli, "command_install_linters"),
+            mock.patch.object(cli.sys, "stdin") as stdin,
+        ):
+            stdin.isatty.return_value = False
+            cli.command_install_hooks(arguments)
 
     def committed(self, name):
         return self.git("show", f"HEAD:{name}").stdout

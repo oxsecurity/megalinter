@@ -11,13 +11,13 @@ from megalinter.constants import (
     ML_DOC_URL,
     ML_REPO,
     ML_REPO_URL,
-    ML_VERSION,
 )
-from megalinter.flavor_factory import is_custom_flavor
 from megalinter.utils import blue
 from megalinter.utils_reporter import (
     build_ascii_table,
+    build_custom_flavor_suggestion,
     build_native_suggestion_lines,
+    build_star_message,
     build_user_notifications,
     get_linter_status_icon,
     linter_display_name,
@@ -138,24 +138,34 @@ class ConsoleReporter(Reporter):
                 logging.warning(blue(notice))
             logging.info("")
         if self.master.flavor_suggestions is not None:
-            active_linter_names = [linter.name for linter in self.master.active_linters]
-            custom_flavor_command = (
-                f"npx mega-linter-runner@{ML_VERSION} --custom-flavor-setup --custom-flavor-linters "
-                + ",".join(active_linter_names)
-            )
-            custom_flavor_message = (
-                blue(
-                    "Your project could benefit from a custom flavor, "
-                    + "which would allow you to run only the linters you need, and thus improve runtime performances. "
-                    + "(Skip this info by defining `FLAVOR_SUGGESTIONS: false`)\n"
+            custom_flavor = build_custom_flavor_suggestion(self.master)
+            custom_flavor_message = None
+            if custom_flavor is not None:
+                missing_linters_notice = custom_flavor["missing_linters_notice"]
+                custom_flavor_message = (
+                    blue(
+                        "Your project could benefit from a custom flavor, "
+                        + "which would allow you to run only the linters you need"
+                        + (
+                            ". "
+                            if missing_linters_notice
+                            else ", and thus improve runtime performances. "
+                        )
+                        + "(Skip this info by defining `FLAVOR_SUGGESTIONS: false`)\n"
+                    )
+                    + (
+                        f"- {missing_linters_notice}\n"
+                        if missing_linters_notice
+                        else ""
+                    )
+                    + f"- Documentation: {custom_flavor['documentation']}\n"
+                    + "- With a coding agent: install the MegaLinter agent plugin "
+                    + f"({custom_flavor['agent_plugin_documentation']}), "
+                    + f"then ask it: {custom_flavor['agent_prompt']}\n"
+                    + "- Without an agent, in a dedicated repository whose name contains "
+                    + f"megalinter-custom-flavor: `{custom_flavor['command']}`"
                 )
-                + f"- Documentation: {ML_DOC_URL}/custom-flavors/\n"
-                f"- Command: `{custom_flavor_command}`"
-            )
-            if len(self.master.flavor_suggestions) == 1:
-                if not is_custom_flavor():
-                    logging.warning(custom_flavor_message)
-            else:
+            if len(self.master.flavor_suggestions) > 1:
                 build_version = config.get(None, "BUILD_VERSION", DEFAULT_RELEASE)
                 action_version = (
                     DEFAULT_RELEASE
@@ -179,12 +189,17 @@ class ConsoleReporter(Reporter):
                         f"{self.gh_url}/flavors/{suggestion['flavor']}/"
                     )
                     logging.warning(flavor_msg)
-                if not is_custom_flavor():
-                    logging.warning(custom_flavor_message)
+            if custom_flavor_message is not None:
+                logging.warning(custom_flavor_message)
             logging.info("")
         if self.master.native_suggestion is not None:
             native_lines = build_native_suggestion_lines(self.master.native_suggestion)
             logging.warning(blue(native_lines[0]))
             for line in native_lines[1:]:
                 logging.warning(line)
+            logging.info("")
+        # Info level, so that git hooks, which only display warnings, stay quiet
+        star_message = build_star_message(self.master)
+        if star_message is not None:
+            logging.info(star_message)
             logging.info("")

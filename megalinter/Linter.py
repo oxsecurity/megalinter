@@ -72,6 +72,8 @@ MAX_PROJECT_EXCLUDE_ARG_BYTES = 64 * 1024
 
 # Variables holding the GitHub token that tools send to the GitHub API
 GITHUB_TOKEN_VARIABLES = ("GH_TOKEN", "GITHUB_TOKEN")
+# Docker images: folder of the venv of each Python linter, created by .automation/build.py
+VENVS_DIR = "/venvs"
 
 
 class Linter:
@@ -85,6 +87,12 @@ class Linter:
     windows_batches: tuple[tuple[int, str], ...] = ()
     # Token variables removed from the linter environment when MegaLinter hides them
     hidden_token_variables: tuple[str, ...] = GITHUB_TOKEN_VARIABLES
+    # Linter classes adding the excluded directories to the command by themselves,
+    # without a descriptor property nor manage_excluded_directories_config
+    adds_project_exclude_arguments = False
+    # Set when a command is built without the excluded directories, as an argument or
+    # a configuration of the user can not be combined with them
+    project_exclude_forwarding_skipped = False
     # SARIF levels counted as errors when the linter fails
     cli_lint_errors_levels: tuple[str, ...] | list[str] = (sarif_builder.LEVEL_ERROR,)
 
@@ -140,6 +148,7 @@ class Linter:
         self.file_contains_regex_extensions = []
         self.file_names_not_ends_with = []
         self.active_only_if_file_found = []
+        self.active_only_in_git_repository = False
         self.lint_all_files = False
         self.lint_all_other_linters_files = False
         self.is_plugin = False
@@ -171,6 +180,8 @@ class Linter:
         self.sarif_findings = None
         # Actionable advice met while linting: [{"category": ..., "message": ...}]
         self.tips = []
+        # Remote rules path of an untrusted repository, not used
+        self.ignored_settings = []
         self.merged_sarif = None
         self.sarif_text_regex = None
         self.sarif_text_levels = {}
@@ -512,6 +523,18 @@ class Linter:
                         f" {str(self.active_only_if_file_found)}"
                     )
 
+            # Some linters read the git index: without a repository, they only fail
+            if (
+                self.active_only_in_git_repository is True
+                and self.is_active is True
+                and not utils.is_in_git_repository(self.workspace)
+            ):
+                self.is_active = False
+                logging.info(
+                    f"[Activation] {self.name} has been set inactive, as the workspace "
+                    "is not in a git repository"
+                )
+
             # Load MegaLinter reporters
             self.load_reporters()
 
@@ -678,10 +701,23 @@ class Linter:
         local_file = self.workspace + os.path.sep + file_name
         fallback = f" fallback to repository config or MegaLinter default {file_kind}"
         if config.native_repo_untrusted() and not self.rules_path_from_environment():
+            config.add_ignored_setting(
+                self.ignored_settings,
+                next(
+                    (
+                        variable
+                        for variable in self.rules_path_variables()
+                        if config.exists(self.request_id, variable)
+                    ),
+                    "LINTER_RULES_PATH",
+                ),
+                self.linter_rules_path,
+            )
             return (
                 None,
                 None,
-                f"[native] Remote rules path {remote_file} ignored: trust the "
+                "[native] Remote rules path "
+                f"{config.hide_url_credentials(remote_file)} ignored: trust the "
                 "repository with --trust-repo-commands (or "
                 f"NATIVE_TRUST_REPO_COMMANDS=true in the environment) to use it\n{fallback}",
             )
@@ -702,11 +738,15 @@ class Linter:
         rules_path = self.linter_rules_path.rstrip("/")
         return any(
             os.environ.get(variable, "").rstrip("/") == rules_path
-            for variable in (
-                self.name + "_RULES_PATH",
-                self.descriptor_id + "_RULES_PATH",
-                "LINTER_RULES_PATH",
-            )
+            for variable in self.rules_path_variables()
+        )
+
+    # By priority
+    def rules_path_variables(self):
+        return (
+            self.name + "_RULES_PATH",
+            self.descriptor_id + "_RULES_PATH",
+            "LINTER_RULES_PATH",
         )
 
     # An analyzed repository that is not trusted chooses only its own files: a linter shows, and
@@ -1152,7 +1192,7 @@ class Linter:
 
         # Pre-compute subprocess environment once per linter run to avoid
         # rebuilding secured-variable regexes on every file
-        self._cached_subprocess_env = self.native_environment(
+        self._cached_subprocess_env = self.linter_environment(
             {
                 **config.build_env(self.request_id, True, self.unsecured_env_variables),
                 "FORCE_COLOR": "0",
@@ -1237,6 +1277,8 @@ class Linter:
             # Lint all workspace in one command
             return_code, stdout = self.process_linter()
             self.stdout = stdout
+            if self.cli_lint_mode == "project":
+                self.log_ignored_file_filters()
             # Count warnings regardless of return code
             self.total_number_warnings += sum(
                 self.get_total_number_warnings(output)
@@ -1303,45 +1345,10 @@ class Linter:
         try:
             llm_advisor = LLMAdvisor(self.request_id)
             if llm_advisor.should_analyze_linter(self):
-                # Get raw linter output for AI analysis
-                raw_linter_output = ""
-                if self.stdout is not None:
-                    raw_linter_output = self.stdout
-                else:
-                    # Try to read from the linter output file
-                    text_report_sub_folder = config.get(
-                        self.request_id, "TEXT_REPORTER_SUB_FOLDER", "linters_logs"
-                    )
-                    text_file_name = (
-                        f"{self.report_folder}{os.path.sep}"
-                        f"{text_report_sub_folder}{os.path.sep}"
-                        f"{self.name}-{self.status.upper()}.log"
-                    )
-                    if os.path.isfile(text_file_name):
-                        try:
-                            with open(
-                                text_file_name, "r", encoding="utf-8"
-                            ) as text_file:
-                                full_output = text_file.read()
-                                # Extract raw linter output (after "Linter raw log:" separator if present)
-                                separator_pos = full_output.find("Linter raw log:")
-                                if separator_pos != -1:
-                                    next_newline = full_output.find("\n", separator_pos)
-                                    if next_newline != -1:
-                                        raw_linter_output = full_output[
-                                            next_newline + 1 :
-                                        ].strip()
-                                else:
-                                    raw_linter_output = full_output.strip()
-                        except Exception as e:
-                            logging.warning(
-                                f"Error reading linter output for LLM analysis: {str(e)}"
-                            )
-
-                # Get AI suggestions if we have output to analyze
-                if raw_linter_output.strip():
+                linter_output = self.get_output_with_problems()
+                if linter_output.strip():
                     self.llm_suggestion = llm_advisor.get_fix_suggestions(
-                        self, raw_linter_output
+                        self, linter_output
                     )
                 else:
                     logging.debug(
@@ -1384,6 +1391,22 @@ class Linter:
                 logging.error("Unable to process reporter " + reporter.name + str(e))
 
         return self
+
+    # Output of a run on several files, as displayed by the reporters: the text converted
+    # from the SARIF when there is one
+    def get_displayed_output(self):
+        return self.stdout_human if self.stdout_human else self.stdout
+
+    def get_output_with_problems(self):
+        if self.cli_lint_mode != "file":
+            return self.get_displayed_output() or ""
+        # stdout_human is the one of the last file only
+        return "\n\n".join(
+            f"{result['file']}\n{result['stdout'].strip()}"
+            for result in self.files_lint_results
+            if (result["status_code"] != 0 or result["warnings_number"] > 0)
+            and result["stdout"].strip()
+        )
 
     def replace_vars(self, args, additional_variables=None):
         default_variables = {
@@ -1739,6 +1762,28 @@ class Linter:
         else:
             utils_sarif.merge_sarif_logs(self.merged_sarif, file_sarif)
 
+    # Docker images: every Python linter has its own venv, and all of them are in the PATH.
+    # Some also contain the executable of another linter (ansible-lint depends on black and
+    # yamllint, pylint on isort): the venv of the linter must come before the other ones.
+    # What precedes the venvs keeps its priority: python, and what users install with pip
+    def linter_environment(self, env):
+        env = self.native_environment(env)
+        venv_bin = f"{VENVS_DIR}/{self.linter_name}/bin"
+        if self.native_toolchain is not None or not os.path.isdir(venv_bin):
+            return env
+        folders = [
+            folder
+            for folder in env.get("PATH", "").split(os.pathsep)
+            if folder != venv_bin
+        ]
+        venvs = [
+            index
+            for index, folder in enumerate(folders)
+            if folder.startswith(VENVS_DIR + "/")
+        ]
+        folders.insert(venvs[0] if venvs else len(folders), venv_bin)
+        return {**env, "PATH": os.pathsep.join(folders)}
+
     def native_environment(self, env):
         if self.native_toolchain is not None:
             env = native_toolchain.build_subprocess_env(
@@ -1775,7 +1820,7 @@ class Linter:
         # Use pre-computed env from run(), fall back to building it if called standalone
         subprocess_env = getattr(self, "_cached_subprocess_env", None)
         if subprocess_env is None:
-            subprocess_env = self.native_environment(
+            subprocess_env = self.linter_environment(
                 {
                     **config.build_env(
                         self.request_id, True, self.unsecured_env_variables
@@ -2139,7 +2184,7 @@ class Linter:
         command = self.build_version_command()
         logging.debug("Linter version command: " + str(command))
         cwd = os.getcwd() if command[0] != "npm" else "~/"
-        subprocess_env = self.native_environment(
+        subprocess_env = self.linter_environment(
             {
                 **config.build_env(self.request_id, True, self.unsecured_env_variables),
                 "FORCE_COLOR": "0",
@@ -2185,7 +2230,7 @@ class Linter:
             try:
                 if isinstance(command, str):
                     command = command.split(" ")
-                subprocess_env = self.native_environment(
+                subprocess_env = self.linter_environment(
                     {
                         **config.build_env(
                             self.request_id, True, self.unsecured_env_variables
@@ -2629,14 +2674,70 @@ class Linter:
 
     # True when the linter has a way to receive excluded directories: a
     # descriptor-declared argument or ignore file, or a custom class hooking
-    # into the forwarding. A plain Linter with neither can not forward
-    # anything, so the workspace lookup is not even computed for it
+    # into the forwarding. A linter with neither can not forward anything, so
+    # the workspace lookup is not even computed for it
     def has_project_exclude_forwarding(self):
         return (
             self.cli_lint_mode_project_exclude_arg_name is not None
             or self.cli_lint_mode_project_exclude_ignore_file_arg_name is not None
-            or type(self) is not Linter
+            or self.adds_project_exclude_arguments
+            or type(self).manage_excluded_directories_config
+            is not Linter.manage_excluded_directories_config
         )
+
+    # A project-mode linter finds the files to lint by itself: its include filter
+    # is never applied, and its exclude filter only through the whole folders that
+    # are forwarded. The filters of the descriptor and of the whole run are not
+    # checked, as they also apply to other linters
+    def log_ignored_file_filters(self):
+        include_var = f"{self.name}_FILTER_REGEX_INCLUDE"
+        if utils.normalize_regex_filter(config.get(self.request_id, include_var, None)):
+            self.log_ignored_file_filter(
+                f"{include_var} is ignored",
+                f"Select the files in the configuration of {self.linter_name}",
+            )
+        exclude_regexes = utils.normalize_regex_filter(self.filter_regex_exclude_linter)
+        if len(exclude_regexes) == 0:
+            return
+        exclude_var = f"{self.name}_FILTER_REGEX_EXCLUDE"
+        advice = f"Exclude the files in the configuration of {self.linter_name}"
+        if (
+            not self.has_project_exclude_forwarding()
+            or not self.is_project_exclude_forwarding_active()
+            or self.has_project_exclude_conflicting_args(self.cli_lint_user_args)
+            or self.project_exclude_forwarding_skipped
+        ):
+            self.log_ignored_file_filter(f"{exclude_var} is ignored", advice)
+            return
+        directories = self.get_project_exclude_directories()
+        if not any(
+            utils.is_regex_excluding_more_than_directories(regex, directories)
+            for regex in exclude_regexes
+        ):
+            return
+        applied = {
+            candidate: None
+            for regex in exclude_regexes
+            for candidate in utils.extract_dir_candidates_from_regex(regex)
+            if candidate in directories
+        }
+        self.log_ignored_file_filter(
+            (
+                f"{exclude_var} is applied only to the folders {', '.join(applied)}"
+                if len(applied) > 0
+                else f"{exclude_var} is ignored"
+            ),
+            f"{advice}. Only whole folders can be excluded with this variable "
+            "(ex: web/dist/)",
+        )
+
+    def log_ignored_file_filter(self, problem, advice):
+        message = (
+            f"{problem}: {self.linter_name} runs in project mode and finds the files "
+            f"to lint by itself. {advice}"
+        )
+        self.log_linter_notice(f"⚠️ [Filters] {message}")
+        self.tips.append({"category": "configuration", "message": message})
 
     # {{DIR}} is a bare directory name, matched by the tool at any nesting
     # level. A template that can not do that receives workspace-relative paths
@@ -2749,6 +2850,7 @@ class Linter:
         if len(self.get_project_exclude_directories()) == 0:
             return []
         if arg_name in cmd:
+            self.project_exclude_forwarding_skipped = True
             return []
         seed_lines = []
         for seed_file in self.cli_lint_mode_project_exclude_ignore_file_seed_files:
@@ -3199,7 +3301,11 @@ class Linter:
     # Build the CLI command to get linter version (can be overridden if --version is not the way to get the version)
     def build_version_command(self):
         cmd = [*self.cli_executable_version]
-        cli_absolute = shutil.which(cmd[0], path=self.native_search_path())
+        if self.native_toolchain is not None:
+            search_path = self.native_search_path()
+        else:
+            search_path = self.linter_environment(os.environ).get("PATH")
+        cli_absolute = shutil.which(cmd[0], path=search_path)
         if cli_absolute is not None:
             cmd[0] = cli_absolute
         cmd += self.cli_version_extra_args

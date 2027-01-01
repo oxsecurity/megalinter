@@ -15,7 +15,7 @@
   - `DISABLE_LINTERS`: add `GO_GOLANGCI_LINT` to fully disable this linter
   - `GO_GOLANGCI_LINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `GO_GOLANGCI_LINT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `GO_GOLANGCI_LINT_FILTER_REGEX_EXCLUDE` and `ADDITIONAL_EXCLUDED_DIRECTORIES` are **ignored**: golangci-lint runs in `project` mode. Files can only be excluded with its own options, if it has any (`.golangci.yml`)
   - `GO_GOLANGCI_LINT_ARGUMENTS`: additional CLI arguments for the linter
 - Known non-lint failure patterns (configuration/environment issues, see resolutions in the MegaLinter documentation page):
   - `GO_GOLANGCI_LINT_ERROR_MISSING_GO_MOD`

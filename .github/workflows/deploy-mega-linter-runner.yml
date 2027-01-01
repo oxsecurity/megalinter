@@ -74,14 +74,15 @@ jobs:
           TIMESTAMP=$(date '+%Y%m%d%H%M')
           npm version prerelease --preid="${PREID}${TIMESTAMP}"
 
-      - name: Publish to npm
+      # Staged on npm: the version is public only once a maintainer approves it with 2FA, in "Staged Packages" on the npm website
+      - name: Stage on npm
         working-directory: ${{ env.PACKAGE_DIR }}
         env:
           NPM_CONFIG_PROVENANCE: true
           NPM_CONFIG_REGISTRY: https://registry.npmjs.org
-        run: npm publish --provenance --tag "${DIST_TAG}"
+        run: npm stage publish --provenance --tag "${DIST_TAG}"
 
-      # npm accepts the upload, then processes it for a few minutes: the job only ends once the
+      # Approve the staged version on npm while this step waits. npm then processes it for a few minutes: the job only ends once the
       # version can be installed, with its dist-tag and its provenance attestation
       - name: Wait until the version is available on npm
         working-directory: ${{ env.PACKAGE_DIR }}
@@ -104,5 +105,5 @@ jobs:
             echo "Attempt ${attempt}/60: ${NAME}@${VERSION} not available yet (dist-tag ${DIST_TAG}: ${TAGGED:-none})"
             sleep 30
           done
-          echo "::error::${NAME}@${VERSION} was published but is still not available on npm after 30 minutes"
+          echo "::error::${NAME}@${VERSION} is still not available on npm after 30 minutes: approve it in Staged Packages on the npm website if nobody did"
           exit 1

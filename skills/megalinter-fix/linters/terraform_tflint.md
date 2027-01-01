@@ -15,7 +15,7 @@
   - `DISABLE_LINTERS`: add `TERRAFORM_TFLINT` to fully disable this linter
   - `TERRAFORM_TFLINT_DISABLE_ERRORS: true`: keep the linter active but non-blocking
   - `TERRAFORM_TFLINT_DISABLE_ERRORS_IF_LESS_THAN: <number>`: block only when the error count reaches the threshold — useful on a first install to accept the existing technical debt while preventing it from growing
-  - `TERRAFORM_TFLINT_FILTER_REGEX_EXCLUDE`: regex of files to exclude from this linter
+  - `TERRAFORM_TFLINT_FILTER_REGEX_EXCLUDE` and `ADDITIONAL_EXCLUDED_DIRECTORIES` are **ignored**: tflint runs in `project` mode. Files can only be excluded with its own options, if it has any (`.tflint.hcl`)
   - `TERRAFORM_TFLINT_ARGUMENTS`: additional CLI arguments for the linter
 <!-- generated-descriptor-info-end -->
 
@@ -26,7 +26,7 @@ deprecated syntax and unused declarations, and enforces best practices and namin
 
 - Read the rule name in the error message and open its page from the rules index to understand the expected form before editing.
 - Deprecated syntax rules (`terraform_deprecated_interpolation`, `terraform_deprecated_index`, `terraform_comment_syntax`): rewrite `"${var.x}"` as `var.x`, dot index as bracket index, `//` comments as `#`.
-- Unused declaration rules (`terraform_unused_declarations`, `terraform_unused_required_providers`): delete the unused variable, local, data source or provider requirement, or start using it.
+- Unused declaration rules (`terraform_unused_declarations`, `terraform_unused_required_providers`): delete the unused variable, local, data source or provider requirement. Use it only where the configuration genuinely needs it: wiring it into a tag or an output just to silence the rule keeps dead code.
 - Documentation/typing rules (`terraform_documented_variables`, `terraform_documented_outputs`, `terraform_typed_variables`): add `description` and `type` attributes to variables and outputs.
 - Pinning rules (`terraform_required_version`, `terraform_required_providers`, `terraform_module_pinned_source`, `terraform_module_version`): add version constraints to the `terraform` block, `required_providers`, and module `source`/`version`.
 - Provider-plugin errors (e.g. `aws_instance_invalid_type`): fix the invalid value in the resource; these come from plugins declared in `.tflint.hcl` and installed with `tflint --init`.
@@ -68,13 +68,13 @@ config {
 }
 ```
 
-tflint has no dedicated ignore file for paths; exclude files at MegaLinter level with the filter-regex
-variable listed above. A rule can also set `ignorable = false` to forbid inline annotations on it.
+tflint has no dedicated ignore file for paths, and the MegaLinter file filters are ignored: put
+`# tflint-ignore-file: <rule>` at the top of a file to skip a rule in it. A rule can also set `ignorable = false` to forbid inline annotations on it.
 
 ## When disabling is legitimate
 
 - The provider plugin does not know a newly released value yet (e.g. a brand-new instance type flagged as invalid): ignore inline with a dated comment and remove it after the plugin update.
-- Generated or vendored Terraform code you do not own: use `tflint-ignore-file` or exclude the paths.
+- Generated or vendored Terraform code you do not own: use `tflint-ignore-file`.
 - Opinionated rules that conflict with a deliberate team convention (naming convention, documented variables/outputs, standard module structure): disable the specific rule in `.tflint.hcl`.
 - Third-party registry modules you cannot change: list them under `ignore_module`.
 - Disabling the whole linter at MegaLinter level is the last resort; prefer fixing, then rule-level or file-level exclusions.

@@ -1,10 +1,11 @@
 # flake8: noqa: E203
+import http.client
 import json
 import logging
 import os
 import re
 
-from megalinter import ci_providers, config, utils
+from megalinter import ci_providers, config, remote_fetch, request_url, utils
 from megalinter.constants import (
     DEFAULT_RELEASE,
     ML_DOC_URL,
@@ -238,60 +239,10 @@ def build_markdown_summary_footer(reporter_self, action_run_url=""):
         )
 
     if reporter_self.master.flavor_suggestions is not None:
-        active_linter_names = [
-            linter.name for linter in reporter_self.master.active_linters
-        ]
-        custom_flavor_command = (
-            f"npx mega-linter-runner@{ML_VERSION} --custom-flavor-setup --custom-flavor-linters "
-            + ",".join(active_linter_names)
-        )
-        custom_flavor_message = (
-            "Your project could benefit from a custom flavor, "
-            "which would allow you to run only the linters you need, and thus improve runtime performances. "
-            "(Skip this info by defining `FLAVOR_SUGGESTIONS: false`)"
-            + os.linesep
-            + os.linesep
-            + f"  - Documentation: [Custom Flavors]({ML_DOC_URL}/custom-flavors/)"
-            + os.linesep
-            + f"  - Command: `{custom_flavor_command}`"
-        )
-        if len(reporter_self.master.flavor_suggestions) == 1:
-            if not is_custom_flavor():
-                blocks.append(custom_flavor_message)
-        else:
-            blocks.append(
-                "You could have the same capabilities but better runtime performances"
-                " if you use a MegaLinter flavor:"
-            )
-            flavor_list = ""
-            for suggestion in reporter_self.master.flavor_suggestions:
-                if "new_flavor_linter_names" in suggestion:
-                    continue
-                build_version = config.get(None, "BUILD_VERSION", DEFAULT_RELEASE)
-                action_version = (
-                    DEFAULT_RELEASE if len(build_version) > 20 else build_version
-                )
-                action_path = (
-                    f"{ML_REPO}/flavors/{suggestion['flavor']}@{action_version}"
-                )
-                flavor_list += (
-                    f"- [{action_path}]({ML_DOC_URL}/flavors/{suggestion['flavor']}/)"
-                    f" ({suggestion['linters_number']} linters)" + os.linesep
-                )
-            blocks.append(flavor_list)
-            if not is_custom_flavor():
-                blocks.append(custom_flavor_message)
+        blocks += _build_markdown_flavor_blocks(reporter_self)
 
     if reporter_self.master.native_suggestion is not None:
-        native_lines = build_native_suggestion_lines(
-            reporter_self.master.native_suggestion, markdown=True
-        )
-        blocks.append(
-            native_lines[0]
-            + os.linesep
-            + os.linesep
-            + os.linesep.join(f"  {line}" for line in native_lines[1:])
-        )
+        blocks.append(_build_markdown_native_block(reporter_self))
 
     blocks += [
         _build_markdown_summary_promotion(reporter_self),
@@ -317,7 +268,16 @@ def build_native_suggestion(request_id, native_mode):
     }
 
 
-def build_native_suggestion_lines(suggestion, markdown=False):
+def build_native_suggestion_lines(suggestion):
+    return [
+        "Lint faster on your machine with MegaLinter native mode (beta, without Docker): "
+        "only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds. "
+        "(Skip this info by defining `NATIVE_SUGGESTIONS: false`)",
+        *_build_native_suggestion_bullets(suggestion),
+    ]
+
+
+def _build_native_suggestion_bullets(suggestion, markdown=False):
     documentation = suggestion["documentation"]
     agent_plugin = (
         f"MegaLinter agent plugin ({suggestion['agent_plugin_documentation']})"
@@ -328,13 +288,183 @@ def build_native_suggestion_lines(suggestion, markdown=False):
             f"[MegaLinter agent plugin]({suggestion['agent_plugin_documentation']})"
         )
     return [
-        "Lint faster on your machine with MegaLinter native mode (beta, without Docker): "
-        "only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds. "
-        "(Skip this info by defining `NATIVE_SUGGESTIONS: false`)",
         f"- Documentation: {documentation}",
         f"- With a coding agent: install the {agent_plugin}, "
         f"then ask your agent to set up native mode with the `{suggestion['skill']}` skill",
     ]
+
+
+# Advice to build a custom flavor, shared by the console and the comments
+def build_custom_flavor_suggestion(master):
+    if is_custom_flavor():
+        return None
+    # The generator of custom flavors rejects the keys of plugin linters
+    linters = ",".join(
+        linter.name
+        for linter in [*master.active_linters, *master.missing_flavor_linters]
+        if linter.is_plugin is False
+    )
+    if not linters:
+        return None
+    # A flavor can lack linters on purpose: name the added ones, so that the reader
+    # can remove them, and do not promise a faster run with more linters
+    missing_linters = ", ".join(
+        f"`{linter.name}`" for linter in master.missing_flavor_linters
+    )
+    return {
+        "missing_linters_notice": (
+            f"The list includes linters missing from your current flavor: {missing_linters}. "
+            "Remove the ones you do not want."
+            if missing_linters
+            else None
+        ),
+        "agent_prompt": f"Create a MegaLinter custom flavor with these linters: {linters}",
+        "command": f"npx mega-linter-runner@{ML_VERSION} --custom-flavor-setup "
+        f"--custom-flavor-linters {linters}",
+        "documentation": f"{ML_DOC_URL}/custom-flavors/",
+        "agent_plugin_documentation": f"{ML_DOC_URL}/agent-plugins/",
+    }
+
+
+# Long advice is collapsed, so that it does not hide the results
+def _build_collapsible_block(reporter_self, title, subtitle, lines):
+    content = os.linesep.join(lines)
+    if getattr(reporter_self, "markdown_supports_html_details", True):
+        # Markdown is not rendered in a summary, and needs blank lines around it in details
+        return os.linesep.join(
+            [
+                "<details>",
+                f"<summary><b>{title}</b>{subtitle}</summary>",
+                "",
+                content,
+                "",
+                "</details>",
+            ]
+        )
+    return f"**{title}**{subtitle}{os.linesep * 2}{content}"
+
+
+def _build_markdown_flavor_blocks(reporter_self):
+    master = reporter_self.master
+    blocks = []
+    flavor_lines = []
+    for suggestion in master.flavor_suggestions:
+        if "new_flavor_linter_names" in suggestion:
+            continue
+        build_version = config.get(None, "BUILD_VERSION", DEFAULT_RELEASE)
+        action_version = DEFAULT_RELEASE if len(build_version) > 20 else build_version
+        action_path = f"{ML_REPO}/flavors/{suggestion['flavor']}@{action_version}"
+        flavor_lines.append(
+            f"- [{action_path}]({ML_DOC_URL}/flavors/{suggestion['flavor']}/)"
+            f" ({suggestion['linters_number']} linters)"
+        )
+    if flavor_lines:
+        blocks.append(
+            _build_collapsible_block(
+                reporter_self,
+                "Run faster with a smaller MegaLinter flavor",
+                ": the same linters in a lighter Docker image",
+                [
+                    *flavor_lines,
+                    "",
+                    "Hide this advice with `FLAVOR_SUGGESTIONS: false`",
+                ],
+            )
+        )
+
+    custom_flavor = build_custom_flavor_suggestion(master)
+    if custom_flavor is not None:
+        missing_linters_notice = custom_flavor["missing_linters_notice"]
+        blocks.append(
+            _build_collapsible_block(
+                reporter_self,
+                (
+                    "Run all the linters you need with a custom flavor"
+                    if missing_linters_notice
+                    else "Run faster with a custom flavor"
+                ),
+                ": a Docker image with only your linters",
+                [
+                    *([missing_linters_notice, ""] if missing_linters_notice else []),
+                    "With the [MegaLinter agent plugin]"
+                    f"({custom_flavor['agent_plugin_documentation']}), ask your coding agent:",
+                    "",
+                    "```text",
+                    custom_flavor["agent_prompt"],
+                    "```",
+                    "",
+                    "Without an agent, run this command **in a dedicated repository** "
+                    "whose name contains `megalinter-custom-flavor`:",
+                    "",
+                    "```bash",
+                    custom_flavor["command"],
+                    "```",
+                    "",
+                    f"See [Custom flavors]({custom_flavor['documentation']}). "
+                    "Hide this advice with `FLAVOR_SUGGESTIONS: false`",
+                ],
+            )
+        )
+    return blocks
+
+
+def _build_markdown_native_block(reporter_self):
+    return _build_collapsible_block(
+        reporter_self,
+        "Lint faster on your machine with native mode",
+        " (beta, without Docker)",
+        [
+            "Only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds.",
+            "",
+            *_build_native_suggestion_bullets(
+                reporter_self.master.native_suggestion, markdown=True
+            ),
+            "",
+            "Hide this advice with `NATIVE_SUGGESTIONS: false`",
+        ],
+    )
+
+
+def is_star_message_enabled(request_id) -> bool:
+    return config.get(request_id, "SHOW_STAR_MESSAGE", "true") == "true"
+
+
+# Invitation to star the repository, saying first what this run did for the reader.
+# Nothing may be given in exchange for a star, and it must stay one line inside the
+# reports: GitHub forbids rewarded stars and unsolicited bulk promotion
+def build_star_message(master, markdown=False):
+    if not is_star_message_enabled(master.request_id):
+        return None
+    linters = [linter for linter in master.linters if linter.is_active is True]
+    if not linters:
+        return None
+    errors = sum(
+        linter.total_number_errors for linter in linters if linter.number_errors > 0
+    )
+    # Files changed during this run: the "fixed" results of the linters also hold the files
+    # with changes not committed before it, and miss the fixes of the project lint mode
+    fixed_files = (
+        master.updated_sources_files
+        if any(linter.try_fix is True for linter in linters)
+        else []
+    )
+    if errors > 0:
+        result = f"MegaLinter caught {errors} {'error' if errors == 1 else 'errors'} for you."
+    elif fixed_files:
+        files = "file" if len(fixed_files) == 1 else "files"
+        result = f"MegaLinter fixed {len(fixed_files)} {files} for you."
+    else:
+        checked = "linter" if len(linters) == 1 else "linters"
+        result = f"{len(linters)} {checked} just checked your code."
+    if markdown:
+        return (
+            f"⭐ **{result}** Useful? [Star it on GitHub]({ML_REPO_URL}), "
+            "it helps other teams discover it."
+        )
+    return (
+        f"⭐ {result} Useful? Star it on GitHub: {ML_REPO_URL} , "
+        "it helps other teams discover it. (Hide with SHOW_STAR_MESSAGE: false)"
+    )
 
 
 def _build_markdown_summary_promotion(reporter_self) -> str:
@@ -344,21 +474,15 @@ def _build_markdown_summary_promotion(reporter_self) -> str:
         )
         == "simple"
     ):
-        promotion = (
+        ox_mention = (
             f"[MegaLinter]({ML_DOC_URL_BASE}) is brought to you by "
-            "[OX Security](https://www.ox.security/?ref=megalinter). "
-            "Please consider supporting the project by "
-            f"[starring the repository]({ML_REPO_URL})."
+            "[OX Security](https://www.ox.security/?ref=megalinter)."
         )
     else:
-        promotion = (
-            OX_MARKDOWN_LINK
-            + os.linesep
-            + os.linesep
-            + f"Please consider supporting [MegaLinter]({ML_DOC_URL_BASE}) by "
-            + f"[starring the repository]({ML_REPO_URL})."
-        )
-    return promotion
+        ox_mention = OX_MARKDOWN_LINK
+    return _join_markdown_blocks(
+        [build_star_message(reporter_self.master, markdown=True), ox_mention]
+    )
 
 
 def register_user_notification(master, key, template, value=None, extras=None):
@@ -604,6 +728,15 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
             f" for {reporter.master.descriptor_id}"
             f" with {reporter.master.linter_name}"
         )
+    # URL given by the caller of MegaLinter Server
+    if (
+        config.get(
+            reporter.master.request_id, "WEBHOOK_REPORTER_URL_FROM_REQUEST", "false"
+        )
+        == "true"
+    ):
+        post_request_webhook_message(hook_url, payload, f"{success_label}{context}")
+        return
     try:
         response = requests.post(
             hook_url,
@@ -624,6 +757,18 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
         logging.warning(
             f"[WebHook Reporter] Error posting {success_label}{context}: {str(e)}"
         )
+
+
+def post_request_webhook_message(hook_url: str, payload: object, label: str):
+    try:
+        request_url.post_json(hook_url, payload, NETWORK_TIMEOUT_SECONDS)
+        logging.debug(f"[WebHook Reporter] Successfully posted {label}")
+    except (
+        remote_fetch.RemoteFetchBlocked,
+        OSError,
+        http.client.HTTPException,
+    ) as e:
+        logging.warning(f"[WebHook Reporter] Error posting {label}: {e}")
 
 
 def send_redis_message(reporter_self, message_data):

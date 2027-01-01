@@ -4,7 +4,7 @@ Load this guide **only when the user explicitly asks to create or maintain a cus
 
 A custom flavor is your own MegaLinter Docker image containing **only the linters you need**, published from a dedicated repository. It starts faster than the official flavors because it ships nothing else. It is a separate deliverable from installing MegaLinter on a project: a project consumes a flavor, a flavor repository produces one.
 
-Full documentation (with screenshots): <https://megalinter.io/latest/custom-flavors/>
+Full documentation (with screenshots): <https://megalinter.io/beta/custom-flavors/>
 
 ## 1. Reuse one of the user's own flavors before building another
 
@@ -40,7 +40,7 @@ Then choose with the user:
 Needed before generating:
 
 - **Node.js** installed.
-- The **list of linter keys** to embed. If the user does not have one, take it from the `FLAVOR_SUGGESTIONS` line printed by any official flavor run on their project (`megalinter-check` surfaces it in `tips`), or ask them.
+- The **list of linter keys** to embed. A request that already lists them (as the prompt that MegaLinter suggests in its reports does) is the list to use. Otherwise, take it from the `FLAVOR_SUGGESTIONS` line printed by any official flavor run on their project (`megalinter-check` surfaces it in `tips`), or ask them.
 - A **dedicated repository whose name contains `megalinter-custom-flavor`** (e.g. `megalinter-custom-flavor-npm-groovy-lint`), cloned locally, with the user positioned in it. The generator reads the `origin` remote and **fails** if the name does not match — a hard requirement, not a convention. A custom flavor never lives in the project it lints: if the user is in a normal project repository, a new repository is required.
 
 You can create that repository for them — ask first, and confirm the owner (personal account or organization) and the name:
@@ -62,8 +62,10 @@ npx mega-linter-runner --custom-flavor-setup --no-prompt \
 ```
 
 - `--no-prompt` makes the generator ask nothing: the label is the end of the repository name (`patchwork` for `megalinter-custom-flavor-patchwork`), and the linters are the ones given. Never pipe keystrokes into its prompts
+- **Runner `10.2.0` ignores `--no-prompt` here**, and waits for answers. Check `npx mega-linter-runner --version` first: when it prints `10.2.0` or older, use `npx mega-linter-runner@beta` for this command, here and in section 10
 - Omit `--no-prompt` and `--custom-flavor-linters` to pick the linters interactively (the generator prompts for the flavor label and a checkbox list of all linter keys).
-- Invalid linter keys make the generator throw — take them from the [linters list](https://megalinter.io/latest/all_linters/) or from a `FLAVOR_SUGGESTIONS` output.
+- Invalid linter keys make the generator throw — take them from the [linters list](https://megalinter.io/beta/all_linters/) or from a `FLAVOR_SUGGESTIONS` output.
+- **That list is the one of the beta**. To build a released version, replace `beta` in its URL by the version number (`https://megalinter.io/10.2.0/all_linters/`): a linter that this version does not have can be left out of the image without any error.
 - If the runner rejects the option ("Invalid option" error), the resolved version is outdated: re-run with `npx mega-linter-runner@latest --custom-flavor-setup ...`.
 
 ## 4. What was generated
@@ -92,7 +94,7 @@ The generated files pass MegaLinter out of the box, except for two checks that n
 
 ## 6. Optional: build for ARM
 
-Check that every selected linter supports `linux/arm64` in the [linters list](https://megalinter.io/latest/all_linters/), then in `megalinter-custom-flavor-builder.yml` change `platform: "linux/amd64"` to `platform: "linux/amd64,linux/arm64"`.
+Check that every selected linter supports `linux/arm64` in the [linters list](https://megalinter.io/beta/all_linters/) (of the version you build, see section 3), then in `megalinter-custom-flavor-builder.yml` change `platform: "linux/amd64"` to `platform: "linux/amd64,linux/arm64"`.
 
 ## 7. Publishing
 
@@ -107,6 +109,8 @@ If the user still wants automatic sync, create a **fine-grained** token (Setting
 **Optional Docker Hub mirroring** (default is ghcr.io only): repository variable `DOCKERHUB_REPO`, secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_PASSWORD`.
 
 **Build triggers**: a GitHub Release builds that version; a push on any branch except `main` builds a `beta` tagged image; the builder workflow can also be run manually.
+
+**`latest` tag**: the generated `action.yml` uses it, but it exists only after a release (or a manual run with `is-latest` checked) built from the **latest MegaLinter version**. A build from `beta` or from an older version never publishes it. So after the first push, propose to create this release. The user confirms it, as it publishes an image. Until then, use the `beta` tag (section 9).
 
 ## 8. Licensing (mandatory)
 
@@ -136,8 +140,13 @@ In the consuming repository, replace the official MegaLinter reference:
 image: ghcr.io/<owner>/<flavor-repo>/megalinter-custom-flavor:latest
 ```
 
+Without a release yet, or to test a `beta` build, keep `action.yml` as it is and use the `beta` tag (owner and repository in lowercase):
+
+- GitHub workflow: `uses: docker://ghcr.io/<owner>/<flavor-repo>/megalinter-custom-flavor:beta`
+- Locally: `npx mega-linter-runner --image ghcr.io/<owner>/<flavor-repo>/megalinter-custom-flavor:beta`
+
 ## 10. Maintenance
 
-**Change the linter list**: edit the `linters` entries of `megalinter-custom-flavor.yml`, re-run `npx mega-linter-runner --custom-flavor-setup` so the other generated files pick up the change, commit and push, then create a release (or push on a branch) to rebuild.
+**Change the linter list**: edit the `linters` entries of `megalinter-custom-flavor.yml`, re-run `npx mega-linter-runner --custom-flavor-setup --no-prompt` (it reads the linters from this file) so the other generated files pick up the change, commit and push, then create a release (or push on a branch) to rebuild.
 
 **Follow new MegaLinter versions**: the `check-new-megalinter-version` workflow does it daily and creates the matching release automatically, each release triggering a rebuild. To upgrade immediately, or if no `PAT_TOKEN` was configured, create a GitHub Release in the flavor repository with the same tag as the [upstream release](https://github.com/oxsecurity/megalinter/releases) (e.g. `v10.0.0`) — the builder then produces the flavor for that MegaLinter version. If automatic releases stop working, the `PAT_TOKEN` secret is the first thing to check (missing, expired, or wrongly scoped).

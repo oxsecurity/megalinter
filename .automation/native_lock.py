@@ -5,9 +5,16 @@
 # Every artifact is downloaded, verified with the strongest mechanism declared in its `provenance`
 # (GitHub attestation, cosign, GPG, upstream checksums file), then pinned by sha256 in the lock.
 # A version already locked whose artifact changed upstream is a hard failure (re-tagged release).
+#
+# The versions pinned in the descriptors already waited for the release cooldown of renovate.json5
+# (security updates skip it). The dependencies they pull (npm, pip, gem) wait for it here: a version
+# younger than the cooldown is not chosen, and a lock that can not do without it fails.
+# --accept-recent accepts the younger versions of a package, for a security fix.
 import argparse
 import base64
 import codecs
+import datetime
+import fnmatch
 import gzip
 import hashlib
 import json
@@ -20,11 +27,13 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 REPO_HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_HOME)
+sys.path.insert(0, os.path.join(REPO_HOME, ".automation"))
 
 from megalinter.native import lock as native_lock  # noqa: E402
 from megalinter.native.catalog import load_native_specs  # noqa: E402
@@ -37,6 +46,7 @@ from megalinter.native.resolve import (  # noqa: E402
     resolve_native_install,
 )
 from megalinter.native.runtimes import load_runtime_catalog  # noqa: E402
+from renovate_release_cooldown import read_cooldown  # noqa: E402
 
 KEYS_DIR = os.path.join(REPO_HOME, ".automation", "native-keys")
 DOWNLOAD_WORKERS = 6
@@ -71,6 +81,41 @@ def run(command, cwd=None, timeout=COMMAND_TIMEOUT_SECONDS):
             f"{' '.join(command)} failed ({process.returncode}):\n{output}"
         )
     return output
+
+
+class CooldownError(NativeError):
+    def __init__(self, packages, details):
+        self.packages = packages
+        super().__init__(
+            f"{', '.join(packages)}: no version old enough for the release cooldown "
+            f"satisfies the required versions\n{details}"
+        )
+
+
+# How npm and uv report a package whose versions are all younger than the cooldown
+COOLDOWN_BLOCKED_REGEXES = [
+    re.compile(r"No matching version found for (@?[^@\s]+)@.* with a date before"),
+    re.compile(r"No versions available for (\S+)"),
+    re.compile(r"`([^`]+)` was filtered by `exclude-newer`"),
+]
+
+
+def run_resolution(command, cwd=None):
+    try:
+        return run(command, cwd=cwd)
+    except NativeError as e:
+        packages = [
+            package
+            for regex in COOLDOWN_BLOCKED_REGEXES
+            for package in regex.findall(str(e))
+        ]
+        if not packages:
+            raise
+        raise CooldownError(list(dict.fromkeys(packages)), str(e)) from e
+
+
+def format_cutoff(options):
+    return options.cooldown_cutoff.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def require_tool(name):
@@ -359,7 +404,28 @@ def mark_platform_packages_optional(package_lock):
     return package_lock
 
 
-def lock_npm(key, resolved, folder, verify_signatures):
+# npm silently leaves out an optional dependency it finds no version for: a tool whose binaries
+# are optional packages, released with it, would be locked without them
+def check_npm_optional_packages(package_lock):
+    packages = package_lock.get("packages", {})
+    missing = set()
+    for path, entry in packages.items():
+        parents = [path]
+        while parents[-1]:
+            parents.append(parents[-1].rpartition("node_modules/")[0].rstrip("/"))
+        for name in entry.get("optionalDependencies") or {}:
+            if not any(
+                f"{parent}/node_modules/{name}".lstrip("/") in packages
+                for parent in parents
+            ):
+                missing.add(name)
+    if missing:
+        raise CooldownError(
+            sorted(missing), "npm left these optional packages out of the lock"
+        )
+
+
+def lock_npm(key, resolved, folder, options):
     work = tempfile.mkdtemp(dir=folder)
     dependencies = dict(parse_npm_package(package) for package in resolved["packages"])
     with open(os.path.join(work, "package.json"), "w", encoding="utf-8") as f:
@@ -373,18 +439,21 @@ def lock_npm(key, resolved, folder, verify_signatures):
             f,
         )
     npm = require_tool("npm")
-    run(
-        [
-            npm,
-            "install",
-            "--package-lock-only",
-            "--ignore-scripts",
-            "--no-audit",
-            "--no-fund",
-        ],
-        cwd=work,
-    )
-    if verify_signatures:
+    command = [
+        npm,
+        "install",
+        "--package-lock-only",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--before",
+        format_cutoff(options),
+    ]
+    # Exclusions need npm 11.17: an older version applies the cooldown to these packages too
+    for name in [*dependencies, *options.accept_recent]:
+        command += ["--min-release-age-exclude", name]
+    run_resolution(command, cwd=work)
+    if options.verify_signatures:
         run(
             [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
             cwd=work,
@@ -399,10 +468,14 @@ def lock_npm(key, resolved, folder, verify_signatures):
         package_json = json.load(f)
     with open(os.path.join(work, "package-lock.json"), "r", encoding="utf-8") as f:
         package_lock = mark_platform_packages_optional(json.load(f))
+    check_npm_optional_packages(package_lock)
     return {"common": {"package_json": package_json, "package_lock": package_lock}}
 
 
-def lock_pip(key, resolved, folder):
+PIP_NAME_REGEX = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def lock_pip(key, resolved, folder, options):
     work = tempfile.mkdtemp(dir=folder)
     requirements_in = os.path.join(work, "requirements.in")
     with open(requirements_in, "w", encoding="utf-8") as f:
@@ -419,14 +492,21 @@ def lock_pip(key, resolved, folder):
         requirements_in,
         "-o",
         os.path.join(work, "requirements.txt"),
+        "--exclude-newer",
+        format_cutoff(options),
     ]
+    pinned = map(native_lock.PINNED_PIP_PACKAGE_REGEX.match, resolved["packages"])
+    exempted = [match.group(1) for match in pinned if match]
+    exempted += filter(PIP_NAME_REGEX.match, options.accept_recent)
+    for name in dict.fromkeys(exempted):
+        command += ["--exclude-newer-package", f"{name}=false"]
     declared_floor = native_lock.python_version_floor(resolved)
     floor = native_lock.pip_python_floor(resolved, read_json_url)
     if resolved.get("allow_source_build") is None:
         command += ["--only-binary", ":all:"]
     if floor:
         command += ["--python-version", floor]
-    run(command)
+    run_resolution(command)
     with open(os.path.join(work, "requirements.txt"), "r", encoding="utf-8") as f:
         common = {"requirements": f.read()}
     if floor != declared_floor:
@@ -438,29 +518,97 @@ def lock_pip(key, resolved, folder):
     return {"common": common}
 
 
-def lock_gem(key, resolved, folder):
+GEM_LOCKED_REGEX = re.compile(r"^ {4}(\S+) \(([^)-]+)", re.MULTILINE)
+GEM_EXCLUSION_REGEX = re.compile(r"^ {2}\S+ \(!= .*\)\n", re.MULTILINE)
+GEM_INFO_VERSION_REGEX = re.compile(r"^(\d[^\s-]*)\S* ")
+GEM_CREATED_AT_REGEX = re.compile(r"\bcreated_at:([^\s,]+)")
+
+
+def locked_gem_versions(gemfile_lock):
+    versions = {}
+    for name, version in GEM_LOCKED_REGEX.findall(gemfile_lock):
+        versions.setdefault(name, set()).add(version)
+    return versions
+
+
+# A version counts once per platform in the index: all its files must be old enough. A version
+# without date is refused, so that a change of the index does not silently disable the cooldown
+def recent_gem_versions(name, options):
+    info = read_url(f"https://rubygems.org/info/{name}").decode("utf-8")
+    recent = []
+    for line in info.splitlines():
+        version = GEM_INFO_VERSION_REGEX.match(line)
+        date = GEM_CREATED_AT_REGEX.search(line)
+        if version and (
+            date is None
+            or datetime.datetime.fromisoformat(date.group(1)) > options.cooldown_cutoff
+        ):
+            recent.append(version.group(1))
+    return list(dict.fromkeys(recent))
+
+
+# The cooldown option of `bundle lock` needs Bundler 4.0.18 (the version used here goes in the lock:
+# the users would have to install it), and can not exempt the gems pinned in the descriptor.
+# The dates it reads in the rubygems.org index are used to exclude the recent versions of the
+# indirect gems, with requirements that only exist during the resolution
+def lock_gem(key, resolved, folder, options):
     work = tempfile.mkdtemp(dir=folder)
-    lines = ['source "https://rubygems.org"']
+    gemfile_path = os.path.join(work, "Gemfile")
+    lock_path = os.path.join(work, "Gemfile.lock")
+    gemfile = 'source "https://rubygems.org"\n'
+    exempted = set(options.accept_recent)
     for package in resolved["packages"]:
         name, _, version = package.partition(":")
-        lines.append(f'gem "{name}"' + (f', "{version}"' if version else ""))
-    with open(os.path.join(work, "Gemfile"), "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+        gemfile += f'gem "{name}"' + (f', "{version}"' if version else "") + "\n"
+        if version:
+            exempted.add(name)
     bundle = require_tool("bundle")
-    run([bundle, "lock", "--add-checksums", "--add-platform", *GEM_PLATFORMS], cwd=work)
-    with open(os.path.join(work, "Gemfile"), "r", encoding="utf-8") as f:
-        gemfile = f.read()
-    with open(os.path.join(work, "Gemfile.lock"), "r", encoding="utf-8") as f:
-        gemfile_lock = f.read()
+    command = [bundle, "lock", "--add-checksums", "--add-platform", *GEM_PLATFORMS]
+
+    recent = {name: [] for name in exempted}
+    excluded = {}
+    while True:
+        requirements = "".join(
+            f'gem "{name}", '
+            + ", ".join(f'"!= {version}"' for version in versions)
+            + "\n"
+            for name, versions in excluded.items()
+        )
+        with open(gemfile_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(gemfile + requirements)
+        try:
+            run(command, cwd=work)
+        except NativeError as e:
+            blocked = [name for name in excluded if name in str(e)]
+            if not blocked:
+                raise
+            raise CooldownError(blocked, str(e)) from e
+        with open(lock_path, "r", encoding="utf-8") as f:
+            gemfile_lock = f.read()
+        locked = locked_gem_versions(gemfile_lock)
+        for name in locked.keys() - recent.keys():
+            recent[name] = recent_gem_versions(name, options)
+        refused = [name for name in locked if locked[name] & set(recent[name])]
+        if not refused:
+            break
+        excluded.update({name: recent[name] for name in refused})
+        os.remove(lock_path)
+    # The exclusions are requirements of the DEPENDENCIES section: without them, this is the lock
+    # of the real Gemfile
+    gemfile_lock = GEM_EXCLUSION_REGEX.sub("", gemfile_lock)
     return {"common": {"gemfile": gemfile, "gemfile_lock": gemfile_lock}}
 
 
 GZIP_MAGIC = bytes([0x1F, 0x8B])
 
 
-def read_json_url(url):
+def read_url(url):
     with build_opener().open(url, timeout=60) as response:
-        content = response.read()
+        return response.read()
+
+
+def read_json_url(url):
+    content = read_url(url)
     # NuGet registration endpoints answer gzip-compressed documents
     if content[:2] == GZIP_MAGIC:
         content = gzip.decompress(content)
@@ -560,13 +708,13 @@ LOCKERS = {
         key, resolved, folder, previous
     ),
     "npm": lambda key, resolved, folder, previous, options: lock_npm(
-        key, resolved, folder, options.verify_signatures
+        key, resolved, folder, options
     ),
     "pip": lambda key, resolved, folder, previous, options: lock_pip(
-        key, resolved, folder
+        key, resolved, folder, options
     ),
     "gem": lambda key, resolved, folder, previous, options: lock_gem(
-        key, resolved, folder
+        key, resolved, folder, options
     ),
     "dotnet_tool": lambda key, resolved, folder, previous, options: lock_dotnet_tool(
         key, resolved, folder
@@ -588,6 +736,34 @@ def read_previous(key):
         return None
 
 
+PIP_LOCKED_NAME_REGEX = re.compile(r"^([^\s=\[]+)[^\s=]*==", re.MULTILINE)
+
+
+def locked_package_names(lock):
+    common = lock.get("common") or {}
+    npm_packages = (common.get("package_lock") or {}).get("packages") or {}
+    return {
+        *(path.rpartition("node_modules/")[2] for path in npm_packages),
+        *PIP_LOCKED_NAME_REGEX.findall(common.get("requirements") or ""),
+        *locked_gem_versions(common.get("gemfile_lock") or ""),
+    }
+
+
+# A security fix of an indirect dependency does not change the descriptor: accepting its recent
+# versions is what asks for the new lock
+def contains_accepted_package(lock, options):
+    names = list(map(normalized_name, locked_package_names(lock)))
+    return any(
+        fnmatch.filter(names, normalized_name(pattern))
+        for pattern in options.accept_recent
+    )
+
+
+# PyPI does not distinguish PyYAML from pyyaml, nor typing_extensions from typing-extensions
+def normalized_name(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
 def lock_linter(spec, options, folder):
     if spec.linter.get("disabled") is True:
         return "skipped (disabled linter)"
@@ -600,6 +776,7 @@ def lock_linter(spec, options, folder):
         and previous.get("spec_hash") == spec_hash
         and previous.get("generator", 1) >= generator
         and not options.force
+        and not contains_accepted_package(previous, options)
     ):
         return "unchanged"
     if options.accept_changes:
@@ -643,7 +820,13 @@ def lock_runtime(name, definition, options, folder):
         with open(path, "r", encoding="utf-8") as f:
             if json.load(f).get("spec_hash") == spec_hash:
                 return "unchanged"
-    content = lock_binary("runtime " + name, resolved, folder, None)
+    try:
+        content = lock_binary("runtime " + name, resolved, folder, None)
+    except urllib.error.HTTPError as e:
+        if e.code != 404 or not provision.get("archives_url"):
+            raise
+        check_archived_runtime(name, provision["archives_url"], path, spec_hash, folder)
+        return "unchanged (superseded upstream, verified in the archives)"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(
@@ -660,6 +843,30 @@ def lock_runtime(name, definition, options, folder):
         )
         f.write("\n")
     return "locked"
+
+
+# The vendor moves a superseded build to its archives, and removes it from its checksums file: the
+# archived file is compared with the sha256 locked when the provenance could still be verified
+def check_archived_runtime(name, archives_url, path, spec_hash, folder):
+    previous = {}
+    if os.path.isfile(path):
+        with open(path, "r", encoding="utf-8") as f:
+            previous = json.load(f)
+    if previous.get("spec_hash") != spec_hash:
+        raise NativeError(
+            f"this version of {name} is superseded upstream: its provenance can not be verified "
+            "anymore, and no previous lock contains its sha256"
+        )
+    for entry in previous["platforms"].values():
+        for asset in entry["assets"]:
+            url = render_asset_template(
+                archives_url, entry["version"], os.path.basename(asset["url"])
+            )
+            _, sha256, _ = download(url, tempfile.mkdtemp(dir=folder))
+            if sha256 != asset["sha256"]:
+                raise NativeError(
+                    f"{url} differs from the locked build ({asset['sha256']} -> {sha256})"
+                )
 
 
 def check_locks(specs):
@@ -713,6 +920,15 @@ def main(argv=None):
         help="Accept upstream changes of an already locked version",
     )
     parser.add_argument(
+        "--accept-recent",
+        metavar="PACKAGES",
+        type=lambda value: re.findall(r"[^\s,]+", value),
+        default=[],
+        help="Accept the versions of these packages younger than the release cooldown (security "
+        "fix), and regenerate the locks that contain them. Names separated by commas or spaces, "
+        "npm packages can be patterns (@scope/*)",
+    )
+    parser.add_argument(
         "--verify-signatures",
         action="store_true",
         help="Run npm audit signatures on npm locks",
@@ -733,6 +949,7 @@ def main(argv=None):
         for key in stale:
             logging.error(f"{key}: native lock missing or stale")
         return 1 if stale else 0
+    options.cooldown_cutoff = datetime.datetime.now(datetime.UTC) - read_cooldown()
     failures = []
     folder = tempfile.mkdtemp(prefix="native-lock-")
     try:
@@ -743,14 +960,7 @@ def main(argv=None):
                 Exception
             ) as e:  # noqa: BLE001 - report every failing lock and continue
                 logging.error(f"{spec.key}: FAILED: {e}")
-                failures.append(
-                    (
-                        spec.key,
-                        str(e),
-                        f"update the native_install of {spec.key} in its descriptor, "
-                        f"then run: python .automation/native_lock.py {spec.key}",
-                    )
-                )
+                failures.append((spec.key, str(e), linter_failure_action(spec.key, e)))
         if options.runtimes:
             for name, definition in load_runtime_catalog().items():
                 try:
@@ -773,6 +983,18 @@ def main(argv=None):
         shutil.rmtree(folder, ignore_errors=True)
     report_failures(failures)
     return 1 if failures else 0
+
+
+def linter_failure_action(key, error):
+    command = f"python .automation/native_lock.py {key}"
+    if isinstance(error, CooldownError):
+        packages = ",".join(error.packages)
+        return (
+            "wait until the end of the release cooldown. For a security fix, accept these packages "
+            f'with the accept_recent input of the "Native locks" workflow ({packages}), '
+            f'or run: {command} --accept-recent "{packages}"'
+        )
+    return f"update the native_install of {key} in its descriptor, then run: {command}"
 
 
 # The failures are printed again at the end, as the last lines of the log: among the

@@ -34,6 +34,18 @@ class SelectLintersMatrixTest(unittest.TestCase):
         )
         return sorted(selected)
 
+    # GitHub starts no job at all when a matrix has more than 256 of them.
+    # The BETA and DEV workflows have a matrix per platform, BETA one with every linter,
+    # like deploy-RELEASE-linters.yml
+    def test_linters_fit_in_github_matrix(self):
+        for name, linters in (
+            ("linux/amd64", self.matrix),
+            ("linux/arm64", self.matrix_arm),
+            ("all", set(self.matrix) | set(self.matrix_arm)),
+        ):
+            with self.subTest(name=name):
+                self.assertLessEqual(len(linters), 256)
+
     def test_no_impact_files(self):
         for changed_files in (
             ["docs/index.md", "mkdocs.yml", "README.md", "CHANGELOG.md"],
@@ -152,12 +164,12 @@ class SelectLintersMatrixTest(unittest.TestCase):
         )
 
     def test_arm_jobs(self):
-        jobs = self.selection.build_jobs(["python_ruff"], self.matrix_arm, True)
-        self.assertEqual(
-            [job["platform"] for job in jobs],
-            ["linux/amd64"]
-            + (["linux/arm64"] if "python_ruff" in self.matrix_arm else []),
-        )
-        self.assertEqual(
-            len(self.selection.build_jobs(["python_ruff"], self.matrix_arm, False)), 1
-        )
+        linters = ["with_arm", "without_arm"]
+        jobs_amd64, jobs_arm64 = self.selection.build_jobs(linters, ["with_arm"], True)
+        self.assertEqual([job["linter"] for job in jobs_amd64], linters)
+        self.assertEqual({job["platform"] for job in jobs_amd64}, {"linux/amd64"})
+        self.assertEqual([job["linter"] for job in jobs_arm64], ["with_arm"])
+        self.assertEqual({job["platform"] for job in jobs_arm64}, {"linux/arm64"})
+        jobs_amd64, jobs_arm64 = self.selection.build_jobs(linters, ["with_arm"], False)
+        self.assertEqual(len(jobs_amd64), 2)
+        self.assertEqual(jobs_arm64, [])

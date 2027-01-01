@@ -33,7 +33,7 @@ Fill in as many as applicable when creating or reviewing a descriptor:
 | `files_sub_directory`            |          | Subdirectory to lint (e.g., `ansible`)                                |
 | `test_folder`                    |          | Test folder in `.automation/test/` (default: lowercase descriptor_id) |
 | `processing_order`               |          | Negative = run early (slow linters), positive = run late (fast)       |
-| `lint_all_files`                 |          | `true` to lint all files regardless of extension                      |
+| `lint_all_files`                 |          | `project` mode only: `true` to stay active without any selected file  |
 | `lint_all_other_linters_files`   |          | `true` to lint all files collected by other linters                   |
 | `active_only_if_file_found`      |          | Deactivate unless one of these config files is found                  |
 | `install`                        |          | Descriptor-level install requirements                                 |
@@ -175,16 +175,17 @@ Rules for writing entries:
 
 ### File Filtering (override descriptor defaults)
 
-| Property                       | Description                              |
-|--------------------------------|------------------------------------------|
-| `file_extensions`              | Override descriptor's file extensions    |
-| `file_names_regex`             | Override descriptor's file name patterns |
-| `file_names_not_ends_with`     | Exclude files ending with these strings  |
-| `files_sub_directory`          | Lint only this subdirectory              |
-| `lint_all_files`               | `true` to ignore file filters            |
-| `lint_all_other_linters_files` | `true` to lint files from other linters  |
-| `active_only_if_file_found`    | Only activate if config file exists      |
-| `activation_rules`             | Rules based on env var values            |
+| Property                        | Description                              |
+|---------------------------------|------------------------------------------|
+| `file_extensions`               | Override descriptor's file extensions    |
+| `file_names_regex`              | Override descriptor's file name patterns |
+| `file_names_not_ends_with`      | Exclude files ending with these strings  |
+| `files_sub_directory`           | Lint only this subdirectory              |
+| `lint_all_files`                | `project` mode: active without any file  |
+| `lint_all_other_linters_files`  | `true` to lint files from other linters  |
+| `active_only_if_file_found`     | Only activate if config file exists      |
+| `active_only_in_git_repository` | Only activate in a git repository        |
+| `activation_rules`              | Rules based on env var values            |
 
 ### Flavors
 
