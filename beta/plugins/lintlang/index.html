@@ -13612,7 +13612,7 @@ leave ENABLE_LINTERS unset to keep other checks active.</p>
 <h2 id="use-this-plugin">Use this plugin</h2>
 <p>Append the descriptor URL to <code>PLUGINS</code> in <code>.mega-linter.yml</code>. Keep any existing plugins. In Docker, MegaLinter installs the plugin at startup. Standalone single-linter images skip plugins.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">PLUGINS</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/hermes-labs-ai/lintlang/ae37a92399350e66dcc2110d6d97373264a1a151/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://raw.githubusercontent.com/hermes-labs-ai/lintlang/5bea0a6b6bdf3d51d8a20bc4d8b78c8e7706c888/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml</span>
 </code></pre></div>
 <p>This URL is <strong>pinned to the commit</strong> last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.</p>
 <p>The descriptor followed by the catalog is <a href="https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml">https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml</a>: with this URL, you run every change of its author, without review.</p>
@@ -13727,7 +13727,7 @@ leave ENABLE_LINTERS unset to keep other checks active.</p>
 </code></pre></div>
 <h3 id="installation-in-docker">Installation in Docker</h3>
 <p>MegaLinter runs these commands when it loads the plugin (only <code>RUN</code> instructions):</p>
-<div class="highlight"><pre><span></span><code><span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span><span class="nv">lintlang</span><span class="o">==</span><span class="m">1</span>.0.0
+<div class="highlight"><pre><span></span><code><span class="k">RUN</span><span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span><span class="nv">lintlang</span><span class="o">==</span><span class="m">1</span>.0.1
 </code></pre></div>
 <h3 id="installation-without-docker-native-mode">Installation without Docker (native mode)</h3>
 <blockquote>
@@ -13735,7 +13735,7 @@ leave ENABLE_LINTERS unset to keep other checks active.</p>
 </blockquote>
 <p>Native installation details are unavailable for this linter. See <a href="#megalinter-checks">MegaLinter checks</a>.</p>
 <h2 id="megalinter-checks">MegaLinter checks</h2>
-<p>These results last changed on 2026-12-31, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.</p>
+<p>These results last changed on 2027-01-01, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.</p>
 <table>
 <thead>
 <tr>
