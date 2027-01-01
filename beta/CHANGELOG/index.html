@@ -17253,6 +17253,7 @@
 <ul>
 <li><strong>Trivy database</strong> is cached once a day, freeing 8.4 GB of Actions cache</li>
 <li><strong>BETA flavors</strong> are built per platform, amd64 and arm64, and never published with a platform missing</li>
+<li><strong>BETA and DEV linters</strong> are built by one job matrix per platform: together, they exceeded the limit of 256 jobs of GitHub, and no beta image was built</li>
 <li><strong>Native mode</strong>: new workflows to test it and the git hooks on 5 platforms, generate and check the locks, publish to PyPI and benchmark</li>
 <li><strong>Renovate</strong>: 14-day release cooldown (security fixes excepted, <code>skip-release-cooldown</code> to bypass), no more automerge, and Alpine versions read from the Alpine index</li>
 <li><strong>Docker builds</strong> stop at the first failed tool download, and retry the scalafix install</li>
