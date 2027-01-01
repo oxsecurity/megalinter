@@ -40,7 +40,7 @@ Then choose with the user:
 Needed before generating:
 
 - **Node.js** installed.
-- The **list of linter keys** to embed. If the user does not have one, take it from the `FLAVOR_SUGGESTIONS` line printed by any official flavor run on their project (`megalinter-check` surfaces it in `tips`), or ask them.
+- The **list of linter keys** to embed. A request that already lists them (as the prompt that MegaLinter suggests in its reports does) is the list to use. Otherwise, take it from the `FLAVOR_SUGGESTIONS` line printed by any official flavor run on their project (`megalinter-check` surfaces it in `tips`), or ask them.
 - A **dedicated repository whose name contains `megalinter-custom-flavor`** (e.g. `megalinter-custom-flavor-npm-groovy-lint`), cloned locally, with the user positioned in it. The generator reads the `origin` remote and **fails** if the name does not match — a hard requirement, not a convention. A custom flavor never lives in the project it lints: if the user is in a normal project repository, a new repository is required.
 
 You can create that repository for them — ask first, and confirm the owner (personal account or organization) and the name:
