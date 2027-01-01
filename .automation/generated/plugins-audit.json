@@ -1097,7 +1097,7 @@
         ],
         "install": {
           "dockerfile": [
-            "RUN set -eu; v=0.40.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=8ef3c34619e1a656c055dada77c943259dd6ab96915b3e0e73cdd5fe86f72cf1 ;; \\\n      aarch64) sum=295d715ca0af0448a87b85c1496abe9eaa3a32244e81386b7c6705f2cdc64b33 ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
+            "RUN set -eu; v=0.41.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=d3665a2523c9d6941a287cdf9b3a84837aac48bf239bdd36158e1daa1360060b ;; \\\n      aarch64) sum=c5db8133e1dbf2a402551184363f051d4eb46e5596a8a3e89eca550901c7f2ef ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
           ]
         },
         "linters": [
@@ -1139,7 +1139,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.40.0"
+                "groovyfmt@0.41.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1198,7 +1198,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.40.0"
+                "groovyfmt@0.41.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1222,7 +1222,7 @@
         ]
       },
       "descriptor_id": "GROOVY",
-      "descriptor_sha256": "3646c376593bf9f2ca752ce756e4fbbc6b2737ce6647b31cc0e253bb9350fef3",
+      "descriptor_sha256": "8b81f0e1fd356eebca5fa528f996b36bf18f2d5204e3e7fb325854f9f44bb0cc",
       "descriptor_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
@@ -1284,7 +1284,7 @@
       },
       "lock": "none",
       "name": "groovyfmt",
-      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/8797f36a199fe22f9b905611b2326b02d2592b44/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/ba7db6b12637afc9fcf693f076fc2caeafaaa008/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "repository": "costajohnt/groovyfmt",
       "repository_info": {
