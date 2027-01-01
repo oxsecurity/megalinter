@@ -59,7 +59,7 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/hermes-labs-ai/lintlang/ae37a92399350e66dcc2110d6d97373264a1a151/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/hermes-labs-ai/lintlang/5bea0a6b6bdf3d51d8a20bc4d8b78c8e7706c888/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml
 ```
 
 This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
@@ -124,7 +124,7 @@ lintlang scan agent.yaml tools.json --fail-on fail
 MegaLinter runs these commands when it loads the plugin (only `RUN` instructions):
 
 ```dockerfile
-RUN pip install --no-cache-dir lintlang==1.0.0
+RUN pip install --no-cache-dir lintlang==1.0.1
 ```
 
 ### Installation without Docker (native mode)
@@ -135,7 +135,7 @@ Native installation details are unavailable for this linter. See [MegaLinter che
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-31, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2027-01-01, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

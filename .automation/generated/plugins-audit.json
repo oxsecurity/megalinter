@@ -1080,7 +1080,7 @@
       "status": "incomplete"
     },
     "groovyfmt": {
-      "changed_at": "2026-12-31",
+      "changed_at": "2027-01-01",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -1097,7 +1097,7 @@
         ],
         "install": {
           "dockerfile": [
-            "RUN set -eu; v=0.36.3; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=d72f22325a67daa18c07d163bbe79514bf3067ee77b665f2b307bf50a2c3d4af ;; \\\n      aarch64) sum=d60b2ff19bf2db8c69e6f6ba17d16944112d32156e81361b391ca5b0b348fd29 ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
+            "RUN set -eu; v=0.38.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=8086f528cced324d92616a5cddd49bd2f7e07d85ac6e8153aced7bd550bdfa35 ;; \\\n      aarch64) sum=2890e445b10161e50c694df1096442e16b039be6d5f415f72d20c9abc3d4fd49 ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
           ]
         },
         "linters": [
@@ -1139,7 +1139,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.36.3"
+                "groovyfmt@0.38.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1198,7 +1198,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.36.3"
+                "groovyfmt@0.38.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1222,7 +1222,7 @@
         ]
       },
       "descriptor_id": "GROOVY",
-      "descriptor_sha256": "2865f41c3aba8d0e9b7b5b3bc1978f423beb46443ed9b4673f999c8fe9dd70c1",
+      "descriptor_sha256": "ac56b276dbeb5207a193c3c9b7fc896ce3f3ce882fc4d048d9355e8dda022017",
       "descriptor_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
@@ -1230,7 +1230,7 @@
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-31",
+      "last_success_at": "2027-01-01",
       "linters": {
         "GROOVY_GROOVYFMT": {
           "linter_name": "groovyfmt",
@@ -1284,7 +1284,7 @@
       },
       "lock": "none",
       "name": "groovyfmt",
-      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/6a13f2a15008768d91562d922ba1e2c3ce23d019/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/a4816811753ef49cb9d9b67e21ec76828878c39d/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "repository": "costajohnt/groovyfmt",
       "repository_info": {
@@ -1610,7 +1610,7 @@
       "status": "incomplete"
     },
     "lintlang": {
-      "changed_at": "2026-12-31",
+      "changed_at": "2027-01-01",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -1642,7 +1642,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN pip install --no-cache-dir lintlang==1.0.0"
+                "RUN pip install --no-cache-dir lintlang==1.0.1"
               ]
             },
             "linter_name": "lintlang",
@@ -1660,14 +1660,14 @@
         ]
       },
       "descriptor_id": "AI",
-      "descriptor_sha256": "610f459ca7a8da0379607d9819622ff96685be144efb06c16b9d500693a6b0a4",
+      "descriptor_sha256": "f5e63b48af365c5d3d0d376b67123d4991be1c2e22bd03525ffe13fd2c6d05cb",
       "descriptor_url": "https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-31",
+      "last_success_at": "2027-01-01",
       "linters": {
         "AI_LINTLANG": {
           "linter_name": "lintlang",
@@ -1697,7 +1697,7 @@
       },
       "lock": "none",
       "name": "lintlang",
-      "pinned_url": "https://raw.githubusercontent.com/hermes-labs-ai/lintlang/ae37a92399350e66dcc2110d6d97373264a1a151/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/hermes-labs-ai/lintlang/5bea0a6b6bdf3d51d8a20bc4d8b78c8e7706c888/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/hermes-labs-ai/lintlang/main/mega-linter-plugin-lintlang/lintlang.megalinter-descriptor.yml",
       "repository": "hermes-labs-ai/lintlang",
       "repository_info": {
@@ -2186,7 +2186,7 @@
       "status": "incomplete"
     },
     "raivana": {
-      "changed_at": "2026-12-31",
+      "changed_at": "2027-01-01",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors",
@@ -2248,7 +2248,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN pip install --no-cache-dir raivana==0.3.23"
+                "RUN pip install --no-cache-dir raivana==0.3.24"
               ]
             },
             "linter_icon_png_url": "https://raw.githubusercontent.com/michaelcgood/raivana/main/integrations/claude-code/.claude-plugin/icon.png",
@@ -2266,7 +2266,7 @@
             "native_install": {
               "method": "pip",
               "packages": [
-                "raivana==0.3.23"
+                "raivana==0.3.24"
               ],
               "platforms": [
                 "linux/amd64",
@@ -2289,7 +2289,7 @@
         ]
       },
       "descriptor_id": "REPOSITORY",
-      "descriptor_sha256": "8b2602801a4a4416937dffdd145cfe3e36f8014f337661f9f134a767881c96bc",
+      "descriptor_sha256": "d22ae692916e1a5820c82a29bd9531726d17b9bc8a8bd76608af131238c3ce6b",
       "descriptor_url": "https://raw.githubusercontent.com/michaelcgood/raivana/main/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
@@ -2297,7 +2297,7 @@
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-31",
+      "last_success_at": "2027-01-01",
       "linters": {
         "REPOSITORY_RAIVANA": {
           "linter_name": "raivana",
@@ -2327,7 +2327,7 @@
       },
       "lock": "fresh",
       "name": "raivana",
-      "pinned_url": "https://raw.githubusercontent.com/michaelcgood/raivana/59e169a42746e20a1358a8f78d05441850f0c0a6/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/michaelcgood/raivana/2c2dbe07a10c2d7d141af044a758cb4d59893171/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/michaelcgood/raivana/main/integrations/megalinter/mega-linter-plugin-raivana/raivana.megalinter-descriptor.yml",
       "repository": "michaelcgood/raivana",
       "repository_info": {
