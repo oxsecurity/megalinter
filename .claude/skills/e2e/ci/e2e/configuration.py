@@ -810,8 +810,10 @@ def sarif_options(context):
 
 
 def markdown_summary(context):
+    # The advice of the footer is collapsed too: only linter sections must be counted
     base = (
         "MARKDOWN_SUMMARY_REPORTER: true\nJOB_SUMMARY_ADDITIONAL_MARKDOWN: E2E-ADDED\n"
+        "NATIVE_SUGGESTIONS: false\n"
     )
     texts = {}
     for kind in ("sections", "table", "sections-table", "table-sections"):

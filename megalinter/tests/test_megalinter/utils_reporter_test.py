@@ -4,6 +4,7 @@ Unit tests for utils_reporter
 
 """
 
+import os
 import unittest
 import uuid
 from pathlib import Path
@@ -12,6 +13,7 @@ from unittest.mock import patch
 
 from megalinter import Reporter, config, utilstest
 from megalinter.reporters.ConsoleReporter import ConsoleReporter
+from megalinter.reporters.JiraReporter import markdown_to_jira
 from megalinter.utils_reporter import (
     _build_missing_output_message,
     _build_table_content,
@@ -152,6 +154,66 @@ class MarkdownSummaryTest(unittest.TestCase):
             summary,
         )
         self.assertIn("`megalinter-setup` skill", summary)
+
+    def set_suggestions(self):
+        self.master.active_linters = [
+            SimpleNamespace(name="PYTHON_RUFF", is_plugin=False),
+            SimpleNamespace(name="PLUGIN_TOOL", is_plugin=True),
+        ]
+        self.master.flavor_suggestions = [
+            {"new_flavor_linter_names": ["PYTHON_RUFF"]},
+            {"flavor": "python", "linters_number": 12},
+        ]
+        self.master.native_suggestion = build_native_suggestion(self.request_id, False)
+        self.master.user_notifications = {
+            "removed": {"template": "Removed items are ignored", "values": []}
+        }
+
+    def test_collapsed_advice(self):
+        self.set_suggestions()
+        summary = build_markdown_summary(self.reporter)
+        self.assertEqual(3, summary.count("<details>"))
+        self.assertEqual(3, summary.count("</summary>" + os.linesep * 2))
+        # Notifications stay visible
+        self.assertLess(
+            summary.index("Removed items are ignored"), summary.index("<details>")
+        )
+        self.assertIn(
+            "Create a MegaLinter custom flavor with these linters: PYTHON_RUFF", summary
+        )
+        self.assertIn("--custom-flavor-linters PYTHON_RUFF" + os.linesep, summary)
+        self.assertNotIn("PLUGIN_TOOL", summary)
+
+    def test_advice_without_html_details(self):
+        self.set_suggestions()
+        self.reporter.markdown_supports_html_details = False
+        summary = build_markdown_summary(self.reporter)
+        self.assertNotIn("<details>", summary)
+        self.assertIn("**Run faster with a custom flavor**", summary)
+        jira = markdown_to_jira(summary)
+        self.assertIn("*Run faster with a custom flavor*", jira)
+        self.assertIn("{code}" + "\n" + "Create a MegaLinter custom flavor", jira)
+
+    def test_no_custom_flavor_advice_on_a_custom_flavor(self):
+        self.set_suggestions()
+        with patch("megalinter.utils_reporter.is_custom_flavor", return_value=True):
+            summary = build_markdown_summary(self.reporter)
+        self.assertNotIn("custom flavor", summary)
+        self.assertIn("smaller MegaLinter flavor", summary)
+
+    def test_console_custom_flavor_advice(self):
+        self.set_suggestions()
+        self.master.reporters = []
+        reporter = ConsoleReporter({"master": self.master, "report_folder": ""})
+        with self.assertLogs(level="INFO") as logs:
+            reporter.produce_report()
+        output = "\n".join(logs.output)
+        self.assertIn(
+            "then ask it: Create a MegaLinter custom flavor with these linters: PYTHON_RUFF",
+            output,
+        )
+        self.assertIn("--custom-flavor-linters PYTHON_RUFF`", output)
+        self.assertNotIn("PLUGIN_TOOL", output)
 
     def test_native_suggestion_conditions(self):
         self.assertIsNotNone(build_native_suggestion(self.request_id, False))
