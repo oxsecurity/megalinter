@@ -94,6 +94,7 @@ HARMLESS_SETTINGS = {
     "LINTER_TIMEOUT_SECONDS": is_number_value,
     "PRINT_ALPACA": is_boolean_value,
     "SHOW_ELAPSED_TIME": is_boolean_value,
+    "SHOW_STAR_MESSAGE": is_boolean_value,
 }
 # After the key of a linter
 HARMLESS_LINTER_SUFFIXES = {
