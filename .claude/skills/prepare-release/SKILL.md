@@ -109,7 +109,17 @@ This rewrites `CHANGELOG.md` in place. (For a dry run, add `--out /some/tmp/path
 
 ### 2d — Editorial pass for end users
 
-Reread the release entry against `.claude/rules/changelog.md`: the CHANGELOG is release notes for **end users**, not maintainers. In user-facing sections, rewrite entries that lead with implementation details so they lead with the user benefit or required action, and move internal/technical entries (refactors, test suite, repo CI, build tooling) under the `Dev`/`CI` sections — technical detail is fine there. Keep before/after tables for performance and size improvements (user-visible measures in the user-facing sections, CI job timings in the `CI` section). Check readability: key words/expressions in **bold** for scanning, and long entries split into a short lead line + sub-bullets rather than long sentences. The rewrites will appear in the Step 3 diff review.
+**The release entry must be easy to read by people who use MegaLinter, and mostly about what changes for them.** The entries were written one by one by each pull request: this pass turns them into release notes. Reread the whole release entry against `.claude/rules/changelog.md`, in this order:
+
+1. **Compare with the last release, not with the beta.** Remove the fixes of features that are new in this release, and the instructions for beta users. Check each doubtful fix against the last tag (`git grep <text> <PREV_TAG>`): a bug that was in the last release stays
+2. **Merge the entries on the same subject** into one, with all their pull request numbers, and move the details to the documentation page it links
+3. **Rewrite what leads with implementation details**, so that it leads with the user benefit or the required action
+4. **Put what needs an action under `Breaking changes`**: agents upgrading a repository read only this section and `Removed linters`. Start it with what concerns the most users
+5. **Shorten `Dev` and `CI`** to what a contributor must know: about 5 entries each. Internal details stay in the pull requests
+6. **MegaLinter server**: one short line at most
+7. **Check readability**: key words in **bold**, long entries split into a short lead line and sub-bullets, an empty line before and after each table
+
+Compare the number of words with the previous releases (without the linter versions). The rewrites will appear in the Step 3 diff review: tell the user what was removed, and why.
 
 ## Step 3 — Confirm the CHANGELOG
 

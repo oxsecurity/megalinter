@@ -9,6 +9,16 @@ globs: ["CHANGELOG.md"]
 
 `CHANGELOG.md` is release notes for **end users** of MegaLinter (people who run it in CI or locally), not for maintainers. Every entry must answer, from the user's point of view: *what changes for me, and what do I do about it?*
 
+## Compared with the last release
+
+Users go from one release to the next: they never had what was added, broken or changed between two releases. During the beta, each pull request adds its entry, so the **Unreleased** section ends up telling the story of the development: an entry must describe the difference with the **last release**, and nothing else.
+
+- **No entry for a fix of something new in the same version** (native mode in v11, for example): users never had the bug. When the fix changes how the new feature works, update the entry of the feature instead
+- **No instruction for beta users** in a release entry ("approve the repository once more", "the plugins left by the previous betas")
+- **One entry by subject**: a feature extended by ten pull requests is one entry, with all their numbers. The details stay in the documentation page it links
+- **When in doubt**, check whether the code of the bug was in the last release: `git show <last tag>:<file>`, or `git grep <text> <last tag>`
+- **MegaLinter server** (`server/`) is not officially supported nor documented: one short line at most, without its settings
+
 ## Entry style
 
 - One entry = one or two short sentences leading with the user benefit or the required action
