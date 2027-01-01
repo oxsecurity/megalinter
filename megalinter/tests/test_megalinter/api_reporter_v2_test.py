@@ -62,8 +62,7 @@ def fake_linter(
     linter.name = key
     linter.status = status
     linter.return_code = return_code
-    linter.stdout_human = f"output of {key}\nline2"
-    linter.stdout = linter.stdout_human
+    linter.get_displayed_output = lambda: f"output of {key}\nline2"
     linter.cli_lint_mode = "list_of_files"
     linter.files = ["src/a.py", "src/b.py"]
     linter.total_number_errors = errors
