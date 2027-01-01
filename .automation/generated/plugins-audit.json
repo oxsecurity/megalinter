@@ -115,7 +115,7 @@
       "status": "incomplete"
     },
     "compose-lint": {
-      "changed_at": "2026-12-26",
+      "changed_at": "2027-01-01",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -158,7 +158,7 @@
             ],
             "install": {
               "dockerfile": [
-                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.12.1\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
+                "RUN python3 -m venv /venvs/compose-lint && \\\n    /venvs/compose-lint/bin/pip install --no-cache-dir \"compose-lint==1.12.2\" && \\\n    ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint"
               ]
             },
             "linter_name": "compose-lint",
@@ -177,14 +177,14 @@
         ]
       },
       "descriptor_id": "COMPOSE",
-      "descriptor_sha256": "dc775970235bb2a5d7782c4769064b919ec525667f972dc8b364656bfecf4443",
+      "descriptor_sha256": "666e54db8c2eaff464b134f65b88f59ec67b70b4405c16672db4e51e9e286c64",
       "descriptor_url": "https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-26",
+      "last_success_at": "2027-01-01",
       "linters": {
         "COMPOSE_COMPOSE_LINT": {
           "linter_name": "compose-lint",
@@ -211,7 +211,7 @@
       },
       "lock": "none",
       "name": "compose-lint",
-      "pinned_url": "https://raw.githubusercontent.com/tmatens/compose-lint/2619df45c03dd2cae9107e36273d8977ce102c58/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/tmatens/compose-lint/2266533f4a24f57a16fd9f2187f447c082b4827c/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/tmatens/compose-lint/main/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml",
       "repository": "tmatens/compose-lint",
       "repository_info": {
@@ -1097,7 +1097,7 @@
         ],
         "install": {
           "dockerfile": [
-            "RUN set -eu; v=0.38.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=8086f528cced324d92616a5cddd49bd2f7e07d85ac6e8153aced7bd550bdfa35 ;; \\\n      aarch64) sum=2890e445b10161e50c694df1096442e16b039be6d5f415f72d20c9abc3d4fd49 ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
+            "RUN set -eu; v=0.40.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=8ef3c34619e1a656c055dada77c943259dd6ab96915b3e0e73cdd5fe86f72cf1 ;; \\\n      aarch64) sum=295d715ca0af0448a87b85c1496abe9eaa3a32244e81386b7c6705f2cdc64b33 ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
           ]
         },
         "linters": [
@@ -1139,7 +1139,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.38.0"
+                "groovyfmt@0.40.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1198,7 +1198,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.38.0"
+                "groovyfmt@0.40.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1222,7 +1222,7 @@
         ]
       },
       "descriptor_id": "GROOVY",
-      "descriptor_sha256": "ac56b276dbeb5207a193c3c9b7fc896ce3f3ce882fc4d048d9355e8dda022017",
+      "descriptor_sha256": "3646c376593bf9f2ca752ce756e4fbbc6b2737ce6647b31cc0e253bb9350fef3",
       "descriptor_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
@@ -1284,7 +1284,7 @@
       },
       "lock": "none",
       "name": "groovyfmt",
-      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/a4816811753ef49cb9d9b67e21ec76828878c39d/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/8797f36a199fe22f9b905611b2326b02d2592b44/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "repository": "costajohnt/groovyfmt",
       "repository_info": {

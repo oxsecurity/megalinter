@@ -55,7 +55,7 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/tmatens/compose-lint/2619df45c03dd2cae9107e36273d8977ce102c58/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/tmatens/compose-lint/2266533f4a24f57a16fd9f2187f447c082b4827c/mega-linter-plugin-compose-lint/compose-lint.megalinter-descriptor.yml
 ```
 
 This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
@@ -128,7 +128,7 @@ MegaLinter runs these commands when it loads the plugin (only `RUN` instructions
 
 ```dockerfile
 RUN python3 -m venv /venvs/compose-lint && \
-    /venvs/compose-lint/bin/pip install --no-cache-dir "compose-lint==1.12.1" && \
+    /venvs/compose-lint/bin/pip install --no-cache-dir "compose-lint==1.12.2" && \
     ln -sf /venvs/compose-lint/bin/compose-lint /usr/local/bin/compose-lint
 ```
 
@@ -159,7 +159,7 @@ compose-lint could not read part of the stack (for example an unresolved 'includ
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-26, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2027-01-01, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|
