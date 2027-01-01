@@ -13145,22 +13145,40 @@
 <details>
 <summary>This file should have this code</summary>
 
-<div class="highlight"><pre><span></span><code><span class="nn">---</span>
-<span class="c1"># MegaLinter GitHub Action configuration file</span>
+<!-- install-github-workflow-start -->
+
+<div class="highlight"><pre><span></span><code><span class="c1"># MegaLinter GitHub Action configuration file</span>
 <span class="c1"># More info at https://megalinter.io</span>
+<span class="nn">---</span>
 <span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MegaLinter</span>
 
-<span class="nt">on</span><span class="p">:</span>
-<span class="w">  </span><span class="c1"># Trigger mega-linter at every push. Action will also be visible from Pull Requests to main</span>
-<span class="w">  </span><span class="nt">push</span><span class="p">:</span><span class="w"> </span><span class="c1"># Comment this line to trigger action only on pull-requests (not recommended if you don't pay for GH Actions)</span>
-<span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">branches</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">master</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">main</span><span class="p p-Indicator">]</span>
+<span class="c1"># Trigger mega-linter at every push. Action will also be visible from</span>
+<span class="c1"># Pull Requests to main</span>
+<span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="c1"># yamllint disable-line rule:truthy</span>
+<span class="w">  </span><span class="c1"># Comment this line to trigger action only on pull-requests</span>
+<span class="w">  </span><span class="c1"># (not recommended if you don't pay for GH Actions)</span>
+<span class="w">  </span><span class="nt">push</span><span class="p">:</span>
 
-<span class="nt">env</span><span class="p">:</span><span class="w"> </span><span class="c1"># Comment env block if you don't want to apply fixes</span>
+<span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">branches</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">main</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">master</span>
+
+<span class="c1"># Comment env block if you do not want to apply fixes</span>
+<span class="nt">env</span><span class="p">:</span>
 <span class="w">  </span><span class="c1"># Apply linter fixes configuration</span>
-<span class="w">  </span><span class="nt">APPLY_FIXES</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">all</span><span class="w"> </span><span class="c1"># When active, APPLY_FIXES must also be defined as environment variable (in github/workflows/mega-linter.yml or other CI tool)</span>
-<span class="w">  </span><span class="nt">APPLY_FIXES_EVENT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pull_request</span><span class="w"> </span><span class="c1"># Decide which event triggers application of fixes in a commit or a PR (pull_request, push, all)</span>
-<span class="w">  </span><span class="nt">APPLY_FIXES_MODE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">commit</span><span class="w"> </span><span class="c1"># If APPLY_FIXES is used, defines if the fixes are directly committed (commit) or posted in a PR (pull_request)</span>
+<span class="w">  </span><span class="c1">#</span>
+<span class="w">  </span><span class="c1"># When active, APPLY_FIXES must also be defined as environment variable</span>
+<span class="w">  </span><span class="c1"># (in github/workflows/mega-linter.yml or other CI tool)</span>
+<span class="w">  </span><span class="nt">APPLY_FIXES</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">all</span>
+
+<span class="w">  </span><span class="c1"># Decide which event triggers application of fixes in a commit or a PR</span>
+<span class="w">  </span><span class="c1"># (pull_request, push, all)</span>
+<span class="w">  </span><span class="nt">APPLY_FIXES_EVENT</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pull_request</span>
+
+<span class="w">  </span><span class="c1"># If APPLY_FIXES is used, defines if the fixes are directly committed (commit)</span>
+<span class="w">  </span><span class="c1"># or posted in a PR (pull_request)</span>
+<span class="w">  </span><span class="nt">APPLY_FIXES_MODE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">commit</span>
 
 <span class="nt">concurrency</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.ref }}-${{ github.workflow }}</span>
@@ -13172,12 +13190,14 @@
 <span class="w">  </span><span class="nt">megalinter</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MegaLinter</span>
 <span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+
+<span class="w">    </span><span class="c1"># Give the default GITHUB_TOKEN write permission to commit and push, comment</span>
+<span class="w">    </span><span class="c1"># issues, and post new Pull Requests; remove the ones you do not need</span>
 <span class="w">    </span><span class="nt">permissions</span><span class="p">:</span>
-<span class="w">      </span><span class="c1"># Give the default GITHUB_TOKEN write permission to commit and push, comment issues &amp; post new PR</span>
-<span class="w">      </span><span class="c1"># Remove the ones you do not need</span>
 <span class="w">      </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
 <span class="w">      </span><span class="nt">issues</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
 <span class="w">      </span><span class="nt">pull-requests</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
+
 <span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
 <span class="w">      </span><span class="c1"># Git Checkout</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Checkout Code</span>
@@ -13186,21 +13206,33 @@
 <span class="w">          </span><span class="c1"># SECURITY NOTE: Using a Personal Access Token (PAT) is NOT</span>
 <span class="w">          </span><span class="c1"># recommended. Open-source projects have been heavily targeted by</span>
 <span class="w">          </span><span class="c1"># supply-chain attacks in recent months, and a leaked PAT can give</span>
-<span class="w">          </span><span class="c1"># attackers broad write access to your repository: better safe</span>
+<span class="w">          </span><span class="c1"># attackers broad write access to your repository — better safe</span>
 <span class="w">          </span><span class="c1"># than sorry! If you only need workflows to re-trigger after</span>
 <span class="w">          </span><span class="c1"># MegaLinter applies fixes, prefer one of these safer alternatives:</span>
 <span class="w">          </span><span class="c1">#   - Manually re-run the workflow from the GitHub Actions tab, or</span>
 <span class="w">          </span><span class="c1">#   - Push another commit on the branch to trigger workflows again.</span>
 <span class="w">          </span><span class="c1"># Only define `secrets.PAT` if you fully understand the trade-off.</span>
 <span class="w">          </span><span class="nt">token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.PAT || secrets.GITHUB_TOKEN }}</span>
-<span class="w">          </span><span class="nt">persist-credentials</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w"> </span><span class="c1"># Comment this line and uncomment the next one if you use APPLY_FIXES</span>
-<span class="w">          </span><span class="c1"># persist-credentials: true # zizmor: ignore[artipacked]</span>
-<span class="w">          </span><span class="nt">fetch-depth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w"> </span><span class="c1"># If you use VALIDATE_ALL_CODEBASE = true, you can remove this line to improve performances</span>
+<span class="w">          </span><span class="c1"># persist-credentials: false # Comment this line and uncomment the next one if you use APPLY_FIXES</span>
+<span class="w">          </span><span class="nt">persist-credentials</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w"> </span><span class="c1"># zizmor: ignore[artipacked]</span>
 
-<span class="w">      </span><span class="c1"># Do not apply fixes when the last commit of the branch contains "skip fix" in its message (on pull requests as well as on pushes)</span>
+<span class="w">          </span><span class="c1"># If you use VALIDATE_ALL_CODEBASE = true, you can remove this line to</span>
+<span class="w">          </span><span class="c1"># improve performance</span>
+<span class="w">          </span><span class="nt">fetch-depth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+
+<span class="w">      </span><span class="c1"># Do not apply fixes when the last commit of the branch contains</span>
+<span class="w">      </span><span class="c1"># "skip fix" in its message (on pull requests as well as on pushes)</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check skip fix in last commit message</span>
 <span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">skipfix</span>
-<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) &amp;&amp; (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)</span>
+<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == 'all' ||</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == github.event_name</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">github.event_name == 'push' ||</span>
+<span class="w">            </span><span class="no">github.event.pull_request.head.repo.full_name == github.repository</span>
+<span class="w">          </span><span class="no">)</span>
 <span class="w">        </span><span class="nt">continue-on-error</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">        </span><span class="nt">env</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">HEAD_SHA</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.event.pull_request.head.sha || github.sha }}</span>
@@ -13217,23 +13249,65 @@
 
 <span class="w">      </span><span class="c1"># MegaLinter</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MegaLinter</span>
-<span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ml</span>
+
 <span class="w">        </span><span class="c1"># You can override MegaLinter flavor used to have faster performances</span>
 <span class="w">        </span><span class="c1"># More info at https://megalinter.io/latest/flavors/</span>
-<span class="w">        </span><span class="c1"># MAJOR-RELEASE-IMPACTED</span>
 <span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oxsecurity/megalinter@v10</span><span class="w"> </span><span class="c1"># zizmor: ignore[unpinned-uses]</span>
+
+<span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ml</span>
+
+<span class="w">        </span><span class="c1"># All available variables are described in documentation</span>
+<span class="w">        </span><span class="c1"># https://megalinter.io/latest/config-file/</span>
 <span class="w">        </span><span class="nt">env</span><span class="p">:</span>
-<span class="w">          </span><span class="c1"># All available variables are described in documentation</span>
-<span class="w">          </span><span class="c1"># https://megalinter.io/latest/config-file/</span>
-<span class="w">          </span><span class="nt">VALIDATE_ALL_CODEBASE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.event_name == 'push' &amp;&amp; github.ref == 'refs/heads/main' }}</span><span class="w"> </span><span class="c1"># Validates all source when push on main, else just the git diff with main. Override with true if you always want to lint all sources</span>
+<span class="w">          </span><span class="c1"># Validates all source when push on the default branch, else just the git</span>
+<span class="w">          </span><span class="c1"># diff with it. Override with true if you always want to lint all sources</span>
+<span class="w">          </span><span class="c1">#</span>
+<span class="w">          </span><span class="c1"># To validate the entire codebase, set to:</span>
+<span class="w">          </span><span class="c1"># VALIDATE_ALL_CODEBASE: true</span>
+<span class="w">          </span><span class="c1">#</span>
+<span class="w">          </span><span class="c1"># To validate only diff with the default branch, set to:</span>
+<span class="w">          </span><span class="c1"># VALIDATE_ALL_CODEBASE: &gt;-</span>
+<span class="w">          </span><span class="c1">#   ${{</span>
+<span class="w">          </span><span class="c1">#     github.event_name == 'push' &amp;&amp;</span>
+<span class="w">          </span><span class="c1">#     github.ref == format('refs/heads/{0}', github.event.repository.default_branch)</span>
+<span class="w">          </span><span class="c1">#   }}</span>
+<span class="w">          </span><span class="nt">VALIDATE_ALL_CODEBASE</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">            </span><span class="no">${{</span>
+<span class="w">              </span><span class="no">github.event_name == 'push' &amp;&amp;</span>
+<span class="w">              </span><span class="no">github.ref == format('refs/heads/{0}', github.event.repository.default_branch)</span>
+<span class="w">            </span><span class="no">}}</span>
+
+<span class="w">          </span><span class="c1"># Disable LLM Advisor for bot PRs (dependabot, renovate, etc.)</span>
+<span class="w">          </span><span class="c1"># This wins over LLM_ADVISOR_ENABLED of .mega-linter.yml</span>
+<span class="w">          </span><span class="nt">LLM_ADVISOR_ENABLED</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">            </span><span class="no">${{</span>
+<span class="w">              </span><span class="no">github.event_name != 'pull_request' ||</span>
+<span class="w">              </span><span class="no">(github.event.pull_request.user.login != 'dependabot[bot]' &amp;&amp;</span>
+<span class="w">               </span><span class="no">github.event.pull_request.user.login != 'renovate[bot]' &amp;&amp;</span>
+<span class="w">               </span><span class="no">github.event.pull_request.user.login != 'github-actions[bot]' &amp;&amp;</span>
+<span class="w">               </span><span class="no">!startsWith(github.event.pull_request.user.login, 'dependabot') &amp;&amp;</span>
+<span class="w">               </span><span class="no">!startsWith(github.event.pull_request.user.login, 'renovate'))</span>
+<span class="w">            </span><span class="no">}}</span>
+
 <span class="w">          </span><span class="nt">GITHUB_TOKEN</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.GITHUB_TOKEN }}</span>
-<span class="w">          </span><span class="c1"># ADD YOUR CUSTOM ENV VARIABLES HERE OR DEFINE THEM IN A FILE .mega-linter.yml AT THE ROOT OF YOUR REPOSITORY</span>
-<span class="w">          </span><span class="c1"># DISABLE: COPYPASTE,SPELL # Uncomment to disable copy-paste and spell checks</span>
+
+<span class="w">          </span><span class="c1"># Uncomment to use ApiReporter (Grafana)</span>
+<span class="w">          </span><span class="c1"># API_REPORTER: true</span>
+<span class="w">          </span><span class="c1"># API_REPORTER_URL: ${{ secrets.API_REPORTER_URL }}</span>
+<span class="w">          </span><span class="c1"># API_REPORTER_BASIC_AUTH_USERNAME: ${{ secrets.API_REPORTER_BASIC_AUTH_USERNAME }}</span>
+<span class="w">          </span><span class="c1"># API_REPORTER_BASIC_AUTH_PASSWORD: ${{ secrets.API_REPORTER_BASIC_AUTH_PASSWORD }}</span>
+<span class="w">          </span><span class="c1"># API_REPORTER_METRICS_URL: ${{ secrets.API_REPORTER_METRICS_URL }}</span>
+<span class="w">          </span><span class="c1"># API_REPORTER_METRICS_BASIC_AUTH_USERNAME: ${{ secrets.API_REPORTER_METRICS_BASIC_AUTH_USERNAME }}</span>
+<span class="w">          </span><span class="c1"># API_REPORTER_METRICS_BASIC_AUTH_PASSWORD: ${{ secrets.API_REPORTER_METRICS_BASIC_AUTH_PASSWORD }}</span>
+<span class="w">          </span><span class="c1"># API_REPORTER_DEBUG: false</span>
+
+<span class="w">          </span><span class="c1"># ADD YOUR CUSTOM ENV VARIABLES HERE TO OVERRIDE VALUES OF</span>
+<span class="w">          </span><span class="c1"># .mega-linter.yml AT THE ROOT OF YOUR REPOSITORY</span>
 
 <span class="w">      </span><span class="c1"># Upload MegaLinter artifacts</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Archive production artifacts</span>
-<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">success() || failure()</span>
 <span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9</span><span class="w"> </span><span class="c1"># v7.0.2</span>
+<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">success() || failure()</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MegaLinter reports</span>
 <span class="w">          </span><span class="nt">include-hidden-files</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
@@ -13241,11 +13315,23 @@
 <span class="w">            </span><span class="no">megalinter-reports</span>
 <span class="w">            </span><span class="no">mega-linter.log</span>
 
-<span class="w">      </span><span class="c1"># Create pull request if applicable (for now works only on PR from same repository, not from forks)</span>
+<span class="w">      </span><span class="c1"># Create pull request if applicable</span>
+<span class="w">      </span><span class="c1"># (for now works only on PR from same repository, not from forks)</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create Pull Request with applied fixes</span>
-<span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cpr</span>
-<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.ml.outputs.has_updated_sources == 1 &amp;&amp; (env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) &amp;&amp; env.APPLY_FIXES_MODE == 'pull_request' &amp;&amp; (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) &amp;&amp; steps.skipfix.outputs.skip != 'true'</span>
 <span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03</span><span class="w"> </span><span class="c1"># v8.1.4</span>
+<span class="w">        </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cpr</span>
+<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">          </span><span class="no">steps.ml.outputs.has_updated_sources == 1 &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == 'all' ||</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == github.event_name</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">env.APPLY_FIXES_MODE == 'pull_request' &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">github.event_name == 'push' ||</span>
+<span class="w">            </span><span class="no">github.event.pull_request.head.repo.full_name == github.repository</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">steps.skipfix.outputs.skip != 'true'</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="c1"># SECURITY NOTE: see the warning on the checkout step above —</span>
 <span class="w">          </span><span class="c1"># using `secrets.PAT` is NOT recommended for security reasons.</span>
@@ -13255,28 +13341,79 @@
 <span class="w">          </span><span class="nt">commit-message</span><span class="p">:</span><span class="w"> </span><span class="s">"[MegaLinter]</span><span class="nv"> </span><span class="s">Apply</span><span class="nv"> </span><span class="s">linters</span><span class="nv"> </span><span class="s">automatic</span><span class="nv"> </span><span class="s">fixes"</span>
 <span class="w">          </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s">"[MegaLinter]</span><span class="nv"> </span><span class="s">Apply</span><span class="nv"> </span><span class="s">linters</span><span class="nv"> </span><span class="s">automatic</span><span class="nv"> </span><span class="s">fixes"</span>
 <span class="w">          </span><span class="nt">labels</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bot</span>
+
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create PR output</span>
-<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.ml.outputs.has_updated_sources == 1 &amp;&amp; (env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) &amp;&amp; env.APPLY_FIXES_MODE == 'pull_request' &amp;&amp; (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) &amp;&amp; steps.skipfix.outputs.skip != 'true'</span>
+<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">          </span><span class="no">steps.ml.outputs.has_updated_sources == 1 &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == 'all' ||</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == github.event_name</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">env.APPLY_FIXES_MODE == 'pull_request' &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">github.event_name == 'push' ||</span>
+<span class="w">            </span><span class="no">github.event.pull_request.head.repo.full_name == github.repository</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">steps.skipfix.outputs.skip != 'true'</span>
 <span class="w">        </span><span class="nt">env</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">PR_NUMBER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ steps.cpr.outputs.pull-request-number }}</span>
 <span class="w">          </span><span class="nt">PR_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ steps.cpr.outputs.pull-request-url }}</span>
 <span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
-<span class="w">          </span><span class="no">echo "Pull Request Number - ${PR_NUMBER}"</span>
-<span class="w">          </span><span class="no">echo "Pull Request URL - ${PR_URL}"</span>
+<span class="w">          </span><span class="no">echo "PR Number - ${PR_NUMBER}"</span>
+<span class="w">          </span><span class="no">echo "PR URL - ${PR_URL}"</span>
 
-<span class="w">      </span><span class="c1"># Push new commit if applicable (for now works only on PR from same repository, not from forks)</span>
+<span class="w">      </span><span class="c1"># Push new commit if applicable</span>
+<span class="w">      </span><span class="c1"># (for now works only on PR from same repository, not from forks)</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Prepare commit</span>
-<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.ml.outputs.has_updated_sources == 1 &amp;&amp; (env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) &amp;&amp; env.APPLY_FIXES_MODE == 'commit' &amp;&amp; !contains(fromJSON(format('["main", "master", "{0}"]', github.event.repository.default_branch)), github.head_ref || github.ref_name) &amp;&amp; (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) &amp;&amp; steps.skipfix.outputs.skip != 'true'</span>
+<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">          </span><span class="no">steps.ml.outputs.has_updated_sources == 1 &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == 'all' ||</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == github.event_name</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">env.APPLY_FIXES_MODE == 'commit' &amp;&amp;</span>
+<span class="w">          </span><span class="no">!contains(</span>
+<span class="w">            </span><span class="no">fromJSON(format('["main", "master", "{0}"]', github.event.repository.default_branch)),</span>
+<span class="w">            </span><span class="no">github.head_ref || github.ref_name</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">github.event_name == 'push' ||</span>
+<span class="w">            </span><span class="no">github.event.pull_request.head.repo.full_name == github.repository</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">steps.skipfix.outputs.skip != 'true'</span>
 <span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sudo chown -Rc $UID .git/</span>
+
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Commit and push applied linter fixes</span>
-<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">steps.ml.outputs.has_updated_sources == 1 &amp;&amp; (env.APPLY_FIXES_EVENT == 'all' || env.APPLY_FIXES_EVENT == github.event_name) &amp;&amp; env.APPLY_FIXES_MODE == 'commit' &amp;&amp; !contains(fromJSON(format('["main", "master", "{0}"]', github.event.repository.default_branch)), github.head_ref || github.ref_name) &amp;&amp; (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) &amp;&amp; steps.skipfix.outputs.skip != 'true'</span>
 <span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6</span><span class="w"> </span><span class="c1"># v7.3.1</span>
+<span class="w">        </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">          </span><span class="no">steps.ml.outputs.has_updated_sources == 1 &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == 'all' ||</span>
+<span class="w">            </span><span class="no">env.APPLY_FIXES_EVENT == github.event_name</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">env.APPLY_FIXES_MODE == 'commit' &amp;&amp;</span>
+<span class="w">          </span><span class="no">!contains(</span>
+<span class="w">            </span><span class="no">fromJSON(format('["main", "master", "{0}"]', github.event.repository.default_branch)),</span>
+<span class="w">            </span><span class="no">github.head_ref || github.ref_name</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">(</span>
+<span class="w">            </span><span class="no">github.event_name == 'push' ||</span>
+<span class="w">            </span><span class="no">github.event.pull_request.head.repo.full_name == github.repository</span>
+<span class="w">          </span><span class="no">) &amp;&amp;</span>
+<span class="w">          </span><span class="no">steps.skipfix.outputs.skip != 'true'</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
-<span class="w">          </span><span class="nt">branch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.event.pull_request.head.ref || github.head_ref || github.ref }}</span>
+<span class="w">          </span><span class="nt">branch</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">            </span><span class="no">${{</span>
+<span class="w">              </span><span class="no">github.event.pull_request.head.ref ||</span>
+<span class="w">              </span><span class="no">github.head_ref ||</span>
+<span class="w">              </span><span class="no">github.ref</span>
+<span class="w">            </span><span class="no">}}</span>
 <span class="w">          </span><span class="nt">commit_message</span><span class="p">:</span><span class="w"> </span><span class="s">"[MegaLinter]</span><span class="nv"> </span><span class="s">Apply</span><span class="nv"> </span><span class="s">linters</span><span class="nv"> </span><span class="s">fixes"</span>
 <span class="w">          </span><span class="nt">commit_user_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">megalinter-bot</span>
 <span class="w">          </span><span class="nt">commit_user_email</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">129584137+megalinter-bot@users.noreply.github.com</span>
 </code></pre></div>
+
+<!-- install-github-workflow-end -->
 
 </details>
 
