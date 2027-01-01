@@ -31,14 +31,21 @@ The authoritative checklist is the **`MAJOR-RELEASE-IMPACTED` markers** left in 
 grep -rn "MAJOR-RELEASE-IMPACTED" . --include='*.py' --include='*.js' --include='*.yml' --include='*.md'
 ```
 
-Fix every marked spot, then sweep for leftovers (`grep -rn 'megalinter[@:]vP\b\|tag: vP\b\|DEFAULT_RELEASE'` excluding `docs/`, `CHANGELOG.md`, `node_modules`, `.claude/worktrees`, `megalinter-reports`, `linter-helps.json`). Known spots (as of v10):
+Fix every marked spot, then sweep for leftovers: many files, above all in `docs/`, have no marker. Replace `10` with the previous major, and read each line, as some must stay (history, other tools, behavior of older versions):
+
+```bash
+git grep -nE "\bv10\b" -- . ':!CHANGELOG.md' ':!docs/descriptors' ':!docs/json-schemas' ':!linters' ':!flavors' ':!.automation/generated' ':!*linter-helps*' ':!*lock*'
+```
+
+Known spots (as of v11):
 
 - **Core defaults**: `megalinter/constants.py` (`DEFAULT_RELEASE`), `mega-linter-runner/lib/config.js` (`DEFAULT_RELEASE`).
 - **v11.0.0 only**: this step is done by [#10178](https://github.com/oxsecurity/megalinter/pull/10178), to merge just before the release build. Merge it only when the release follows within hours: its banner invites the users of older versions to upgrade as soon as it is on `main`. Then only check that nothing was missed.
 - **Runner upgrade rules**: add a new "VP to VN migration rules" block at the end of `getUpgradeItems()` in `mega-linter-runner/lib/upgrade.js`, mirroring the previous major's 8 rules (flavors `@vP`/`@vP.x`, docker flavors `:vP`/`:vP.x`, main action `@vP`/`@vP.x`, main image `:vP`/`:vP.x`). The bare `oxsecurity/...` regexes also match `ghcr.io/`-prefixed references and keep the prefix. Verify with `npx mocha test/megalinter-upgrade.test.js` (each rule has `test`/`testRes` self-checks).
 - **Release workflows**: `deploy-RELEASE.yml`, `deploy-RELEASE-flavors.yml`, `deploy-RELEASE-linters.yml` (moving `:vP` image tags, `type=raw,value=vP`, including the commented Docker-Hub mirror blocks), `mirror-docker-image.yml` (the `contains(...,'vP')` guard). Do **not** touch `actions/github-script@... # v9`-style pin comments — that's the github-script action's own version.
 - **Docs**: the pages of `docs/` are the source of truth (`docs/install-*.md`, `docs/quick-start.md`, `docs/reporters/AzureCommentReporter.md`...): edit all their `@vP` / `:vP` / `tag: vP` current-version references directly. Keep **historical** version mentions as-is (e.g. the Docker-Hub registry-freeze note's "since v9.5.0" / "frozen at v9.4.0"), but reword sentences that would become nonsensical with the new tag. `README.md` is a short introduction: check it too.
-- **Other standalone files**: `SECURITY.md` (supported versions), `TEMPLATES/mega-linter.yml` and the workflow of `docs/install-github.md` (never by hand: bump `DEFAULT_RELEASE` in `mega-linter-runner/lib/config.js`, then `npm run update-samples` in `mega-linter-runner`), `.automation/test/yaml_schema/good/action_good_*.yml` fixtures, `skills/megalinter-setup/SKILL.md` example tags, `mega-linter-runner/lib/options.js` help-text examples.
+- **Other standalone files**: `SECURITY.md` (supported versions), `TEMPLATES/mega-linter.yml` and the workflow of `docs/install-github.md` (never by hand: bump `DEFAULT_RELEASE` in `mega-linter-runner/lib/config.js`, then `npm run update-samples` in `mega-linter-runner`), `.automation/test/yaml_schema/good/action_good_*.yml` fixtures, the example tags of `skills/megalinter-setup/upgrade.md` and `skills/megalinter-setup/agents/megalinter-runner.md` (then `python .automation/agent_plugin_manifests.py`), the `linter_text` examples of the descriptors (`repository.megalinter-descriptor.yml`), `mega-linter-runner/lib/options.js` help-text examples.
+- **Home page banner**: the version is drawn in `docs/assets/images/megalinter-banner.png`. Once `DEFAULT_RELEASE` is bumped in `megalinter/constants.py`, run `python .automation/home-banner/render_banner.py`, and look at the image
 - **Config schema**: `megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json` — the `MEGALINTER_VERSION` property's `description` example and `examples` array. Then regenerate the runner copy: `python .automation/generate_runner_vars.py` (also re-run automatically by the build).
 - **Runner tests**: tests must reference `DEFAULT_RELEASE` imported from `../lib/config.js`, never a hardcoded major (fix any that regressed). Run `cd mega-linter-runner && npx mocha "test/**/*.test.js"` — the Docker-based `(Module) run on own code base` test may fail locally on Windows (MSYS mount mangling), rely on CI for it.
 
