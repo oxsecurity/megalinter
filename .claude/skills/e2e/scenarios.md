@@ -95,15 +95,9 @@ The scenarios run on published versions. A check of something that is not releas
 
 Once the fix is in the tested version, make the check strict and remove the line.
 
-| Finding                                                                                           | Issue  | Check to make strict                                                           |
-|---------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|
-| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763  | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
-| In the images with ansible-lint, black skips the notebooks                                        | #10197 | `EDGE-NOTEBOOK` in `edge_cases.py`                                             |
-| black counts one error by cell of a notebook, instead of one by file                              | #10198 | `EDGE-NOTEBOOK` in `edge_cases.py`                                             |
-| The end of a native run does not name the settings of the repository that were ignored            | #10212 | `UNTRUSTED-COMMANDS-REPORTED` in `native_mode.py`                              |
-| A plugin loaded by a native run stays known by all the repositories of the machine                | #10233 | `NATIVE-PLUGIN-ISOLATED` in `native_mode.py`                                   |
-| A `<LINTER_KEY>_FILTER_REGEX_EXCLUDE` ignored in project mode is not reported                     | #10237 | `CONF-FILTER-IGNORED` in `configuration.py`                                    |
-| `--check-plugin` accepts a plugin that never receives a file                                      | #10259 | `OPTION-CHECK-PLUGIN-FILES` in `options.py`                                    |
+| Finding                                                                                           | Issue | Check to make strict                                                           |
+|---------------------------------------------------------------------------------------------------|-------|--------------------------------------------------------------------------------|
+| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763 | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
 
 ## Expected behaviors
 
@@ -124,7 +118,7 @@ They can look like bugs. Never open an issue for them, and add here the ones the
 - The report folder holds the configuration generated for some linters, even when every reporter is disabled
 - Native installs give `uv` only the variables that MegaLinter allows: `UV_CACHE_DIR` needs `NATIVE_ENV_ALLOWLIST`, otherwise an "offline" install succeeds from the usual cache
 - The log names the broken links that MegaLinter leaves out: check what the linters receive, not the whole log
-- `edge-big-file` takes 25 to 45 seconds with the same version: only an increase seen in several runs counts
+- `edge-big-file` takes 25 to 50 seconds, and `edge-many-files` 4 to 11 seconds on Windows, with the same version. Even a rise over four runs was only the runner (on 2026-12-31: 52 seconds, then 27 half an hour later): run the scenario again before looking for a cause
 - kingfisher 2.22 compiles more rules at each run: 25 seconds instead of 9 on the fixtures. Version 2.25 makes it faster
 - Preparing the database of grype takes 80 to 300 seconds on a runner, whatever the version of MegaLinter: a slower flavor can be grype alone
 - The `beta` git tag and branch are from July 2025: only the images are up to date. The lists of flavors and linters, the fixtures and the `pre-commit` hooks of `beta` are read from `main` (`SOURCE_REFS` in `ci/e2e/common.py`)

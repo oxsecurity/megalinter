@@ -4,7 +4,7 @@ import re
 import shutil
 import threading
 
-from common import FAIL, WARN, read_file, read_report, write_files
+from common import FAIL, read_file, read_report, write_files
 from dashboards import upload_dashboards
 from demo import CLEAN_FILES, FIXED_PYTHON, UNFIXABLE_PYTHON, config, yaml_list
 from edge_cases import crashed
@@ -220,7 +220,6 @@ def check_plugin(context):
         results["FILES"].code != 0 and "Selection of the files" in results["FILES"].log,
         "a linter that never receives a file is refused: "
         + results["FILES"].excerpt(lines=2),
-        WARN,
     )
 
 
