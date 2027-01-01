@@ -8,6 +8,7 @@ import json
 import os
 import unittest
 import uuid
+from unittest.mock import patch
 
 from megalinter import config, utilstest
 from megalinter.prerun_report import PRERUN_REPORT_FILE_NAME
@@ -64,6 +65,27 @@ class mega_linter_prerun_test(unittest.TestCase):
         ]
         self.assertTrue(len(flavor_suggestions) == 1)
         self.assertTrue(len(flavor_suggestions[0]["values"]) == 1)
+
+    def test_linters_missing_from_the_flavor_are_remembered(self):
+        self.before_start()
+        with patch("megalinter.flavor_factory.get_image_flavor", return_value="python"):
+            mega_linter, _output = utilstest.call_mega_linter(
+                {
+                    "MEGALINTER_PRERUN": "true",
+                    "ENABLE_LINTERS": "JAVASCRIPT_ES,REPOSITORY_KINGFISHER,REPOSITORY_TRIVY",
+                    "FLAVOR_SUGGESTIONS": "true",
+                    "MULTI_STATUS": "false",
+                    "request_id": self.request_id,
+                }
+            )
+        self.assertEqual(
+            ["REPOSITORY_TRIVY"], [linter.name for linter in mega_linter.active_linters]
+        )
+        # Repository linters are left out of flavors on purpose
+        self.assertEqual(
+            ["JAVASCRIPT_ES"],
+            [linter.name for linter in mega_linter.missing_flavor_linters],
+        )
 
     def test_prerun_mode_no_flavor_suggestion(self):
         self.before_start()
