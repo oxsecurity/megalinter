@@ -28,6 +28,8 @@ copilot plugin marketplace add oxsecurity/megalinter
 copilot plugin install megalinter@megalinter
 ```
 
+The sub-agents ship with the plugin.
+
 ## Codex
 
 ```bash

@@ -50,7 +50,7 @@ With **another coding agent** (details in [Coding Agents (Plugins)](agent-plugin
 | Codex                    | `codex plugin marketplace add oxsecurity/megalinter`, then install from the `/plugins` browser             |
 | Gemini CLI / Antigravity | `gemini extensions install https://github.com/oxsecurity/megalinter`                                       |
 
-The sub-agents ship with the plugin on Claude Code and Cursor. The other coding agents install the skills only, which run the same steps in the main conversation.
+The sub-agents ship with the plugin on Claude Code, Cursor and GitHub Copilot. The other coding agents install the skills only, which run the same steps in the main conversation.
 
 ### As skills committed in your repository
 

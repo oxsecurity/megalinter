@@ -16,9 +16,9 @@ A single command installs the four skills and the three sub-agents together, and
 | Codex                    | `codex plugin marketplace add oxsecurity/megalinter`, then install from the `/plugins` browser             |
 | Gemini CLI / Antigravity | `gemini extensions install https://github.com/oxsecurity/megalinter`                                       |
 
-The sub-agents ship with the plugin on Claude Code and Cursor, where they are namespaced
-(`megalinter:megalinter-fixer`). The other platforms install the skills only, which degrade gracefully to inline
-execution.
+The sub-agents ship with the plugin on Claude Code, Cursor and GitHub Copilot. Some platforms list them under a
+namespaced name (`megalinter:megalinter-fixer`), others under the bare one (`megalinter-fixer`). The other platforms
+install the skills only, which degrade gracefully to inline execution.
 
 ### As skills
 
@@ -59,7 +59,7 @@ Code), which refreshes the skills and the sub-agents together.
 
 The skills are agent-agnostic but optimized for platforms supporting sub-agents (Claude Code, OpenCode, GitHub Copilot custom agents, Codex...):
 
-- The plugin ships three sub-agent definitions (Claude Code, Cursor); with a skills installation, `megalinter-setup` copies them into your platform's agents folder (e.g. `.claude/agents/`, `.opencode/agent/`, `.github/agents/`)
+- The plugin ships three sub-agent definitions (Claude Code, Cursor, GitHub Copilot); with a skills installation, `megalinter-setup` copies them into your platform's agents folder (e.g. `.claude/agents/`, `.opencode/agent/`, `.github/agents/`)
 - `megalinter-watcher` (low-cost model) watches CI jobs and returns only the relevant error excerpts
 - `megalinter-runner` (low-cost model) runs MegaLinter locally and digests the reports
 - `megalinter-fixer` fixes the errors of one linter, so several linters can be fixed in parallel
