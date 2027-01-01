@@ -12,7 +12,7 @@
 #############################################################################################
 #ARGTOP__START
 # renovate: datasource=docker depName=ghcr.io/opentofu/opentofu
-ARG TERRAFORM_TOFU_FMT_VERSION=1.13.13-minimal
+ARG TERRAFORM_TOFU_FMT_VERSION=1.13.14-minimal
 #ARGTOP__END
 
 #############################################################################################
