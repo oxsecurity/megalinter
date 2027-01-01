@@ -338,6 +338,48 @@ def build_native_suggestion_lines(suggestion, markdown=False):
     ]
 
 
+def is_star_message_enabled(request_id) -> bool:
+    return config.get(request_id, "SHOW_STAR_MESSAGE", "true") == "true"
+
+
+# Invitation to star the repository, saying first what this run did for the reader.
+# Nothing may be given in exchange for a star, and it must stay one line inside the
+# reports: GitHub forbids rewarded stars and unsolicited bulk promotion
+def build_star_message(master, markdown=False):
+    if not is_star_message_enabled(master.request_id):
+        return None
+    linters = [linter for linter in master.linters if linter.is_active is True]
+    if not linters:
+        return None
+    errors = sum(
+        linter.total_number_errors for linter in linters if linter.number_errors > 0
+    )
+    # Files changed during this run: the "fixed" results of the linters also hold the files
+    # with changes not committed before it, and miss the fixes of the project lint mode
+    fixed_files = (
+        master.updated_sources_files
+        if any(linter.try_fix is True for linter in linters)
+        else []
+    )
+    if errors > 0:
+        result = f"MegaLinter caught {errors} {'error' if errors == 1 else 'errors'} for you."
+    elif fixed_files:
+        files = "file" if len(fixed_files) == 1 else "files"
+        result = f"MegaLinter fixed {len(fixed_files)} {files} for you."
+    else:
+        checked = "linter" if len(linters) == 1 else "linters"
+        result = f"{len(linters)} {checked} just checked your code."
+    if markdown:
+        return (
+            f"⭐ **{result}** Useful? [Star it on GitHub]({ML_REPO_URL}), "
+            "it helps other teams discover it."
+        )
+    return (
+        f"⭐ {result} Useful? Star it on GitHub: {ML_REPO_URL} , "
+        "it helps other teams discover it. (Hide with SHOW_STAR_MESSAGE: false)"
+    )
+
+
 def _build_markdown_summary_promotion(reporter_self) -> str:
     if (
         config.get(
@@ -345,21 +387,15 @@ def _build_markdown_summary_promotion(reporter_self) -> str:
         )
         == "simple"
     ):
-        promotion = (
+        ox_mention = (
             f"[MegaLinter]({ML_DOC_URL_BASE}) is brought to you by "
-            "[OX Security](https://www.ox.security/?ref=megalinter). "
-            "Please consider supporting the project by "
-            f"[starring the repository]({ML_REPO_URL})."
+            "[OX Security](https://www.ox.security/?ref=megalinter)."
         )
     else:
-        promotion = (
-            OX_MARKDOWN_LINK
-            + os.linesep
-            + os.linesep
-            + f"Please consider supporting [MegaLinter]({ML_DOC_URL_BASE}) by "
-            + f"[starring the repository]({ML_REPO_URL})."
-        )
-    return promotion
+        ox_mention = OX_MARKDOWN_LINK
+    return _join_markdown_blocks(
+        [build_star_message(reporter_self.master, markdown=True), ox_mention]
+    )
 
 
 def register_user_notification(master, key, template, value=None, extras=None):

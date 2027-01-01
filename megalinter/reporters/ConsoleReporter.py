@@ -18,6 +18,7 @@ from megalinter.utils import blue
 from megalinter.utils_reporter import (
     build_ascii_table,
     build_native_suggestion_lines,
+    build_star_message,
     build_user_notifications,
     get_linter_status_icon,
     linter_display_name,
@@ -187,4 +188,9 @@ class ConsoleReporter(Reporter):
             logging.warning(blue(native_lines[0]))
             for line in native_lines[1:]:
                 logging.warning(line)
+            logging.info("")
+        # Info level, so that git hooks, which only display warnings, stay quiet
+        star_message = build_star_message(self.master)
+        if star_message is not None:
+            logging.info(star_message)
             logging.info("")

@@ -35560,6 +35560,15 @@
       "x-order": 700050,
       "x-section": "OUTPUT"
     },
+    "SHOW_STAR_MESSAGE": {
+      "default": true,
+      "description": "Displays in reports and in the console log summary an invitation to star the MegaLinter repository. Set to false to hide it",
+      "title": "Star invitation",
+      "type": "boolean",
+      "x-category": "GENERAL",
+      "x-order": 700117,
+      "x-section": "OUTPUT"
+    },
     "SKIP_CLI_LINT_MODES": {
       "description": "Comma-separated list of cli_lint_modes. To use if you want to skip linters with some CLI lint modes (ex: \"file,project\"). Available values: file,list_of_files,project",
       "examples:": [

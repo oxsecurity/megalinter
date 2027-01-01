@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "variable_count": 2956,
+    "variable_count": 2957,
     "categories": {
       "ACTION": 4,
       "ACTION_ACTIONLINT": 17,
@@ -55,7 +55,7 @@
       "ENV": 4,
       "ENV_DOTENV_LINTER": 15,
       "FILEIO_REPORTER": 2,
-      "GENERAL": 69,
+      "GENERAL": 70,
       "GHERKIN": 4,
       "GHERKIN_GHERKIN_LINT": 17,
       "GITHUB_COMMENT_REPORTER": 5,
@@ -30706,6 +30706,15 @@
       "type": "boolean",
       "title": "Show skipped Linters",
       "description": "Displays all linters that mega-linter could run but didn't",
+      "default": true,
+      "category": "GENERAL",
+      "section": "OUTPUT"
+    },
+    "SHOW_STAR_MESSAGE": {
+      "name": "SHOW_STAR_MESSAGE",
+      "type": "boolean",
+      "title": "Star invitation",
+      "description": "Displays in reports and in the console log summary an invitation to star the MegaLinter repository. Set to false to hide it",
       "default": true,
       "category": "GENERAL",
       "section": "OUTPUT"

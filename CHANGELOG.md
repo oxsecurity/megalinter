@@ -210,6 +210,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Reporters
 
   - Lighter **OX Security banner** at the bottom of pull request comments and job summaries
+  - The **invitation to star MegaLinter** in the reports now says what the run found or fixed, and also shows under the console summary. Hide it with **`SHOW_STAR_MESSAGE: false`**
   - New **Jira reporter**: comments the lint summary on the tickets referenced by pull request labels, see [Jira Reporter](https://megalinter.io/latest/reporters/JiraReporter/)
   - **SARIF report** uploads to GitHub Security again: it now holds a single **MegaLinter** run, as GitHub accepts at most 25
     - Rule ids start with the linter key (`PYTHON_BANDIT/B311`). Set `SARIF_REPORTER_MERGE_RUNS: false` for one run per linter

@@ -297,7 +297,7 @@ In the MegaLinter configuration (`.mega-linter.yml` and the local files it `EXTE
 - Comments, blank lines and formatting
 - Timeouts: `LINTER_TIMEOUT_SECONDS`, `<LINTER>_TIMEOUT_SECONDS`
 - Errors that block or not: `DISABLE_ERRORS`, `DISABLE_ERRORS_LINTERS`, `FORMATTERS_DISABLE_ERRORS`, `<LINTER>_DISABLE_ERRORS`, `<DESCRIPTOR>_DISABLE_ERRORS`, `<LINTER>_DISABLE_ERRORS_IF_LESS_THAN`
-- Display: `SHOW_ELAPSED_TIME`, `PRINT_ALPACA`
+- Display: `SHOW_ELAPSED_TIME`, `SHOW_STAR_MESSAGE`, `PRINT_ALPACA`
 
 Any other setting ends it, also an unknown or misspelled one, one of these with an unexpected value (such as a text instead of a number), or settings written in another order. In the linter configurations, comments count too.
 
