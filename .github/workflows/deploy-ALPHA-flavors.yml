@@ -54,7 +54,7 @@ jobs:
     # Set the agent to run on
     runs-on: ${{ matrix.os }}
     environment:
-      name: release
+      name: alpha
     permissions:
       actions: write
       packages: write

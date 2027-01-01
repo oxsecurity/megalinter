@@ -27,7 +27,7 @@ jobs:
     if: github.ref_name == 'alpha' && endsWith(github.event.inputs.source-image,'alpha') && endsWith(github.event.inputs.target-image,'alpha')
     runs-on: ubuntu-latest
     environment:
-      name: release
+      name: alpha
     steps:
       # Login to docker hub
       - name: Login to Docker Hub
@@ -63,7 +63,7 @@ jobs:
     if: github.ref_name == 'main' && endsWith(github.event.inputs.source-image,'beta') && endsWith(github.event.inputs.target-image,'beta')
     runs-on: ubuntu-latest
     environment:
-      name: release
+      name: beta
     steps:
       # Free disk space
       - name: Free Disk space

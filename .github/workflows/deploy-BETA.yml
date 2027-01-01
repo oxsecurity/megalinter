@@ -112,7 +112,7 @@ jobs:
     # Only run this on the main repo
     if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy') && !contains(github.event.head_commit.message, 'Release MegaLinter v')
     environment:
-      name: release
+      name: beta
     ##################
     # Load all steps #
     ##################
@@ -335,7 +335,7 @@ jobs:
     # Only run this on the main repo
     if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy') && !contains(github.event.head_commit.message, 'Release MegaLinter v')
     environment:
-      name: release
+      name: beta
     ##################
     # Load all steps #
     ##################
@@ -398,7 +398,7 @@ jobs:
   merge-custom-flavor-builder:
     runs-on: ubuntu-latest
     environment:
-      name: release
+      name: beta
 
     permissions:
       contents: read

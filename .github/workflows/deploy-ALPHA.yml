@@ -81,7 +81,7 @@ jobs:
     # Set the agent to run on
     runs-on: ubuntu-latest
     environment:
-      name: release
+      name: alpha
     permissions:
       actions: write
       packages: write
@@ -182,7 +182,7 @@ jobs:
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
     environment:
-      name: release
+      name: alpha
     permissions:
       actions: write
       packages: write
@@ -253,7 +253,7 @@ jobs:
   merge-custom-flavor-builder:
     runs-on: ubuntu-latest
     environment:
-      name: release
+      name: alpha
 
     permissions:
       contents: read
