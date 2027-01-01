@@ -16927,6 +16927,7 @@
 <li><strong>Reporters no longer stop or block a run</strong> when their server refuses the request or does not answer (<a href="https://github.com/oxsecurity/megalinter/issues/10121">#10121</a>)</li>
 <li><strong>Pull request comments</strong><ul>
 <li>GitHub keeps only one summary comment per pull request (<a href="https://github.com/oxsecurity/megalinter/issues/9775">#9775</a>)</li>
+<li>MegaLinter <strong>no longer waits up to one hour</strong> to post its comment when the <strong>GitHub API rate limit</strong> is reached: it shows a warning and ends</li>
 <li>GitLab posts on the right merge request, including from forks (<a href="https://github.com/oxsecurity/megalinter/issues/10144">#10144</a>)</li>
 <li>Bitbucket reports a refused comment and no longer duplicates it</li>
 </ul>
