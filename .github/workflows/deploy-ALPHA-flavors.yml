@@ -46,6 +46,8 @@ jobs:
     name: Deploy Docker Image - ALPHA - Flavors
     # Set the agent to run on
     runs-on: ${{ matrix.os }}
+    environment:
+      name: release
     permissions:
       actions: write
       packages: write
