@@ -412,7 +412,7 @@ def _build_markdown_native_block(reporter_self):
     return _build_collapsible_block(
         reporter_self,
         "Lint faster on your machine with native mode",
-        " (beta, without Docker)",
+        " (without Docker)",
         [
             "Only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds.",
             "",

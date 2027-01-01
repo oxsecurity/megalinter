@@ -238,6 +238,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - mega-linter-runner
 
   - **`--upgrade`** now migrates **v10 references to v11**: GitHub Action and Docker image references, flavors included, are rewritten to `v11`, and `--install` defaults to `v11`
+    - It no longer removes what **follows the version** on the line (closing quote, comment, end of a command), and it also upgrades the `c_cpp` and `ci_light` flavors and the standalone linter images
   - **Native mode commands**: `--native`, `--native-setup`, `--install-linters`, `--uninstall-linters`, `--list-linters`, `--doctor`, `--prune-cache`
   - **Git hooks commands**: `--install-hooks`, `--uninstall-hooks`, `--approve-repo`, `--always-approve-repo`, `--revoke-repo`
   - New **`--sarif`** option, and **`--check-plugin`** for plugin authors

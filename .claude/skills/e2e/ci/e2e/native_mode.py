@@ -70,7 +70,7 @@ class Native:
 # options. The beta always has it
 def is_unavailable(context, result):
     return context.megalinter != "beta" and bool(
-        re.search("no stable version|Invalid option", result.log)
+        re.search("No MegaLinter release with native mode|not found on PyPI|Invalid option", result.log)
     )
 
 
