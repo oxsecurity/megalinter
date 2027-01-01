@@ -171,6 +171,13 @@ class MarkdownSummaryTest(unittest.TestCase):
             "removed": {"template": "Removed items are ignored", "values": []}
         }
 
+    def console_output(self):
+        self.master.reporters = []
+        reporter = ConsoleReporter({"master": self.master, "report_folder": ""})
+        with self.assertLogs(level="INFO") as logs:
+            reporter.produce_report()
+        return "\n".join(logs.output)
+
     def test_collapsed_advice(self):
         self.set_suggestions()
         summary = build_markdown_summary(self.reporter)
@@ -202,11 +209,7 @@ class MarkdownSummaryTest(unittest.TestCase):
         summary = build_markdown_summary(self.reporter)
         self.assertIn(notice, summary)
         self.assertNotIn("Run faster with a custom flavor", summary)
-        self.master.reporters = []
-        reporter = ConsoleReporter({"master": self.master, "report_folder": ""})
-        with self.assertLogs(level="INFO") as logs:
-            reporter.produce_report()
-        output = "\n".join(logs.output)
+        output = self.console_output()
         self.assertIn(notice, output)
         self.assertNotIn("improve runtime performances", output)
 
@@ -229,11 +232,7 @@ class MarkdownSummaryTest(unittest.TestCase):
 
     def test_console_custom_flavor_advice(self):
         self.set_suggestions()
-        self.master.reporters = []
-        reporter = ConsoleReporter({"master": self.master, "report_folder": ""})
-        with self.assertLogs(level="INFO") as logs:
-            reporter.produce_report()
-        output = "\n".join(logs.output)
+        output = self.console_output()
         self.assertIn(
             "then ask it: Create a MegaLinter custom flavor with these linters: PYTHON_RUFF",
             output,
