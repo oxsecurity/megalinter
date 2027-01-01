@@ -298,6 +298,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
+  - **No Docker image is published without a manual approval**: the alpha jobs and the final tag of the custom flavor builder had none
   - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA
   - Remove the **`/build` and `/help` pull request commands** and their workflows, as `/build` ran the code of the pull request with a token that can write to the repository ([#10252](https://github.com/oxsecurity/megalinter/issues/10252)). Run `make megalinter-build` locally instead
   - **DEV linters** tests only the linter images a pull request can affect (label `full-linters` to run all)

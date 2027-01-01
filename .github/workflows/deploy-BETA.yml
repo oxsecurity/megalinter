@@ -397,6 +397,8 @@ jobs:
 
   merge-custom-flavor-builder:
     runs-on: ubuntu-latest
+    environment:
+      name: beta
 
     permissions:
       contents: read
