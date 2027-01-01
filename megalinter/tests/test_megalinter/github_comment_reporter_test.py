@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
+import json
 import sys
+import threading
+import time
 import unittest
 import uuid
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
 from megalinter import config
+from megalinter.ci_providers import CiProviderGithubActions
 from megalinter.reporters.GithubCommentReporter import GithubCommentReporter
 
 MARKER = "<!-- megalinter: github-comment-reporter workflow='CI' jobid='lint' -->"
@@ -81,6 +86,24 @@ class FakeGithubModule:
 
     def get_repo(self, slug):
         return self.repo
+
+
+class RateLimitedGithubApi(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.server.requests_count += 1
+        body = json.dumps(
+            {"message": "API rate limit exceeded for installation."}
+        ).encode()
+        self.send_response(403)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-RateLimit-Remaining", "0")
+        self.send_header("X-RateLimit-Reset", str(int(time.time()) + 3600))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format, *args):
+        pass
 
 
 class GithubCommentReporterTest(unittest.TestCase):
@@ -171,3 +194,38 @@ class GithubCommentReporterTest(unittest.TestCase):
         self.run_report(pr)
         self.assertIsNotNone(old.edited_body)
         self.assertFalse(old.deleted)
+
+    def start_rate_limited_api(self):
+        server = HTTPServer(("127.0.0.1", 0), RateLimitedGithubApi)
+        server.requests_count = 0
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        config.set_value(
+            self.request_id,
+            "GITHUB_API_URL",
+            f"http://127.0.0.1:{server.server_port}",
+        )
+        # PyGithub would sleep until the reset of the rate limit
+        sleep_patch = mock.patch(
+            "urllib3.util.retry.time.sleep",
+            side_effect=AssertionError("waits for the rate limit"),
+        )
+        sleep_patch.start()
+        self.addCleanup(sleep_patch.stop)
+        return server
+
+    def test_rate_limit_does_not_block_the_run(self):
+        server = self.start_rate_limited_api()
+        with self.assertLogs(level="WARNING") as logs:
+            self.build_reporter().produce_report()
+        self.assertEqual(1, server.requests_count)
+        self.assertIn("API rate limit exceeded", "\n".join(logs.output))
+
+    def test_rate_limit_does_not_block_the_labels(self):
+        server = self.start_rate_limited_api()
+        provider = CiProviderGithubActions(self.request_id)
+        with self.assertLogs(level="WARNING") as logs:
+            self.assertIsNone(provider.get_pr_labels())
+        self.assertEqual(1, server.requests_count)
+        self.assertIn("API rate limit exceeded", "\n".join(logs.output))

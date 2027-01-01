@@ -144,6 +144,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Reporters no longer stop or block a run** when their server refuses the request or does not answer ([#10121](https://github.com/oxsecurity/megalinter/issues/10121))
   - **Pull request comments**
     - GitHub keeps only one summary comment per pull request ([#9775](https://github.com/oxsecurity/megalinter/issues/9775))
+    - MegaLinter **no longer waits up to one hour** to post its comment when the **GitHub API rate limit** is reached: it shows a warning and ends
     - GitLab posts on the right merge request, including from forks ([#10144](https://github.com/oxsecurity/megalinter/issues/10144))
     - Bitbucket reports a refused comment and no longer duplicates it
   - **E-mail reporter** uses `EMAIL_REPORTER_SENDER` as the sender of the message

@@ -6,7 +6,7 @@ Post a comment on Github Pull Requests
 
 import logging
 
-from megalinter import Reporter, config
+from megalinter import Reporter, config, utils
 from megalinter.ci_providers import CiProviderGithubActions
 from megalinter.constants import ML_REPO_URL
 from megalinter.utils_reporter import build_markdown_summary
@@ -101,7 +101,11 @@ class GithubCommentReporter(Reporter):
             github_auth = (
                 ci_provider.get_user_auth_token() or ci_provider.get_auth_token()
             )
-            g = github.Github(base_url=github_api_url, login_or_token=github_auth)
+            g = github.Github(
+                base_url=github_api_url,
+                login_or_token=github_auth,
+                retry=utils.build_github_retry(),
+            )
             try:
                 repo = g.get_repo(github_repo)
             except github.GithubException as e:

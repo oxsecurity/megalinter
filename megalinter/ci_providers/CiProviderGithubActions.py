@@ -95,7 +95,9 @@ class CiProviderGithubActions(CiProvider):
             return None
         try:
             gh = github.Github(
-                auth=github.Auth.Token(token), base_url=self.get_api_url()
+                auth=github.Auth.Token(token),
+                base_url=self.get_api_url(),
+                retry=utils.build_github_retry(),
             )
             pull_request = gh.get_repo(self.get_repo_slug()).get_pull(int(pr_number))
             return [label.name for label in pull_request.labels]
