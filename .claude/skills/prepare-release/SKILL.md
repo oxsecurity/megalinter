@@ -239,7 +239,7 @@ Walk the user through the GitHub UI. Match the structure of the previous release
 
 **d. (Optional) Social share.** Some past releases add a `[**Share the news on LinkedIn :)**](<post-url>)` line near the bottom. Add one only if the user has a post URL to link.
 
-5. Review the rendered preview, then click **"Publish release"**. Saving a draft first is fine: the deploy workflows start when the release is published.
+5. Review the rendered preview, then click **"Publish release"**. Saving a draft first is fine: the deploy workflows start when the release is published. Between the release commit and this click, **merge nothing to `main` and approve no newer beta build**: the npm and PyPI packages are built from `main`, and the Docker images from `:beta`, as they are when the release is published.
 
 ## Step 8 — Remind about pending workflows
 
