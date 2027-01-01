@@ -9736,6 +9736,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Dashboards">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#use-another-datasource" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use another datasource
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13214,6 +13231,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Dashboards">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#use-another-datasource" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Use another datasource
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13333,8 +13367,16 @@
 </tr>
 </tbody>
 </table>
-<p>The dashboards are created in a <strong>MegaLinter</strong> folder and updated in place on subsequent uploads. Each dashboard has datasource pickers, so you can select your Loki and Prometheus datasources on first display.</p>
+<p>The dashboards are created in a <strong>MegaLinter</strong> folder and updated in place on subsequent uploads.</p>
+<p>The dashboards select your datasources automatically, and show no datasource picker: they use the first Prometheus and the first Loki datasource in alphabetical order, without the internal ones of Grafana Cloud.</p>
 <p>The dashboards are linked together: click a repository in the Org Overview table or charts to open its <em>Repository</em> dashboard, and click a linter in the Repository dashboard to open its <em>Linter Detail</em> dashboard.</p>
+<h3 id="use-another-datasource">Use another datasource</h3>
+<p>If you have several Prometheus or Loki datasources, and the dashboards are empty or show the wrong data, select yours with the variables <code>DS_PROMETHEUS</code> and <code>DS_LOKI</code> (the <em>Org Overview</em> and <em>Why this rating?</em> dashboards only have <code>DS_PROMETHEUS</code>):</p>
+<ul>
+<li><strong>For one visit</strong>: add the names of your datasources to the <a href="https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/create-dashboard-url-variables/">URL of the dashboard</a>, for example <code>?var-DS_PROMETHEUS=my-prometheus&amp;var-DS_LOKI=my-loki</code>. The <strong>MegaLinter dashboards</strong> menu keeps them, the links in the tables and charts do not</li>
+<li><strong>For everyone</strong>: edit each dashboard, open these variables in its <a href="https://grafana.com/docs/grafana/latest/visualizations/dashboards/variables/add-template-variables/">list of variables</a>, replace their <strong>Name filter</strong> (<strong>Instance name filter</strong> in older Grafana versions) with the name of your datasource, for example <code>/^my-loki$/</code>, and save the dashboard. To get a picker instead, set <strong>Display</strong> to <strong>Above dashboard</strong></li>
+</ul>
+<p>Uploading the dashboards again replaces these changes.</p>
 <h2 id="sending-data">Sending data</h2>
 <p>Add to your MegaLinter configuration (URLs in <code>.mega-linter.yml</code>, secrets as CI/CD environment variables):</p>
 <div class="highlight"><pre><span></span><code><span class="nt">API_REPORTER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>

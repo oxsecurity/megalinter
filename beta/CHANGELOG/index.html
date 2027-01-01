@@ -16818,6 +16818,8 @@
 </li>
 <li><strong>LLM Advisor</strong> no longer depends on LangChain, and now also works in <code>megalinter-only-*</code> images<ul>
 <li>New <code>ANTHROPIC_BASE_URL</code> and <code>GOOGLE_BASE_URL</code>. The default Anthropic model is now <strong><code>claude-sonnet-5-5</code></strong></li>
+<li>The default Google model is now <strong><code>gemini-3.5-flash-lite</code></strong>, as Google deprecated <code>gemini-2.5-flash</code>: update <code>LLM_MODEL_NAME</code> if you set it (<a href="https://github.com/oxsecurity/megalinter/issues/10309">#10309</a>)</li>
+<li><strong><code>LLM_TEMPERATURE</code></strong> is no longer sent to Gemini 3.5 and later models, which ignore it</li>
 <li>For local Hugging Face models, run <code>pip install transformers torch</code> in <code>PRE_COMMANDS</code></li>
 </ul>
 </li>

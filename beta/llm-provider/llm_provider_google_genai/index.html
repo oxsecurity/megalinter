@@ -10597,6 +10597,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#models" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Models
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#official-model-list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13269,6 +13280,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#models" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Models
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#official-model-list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13388,7 +13410,7 @@
 <li>
 <p><strong>Get API Key</strong>:</p>
 <ul>
-<li>Go to <a href="https://makersuite.google.com/app/apikey">Google AI Studio</a></li>
+<li>Go to <a href="https://aistudio.google.com/app/apikey">Google AI Studio</a></li>
 <li>Create a new API key</li>
 </ul>
 </li>
@@ -13405,19 +13427,25 @@
 </ol>
 <div class="highlight"><pre><span></span><code><span class="nt">LLM_ADVISOR_ENABLED</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">LLM_PROVIDER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">google</span>
-<span class="nt">LLM_MODEL_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gemini-2.5-flash</span>
+<span class="nt">LLM_MODEL_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gemini-3.5-flash-lite</span>
 <span class="nt">LLM_MAX_TOKENS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
-<span class="nt">LLM_TEMPERATURE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span>
 </code></pre></div>
+<h2 id="models">Models</h2>
+<p><code>gemini-3.5-flash-lite</code> is the default model: it is fast, and has a <a href="https://aistudio.google.com/docs/pricing">free tier</a>.</p>
+<ul>
+<li><strong>More capable models</strong>, such as <code>gemini-3.8-flash</code>, think longer before they answer, and their thoughts count in <code>LLM_MAX_TOKENS</code>: increase it (for example to <code>8000</code>) if the answers are truncated, or if you get the error <code>google API returned no text (finishReason: MAX_TOKENS)</code></li>
+<li><strong><code>LLM_TEMPERATURE</code></strong> is sent only to the models older than Gemini 3.5: Google <a href="https://aistudio.google.com/docs/whats-new-gemini-3.6#sampling-parameter-deprecation">deprecated it</a> for the later ones, which ignore it. Names without a version, such as <code>gemini-flash-latest</code>, are treated as recent models</li>
+<li><strong><code>gemini-2.5-flash</code></strong>, the previous default model, is <a href="https://aistudio.google.com/docs/deprecations">deprecated</a>: Google answers with <code>gemini-3.5-flash-lite</code> instead. Update <code>LLM_MODEL_NAME</code> if you set it</li>
+</ul>
 <h2 id="official-model-list">Official Model List</h2>
 <p>For the most up-to-date list of Gemini models and their capabilities, see the official Google documentation:</p>
 <ul>
-<li><a href="https://ai.google.dev/models/gemini">Google Gemini Model List</a></li>
+<li><a href="https://aistudio.google.com/docs/models">Google Gemini Model List</a></li>
 </ul>
 <h2 id="configuration-options">Configuration Options</h2>
 <h3 id="basic-configuration">Basic Configuration</h3>
 <div class="highlight"><pre><span></span><code><span class="nt">LLM_PROVIDER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">google</span>
-<span class="nt">LLM_MODEL_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gemini-pro</span><span class="w">          </span><span class="c1"># or gemini-pro-vision</span>
+<span class="nt">LLM_MODEL_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gemini-3.5-flash-lite</span><span class="w">          </span><span class="c1"># or gemini-3.8-flash</span>
 </code></pre></div>
 <h3 id="advanced-configuration">Advanced Configuration</h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Custom settings (rarely needed)</span>
