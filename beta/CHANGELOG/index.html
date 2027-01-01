@@ -17021,6 +17021,7 @@
 <p>Reporters</p>
 <ul>
 <li>Lighter <strong>OX Security banner</strong> at the bottom of pull request comments and job summaries</li>
+<li>The <strong>invitation to star MegaLinter</strong> in the reports now says what the run found or fixed, and also shows under the console summary. Hide it with <strong><code>SHOW_STAR_MESSAGE: false</code></strong></li>
 <li>New <strong>Jira reporter</strong>: comments the lint summary on the tickets referenced by pull request labels, see <a href="https://megalinter.io/latest/reporters/JiraReporter/">Jira Reporter</a></li>
 <li><strong>SARIF report</strong> uploads to GitHub Security again: it now holds a single <strong>MegaLinter</strong> run, as GitHub accepts at most 25<ul>
 <li>Rule ids start with the linter key (<code>PYTHON_BANDIT/B311</code>). Set <code>SARIF_REPORTER_MERGE_RUNS: false</code> for one run per linter</li>
