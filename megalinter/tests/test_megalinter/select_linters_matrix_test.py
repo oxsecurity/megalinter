@@ -34,6 +34,18 @@ class SelectLintersMatrixTest(unittest.TestCase):
         )
         return sorted(selected)
 
+    # GitHub starts no job at all when a matrix has more than 256 of them.
+    # deploy-BETA-linters.yml has a matrix per platform, and one with every linter,
+    # like deploy-RELEASE-linters.yml
+    def test_linters_fit_in_github_matrix(self):
+        for name, linters in (
+            ("linux/amd64", self.matrix),
+            ("linux/arm64", self.matrix_arm),
+            ("all", set(self.matrix) | set(self.matrix_arm)),
+        ):
+            with self.subTest(name=name):
+                self.assertLessEqual(len(linters), 256)
+
     def test_no_impact_files(self):
         for changed_files in (
             ["docs/index.md", "mkdocs.yml", "README.md", "CHANGELOG.md"],
