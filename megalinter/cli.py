@@ -15,6 +15,7 @@ from megalinter.native import selection as native_selection
 from megalinter.native import suggest as native_suggest
 from megalinter.native.catalog import load_native_specs
 from megalinter.native.context import (
+    RUNNER_COMMAND,
     NativeError,
     cache_dir,
     current_libc,
@@ -302,10 +303,6 @@ def prepare_environment(arguments):
 def command_run(arguments):
     workspace = prepare_environment(arguments)
     approval.apply_approval(megalinter_home(), workspace)
-    logging.info(
-        "MegaLinter native mode is in beta: please report problems at "
-        "https://github.com/oxsecurity/megalinter/issues"
-    )
     enable_crash_diagnostics()
     linter = megalinter.Megalinter({"cli": True, "request_id": str(uuid.uuid1())})
     linter.run()
@@ -574,7 +571,7 @@ def command_install_hooks(arguments):
     ):
         raise NativeError(
             "NATIVE_LINTERS is not defined: choose the linters first with "
-            "npx mega-linter-runner@beta --native-setup"
+            f"{RUNNER_COMMAND} --native-setup"
         )
     # The hooks never download anything: the linters are installed now
     command_install_linters(

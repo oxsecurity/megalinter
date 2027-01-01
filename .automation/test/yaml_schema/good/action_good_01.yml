@@ -7,7 +7,7 @@ outputs:
 runs:
   using: "docker"
   # MAJOR-RELEASE-IMPACTED
-  image: "docker://oxsecurity/megalinter:v10"
+  image: "docker://oxsecurity/megalinter:v11"
 branding:
   icon: "check"
   color: "green"

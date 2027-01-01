@@ -35,6 +35,7 @@ from megalinter.constants import (
 from megalinter.logger import display_header, initialize_logger, manage_upgrade_message
 from megalinter.native import selection as native_selection
 from megalinter.native.context import (
+    RUNNER_COMMAND,
     NativeError,
     is_native_mode,
     require_git_bash,
@@ -1072,7 +1073,7 @@ class Megalinter:
                         continue
                     if missing_policy == "fail":
                         target = "hooks" if utils.is_git_hook() else "linters"
-                        command = f"npx mega-linter-runner@beta --install-{target}"
+                        command = f"{RUNNER_COMMAND} --install-{target}"
                         raise NativeError(
                             f"{linter.name} is not installed: run {command}"
                         )

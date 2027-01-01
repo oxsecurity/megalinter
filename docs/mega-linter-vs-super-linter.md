@@ -10,7 +10,7 @@ description: A fair comparison of MegaLinter and Super-Linter (linters, fixes, r
 
 MegaLinter started as a hard fork of Super-Linter, rewritten in Python. Both projects have evolved a lot since then, and Super-Linter is actively maintained.
 
-This page compares **Super-Linter v9.0.0** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+This page compares **Super-Linter v9.0.0** with **MegaLinter v11**, as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
 
 ## What both do
 
@@ -38,7 +38,7 @@ This page compares **Super-Linter v9.0.0** with **MegaLinter v11** (in beta at t
 
 - You want **more linters**: more languages, more infrastructure as code tools, spell checkers and [security scanners](supported-linters.md)
 - You want images **tailored to your project** ([flavors](flavors.md), [custom flavors](custom-flavors.md)) or **arm64** support
-- You want to lint on your machine **without Docker**: [native mode](install-native.md) (beta) installs the linters you need on demand. Super-Linter needs a container engine
+- You want to lint on your machine **without Docker**: [native mode](install-native.md) installs the linters you need on demand. Super-Linter needs a container engine
 - You use **GitLab, Azure Pipelines or Bitbucket**, and want comments and fixes there
 - You need **SARIF** output
 - You want to **adopt linting progressively** on an existing project, with error thresholds
@@ -128,7 +128,7 @@ npx mega-linter-runner --install
 ```
 
 <!-- MAJOR-RELEASE-IMPACTED -->
-You can also replace `super-linter/super-linter@v9` by `oxsecurity/megalinter@v10` in your workflow, then check your variables:
+You can also replace `super-linter/super-linter@v9` by `oxsecurity/megalinter@v11` in your workflow, then check your variables:
 
 | Super-Linter                                                                     | MegaLinter                                                                                                                        |
 |----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|

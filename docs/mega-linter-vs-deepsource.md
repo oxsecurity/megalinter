@@ -8,7 +8,7 @@ description: A fair comparison of MegaLinter and DeepSource (analyzers, pull req
 
 [DeepSource](https://deepsource.com/) is a **code review and security platform**: it analyzes pull requests on its own servers, with its analyzers and AI. It [joined Harness](https://deepsource.com/blog/deepsource-joins-harness) in September 2026, and is still offered to new customers. MegaLinter runs open-source linters in your CI or on your machine, without a platform.
 
-This page compares the **DeepSource documentation** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+This page compares the **DeepSource documentation** with **MegaLinter v11**, as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
 
 ## When to choose DeepSource
 

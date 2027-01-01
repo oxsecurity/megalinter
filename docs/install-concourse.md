@@ -27,7 +27,7 @@ Note: Make sure you have a `job.plan.get` step that retrieves the `repo` contain
             type: docker-image
             source:
               repository: oxsecurity/megalinter
-              tag: v10
+              tag: v11
           inputs:
             - name: repo
           run:
@@ -64,7 +64,7 @@ image_resource:
   type: docker-image
   source:
     repository: oxsecurity/megalinter
-    tag: v10
+    tag: v11
 
 inputs:
 - name: repo

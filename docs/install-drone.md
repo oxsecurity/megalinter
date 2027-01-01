@@ -23,7 +23,7 @@ workspace:
 steps:
 
 - name: megalinter
-  image: ghcr.io/oxsecurity/megalinter:v10
+  image: ghcr.io/oxsecurity/megalinter:v11
   environment:
     DEFAULT_WORKSPACE: /tmp/lint
 ```
@@ -45,7 +45,7 @@ workspace:
 steps:
 
 - name: megalinter
-  image: ghcr.io/oxsecurity/megalinter:v10
+  image: ghcr.io/oxsecurity/megalinter:v11
   environment:
     DEFAULT_WORKSPACE: /tmp/lint
 

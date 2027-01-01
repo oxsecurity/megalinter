@@ -133,7 +133,7 @@ jobs:
 
         # You can override MegaLinter flavor used to have faster performances
         # More info at https://megalinter.io/latest/flavors/
-        uses: oxsecurity/megalinter@v10 # zizmor: ignore[unpinned-uses]
+        uses: oxsecurity/megalinter@v11 # zizmor: ignore[unpinned-uses]
 
         id: ml
 

@@ -46,7 +46,7 @@ GitLab reads the findings only when the job succeeds, so use a separate job for 
 ```yaml
 mega-linter-security-report:
   stage: test
-  image: ghcr.io/oxsecurity/megalinter:v10
+  image: ghcr.io/oxsecurity/megalinter:v11
   script: [ "true" ]
   variables:
     DEFAULT_WORKSPACE: $CI_PROJECT_DIR

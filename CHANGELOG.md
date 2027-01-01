@@ -10,7 +10,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Highlights
 
-  - **Run MegaLinter without Docker** (native mode, beta), on Linux, macOS, WSL and Windows, with optional **git hooks**
+  - **Run MegaLinter without Docker** (native mode), on Linux, macOS, WSL and Windows, with optional **git hooks**
   - **Made for coding agents**: richer [agent skills](https://megalinter.io/latest/coding-agents/), a JSON report with findings, and fix guidance on every linter page
   - **Smaller and faster**: the main Docker image download shrinks by **23%**, MegaLinter itself runs up to **3 times faster**, and **16 flavors** now also run on **linux/arm64**
   - **Every linter supports SARIF** and shows its **real number of errors**
@@ -52,15 +52,15 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Core
 
-  - **Native mode (beta)**: lint without Docker, see [Native mode](https://megalinter.io/latest/install-native/)
-    - Start with **`npx mega-linter-runner@beta --native-setup`**: it proposes the linters for your machine, writes **`NATIVE_LINTERS`**, installs them and runs a first lint. **CI keeps running every active linter**
+  - **Native mode**: lint without Docker, see [Native mode](https://megalinter.io/latest/install-native/)
+    - Start with **`npx mega-linter-runner@latest --native-setup`**: it proposes the linters for your machine, writes **`NATIVE_LINTERS`**, installs them and runs a first lint. **CI keeps running every active linter**
     - Linters and missing language runtimes are installed in `~/.megalinter` from **verified downloads**, without administrator rights. Pin the MegaLinter version with **`NATIVE_VERSION`**
     - **Unchanged files are not linted again** by the most common linters and formatters ([faster repeated runs](https://megalinter.io/latest/install-native/#faster-repeated-runs)). Disable these caches with `NATIVE_RESULTS_CACHE: false` and `NATIVE_LINTER_CACHE: false`
     - Commands, plugins, remote `EXTENDS` and sensitive settings of the analyzed repository are **ignored** unless you pass `--trust-repo-commands` ([security model](https://megalinter.io/latest/install-native/#security-model)). Docker remains the recommended mode for code you do not fully trust
     - The end of the run, and **`ignored_settings`** in the JSON report, name the ignored settings that can make the result differ from CI ([#10212](https://github.com/oxsecurity/megalinter/issues/10212))
     - Not available on **Intel Macs**: use Docker there
     - Docker runs without `NATIVE_LINTERS` now suggest trying it: hide this with `NATIVE_SUGGESTIONS: false`
-  - **Git hooks** (native mode), without the pre-commit framework: `npx mega-linter-runner@beta --install-hooks` checks only your staged changes, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
+  - **Git hooks** (native mode), without the pre-commit framework: `npx mega-linter-runner@latest --install-hooks` checks only your staged changes, see [Git hooks](https://megalinter.io/latest/install-native/#git-hooks)
     - Linters able to run code of the repository are skipped until you approve it with `--approve-repo`
     - The approval is **kept when only comments, timeouts or error thresholds change** in `.mega-linter.yml` ([#10209](https://github.com/oxsecurity/megalinter/issues/10209)), see [Approve a repository](https://megalinter.io/latest/install-native/#approve-a-repository). Repositories already approved with the beta must be **approved once more**
     - **`--always-approve-repo`** (**dangerous**) never asks again, whatever the configuration becomes: any future commit can run code on your machine. With `--native`, it applies to one run, for CI. See [the risks](https://megalinter.io/latest/install-native/#always-approve-a-repository)
@@ -237,6 +237,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - mega-linter-runner
 
+  - **`--upgrade`** now migrates **v10 references to v11**: GitHub Action and Docker image references, flavors included, are rewritten to `v11`, and `--install` defaults to `v11`
   - **Native mode commands**: `--native`, `--native-setup`, `--install-linters`, `--uninstall-linters`, `--list-linters`, `--doctor`, `--prune-cache`
   - **Git hooks commands**: `--install-hooks`, `--uninstall-hooks`, `--approve-repo`, `--always-approve-repo`, `--revoke-repo`
   - New **`--sarif`** option, and **`--check-plugin`** for plugin authors

@@ -20,14 +20,14 @@ import sys
 import time
 
 from megalinter import linter_processes
-from megalinter.native.context import NativeError
+from megalinter.native.context import RUNNER_COMMAND, NativeError
 from megalinter.native.state import lock_file
 
 HOOK_NAMES = ("pre-commit", "pre-push")
 DEFAULT_HOOKS = ("pre-commit",)
 HOOK_MARKER = "# Installed by MegaLinter"
 BACKUP_SUFFIX = ".megalinter-backup"
-REINSTALL_COMMAND = "npx mega-linter-runner@beta --install-hooks"
+REINSTALL_COMMAND = f"{RUNNER_COMMAND} --install-hooks"
 FILE_MODES = (b"100644", b"100755")
 # Git LFS uploads the files from its own pre-push hook: without it, the pushed files are lost
 GIT_LFS_CALLS = (b"git lfs", b"git-lfs")

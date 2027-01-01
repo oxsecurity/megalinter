@@ -6,8 +6,13 @@ import stat
 import sys
 
 from megalinter import config
+from megalinter.__about__ import __version__
 
 DEFAULT_HOME = "~/.megalinter"
+# A beta of MegaLinter is installed by the beta of the runner
+RUNNER_COMMAND = (
+    f"npx mega-linter-runner@{'beta' if '.dev' in __version__ else 'latest'}"
+)
 GIT_BASH_INSTALL_COMMAND = "winget install --id Git.Git -e"
 SYSTEM_PLATFORMS = {"linux": "linux", "darwin": "darwin", "win32": "windows"}
 MACHINE_ARCHITECTURES = {

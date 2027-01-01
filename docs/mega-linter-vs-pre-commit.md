@@ -8,7 +8,7 @@ description: A fair comparison of MegaLinter with the pre-commit and prek hook m
 
 [pre-commit](https://pre-commit.com/) and [prek](https://github.com/j178/prek) are **hook managers**: you list the hooks you want, and they install and run them. MegaLinter is a **collection of linters** that are already chosen, configured and reported. They solve different problems, and can be used together.
 
-This page compares **pre-commit 4.7.0** and **prek 0.6.2** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+This page compares **pre-commit 4.7.0** and **prek 0.6.2** with **MegaLinter v11**, as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
 
 ## When to choose pre-commit or prek
 
@@ -30,14 +30,14 @@ Both tools are under the MIT license. prek reads pre-commit configuration files.
 
 Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span>
 
-| Feature           | pre-commit and prek                                                                                       | MegaLinter                                                                                                                                     |
-|-------------------|-----------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| Tools             | <span class="ml-cmp-na">The hooks you declare</span>                                                      | <span class="ml-cmp-yes">Embedded, activated according to your files</span>                                                                    |
-| Installation      | <span class="ml-cmp-yes">Hooks installed on demand, an environment by hook</span>                         | <span class="ml-cmp-yes">On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image</span> |
-| Files checked     | <span class="ml-cmp-yes">Staged files by default, all files or a range of refs</span>                     | <span class="ml-cmp-yes">Whole repository by default, or changed files; [git hooks](install-native.md#git-hooks) check staged files</span>     |
-| Automatic fixes   | <span class="ml-cmp-yes">By the hooks that can fix</span>                                                 | <span class="ml-cmp-yes">By the linters that can fix, see [`APPLY_FIXES`](config-apply-fixes.md)</span>                                        |
-| Hooks in parallel | <span class="ml-cmp-partial">pre-commit runs hooks one after another, prek can run several at once</span> | <span class="ml-cmp-yes">Linters run in parallel</span>                                                                                        |
-| Hosted service    | pre-commit.ci (GitHub only)                                                                               | None                                                                                                                                           |
+| Feature           | pre-commit and prek                                                                                       | MegaLinter                                                                                                                                 |
+|-------------------|-----------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| Tools             | <span class="ml-cmp-na">The hooks you declare</span>                                                      | <span class="ml-cmp-yes">Embedded, activated according to your files</span>                                                                |
+| Installation      | <span class="ml-cmp-yes">Hooks installed on demand, an environment by hook</span>                         | <span class="ml-cmp-yes">On your machine: linters installed on demand by [native mode](install-native.md). In CI: a Docker image</span>    |
+| Files checked     | <span class="ml-cmp-yes">Staged files by default, all files or a range of refs</span>                     | <span class="ml-cmp-yes">Whole repository by default, or changed files; [git hooks](install-native.md#git-hooks) check staged files</span> |
+| Automatic fixes   | <span class="ml-cmp-yes">By the hooks that can fix</span>                                                 | <span class="ml-cmp-yes">By the linters that can fix, see [`APPLY_FIXES`](config-apply-fixes.md)</span>                                    |
+| Hooks in parallel | <span class="ml-cmp-partial">pre-commit runs hooks one after another, prek can run several at once</span> | <span class="ml-cmp-yes">Linters run in parallel</span>                                                                                    |
+| Hosted service    | pre-commit.ci (GitHub only)                                                                               | None                                                                                                                                       |
 
 ## Security
 

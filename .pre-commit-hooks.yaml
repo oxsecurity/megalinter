@@ -79,7 +79,7 @@
     - "LOG_LEVEL=warning"
     - --filesonly
   description: >
-    Native mode (beta): the linters run directly on your machine, without Docker,
+    Native mode: the linters run directly on your machine, without Docker,
     so the hook is much faster. Only the linters listed in NATIVE_LINTERS of
     .mega-linter.yml run. Install them once, with the version of the hook:
     `npx mega-linter-runner@beta --install-linters --release beta` (it also offers
@@ -108,7 +108,7 @@
     - --env
     - "LOG_LEVEL=warning"
   description: >
-    Native mode (beta): the linters run directly on your machine, without Docker,
+    Native mode: the linters run directly on your machine, without Docker,
     so the hook is much faster. Only the linters listed in NATIVE_LINTERS of
     .mega-linter.yml run. Install them once, with the version of the hook:
     `npx mega-linter-runner@beta --install-linters --release beta` (it also offers
