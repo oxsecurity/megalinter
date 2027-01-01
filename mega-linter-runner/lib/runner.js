@@ -87,14 +87,7 @@ export class MegaLinterRunner {
 
     // Run configuration generator
     if (options.install) {
-      // Loaded on use: yeoman-environment costs about 1 s of startup to every other command
-      const { createEnv } = await import("yeoman-environment");
-      const env = createEnv();
-      const __dirname = dirname(fileURLToPath(import.meta.url));
-      const generatorPath = path.resolve(
-        path.join(__dirname, "..", "generators", "mega-linter"),
-      );
-      console.log("Yeoman generator used: " + generatorPath);
+      const { env, generatorPath } = await this.createGenerator("mega-linter");
       if (options.prompt === false) {
         // Non-interactive mode overwrites conflicting files (force: true below):
         // keep a backup of pre-existing ones so customizations can be merged back
@@ -116,13 +109,9 @@ export class MegaLinterRunner {
           .split(",")
           .map((linter) => linter.trim());
       }
-      const { createEnv } = await import("yeoman-environment");
-      const env = createEnv();
-      const __dirname = dirname(fileURLToPath(import.meta.url));
-      const generatorPath = path.resolve(
-        path.join(__dirname, "..", "generators", "mega-linter-custom-flavor"),
+      const { env, generatorPath } = await this.createGenerator(
+        "mega-linter-custom-flavor",
       );
-      console.log("Yeoman generator used: " + generatorPath);
       await env.run(generatorPath, {
         noPrompt: options.prompt === false,
         force: options.prompt === false,
@@ -510,6 +499,19 @@ export class MegaLinterRunner {
       }
     }
     return spawnRes;
+  }
+
+  async createGenerator(generatorName) {
+    // Loaded on use: yeoman-environment costs about 1 s of startup to every other command
+    const { createEnv } = await import("yeoman-environment");
+    const generatorPath = path.resolve(
+      dirname(fileURLToPath(import.meta.url)),
+      "..",
+      "generators",
+      generatorName,
+    );
+    console.log("Yeoman generator used: " + generatorPath);
+    return { env: createEnv(), generatorPath };
   }
 
   // --timeout value in seconds, or null when no time limit is requested
