@@ -17194,6 +17194,8 @@
 <p>CI</p>
 <ul>
 <li><strong>No Docker image is published without a manual approval</strong>: the alpha jobs and the final tag of the custom flavor builder had none</li>
+<li><strong>One approval by beta or release deployment</strong>: a first <code>approve</code> job asks for it, instead of each group of jobs of the workflow. A rejection skips all the jobs that publish</li>
+<li><strong>Flavor deployments fail when the image of a flavor is not published</strong>, and name the missing flavors. In beta, a registry error on a flavor no longer prevents the next ones from being published</li>
 <li><strong>The images and the vulnerability scanner run with a read-only token</strong> in the beta, alpha and release workflows, in jobs separate from the ones that publish, and no test container receives the Docker socket any more</li>
 <li><strong>Coverage and documentation workflows</strong> no longer run a remote script nor install <code>mike</code> from a movable tag, and the disabled Docker Hub mirror accepts only MegaLinter images</li>
 <li><strong>Release deployments</strong> start when the GitHub release is published, also when it was first saved as a draft: they did not start in that case</li>
