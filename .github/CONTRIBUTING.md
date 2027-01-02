@@ -163,6 +163,12 @@ MegaLinter uses **uv** (fast Python package installer) and **hatch** (modern Pyt
 
 3. **Install updates**: Run `make python-venv-editable-install` or `uv pip install --upgrade -e .`
 
+#### Upgrading the build backend
+
+The published wheel is built only with the packages listed, with their hashes, in `.config/python/wheel-build/requirements.txt`. Renovate updates this file together with the `build-system` requirement of `pyproject.toml`.
+
+To do it by hand, or when a new version of `hatchling` needs another package, change the version in `pyproject.toml`, then run `make python-build-requirements`.
+
 #### Development Environment Commands
 
 - **Bootstrap environment**: `make bootstrap` (sets up venv, installs all dependencies)
