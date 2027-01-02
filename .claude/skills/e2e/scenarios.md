@@ -12,6 +12,7 @@ Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves.
 | `configuration`    | `ci/e2e/configuration.py`               | Linux                          |
 | `edge-cases`       | `ci/e2e/edge_cases.py`                  | Linux, macOS, Windows          |
 | `options`          | `ci/e2e/options.py`                     | Linux, macOS, Windows          |
+| `security`         | `ci/e2e/security.py`                    | Linux, macOS, Windows          |
 | `merge-requests`   | `ci/e2e/merge_requests.py`              | Linux                          |
 | `reporters`        | `ci/e2e/reporters.py`                   | Linux                          |
 | `performance`      | `ci/e2e/performance.py`                 | Linux                          |
@@ -30,10 +31,11 @@ Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves.
 - **install**: `--install` for each CI system, `--upgrade`, and a lint with the generated configuration
 - **pull-request**: the generated workflow in a real pull request. Only the changed files are linted, one comment is posted then updated, the fixes are committed only when no other error remains, the statuses and the artifact are there, `skip fix` is respected, and the corrected pull request is green
 - **features**: report files, SARIF accepted by GitHub code scanning, fixes, filters, blocking rules and thresholds, `PRE_COMMANDS` and `POST_COMMANDS`, masked secrets, local and remote `EXTENDS`, plugins, `--prerun`, options of `mega-linter-runner`, `--linter`, podman
-- **native**: the engine installed as on a computer without Python (`uv` downloads the version it chooses, #10375), `--doctor`, `--prerun`, `--native-setup`, lint, fixes, trusted and untrusted commands, `--native --always-approve-repo`, a plugin that the next runs do not know, install and uninstall of a linter, and the git hooks of `--install-hooks`
+- **native**: the engine installed as on a computer without Python (`uv` downloads the version it chooses, #10375), `--doctor`, `--prerun`, `--native-setup`, lint, fixes, trusted and untrusted commands, `--native --always-approve-repo`, a plugin that the next runs do not know, install and uninstall of a linter, a linter whose program was deleted, and the git hooks of `--install-hooks`
 - **configuration**: the documented options that change what is checked, displayed or written, the folders, and the mistakes of a user. A mistake must give a message that names the option, never a Python traceback
 - **edge-cases**: names of files with spaces, accents, emoji, quotes or a leading dash, links, notebooks, empty and very long files, in Docker and in native mode, on all the files and on the changed ones
 - **options**: the options of `mega-linter-runner` and the settings of native mode that no other scenario uses. Folders, containers, owner of the files, mistakes refused with a message, and the upload of the dashboards to four fake providers. In native mode: a home folder with a space and an accent, three runs started together, the cache of the results, a computer without any runtime, no network, and the variables given to the linters
+- **security**: a hostile repository. In Docker: a linter can not read the secrets in its variables nor in the other processes, no secret is in the log and the reports, the Python files of the repository do not replace the modules of MegaLinter, even when the shell of the job starts in the sources. The output of a linter can not send commands to GitHub Actions or Azure Pipelines, nor leave its code block. In native mode: the settings of package managers and runtimes, and the programs planted in the repository and its `node_modules/.bin`, are not used. Everywhere: the names of files and folders are never run as commands
 - **merge-requests**: the comments of GitLab, Azure Repos and Bitbucket on fake servers that keep them. One comment, on the right merge request, updated by the next run, and no crash when the server refuses. Then the answer of each LLM provider. No token in the logs
 - **reporters**: what the API, webhook, Redis, email, File.io and Jira reporters and the LLM Advisor send, received by fake endpoints
 - **performance**: the same runs with both versions, alternated on the same machine
@@ -70,6 +72,7 @@ A change of MegaLinter that a scenario relies on, or that no scenario covers yet
 | Selection or names of the files                               | `ci/e2e/edge_cases.py`                                                                                                                   |
 | Option of `.mega-linter.yml`                                  | `ci/e2e/configuration.py`                                                                                                                |
 | Variable or behavior of the core                              | `ci/e2e/features.py`                                                                                                                     |
+| Protection against the analyzed repository, hidden secrets    | `ci/e2e/security.py`                                                                                                                     |
 | Option of `mega-linter-runner`                                | `ci/e2e/options.py`, `ci/e2e/features.py`, `ci/e2e/install.py` or `ci/e2e/native_mode.py`                                                |
 | Files generated by `--install`, workflow of the pull requests | `ci/e2e/install.py`, `scripts/pull_request.py`                                                                                           |
 | Native mode, git hooks, `.pre-commit-hooks.yaml`              | `ci/e2e/native_mode.py`, `ci/e2e/precommit_hooks.py`, `ci/e2e/heavy_repository.py`                                                       |
@@ -95,11 +98,9 @@ The scenarios run on published versions. A check of something that is not releas
 
 Once the fix is in the tested version, make the check strict and remove the line.
 
-| Finding                                                                                           | Issue  | Check to make strict                                                           |
-|---------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|
-| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763  | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
-| With SARIF, a Lua file that StyLua can not parse is a success                                     | #10344 | None: `LUA_STYLUA` of `standalone` must be OK                                  |
-| With SARIF, chktex gives one error with its whole output                                          | #10346 | `<LINTER>-FINDINGS` in `standalone.py`                                         |
+| Finding                                                                                           | Issue | Check to make strict                                                           |
+|---------------------------------------------------------------------------------------------------|-------|--------------------------------------------------------------------------------|
+| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763 | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
 
 ## Expected behaviors
 
@@ -135,4 +136,7 @@ They can look like bugs. Never open an issue for them, and add here the ones the
 - The plugin is the one of the default branch, what the users install, whatever the tested version
 - "The linter failed on its fixtures" is not enough: until 2027-01-02, vale failed because its styles were outside of the mounted folder, and the check was OK
 - After the first build of the images of single linters for a beta, their numbers of problems change: errors are counted, and with SARIF the warnings are apart (pylint, yamllint, powershell)
+- A log command is neutralized only on the CI platform that reads it: with `GITHUB_ACTIONS`, a `##vso[` line of Azure Pipelines stays as it is
+- `megalinter_exec.sh` is only in the images of single linters: `EXEC-SCRIPT` uses one of them, so they must be built from the tested version
+- dotnet-format needs a solution or a project at the root of the workspace: without it, the linter fails before it reads any file, and the fixtures of the flavors have none
 - Docker writes files owned by root: `Context.own` takes them back before the next step
