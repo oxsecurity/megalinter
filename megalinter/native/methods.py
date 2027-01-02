@@ -194,9 +194,7 @@ def install_pip(ctx):
                 f"{ctx.key} needs Python {constraint} and uv is not installed "
                 "(install uv: https://docs.astral.sh/uv/getting-started/installation/)"
             )
-        run_command(
-            [sys.executable, "-m", "venv", venv], ctx.env, cwd=ctx.destination
-        )
+        run_command([sys.executable, "-m", "venv", venv], ctx.env, cwd=ctx.destination)
         run_command(
             [
                 venv_python(venv),
