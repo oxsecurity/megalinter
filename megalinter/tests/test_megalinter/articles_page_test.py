@@ -4,6 +4,7 @@
 import importlib.util
 import io
 import os
+import re
 import socket
 import tempfile
 import unittest
@@ -135,6 +136,14 @@ class ArticlesPageTest(unittest.TestCase):
         self.assertIn('href="https://example.com/&quot;x"', card)
         self.assertNotIn("<i>", card)
 
+    def test_words_of_a_card_are_separated_for_the_search(self):
+        card = self.articles.render_card(
+            self.entry(authors=[{"name": "Ann Lee"}]), NO_PICTURES
+        )
+        text = re.sub(r"<[^>]+>", "", card)
+        self.assertIn("E Article · English Example", text)
+        self.assertIn("AL Ann Lee 3 May 2026", text)
+
     def test_heading_keeps_the_text_between_angle_brackets(self):
         self.assertEqual(
             "Lint List<String> now",
@@ -157,7 +166,7 @@ class ArticlesPageTest(unittest.TestCase):
         image = self.pillow.new("RGB", size, color)
         # More than 4 colors, unlike a generated picture
         for index in range(8):
-            image.putpixel((index, 0), (index * 30, 0, 0))
+            image.paste((index * 30, 0, 0), (index, 0, index + 1, 1))
         output = io.BytesIO()
         image.save(output, image_format, **options)
         return output.getvalue()
@@ -268,6 +277,34 @@ class ArticlesPageTest(unittest.TestCase):
             self.assertEqual(expected, urls, profile)
             self.assertNotIn(linkedin, [call.args[0] for call in fetch.mock_calls])
 
+    def list_logos(self, page):
+        with mock.patch.object(self.articles, "fetch", return_value=(URL, page)):
+            return list(self.articles.list_logos(self.entry()))
+
+    def test_largest_icons_come_first(self):
+        icons = (("16x16 32x32", "a"), ("512x512", "b"), ("180x180", "c"), ("", "d"))
+        page = "".join(
+            f'<link rel="icon" sizes="{sizes}" href="/{name}.png">'
+            for sizes, name in icons
+        )
+        self.assertEqual(
+            [f"https://example.com/{name}.png" for name in ("c", "b", "a")],
+            self.list_logos(page)[:3],
+        )
+
+    def test_invalid_page_does_not_stop_the_command(self):
+        page = (
+            '<link rel="icon" href="http://[bad"><img alt="Ann Lee" src="//[x]/a">'
+            '<link rel="icon" href="/icon.png"><![bad[ x'
+        )
+        logos = self.list_logos(page)
+        self.assertIn("https://example.com/icon.png", logos)
+        entry = self.entry(authors=[{"name": "Ann Lee"}])
+        with mock.patch.object(self.articles, "fetch", return_value=(URL, page)):
+            self.assertEqual([""], list(self.articles.list_author_pictures(entry)))
+        for url in ("", "https://[bad"):
+            self.assertIsNone(self.articles.download_picture(url, True))
+
     def test_only_https_pictures_are_downloaded(self):
         for url in (
             "http://example.com/a.png",
@@ -292,7 +329,7 @@ class ArticlesPageTest(unittest.TestCase):
             content = encode(photo, is_author)
             with self.pillow.open(io.BytesIO(content)) as image:
                 self.assertEqual(("WEBP", size), (image.format, image.size))
-                self.assertEqual({}, dict(image.getexif()))
+                self.assertNotIn("exif", image.info)
         for content in (b"<svg></svg>", b"", self.encode(size=(20, 20)), photo[:300]):
             self.assertIsNone(encode(content, False))
         with mock.patch.object(self.articles, "MAX_PICTURE_PIXELS", 100):

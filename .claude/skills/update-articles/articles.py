@@ -262,7 +262,9 @@ def render_details(entry: dict, pictures: dict[str, dict]) -> str:
         " and ".join(render_author(author) for author in authors),
         format_date(entry["date"]),
     ]
-    text = "".join(f"<span>{line}</span>" for line in lines if line)
+    # The spaces between the blocks are not displayed: without them, the search of the
+    # site indexes "ALAnn Lee3 May" as the words of a card
+    text = " ".join(f"<span>{line}</span>" for line in lines if line)
     if not text:
         return ""
     face = ""
@@ -271,7 +273,7 @@ def render_details(entry: dict, pictures: dict[str, dict]) -> str:
         face = render_picture(pictures, "authors", name, 40) or (
             f'<span aria-hidden="true">{html.escape(get_initials(name))}</span>'
         )
-        face = f'<span class="ml-article-face">{face}</span>'
+        face = f'<span class="ml-article-face">{face}</span> '
     return f'<p class="ml-article-details">{face}<span>{text}</span></p>'
 
 
@@ -285,8 +287,8 @@ def render_card(entry: dict, pictures: dict[str, dict]) -> str:
     )
     blocks = [
         f'<div class="ml-article ml-article-{entry["type"]}" markdown>',
-        f'<p class="ml-article-cover"><span class="ml-article-logo">{logo}</span>'
-        f"<span><small>{kind}</small><strong>{name}</strong></span></p>",
+        f'<p class="ml-article-cover"><span class="ml-article-logo">{logo}</span> '
+        f"<span><small>{kind}</small> <strong>{name}</strong></span></p>",
         render_link(entry["title"], entry["url"], "ml-article-title"),
         render_details(entry, pictures),
         "</div>",
@@ -549,14 +551,29 @@ class HttpsRedirectHandler(HTTPRedirectHandler):
 
 
 def is_allowed(url: str) -> bool:
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
     host = parts.hostname or ""
     return parts.scheme == "https" and not LINKEDIN_REGEX.fullmatch(host)
 
 
+def join_url(page_url: str, link: str) -> str:
+    try:
+        return urljoin(page_url, link.strip())
+    except ValueError:
+        # Invalid link in the page: refused later by is_allowed
+        return ""
+
+
 def read_tags(content: str) -> list[tuple[str, dict[str, str]]]:
     reader = TagReader()
-    reader.feed(content)
+    try:
+        reader.feed(content)
+    except AssertionError:
+        # Python 3.12 stops at an invalid "<![": the tags read before are kept
+        pass
     return reader.tags
 
 
@@ -583,12 +600,14 @@ def list_logos(entry: dict) -> Iterator[str]:
         relations = values.get("rel", "").lower().split()
         if tag == "link" and re.search(r"(?<!mask-)icon", " ".join(relations)):
             default_size = 32 if "icon" in relations else 180
-            size = re.search(r"\d+", values.get("sizes", ""))
-            distance = abs(int(size[0] if size else default_size) - 2 * PICTURE_SIZE)
-            icons.append((distance, urljoin(final_url, values.get("href", "").strip())))
+            sizes = [int(size) for size in re.findall(r"\d+", values.get("sizes", ""))]
+            size = max(sizes, default=default_size)
+            # A large icon is reduced, a small one would be blurry
+            order = (size < PICTURE_SIZE, abs(size - 2 * PICTURE_SIZE))
+            icons.append((order, join_url(final_url, values.get("href", ""))))
     # Without the page, the site is unknown: favicon.ico can be the one of its host
     if content:
-        yield from [icon for _distance, icon in sorted(icons)][:3]
+        yield from [icon for _order, icon in sorted(icons)][:3]
         yield urljoin(final_url, "/favicon.ico")
 
 
@@ -610,7 +629,7 @@ def list_author_pictures(entry: dict) -> Iterator[str]:
         for tag, values in read_tags(content):
             description = " ".join(values.get("alt", "").split())
             if tag == "img" and re.fullmatch(alt, description, re.IGNORECASE):
-                yield urljoin(final_url, values.get("src", ""))
+                yield join_url(final_url, values.get("src", ""))
 
 
 def encode_picture(content: bytes, is_author: bool) -> bytes | None:

@@ -29,7 +29,7 @@ With a URL in `$ARGUMENTS`, do only steps 2 (from "Read each candidate") to 5 fo
 - **No personal detail** of the user in a request: no name, no email
 - **Pictures**: only the logo of the site and the picture of the author, written by the `pictures` command (step 4). No illustration of an article, no thumbnail nor player of a video
 - **Never search for the picture of a person**, and never take one from LinkedIn
-- **A person or a site asks for the removal of a picture** (in an issue): do it without discussion, with `pictures --remove "<name>"`
+- **A person or a site asks for the removal of a picture** (in an issue): do it without discussion, with `pictures --remove "<name>"`. The logo of a personal site or channel is often the face of its author: give both names (`--remove "<author>" "<source>"`)
 
 ## Step 1: Check the entries
 
@@ -99,7 +99,7 @@ python .claude/skills/update-articles/articles.py pictures --remove "<name>"   #
 python .claude/skills/update-articles/articles.py pictures --refresh "<name>"  # download again, every picture without a name
 ```
 
-`--remove` leaves a mark in `pictures.json`, so that the picture never comes back. Keep this mark, even when the entry is removed. The old file stays in the git history: say it to the person who asked.
+`--remove` leaves a mark in `pictures.json`, so that the picture never comes back. Keep this mark, even when the entry is removed. The old file stays in the git history, and the picture stays online in the versions of the site already published (`latest`, `11`, `11.0.1`...), as a merge updates only `beta`: say it to the person who asked, and ask the maintainer to remove it from these versions in the `gh-pages` branch.
 
 ## Step 5: Generate the page and check it
 
