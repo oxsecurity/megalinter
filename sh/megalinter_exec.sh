@@ -108,7 +108,7 @@ git config --global --add safe.directory /tmp/lint
 git config --global --add safe.directory "${INPUT}"
 
 # The paths are quoted, as this command is run by another bash
-MEGALINTER_SCAN_COMMAND="DEFAULT_WORKSPACE=${INPUT@Q} python -m megalinter.run --output ${OUTPUT@Q}"
+MEGALINTER_SCAN_COMMAND="DEFAULT_WORKSPACE=${INPUT@Q} python -I -m megalinter.run --output ${OUTPUT@Q}"
 if [ "${CAPTURE_STD}" != "" ]; then
   MEGALINTER_SCAN_COMMAND="${MEGALINTER_SCAN_COMMAND} &> ${CAPTURE_STD@Q}"
 fi
