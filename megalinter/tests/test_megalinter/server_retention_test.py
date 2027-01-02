@@ -156,7 +156,7 @@ class WorkerRetentionTest(ServerRetentionTestCase):
     def test_upload_of_a_read_only_volume_is_analyzed(self):
         file_upload_id, upload_dir = self.add_upload()
         with (
-            mock.patch("os.rename", side_effect=PermissionError("denied")),
+            mock.patch("os.rename", side_effect=PermissionError(13, "denied")),
             self.assertLogs(level="WARNING"),
         ):
             self.assertEqual(uploads.take_upload(file_upload_id), upload_dir)
@@ -299,7 +299,7 @@ class FolderRemovalTest(ServerRetentionTestCase):
     def test_failure_is_only_logged(self):
         folder = self.add_upload_folder(0)
         with (
-            mock.patch("os.rmdir", side_effect=PermissionError("denied")),
+            mock.patch("os.rmdir", side_effect=PermissionError(13, "denied")),
             self.assertLogs(level="WARNING") as logs,
         ):
             uploads.remove_folder(folder)
