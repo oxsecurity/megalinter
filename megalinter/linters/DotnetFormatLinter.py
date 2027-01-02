@@ -25,9 +25,10 @@ class DotnetFormatLinter(Linter):
     def remove_command_args(self, cmd):
         for argument in self.cli_command_remove_args:
             parts = split_options([argument])
-            for index in range(len(cmd)):
-                if len(parts) > 1 and cmd[index : index + len(parts)] == parts:
-                    del cmd[index : index + len(parts)]
+            for start in range(len(cmd)):
+                end = start + len(parts)
+                if len(parts) > 1 and cmd[start:end] == parts:
+                    del cmd[start:end]
                     break
         return super().remove_command_args(cmd)
 
