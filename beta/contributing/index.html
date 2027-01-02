@@ -13140,6 +13140,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#upgrading-the-build-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Upgrading the build backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#development-environment-commands" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13678,6 +13689,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#upgrading-the-build-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Upgrading the build backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#development-environment-commands" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13991,6 +14013,10 @@ We're thrilled that you'd like to contribute to this project. Your help is essen
 <p><strong>Install updates</strong>: Run <code>make python-venv-editable-install</code> or <code>uv pip install --upgrade -e .</code></p>
 </li>
 </ol>
+<h4 id="upgrading-the-build-backend">Upgrading the build backend</h4>
+<p>The published wheel is built only with the packages listed, with their hashes, in <code>.config/python/wheel-build/requirements.txt</code>. Renovate updates this file together with the <code>build-system</code> requirement of <code>pyproject.toml</code>.</p>
+<p>To do it by hand, or when a new version of <code>hatchling</code> needs another package, change the version in <code>pyproject.toml</code>, then run <code>make python-build-requirements</code>.</p>
+<p>This command ignores the releases of the last 14 days, even the ones already in the file. To take or keep a recent security fix, name its package: <code>make python-build-requirements accept_recent=packaging</code> (separate several packages with spaces, between quotes).</p>
 <h4 id="development-environment-commands">Development Environment Commands</h4>
 <ul>
 <li><strong>Bootstrap environment</strong>: <code>make bootstrap</code> (sets up venv, installs all dependencies)</li>

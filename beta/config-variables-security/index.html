@@ -1339,10 +1339,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#names-and-web-sites-allowed-to-call-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Names and web sites allowed to call the API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#isolate-the-worker" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Isolate the worker
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#files-kept-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files kept on the server
       </span>
     </span>
   </a>
@@ -13393,10 +13415,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#names-and-web-sites-allowed-to-call-the-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Names and web sites allowed to call the API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#isolate-the-worker" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Isolate the worker
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#files-kept-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files kept on the server
       </span>
     </span>
   </a>
@@ -13597,6 +13641,35 @@
 <li><code>WEBHOOK_REPORTER_BEARER_TOKEN</code> is sent only to the <code>WEBHOOK_REPORTER_URL</code> of the environment, never to the <code>webHookUrl</code> of a request. To authenticate the calls to your own webhook, use a secret in its URL</li>
 <li>The linters also run on the submitted files, and some of them open the links they contain. <strong>Restrict the outgoing network of the worker</strong> (firewall, network policy) if it can reach internal services</li>
 </ul>
+<h3 id="names-and-web-sites-allowed-to-call-the-api">Names and web sites allowed to call the API</h3>
+<p>A web page opened on a machine that can reach the API must not be able to use it. The API refuses:</p>
+<ul>
+<li>With a <code>400</code> error, the requests sent to <strong>another name than <code>localhost</code></strong>. IP addresses are accepted</li>
+<li>With a <code>403</code> error, the requests that start an analysis or send a file <strong>from a page of another web site</strong>. Requests that do not come from a browser (<code>curl</code>, a backend...) are not concerned</li>
+</ul>
+<p>If you call the API by another name (reverse proxy, service name of Docker Compose or Kubernetes), or from your own web application, set these variables in the environment of the <strong>API</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MEGALINTER_SERVER_ALLOWED_HOSTS</code></td>
+<td>Names received in the <code>Host</code> header, without port nor wildcard, separated by commas. Ex: <code>lint.example.com,megalinter_server_api</code></td>
+</tr>
+<tr>
+<td><code>MEGALINTER_SERVER_ALLOWED_ORIGINS</code></td>
+<td>Origins of the web applications that can call the API and read its answers (CORS), with their scheme and port, separated by commas. Ex: <code>https://lint.example.com,http://localhost:3000</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A reverse proxy can send the name of the API service instead of the public name (<code>proxy_pass</code> of nginx does, for example): list the one that the API receives. It is written in the log when a request is refused</li>
+<li><code>*</code> allows every name or every web site: use it only if the API can not be reached without authentication</li>
+</ul>
 <h3 id="isolate-the-worker">Isolate the worker</h3>
 <p>The worker runs linters on files that you did not write. <strong>Linter configuration files can be code</strong>: <code>eslint.config.js</code>, for example, is a JavaScript program that ESLint runs, and other linters load plugins or scripts named in their configuration. Run the worker as an isolated component:</p>
 <ul>
@@ -13605,6 +13678,60 @@
 <li><strong>API reachable only by trusted callers</strong></li>
 <li>No access to the Docker socket, nor to folders of the host other than the uploaded files</li>
 </ul>
+<p>The analyses handled by the same worker share its files: the code run by one of them can read what the others are analyzing (<code>MEGALINTER_SERVER_WORKER_POOL</code>), and leave files for the next ones. If you receive sources from <strong>users who do not trust each other</strong>, use <strong>one disposable container for each analysis</strong>: a worker that stops after one job, in a container that is removed then created again by your orchestrator (ex: a Kubernetes <code>Job</code>):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--network<span class="w"> </span>&lt;network-of-redis&gt;<span class="w"> </span>-e<span class="w"> </span><span class="nv">MEGALINTER_SERVER</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>--entrypoint<span class="w"> </span>rq<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ghcr.io/oxsecurity/megalinter-worker-security:latest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>worker<span class="w"> </span>--max-jobs<span class="w"> </span><span class="m">1</span><span class="w"> </span>--url<span class="w"> </span>redis://megalinter_server_redis:6379<span class="w"> </span>megalinter:queue:requests
+</code></pre></div>
+<ul>
+<li>Add the other variables of your worker, and a limit of memory, CPU and disk</li>
+<li>Mount the folder of the uploaded files only if you use <code>/upload-file</code>: the uploads that wait for their analysis are in it, so the running analysis can read them. Prefer <code>repositoryUrl</code>, or one server for each customer</li>
+</ul>
+<h3 id="files-kept-on-the-server">Files kept on the server</h3>
+<ul>
+<li><strong>Sources and reports are deleted</strong> at the end of each analysis, even when it fails. To keep the reports, receive them with a webhook or Redis, or set <code>REPORT_OUTPUT_FOLDER</code> in the environment of the worker to a folder outside of the sources (shared by all the analyses)</li>
+<li><strong>An upload is deleted when its analysis starts</strong>: upload the files again to analyze them again</li>
+<li>An upload that is never analyzed is deleted after 24 hours. So are the sources left by an analysis whose process was killed, when the worker starts another one</li>
+<li><strong>Redis keeps the requests</strong>, with their <code>snippet</code>: a few minutes after a successful analysis, 24 hours after a failed one</li>
+<li><code>.zip</code> archives must use the standard compression (deflate): the other ones are refused (error <code>uploadedArchiveRefused</code>)</li>
+</ul>
+<p>These variables change it. Set them in the environment of <strong>both the API and the worker</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MEGALINTER_SERVER_UPLOAD_KEEP_AFTER_ANALYSIS</code></td>
+<td><code>false</code></td>
+<td><code>true</code> to analyze the same upload several times, until the end of its lifetime. The other analyses can read it in the meantime</td>
+</tr>
+<tr>
+<td><code>MEGALINTER_SERVER_UPLOAD_LIFETIME_SECONDS</code></td>
+<td><code>86400</code></td>
+<td>Lifetime of an upload. It must be longer than the time an analysis can wait in the queue. <code>0</code> to never delete the ones that are not used</td>
+</tr>
+<tr>
+<td><code>MEGALINTER_SERVER_UPLOAD_MAX_SIZE_MB</code></td>
+<td><code>1024</code></td>
+<td>Maximum size of a request, file included: larger ones get a <code>413</code> error</td>
+</tr>
+<tr>
+<td><code>MEGALINTER_SERVER_UPLOAD_MAX_EXTRACTED_SIZE_MB</code></td>
+<td><code>4096</code></td>
+<td>Maximum size of the content of a <code>.zip</code> archive (error <code>uploadedArchiveRefused</code>)</td>
+</tr>
+<tr>
+<td><code>MEGALINTER_SERVER_UPLOAD_MAX_FILES</code></td>
+<td><code>200000</code></td>
+<td>Maximum number of files and folders in a <code>.zip</code> archive (error <code>uploadedArchiveRefused</code>)</td>
+</tr>
+</tbody>
+</table>
 <h3 id="configuration-of-the-analyzed-files">Configuration of the analyzed files</h3>
 <p>The <code>.mega-linter.yml</code> of the analyzed files can choose the linters, the files and the severity of the errors. These settings are ignored when they come from it, and named in the log of the worker:</p>
 <ul>
