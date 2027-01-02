@@ -164,3 +164,10 @@ plugins:
     docUrl: https://arabyhost.com/docs/dns-zone-check/howto/before-deploy/#in-megalinter
     pluginUrl: https://raw.githubusercontent.com/arabyhost/dns-zone-check/9c43f8f968b7c6a7eb16f4b9f2359b2a79f2df79/mega-linter-plugin-dns-zone-check/dns-zone-check.megalinter-descriptor.yml
     author: "[ArabyHost](https://arabyhost.com/en/)"
+  # before-launch for pages that are about to go live
+  - name: before-launch
+    category: code_quality
+    description: Finds what would embarrass a page once it is live, such as a default title, noindex, localhost addresses, missing files and placeholder text (HTML_BEFORE_LAUNCH)
+    docUrl: https://github.com/LaunchYay/before-launch-python#readme
+    pluginUrl: https://raw.githubusercontent.com/LaunchYay/before-launch-python/232bcb6cb37b31dbdbda8c76d9875ea6b3108c7f/mega-linter-plugin-before-launch/before-launch.megalinter-descriptor.yml
+    author: "[LaunchYay](https://launchyay.com)"

@@ -220,6 +220,8 @@ class E2eSkillTest(unittest.TestCase):
         ]
         table = self.results.table(["A", "B"], rows)
         self.assertEqual(expected, table.split("\n"))
+        quoted = self.results.table_cell("unable to access 'https://a.io/b.git/': no")
+        self.assertEqual("unable to access '<https://a.io/b.git/>': no", quoted)
 
     def test_skip_fix_needs_a_successful_run(self):
         pull_request = self.e2e.PullRequest({"repository": ""}, "", "", "")

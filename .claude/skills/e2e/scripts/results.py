@@ -143,7 +143,7 @@ def display_width(text):
 def table_cell(value):
     text = str(value).replace("|", "\\|")
     return re.sub(
-        r"(?<![<(\"'`])\bhttps?://[^\s<>|\\]+[^\s<>|\\.,;:!?)\"'`]", r"<\g<0>>", text
+        r"(?<![<(\"`])\bhttps?://[^\s<>|\\]+[^\s<>|\\.,;:!?)\"'`]", r"<\g<0>>", text
     )
 
 
@@ -217,7 +217,8 @@ def build_report(state, findings, measures, counts):
                 f"{item['scenario']} / {item['job']}",
                 item["id"],
                 f"{item['failed']}/{item['attempts']}" if item["failed"] else "",
-                item["detail"],
+                # Before the table is aligned
+                hide_local_paths(item["detail"]),
             ]
             for item in findings
         ]

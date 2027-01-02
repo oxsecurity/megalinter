@@ -30,14 +30,31 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - New in the plugins catalog: **[before-launch](https://github.com/LaunchYay/before-launch-python#readme)** finds what should not be in a page that goes live, such as a default title, `noindex`, localhost addresses or missing files (#10341)
+
 - mega-linter-runner
 
 - Agent Skills
-  - **megalinter-setup**: always asks whether to add the MegaLinter **badge** to your README on a first install with GitHub Actions, a question that was often skipped (#10373)
+  - **megalinter-setup**
+    - Always asks whether to add the MegaLinter **badge** to your README on a first install with GitHub Actions, a question that was often skipped (#10373)
+    - The **lists of native and CI linters** are visible when you confirm them: some coding agents only showed their number ([#10390](https://github.com/oxsecurity/megalinter/issues/10390))
+  - **megalinter-fix**: the proposed error thresholds are written in the question that asks you to accept them ([#10390](https://github.com/oxsecurity/megalinter/issues/10390))
 
 - Dev
 
+  - New **`/release` skill** for maintainers: it guides a release step by step, and checks the release commit, the deployments, and everything that users download
+
 - CI
+  - **Faster deployments**: the jobs that build and publish the Docker images free disk space only when less than 40 GB is available, as the pull request jobs already do ([#10385](https://github.com/oxsecurity/megalinter/issues/10385), #10388)
+
+    | Average time spent freeing disk space | Before | After (expected) | Delta |
+    |---------------------------------------|-------:|-----------------:|------:|
+    | Main image, beta                      |  135 s |              1 s | -99 % |
+    | Main image, release                   |   80 s |              1 s | -99 % |
+    | Flavors, beta (34 jobs in total)      | 38 min |             34 s | -99 % |
+    | Flavors, release (18 jobs in total)   | 32 min |             18 s | -99 % |
+    | Automatic update of the linters       |  125 s |              1 s | -99 % |
+    | Tests of mega-linter-runner           |  105 s |              1 s | -99 % |
 
 - Linter versions upgrades (N)
 <!-- linter-versions-end -->
