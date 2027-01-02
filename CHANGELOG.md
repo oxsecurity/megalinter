@@ -45,6 +45,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **ktlint 2** enables new rules and renames others (`no-semi` → `semicolon`, `context-receiver-list-wrapping` → `context-parameter-list-wrapping`): update your `.editorconfig` and `@Suppress` annotations (#10009)
   - **pylint** now reports **warnings, conventions and refactoring messages**, no longer only errors, if you have no pylint configuration of your own ([#9762](https://github.com/oxsecurity/megalinter/issues/9762))
     - To keep the previous behavior, add **`--errors-only`** to `PYTHON_PYLINT_ARGUMENTS`
+  - **dotnet-format arguments are no longer read by a shell**: in `CSHARP_DOTNET_FORMAT_ARGUMENTS` and `VBDOTNET_DOTNET_FORMAT_ARGUMENTS`, `*.sln` and `$VARIABLE` are not replaced anymore
+    - Write the name of your solution or project, with `{{WORKSPACE}}` for the folder of the repository
   - **No longer bundled** in the images, if your configuration `extends` them:
     - `stylelint-config-sass-guidelines` (no stylelint 18 support yet): use another shared config such as `stylelint-config-standard-scss`
     - `npm-package-json-lint-config-default` (deprecated): copy the rules of the [MegaLinter default configuration](https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json)

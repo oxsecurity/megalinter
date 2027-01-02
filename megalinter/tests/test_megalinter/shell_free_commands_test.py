@@ -16,7 +16,7 @@ import unittest
 import uuid
 from pathlib import Path
 
-from megalinter import config, linter_factory, utils
+from megalinter import config, utils, utilstest
 from megalinter.linters.DotnetFormatLinter import split_options
 
 EXCLUDED_DIRECTORY = "node_modules"
@@ -46,28 +46,6 @@ SHELL_MODULES = {"RakuLinter.py", "plugin_factory.py", "pre_post_factory.py"}
 MEGALINTER_EXEC = Path(__file__).resolve().parents[3] / "sh" / "megalinter_exec.sh"
 
 
-def build_linter(request_id, workspace, descriptor_id, linter_name):
-    params = {
-        key: []
-        for key in (
-            "enable_descriptors",
-            "enable_linters",
-            "disable_descriptors",
-            "disable_linters",
-            "disable_errors_linters",
-        )
-    }
-    for key in ("github_workspace", "workspace", "linter_rules_path"):
-        params[key] = workspace
-    params.update(
-        default_linter_activation=True,
-        default_rules_location=utils.get_default_rules_location(),
-        post_linter_status=False,
-        request_id=request_id,
-    )
-    return linter_factory.build_linter(descriptor_id, linter_name, params)
-
-
 class DotnetFormatCommandTest(unittest.TestCase):
     def setUp(self):
         self.request_id = str(uuid.uuid1())
@@ -80,7 +58,7 @@ class DotnetFormatCommandTest(unittest.TestCase):
     def build(self, descriptor_id="CSHARP", **variables):
         for key, value in variables.items():
             config.set_value(self.request_id, key, value)
-        linter = build_linter(
+        linter = utilstest.build_linter(
             self.request_id, self.workspace, descriptor_id, "dotnet-format"
         )
         linter.report_folder = self.workspace
@@ -130,6 +108,8 @@ class DotnetFormatCommandTest(unittest.TestCase):
             "'My App.sln' --severity warn",
             ["My App.sln", "--severity warn"],
             ["My App.sln", "--severity", "warn"],
+            ["'My App.sln'", "--severity warn"],
+            ["'My App.sln' --severity warn"],
         ):
             with self.subTest(arguments=arguments):
                 linter = self.build(CSHARP_DOTNET_FORMAT_ARGUMENTS=arguments)
@@ -144,11 +124,25 @@ class DotnetFormatCommandTest(unittest.TestCase):
         )
         self.assertNotIn("--include", linter.build_lint_command())
 
+    def test_removed_option_keeps_the_same_option_of_the_user(self):
+        linter = self.build(
+            CSHARP_DOTNET_FORMAT_ARGUMENTS=["--include src/"],
+            CSHARP_DOTNET_FORMAT_COMMAND_REMOVE_ARGUMENTS=["--include **/*.cs"],
+        )
+        command = linter.build_lint_command()
+        self.assertEqual(command[:4], ["dotnet", "format", "--include", "src/"])
+        self.assertEqual(command.count("--include"), 1)
+        self.assertNotIn("**/*.cs", command)
+
     def test_split_options_keeps_the_other_arguments(self):
         arguments = ["a b/c.sln", "--property:Name=a b", "--no-restore", "-", "-- a"]
         self.assertEqual(split_options(arguments), arguments)
         self.assertEqual(
             split_options(['--exclude "a b/" c/']), ["--exclude", "a b/", "c/"]
+        )
+        self.assertEqual(
+            split_options(["App.sln --no-restore", '--property:Name="a b"']),
+            ["App.sln", "--no-restore", "--property:Name=a b"],
         )
 
 
