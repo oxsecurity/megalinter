@@ -14,6 +14,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime
 from functools import lru_cache
 from html import escape as html_escape
@@ -137,6 +140,8 @@ NPM_UNUSED_FILES_CLEANUP_COMMAND = (
     ' -not -path "*/typescript/lib/*" -not -path "*/@types/*" -delete'
 )
 
+GITHUB_API_PARALLEL_REQUESTS = 8
+
 # Docker Hub mirroring is disabled: MegaLinter is published to ghcr.io only, and
 # Docker Hub stays at v9.4.0. The links and badges reading Docker Hub are commented
 # out in this file: uncomment them if the images are published there again
@@ -257,6 +262,8 @@ USED_BY_TOTAL_REGEX = re.compile(r"label=Used%20by&message=(?P<total>\d+)")
 DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.8M-blue"
 
 DESCRIPTORS_FOR_BUILD_CACHE = None
+STEPS_DURATIONS: list[tuple[str, float]] = []
+CONFIG_SCHEMA_IN_UPDATE: dict[str, Any] | None = None
 
 MAIN_DOCKERFILE = f"{REPO_HOME}/Dockerfile"
 
@@ -328,9 +335,8 @@ def generate_flavor(flavor, flavor_info):
     flavor_descriptors = []
     flavor_linters = []
     # Get install instructions at descriptor level
-    descriptor_files = megalinter.linter_factory.list_descriptor_files()
-    for descriptor_file in descriptor_files:
-        descriptor = megalinter.linter_factory.build_descriptor_info(descriptor_file)
+    descriptors, _linters_by_type = list_descriptors_for_build()
+    for descriptor in descriptors:
         if (
             match_flavor(descriptor, flavor, flavor_info) is True
             and "install" in descriptor
@@ -338,8 +344,7 @@ def generate_flavor(flavor, flavor_info):
             descriptor_and_linters += [descriptor]
             flavor_descriptors += [descriptor["descriptor_id"]]
     # Get install instructions at linter level
-    linters = megalinter.linter_factory.list_all_linters(({"request_id": "build"}))
-    for linter in linters:
+    for linter in list_linters_for_build():
         if match_flavor(vars(linter), flavor, flavor_info) is True:
             descriptor_and_linters += [vars(linter)]
             flavor_linters += [linter.name]
@@ -486,13 +491,13 @@ def build_dockerfile(
     cargo_packages = []
     is_docker_other_run = False
     for item in descriptor_and_linters:
-        if "install" not in item:
-            item["install"] = {}
+        # The items are shared by all the Dockerfiles: never modify them
+        install = item.get("install", {})
         # Collect Dockerfile items
-        if "dockerfile" in item["install"]:
+        if "dockerfile" in install:
             item_label = item.get("linter_name", item.get("descriptor_id", ""))
             docker_other += [f"# {item_label} installation"]
-            for dockerfile_item in item["install"]["dockerfile"]:
+            for dockerfile_item in install["dockerfile"]:
                 # FROM
                 if dockerfile_item.startswith("FROM"):
                     if dockerfile_item in all_dockerfile_items:
@@ -576,26 +581,26 @@ def build_dockerfile(
                     docker_other += [dockerfile_item]
                 all_dockerfile_items += [dockerfile_item]
         # Collect python packages
-        if "apk" in item["install"]:
-            apk_packages += item["install"]["apk"]
+        if "apk" in install:
+            apk_packages += install["apk"]
         # Collect build-time-only apk packages (evicted from final layers)
-        if "apk_build" in item["install"]:
-            apk_build_packages += item["install"]["apk_build"]
+        if "apk_build" in install:
+            apk_build_packages += install["apk_build"]
         # Collect npm packages
-        if "npm" in item["install"]:
-            npm_packages += item["install"]["npm"]
+        if "npm" in install:
+            npm_packages += install["npm"]
         # Collect python for venvs
-        if "linter_name" in item and "pip" in item["install"]:
-            pipvenv_packages[item["linter_name"]] = item["install"]["pip"]
+        if "linter_name" in item and "pip" in install:
+            pipvenv_packages[item["linter_name"]] = install["pip"]
         # Collect python packages
-        if "pip" in item["install"]:
-            pip_packages += item["install"]["pip"]
+        if "pip" in install:
+            pip_packages += install["pip"]
         # Collect ruby packages
-        if "gem" in item["install"]:
-            gem_packages += item["install"]["gem"]
+        if "gem" in install:
+            gem_packages += install["gem"]
         # Collect cargo packages (rust)
-        if "cargo" in item["install"]:
-            cargo_packages += item["install"]["cargo"]
+        if "cargo" in install:
+            cargo_packages += install["cargo"]
     # Add node install if node packages are here
     if len(npm_packages) > 0:
         docker_arg += DEFAULT_DOCKERFILE_NPM_ARGS.copy()
@@ -704,38 +709,13 @@ def build_dockerfile(
         docker_arg_main_extra.insert(0, "")
 
         docker_arg_main += docker_arg_main_extra
-    # Replace between tags in Dockerfile
-    # Commands
-    replace_in_file(
-        dockerfile,
-        "#FROM__START",
-        "#FROM__END",
-        "\n".join(list(dict.fromkeys(docker_from))),
-    )
-    replace_in_file(
-        dockerfile,
-        "#ARGTOP__START",
-        "#ARGTOP__END",
-        "\n".join(list(dict.fromkeys(docker_arg_top))),
-    )
-    replace_in_file(
-        dockerfile,
-        "#ARG__START",
-        "#ARG__END",
-        "\n".join(list(dict.fromkeys(docker_arg_main))),
-    )
-    replace_in_file(
-        dockerfile,
-        "#COPY__START",
-        "#COPY__END",
-        "\n".join(docker_copy),
-    )
-    replace_in_file(
-        dockerfile,
-        "#OTHER__START",
-        "#OTHER__END",
-        "\n".join(docker_other),
-    )
+    # Content between the tags of the Dockerfile, in the order of their replacement
+    sections = {}
+    sections["FROM"] = "\n".join(list(dict.fromkeys(docker_from)))
+    sections["ARGTOP"] = "\n".join(list(dict.fromkeys(docker_arg_top)))
+    sections["ARG"] = "\n".join(list(dict.fromkeys(docker_arg_main)))
+    sections["COPY"] = "\n".join(docker_copy)
+    sections["OTHER"] = "\n".join(docker_other)
     # apk packages
     apk_install_command = ""
     if len(apk_packages) > 0:
@@ -745,8 +725,8 @@ def build_dockerfile(
             + " \\\n                ".join(list(dict.fromkeys(apk_packages)))
             + " \\\n    && git config --global core.autocrlf true"
         )
-    replace_in_file(dockerfile, "#APK__START", "#APK__END", apk_install_command)
-    replace_in_file(dockerfile, "#CARGO__START", "#CARGO__END", cargo_install_command)
+    sections["APK"] = apk_install_command
+    sections["CARGO"] = cargo_install_command
     # NPM packages
     npm_install_command = ""
     if len(npm_packages) > 0:
@@ -771,7 +751,7 @@ def build_dockerfile(
             + "    && rm -rf /root/.npm\n"
             + "WORKDIR /\n"
         )
-    replace_in_file(dockerfile, "#NPM__START", "#NPM__END", npm_install_command)
+    sections["NPM"] = npm_install_command
     # Compilation toolchain available only while pip/gem installs may build
     # native extensions, then removed within the same RUN so it never weighs
     # in the final image layers
@@ -796,7 +776,7 @@ def build_dockerfile(
             + "rm -rf /root/.cache"
             + build_deps_del
         )
-    replace_in_file(dockerfile, "#PIP__START", "#PIP__END", pip_install_command)
+    sections["PIP"] = pip_install_command
     # Python packages in venv: one chained RUN. A single-RUN chain keeps
     # layer count low (less cache export overhead per build); cache locality
     # for one-linter-version-bumps was a net loss once the per-layer GHA
@@ -835,9 +815,7 @@ def build_dockerfile(
             + "\n"
         )
         pipenv_install_command += env_path_command
-    replace_in_file(
-        dockerfile, "#PIPVENV__START", "#PIPVENV__END", pipenv_install_command
-    )
+    sections["PIPVENV"] = pipenv_install_command
 
     # Ruby gem packages
     gem_install_command = ""
@@ -850,15 +828,16 @@ def build_dockerfile(
             + " \\\n          ".join(list(dict.fromkeys(gem_packages)))
             + build_deps_del
         )
-    replace_in_file(dockerfile, "#GEM__START", "#GEM__END", gem_install_command)
-    flavor_env = f"ENV MEGALINTER_FLAVOR={flavor}"
-    replace_in_file(dockerfile, "#FLAVOR__START", "#FLAVOR__END", flavor_env)
-    replace_in_file(
-        dockerfile,
-        "#EXTRA_DOCKERFILE_LINES__START",
-        "#EXTRA_DOCKERFILE_LINES__END",
-        "\n".join(extra_lines),
-    )
+    sections["GEM"] = gem_install_command
+    sections["FLAVOR"] = f"ENV MEGALINTER_FLAVOR={flavor}"
+    sections["EXTRA_DOCKERFILE_LINES"] = "\n".join(extra_lines)
+    dockerfile_content = Path(dockerfile).read_text(encoding="utf-8")
+    for section, content in sections.items():
+        dockerfile_content = replace_between_tags(
+            dockerfile_content, f"#{section}__START", f"#{section}__END", content
+        )
+    Path(dockerfile).write_text(dockerfile_content, encoding="utf-8")
+    logging.info(f"Updated {os.path.relpath(dockerfile, REPO_HOME)}")
 
 
 def match_flavor(item, flavor, flavor_info):
@@ -921,19 +900,15 @@ def generate_linter_dockerfiles():
     # Docker Hub (disabled): add the column "Size"
     linters_md += "| Linter key | Docker image |\n"
     linters_md += "| :----------| :----------- |\n"
-    descriptor_files = megalinter.linter_factory.list_descriptor_files()
     active_linter_list_lower = []
     active_linter_list_lower_arm = []
-    for descriptor_file in descriptor_files:
+    descriptors, _linters_by_type = list_descriptors_for_build()
+    for descriptor in descriptors:
         descriptor_items = []
-        descriptor = megalinter.linter_factory.build_descriptor_info(descriptor_file)
         if "install" in descriptor:
             descriptor_items += [descriptor]
-        descriptor_linters = megalinter.linter_factory.build_descriptor_linters(
-            descriptor_file, {"request_id": "build"}
-        )
         # Browse descriptor linters
-        for linter in descriptor_linters:
+        for linter in descriptor["linter_instances"]:
             # Skip disabled linters: they are already excluded from flavor and
             # main Dockerfiles via match_flavor(), and their per-linter image
             # is excluded from linters_matrix.json below — so the Dockerfile
@@ -1133,8 +1108,7 @@ def generate_linter_test_classes():
         shutil.rmtree(os.path.realpath(test_linters_root))
         os.makedirs(os.path.realpath(test_linters_root))
 
-    linters = megalinter.linter_factory.list_all_linters(({"request_id": "build"}))
-    for linter in linters:
+    for linter in list_linters_for_build():
         if linter.name is not None:
             linter_name = linter.name
         else:
@@ -1188,8 +1162,18 @@ def list_descriptors_for_build():
     return descriptors, linters_by_type
 
 
+def list_linters_for_build():
+    descriptors, _linters_by_type = list_descriptors_for_build()
+    return [linter for item in descriptors for linter in item["linter_instances"]]
+
+
 # Automatically generate README linters table and a MD file for each linter
 def generate_documentation():
+    with config_schema_updates():
+        generate_documentation_pages()
+
+
+def generate_documentation_pages():
     descriptors, linters_by_type = list_descriptors_for_build()
     # Build descriptors documentation
     for descriptor in descriptors:
@@ -1669,16 +1653,15 @@ def build_linter_doc_body(linter, plugin=None):
     # Linter-specific configuration
     linter_doc_md += ["", f"## {linter.linter_name} documentation", ""]
     # Linter URL & version
-    with open(VERSIONS_FILE, "r", encoding="utf-8") as json_file:
-        linter_versions = json.load(json_file)
-        if (
-            not is_plugin
-            and linter.linter_name in linter_versions
-            and linter_versions[linter.linter_name] != "0.0.0"
-        ):
-            linter_doc_md += [
-                f"- Version in MegaLinter: **{linter_versions[linter.linter_name]}**"
-            ]
+    linter_versions = read_generated_json(VERSIONS_FILE)
+    if (
+        not is_plugin
+        and linter.linter_name in linter_versions
+        and linter_versions[linter.linter_name] != "0.0.0"
+    ):
+        linter_doc_md += [
+            f"- Version in MegaLinter: **{linter_versions[linter.linter_name]}**"
+        ]
     linter_doc_md += [
         f"- Visit [Official Web Site]({doc_url(linter.linter_url)}){{target=_blank}}",
     ]
@@ -2407,12 +2390,11 @@ def build_linter_doc_body(linter, plugin=None):
     for example in linter.examples:
         linter_doc_md += ["```shell", example, "```", ""]
     # Add help info
-    with open(HELPS_FILE, "r", encoding="utf-8") as json_file:
-        linter_helps = json.load(json_file)
-        if not is_plugin and linter.linter_name in linter_helps:
-            linter_doc_md += ["", "### Help content", "", "```shell"]
-            linter_doc_md += linter_helps[linter.linter_name]
-            linter_doc_md += ["```"]
+    linter_helps = read_generated_json(HELPS_FILE)
+    if not is_plugin and linter.linter_name in linter_helps:
+        linter_doc_md += ["", "### Help content", "", "```shell"]
+        linter_doc_md += linter_helps[linter.linter_name]
+        linter_doc_md += ["```"]
     # Installation doc
     if is_plugin:
         linter_doc_md += get_plugin_install_md(linter, plugin["audit"])
@@ -3911,6 +3893,12 @@ def md_package_list(package_list, type, indent, start_url):
     return res
 
 
+@lru_cache(maxsize=None)
+def read_generated_json(file_path) -> dict[str, Any]:
+    with open(file_path, "r", encoding="utf-8") as json_file:
+        return json.load(json_file)
+
+
 def get_arg_variable_value(package_version):
     extracted_version = re.search(r"\$\{(.*)\}", package_version).group(1)
 
@@ -3921,8 +3909,16 @@ def get_arg_variable_value(package_version):
 
 
 def replace_in_file(file_path, start, end, content, add_new_line=True):
-    # Read in the file
-    file_content = Path(file_path).read_text(encoding="utf-8")
+    file = Path(file_path)
+    file_content = file.read_text(encoding="utf-8")
+    file.write_text(
+        replace_between_tags(file_content, start, end, content, add_new_line),
+        encoding="utf-8",
+    )
+    logging.info("Updated " + file.name + " between " + start + " and " + end)
+
+
+def replace_between_tags(file_content, start, end, content, add_new_line=True) -> str:
     # Detect markdown headers if in replacement
     header_content = None
     header_matches = re.findall(
@@ -3964,10 +3960,7 @@ def replace_in_file(file_path, start, end, content, add_new_line=True):
             )
         else:
             file_content = header_content + "\n" + file_content
-    # Write the file out again
-    file = Path(file_path)
-    file.write_text(file_content, encoding="utf-8")
-    logging.info("Updated " + file.name + " between " + start + " and " + end)
+    return file_content
 
 
 _ENUM_LABEL_SMALL_WORDS = {
@@ -4056,13 +4049,11 @@ def _collect_descriptor_ids_sorted() -> list[str]:
         return cached
 
     descriptor_ids: set[str] = set()
-    descriptor_files = megalinter.linter_factory.list_descriptor_files()
-    for descriptor_file in descriptor_files:
-        descriptor = megalinter.linter_factory.build_descriptor_info(descriptor_file)
-        if isinstance(descriptor, dict):
-            descriptor_id = descriptor.get("descriptor_id")
-            if isinstance(descriptor_id, str) and descriptor_id:
-                descriptor_ids.add(descriptor_id)
+    descriptors, _linters_by_type = list_descriptors_for_build()
+    for descriptor in descriptors:
+        descriptor_id = descriptor.get("descriptor_id")
+        if isinstance(descriptor_id, str) and descriptor_id:
+            descriptor_ids.add(descriptor_id)
 
     sorted_ids = sorted(descriptor_ids, key=len, reverse=True)
     _CONFIG_SCHEMA_IDS_CACHE["descriptor_ids_sorted"] = sorted_ids
@@ -4075,8 +4066,7 @@ def _collect_linter_ids_sorted() -> list[str]:
         return cached
 
     linter_ids: set[str] = set()
-    linters = megalinter.linter_factory.list_all_linters(({"request_id": "build"}))
-    for linter in linters:
+    for linter in list_linters_for_build():
         linter_name = getattr(linter, "name", None)
         if isinstance(linter_name, str) and linter_name:
             linter_ids.add(linter_name)
@@ -4372,36 +4362,27 @@ def build_trivy_db_config_schema_variables(linter, title_prefix):
     return schema_variables
 
 
-def add_in_config_schema_file(variables):
+# The documentation generators add the variables of each linter in the configuration schema:
+# the file (1 MB) is read and written only once, with all their updates
+@contextmanager
+def config_schema_updates() -> Iterator[None]:
+    global CONFIG_SCHEMA_IN_UPDATE
     with open(CONFIG_JSON_SCHEMA, "r", encoding="utf-8") as json_file:
-        json_schema = json.load(json_file)
-    json_schema_props = json_schema["properties"]
-    updated = False
+        CONFIG_SCHEMA_IN_UPDATE = json.load(json_file)
+    yield
+    _ensure_enum_names(CONFIG_SCHEMA_IN_UPDATE)
+    write_config_json_schema(CONFIG_SCHEMA_IN_UPDATE)
+    CONFIG_SCHEMA_IN_UPDATE = None
+
+
+def add_in_config_schema_file(variables):
     for key, variable in variables:
-        updated = _ensure_enum_names(variable) or updated
-        prev_val = json_schema_props.get(key, "")
-        json_schema_props[key] = variable
-        if prev_val != variable:
-            updated = True
-    json_schema["properties"] = json_schema_props
-    updated = _ensure_enum_names(json_schema) or updated
-    if updated is True:
-        write_config_json_schema(json_schema)
+        CONFIG_SCHEMA_IN_UPDATE["properties"][key] = variable
 
 
 def remove_in_config_schema_file(variables):
-    with open(CONFIG_JSON_SCHEMA, "r", encoding="utf-8") as json_file:
-        json_schema = json.load(json_file)
-    json_schema_props = json_schema["properties"]
-    updated = False
     for variable in variables:
-        prev_val = json_schema_props.get(variable, "")
-        if prev_val != "":
-            del json_schema_props[variable]
-            updated = True
-    json_schema["properties"] = json_schema_props
-    if updated is True:
-        write_config_json_schema(json_schema)
+        CONFIG_SCHEMA_IN_UPDATE["properties"].pop(variable, None)
 
 
 def copy_md_file(source_file, target_file):
@@ -4579,19 +4560,16 @@ def used_by_carousel_html(used_by_stats):
     )
 
 
-# Apply descriptor JSON Schema to every descriptor file
+# Apply configuration JSON Schema to the configuration of this repository
 def validate_own_megalinter_config():
     with open(CONFIG_JSON_SCHEMA, "r", encoding="utf-8") as schema_file:
-        descriptor_schema = schema_file.read()
-        with open(
-            OWN_MEGALINTER_CONFIG_FILE, "r", encoding="utf-8"
-        ) as descriptor_file1:
-            logging.info("Validating " + os.path.basename(OWN_MEGALINTER_CONFIG_FILE))
-            mega_linter_config = descriptor_file1.read()
-            jsonschema.validate(
-                instance=yaml.safe_load(mega_linter_config),
-                schema=yaml.safe_load(descriptor_schema),
-            )
+        config_schema = json.load(schema_file)
+    logging.info("Validating " + os.path.basename(OWN_MEGALINTER_CONFIG_FILE))
+    with open(OWN_MEGALINTER_CONFIG_FILE, "r", encoding="utf-8") as config_file:
+        jsonschema.validate(
+            instance=yaml.load(config_file, Loader=DESCRIPTOR_YAML_LOADER),
+            schema=config_schema,
+        )
 
 
 # Check the JSON Schemas themselves: compliance with their meta-schema, and no "$id"
@@ -4641,54 +4619,40 @@ def list_json_pointer_ids(node) -> list[str]:
 # Apply descriptor JSON Schema to every descriptor file
 def validate_descriptors():
     with open(DESCRIPTOR_JSON_SCHEMA, "r", encoding="utf-8") as schema_file:
-        descriptor_schema = schema_file.read()
-        descriptor_files = megalinter.linter_factory.list_descriptor_files()
-        errors = 0
-        for descriptor_file in descriptor_files:
-            with open(descriptor_file, "r", encoding="utf-8") as descriptor_file1:
-                logging.info("Validating " + os.path.basename(descriptor_file))
-                descriptor = descriptor_file1.read()
-                try:
-                    jsonschema.validate(
-                        instance=yaml.safe_load(descriptor),
-                        schema=yaml.safe_load(descriptor_schema),
-                    )
-                except jsonschema.exceptions.ValidationError as validation_error:
-                    logging.error(
-                        f"{os.path.basename(descriptor_file)} is not compliant with JSON schema"
-                    )
-                    logging.error(f"reason: {str(validation_error)}")
-                    errors = errors + 1
-        # Shared linter definitions must be complete standalone linter definitions
-        descriptor_schema_data = yaml.safe_load(descriptor_schema)
-        shared_linter_schema = {
-            "$schema": "http://json-schema.org/draft-07/schema",
-            "definitions": descriptor_schema_data.get("definitions", {}),
-            **descriptor_schema_data["properties"]["linters"]["items"],
-        }
-        shared_linter_files = sorted(
-            glob.glob(
-                f"{REPO_HOME}/megalinter/descriptors/shared/*.megalinter-linter.yml"
+        descriptor_schema = json.load(schema_file)
+    # Shared linter definitions must be complete standalone linter definitions
+    shared_linter_schema = {
+        "$schema": "http://json-schema.org/draft-07/schema",
+        "definitions": descriptor_schema.get("definitions", {}),
+        **descriptor_schema["properties"]["linters"]["items"],
+    }
+    shared_linter_files = sorted(
+        glob.glob(f"{REPO_HOME}/megalinter/descriptors/shared/*.megalinter-linter.yml")
+    )
+    errors = 0
+    for schema, files in [
+        (descriptor_schema, megalinter.linter_factory.list_descriptor_files()),
+        (shared_linter_schema, shared_linter_files),
+    ]:
+        # jsonschema.validate would check the schema again for each file
+        validator_class = jsonschema.validators.validator_for(schema)
+        validator_class.check_schema(schema)
+        validator = validator_class(schema)
+        for file in files:
+            logging.info("Validating " + os.path.basename(file))
+            validation_error = jsonschema.exceptions.best_match(
+                validator.iter_errors(megalinter.linter_factory.load_descriptor(file))
             )
+            if validation_error is not None:
+                logging.error(
+                    f"{os.path.basename(file)} is not compliant with JSON schema"
+                )
+                logging.error(f"reason: {str(validation_error)}")
+                errors = errors + 1
+    if errors > 0:
+        raise ValueError(
+            "Errors have been found while validating descriptor YML files, please check logs"
         )
-        for shared_linter_file in shared_linter_files:
-            with open(shared_linter_file, "r", encoding="utf-8") as shared_file1:
-                logging.info("Validating " + os.path.basename(shared_linter_file))
-                try:
-                    jsonschema.validate(
-                        instance=yaml.safe_load(shared_file1.read()),
-                        schema=shared_linter_schema,
-                    )
-                except jsonschema.exceptions.ValidationError as validation_error:
-                    logging.error(
-                        f"{os.path.basename(shared_linter_file)} is not compliant with JSON schema"
-                    )
-                    logging.error(f"reason: {str(validation_error)}")
-                    errors = errors + 1
-        if errors > 0:
-            raise ValueError(
-                "Errors have been found while validating descriptor YML files, please check logs"
-            )
 
 
 # Every linter must declare its native install on every native platform
@@ -4836,7 +4800,7 @@ def generate_json_schema_enums():
         outfile.write("\n")
     # Update list of descriptors and linters in configuration schema
     descriptors, _linters_by_type = list_descriptors_for_build()
-    linters = megalinter.linter_factory.list_all_linters({"request_id": "build"})
+    linters = list_linters_for_build()
     with open(CONFIG_JSON_SCHEMA, "r", encoding="utf-8") as json_file:
         json_schema = json.load(json_file)
     json_schema["definitions"]["enum_descriptor_keys"]["enum"] = [
@@ -4878,7 +4842,7 @@ def generate_json_schema_enums():
 
 # Collect linters info from linter url, later used to build link preview card within linter documentation
 def collect_linter_previews():
-    linters = megalinter.linter_factory.list_all_linters({"request_id": "build"})
+    linters = list_linters_for_build()
     # Read file
     with open(LINKS_PREVIEW_FILE, "r", encoding="utf-8") as json_file:
         data = json.load(json_file)
@@ -4915,11 +4879,56 @@ def collect_linter_previews():
             json.dump(data, outfile, indent=2, sort_keys=True)
 
 
+def get_license_md_file(linter) -> str:
+    return f"{REPO_HOME}/docs/licenses/{linter.linter_name}.md"
+
+
+# Called in parallel: logs and files are written by the caller, always in the same order
+def fetch_github_license(session, linter) -> dict[str, str | None]:
+    api_github_url = f"https://api.github.com/repos/{get_github_repo(linter)}"
+    api_github_headers = {"content-type": "application/json"}
+    if "GITHUB_TOKEN" in os.environ:
+        api_github_headers["authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    resp = session.get(api_github_url, headers=api_github_headers).json() or {}
+    resp_license = resp.get("license") or {}
+    name = resp_license.get("spdx_id") or ""
+    if name == "NOASSERTION":
+        name = resp_license.get("name", resp_license.get("key", ""))
+    content = None
+    # Fetch license file if not in repo
+    if not os.path.isfile(get_license_md_file(linter)):
+        license_info = session.get(
+            f"{api_github_url}/license", headers=api_github_headers
+        ).json()
+        if "download_url" in license_info:
+            content = session.get(
+                license_info["download_url"], headers=api_github_headers
+            ).text
+    return {"name": name, "content": content}
+
+
+def fetch_github_licenses(linters) -> dict[str, dict[str, str | None]]:
+    github_linters = [
+        linter for linter in linters if get_github_repo(linter) is not None
+    ]
+    logging.info(f"Getting license info of {len(github_linters)} linters on github api")
+    with (
+        requests_retry_session() as session,
+        ThreadPoolExecutor(max_workers=GITHUB_API_PARALLEL_REQUESTS) as executor,
+    ):
+        licenses = executor.map(
+            lambda linter: fetch_github_license(session, linter), github_linters
+        )
+        return {
+            linter.linter_name: github_license
+            for linter, github_license in zip(github_linters, licenses, strict=True)
+        }
+
+
 def generate_documentation_all_linters():
-    linters_raw = megalinter.linter_factory.list_all_linters(({"request_id": "build"}))
+    linters_raw = list_linters_for_build()
     linters = []
-    with open(VERSIONS_FILE, "r", encoding="utf-8") as json_file:
-        linter_versions = json.load(json_file)
+    linter_versions = read_generated_json(VERSIONS_FILE)
     for linter in linters_raw:
         duplicates = [
             [index, dup_linter]
@@ -4937,7 +4946,15 @@ def generate_documentation_all_linters():
     linters.sort(key=lambda x: x.linter_name)
     md_table_lines = []
     hearth_linters_md = []
-    leave = False
+    with open(LICENSES_FILE, "r", encoding="utf-8") as json_file:
+        linter_licenses = json.load(json_file)
+    try:
+        github_licenses = fetch_github_licenses(linters)
+    except requests.exceptions.RequestException as e:
+        logging.warning(
+            f"Unable to get info from github api, don't regenerate list of linters: {e}"
+        )
+        return
     for linter in linters:
         md_status = ":white_circle:"
         # url
@@ -4987,121 +5004,51 @@ def generate_documentation_all_linters():
                     f"- [{linter.linter_name}]({linter.linter_megalinter_ref_url}){{target=_blank}}"
                 ]
         # license
-        with open(LICENSES_FILE, "r", encoding="utf-8") as json_file:
-            linter_licenses = json.load(json_file)
-            license = ""
-            md_license = "<!-- -->"
-            linter_license_md_file = None
-            # get license from github api
-            repo = get_github_repo(linter)
-            if repo is not None:
-                repo = linter.linter_repo.split("https://github.com/", 1)[1]
-                api_github_url = f"https://api.github.com/repos/{repo}"
-                api_github_headers = {"content-type": "application/json"}
-                use_github_token = ""
-                if "GITHUB_TOKEN" in os.environ:
-                    github_token = os.environ["GITHUB_TOKEN"]
-                    api_github_headers["authorization"] = f"Bearer {github_token}"
-                    use_github_token = " (with GITHUB_TOKEN)"
-                logging.info(
-                    f"Getting license info for {api_github_url}" + use_github_token
-                )
-                try:
-                    session = requests_retry_session()
-                    r = session.get(api_github_url, headers=api_github_headers)
-                except requests.exceptions.ConnectionError as e:
-                    logging.warning(
-                        "Connection error - Unable to get info from github api: "
-                        + str(e)
-                    )
-                    leave = True
-                    break
-                except Exception as e:
-                    logging.warning("Unable to update docker pull counters: " + str(e))
-                    leave = True
-                    break
-
-                if r is not None:
-                    # Update license key for licenses file
-                    resp = r.json()
-                    if resp is not None and not isinstance(resp, type(None)):
-                        if (
-                            "license" in resp
-                            and resp["license"] is not None
-                            and "spdx_id" in resp["license"]
-                        ):
-                            license = (
-                                resp["license"]["spdx_id"]
-                                if resp["license"]["spdx_id"] != "NOASSERTION"
-                                else (
-                                    resp["license"]["name"]
-                                    if "name" in resp["license"]
-                                    else (
-                                        resp["license"]["key"]
-                                        if "key" in resp["license"]
-                                        else ""
-                                    )
-                                )
-                            )
-                            if license != "":
-                                linter_licenses[linter.linter_name] = license
-                    # Fetch and update license file if not in repo
-                    linter_license_md_file = (
-                        f"{REPO_HOME}/docs/licenses/{linter.linter_name}.md"
-                    )
-                    if not os.path.isfile(linter_license_md_file):
-                        api_github_license_url = api_github_url + "/license"
-                        r_license = session.get(
-                            api_github_license_url, headers=api_github_headers
-                        )
-                        if r_license is not None:
-                            resp_license = r_license.json()
-                            if "download_url" in resp_license:
-                                license_downloaded = session.get(
-                                    resp_license["download_url"],
-                                    headers=api_github_headers,
-                                )
-                                with open(
-                                    linter_license_md_file, "w", encoding="utf-8"
-                                ) as license_out_file:
-                                    license_header = (
-                                        "---\n"
-                                        f"title: License info for {linter.linter_name} within MegaLinter\n"
-                                        "search:\n"
-                                        "  exclude: true\n"
-                                        "---\n"
-                                    )
-                                    license_out_file.write(
-                                        license_header + license_downloaded.text
-                                    )
-                                    logging.info(
-                                        f"Copied license of {linter.linter_name} in {linter_license_md_file}"
-                                    )
-                            else:
-                                logging.warning(
-                                    f"WARNING: No download_url returned in {api_github_license_url}"
-                                )
-
-            # get license from descriptor
-            if (
-                (license is None or license == "" or license == "Other")
-                and hasattr(linter, "linter_spdx_license")
-                and linter.linter_spdx_license is not None
-            ):
-                license = linter.linter_spdx_license
-            # get license from licenses file
-            if license == "" and linter.linter_name in linter_licenses:
-                license = linter_licenses[linter.linter_name]
-            # build md_license
+        license = ""
+        md_license = "<!-- -->"
+        linter_license_md_file = None
+        # get license from github api
+        if linter.linter_name in github_licenses:
+            github_license = github_licenses[linter.linter_name]
+            license = github_license["name"]
             if license != "":
-                if linter_license_md_file is not None:
-                    license_doc_url = f"licenses/{linter.linter_name}.md"
-                    md_license = f"[{license}]({license_doc_url})"
-                else:
-                    md_license = license
-        # Update licenses file
-        with open(LICENSES_FILE, "w", encoding="utf-8") as outfile:
-            json.dump(linter_licenses, outfile, indent=4, sort_keys=True)
+                linter_licenses[linter.linter_name] = license
+            linter_license_md_file = get_license_md_file(linter)
+            if github_license["content"] is not None:
+                license_header = (
+                    "---\n"
+                    f"title: License info for {linter.linter_name} within MegaLinter\n"
+                    "search:\n"
+                    "  exclude: true\n"
+                    "---\n"
+                )
+                Path(linter_license_md_file).write_text(
+                    license_header + github_license["content"], encoding="utf-8"
+                )
+                logging.info(
+                    f"Copied license of {linter.linter_name} in {linter_license_md_file}"
+                )
+            elif not os.path.isfile(linter_license_md_file):
+                logging.warning(
+                    f"No license file found in {linter.linter_repo} for {linter.linter_name}"
+                )
+        # get license from descriptor
+        if (
+            license in ["", "Other"]
+            and hasattr(linter, "linter_spdx_license")
+            and linter.linter_spdx_license is not None
+        ):
+            license = linter.linter_spdx_license
+        # get license from licenses file
+        if license == "" and linter.linter_name in linter_licenses:
+            license = linter_licenses[linter.linter_name]
+        # build md_license
+        if license != "":
+            if linter_license_md_file is not None:
+                license_doc_url = f"licenses/{linter.linter_name}.md"
+                md_license = f"[{license}]({license_doc_url})"
+            else:
+                md_license = license
         # popularity
         md_popularity = "<!-- -->"
         repo = get_github_repo(linter)
@@ -5134,9 +5081,8 @@ def generate_documentation_all_linters():
         ]
         md_table_lines += [md_table_line]
 
-    if leave is True:
-        logging.warning("Error during process: Don't regenerate list of linters")
-        return
+    with open(LICENSES_FILE, "w", encoding="utf-8") as outfile:
+        json.dump(linter_licenses, outfile, indent=4, sort_keys=True)
 
     # Write referring linters in the articles page
     hearth_linters_md_str = "\n".join(hearth_linters_md)
@@ -5489,7 +5435,8 @@ def reformat_markdown_tables():
     logging.info(f"Format table results: ({process.returncode})\n" + stdout)
 
 
-def generate_json_schema_docs():
+# Runs beside the next steps, which neither change the JSON schemas nor read its output
+def start_json_schema_docs() -> subprocess.Popen:
     logging.info("Generating json schema html docs…")
     if sys.platform == "win32":
         generate_json_schema_docs_command = ["bash", "build_schemas_doc.sh"]
@@ -5499,7 +5446,7 @@ def generate_json_schema_docs():
     logging.info(
         "Running command: " + str(generate_json_schema_docs_command) + f" in cwd {cwd}"
     )
-    process = subprocess.run(
+    return subprocess.Popen(
         generate_json_schema_docs_command,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -5508,7 +5455,11 @@ def generate_json_schema_docs():
         shell=True,
         executable=None if sys.platform == "win32" else which("bash"),
     )
-    stdout = utils.clean_string(process.stdout)
+
+
+def wait_json_schema_docs(process: subprocess.Popen) -> None:
+    output, _stderr = process.communicate()
+    stdout = utils.clean_string(output)
     logging.info(
         f"Generate json schema docs results: ({process.returncode})\n" + stdout
     )
@@ -5764,6 +5715,29 @@ def build_custom_flavor(dockerfile):
         sys.exit(process.returncode)
 
 
+def run_step(step: Callable[..., Any], *args: Any) -> Any:
+    start = time.perf_counter()
+    result = step(*args)
+    duration = time.perf_counter() - start
+    name = step.__name__
+    if step.__module__ != __name__:
+        name = f"{step.__module__}.{name}"
+    STEPS_DURATIONS.append((name, duration))
+    logging.info(f"Build step {name} ended in {duration:.1f}s")
+    return result
+
+
+def log_steps_durations() -> None:
+    total = sum(duration for _name, duration in STEPS_DURATIONS)
+    lines = [
+        f"- {duration:.1f}s {name}"
+        for name, duration in sorted(STEPS_DURATIONS, key=lambda step: -step[1])
+    ]
+    logging.info(
+        f"Duration of the build steps: {total:.1f}s, slowest first\n" + "\n".join(lines)
+    )
+
+
 if __name__ == "__main__":
     logging_format = (
         "[%(levelname)s] %(message)s"
@@ -5789,51 +5763,54 @@ if __name__ == "__main__":
         build_custom_flavor(dockerfile)
     else:
         # noinspection PyTypeChecker
-        collect_linter_previews()
-        generate_json_schema_enums()
-        ensure_removed_linters_flagged_in_config_schema()
-        generate_documentation_removed_linters()
-        validate_descriptors()
-        validate_native_install()
-        validate_sarif_support()
-        validate_errors_count_support()
+        run_step(collect_linter_previews)
+        run_step(generate_json_schema_enums)
+        run_step(ensure_removed_linters_flagged_in_config_schema)
+        run_step(generate_documentation_removed_linters)
+        run_step(validate_descriptors)
+        run_step(validate_native_install)
+        run_step(validate_sarif_support)
+        run_step(validate_errors_count_support)
         if UPDATE_DEPENDENTS is True:
             if FORCE_UPDATE_DEPENDENTS is True:
                 logging.info(
                     "Dependents info refresh forced by FORCE_UPDATE_DEPENDENTS"
                 )
-                update_dependents_info()
+                run_step(update_dependents_info)
             elif dependents_info_is_fresh() is False:
-                update_dependents_info()
-        update_renovate_alpine_branch()
-        generate_all_flavors()
-        generate_linter_dockerfiles()
-        generate_linters_ci_map()
-        generate_linter_test_classes()
+                run_step(update_dependents_info)
+        run_step(update_renovate_alpine_branch)
+        run_step(generate_all_flavors)
+        run_step(generate_linter_dockerfiles)
+        run_step(generate_linters_ci_map)
+        run_step(generate_linter_test_classes)
         if UPDATE_DOC is True:
             logging.info("Running documentation generators…")
             from vendor_betterleaks_ruleset import vendor as vendor_betterleaks_ruleset
 
-            vendor_betterleaks_ruleset()
+            run_step(vendor_betterleaks_ruleset)
             # refresh_users_info() # deprecated since now we use github-dependents-info
-            generate_documentation()
-            generate_agent_skills_fix_files()
-            ensure_config_schema_root_x_metadata_for_descriptors_and_linters()
-            validate_config_schema_root_x_metadata()
-            generate_documentation_all_linters()
+            run_step(generate_documentation)
+            run_step(generate_agent_skills_fix_files)
+            run_step(ensure_config_schema_root_x_metadata_for_descriptors_and_linters)
+            run_step(validate_config_schema_root_x_metadata)
+            json_schema_docs = run_step(start_json_schema_docs)
+            run_step(generate_documentation_all_linters)
             # generate_documentation_all_users() # deprecated since now we use github-dependents-info
-            generate_mkdocs_yml()
-            generate_json_schema_docs()
-        sync_agent_plugin_manifests()
-        validate_own_megalinter_config()
-        validate_json_schemas()
-        manage_output_variables()
-        reformat_markdown_tables()
+            run_step(generate_mkdocs_yml)
+        run_step(sync_agent_plugin_manifests)
+        run_step(validate_own_megalinter_config)
+        run_step(validate_json_schemas)
+        run_step(manage_output_variables)
+        run_step(reformat_markdown_tables)
+        if UPDATE_DOC is True:
+            run_step(wait_json_schema_docs, json_schema_docs)
         from generate_runner_vars import generate as generate_runner_vars
 
-        generate_runner_vars()
+        run_step(generate_runner_vars)
         from generate_llms_txt import generate as generate_llms_txt
 
-        generate_llms_txt()
+        run_step(generate_llms_txt)
         if RELEASE is True:
-            generate_version()
+            run_step(generate_version)
+        log_steps_durations()

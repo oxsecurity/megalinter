@@ -27,6 +27,10 @@ Requires an activated Python venv. If it fails:
 
 `.automation/build.py` supports: `--doc`, `--stats`, `--dependents`, `--changelog`, `--release <version>`, `--version <version>`, `--latest`, `--custom-flavor`, `--delete-dockerfiles`, `--delete-test-classes`.
 
+## Duration
+
+The log gives the duration of each step, and ends with the list of the steps, slowest first. Read it when the build becomes slow.
+
 ## What Gets Generated
 
 From YAML descriptors, the build creates:

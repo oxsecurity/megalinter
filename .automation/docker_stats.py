@@ -3,7 +3,7 @@
 Collect Docker image download counts from all registries and update flavors-stats.json.
 
 Sources:
-  - ghcr.io  : GitHub GraphQL API (requires GITHUB_TOKEN), fallback to HTML scraping
+  - ghcr.io  : page of each package on GitHub (its API does not give the downloads)
   - Docker Hub: public REST API (legacy images that migrated from Docker Hub)
 
 Usage:
@@ -15,6 +15,7 @@ import logging
 import os
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 
 import requests
@@ -31,7 +32,6 @@ from megalinter.constants import (  # noqa: E402
     ML_DOCKER_IMAGE_LEGACY,
     ML_DOCKER_IMAGE_LEGACY_V5,
     ML_DOCKER_NAME,
-    ML_DOCKER_OWNER,
     ML_REPO_NAME,
     ML_REPO_OWNER,
 )
@@ -40,10 +40,16 @@ REPO_HOME = os.path.dirname(os.path.abspath(__file__)) + os.path.sep + ".."
 DOCKER_STATS_FILE = REPO_HOME + "/.automation/generated/flavors-stats.json"
 LINTERS_MATRIX_FILE = REPO_HOME + "/.automation/generated/linters_matrix.json"
 
-GITHUB_GRAPHQL_URL = "https://api.github.com/graphql"
 GITHUB_PACKAGES_HTML_URL = (
     f"https://github.com/{ML_REPO_OWNER}/{ML_REPO_NAME}/pkgs/container"
 )
+
+DOCKER_HUB_NAMESPACES = [
+    image.split("/", maxsplit=1)[0]
+    for image in [ML_DOCKER_IMAGE, ML_DOCKER_IMAGE_LEGACY, ML_DOCKER_IMAGE_LEGACY_V5]
+]
+# Pages of packages read at the same time on GitHub
+MAX_PARALLEL_REQUESTS = 8
 
 # Honour PYTHONHTTPSVERIFY=0 for corporate proxies that do SSL inspection.
 # requests does not read this flag on its own (only urllib does).
@@ -60,8 +66,8 @@ if not _SSL_VERIFY:
 def _retry_session() -> requests.Session:
     session = requests.Session()
     session.verify = _SSL_VERIFY
-    retry = Retry(total=3, backoff_factor=0.5, status_forcelist=[500, 502, 504])
-    adapter = HTTPAdapter(max_retries=retry)
+    retry = Retry(total=3, backoff_factor=0.5, status_forcelist=[429, 500, 502, 504])
+    adapter = HTTPAdapter(max_retries=retry, pool_maxsize=MAX_PARALLEL_REQUESTS)
     session.mount("http://", adapter)
     session.mount("https://", adapter)
     return session
@@ -94,80 +100,25 @@ def keep_one_stat_by_day(flavor_stats):
 # ---------------------------------------------------------------------------
 
 
-def fetch_ghcr_download_count(package_name: str) -> int:
-    count = _fetch_via_graphql(package_name)
-    if count:
-        return count
-    return _fetch_via_scraping(package_name)
-
-
-def _fetch_via_graphql(package_name: str) -> int:
-    github_token = os.environ.get("GITHUB_TOKEN", "")
-    if not github_token:
-        return 0
-    query = """
-query($org: String!, $name: String!) {
-  organization(login: $org) {
-    packages(packageType: CONTAINER, names: [$name], first: 1) {
-      nodes {
-        statistics { downloadsTotalCount }
-      }
-    }
-  }
-}
-"""
-    try:
-        resp = _retry_session().post(
-            GITHUB_GRAPHQL_URL,
-            json={
-                "query": query,
-                "variables": {"org": ML_DOCKER_OWNER, "name": package_name},
-            },
-            headers={
-                "Authorization": f"Bearer {github_token}",
-                "Content-Type": "application/json",
-            },
-            timeout=30,
-        )
-        data = resp.json()
-        if "errors" in data:
-            logging.debug(f"GraphQL errors for {package_name}: {data['errors']}")
-            return 0
-        nodes = (
-            data.get("data", {})
-            .get("organization", {})
-            .get("packages", {})
-            .get("nodes", [])
-        )
-        if nodes:
-            count = nodes[0].get("statistics", {}).get("downloadsTotalCount", 0)
-            if count:
-                logging.info(f"GHCR GraphQL {package_name}: {count:,}")
-            return count
-    except Exception as e:
-        logging.warning(f"GraphQL request failed for {package_name}: {e}")
-    return 0
-
-
-def _fetch_via_scraping(package_name: str) -> int:
-    url = f"{GITHUB_PACKAGES_HTML_URL}/{package_name}"
-    try:
-        resp = _retry_session().get(url, headers={"Accept": "text/html"}, timeout=30)
-        resp.raise_for_status()
-        # HTML contains:  Total downloads</span>
-        #                   <h3 title="1234567">1.2M</h3>
-        match = re.search(
-            r'Total downloads</span>\s*<h3[^>]*title="([\d,]+)"',
-            resp.text,
-        )
-        if match:
-            count = int(match.group(1).replace(",", ""))
-            logging.info(f"GHCR scrape  {package_name}: {count:,}")
-            return count
-        logging.warning(f"Download count not found in HTML for {package_name} ({url})")
-    except Exception as e:
-        logging.warning(f"Scraping failed for {package_name}: {e}")
-    return 0
+def _fetch_ghcr_download_count(
+    session: requests.Session, package_name: str
+) -> int | None:
+    resp = session.get(
+        f"{GITHUB_PACKAGES_HTML_URL}/{package_name}",
+        headers={"Accept": "text/html"},
+        timeout=30,
+    )
+    # Image not published yet
+    if resp.status_code == 404:
+        return None
+    resp.raise_for_status()
+    # HTML contains:  Total downloads</span>
+    #                   <h3 title="1234567">1.2M</h3>
+    match = re.search(
+        r'Total downloads</span>\s*<h3[^>]*title="([\d,]+)"',
+        resp.text,
+    )
+    return int(match.group(1).replace(",", "")) if match else None
 
 
 # ---------------------------------------------------------------------------
@@ -175,16 +126,30 @@ def _fetch_via_scraping(package_name: str) -> int:
 # ---------------------------------------------------------------------------
 
 
-def _fetch_dockerhub_download_count(image_url: str) -> int:
-    try:
-        resp = _retry_session().get(image_url, timeout=30)
-        data = resp.json()
-        count = data.get("pull_count", 0)
-        logging.info(f"Docker Hub {image_url}: {count}")
-        return count
-    except Exception as e:
-        logging.warning(f"Docker Hub request failed for {image_url}: {e}")
-        return 0
+# One request by image would exceed the 180 requests by minute of Docker Hub. Anonymous requests
+# can read the first 100 repositories only, so they are read from both ends of the list
+def _fetch_dockerhub_download_counts(
+    session: requests.Session, namespace: str
+) -> dict[str, int]:
+    counts = {}
+    repositories_number = 0
+    for ordering in ["name", "-name"]:
+        resp = session.get(
+            f"{DOCKER_PACKAGES_ROOT_URL}/{namespace}/",
+            params={"page_size": 100, "ordering": ordering},
+            timeout=30,
+        )
+        resp.raise_for_status()
+        page = resp.json()
+        repositories_number = page["count"]
+        for repository in page["results"]:
+            counts[f"{namespace}/{repository['name']}"] = repository["pull_count"]
+    if len(counts) < repositories_number:
+        raise ValueError(
+            f"Only {len(counts)} of the {repositories_number} repositories "
+            f"of {namespace} can be read on Docker Hub"
+        )
+    return counts
 
 
 # ---------------------------------------------------------------------------
@@ -201,62 +166,68 @@ def list_standalone_linter_ids() -> list:
     return sorted(linter_ids)
 
 
+# ghcr.io package and Docker Hub images of each key of flavors-stats.json
+def list_images_by_stat_key() -> dict[str, tuple[str, list[str]]]:
+    images = {}
+    for flavor_id in ["all", *megalinter.flavor_factory.get_all_flavors()]:
+        suffix = "" if flavor_id == "all" else f"-{flavor_id}"
+        images[flavor_id] = (
+            f"{ML_DOCKER_NAME}{suffix}",
+            [
+                f"{ML_DOCKER_IMAGE}{suffix}",
+                f"{ML_DOCKER_IMAGE_LEGACY}{suffix}",
+                f"{ML_DOCKER_IMAGE_LEGACY_V5}{suffix}",
+            ],
+        )
+    # Standalone single-linter images (megalinter-only-<linter>)
+    for linter_id in list_standalone_linter_ids():
+        images[f"only-{linter_id}"] = (
+            f"{ML_DOCKER_NAME}-only-{linter_id}",
+            [f"{ML_DOCKER_IMAGE}-only-{linter_id}"],
+        )
+    return images
+
+
 def update_docker_pulls_counter():
-    logging.info("Fetching docker pull counters on flavors images")
+    logging.info("Fetching docker pull counters on flavors and standalone images")
     total_count = 0
-    all_flavors_ids = list(megalinter.flavor_factory.get_all_flavors().keys())
-    all_flavors_ids.insert(0, "all")
+    images_by_stat_key = list_images_by_stat_key()
 
     with open(DOCKER_STATS_FILE, "r", encoding="utf-8") as f:
         docker_stats = json.load(f)
 
     now_str = datetime.now().replace(microsecond=0).isoformat()
 
-    for flavor_id in all_flavors_ids:
-        if flavor_id == "all":
-            package_name = ML_DOCKER_NAME
-            dockerhub_url = f"{DOCKER_PACKAGES_ROOT_URL}/{ML_DOCKER_IMAGE}"
-            legacy_url = f"{DOCKER_PACKAGES_ROOT_URL}/{ML_DOCKER_IMAGE_LEGACY}"
-            legacy_v5_url = f"{DOCKER_PACKAGES_ROOT_URL}/{ML_DOCKER_IMAGE_LEGACY_V5}"
-        else:
-            package_name = f"{ML_DOCKER_NAME}-{flavor_id}"
-            dockerhub_url = f"{DOCKER_PACKAGES_ROOT_URL}/{ML_DOCKER_IMAGE}-{flavor_id}"
-            legacy_url = (
-                f"{DOCKER_PACKAGES_ROOT_URL}/{ML_DOCKER_IMAGE_LEGACY}-{flavor_id}"
-            )
-            legacy_v5_url = (
-                f"{DOCKER_PACKAGES_ROOT_URL}/{ML_DOCKER_IMAGE_LEGACY_V5}-{flavor_id}"
-            )
-
-        ghcr_count = fetch_ghcr_download_count(package_name)
-        dockerhub_count = _fetch_dockerhub_download_count(dockerhub_url)
-        legacy_count = _fetch_dockerhub_download_count(legacy_url)
-        legacy_v5_count = _fetch_dockerhub_download_count(legacy_v5_url)
-        flavor_count = ghcr_count + dockerhub_count + legacy_count + legacy_v5_count
-
-        logging.info(f"- docker pulls for {flavor_id}: {flavor_count}")
-        total_count += flavor_count
-
-        flavor_stats = list(docker_stats.get(flavor_id, []))
-        flavor_stats.append([now_str, flavor_count])
-        docker_stats[flavor_id] = keep_one_stat_by_day(flavor_stats)
-
-    # Standalone single-linter images (megalinter-only-<linter>)
-    logging.info("Fetching docker pull counters on standalone linter images")
-    for linter_id in list_standalone_linter_ids():
-        package_name = f"{ML_DOCKER_NAME}-only-{linter_id}"
-        ghcr_count = fetch_ghcr_download_count(package_name)
-        dockerhub_count = _fetch_dockerhub_download_count(
-            f"{DOCKER_PACKAGES_ROOT_URL}/{ML_DOCKER_IMAGE}-only-{linter_id}"
+    with (
+        _retry_session() as session,
+        ThreadPoolExecutor(max_workers=MAX_PARALLEL_REQUESTS) as executor,
+    ):
+        dockerhub_counts = {}
+        for namespace in DOCKER_HUB_NAMESPACES:
+            dockerhub_counts |= _fetch_dockerhub_download_counts(session, namespace)
+        # An error stops the update: the previous counters are better than wrong ones
+        ghcr_counts = executor.map(
+            lambda images: _fetch_ghcr_download_count(session, images[0]),
+            images_by_stat_key.values(),
         )
-        standalone_count = ghcr_count + dockerhub_count
-
-        logging.info(f"- docker pulls for only-{linter_id}: {standalone_count}")
-        total_count += standalone_count
-
-        standalone_stats = list(docker_stats.get(f"only-{linter_id}", []))
-        standalone_stats.append([now_str, standalone_count])
-        docker_stats[f"only-{linter_id}"] = keep_one_stat_by_day(standalone_stats)
+        for (stat_key, (package_name, dockerhub_images)), ghcr_count in zip(
+            images_by_stat_key.items(), ghcr_counts, strict=True
+        ):
+            if ghcr_count is None:
+                logging.warning(f"Download count not found on GitHub: {package_name}")
+                ghcr_count = 0
+            dockerhub_count = sum(
+                dockerhub_counts.get(image, 0) for image in dockerhub_images
+            )
+            count = ghcr_count + dockerhub_count
+            logging.info(
+                f"- docker pulls for {stat_key}: {count} "
+                f"(ghcr.io: {ghcr_count}, Docker Hub: {dockerhub_count})"
+            )
+            total_count += count
+            docker_stats[stat_key] = keep_one_stat_by_day(
+                [*docker_stats.get(stat_key, []), [now_str, count]]
+            )
 
     total_count_human = number_human_format(total_count)
     logging.info(f"Total docker pulls: {total_count_human} ({total_count})")

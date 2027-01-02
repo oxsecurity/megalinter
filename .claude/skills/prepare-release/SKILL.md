@@ -196,7 +196,7 @@ The Makefile activates the venv automatically. Before running it:
 - **Set `GITHUB_TOKEN`** (Git Bash: `export GITHUB_TOKEN="$(gh auth token)"`): without it, GitHub allows 60 requests an hour, and the license pages of the new linters are not created
 - **Behind HTTPS inspection** (company proxy, antivirus), set `REQUESTS_CA_BUNDLE` to a file with the public certificates and the one of the proxy. Without it, the build only prints warnings, and skips the licenses and the download counters
 
-It takes about 12 minutes, and runs:
+It takes a few minutes (each build ends its log with the duration of its steps), and runs:
 
 - `build.sh --doc --version RELEASE_VERSION` — regenerates docs/Dockerfiles stamped with the release version.
 - `build.sh --release RELEASE_VERSION` — stages all changed files, creates commit `"Release MegaLinter RELEASE_VERSION"`, and creates a git tag `RELEASE_VERSION`.
