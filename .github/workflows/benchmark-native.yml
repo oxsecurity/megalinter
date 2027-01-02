@@ -191,18 +191,12 @@ jobs:
       PLATFORM: ${{ matrix.platform }}
       RUNNER_LABEL: ${{ matrix.os }}
     steps:
-      # The full image takes more than 10 GB once extracted
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
-          df -h /
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
