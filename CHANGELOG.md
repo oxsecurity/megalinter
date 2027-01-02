@@ -23,6 +23,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Linters enhancements
 
 - Fixes
+  - **Native mode**: a linter that **your system refuses to start** (antivirus, missing permission, damaged file) is now in error with the likely cause, and the other linters give their results ([#10371](https://github.com/oxsecurity/megalinter/issues/10371))
 
 - Reporters
 
