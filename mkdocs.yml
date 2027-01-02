@@ -5,7 +5,7 @@ repo_url: https://github.com/oxsecurity/megalinter
 edit_uri: tree/main/docs
 site_author: Nicolas Vuillamy
 # site_description-start
-site_description: One command to lint your whole repository, for you and your coding agent.MegaLinter is a free and open-source tool that lints and formats code, IaC, configuration and scripts, in your CI or on your machine. Powered by OX Security.Supports 66 languages, 22 formats, 20 tooling formats, and is ready to use out of the box as a GitHub Action or with any CI system. It is highly configurable and free for all uses.MegaLinter has native integrations with popular CI/CD tools, and is the guardrail your coding agents need, checking their changes in seconds and guiding their fixes.
+site_description: One command to lint your whole repository, for you and your coding agent.MegaLinter is a free and open-source tool, maintained since 2020, that lints and formats code, IaC, configuration and scripts, in your CI or on your machine. Powered by OX Security.Supports 66 languages, 22 formats, 20 tooling formats, and is ready to use out of the box as a GitHub Action or with any CI system. It is highly configurable and free for all uses.MegaLinter has native integrations with popular CI/CD tools, and is the guardrail your coding agents need, checking their changes in seconds and guiding their fixes.
 # site_description-end
 copyright: Copyright &copy; 2026 <a href="https://www.ox.security/?ref=megalinter" target= "_blank">OX Security</a> &amp; <a href="https://github.com/nvuillam" target="_blank">Nicolas Vuillamy</a>
 theme:

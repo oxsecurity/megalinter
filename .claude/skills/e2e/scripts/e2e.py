@@ -48,6 +48,7 @@ STANDARD = QUICK + [
     "configuration",
     "edge-cases",
     "options",
+    "security",
     "merge-requests",
     "reporters",
     "performance",
@@ -294,6 +295,12 @@ def build_jobs(scenario, state):
         platforms = {"linux": LINUX, "windows": WINDOWS, "macos": MACOS}
         return [job(f"{prefix}-docker", mode="docker")] + [
             job(f"{prefix}-native-{name}", system, mode="native")
+            for name, system in platforms.items()
+        ]
+    if scenario == "security":
+        platforms = {"linux": LINUX, "windows": WINDOWS, "macos": MACOS}
+        return [job("security-docker", free_disk=True, mode="docker")] + [
+            job(f"security-native-{name}", system, mode="native")
             for name, system in platforms.items()
         ]
     if scenario == "hooks":

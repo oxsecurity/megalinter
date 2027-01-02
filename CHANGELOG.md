@@ -30,9 +30,12 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - New in the plugins catalog: **[before-launch](https://github.com/LaunchYay/before-launch-python#readme)** finds what should not be in a page that goes live, such as a default title, `noindex`, localhost addresses or missing files (#10341)
+
 - mega-linter-runner
 
 - Agent Skills
+  - **megalinter-setup**: always asks whether to add the MegaLinter **badge** to your README on a first install with GitHub Actions, a question that was often skipped (#10373)
 
 - Dev
   - **Much faster build**: `make megalinter-build`, the automatic updates and the release build no longer repeat the same work for each linter, and send their requests in parallel ([#10377](https://github.com/oxsecurity/megalinter/issues/10377))
