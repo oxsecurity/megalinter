@@ -159,7 +159,7 @@ ARG POWERSHELL_VERSION=7.7.1
 # renovate: datasource=npm depName=@salesforce/cli
 ARG NPM_SALESFORCE_CLI_VERSION=2.162.7
 # renovate: datasource=npm depName=@salesforce/plugin-packaging
-ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.0.17
+ARG NPM_SALESFORCE_PLUGIN_PACKAGING_VERSION=3.1.1
 # renovate: datasource=npm depName=sfdx-hardis
 ARG SFDX_HARDIS_VERSION=8.32.0
 # renovate: datasource=npm depName=typescript
