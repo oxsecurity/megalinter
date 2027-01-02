@@ -266,6 +266,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     | Start of the runner                             | 1.40 s | 0.15 s |  -89% |
 
   - **Fixes**
+    - `--custom-flavor-setup` links **every linter** of the generated README to its documentation page ([#10362](https://github.com/oxsecurity/megalinter/issues/10362))
     - The exit code is now 1 when the container engine can not start with `--nodockerpull`: CI jobs passed without checking anything
     - `--no-remove-container` keeps the container ([#10146](https://github.com/oxsecurity/megalinter/issues/10146))
     - `--path` refuses a missing folder, and wrong options show a message instead of a stack trace

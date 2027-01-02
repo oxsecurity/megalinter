@@ -46,6 +46,9 @@ When you don't know what option to select, please use default values`,
     }
     const schema = await response.json();
     const linterKeys = schema.definitions.enum_linter_keys.enum || [];
+    // Documentation pages that are not named after the key of their linter
+    this.linterDocPages =
+      schema.definitions.enum_linter_keys["x-doc-pages"] || {};
 
     let defaultFlavorLabel = "MyCustomFlavor";
     let defaultSelectedLinters = [];
@@ -155,7 +158,8 @@ When you don't know what option to select, please use default values`,
     // Markdown list: no leading indent, else markdownlint MD007 fails in the generated README
     this.selectedLintersWithLinks = this.props.selectedLinters
       .map((linter) => {
-        const linterUrl = `https://megalinter.io/latest/descriptors/${linter.toLowerCase()}/`;
+        const linterPage = this.linterDocPages[linter] || linter.toLowerCase();
+        const linterUrl = `https://megalinter.io/latest/descriptors/${linterPage}/`;
         return `- [${linter}](${linterUrl})`;
       })
       .join("\n");
