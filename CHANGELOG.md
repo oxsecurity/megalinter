@@ -16,7 +16,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Every linter supports SARIF** and shows its **real number of errors**
   - **New linters** `typos` and `ty`, new **Jira reporter**, and a reworked [plugins catalog](https://megalinter.io/latest/plugins/)
   - **[Free training](https://megalinter.io/latest/training/)**: 28 hands-on labs to set MegaLinter up with your coding agent, in English, French and Spanish (#9756)
-  - **Upgrading?** Run `npx mega-linter-runner@latest --upgrade`, and read the breaking changes below
+  - **Upgrade to v11 with your coding agent**: install or update the [MegaLinter skills](https://megalinter.io/latest/coding-agents/#get-started), then ask _"Upgrade MegaLinter to v11"_ (#10179)
+    - The agent upgrades your configuration and your CI workflows, applies the **breaking changes** that concern your repository, and asks you when there is a choice to make
+    - Without an agent: run `npx mega-linter-runner@latest --upgrade`, then apply the breaking changes below yourself
 
 - Breaking changes
 
@@ -212,29 +214,60 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Agent Skills
 
-  - **megalinter-setup** now asks where MegaLinter should run (CI, your machine or both), proposes the native linters and offers git or pre-commit hooks (#9604, #9615)
-  - **megalinter-setup** can create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own tool or rules, and send the findings to the **GitHub Security tab** (#10061, #10255)
-  - **megalinter-setup** upgrades to the **latest** MegaLinter, and applies the **breaking changes** that concern your repository (#10179)
-  - **megalinter-fix** can make MegaLinter **pass today and pay the errors back later**, during setup only and never for security linters ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later)) (#9776)
-  - **megalinter-check** lints natively when `NATIVE_LINTERS` is set, re-checks fixes in one fast run, and tells you when an error threshold can go down (#9604, #9776)
-  - **megalinter-check** no longer force-pushes after a MegaLinter fix commit (#9780)
-  - The skills work with **MegaLinter 10.2.0 and every later version**. Recommended install: the **agent plugin** (with Claude Code: `claude plugin marketplace add oxsecurity/megalinter`, then `claude plugin install megalinter@megalinter`) (#9670, #10191)
+  - **All skills**
+    - They work with **MegaLinter 10.2.0 and every later version** (#10191)
+    - Recommended install: the **agent plugin**, with the skills and the sub-agents. With Claude Code: `claude plugin marketplace add oxsecurity/megalinter`, then `claude plugin install megalinter@megalinter` (#9670)
+  - **megalinter-setup**
+    - **Upgrades** to the latest MegaLinter, and applies the breaking changes that concern your repository (#10179)
+    - Asks where MegaLinter should run (CI, your machine or both), proposes the native linters, and offers git or pre-commit hooks (#9604, #9615)
+    - Can send the findings to the **GitHub Security tab** (#10255)
+    - Can create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own tool or rules (#10061)
+  - **megalinter-check**
+    - Lints **natively, without Docker**, when `NATIVE_LINTERS` is set, and checks fixes again in one fast run (#9604)
+    - Tells you when an error threshold can go down (#9776)
+    - No longer force-pushes after a MegaLinter fix commit (#9780)
+  - **megalinter-fix**
+    - Can make MegaLinter **pass today and pay the errors back later**, during setup only and never for security linters ([details](https://megalinter.io/latest/coding-agents/#accept-todays-errors-pay-them-back-later)) (#9776)
 
 - Dev
 
-  - **Descriptors** must declare how each linter is installed natively (`native_install`), counts its errors and outputs SARIF, see the [descriptor schema](https://megalinter.io/latest/json-schemas/descriptor.html) (#9499, #9600, #10165)
-  - **Linters run in threads** instead of worker processes (#9601)
-  - **Documentation** pages are edited directly in `docs/`, no longer generated from `README.md` (#9670)
-  - **Pull requests written with a coding agent** must follow `/analyze`, `/design` and `/implement`, whatever their size, see `AGENTS.md` (#10240)
-  - The **`/build` and `/help` pull request commands** are removed: run `make megalinter-build` locally instead ([#10252](https://github.com/oxsecurity/megalinter/issues/10252))
+  - **Architecture**
+    - **Native mode engine**: new `megalinter/native/` package and `megalinter` command, published on PyPI. Each descriptor declares how its linter is installed on 5 platforms (`native_install`), and generated **locks** pin every download (#9499)
+    - **Linters run in threads** instead of worker processes, and heavy optional libraries are loaded only when used (#9601)
+    - **SARIF** conversion and rendering are pure Python, so they work the same in Docker and in native mode. They replace the `sarif-fmt` Rust binary (#9586, #9857)
+    - **LLM providers** are called directly over HTTP, without LangChain nor the `llm` extra (#9497)
+    - **Docker images** hold a single Rust toolchain, and unused files are removed in the layer that creates them (#9497)
+    - **Linter descriptors** must now count errors and output SARIF. New properties cover result caches, time limits and linters able to run repository code, see the [descriptor schema](https://megalinter.io/latest/json-schemas/descriptor.html) (#9600, #10165)
+    - **Plugins audit**: generates the catalog and the page of each community plugin (#9663)
+    - **Documentation** pages are edited directly in `docs/`, no longer generated from `README.md` (#9670)
+  - **Security**
+    - **Native downloads are verified**: every file is checked against the sha256 of its lock. When a lock is generated, the publisher's attestation, signature or checksum is checked where it exists (#9499)
+    - **The repository being linted is not trusted** in native mode: its commands, plugins and sensitive settings are ignored, and linters receive only an allowlist of environment variables (#9930, #10080, #10084)
+    - **Remote configuration downloads** all go through one module that refuses internal addresses, on redirects too (#9715)
+    - **Secrets masking** uses the betterleaks 2 rules (#10082)
+    - **Vulnerabilities** are now reported [privately](https://github.com/oxsecurity/megalinter/security/advisories/new), no longer in public issues (#10299)
+  - **Contributing**
+    - **Pull requests written with a coding agent** must follow `/analyze`, `/design` and `/implement`, whatever their size. `AGENTS.md` sends every coding agent to these instructions (#10240)
+    - **Contributor skills**: new `/e2e` tests the published versions end to end, and linters only run locally on request (#10069, #10104)
+    - **Training skills** tell which labs of the free training a change affects (#9756)
 
 - CI
 
   - **No Docker image is published without a manual approval**: the alpha jobs and the final tag of the custom flavor builder had none
   - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA
-  - **Renovate** waits 14 days before proposing a new version, security fixes excepted, and no longer merges by itself (#9435, #9980, #10069)
-  - **Pull requests** test only the linter images they can affect, and no longer spend 2 minutes per job to free disk space (#9688, #9689)
-  - **Native mode** is tested and benchmarked on 5 platforms (#9499, #9508)
+  - **Security**
+    - The `megalinter` Python package is published to PyPI **without any stored token**, with an **attestation** that mega-linter-runner checks before installing it (#9499)
+    - **New versions wait 14 days** before they are proposed by Renovate or Dependabot, or locked as a dependency of a native linter. Security fixes are excepted, and Renovate no longer merges by itself (#9980, #10069, #10181)
+    - The **`/build` and `/help` pull request commands** are removed, as `/build` ran the code of the pull request with a token able to write to the repository. Run `make megalinter-build` locally instead ([#10252](https://github.com/oxsecurity/megalinter/issues/10252))
+    - **Community plugins** are audited again at each automatic update, and a pull request adding an invalid or unreachable plugin fails (#9663)
+    - MegaLinter's own workflows pass **zizmor 1.33.1** (#9705)
+  - **Builds**
+    - **Flavors** are built by platform, amd64 and arm64, and never published with a platform missing (#9858, #9885)
+    - **Docker builds** stop at the first failed tool download (#9755, #10105)
+    - **Native mode** and its git hooks are tested on 5 platforms, and compared with Docker in a benchmark (#9499, #9508)
+  - **Faster pull requests**
+    - Only the linter images that a change can affect are tested: **94% fewer jobs** on the last 30 merged pull requests. The `full-linters` label runs them all (#9688)
+    - Each Docker job starts about **2 minutes sooner**, as disk space is freed only when needed (#9689)
 
 - Linter versions upgrades (N)
   - [cfn-lint](https://github.com/aws-cloudformation/cfn-lint) from 1.58.0 to **1.59.0** on 2026-11-09

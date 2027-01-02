@@ -71,6 +71,7 @@ npx skills add oxsecurity/megalinter/skills -s '*' -y --copy
 Then just talk to your agent:
 
 - _"Setup MegaLinter on this repo"_
+- _"Upgrade MegaLinter to the latest version"_
 - _"Run MegaLinter and fix the errors"_
 - _"Why is the MegaLinter CI job failing? Fix it"_
 - _"Make MegaLinter pass without fixing everything today: accept the remaining errors"_

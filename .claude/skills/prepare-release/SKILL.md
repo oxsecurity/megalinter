@@ -115,9 +115,10 @@ This rewrites `CHANGELOG.md` in place. (For a dry run, add `--out /some/tmp/path
 2. **Merge the entries on the same subject** into one, with all their pull request numbers, and move the details to the documentation page it links
 3. **Rewrite what leads with implementation details**, so that it leads with the user benefit or the required action
 4. **Put what needs an action under `Breaking changes`**: agents upgrading a repository read only this section and `Removed linters`. Start it with what concerns the most users
-5. **Shorten `Dev` and `CI`** to what a contributor must know: about 5 entries each. Internal details stay in the pull requests
-6. **MegaLinter server**: one short line at most
-7. **Check readability**: key words in **bold**, long entries split into a short lead line and sub-bullets, an empty line before and after each table
+5. **Keep `Dev` and `CI` last, grouped by theme** (architecture, security, contributing, builds...). Users read there how MegaLinter works and how its security is enforced: keep these entries, in plain words. Remove only the internals that say nothing about it
+6. **Group `Agent Skills` by skill**, and on a major version, make the highlights invite to **upgrade with a coding agent** and the MegaLinter skills, before the `--upgrade` command
+7. **MegaLinter server**: one short line at most
+8. **Check readability**: key words in **bold**, long entries split into a short lead line and sub-bullets, an empty line before and after each table
 
 Compare the number of words with the previous releases (without the linter versions). The rewrites will appear in the Step 3 diff review: tell the user what was removed, and why.
 
