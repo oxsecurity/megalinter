@@ -18,6 +18,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **[Free training](https://megalinter.io/latest/training/)**: 28 hands-on labs to set MegaLinter up with your coding agent, in English, French and Spanish (#9756)
   - **Upgrade to v11 with your coding agent**: install or update the [MegaLinter skills](https://megalinter.io/latest/coding-agents/#get-started), then ask _"Upgrade MegaLinter to v11"_ (#10179)
     - The agent upgrades your configuration and your CI workflows, applies the **breaking changes** that concern your repository, and asks you when there is a choice to make
+    - It also offers to set up **native mode**, which stays optional
     - Without an agent: run `npx mega-linter-runner@latest --upgrade`, then apply the breaking changes below yourself
 
 - Breaking changes
@@ -218,7 +219,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - They work with **MegaLinter 10.2.0 and every later version** (#10191)
     - Recommended install: the **agent plugin**, with the skills and the sub-agents. With Claude Code: `claude plugin marketplace add oxsecurity/megalinter`, then `claude plugin install megalinter@megalinter` (#9670)
   - **megalinter-setup**
-    - **Upgrades** to the latest MegaLinter, and applies the breaking changes that concern your repository (#10179)
+    - **Upgrades** to the latest MegaLinter, applies the breaking changes that concern your repository, and offers to set up native mode if you do not use it yet (#10178, #10179)
     - Asks where MegaLinter should run (CI, your machine or both), proposes the native linters, and offers git or pre-commit hooks (#9604, #9615)
     - Can send the findings to the **GitHub Security tab** (#10255)
     - Can create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own tool or rules (#10061)

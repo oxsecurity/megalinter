@@ -39,9 +39,24 @@ curl -fsSL https://raw.githubusercontent.com/oxsecurity/megalinter/main/CHANGELO
 
 Pay attention to the `<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN` thresholds: when a version counts errors differently, a threshold that passed can fail without any new error. Compare it with the count of the first run after the upgrade, and follow "When the first run is red" in step 6 of `SKILL.md`.
 
-## 4. Upgrade native mode
+## 4. Native mode
 
-Only when the repository uses native mode:
+### The repository does not use it yet: offer it
+
+Native mode lints on the user's machine in seconds, without Docker. It is **optional**: the upgrade is complete without it. Offer it once, when all of this is true:
+
+- `.mega-linter.yml` has no `NATIVE_LINTERS`
+- the upgraded repository uses MegaLinter `v11` or later, or `beta`: v10 has no native mode
+- the user did not already accept or refuse it in this conversation
+
+Ask the user (a structured question when your platform has one):
+
+- **CI only, as today**: nothing else changes
+- **Add native mode**: a fast subset of the linters also runs on their machine, and on their commits if they want. CI keeps running every active linter
+
+If they accept, follow the "Native mode" section of `SKILL.md`, which lets them choose the linters and the hooks. Its first lint can apply fixes: offer to commit the upgrade before, so that both stay easy to review. If they refuse, or when nobody can answer (non-interactive run), do not configure it, and only say in the wrap up that they can ask for it later.
+
+### The repository already uses it: upgrade it
 
 - **`NATIVE_VERSION` in `.mega-linter.yml`**: `--upgrade` does not change it. When it is defined, replace it with the latest version of the `megalinter` package on PyPI, between quotes. Never copy the version of the npm package: a beta has another format there, and is refused.
 
