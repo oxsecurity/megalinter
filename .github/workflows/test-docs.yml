@@ -5,6 +5,7 @@ on:
       - "**/mkdocs.yml"
       - "docs/**"
       - ".automation/generate_llms_txt.py"
+      - ".claude/skills/update-articles/**"
       - ".config/python/dev/requirements.txt"
       - ".github/workflows/test-docs.yml"
   pull_request:
@@ -12,6 +13,7 @@ on:
       - "**/mkdocs.yml"
       - "docs/**"
       - ".automation/generate_llms_txt.py"
+      - ".claude/skills/update-articles/**"
       - ".config/python/dev/requirements.txt"
       - ".github/workflows/test-docs.yml"
 
@@ -36,5 +38,7 @@ jobs:
       - run: pip install --upgrade -r .config/python/dev/requirements.txt
       - name: Check that docs/llms.txt is up to date
         run: python .automation/generate_llms_txt.py --check
+      - name: Check that docs/articles.md is up to date
+        run: python .claude/skills/update-articles/articles.py render --check
       - run: cd .automation && bash build_schemas_doc.sh && cd ..
       - run: zensical build

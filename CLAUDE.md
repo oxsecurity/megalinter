@@ -192,6 +192,7 @@ Skills in `.claude/skills/` invocable by name (e.g. `/add-linter`).
 - `/fix-security-issue [CVE or description]` - Handle CVE/vulnerability reports from trivy, osv-scanner, etc.
 - `/fix-issue [issue URL or #number]` - End-to-end GitHub issue fix: gather context, follow the contribution workflow on a branch, commit under the user's git identity (no AI attribution), open a PR, and watch CI until green
 - `/e2e [quick|standard|full | scenarios | training]` - Only when called by the user: end to end tests of the published versions in a throwaway GitHub repository (features, flavors, native mode, hooks, reporters, big real project, agent plugin, sizes, durations), then issues and fix pull requests for the regressions
+- `/update-articles [URL]` - Update the page "They talk about MegaLinter": search the web for new articles and videos, check the existing ones, and generate the cards of `docs/articles.md` from `.claude/skills/update-articles/articles.json`
 - `/release [vX.Y.Z | status]` - Only when called by the user: guide a maintainer through a whole release, step by step: go / no-go, beta images, tests, release build, push, GitHub release, approvals, checks of what users download, patch version when needed. `release.py` holds the checks
 - `/prepare-release [vX.Y.Z]` - Step 2 of `/release`: bump the references to the major version, then write the release entry of CHANGELOG (prune empty sections, collapse linter versions, backfill PR numbers, rewrite for end users)
 

@@ -1,0 +1,761 @@
+[
+  {
+    "type": "article",
+    "title": "MegaLinter: Finding Secrets Before Others Do",
+    "url": "https://wesleydean.com/blog/megalinter_finds_tokens/",
+    "source": "wesleydean.com",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Wes Dean",
+        "url": "https://github.com/wesley-dean"
+      }
+    ],
+    "date": "2026-12-16",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Making MegaLinter Faster: A Four-Part Optimization Series",
+    "url": "https://wesleydean.com/blog/optimizing_megalinter/",
+    "source": "wesleydean.com",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Wes Dean",
+        "url": "https://github.com/wesley-dean"
+      }
+    ],
+    "date": "2026-11-04",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "What the Hugging Face Intrusion Teaches Us About Repository Scanning",
+    "url": "https://wesleydean.com/blog/megalinter_openai_huggingface/",
+    "source": "wesleydean.com",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Wes Dean",
+        "url": "https://github.com/wesley-dean"
+      }
+    ],
+    "date": "2026-08-05",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Beyond the Built In Flavours: Customising MegaLinter for Your Needs",
+    "url": "https://medium.com/@thorsten.foltz/beyond-the-built-in-flavours-customising-megalinter-for-your-needs-edeac716a19f",
+    "source": "Medium",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Thorsten Foltz",
+        "url": "https://www.linkedin.com/in/thorstenfoltz/"
+      }
+    ],
+    "date": "2026-05-31",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter Plugins",
+    "url": "https://wesleydean.com/blog/megalinter_plugins/",
+    "source": "wesleydean.com",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Wes Dean",
+        "url": "https://github.com/wesley-dean"
+      }
+    ],
+    "date": "2026-05-01",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Looking for the best CI/CD Pipeline Linting Tool? Try MegaLinter!",
+    "url": "https://medium.com/@SeasonedDeveloper/looking-for-the-best-ci-cd-pipeline-linting-tool-try-megalinter-d89c9eba850d",
+    "source": "Medium",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Seasoned Developer",
+        "url": "https://medium.com/@SeasonedDeveloper"
+      }
+    ],
+    "date": "2025-11-05",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Integrating MegaLinter to Automate Linting Across Multiple Codebases. A Technical Description.",
+    "url": "https://medium.com/datamindedbe/integrating-megalinter-to-automate-linting-across-multiple-codebases-a-technical-description-a200bb235b71",
+    "source": "Data Minded",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Thorsten Foltz",
+        "url": "https://www.linkedin.com/in/thorstenfoltz/"
+      }
+    ],
+    "date": "2025-04-09",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter Performance Tuning for Maximum Efficiency",
+    "url": "https://flexion.us/blog/megalinter-performance-tuning/",
+    "source": "Flexion",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Wes Dean",
+        "url": "https://github.com/wesley-dean"
+      }
+    ],
+    "date": "2024-11-13",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "10 MegaLinter Tips and Tricks Unlock its Full Potential",
+    "url": "https://flexion.us/blog/megalinter-tips-and-tricks/",
+    "source": "Flexion",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Wes Dean",
+        "url": "https://github.com/wesley-dean"
+      }
+    ],
+    "date": "2024-11-05",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "How to get started with Megalinter: A step-by-step guide",
+    "url": "https://flexion.us/blog/megalinter-step-by-step-guide/",
+    "source": "Flexion",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Wes Dean",
+        "url": "https://github.com/wesley-dean"
+      }
+    ],
+    "date": "2024-10-25",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Optimize your code with Megalinter",
+    "url": "https://devops.dina.ch/optimize-your-code-with-megalinter",
+    "source": "DINA DevOps blog",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Christophe Perroud"
+      }
+    ],
+    "date": "2024-10-15",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "30 Seconds to Setup MegaLinter: Your Go-To Tool for Automated Code Quality and IaC Security",
+    "url": "https://blog.stackademic.com/30-seconds-to-setup-megalinter-your-go-to-tool-for-automated-code-quality-and-iac-security-969d90a5a99c",
+    "source": "Stackademic",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Peng Cao",
+        "url": "https://www.linkedin.com/in/peng-cao-83b6a2103/"
+      }
+    ],
+    "date": "2024-09-04",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Introducing MegaLinter: Streamlining Code Quality Checks Across Multiple Languages",
+    "url": "https://cloudtuned.dev/introducing-megalinter-streamlining-code-quality-checks-across-multiple-languages",
+    "source": "Cloud Tuned",
+    "language": "en",
+    "authors": [],
+    "date": "2024-06-29",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Infrastructure as Code GitHub Codespace Template",
+    "url": "https://luke.geek.nz/azure/iac-github-codespace/",
+    "source": "luke.geek.nz",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Luke Murray",
+        "url": "https://www.linkedin.com/in/ljmurray/"
+      }
+    ],
+    "date": "2024-06-14",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "5 ways MegaLinter upped our DevSecOps game",
+    "url": "https://flexion.us/blog/5-ways-megalinter-upped-our-devsecops-game/",
+    "source": "Flexion",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Wes Dean",
+        "url": "https://github.com/wesley-dean"
+      }
+    ],
+    "date": "2024-05-30",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Megalinter: Streamline Your Development with All-in-One Linting",
+    "url": "https://medium.com/@thorsten.foltz/megalinter-streamline-your-development-with-all-in-one-linting-54aa2e52da82",
+    "source": "Medium",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Thorsten Foltz",
+        "url": "https://www.linkedin.com/in/thorstenfoltz/"
+      }
+    ],
+    "date": "2024-05-19",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "One Linter to Rule Them All",
+    "url": "https://blog.infernored.com/one-linter-to-rule-them-all/",
+    "source": "InfernoRed Technology",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Keith Fung"
+      }
+    ],
+    "date": "2024-03-18",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter with Azure DevOps",
+    "url": "https://aammir-mirza.medium.com/megalinter-with-azure-devops-e88526db7783",
+    "source": "Medium",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Aammir Mirza",
+        "url": "https://aammir-mirza.medium.com/"
+      }
+    ],
+    "date": "2024-01-01",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Achieve Code Consistency: MegaLinter Integration in Azure DevOps",
+    "url": "https://devblogs.microsoft.com/devops/achieve-code-consistency-megalinter-integration-in-azure-devops/",
+    "source": "Azure DevOps Blog",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Don Koning",
+        "url": "https://github.com/DonKoning"
+      }
+    ],
+    "date": "2023-09-27",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter in Azure DevOps",
+    "url": "https://jamescook.dev/megalinter-in-azure-devops",
+    "source": "jamescook.dev",
+    "language": "en",
+    "authors": [
+      {
+        "name": "James Cook",
+        "url": "https://www.linkedin.com/in/cookjames/"
+      }
+    ],
+    "date": "2023-09-12",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Maximize your code consistency with Megalinter",
+    "url": "https://codewithme.cloud/posts/2023/08/maximize-your-code-consistency-with-megalinter/",
+    "source": "codewithme.cloud",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Tor Ivar Asbølmo",
+        "url": "https://www.linkedin.com/in/torivara/"
+      }
+    ],
+    "date": "2023-08-27",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "The ultimate Bicep validation pipeline guide: ADO Edition",
+    "url": "https://rios.engineer/the-ultimate-bicep-validation-pipeline-guide-ado-edition/",
+    "source": "rios.engineer",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Dan Rios"
+      }
+    ],
+    "date": "2023-07-25",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "GitHub Actions - Sharing Your Secrets with Third-Party Actions",
+    "url": "https://secure-git.guide/013_Sharing-GitHub-secrets-with-third-party-actions",
+    "source": "Secure Git Guide",
+    "language": "en",
+    "authors": [],
+    "date": "2023-04-23",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Level up your Unity Packages with CI/CD",
+    "url": "https://medium.com/@RunningMattress/level-up-your-unity-packages-with-ci-cd-9498d2791211",
+    "source": "Medium",
+    "language": "en",
+    "authors": [
+      {
+        "name": "RunningMattress",
+        "url": "https://medium.com/@RunningMattress"
+      }
+    ],
+    "date": "2023-03-05",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Node.js Coding Standard Tools with MegaLinter on Gitlab CI",
+    "url": "https://javascript.plainenglish.io/node-js-coding-standard-tools-with-megalinter-on-gitlab-ci-a43b55915811",
+    "source": "JavaScript in Plain English",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Albion Bame",
+        "url": "https://www.linkedin.com/in/albion-bame/"
+      }
+    ],
+    "date": "2022-09-05",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "How to apply security at the source using GitOps",
+    "url": "https://dev.to/minwi/how-to-apply-security-at-the-source-using-gitops-21bk",
+    "source": "DEV Community",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Edu Mínguez",
+        "url": "https://dev.to/minwi"
+      }
+    ],
+    "date": "2022-07-27",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter sells his soul and joins OX Security",
+    "url": "https://nicolas.vuillamy.fr/megalinter-sells-his-soul-and-joins-ox-security-2a91a0027628",
+    "source": "nicolas.vuillamy.fr",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Nicolas Vuillamy",
+        "url": "https://nvuillam.github.io"
+      }
+    ],
+    "date": "2022-07-10",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Talk about the Kotlin plugins Kover, Ktlint and Detekt. Made for the AmsterdamJUG meetup.",
+    "url": "https://www.slideshare.net/slideshow/pluginandplayv4amsterdamjugpptx-251796070/251796070",
+    "source": "SlideShare",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Simone de Gijt",
+        "url": "https://github.com/SimonedeGijt"
+      }
+    ],
+    "date": "2022-05-17",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Linting - What is all the fluff about?",
+    "url": "https://rse.shef.ac.uk/blog/2022-04-19-linting/",
+    "source": "University of Sheffield",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Neil Shephard",
+        "url": "https://www.linkedin.com/in/neil-shephard-a43a83211/"
+      }
+    ],
+    "date": "2022-04-19",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter: Reduce your technical debt and secure your code base for free !",
+    "url": "https://nicolas.vuillamy.fr/improve-uniformize-and-secure-your-code-base-with-megalinter-62ebab422c1",
+    "source": "nicolas.vuillamy.fr",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Nicolas Vuillamy",
+        "url": "https://nvuillam.github.io"
+      }
+    ],
+    "date": "2022-03-20",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Linting a Jekyll Blog with Mega-Linter",
+    "url": "https://www.ayyjohn.com/posts/linting-a-jekyll-blog-with-mega-linter",
+    "source": "ayyjohn.com",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Alec Johnson",
+        "url": "https://www.linkedin.com/in/ayyjohn/"
+      }
+    ],
+    "date": "2021-03-27",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "How to linter basic things like trailing whitespaces and newlines",
+    "url": "https://nklya.medium.com/hot-to-linter-basic-things-like-trailing-whitespaces-and-newlines-7b40da8f688d",
+    "source": "Medium",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Nicolai Antiferov",
+        "url": "https://nklya.medium.com/"
+      }
+    ],
+    "date": "2021-01-18",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "8 Tools to Scan Node.js Applications for Security Vulnerability",
+    "url": "https://geekflare.com/cybersecurity/nodejs-security-scanner/",
+    "source": "Geekflare",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Rishav Kumar"
+      }
+    ],
+    "date": "",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter - Practicalli Engineering Playbook",
+    "url": "https://practical.li/engineering-playbook/tools-services/code-quality/megalinter/",
+    "source": "Practicalli",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Practicalli Johnny"
+      }
+    ],
+    "date": "",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Use the Workflows JSON schema in your IDE",
+    "url": "https://docs.cloud.google.com/workflows/docs/use-workflows-json-schema-with-ide",
+    "source": "Google Cloud",
+    "language": "en",
+    "authors": [],
+    "date": "",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter : linting multi-langages en une commande",
+    "url": "https://www.stephane-robert.info/docs/developper/autres-outils/linters/megalinter/",
+    "source": "stephane-robert.info",
+    "language": "fr",
+    "authors": [
+      {
+        "name": "Stéphane Robert",
+        "url": "https://www.linkedin.com/in/stephanerobert1/"
+      }
+    ],
+    "date": "2024-08-19",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter : un linter pour les gouverner tous",
+    "url": "https://blog.wescale.fr/megalinter-un-linter-pour-les-gouverner-tous",
+    "source": "WeScale",
+    "language": "fr",
+    "authors": [
+      {
+        "name": "Guillaume Arnaud",
+        "url": "https://www.linkedin.com/in/guillaume-arnaud/"
+      }
+    ],
+    "date": "2024-07-30",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "Mega Linter : votre meilleur ami pour un code de qualité",
+    "url": "https://www.neosoft.fr/nos-publications/blog-tech/mega-linter-votre-meilleur-ami-pour-un-code-de-qualite/",
+    "source": "Néosoft",
+    "language": "fr",
+    "authors": [
+      {
+        "name": "Thomas Sanson",
+        "url": "https://github.com/ThomasSanson"
+      }
+    ],
+    "date": "2023-03-20",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinter : votre meilleur allié pour du code clean et sécurisé !",
+    "url": "https://www.programmez.com/magazine/article/megalinter-votre-meilleur-allie-pour-du-code-clean-et-securise",
+    "source": "Programmez!",
+    "language": "fr",
+    "authors": [],
+    "date": "",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "article",
+    "title": "MegaLinterを使ってみる",
+    "url": "https://future-architect.github.io/articles/20231129a/",
+    "source": "Future",
+    "language": "ja",
+    "authors": [
+      {
+        "name": "宮永崇史",
+        "url": "https://future-architect.github.io/authors/%E5%AE%AE%E6%B0%B8%E5%B4%87%E5%8F%B2"
+      }
+    ],
+    "date": "2023-11-29",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "Qualidade e Segurança em Código com MegaLinter: automatizando análises em MAUI com GitHub Actions",
+    "url": "https://www.youtube.com/watch?v=0JGusPYE4zc",
+    "source": "Canal dotNET",
+    "language": "pt",
+    "authors": [],
+    "date": "2025-11-18",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "Meet the CTO Behind MegaLinter: Dev Productivity, Linting Strategy & Open Source Vision",
+    "url": "https://www.youtube.com/watch?v=_Qa0GN9Q1LE",
+    "source": "CodandoTV",
+    "language": "en",
+    "authors": [],
+    "date": "2025-05-21",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "Boost Code Quality with MegaLinter: Nicolas Vuillamy on Linters, Syft & Grype",
+    "url": "https://www.youtube.com/watch?v=cYuCIPpAAr4",
+    "source": "Anchore",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Alan Pope"
+      }
+    ],
+    "date": "2025-02-20",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "MegaLinter: Como Automatizar a Qualidade do Código para Todas Plataformas",
+    "url": "https://www.youtube.com/watch?v=YSdZ3atC2j4",
+    "source": "CodandoTV",
+    "language": "pt",
+    "authors": [],
+    "date": "2024-12-19",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "MegaLinter v8 with Grafana !",
+    "url": "https://www.youtube.com/watch?v=vbx-ifa1oXE",
+    "source": "Nicolas Vuillamy",
+    "language": "en",
+    "authors": [],
+    "date": "2024-08-19",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "How to: Secrets scanning",
+    "url": "https://www.youtube.com/watch?v=iBMWAk5QIfM&t=649s",
+    "source": "Hackitect's playground",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Marek Šottl",
+        "url": "https://www.linkedin.com/in/mareksottl/"
+      }
+    ],
+    "date": "2024-06-24",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "How To Use MegaLinter With Jenkins",
+    "url": "https://www.youtube.com/watch?v=KhkNf2tQ3hM",
+    "source": "CloudbeesTV",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Darin Pope",
+        "url": "https://www.linkedin.com/in/darinpope/"
+      }
+    ],
+    "date": "2024-02-13",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "MegaLinter Presentation at DevCon 20 by Programmez Magazine",
+    "url": "https://www.youtube.com/watch?v=SlKurrIsUls",
+    "source": "Nicolas Vuillamy",
+    "language": "fr",
+    "authors": [],
+    "date": "2024-01-20",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "Ortelius Architecture Meeting, with a review of MegaLinter",
+    "url": "https://www.youtube.com/watch?v=oegOSmVegiQ&t=1510s",
+    "source": "Ortelius Open Source",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Steve Taylor",
+        "url": "https://github.com/sbtaylor15"
+      }
+    ],
+    "date": "2023-04-27",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "Code quality - Ep01 - MegaLinter, one linter to rule them all",
+    "url": "https://www.youtube.com/watch?v=NauVD4z-cMA",
+    "source": "DevPro - IT made simple",
+    "language": "en",
+    "authors": [
+      {
+        "name": "Bertrand Thomas",
+        "url": "https://github.com/devpro"
+      }
+    ],
+    "date": "2023-03-22",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "How to Improving code standards with mega linter",
+    "url": "https://www.youtube.com/watch?v=3xgTU1GhRvs",
+    "source": "Chris Chinchilla",
+    "language": "en",
+    "authors": [],
+    "date": "2021-10-11",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "video",
+    "title": "DevSecOps Webinar using MegaLinter",
+    "url": "https://www.youtube.com/watch?v=hk950RUwIUA",
+    "source": "5.15 Technologies",
+    "language": "en",
+    "authors": [],
+    "date": "2021-08-12",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "website",
+    "title": "analysis-tools.dev",
+    "url": "https://analysis-tools.dev/tool/mega-linter",
+    "source": "analysis-tools.dev",
+    "language": "en",
+    "authors": [],
+    "date": "",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "website",
+    "title": "awesome-linters",
+    "url": "https://github.com/caramelomartins/awesome-linters#language-agnostic",
+    "source": "awesome-linters",
+    "language": "en",
+    "authors": [],
+    "date": "",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "website",
+    "title": "my-devops-lab.com",
+    "url": "https://www.my-devops-lab.com/tools",
+    "source": "my-devops-lab.com",
+    "language": "en",
+    "authors": [],
+    "date": "",
+    "checked": "2027-01-02"
+  },
+  {
+    "type": "website",
+    "title": "schemastore.org",
+    "url": "https://www.schemastore.org/",
+    "source": "schemastore.org",
+    "language": "en",
+    "authors": [],
+    "date": "",
+    "checked": "2027-01-02"
+  }
+]
