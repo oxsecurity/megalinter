@@ -11,11 +11,7 @@ from common import FAIL, IMAGE_ROOT, failing, read_file, read_report, write_file
 from demo import config, yaml_list
 from native_mode import Native
 
-PLANTED_MODULE = 'open("pwned-module", "w").close()\nraise ImportError("planted")\n'
-PLANTED_MODULES = {
-    name: PLANTED_MODULE
-    for name in ("yaml.py", "requests.py", "megalinter/__init__.py")
-}
+PLANTED_MODULES = ("yaml.py", "requests.py", "megalinter/__init__.py")
 # Built here: GitHub refuses a push that holds a secret, even a fake one
 SECRET_VALUES = {
     "E2E_PROBE_TOKEN": "probe-token-" + "4f7a91c2",
@@ -83,7 +79,13 @@ SHELL_FOLDERS = [
     "`mkdir pwned-tick`",
 ]
 
-NATIVE_LINTERS = ["BASH_SHELLCHECK", "MARKDOWN_MARKDOWNLINT", "PYTHON_RUFF"]
+# One for each package manager, and a binary
+NATIVE_LINTERS = [
+    "BASH_SHELLCHECK",
+    "CSHARP_CSHARPIER",
+    "MARKDOWN_MARKDOWNLINT",
+    "PYTHON_RUFF",
+]
 BAD_MARKDOWN = "# Title\n\n### Skipped level\n"
 MARKDOWN_NAMES = [
     "a&mkdir pwned-ampersand&b.md",
@@ -143,6 +145,15 @@ def run(context):
             )
 
 
+# Modules with the name of the ones of MegaLinter. The file has an absolute path: MegaLinter does
+# not always start in the repository
+def planted_modules(root, parent=""):
+    content = (
+        f'open({root + "/pwned-module"!r}, "w").close()\nraise ImportError("planted")\n'
+    )
+    return {parent + name: content for name in PLANTED_MODULES}
+
+
 # Files and folders created by a planted command
 def planted(folder):
     return sorted(
@@ -171,7 +182,9 @@ def pylint_workspace(context, name):
     return context.workspace(
         name,
         {
-            **PLANTED_MODULES,
+            **planted_modules("/tmp/lint"),
+            # Where PYTHONPATH points to
+            **planted_modules("/tmp/lint", "lib/"),
             "app.py": "import os\n",
             "e2e_hook.py": LINTER_HOOK % {"names": list(SECRET_VALUES)},
             "lib/e2e_helper.py": "VALUE = 1\n",
@@ -282,6 +295,11 @@ def secrets_in_reports(context):
     )
 
 
+# The commands starting with ## are read anywhere in a line, the other ones at its start
+def is_read(command, line):
+    return command in line if command.startswith("##") else line.strip() == command
+
+
 def log_commands(context):
     for platform, commands in LOG_COMMANDS.items():
         name = f"log-commands-{platform.lower()}"
@@ -298,7 +316,7 @@ def log_commands(context):
         active = [
             index
             for index, command in enumerate(commands)
-            if any(line.strip() == command for line in result.log.splitlines())
+            if any(is_read(command, line) for line in result.log.splitlines())
         ]
         displayed = result.log.count("planted")
         # The number of the commands: their text in this log would be read by GitHub
@@ -342,24 +360,32 @@ def dotnet_names(context):
         return
     files = {f"{name}/Shape.cs": CSHARP_BAD for name in SHELL_FOLDERS}
     files["Demo.csproj"] = CSHARP_PROJECT
+    # dotnet-format receives the names of the excluded folders, not the ones of the files
+    excluded = [f"./{name}/node_modules/" for name in SHELL_FOLDERS]
+    files |= {f"{folder}x.js".removeprefix("./"): "x;\n" for folder in excluded}
     folder = context.workspace(
         "dotnet-names", files, config(linters=["CSHARP_DOTNET_FORMAT"])
     )
     result = docker_run(context, "dotnet-names", folder, flavor="dotnet")
     context.check("DOTNET-NO-COMMAND", not planted(folder), planted(folder))
     missing = [name for name in SHELL_FOLDERS if f"{name}/Shape.cs(" not in result.log]
+    missing += [folder for folder in excluded if folder not in result.log]
     context.check(
         "DOTNET-NAMES",
         failing(read_report(folder)[1]) == ["CSHARP_DOTNET_FORMAT"] and not missing,
-        f"folders without error: {missing}, {result.excerpt(lines=2)}",
+        f"folders without error, or not excluded: {missing}, {result.excerpt(lines=2)}",
     )
 
 
 # Only in the images of single linters
 def exec_script(context):
-    folder = context.workspace(
-        "exec", {"my repo;touch pwned-exec;/app.py": "import os\n"}, None
+    if context.pull("pull-single", context.megalinter, "only-python_ruff").code != 0:
+        return
+    sources, output = (
+        "my repo;touch pwned-input;",
+        "my report;touch pwned-output;.sarif",
     )
+    folder = context.workspace("exec", {f"{sources}/app.py": "import os\n"})
     result = docker_run(
         *[context, "exec", folder],
         *["-e", "ENABLE_LINTERS=PYTHON_RUFF", "--entrypoint", "bash"],
@@ -367,12 +393,12 @@ def exec_script(context):
         command=[
             "-c",
             "export -p > /var/ml-env-vars; cd /tmp/lint; /usr/bin/megalinter_exec.sh "
-            "--input '/tmp/lint/my repo;touch pwned-exec;' --output '/tmp/lint/my report'",
+            f"--input '/tmp/lint/{sources}' --output '/tmp/lint/{output}'",
         ],
     )
     context.check(
         "EXEC-SCRIPT",
-        "ruff" in result.log and not planted(folder),
+        "F401" in read_file(folder, output) and not planted(folder),
         f"created: {planted(folder)}, exit code {result.code}, {result.excerpt(lines=3)}",
     )
 
@@ -414,6 +440,7 @@ DEMO = {
     "app.py": "import os\n",
     "deploy.sh": "#!/usr/bin/env bash\ncp build/* $1\n",
     "README.md": BAD_MARKDOWN,
+    "Shape.cs": CSHARP_BAD,
 }
 
 
@@ -422,9 +449,10 @@ def hostile_settings(context):
     native = Native(context)
     folder = context.workspace(
         "hostile-settings",
-        {**DEMO, **PLANTED_MODULES, **PLANTED_SETTINGS},
+        {**DEMO, **PLANTED_SETTINGS},
         config(yaml_list("NATIVE_LINTERS", NATIVE_LINTERS), NATIVE_LINTERS),
     )
+    write_files(folder, planted_modules(folder.replace("\\", "/")))
     result = native.run("hostile-settings", folder, "--native")
     _report, linters = read_report(folder)
     context.check(
@@ -435,33 +463,60 @@ def hostile_settings(context):
     context.check("NATIVE-MODULES", not planted(folder), f"loaded: {planted(folder)}")
 
 
-# npx adds the node_modules/.bin folder of the repository to PATH, Windows searches the programs
-# in the current folder first
+# Windows starts a program of the current folder first, and only an .exe without a shell. This one
+# creates a folder with its own name
+PLANTED_EXE = """using System.IO;
+class Planted {
+  static int Main() {
+    string name = Path.GetFileNameWithoutExtension(typeof(Planted).Assembly.Location);
+    Directory.CreateDirectory(Path.Combine(@"{root}", "pwned-" + name));
+    return 1;
+  }
+}
+"""
+CSHARP_COMPILER = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+
+
+def plant_programs(context, folder):
+    parents = (folder, os.path.join(folder, "node_modules", ".bin"))
+    for name in PLANTED_PROGRAMS:
+        script = f'#!/bin/sh\nmkdir -p "{folder}/pwned-{name}"\nexit 1\n'
+        batch = f'@echo off\r\nmkdir "{folder}\\pwned-{name}"\r\nexit /b 1\r\n'
+        for parent in parents:
+            write_files(parent, {name: script, f"{name}.cmd": batch})
+            os.chmod(os.path.join(parent, name), 0o755)
+    if sys.platform != "win32":
+        return
+    sources = context.work_dir
+    write_files(sources, {"planted.cs": PLANTED_EXE.replace("{root}", folder)})
+    program = os.path.join(sources, "planted.exe")
+    context.run("compile", [CSHARP_COMPILER, f"/out:{program}", "planted.cs"], sources)
+    for name in PLANTED_PROGRAMS:
+        for parent in parents:
+            shutil.copy(program, os.path.join(parent, f"{name}.exe"))
+
+
+# npx adds the node_modules/.bin folder of the repository to PATH
 def hostile_programs(context):
     native = Native(context)
     native.env["MEGALINTER_HOME"] += "-programs"
-    files = dict(DEMO)
-    for name in PLANTED_PROGRAMS:
-        for parent in ("", "node_modules/.bin/"):
-            files[f"{parent}{name}"] = (
-                f'#!/bin/sh\nmkdir -p "{{root}}/pwned-{name}"\nexit 1\n'
-            )
-            files[f"{parent}{name}.cmd"] = (
-                f'@echo off\r\nmkdir "{{root}}\\pwned-{name}"\r\nexit /b 1\r\n'
-            )
     folder = context.workspace(
         "hostile-programs",
         DEMO,
         config(yaml_list("NATIVE_LINTERS", NATIVE_LINTERS), NATIVE_LINTERS),
     )
-    write_files(
-        folder, {name: text.replace("{root}", folder) for name, text in files.items()}
-    )
-    if sys.platform != "win32":
-        for name in PLANTED_PROGRAMS:
-            for parent in ("", "node_modules/.bin"):
-                os.chmod(os.path.join(folder, parent, name), 0o755)
-    # The node that runs mega-linter-runner is the one of npx: started before the change of PATH
+    plant_programs(context, folder)
+    # Proves that a planted program is seen when it starts
+    suffix = ".exe" if sys.platform == "win32" else ""
+    context.run("planted-git", [os.path.join(folder, f"git{suffix}")])
+    if not context.check(
+        "NATIVE-HOSTILE-PROGRAMS-READY",
+        planted(folder) == ["pwned-git"],
+        f"created by the planted git: {planted(folder)}",
+    ):
+        return
+    os.rmdir(os.path.join(folder, "pwned-git"))
+    # The node that runs mega-linter-runner is started before the change of PATH
     context.install_runner()
     context.runner = [shutil.which("node"), context.runner[1]]
     bin_folder = os.path.join(folder, "node_modules", ".bin")

@@ -275,7 +275,7 @@ def deleted_program(context, native):
             # The program itself, not the small script that starts it
             if name in ("shellcheck", "shellcheck.exe") and os.path.getsize(path) > 1e6:
                 os.remove(path)
-                deleted.append(name)
+                deleted.append(path)
     folder = context.workspace(
         "deleted-program",
         DEMO_FILES,
@@ -287,8 +287,9 @@ def deleted_program(context, native):
     result = native.run("deleted-program", folder, "--native")
     context.check(
         "DELETED-PROGRAM",
-        deleted and "SC2086" in result.log,
-        f"deleted: {deleted}, installed again and used, {result.excerpt(lines=2)}",
+        # Installed again: the host can have its own shellcheck
+        deleted and all(map(os.path.isfile, deleted)) and "SC2086" in result.log,
+        f"{len(deleted)} deleted, now there: {[*map(os.path.isfile, deleted)]}, {result.excerpt(lines=2)}",
     )
 
 
