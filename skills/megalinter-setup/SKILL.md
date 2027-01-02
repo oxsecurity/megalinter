@@ -248,6 +248,30 @@ Offer this to the user only if they seem interested in monitoring or already use
 2. Provision the dashboards: `npx mega-linter-runner --upload-dashboards <provider>` (idempotent, re-run anytime to refresh).
 3. Add to `.mega-linter.yml`: `API_REPORTER: true`, `API_REPORTER_PROVIDER: <provider>`, and the provider's non-secret variables (endpoints, site, region — see the documentation page of the provider). Point the user to the CI secrets to define for the auth variables (`API_REPORTER_*` tokens/keys).
 
+## 5b. README badge (optional)
+
+On install and upgrade alike, offer to show the MegaLinter status with a badge in the README of the repository. **Ask the user** (a structured question when your platform has one: **Add the badge** / **No badge**), before the pull request of step 6 so that it is part of it. Never edit the README without their yes: no answer, or a non-interactive run, means no badge.
+
+Do not ask when:
+
+- The request is neither an install nor an upgrade (a change of `.mega-linter.yml`, the native linters, the skills alone)
+- MegaLinter does not run with **GitHub Actions** (native only, or another CI system): the badge shows the status of a GitHub workflow
+- The repository has no README: do not create one for the badge
+- The README already has a MegaLinter badge: leave it as it is
+
+If the user accepts:
+
+1. Get `<OWNER>/<REPOSITORY>` from the git remote, `<BRANCH>` from the default branch, and the `name:` of the MegaLinter workflow.
+2. Add the badge next to the existing ones, in their style, otherwise on its own line under the main title:
+
+   ```markdown
+   [![MegaLinter](https://github.com/<OWNER>/<REPOSITORY>/workflows/MegaLinter/badge.svg?branch=<BRANCH>)](https://github.com/<OWNER>/<REPOSITORY>/actions?query=workflow%3AMegaLinter+branch%3A<BRANCH>)
+   ```
+
+   - When the workflow is not named `MegaLinter`, use its file name instead: `https://github.com/<OWNER>/<REPOSITORY>/actions/workflows/<FILE>/badge.svg?branch=<BRANCH>` for the image, and `https://github.com/<OWNER>/<REPOSITORY>/actions/workflows/<FILE>` for the link
+   - For a reStructuredText README, use the format of <https://megalinter.io/beta/badge/#restructuredtext>
+3. Tell the user that the badge shows the last run **on the default branch**: it has no status before the first one, and is red while this branch has errors. When the workflow does not run on pushes to this branch (no `push` trigger), say that the badge needs it, and let them decide.
+
 ## 6. Wrap up
 
 - Show the user the generated/updated files.

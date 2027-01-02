@@ -12,6 +12,8 @@ You can show the MegaLinter status with a badge in your repository README.
 
 If your main branch is named `master`, replace `main` with `master` in the URLs.
 
+With a coding agent, the `megalinter-setup` [skill](coding-agents.md) offers to add the badge for you when it installs or upgrades MegaLinter.
+
 ## Markdown
 
 - Format
