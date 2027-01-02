@@ -13,36 +13,36 @@ walked.
 
 ## Result
 
-| Lab  | Agent       | Fidelity | Status      | Findings                                                                                               |
-|:-----|:------------|:---------|:------------|:-------------------------------------------------------------------------------------------------------|
-| 1.1  |             | F1       | OK          | The tools were already installed                                                                       |
-| 1.2  | Claude Code | F3       | OK          | Standalone copy: the fork and the banner of the Actions tab were not tested                            |
-| 1.3  | Claude Code | F3       | FIXED       | The agent opened the setup pull request before its questions. Badge question asked, "No badge" works   |
-| 1.4  | Claude Code | F3       | OK          | 7 thresholds, none on a security linter                                                                |
-| 1.5  | Claude Code | F3       | OK          | Walked as written, with the skills of `main`                                                           |
-| 1.6  | Claude Code | F3, F2   | OK          | Ruleset created with the API                                                                           |
-| 2.1  | Claude Code | F3       | OK          | The case corrected by the last walk (package removed in Level 1) did not happen                        |
-| 2.2  | Claude Code | F3       | FIXED       | No scanner added anymore. The commit was never pushed, and the check passed on the list of Level 1     |
-| 2.3  | Claude Code | F3       | OK          |                                                                                                        |
-| 2.4  | Claude Code | F3       | FIXED       | **The check failed**: the heading of the README was left. The corrected prompt was not walked          |
-| 2.5  |             |          | NOT COVERED | Scope reduced by the user                                                                              |
-| 2.6  |             |          | NOT COVERED | Scope reduced by the user                                                                              |
-| 2.7  |             |          | NOT COVERED | Scope reduced by the user                                                                              |
-| 2.8  |             | F1       | NOT COVERED | Decision of the user: no repository is approved on this computer                                       |
-| 2.9  |             |          | NOT COVERED | Scope reduced by the user                                                                              |
-| 2.10 |             | F1       | NOT COVERED | No Google AI Studio key                                                                                |
-| 2.11 | Claude Code | F3       | OK          | v11 skills used. Nothing to upgrade, badge question asked, "No badge" works                            |
-| 2.12 |             |          | NOT COVERED | Scope reduced by the user                                                                              |
-| 2.13 |             |          | NOT COVERED | Scope reduced by the user                                                                              |
-| 3.1  | Claude Code | F3       | OK          | The agent left the repository untrusted                                                                |
-| 3.2  | Claude Code | F3       | OK          | The badge question was **not** asked, although the page says so                                        |
-| 3.3  |             |          | NOT COVERED | Scope reduced by the user: its last correction is still not walked again                               |
-| 3.4  |             |          | NOT COVERED | Scope reduced by the user: its last correction is still not walked again                               |
-| 3.5  |             |          | NOT COVERED | Scope reduced by the user                                                                              |
-| 3.6  |             |          | NOT COVERED | Scope reduced by the user: its last correction is still not walked again                               |
-| 3.7  |             | F1       | NOT COVERED | No Grafana Cloud account                                                                               |
-| 3.8  |             |          | NOT COVERED | Scope reduced by the user                                                                              |
-| 3.9  |             | F1       | NOT COVERED | Decision of the user: no repository is approved on this computer                                       |
+| Lab  | Agent       | Fidelity | Status      | Findings                                                                                             |
+|:-----|:------------|:---------|:------------|:-----------------------------------------------------------------------------------------------------|
+| 1.1  |             | F1       | OK          | The tools were already installed                                                                     |
+| 1.2  | Claude Code | F3       | OK          | Standalone copy: the fork and the banner of the Actions tab were not tested                          |
+| 1.3  | Claude Code | F3       | FIXED       | The agent opened the setup pull request before its questions. Badge question asked, "No badge" works |
+| 1.4  | Claude Code | F3       | OK          | 7 thresholds, none on a security linter                                                              |
+| 1.5  | Claude Code | F3       | OK          | Walked as written, with the skills of `main`                                                         |
+| 1.6  | Claude Code | F3, F2   | OK          | Ruleset created with the API                                                                         |
+| 2.1  | Claude Code | F3       | OK          | The case corrected by the last walk (package removed in Level 1) did not happen                      |
+| 2.2  | Claude Code | F3       | FIXED       | No scanner added anymore. The commit was never pushed, and the check passed on the list of Level 1   |
+| 2.3  | Claude Code | F3       | OK          |                                                                                                      |
+| 2.4  | Claude Code | F3       | FIXED       | **The check failed**: the heading of the README was left. The corrected prompt was not walked        |
+| 2.5  |             |          | NOT COVERED | Scope reduced by the user                                                                            |
+| 2.6  |             |          | NOT COVERED | Scope reduced by the user                                                                            |
+| 2.7  |             |          | NOT COVERED | Scope reduced by the user                                                                            |
+| 2.8  |             | F1       | NOT COVERED | Decision of the user: no repository is approved on this computer                                     |
+| 2.9  |             |          | NOT COVERED | Scope reduced by the user                                                                            |
+| 2.10 |             | F1       | NOT COVERED | No Google AI Studio key                                                                              |
+| 2.11 | Claude Code | F3       | OK          | v11 skills used. Nothing to upgrade, badge question asked, "No badge" works                          |
+| 2.12 |             |          | NOT COVERED | Scope reduced by the user                                                                            |
+| 2.13 |             |          | NOT COVERED | Scope reduced by the user                                                                            |
+| 3.1  | Claude Code | F3       | OK          | The agent left the repository untrusted                                                              |
+| 3.2  | Claude Code | F3       | OK          | The badge question was **not** asked, although the page says so                                      |
+| 3.3  |             |          | NOT COVERED | Scope reduced by the user: its last correction is still not walked again                             |
+| 3.4  |             |          | NOT COVERED | Scope reduced by the user: its last correction is still not walked again                             |
+| 3.5  |             |          | NOT COVERED | Scope reduced by the user                                                                            |
+| 3.6  |             |          | NOT COVERED | Scope reduced by the user: its last correction is still not walked again                             |
+| 3.7  |             | F1       | NOT COVERED | No Grafana Cloud account                                                                             |
+| 3.8  |             |          | NOT COVERED | Scope reduced by the user                                                                            |
+| 3.9  |             | F1       | NOT COVERED | Decision of the user: no repository is approved on this computer                                     |
 
 The checks of the walked labs pass, except Lab 2.4. The claim link of Level 1 was produced, and no claim was sent.
 
@@ -51,11 +51,11 @@ ones of the branch, in a commit of its own.
 
 ## The upgrade, as users will do it
 
-| Repository                                       | Skills                    | Result                                                                                 |
-|:-------------------------------------------------|:--------------------------|:---------------------------------------------------------------------------------------|
-| Patchwork, on the beta (Lab 2.11)                | Committed in the sources  | Nothing to upgrade. Badge offered. Native mode not offered: it is already on           |
-| CLI, on the beta, without `NATIVE_LINTERS`       | Plugin                    | Nothing to upgrade. Native mode and badge offered, nothing configured without a yes    |
-| A small repository with the official v10 setup   | Plugin                    | Upgraded to the beta, native mode added, no badge. Green after two accepted proposals  |
+| Repository                                     | Skills                   | Result                                                                                |
+|:-----------------------------------------------|:-------------------------|:--------------------------------------------------------------------------------------|
+| Patchwork, on the beta (Lab 2.11)              | Committed in the sources | Nothing to upgrade. Badge offered. Native mode not offered: it is already on          |
+| CLI, on the beta, without `NATIVE_LINTERS`     | Plugin                   | Nothing to upgrade. Native mode and badge offered, nothing configured without a yes   |
+| A small repository with the official v10 setup | Plugin                   | Upgraded to the beta, native mode added, no badge. Green after two accepted proposals |
 
 For the v10 repository, green with v10 before the upgrade:
 
@@ -70,22 +70,22 @@ For the v10 repository, green with v10 before the upgrade:
 
 ## The README badge question
 
-| Where                                      | Asked or offered                                     |
-|:-------------------------------------------|:-----------------------------------------------------|
-| Lab 1.3, first install                     | Yes                                                  |
-| 3 upgrades                                 | Yes, 3 times                                         |
-| Lab 3.2, first install, 3 clean copies     | **Never as a question**                              |
-| The same, with one line added in the skill | Yes, 2 times of 2                                    |
+| Where                                      | Asked or offered        |
+|:-------------------------------------------|:------------------------|
+| Lab 1.3, first install                     | Yes                     |
+| 3 upgrades                                 | Yes, 3 times            |
+| Lab 3.2, first install, 3 clean copies     | **Never as a question** |
+| The same, with one line added in the skill | Yes, 2 times of 2       |
 
 The README was never changed without a yes. The line is in a pull request of its own, to merge after v11.
 
 ## Fixed in this run
 
-| What                                                                                                                         | Pull request                                                                  | Blocks v11 |
-|:-----------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------|:-----------|
-| Native mode: a program that the system refuses to start stops the whole run ([#10371](https://github.com/oxsecurity/megalinter/issues/10371)) | [#10372](https://github.com/oxsecurity/megalinter/pull/10372)                 | No         |
-| `megalinter-setup` skill: the badge question is skipped on a first install                                                   | [#10373](https://github.com/oxsecurity/megalinter/pull/10373)                                                                      | No         |
-| Course: Labs 1.3, 2.2 and 2.4, in English, French and Spanish                                                                | [megalinter-training#29](https://github.com/oxsecurity/megalinter-training/pull/29) | No         |
+| What                                                                                                                                          | Pull request                                                                        | Blocks v11 |
+|:----------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------|:-----------|
+| Native mode: a program that the system refuses to start stops the whole run ([#10371](https://github.com/oxsecurity/megalinter/issues/10371)) | [#10372](https://github.com/oxsecurity/megalinter/pull/10372)                       | No         |
+| `megalinter-setup` skill: the badge question is skipped on a first install                                                                    | [#10373](https://github.com/oxsecurity/megalinter/pull/10373)                       | No         |
+| Course: Labs 1.3, 2.2 and 2.4, in English, French and Spanish                                                                                 | [megalinter-training#29](https://github.com/oxsecurity/megalinter-training/pull/29) | No         |
 
 None of them is merged. In this scenario: `agent-run.sh` also refuses `NATIVE_REPO_APPROVED`, and sends an answer that
 starts with `-`.
@@ -124,10 +124,10 @@ starts with `-`.
 
 ## Packages and repositories
 
-| What                    | State                                                            |
-|:------------------------|:-----------------------------------------------------------------|
-| Packages                | None published by this walk                                      |
-| 6 practice repositories | Renamed with the suffix `-old-20270102-1247` and archived        |
+| What                    | State                                                     |
+|:------------------------|:----------------------------------------------------------|
+| Packages                | None published by this walk                               |
+| 6 practice repositories | Renamed with the suffix `-old-20270102-1247` and archived |
 
 ## Left for the user
 
