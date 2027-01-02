@@ -22,6 +22,9 @@ INSTALL_TIMEOUT_SECONDS = 1800
 OUTPUT_HEAD_LINES = 10
 OUTPUT_TAIL_LINES = 30
 PYTHON_RUNTIME = "python"
+# The locked packages can have no build for the next Python version: uv would choose it, as it
+# takes the latest one. Same maximum as PYTHON_MAXIMUM in mega-linter-runner/lib/native.js
+PYTHON_MAXIMUM = "<3.15"
 # uv, then npm (Node.js error codes)
 CERTIFICATE_ERROR_REGEX = re.compile(
     "UnknownIssuer|SELF_SIGNED_CERT_IN_CHAIN"
@@ -170,7 +173,8 @@ def install_pip(ctx):
                 # pip in the venv, like Docker: mypy --install-types uses it
                 "--seed",
                 "--no-config",
-                *(["--python", constraint] if constraint else []),
+                "--python",
+                ",".join(filter(None, [constraint, PYTHON_MAXIMUM])),
             ],
             ctx.env,
             cwd=ctx.destination,

@@ -31,6 +31,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Doc
 
 - mega-linter-runner
+  - **Native mode** can be installed on computers with **Python 3.15**, or without Python: it uses Python 3.12 to 3.14, which `uv` downloads when it is missing ([#10375](https://github.com/oxsecurity/megalinter/issues/10375))
 
 - Agent Skills
 

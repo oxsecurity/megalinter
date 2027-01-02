@@ -42,6 +42,9 @@ const MOVING_RELEASES = {
   },
 };
 const LATEST_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+// The locked packages have no build for the next Python version: uv would choose it, as it takes the latest one.
+// Same maximum as PYTHON_MAXIMUM in megalinter/native/methods.py
+const PYTHON_MAXIMUM = "<3.15";
 const INSTALL_LOCK_FILE = "core-install.lock";
 const INSTALL_POLL_MS = 500;
 // Far longer than an installation, even with a slow network: an older lock was left by a
@@ -546,7 +549,13 @@ export class NativeRunner {
     const marker = path.join(venv, ".ok");
     if (!fs.existsSync(marker)) {
       fs.rmSync(venv, { recursive: true, force: true });
-      this.run_(uv, ["venv", venv, "--no-config", "--python", ">=3.10"]);
+      this.run_(uv, [
+        "venv",
+        venv,
+        "--no-config",
+        "--python",
+        `>=3.10,${PYTHON_MAXIMUM}`,
+      ]);
       this.run_(uv, [
         "pip",
         "install",
@@ -814,7 +823,13 @@ export class NativeRunner {
       wheelPath,
       lockPath,
     ]);
-    this.run_(uv, ["venv", venv, "--no-config", "--python", ">=3.12"]);
+    this.run_(uv, [
+      "venv",
+      venv,
+      "--no-config",
+      "--python",
+      `>=3.12,${PYTHON_MAXIMUM}`,
+    ]);
     const python = this.pythonOf(venv);
     this.run_(uv, [
       "pip",
