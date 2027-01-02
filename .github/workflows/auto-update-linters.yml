@@ -158,7 +158,9 @@ jobs:
         shell: bash
         env:
           FORCE_UPDATE_DEPENDENTS: ${{ github.event_name == 'workflow_dispatch' }}
-        run: docker run -e UPGRADE_LINTERS_VERSION=true -e FORCE_UPDATE_DEPENDENTS -e GITHUB_SHA=${{ github.sha }} -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} -e GITHUB_OUTPUT="${GITHUB_OUTPUT}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/home/runner/work/_temp/_runner_file_commands":"/github/file_commands" -v "${GITHUB_WORKSPACE}:/tmp/lint" oxsecurity/megalinter:auto_update_${{ github.sha }}
+        # Only the output file of this step is mounted: with the whole folder, a linter could write
+        # the environment variables and the PATH of the next steps (build.py maps the path)
+        run: docker run -e UPGRADE_LINTERS_VERSION=true -e FORCE_UPDATE_DEPENDENTS -e GITHUB_SHA=${{ github.sha }} -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} -e GITHUB_OUTPUT="${GITHUB_OUTPUT}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "${GITHUB_OUTPUT}:/github/file_commands/${GITHUB_OUTPUT##*/}" -v "${GITHUB_WORKSPACE}:/tmp/lint" oxsecurity/megalinter:auto_update_${{ github.sha }}
         timeout-minutes: 60
 
       # The plugins audit keeps the date of unchanged results: its file changes only when the

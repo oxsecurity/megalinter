@@ -199,7 +199,8 @@ jobs:
           name: linter-beta-built-digest-${{ matrix.linter }}-${{ env.PLATFORM_PAIR }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
-          retention-days: 1
+          # Jobs of this run that failed can be run again during this time
+          retention-days: 7
           # A re-run of the job replaces the digest of the previous attempt
           overwrite: true
 
@@ -357,7 +358,8 @@ jobs:
           name: linter-beta-digests-${{ matrix.linter }}-${{ env.PLATFORM_PAIR }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
-          retention-days: 1
+          # Jobs of this run that failed can be run again during this time
+          retention-days: 7
           overwrite: true
 
       # - name: Run OSV-Scanner vulnerability scanner
