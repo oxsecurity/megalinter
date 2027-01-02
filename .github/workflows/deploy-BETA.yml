@@ -105,10 +105,9 @@ jobs:
     # Set the agent to run on
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       packages: write
-      # Require writing security events to upload SARIF file to security tab
-      security-events: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     # Only run this on the main repo
     if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy') && !contains(github.event.head_commit.message, 'Release MegaLinter v')
     environment:
@@ -221,6 +220,7 @@ jobs:
       #     inputs: '{ "source-image": "${{ steps.meta-s.outputs.tags }}", "target-image": "${{ steps.meta-s-dhub.outputs.tags }}" }'
 
       - name: Build & Push Docker Image
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
@@ -268,16 +268,29 @@ jobs:
       #     workflow: mirror-docker-image.yml
       #     inputs: '{ "source-image": "${{ steps.meta-w.outputs.tags }}", "target-image": "${{ steps.meta-w-dhub.outputs.tags }}" }'
 
-      # ###############################
-      # # Run tests for code coverage #
-      # ###############################
-      # - name: Run Test Cases and code coverage
-      #   shell: bash
-      #   run: |
-      #     export CI_ENV="$(bash <(curl -s https://codecov.io/env)) -e GITHUB_ACTIONS"
-      #     echo "CI_ENV=${CI_ENV}"
-      #     docker run $CI_ENV -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER=${{ github.sha }} -e OUTPUT_DETAIL=detailed -e GITHUB_SHA=${{ github.sha }} -e GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v ${GITHUB_WORKSPACE}:/tmp/lint oxsecurity/megalinter:beta
-      #   timeout-minutes: 60
+  # Separate job: the vulnerability scanner does not run with a token that can write packages
+  scan:
+    name: Scan Docker Image - BETA
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
       # The cache of trivy-action is disabled below: it saved a 1 GB entry per
@@ -298,7 +311,7 @@ jobs:
           cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
           version: "v0.77.0"
-          image-ref: "${{ steps.meta.outputs.tags }}"
+          image-ref: "ghcr.io/${{ github.repository }}@${{ needs.build.outputs.digest }}"
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
@@ -306,8 +319,6 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
           timeout: 15m0s
-        env:
-            ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
@@ -330,7 +341,6 @@ jobs:
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
     permissions:
-      actions: write
       packages: write
     # Only run this on the main repo
     if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy') && !contains(github.event.head_commit.message, 'Release MegaLinter v')

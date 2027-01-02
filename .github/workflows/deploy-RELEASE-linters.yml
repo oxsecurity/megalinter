@@ -72,8 +72,6 @@ jobs:
     needs: get-linters-matrix
     permissions:
       packages: write
-      # Require writing security events to upload SARIF file to security tab
-      security-events: write
     environment:
       name: release
     strategy:
@@ -153,6 +151,39 @@ jobs:
       #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v10", "target-image": "docker.io/oxsecurity/megalinter-only-${{ matrix.linter }}:v10", "free-space-before": "false" }'
       #     ref: main
 
+  # Separate job: the vulnerability scanner does not run with a token that can write packages
+  scan:
+    name: Scan Docker Image - Release - Linters
+    runs-on: ubuntu-latest
+    needs:
+      - get-linters-matrix
+      - build
+    if: >-
+      (
+           !cancelled()
+        && needs.get-linters-matrix.result == 'success'
+        && needs.build.result != 'skipped'
+      )
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs) }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
       # The cache of trivy-action is disabled below: it saved a 1 GB entry per
       # pull request and per day, which evicted the Docker layer cache.
@@ -180,8 +211,6 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
           timeout: 10m0s
-        env:
-            ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5

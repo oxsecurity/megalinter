@@ -305,6 +305,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - CI
 
   - **No Docker image is published without a manual approval**: the alpha jobs and the final tag of the custom flavor builder had none
+  - **The images and the vulnerability scanner run with a read-only token** in the beta, alpha and release workflows, in jobs separate from the ones that publish, and no test container receives the Docker socket any more
+  - **Coverage and documentation workflows** no longer run a remote script nor install `mike` from a movable tag, and the disabled Docker Hub mirror accepts only MegaLinter images
   - **Release deployments** start when the GitHub release is published, also when it was first saved as a draft: they did not start in that case
   - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA
   - Remove the **`/build` and `/help` pull request commands** and their workflows, as `/build` ran the code of the pull request with a token that can write to the repository ([#10252](https://github.com/oxsecurity/megalinter/issues/10252)). Run `make megalinter-build` locally instead

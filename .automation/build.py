@@ -1034,7 +1034,8 @@ def generate_linter_dockerfiles():
 
 # Generate .automation/generated/linters_ci_map.json: the source files that impact
 # each standalone linter image, read by .automation/select_linters_matrix.py to
-# test in pull requests only the linter images that a change can affect
+# test in pull requests only the linter images that a change can affect, and the
+# variables that activate each linter, read by the workflows that test these images
 def generate_linters_ci_map():
     with open(
         f"{REPO_HOME}/.automation/generated/linters_matrix.json", encoding="utf-8"
@@ -1045,6 +1046,7 @@ def generate_linters_ci_map():
     class_files_map = {}
     test_folders_map = {}
     config_files_map = {}
+    activation_variables_map = {}
 
     def add(mapping, key, linter_key):
         mapping.setdefault(key, [])
@@ -1083,6 +1085,10 @@ def generate_linters_ci_map():
                         linter_key,
                     )
             add(test_folders_map, linter.test_folder, linter_key)
+            # The CI jobs give a secret only to the linters that it activates
+            for rule in linter.activation_rules:
+                if rule["type"] == "variable_is_set":
+                    add(activation_variables_map, linter_key, rule["variable"])
             for file_name in [linter.config_file_name, linter.ignore_file_name]:
                 if file_name is not None and file_name != "LINTER_DEFAULT":
                     add(config_files_map, file_name, linter_key)
@@ -1102,6 +1108,7 @@ def generate_linters_ci_map():
     with open(linters_ci_map_file, "w", encoding="utf-8", newline="\n") as file:
         json.dump(
             {
+                "activation_variables": sorted_map(activation_variables_map),
                 "class_files": sorted_map(class_files_map),
                 "config_files": sorted_map(config_files_map),
                 "core_subset": sorted(core_subset),
