@@ -8,7 +8,7 @@ PR_SET_DUMPABLE = 4
 
 # The linters receive an environment without the secrets, but they run as the same user as
 # MegaLinter: without this, they can read its own environment in /proc/<pid>/environ. A
-# process that is not "dumpable" can only be read with the capability SYS_PTRACE, that
+# process that is not "dumpable" can only be read with the capability SYS_PTRACE, which
 # containers do not have by default. The linters do not inherit it: execve resets it.
 # Nothing to do in native mode: the shell that starts MegaLinter has the same variables
 def protect_environment() -> None:
@@ -23,7 +23,7 @@ def protect_environment() -> None:
 
 
 # The first process of a container receives the processes left by the linters, and must
-# collect them when they end: they would remain as zombies, that a program waiting for their
+# collect them when they end: they would remain as zombies, which a program waiting for their
 # end sees as still running. Doing it here would take the exit code of the linters away from
 # subprocess, so MegaLinter goes on in a child process, and this one only waits
 def run_in_child_of_init_process() -> None:
