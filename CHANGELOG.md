@@ -33,6 +33,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - mega-linter-runner
 
 - Agent Skills
+  - **megalinter-setup**: always asks whether to add the MegaLinter **badge** to your README on a first install with GitHub Actions, a question that was often skipped (#10373)
 
 - Dev
 
