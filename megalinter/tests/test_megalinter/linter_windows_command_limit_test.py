@@ -362,15 +362,11 @@ class WindowsScriptCommandTest(unittest.TestCase):
             len(subprocess.list2cmdline(command)),
             long_command.WINDOWS_SCRIPT_COMMAND_LINE_MAX_CHARS,
         )
-        self.assertNotEqual(
-            long_command.find_route(command), long_command.ROUTE_DIRECT
-        )
+        self.assertNotEqual(long_command.find_route(command), long_command.ROUTE_DIRECT)
 
     def test_every_windows_launch_is_protected(self):
         linter = build_linter([])
-        with patch.object(
-            linter, "_run_lint_subprocess", return_value=(0, "")
-        ) as run:
+        with patch.object(linter, "_run_lint_subprocess", return_value=(0, "")) as run:
             linter.run_windows_lint_subprocess(["tool.cmd", "a&b.js"], {}, ".")
             self.assertEqual(run.call_args[0][0], '"tool.cmd" "a&b.js"')
             with (
