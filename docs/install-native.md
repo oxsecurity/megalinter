@@ -197,6 +197,7 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 - The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
 - The `megalinter` Python package is installed by `mega-linter-runner` after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.
+- `mega-linter-runner` starts Python in isolated mode, so it ignores the `PYTHONPATH` of your environment. It takes `uv` from your `PATH`, never from a `node_modules` folder, and uses the one of the analyzed repository (activated virtual environment) only when there is no other.
 
 ## Commands
 

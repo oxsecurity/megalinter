@@ -33,6 +33,7 @@ export class MegaLinterRunner {
   constructor() {
     // Injectable for tests: lets unit tests fake the container engine calls
     this.spawnSyncFn = spawnSync;
+    this.whichFn = which;
   }
 
   async run(options) {
@@ -185,8 +186,12 @@ export class MegaLinterRunner {
     this.checkPreviousVersion(release);
 
     // Check for docker installation
-    const whichPromise = which(this.containerEngine);
-    whichPromise.catch(() => {
+    try {
+      this.containerEnginePath = this.whichFn(
+        this.containerEngine,
+        options.path,
+      );
+    } catch {
       if (this.containerEngine === "podman") {
         console.error(`
   ERROR: Podman engine has not been found on your system.
@@ -203,7 +208,11 @@ export class MegaLinterRunner {
   - to run MegaLinter locally, please install docker desktop: https://www.docker.com/products/docker-desktop
   - to run docker on CI, use a base image containing docker engine`);
       }
-    });
+      return {
+        status: 1,
+        errorMsg: `${this.containerEngine} has not been found on your system`,
+      };
+    }
 
     // Get platform to use with docker pull & run
     const imagePlatform = options.platform || "linux/amd64";
@@ -219,7 +228,7 @@ export class MegaLinterRunner {
     const pinnedInspect =
       !options.image && /^v\d+\.\d+\.\d+$/.test(release)
         ? spawnSync(
-            this.containerEngine,
+            this.containerEnginePath,
             isAppleContainer
               ? ["image", "inspect", dockerImage]
               : [
@@ -266,7 +275,7 @@ export class MegaLinterRunner {
         "The next runs, it will be immediate (thanks to docker cache !)",
       );
       const spawnResPull = spawnSync(
-        this.containerEngine,
+        this.containerEnginePath,
         isAppleContainer
           ? ["image", "pull", "--platform", imagePlatform, dockerImage]
           : ["pull", "--platform", imagePlatform, dockerImage],
@@ -274,7 +283,6 @@ export class MegaLinterRunner {
           detached: false,
           stdio: "inherit",
           windowsHide: true,
-          windowsVerbatimArguments: true,
         },
       );
       // Manage case when unable to pull docker image
@@ -468,7 +476,7 @@ export class MegaLinterRunner {
       spawnOptions.killSignal = "SIGKILL";
     }
     const spawnRes = this.spawnSyncFn(
-      this.containerEngine,
+      this.containerEnginePath,
       commandArgs,
       spawnOptions,
     );
@@ -561,7 +569,7 @@ export class MegaLinterRunner {
     // exact step where the run was stuck. Apple's `container logs` has no
     // `--tail`, only `-n <n>`.
     const logsRes = this.spawnSyncFn(
-      this.containerEngine,
+      this.containerEnginePath,
       this.containerEngine === "container"
         ? ["logs", "-n", "30", containerName]
         : ["logs", "--tail", "30", containerName],
@@ -577,7 +585,7 @@ export class MegaLinterRunner {
       console.error(logsOutput);
     }
     const stopRes = this.spawnSyncFn(
-      this.containerEngine,
+      this.containerEnginePath,
       ["stop", containerName],
       { encoding: "utf8", windowsHide: true },
     );
@@ -599,7 +607,7 @@ export class MegaLinterRunner {
     // With --rm, stopping the container also removes it: the rm fallback covers
     // cases where --rm did not fire because the run was hard-killed
     const rmRes = this.spawnSyncFn(
-      this.containerEngine,
+      this.containerEnginePath,
       ["rm", "--force", containerName],
       { encoding: "utf8", windowsHide: true },
     );
