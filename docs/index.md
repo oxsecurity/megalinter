@@ -67,10 +67,11 @@ npx mega-linter-runner --install
 
 <!-- home-stats-start -->
 <div class="ml-stats" markdown="0">
+<div class="ml-stat"><strong>2020</strong><span>first release, maintained ever since</span></div>
 <div class="ml-stat"><strong>129</strong><span>linters, and your own with plugins</span></div>
 <div class="ml-stat"><strong>66</strong><span>languages, and 42 file formats</span></div>
 <div class="ml-stat"><strong>30.8M</strong><span>Docker pulls</span></div>
-<div class="ml-stat"><strong>6,598</strong><span>repositories use it</span></div>
+<div class="ml-stat"><strong>6,598</strong><span>repositories on GitHub alone</span></div>
 </div>
 <!-- home-stats-end -->
 

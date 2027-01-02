@@ -486,7 +486,7 @@
   border-radius: 1rem;
   box-shadow: 0 1rem 2.5rem rgba(6, 28, 55, 0.12);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   margin: -3.2rem auto 0;
   max-width: 61rem;
   position: relative;
