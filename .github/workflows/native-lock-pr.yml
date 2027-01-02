@@ -16,6 +16,7 @@ on:
       - "megalinter/descriptors/shared/**"
       - "megalinter/descriptors/native-runtimes.yml"
       - ".automation/native_lock.py"
+      - ".automation/native_lock_content.py"
       - ".automation/native-keys/**"
       - ".github/workflows/native-lock-pr.yml"
 

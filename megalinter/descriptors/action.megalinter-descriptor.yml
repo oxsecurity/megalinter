@@ -156,6 +156,7 @@ linters:
           archive: zip
       provenance:
         github_attestation: rhysd/actionlint
+        signer_workflow: rhysd/actionlint/.github/workflows/release.yaml
       platforms:
         - linux/amd64
         - linux/arm64

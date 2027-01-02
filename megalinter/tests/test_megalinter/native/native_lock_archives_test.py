@@ -61,7 +61,7 @@ class ArchivedRuntimeTest(unittest.TestCase):
             return script.lock_runtime(
                 "tool",
                 {"provision": self.provision},
-                argparse.Namespace(force=True),
+                argparse.Namespace(force=True, accept_changes=False, accept_weaker=[]),
                 self.folder,
             )
 
