@@ -341,6 +341,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **PyPI wheel** built with pinned and hash-checked build tools only, and compared with the commit before it is published
   - **Native locks** apply the same 14-day cooldown to the npm, pip and gem dependencies of the linters (`accept_recent` to take a security fix earlier)
   - **Native locks** can be regenerated with `force` once the vendor has moved a locked runtime to its archives (PHP on Windows)
+  - **Native locks** are verified in pull requests: their whole content is compared with the descriptors, and the changed entries with their upstream (download, hash, provenance, registries). An asset losing its build attestation is refused, unless `accept_weaker` is set
   - **Auto-Update Linters** also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly
   - Pull requests changing `plugins.yml` fail on an unreachable or invalid plugin descriptor
   - MegaLinter's own workflows pass **zizmor 1.33.1**

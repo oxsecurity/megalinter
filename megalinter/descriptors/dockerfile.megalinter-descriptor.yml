@@ -125,6 +125,7 @@ linters:
           name: hadolint.exe
       provenance:
         github_attestation: hadolint/hadolint
+        signer_workflow: hadolint/hadolint/.github/workflows/release.yml
       platforms:
         - linux/amd64
         - linux/arm64

@@ -183,6 +183,7 @@ linters:
           strip_components: 1
       provenance:
         github_attestation: golangci/golangci-lint
+        signer_workflow: golangci/golangci-lint/.github/workflows/release.yml
       platforms:
         - linux/amd64
         - linux/arm64
