@@ -71,6 +71,7 @@ npx skills add oxsecurity/megalinter/skills -s '*' -y --copy
 Then just talk to your agent:
 
 - _"Setup MegaLinter on this repo"_
+- _"Upgrade MegaLinter to the latest version"_
 - _"Run MegaLinter and fix the errors"_
 - _"Why is the MegaLinter CI job failing? Fix it"_
 - _"Make MegaLinter pass without fixing everything today: accept the remaining errors"_
@@ -80,7 +81,7 @@ Then just talk to your agent:
 | Skill                | Role                                                                                                                                                                                                                                                                |
 |:---------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **megalinter**       | Entry point: detects the repository state and orchestrates the other skills in a check → fix → re-check loop (3 iterations max)                                                                                                                                     |
-| **megalinter-setup** | Installs or upgrades MegaLinter using `npx mega-linter-runner --install` (non-interactive), then refines `.mega-linter.yml`, and offers a [badge](badge.md) for your README                                                                                         |
+| **megalinter-setup** | Installs or upgrades MegaLinter using `npx mega-linter-runner --install` (non-interactive), then refines `.mega-linter.yml`. Offers native mode, also during an upgrade, and a [badge](badge.md) for your README                                                    |
 | **megalinter-check** | Collects errors: watches a MegaLinter CI job (GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines) or runs MegaLinter locally: natively without Docker when `NATIVE_LINTERS` is set (seconds per run), otherwise with docker/podman                     |
 | **megalinter-fix**   | Fixes errors guided by a per-linter fix guide (one for each linter, loaded only when its linter has errors), asks you before making an exception for a false positive or pushing, and during the setup can accept today's errors as debt with per-linter thresholds |
 

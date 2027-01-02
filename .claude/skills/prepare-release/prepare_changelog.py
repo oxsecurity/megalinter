@@ -117,6 +117,17 @@ def collapse_versions(content):
     return lines
 
 
+def is_table_row(line):
+    return line.lstrip().startswith("|")
+
+
+def add_prs(line, value):
+    # "**Smaller images**:" introduces a table or a list: the number goes before the colon
+    if line.endswith(":"):
+        return line[:-1] + format_prs(value) + ":"
+    return line + format_prs(value)
+
+
 def format_prs(value):
     if isinstance(value, list):
         nums = [str(v).lstrip("#") for v in value]
@@ -176,13 +187,21 @@ def cmd_apply(args):
         else:
             released.append(header)
             for j, line in enumerate(content):
-                if line.strip() == "" or line.strip() == MARKER:
+                if line.strip() == MARKER:
+                    continue
+                if line.strip() == "":
+                    # A table is rendered only with an empty line before and after it
+                    before = content[j - 1] if j > 0 else ""
+                    after = content[j + 1] if j + 1 < len(content) else ""
+                    if is_table_row(before) or is_table_row(after):
+                        released.append("")
                     continue
                 cid = ids.get((name, j))
                 if cid is not None and str(cid) in prs:
-                    line = line + format_prs(prs[str(cid)])
+                    line = add_prs(line, prs[str(cid)])
                 released.append(line)
-        released.append("")
+        if released[-1] != "":
+            released.append("")
 
     out_lines = preamble + fresh + released + rest
     out_path = args.out or args.changelog

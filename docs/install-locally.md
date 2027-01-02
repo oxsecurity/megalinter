@@ -27,7 +27,7 @@ Note: You can also use this command line in your custom CI/CD pipelines.
 Two programs, one job each:
 
 - `mega-linter-runner` (npm, JavaScript) is the launcher you type. It also sets up your repository (`--install`, `--upgrade`).
-- `megalinter` (PyPI, Python) is the engine that lints. It runs inside the Docker image, or, in [native mode](https://megalinter.io/latest/install-native/) (beta), in a verified copy that the runner installs on your machine.
+- `megalinter` (PyPI, Python) is the engine that lints. It runs inside the Docker image, or, in [native mode](https://megalinter.io/latest/install-native/), in a verified copy that the runner installs on your machine.
 
 ```mermaid
 flowchart LR
@@ -42,7 +42,7 @@ flowchart LR
 | You need                                          | Install                                      | Node.js | Docker | uv  |
 |:--------------------------------------------------|:---------------------------------------------|:-------:|:------:|:---:|
 | Run MegaLinter in a container (default)           | nothing but the runner                       |   yes   |  yes   | no  |
-| Run MegaLinter without Docker (beta)              | the runner downloads and verifies the engine |   yes   |   no   | yes |
+| Run MegaLinter without Docker                     | the runner downloads and verifies the engine |   yes   |   no   | yes |
 | Create or upgrade `.mega-linter.yml` and CI files | nothing but the runner                       |   yes   |   no   | no  |
 
 You never need to call `megalinter` yourself: the runner translates its options into the engine's arguments and environment variables. A copy installed by hand (`uv tool install megalinter --pre`) is only a shortcut: the runner does not verify it.

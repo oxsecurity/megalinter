@@ -24,9 +24,9 @@ description: How to use phpcs (configure, ignore files, ignore errors, help & ve
 
 **Fix phpcs errors with your coding agent**
 
-Ask your agent to _"fix the phpcs errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [phpcs fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/php_phpcs.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the phpcs errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [phpcs fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/php_phpcs.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-phpcs runs [without Docker](https://megalinter.io/beta/install-native/): add `PHP_PHPCS` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+phpcs runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `PHP_PHPCS` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -45,8 +45,8 @@ phpcs runs [without Docker](https://megalinter.io/beta/install-native/): add `PH
 
 ## Configuration in MegaLinter
 
-- Enable phpcs by adding `PHP_PHPCS` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable phpcs by adding `PHP_PHPCS` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable phpcs by adding `PHP_PHPCS` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Disable phpcs by adding `PHP_PHPCS` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
 
 | Variable                               | Description                                                                                                                                                                                                                                                             | Default value                                                       |
 |----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
@@ -83,11 +83,11 @@ Use phpcs in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.0/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/11.0.0/flavors/php/)         | Optimized for PHP based projects                |        57        |
 
 ## Behind the scenes
 

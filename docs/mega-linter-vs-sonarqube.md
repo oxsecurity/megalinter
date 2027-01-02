@@ -8,7 +8,7 @@ description: A fair comparison of MegaLinter and SonarQube (analysis, quality ga
 
 [SonarQube](https://www.sonarsource.com/products/sonarqube/) is a **code quality platform** with its own analyzers, a history and quality gates. It exists as a server to host (the free Community Build and paid editions), as a cloud service, and as an IDE extension. MegaLinter runs the **linters of each language community** in your CI or on your machine, without a server. They are complementary.
 
-This page compares **SonarQube Server 2026.6**, **Community Build 26.12** and **SonarQube Cloud** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+This page compares **SonarQube Server 2026.6**, **Community Build 26.12** and **SonarQube Cloud** with **MegaLinter v11**, as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
 
 ## When to choose SonarQube
 

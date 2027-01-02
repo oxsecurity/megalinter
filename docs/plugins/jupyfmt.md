@@ -67,10 +67,10 @@ The descriptor followed by the catalog is [https://raw.githubusercontent.com/kpj
 
 ## Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `JUPYTER_JUPYFMT` to `ENABLE_LINTERS` if needed.
-- Disable jupyfmt by adding `JUPYTER_JUPYFMT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.0/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `JUPYTER_JUPYFMT` to `ENABLE_LINTERS` if needed.
+- Disable jupyfmt by adding `JUPYTER_JUPYFMT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
 
-- Enable **autofixes** by adding `JUPYTER_JUPYFMT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
+- Enable **autofixes** by adding `JUPYTER_JUPYFMT` in [APPLY_FIXES variable](https://megalinter.io/11.0.0/config-apply-fixes/)
 
 | Variable                                    | Description                                                                                                                                                                                                         | Default value      |
 |---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|

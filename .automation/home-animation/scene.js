@@ -3,10 +3,10 @@
 "use strict";
 
 const DATA = window.SCENE_DATA;
-const NATIVE_COMMAND = "npx mega-linter-runner@beta --native";
+const NATIVE_COMMAND = "npx mega-linter-runner@latest --native";
 const CAPTIONS = {
   native:
-    "<b>Native mode</b> <i>beta</i> · 7 linters in 8 seconds on your machine, no Docker",
+    "<b>Native mode</b> · 7 linters in 8 seconds on your machine, no Docker",
   pr: "<b>In your CI</b> · MegaLinter reports on the pull request",
   agent:
     "<b>Your coding agent</b> · fixes the errors, then runs MegaLinter again",
@@ -123,7 +123,7 @@ function agentFrames() {
       ...base,
       console: lines,
       side: rerun.slice(0, count),
-      sideTitle: "npx mega-linter-runner@beta --native",
+      sideTitle: "npx mega-linter-runner@latest --native",
       duration: count === rerun.length ? 2600 : 140,
     });
   }

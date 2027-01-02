@@ -1,6 +1,6 @@
 ---
 name: megalinter-setup
-description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), choose again which linters run on their machine (NATIVE_LINTERS), update MegaLinter configuration or version, change .mega-linter.yml, even one line (exclude files or folders, configure a linter, know what MegaLinter forwards to each linter), or says "install megalinter", "setup linting", "add code quality checks", "which linters should run on my machine", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a custom flavor repository, or creates a MegaLinter plugin (own linter), when the user explicitly asks for one.
+description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode), choose again which linters run on their machine (NATIVE_LINTERS), update MegaLinter configuration or version, change .mega-linter.yml, even one line (exclude files or folders, configure a linter, know what MegaLinter forwards to each linter), or says "install megalinter", "setup linting", "add code quality checks", "which linters should run on my machine", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a custom flavor repository, or creates a MegaLinter plugin (own linter), when the user explicitly asks for one.
 argument-hint: "[install|upgrade|native|custom-flavor|plugin] [flavor, e.g. python|javascript|all]"
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, WebFetch, Skill, AskUserQuestion
 user-invocable: true
@@ -25,7 +25,7 @@ Gather what you need to answer the installer's options:
 
 ## 1b. Choose where MegaLinter runs
 
-MegaLinter can run in CI (Docker, every active linter), natively on the user's machine (a fast subset of the linters, no Docker, beta), or both. Ask the user (a structured question when your platform has one), unless the request already says it:
+MegaLinter can run in CI (Docker, every active linter), natively on the user's machine (a fast subset of the linters, no Docker), or both. Ask the user (a structured question when your platform has one), unless the request already says it:
 
 | Choice                               | Commands                                 | What runs where                                                                                                    |
 |:-------------------------------------|:-----------------------------------------|:-------------------------------------------------------------------------------------------------------------------|
@@ -33,6 +33,7 @@ MegaLinter can run in CI (Docker, every active linter), natively on the user's m
 | **CI only**                          | step 2 (`--install`)                     | CI checks every active linter. Local runs use Docker                                                               |
 | **Native only** (no CI, or CI later) | "Native mode" alone, skip `--install`    | The user's machine runs the `NATIVE_LINTERS` subset. `--native-setup` creates `.mega-linter.yml` when it is absent |
 
+- **Upgrade**: do not ask this question, the repository already runs MegaLinter somewhere. Section 4 of `upgrade.md` offers to add native mode.
 - A request that only says "install MegaLinter" does not answer this question: ask it, before step 2. Only when nobody can answer (non-interactive run), do **CI only**.
 - Always run `--install` **before** `--native-setup`: the installer backs up and overwrites `.mega-linter.yml`. When adding CI to a native-only repository, re-apply `NATIVE_LINTERS` from the `.megalinter-setup.bak` file.
 - `NATIVE_LINTERS` is a subset of what CI runs: never copy the CI list into it.
@@ -105,7 +106,7 @@ Only when the user wants the findings in the **Security** tab of GitHub (code sc
 
 See <https://megalinter.io/beta/reporters/SarifReporter/>.
 
-### Native mode (beta)
+### Native mode
 
 Native mode lints on the user's machine without Docker, and a run takes seconds. Recommend it next to CI (step 1b), and propose it when the user wants fast local checks, has no container engine, or asks for pre-commit hooks. For a **native-only** setup, run this section without `--install`.
 

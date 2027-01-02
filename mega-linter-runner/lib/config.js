@@ -1,7 +1,7 @@
 import * as path from "path";
 
 // MAJOR-RELEASE-IMPACTED
-const DEFAULT_RELEASE = "v10";
+const DEFAULT_RELEASE = "v11";
 const OX_PROTOCOL = process.env.OX_PROTOCOL || "https";
 const OX_BASE_URL =
   process.env.OX_BASE_URL || `${OX_PROTOCOL}://app.ox.security`;

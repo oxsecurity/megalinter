@@ -3,7 +3,6 @@
 # with the figures of the documentation (see README.md).
 # Usage: python .automation/home-banner/render_banner.py [--browser <path to Edge or Chrome>]
 import argparse
-import json
 import logging
 import re
 import subprocess
@@ -56,15 +55,13 @@ def read_figures():
     home = (REPO_HOME / "docs" / "index.md").read_text(encoding="utf-8")
     build = (REPO_HOME / ".automation" / "build.py").read_text(encoding="utf-8")
     used_by = (REPO_HOME / "docs" / "used-by-stats.md").read_text(encoding="utf-8")
-    runner = json.loads(
-        (REPO_HOME / "mega-linter-runner" / "package.json").read_text(encoding="utf-8")
-    )
+    constants = (REPO_HOME / "megalinter" / "constants.py").read_text(encoding="utf-8")
     linters = re.search(r"\*\*(\d+) linters\*\*", home).group(1)
     # DOCKER_PULLS_BADGE of build.py, updated by docker_stats.py
     pulls = float(re.search(r"docker%20pulls-([\d.]+)M", build).group(1))
     repos = int(re.search(r"label=Used%20by&message=(\d+)", used_by).group(1))
     return {
-        "major": runner["version"].split(".")[0],
+        "major": re.search(r'DEFAULT_RELEASE = "v(\d+)"', constants).group(1),
         "linters": linters,
         # Rounded down: the banner says "29M downloads" for 29.8M pulls, "6,400+ repos" for 6454
         "pulls": int(pulls),

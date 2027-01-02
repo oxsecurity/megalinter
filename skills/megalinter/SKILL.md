@@ -9,7 +9,7 @@ license: MegaLinter by OX Security, Copyright 2026 - https://megalinter.io/
 
 # MegaLinter orchestrator
 
-You orchestrate MegaLinter on this repository. MegaLinter is a mega-linter aggregating 100+ linters, running as a Docker image (locally via `npx mega-linter-runner`), natively on the machine without Docker (`NATIVE_LINTERS`, beta), or as a CI job.
+You orchestrate MegaLinter on this repository. MegaLinter is a mega-linter aggregating 100+ linters, running as a Docker image (locally via `npx mega-linter-runner`), natively on the machine without Docker (`NATIVE_LINTERS`), or as a CI job.
 
 **Creating a plugin or a custom flavor**: when the user explicitly asks to create or maintain a MegaLinter plugin (their own linter) or a custom flavor (their own image), run the `megalinter-setup` skill, which loads the matching guide, and skip the workflow below.
 
@@ -21,7 +21,7 @@ You orchestrate MegaLinter on this repository. MegaLinter is a mega-linter aggre
 2. **Collect errors** with the `megalinter-check` skill:
    - If a MegaLinter CI job is currently running for the current branch/PR, or its **last run failed** (check with `gh run list --branch <branch> --limit 1` or the platform equivalent, however old the run is) → use its watch mode first: CI runs every active linter, a native run only the `NATIVE_LINTERS`, so the errors of the linters CI alone runs (scanners, IaC, spelling, copy-paste...) are only in the CI results. A native run comes after, for the re-check (step 4).
    - Otherwise → use its local mode:
-     - `.mega-linter.yml` lists `NATIVE_LINTERS` → **native** run (beta, linters installed on the machine, no
+     - `.mega-linter.yml` lists `NATIVE_LINTERS` → **native** run (linters installed on the machine, no
        container, seconds per run). Run it directly, without asking: it only covers the listed linters, and the
        skill reports the others as left to CI.
      - No `NATIVE_LINTERS` → Docker run (requires a container engine — docker or podman; the skill handles asking the

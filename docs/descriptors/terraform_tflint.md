@@ -40,9 +40,9 @@ The default configuration enables all supported languages and rules, which may n
 
 **Fix tflint errors with your coding agent**
 
-Ask your agent to _"fix the tflint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [tflint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tflint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the tflint errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [tflint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tflint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-tflint also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+tflint also runs [without Docker](https://megalinter.io/11.0.0/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
 
 </div>
 
@@ -60,8 +60,8 @@ tflint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 ## Configuration in MegaLinter
 
-- Enable tflint by adding `TERRAFORM_TFLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable tflint by adding `TERRAFORM_TFLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable tflint by adding `TERRAFORM_TFLINT` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Disable tflint by adding `TERRAFORM_TFLINT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
 
 | Variable                                      | Description                                                                                                                                                                                                                                                                        | Default value                                   |
 |-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -89,12 +89,12 @@ tflint also runs [without Docker](https://megalinter.io/beta/install-native/), b
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/)   | Optimized for security                          |        23        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)       | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.0/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/11.0.0/flavors/security/)   | Optimized for security                          |        23        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/11.0.0/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        |
 
 ## Behind the scenes
 

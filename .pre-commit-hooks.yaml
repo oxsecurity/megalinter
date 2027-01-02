@@ -66,12 +66,12 @@
   entry: mega-linter-runner
   language: node
   additional_dependencies:
-    - mega-linter-runner@beta
+    - mega-linter-runner@11.0.0
   require_serial: true
   args:
     - --native
     - --release
-    - beta
+    - 11.0.0
     - --fix
     - --env
     - "CLEAR_REPORT_FOLDER=true"
@@ -79,10 +79,10 @@
     - "LOG_LEVEL=warning"
     - --filesonly
   description: >
-    Native mode (beta): the linters run directly on your machine, without Docker,
+    Native mode: the linters run directly on your machine, without Docker,
     so the hook is much faster. Only the linters listed in NATIVE_LINTERS of
     .mega-linter.yml run. Install them once, with the version of the hook:
-    `npx mega-linter-runner@beta --install-linters --release beta` (it also offers
+    `npx mega-linter-runner@11.0.0 --install-linters --release 11.0.0` (it also offers
     to install the language runtimes they need), as a hook can not ask questions.
     See https://megalinter.io/latest/install-native/. Depends on Node.js and uv,
     plus Git Bash on Windows. Linter results are logged to the
@@ -96,22 +96,22 @@
   entry: mega-linter-runner
   language: node
   additional_dependencies:
-    - mega-linter-runner@beta
+    - mega-linter-runner@11.0.0
   require_serial: true
   args:
     - --native
     - --release
-    - beta
+    - 11.0.0
     - --fix
     - --env
     - "CLEAR_REPORT_FOLDER=true"
     - --env
     - "LOG_LEVEL=warning"
   description: >
-    Native mode (beta): the linters run directly on your machine, without Docker,
+    Native mode: the linters run directly on your machine, without Docker,
     so the hook is much faster. Only the linters listed in NATIVE_LINTERS of
     .mega-linter.yml run. Install them once, with the version of the hook:
-    `npx mega-linter-runner@beta --install-linters --release beta` (it also offers
+    `npx mega-linter-runner@11.0.0 --install-linters --release 11.0.0` (it also offers
     to install the language runtimes they need), as a hook can not ask questions.
     See https://megalinter.io/latest/install-native/. Depends on Node.js and uv,
     plus Git Bash on Windows. Linter results are logged to the

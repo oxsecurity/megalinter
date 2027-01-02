@@ -16,7 +16,7 @@ mega-linter:
   stage: test
   # You can override MegaLinter flavor used to have faster performances
   # More info at https://megalinter.io/latest/flavors/
-  image: ghcr.io/oxsecurity/megalinter:v10
+  image: ghcr.io/oxsecurity/megalinter:v11
   script: [ "true" ] # if script: ["true"] doesn't work, you may try ->  script: [ "/bin/bash /entrypoint.sh" ]
   variables:
     # All available variables are described in documentation

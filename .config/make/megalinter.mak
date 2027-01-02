@@ -68,5 +68,5 @@ megalinter-release: ## Generate a release commit and tag. make megalinter-releas
 		echo "RELEASE_VERSION must follow the format vX.X.X (e.g., v1.2.3)" >&2; \
 		exit 1; \
 	fi; \
-	bash build.sh --doc --version $(RELEASE_VERSION)
+	bash build.sh --doc --version $(RELEASE_VERSION) && \
 	bash build.sh --release $(RELEASE_VERSION)
