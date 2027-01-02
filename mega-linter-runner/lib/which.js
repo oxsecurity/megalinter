@@ -1,6 +1,6 @@
 // Find the executables started by the runner in PATH, never in the analyzed repository:
 // Windows searches the current folder before PATH when it is given a bare name
-import { accessSync, constants, realpathSync, statSync } from "fs";
+import { accessSync, constants, existsSync, realpathSync, statSync } from "fs";
 import * as os from "os";
 import * as path from "path";
 
@@ -48,6 +48,18 @@ function pathDirectories() {
     );
 }
 
+// The runner can be started from a subfolder of the repository, or analyze only this one
+function repositoryRoot(folder) {
+  let parent = folder;
+  while (!existsSync(path.join(parent, ".git"))) {
+    if (path.dirname(parent) === parent) {
+      return folder;
+    }
+    parent = path.dirname(parent);
+  }
+  return parent;
+}
+
 // The programs of the user are also in the home folder: run from there, it is not a repository
 function isAnalyzedRepository(folder) {
   try {
@@ -62,6 +74,7 @@ function isAnalyzedRepository(folder) {
 export function which(command, workspace = ".") {
   const repositories = [".", workspace]
     .map(realPath)
+    .flatMap((folder) => [folder, repositoryRoot(folder)])
     .filter(isAnalyzedRepository);
   let insideRepository = null;
   for (const directory of pathDirectories()) {

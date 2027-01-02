@@ -4,7 +4,7 @@ import { default as fs } from "fs";
 import * as https from "https";
 import { default as open } from "open";
 import * as path from "path";
-import { which } from "./which.js";
+import { safePathEnvironment, which } from "./which.js";
 import { asciiArtCodeTotal } from "./ascii.js";
 
 export class CodeTotalRunner {
@@ -80,7 +80,7 @@ export class CodeTotalRunner {
           detached: false,
           stdio: "inherit",
           windowsHide: true,
-          env: { ...process.env, ...platformVars },
+          env: { ...safePathEnvironment(), ...platformVars },
         },
       );
       // Manage case when unable to pull docker image
@@ -130,7 +130,7 @@ export class CodeTotalRunner {
     const spawnOptions = {
       stdio: "inherit",
       windowsHide: true,
-      env: { ...process.env, ...platformVars },
+      env: { ...safePathEnvironment(), ...platformVars },
     };
     const spawnRes = spawn(dockerCompose, commandArgs, spawnOptions);
     return spawnRes;

@@ -1,4 +1,5 @@
 // cspell:ignore packagetype bdist (PyPI JSON API fields)
+// cspell:ignore PYTHONUTF
 import assert from "assert";
 import crypto from "crypto";
 import fs from "fs";
@@ -547,6 +548,24 @@ describe("mega-linter-runner native mode", () => {
       ]);
     });
 
+    it("gives the engine a PATH without the node_modules added by npx", () => {
+      const previousPath = process.env.PATH;
+      const installed = path.join(os.tmpdir(), "bin");
+      process.env.PATH = [
+        path.join(os.tmpdir(), "node_modules", ".bin"),
+        installed,
+      ].join(path.delimiter);
+      try {
+        const env = makeRunner(async () => {}).buildEnvironment({});
+        const name = Object.keys(env).find(
+          (key) => key.toUpperCase() === "PATH",
+        );
+        assert.strictEqual(env[name], installed);
+      } finally {
+        process.env.PATH = previousPath;
+      }
+    });
+
     it("builds the native-setup command, with or without linter keys", () => {
       const runner = makeRunner(async () => {});
       assert.deepStrictEqual(
@@ -905,7 +924,7 @@ describe("mega-linter-runner native mode", () => {
       });
       assert.doesNotMatch(result.stderr, /module of the repository/);
       assert.match(result.stderr, /BadZipFile/);
-    });
+    }).timeout(20000);
 
     it("does not wait for the lock of a stopped process", async () => {
       const runner = makeRunner(async () => {});

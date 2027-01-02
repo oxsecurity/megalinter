@@ -241,7 +241,8 @@ export class NativeRunner {
   }
 
   buildEnvironment(options) {
-    const env = { ...process.env };
+    // The engine searches uv, git and the tools of the machine in PATH
+    const env = safePathEnvironment();
     if (options.fix === true) {
       env.APPLY_FIXES = "all";
     }

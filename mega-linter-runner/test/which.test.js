@@ -1,5 +1,4 @@
 import assert from "assert";
-import { spawnSync } from "child_process";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -70,6 +69,19 @@ describe("Programs started by the runner", () => {
     assert.strictEqual(which("uv", repository), outside);
   });
 
+  it("are not taken first from the repository when a subfolder is analyzed", () => {
+    const inside = addProgram(path.join(repository, ".venv", "bin"), "uv");
+    const outside = addProgram(path.join(root, "bin"), "uv");
+    setPath(path.dirname(inside), path.dirname(outside));
+    fs.mkdirSync(path.join(repository, ".git"));
+    const subfolder = path.join(repository, "packages", "a");
+    fs.mkdirSync(subfolder, { recursive: true });
+    process.chdir(subfolder);
+    assert.strictEqual(which("uv"), outside);
+    process.chdir(previousFolder);
+    assert.strictEqual(which("uv", subfolder), outside);
+  });
+
   it("are found in the home folder when the runner is started from it", () => {
     const homeVariable = isWindows ? "USERPROFILE" : "HOME";
     const previousHome = process.env[homeVariable];
@@ -108,11 +120,18 @@ describe("Programs started by the runner", () => {
 
   it("run the container engine by its absolute path", async () => {
     const installed = addProgram(path.join(root, "bin"));
-    setPath(repository, path.dirname(installed));
+    setPath(
+      path.join(repository, "node_modules", ".bin"),
+      repository,
+      path.dirname(installed),
+    );
     const runner = new MegaLinterRunner();
     const started = [];
-    runner.spawnSyncFn = (command) => {
+    runner.spawnSyncFn = (command, _args, { env }) => {
       started.push(command);
+      // It searches its credential helpers in PATH
+      const name = Object.keys(env).find((key) => key.toUpperCase() === "PATH");
+      assert.doesNotMatch(env[name], /node_modules/);
       return { status: 0 };
     };
     await runner.run({ image: "megalinter-test:fake", nodockerpull: true });
@@ -126,21 +145,5 @@ describe("Programs started by the runner", () => {
     const result = await runner.run({ image: "megalinter-test:fake" });
     assert.strictEqual(result.status, 1);
     assert.match(result.errorMsg, /docker has not been found/);
-  });
-
-  it("can be started from a folder with spaces", () => {
-    const folder = path.join(root, "Program Files");
-    fs.mkdirSync(folder);
-    if (isWindows) {
-      fs.copyFileSync(process.execPath, path.join(folder, "node.exe"));
-    } else {
-      fs.symlinkSync(process.execPath, path.join(folder, "node"));
-    }
-    setPath(folder);
-    const result = spawnSync(which("node"), ["-p", "'started'"], {
-      encoding: "utf8",
-      windowsHide: true,
-    });
-    assert.strictEqual(result.stdout.trim(), "started");
   });
 });

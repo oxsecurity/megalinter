@@ -12,7 +12,7 @@ import * as path from "path";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 import os from "os";
-import { which } from "./which.js";
+import { safePathEnvironment, which } from "./which.js";
 import { default as fs } from "fs";
 import { NativeRunner, storesAlwaysApproval } from "./native.js";
 import {
@@ -214,6 +214,9 @@ export class MegaLinterRunner {
       };
     }
 
+    // The engine searches its credential helpers and plugins in PATH
+    this.containerEngineEnv = safePathEnvironment();
+
     // Get platform to use with docker pull & run
     const imagePlatform = options.platform || "linux/amd64";
 
@@ -238,7 +241,11 @@ export class MegaLinterRunner {
                   "{{.Os}}/{{.Architecture}}",
                   dockerImage,
                 ],
-            { encoding: "utf8", windowsHide: true },
+            {
+              encoding: "utf8",
+              windowsHide: true,
+              env: this.containerEngineEnv,
+            },
           )
         : null;
     let pinnedVersionLocallyAvailable = false;
@@ -283,6 +290,7 @@ export class MegaLinterRunner {
           detached: false,
           stdio: "inherit",
           windowsHide: true,
+          env: this.containerEngineEnv,
         },
       );
       // Manage case when unable to pull docker image
@@ -465,7 +473,7 @@ export class MegaLinterRunner {
     );
     console.log(`Command: ${this.containerEngine} ${maskedArgs.join(" ")}`);
     const spawnOptions = {
-      env: Object.assign({}, process.env),
+      env: this.containerEngineEnv,
       stdio: "inherit",
       windowsHide: true,
     };
@@ -573,7 +581,7 @@ export class MegaLinterRunner {
       this.containerEngine === "container"
         ? ["logs", "-n", "30", containerName]
         : ["logs", "--tail", "30", containerName],
-      { encoding: "utf8", windowsHide: true },
+      { encoding: "utf8", windowsHide: true, env: this.containerEngineEnv },
     );
     const logsOutput = `${logsRes.stdout || ""}${logsRes.stderr || ""}`.trim();
     if (logsRes.status === 0 && logsOutput) {
@@ -587,7 +595,7 @@ export class MegaLinterRunner {
     const stopRes = this.spawnSyncFn(
       this.containerEnginePath,
       ["stop", containerName],
-      { encoding: "utf8", windowsHide: true },
+      { encoding: "utf8", windowsHide: true, env: this.containerEngineEnv },
     );
     if (!removeContainer) {
       if (stopRes.status === 0) {
@@ -609,7 +617,7 @@ export class MegaLinterRunner {
     const rmRes = this.spawnSyncFn(
       this.containerEnginePath,
       ["rm", "--force", containerName],
-      { encoding: "utf8", windowsHide: true },
+      { encoding: "utf8", windowsHide: true, env: this.containerEngineEnv },
     );
     if (stopRes.status === 0 || rmRes.status === 0) {
       console.error(
