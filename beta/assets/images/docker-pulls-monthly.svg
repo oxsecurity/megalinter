@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-label="New MegaLinter Docker image pulls per month">
 <rect width="1200" height="470" fill="#fcfcfb"/>
 <text x="70.0" y="40.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="22" font-weight="650" fill="#0b0b0b">MegaLinter Docker pulls per month</text>
-<text x="70.0" y="62.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="13" fill="#52514e">New pulls per month, all images (main + flavors + standalone), all registries and historical image names - 31.6M pulls in total</text>
+<text x="70.0" y="62.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="13" fill="#52514e">New pulls per month, all images (main + flavors + standalone), all registries and historical image names - 31.7M pulls in total</text>
 <line x1="70.0" y1="425.0" x2="1120.0" y2="425.0" stroke="#c3c2b7" stroke-width="1"/>
 <line x1="70.0" y1="342.5" x2="1120.0" y2="342.5" stroke="#e1e0d9" stroke-width="1"/>
-<text x="62.0" y="346.5" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="end">375k</text>
+<text x="62.0" y="346.5" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="end">500k</text>
 <line x1="70.0" y1="260.0" x2="1120.0" y2="260.0" stroke="#e1e0d9" stroke-width="1"/>
-<text x="62.0" y="264.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="end">750k</text>
+<text x="62.0" y="264.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="end">1.00M</text>
 <line x1="70.0" y1="177.5" x2="1120.0" y2="177.5" stroke="#e1e0d9" stroke-width="1"/>
-<text x="62.0" y="181.5" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="end">1.12M</text>
+<text x="62.0" y="181.5" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="end">1.50M</text>
 <line x1="70.0" y1="95.0" x2="1120.0" y2="95.0" stroke="#e1e0d9" stroke-width="1"/>
-<text x="62.0" y="99.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="end">1.50M</text>
-<path d="M77.1,425.0 L77.1,423.9 L91.3,422.3 L105.5,421.4 L119.7,420.4 L133.9,419.7 L148.0,419.0 L162.2,415.3 L176.4,411.3 L190.6,410.0 L204.8,408.7 L219.0,407.8 L233.2,405.6 L247.4,404.9 L261.6,404.4 L275.7,403.8 L289.9,403.0 L304.1,401.8 L318.3,400.9 L332.5,400.1 L346.7,399.5 L360.9,399.2 L375.1,398.9 L389.3,398.2 L403.4,397.4 L417.6,397.1 L431.8,396.8 L446.0,396.0 L460.2,395.1 L474.4,394.3 L488.6,393.5 L502.8,392.3 L517.0,389.4 L531.1,387.0 L545.3,386.3 L559.5,385.5 L573.7,384.7 L587.9,383.9 L602.1,382.9 L616.3,380.5 L630.5,378.6 L644.7,376.8 L658.9,375.2 L673.0,372.8 L687.2,371.1 L701.4,369.2 L715.6,367.3 L729.8,364.3 L744.0,363.6 L758.2,359.3 L772.4,357.8 L786.6,356.6 L800.7,353.2 L814.9,351.4 L829.1,349.9 L843.3,348.5 L857.5,346.7 L871.7,345.1 L885.9,341.6 L900.1,338.1 L914.3,332.9 L928.4,327.1 L942.6,324.6 L956.8,322.7 L971.0,321.1 L985.2,317.7 L999.4,314.1 L1013.6,311.9 L1027.8,309.6 L1042.0,307.0 L1056.1,305.1 L1070.3,294.4 L1084.5,254.0 L1098.7,176.4 L1112.9,176.4 L1112.9,425.0 Z" fill="#2a78d6" fill-opacity="0.10"/>
-<polyline points="77.1,423.9 91.3,422.3 105.5,421.4 119.7,420.4 133.9,419.7 148.0,419.0 162.2,415.3 176.4,411.3 190.6,410.0 204.8,408.7 219.0,407.8 233.2,405.6 247.4,404.9 261.6,404.4 275.7,403.8 289.9,403.0 304.1,401.8 318.3,400.9 332.5,400.1 346.7,399.5 360.9,399.2 375.1,398.9 389.3,398.2 403.4,397.4 417.6,397.1 431.8,396.8 446.0,396.0 460.2,395.1 474.4,394.3 488.6,393.5 502.8,392.3 517.0,389.4 531.1,387.0 545.3,386.3 559.5,385.5 573.7,384.7 587.9,383.9 602.1,382.9 616.3,380.5 630.5,378.6 644.7,376.8 658.9,375.2 673.0,372.8 687.2,371.1 701.4,369.2 715.6,367.3 729.8,364.3 744.0,363.6 758.2,359.3 772.4,357.8 786.6,356.6 800.7,353.2 814.9,351.4 829.1,349.9 843.3,348.5 857.5,346.7 871.7,345.1 885.9,341.6 900.1,338.1 914.3,332.9 928.4,327.1 942.6,324.6 956.8,322.7 971.0,321.1 985.2,317.7 999.4,314.1 1013.6,311.9 1027.8,309.6 1042.0,307.0 1056.1,305.1 1070.3,294.4 1084.5,254.0 1098.7,176.4 1112.9,176.4" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1112.9" cy="176.4" r="6" fill="#fcfcfb"/>
-<circle cx="1112.9" cy="176.4" r="4" fill="#2a78d6"/>
-<text x="1122.9" y="180.4" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" font-weight="650" fill="#0b0b0b">+1.13M</text>
-<line x1="119.7" y1="425.0" x2="119.7" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
-<text x="119.7" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2021</text>
-<line x1="289.9" y1="425.0" x2="289.9" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
-<text x="289.9" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2022</text>
-<line x1="460.2" y1="425.0" x2="460.2" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
-<text x="460.2" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2023</text>
-<line x1="630.5" y1="425.0" x2="630.5" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
-<text x="630.5" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2024</text>
-<line x1="800.7" y1="425.0" x2="800.7" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
-<text x="800.7" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2025</text>
-<line x1="971.0" y1="425.0" x2="971.0" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
-<text x="971.0" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2026</text>
+<text x="62.0" y="99.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="end">2.00M</text>
+<path d="M77.0,425.0 L77.0,424.2 L91.0,423.0 L105.0,422.3 L119.0,421.5 L133.0,421.0 L147.0,420.5 L161.0,417.7 L175.0,414.8 L189.0,413.8 L203.0,412.8 L217.0,412.1 L231.0,410.4 L245.0,410.0 L259.0,409.6 L273.0,409.1 L287.0,408.5 L301.0,407.6 L315.0,406.9 L329.0,406.3 L343.0,405.9 L357.0,405.6 L371.0,405.4 L385.0,404.9 L399.0,404.3 L413.0,404.1 L427.0,403.9 L441.0,403.2 L455.0,402.6 L469.0,402.0 L483.0,401.4 L497.0,400.5 L511.0,398.3 L525.0,396.5 L539.0,396.0 L553.0,395.3 L567.0,394.8 L581.0,394.2 L595.0,393.4 L609.0,391.6 L623.0,390.2 L637.0,388.9 L651.0,387.7 L665.0,385.9 L679.0,384.6 L693.0,383.2 L707.0,381.7 L721.0,379.5 L735.0,379.0 L749.0,375.7 L763.0,374.6 L777.0,373.7 L791.0,371.1 L805.0,369.8 L819.0,368.6 L833.0,367.6 L847.0,366.3 L861.0,365.1 L875.0,362.4 L889.0,359.8 L903.0,355.9 L917.0,351.5 L931.0,349.7 L945.0,348.3 L959.0,347.1 L973.0,344.5 L987.0,341.8 L1001.0,340.2 L1015.0,338.4 L1029.0,336.5 L1043.0,335.0 L1057.0,327.0 L1071.0,296.7 L1085.0,238.6 L1099.0,238.6 L1113.0,160.5 L1113.0,425.0 Z" fill="#2a78d6" fill-opacity="0.10"/>
+<polyline points="77.0,424.2 91.0,423.0 105.0,422.3 119.0,421.5 133.0,421.0 147.0,420.5 161.0,417.7 175.0,414.8 189.0,413.8 203.0,412.8 217.0,412.1 231.0,410.4 245.0,410.0 259.0,409.6 273.0,409.1 287.0,408.5 301.0,407.6 315.0,406.9 329.0,406.3 343.0,405.9 357.0,405.6 371.0,405.4 385.0,404.9 399.0,404.3 413.0,404.1 427.0,403.9 441.0,403.2 455.0,402.6 469.0,402.0 483.0,401.4 497.0,400.5 511.0,398.3 525.0,396.5 539.0,396.0 553.0,395.3 567.0,394.8 581.0,394.2 595.0,393.4 609.0,391.6 623.0,390.2 637.0,388.9 651.0,387.7 665.0,385.9 679.0,384.6 693.0,383.2 707.0,381.7 721.0,379.5 735.0,379.0 749.0,375.7 763.0,374.6 777.0,373.7 791.0,371.1 805.0,369.8 819.0,368.6 833.0,367.6 847.0,366.3 861.0,365.1 875.0,362.4 889.0,359.8 903.0,355.9 917.0,351.5 931.0,349.7 945.0,348.3 959.0,347.1 973.0,344.5 987.0,341.8 1001.0,340.2 1015.0,338.4 1029.0,336.5 1043.0,335.0 1057.0,327.0 1071.0,296.7 1085.0,238.6 1099.0,238.6 1113.0,160.5" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1113.0" cy="160.5" r="6" fill="#fcfcfb"/>
+<circle cx="1113.0" cy="160.5" r="4" fill="#2a78d6"/>
+<text x="1123.0" y="164.5" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12" font-weight="650" fill="#0b0b0b">+1.60M</text>
+<line x1="119.0" y1="425.0" x2="119.0" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
+<text x="119.0" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2021</text>
+<line x1="287.0" y1="425.0" x2="287.0" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
+<text x="287.0" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2022</text>
+<line x1="455.0" y1="425.0" x2="455.0" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
+<text x="455.0" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2023</text>
+<line x1="623.0" y1="425.0" x2="623.0" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
+<text x="623.0" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2024</text>
+<line x1="791.0" y1="425.0" x2="791.0" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
+<text x="791.0" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2025</text>
+<line x1="959.0" y1="425.0" x2="959.0" y2="429.0" stroke="#c3c2b7" stroke-width="1"/>
+<text x="959.0" y="443.0" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="11" fill="#898781" text-anchor="middle">2026</text>
 </svg>

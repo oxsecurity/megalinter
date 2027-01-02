@@ -13751,7 +13751,7 @@ FORMATTING<span class="w"> </span>OPTIONS:
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=github-releases depName=JohnnyMorganz/StyLua extractVersion=^v(?&lt;version&gt;.+)$</span>
 <span class="k">ARG</span><span class="w"> </span><span class="nv">CARGO_STYLUA_VERSION</span><span class="o">=</span><span class="m">2</span>.7.0
-<span class="k">FROM</span><span class="w"> </span><span class="s">alpine:3.24</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">cargo-bin-stylua</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">alpine:3.25</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="s">cargo-bin-stylua</span>
 <span class="k">ARG</span><span class="w"> </span>TARGETARCH
 <span class="k">ARG</span><span class="w"> </span>CARGO_STYLUA_VERSION
 <span class="k">RUN</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-eu<span class="p">;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/out/bin<span class="p">;</span><span class="w"> </span><span class="se">\</span>

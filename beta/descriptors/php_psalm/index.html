@@ -13533,7 +13533,7 @@
 </div>
 <h2 id="psalm-documentation">psalm documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>Psalm.7.40.0@</strong></li>
+<li>Version in MegaLinter: <strong>Psalm.7.44.0@</strong></li>
 <li>Visit <a href="https://psalm.dev" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://psalm.dev/docs/running_psalm/configuration/" target="_blank">How to configure psalm rules</a></li>
 <li>MegaLinter uses <code>psalm.xml</code> when found in the workspace or in its rules directories, otherwise the first of <code>psalm.xml.dist</code>, <code>psalm.dist.xml</code> found there<ul>
@@ -13753,8 +13753,8 @@ Basic<span class="w"> </span>configuration:
 <span class="w">        </span>If<span class="w"> </span>greater<span class="w"> </span>than<span class="w"> </span>one,<span class="w"> </span>Psalm<span class="w"> </span>will<span class="w"> </span>run<span class="w"> </span>the<span class="w"> </span>scan<span class="w"> </span>on<span class="w"> </span>multiple<span class="w"> </span>threads,<span class="w"> </span>speeding<span class="w"> </span>things<span class="w"> </span>up<span class="w"> </span><span class="o">(</span><span class="k">if</span><span class="w"> </span>specified,<span class="w"> </span>takes<span class="w"> </span>priority<span class="w"> </span>over<span class="w"> </span>the<span class="w"> </span>--threads<span class="w"> </span>flag<span class="o">)</span>.
 <span class="w">        </span><span class="sb">`</span>auto<span class="sb">`</span><span class="w"> </span><span class="o">(</span>the<span class="w"> </span>default<span class="o">)</span><span class="w"> </span>uses<span class="w"> </span>the<span class="w"> </span>scanThreads<span class="w"> </span>setting<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>config,<span class="w"> </span>or<span class="w"> </span><span class="k">else</span><span class="w"> </span>one<span class="w"> </span>thread<span class="w"> </span>per<span class="w"> </span>CPU<span class="w"> </span>core.
 
-<span class="w">    </span>--no-diff
-<span class="w">        </span>Turns<span class="w"> </span>off<span class="w"> </span>Psalm’s<span class="w"> </span>diff<span class="w"> </span>mode,<span class="w"> </span>checks<span class="w"> </span>all<span class="w"> </span>files<span class="w"> </span>regardless<span class="w"> </span>of<span class="w"> </span>whether<span class="w"> </span>they’ve<span class="w"> </span>changed.
+<span class="w">    </span>--diff,<span class="w"> </span>--no-diff
+<span class="w">        </span>Accepted<span class="w"> </span><span class="k">for</span><span class="w"> </span>compatibility<span class="w"> </span>and<span class="w"> </span>ignored:<span class="w"> </span>diff<span class="w"> </span>mode<span class="w"> </span>is<span class="w"> </span>disabled,<span class="w"> </span>every<span class="w"> </span>run<span class="w"> </span>checks<span class="w"> </span>all<span class="w"> </span>files.
 
 <span class="w">    </span>--php-version<span class="o">=</span>PHP_VERSION
 <span class="w">        </span>Explicitly<span class="w"> </span><span class="nb">set</span><span class="w"> </span>PHP<span class="w"> </span>version<span class="w"> </span>to<span class="w"> </span>analyse<span class="w"> </span>code<span class="w"> </span>against.
@@ -13970,7 +13970,7 @@ Miscellaneous:
 <span class="k">ENV</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"/usr/local/composer/vendor/bin:</span><span class="si">${</span><span class="nv">PATH</span><span class="si">}</span><span class="s2">"</span>
 <span class="c"># Linter install</span>
 <span class="c"># renovate: datasource=packagist depName=vimeo/psalm</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">PHP_VIMEO_PSALM_VERSION</span><span class="o">=</span><span class="m">7</span>.40.0
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PHP_VIMEO_PSALM_VERSION</span><span class="o">=</span><span class="m">7</span>.44.0
 <span class="k">RUN</span><span class="w"> </span><span class="nv">GITHUB_AUTH_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span>/run/secrets/GITHUB_TOKEN<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span>GITHUB_AUTH_TOKEN<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>composer<span class="w"> </span>global<span class="w"> </span>require<span class="w"> </span>vimeo/psalm:<span class="si">${</span><span class="nv">PHP_VIMEO_PSALM_VERSION</span><span class="si">}</span>
 </code></pre></div></li>
 </ul>
@@ -14017,7 +14017,7 @@ Miscellaneous:
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/PHP_PSALM"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span>https://github.com/vimeo/psalm/releases/download/7.40.0/psalm.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span>https://github.com/vimeo/psalm/releases/download/7.44.0/psalm.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span>chmod<span class="w"> </span>+x<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="c1"># psalm: run php "$INSTALL_DIR/psalm.phar"</span>
@@ -14026,7 +14026,7 @@ curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </sp
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/PHP_PSALM"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span>
-curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span>https://github.com/vimeo/psalm/releases/download/7.40.0/psalm.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
+curl<span class="w"> </span>-fsSL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/psalm.phar"</span><span class="w"> </span>https://github.com/vimeo/psalm/releases/download/7.44.0/psalm.phar<span class="w"> </span><span class="o">&amp;&amp;</span>
 <span class="w">  </span><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="c1"># psalm: run php "$INSTALL_DIR/psalm.phar"</span>
 </code></pre></div>

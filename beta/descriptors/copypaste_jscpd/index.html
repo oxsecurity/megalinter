@@ -13445,7 +13445,7 @@
 </div>
 <h2 id="jscpd-documentation">jscpd documentation</h2>
 <ul>
-<li>Version in MegaLinter: <strong>5.4.3</strong></li>
+<li>Version in MegaLinter: <strong>5.4.4</strong></li>
 <li>Visit <a href="https://github.com/kucherenko/jscpd#readme" target="_blank">Official Web Site</a></li>
 <li>See <a href="https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#config-file" target="_blank">How to configure jscpd rules</a><ul>
 <li>If custom <code>.jscpd.json</code> config file isn't found, <a href="https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.jscpd.json" target="_blank">.jscpd.json</a> will be used</li>
@@ -13693,7 +13693,7 @@ Options:
 <span class="w">  </span>-l,<span class="w"> </span>--min-lines<span class="w"> </span>&lt;MIN_LINES&gt;
 <span class="w">          </span>Minimum<span class="w"> </span>number<span class="w"> </span>of<span class="w"> </span>lines<span class="w"> </span>to<span class="w"> </span>consider<span class="w"> </span>a<span class="w"> </span>duplicate
 <span class="w">  </span>-x,<span class="w"> </span>--max-lines<span class="w"> </span>&lt;MAX_LINES&gt;
-<span class="w">          </span>Maximum<span class="w"> </span>number<span class="w"> </span>of<span class="w"> </span>lines<span class="w"> </span>per<span class="w"> </span>block<span class="w"> </span>to<span class="w"> </span>consider
+<span class="w">          </span>Skip<span class="w"> </span>files<span class="w"> </span>with<span class="w"> </span>more<span class="w"> </span>than<span class="w"> </span>MAX_LINES<span class="w"> </span>lines
 <span class="w">      </span>--max-gap-lines<span class="w"> </span>&lt;N&gt;
 <span class="w">          </span>Merge<span class="w"> </span>clones<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>same<span class="w"> </span>file<span class="w"> </span>pair<span class="w"> </span>that<span class="w"> </span>are<span class="w"> </span>separated<span class="w"> </span>by<span class="w"> </span>at<span class="w"> </span>most<span class="w"> </span>N<span class="w"> </span>unmatched<span class="w"> </span>lines<span class="w"> </span><span class="k">in</span><span class="w"> </span>both<span class="w"> </span>files<span class="w"> </span>into<span class="w"> </span>one<span class="w"> </span>near-miss<span class="w"> </span>clone<span class="w"> </span><span class="o">(</span>Type-3,<span class="w"> </span>reported<span class="w"> </span>as<span class="w"> </span><span class="s2">"similar"</span><span class="o">)</span><span class="p">;</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>disables
 <span class="w">      </span>--similarity<span class="o">[=</span>&lt;RATIO&gt;<span class="o">]</span>
@@ -13740,8 +13740,8 @@ Options:
 <span class="w">          </span>Base<span class="w"> </span>name<span class="w"> </span><span class="k">for</span><span class="w"> </span>report<span class="w"> </span>files,<span class="w"> </span>without<span class="w"> </span>the<span class="w"> </span>extension<span class="w"> </span><span class="o">(</span>default:<span class="w"> </span>jscpd-report<span class="o">)</span>:<span class="w"> </span>the<span class="w"> </span>json,<span class="w"> </span>xml,<span class="w"> </span>csv,<span class="w"> </span>html,<span class="w"> </span>markdown,<span class="w"> </span>sarif<span class="w"> </span>and<span class="w"> </span>edn<span class="w"> </span>reports.<span class="w"> </span>Lets<span class="w"> </span>several<span class="w"> </span>tools<span class="w"> </span>write<span class="w"> </span>into<span class="w"> </span>one<span class="w"> </span>directory<span class="w"> </span>without<span class="w"> </span>overwriting<span class="w"> </span>each<span class="w"> </span>other<span class="s1">'s reports. The badge, OpenMetrics and CodeClimate files and the reports of --dashboard, --health, --dead-code and --compare keep their names</span>
 <span class="s1">  -c, --config &lt;CONFIG&gt;</span>
 <span class="s1">          Path to config file (.jscpd.json)</span>
-<span class="s1">      --exit-code [&lt;EXIT_CODE&gt;]</span>
-<span class="s1">          Exit with code if duplicates found (default code: 1)</span>
+<span class="s1">      --exit-code[=&lt;CODE&gt;]</span>
+<span class="s1">          Exit with code if duplicates found (default code: 1). A number after the flag is the code, so write the paths before it or the code as --exit-code=N</span>
 <span class="s1">  -t, --threshold &lt;THRESHOLD&gt;</span>
 <span class="s1">          Maximum duplication percentage before exit 1</span>
 <span class="s1">      --sarif-error-tokens &lt;TOKENS&gt;</span>
@@ -13750,10 +13750,12 @@ Options:
 <span class="s1">          Path to a clone baseline file (e.g. .jscpd-baseline.json): clones whose fingerprint is absent from it are reported as new</span>
 <span class="s1">      --update-baseline</span>
 <span class="s1">          Rewrite the baseline file from the current run, creating it if missing, and print added/removed fingerprint counts (requires --baseline or --changed)</span>
-<span class="s1">      --fail-on-new-clones [&lt;N&gt;]</span>
-<span class="s1">          Exit 1 when more than N new clones are found (default N: 0; requires --baseline, --baseline-from-ref or --changed)</span>
+<span class="s1">      --fail-on-new-clones[=&lt;N&gt;]</span>
+<span class="s1">          Exit 1 when more than N new clones are found (default N: 0; requires --baseline, --baseline-from-ref or --changed). A number after the flag is N, so write the paths before it or N as --fail-on-new-clones=N</span>
 <span class="s1">      --fail-on-empty</span>
 <span class="s1">          Exit 1 when the scan analyzes no files: the paths exist but nothing matched the --format, --ignore and --pattern filters, or every file was below --min-tokens</span>
+<span class="s1">      --new-only</span>
+<span class="s1">          List only the new clones in the reports of a run with --baseline, --baseline-from-ref or --changed; the totals, --threshold and the exit code still count every clone</span>
 <span class="s1">      --baseline-from-ref &lt;REF&gt;</span>
 <span class="s1">          Compare against an ephemeral baseline built from a git ref'</span>s<span class="w"> </span>tree<span class="w"> </span><span class="o">(</span>e.g.<span class="w"> </span>origin/main<span class="o">)</span>:<span class="w"> </span>the<span class="w"> </span>base<span class="w"> </span>ref<span class="w"> </span>is<span class="w"> </span>scanned<span class="w"> </span>with<span class="w"> </span>the<span class="w"> </span>same<span class="w"> </span>configuration<span class="w"> </span>and<span class="w"> </span>clones<span class="w"> </span>absent<span class="w"> </span>from<span class="w"> </span>it<span class="w"> </span>are<span class="w"> </span>reported<span class="w"> </span>as<span class="w"> </span>new
 <span class="w">      </span>--changed
@@ -13769,11 +13771,13 @@ Options:
 <span class="s1">  -z, --max-size &lt;MAX_SIZE&gt;</span>
 <span class="s1">          Skip files larger than SIZE (e.g. 1kb, 1mb, 100kb, or raw bytes). Default: 1mb</span>
 <span class="s1">      --workers &lt;WORKERS&gt;</span>
-<span class="s1">          Number of worker threads (default: auto)</span>
+<span class="s1">          Number of worker threads (default: auto, the CPUs jscpd may use, which on Linux counts a container CPU limit; 0 also means auto)</span>
 <span class="s1">      --no-colors</span>
 <span class="s1">          Disable ANSI color output</span>
 <span class="s1">  -a, --absolute</span>
 <span class="s1">          Use absolute paths in reports</span>
+<span class="s1">      --git-root</span>
+<span class="s1">          Start the file paths of the SARIF report at the root of the git repository that holds the working directory, not at the working directory. For a run inside a package of a monorepo, `cd packages/app &amp;&amp; jscpd src --git-root`, so GitHub code scanning finds the files. Outside a repository the paths start at the working directory</span>
 <span class="s1">      --ignore-case</span>
 <span class="s1">          Ignore case of symbols in code (experimental)</span>
 <span class="s1">      --ignore-identifiers[=&lt;MATCHING&gt;]</span>
@@ -13855,12 +13859,12 @@ Options:
 <ul>
 <li>Dockerfile commands :
 <div class="highlight"><pre><span></span><code><span class="c"># renovate: datasource=npm depName=jscpd</span>
-<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_JSCPD_VERSION</span><span class="o">=</span><span class="m">5</span>.4.3
+<span class="k">ARG</span><span class="w"> </span><span class="nv">NPM_JSCPD_VERSION</span><span class="o">=</span><span class="m">5</span>.4.4
 </code></pre></div></li>
 </ul>
 <ul>
 <li>NPM packages (node.js):<ul>
-<li><a href="https://www.npmjs.com/package/jscpd/v/5.4.3">jscpd@5.4.3</a></li>
+<li><a href="https://www.npmjs.com/package/jscpd/v/5.4.4">jscpd@5.4.4</a></li>
 </ul>
 </li>
 </ul>
@@ -13906,7 +13910,7 @@ Options:
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="nv">INSTALL_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.megalinter/linters/COPYPASTE_JSCPD"</span>
-npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"jscpd@5.4.3"</span>
+npm<span class="w"> </span>install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">"</span><span class="w"> </span>--ignore-scripts<span class="w"> </span>--no-audit<span class="w"> </span>--no-fund<span class="w"> </span><span class="s2">"jscpd@5.4.4"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules/.bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">NODE_PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$INSTALL_DIR</span><span class="s2">/node_modules"</span>
 </code></pre></div>
