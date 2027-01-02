@@ -954,7 +954,7 @@
   <span class="md-ellipsis">
     
   
-  Without Docker (beta)
+  Without Docker
 
     
   </span>
@@ -13331,7 +13331,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Native linters</strong></td>
-<td style="text-align: left;">The fast linters run on your machine, without Docker, after each change (<a href="../install-native/">native mode</a>, beta)</td>
+<td style="text-align: left;">The fast linters run on your machine, without Docker, after each change (<a href="../install-native/">native mode</a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>3. CI</strong></td>
@@ -13345,7 +13345,7 @@ claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="
 </code></pre></div>
 <p>Then ask your agent to <em>"setup megalinter"</em>: it asks whether you want MegaLinter in your CI, on your machine without Docker, or both, sets it up and runs it. Without the agent, the same setup is:</p>
 <div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner<span class="w"> </span>--install
-npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--native-setup
+npx<span class="w"> </span>mega-linter-runner@latest<span class="w"> </span>--native-setup
 </code></pre></div>
 <p>The plugin also exists for Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity: see <a href="../agent-plugins/">Coding Agents (Plugins)</a>. Other agents can <a href="../install-agent-skills/">copy the skills in the repository</a>.</p>
 <h2 id="the-agent-loop">The agent loop</h2>
@@ -13399,12 +13399,12 @@ npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--nati
 </tr>
 </tbody>
 </table>
-<p>All of them can also run without Docker: add one to <code>NATIVE_LINTERS</code> when you want your agent to run it on each change. <code>npx mega-linter-runner@beta --native --prerun</code> proposes the linters that are fast enough.</p>
+<p>All of them can also run without Docker: add one to <code>NATIVE_LINTERS</code> when you want your agent to run it on each change. <code>npx mega-linter-runner@latest --native --prerun</code> proposes the linters that are fast enough.</p>
 <h2 id="tell-your-agent-to-use-it">Tell your agent to use it</h2>
 <p>The plugin teaches your agent how to run MegaLinter. To make it a rule of your repository, for any agent, add this to your <code>AGENTS.md</code> (or <code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>):</p>
 <div class="highlight"><pre><span></span><code><span class="gu">## Linting</span>
 
-<span class="k">-</span><span class="w"> </span>Before saying a change is done, run MegaLinter (<span class="sb">`npx mega-linter-runner@beta --native --json`</span>) and fix every error it reports
+<span class="k">-</span><span class="w"> </span>Before saying a change is done, run MegaLinter (<span class="sb">`npx mega-linter-runner@latest --native --json`</span>) and fix every error it reports
 <span class="k">-</span><span class="w"> </span>Never add inline suppressions (<span class="sb">`# noqa`</span>, <span class="sb">`eslint-disable`</span>...) and never disable a linter or a rule without asking me
 </code></pre></div>
 <h2 id="safety-rules">Safety rules</h2>

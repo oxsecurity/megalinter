@@ -839,7 +839,7 @@
   <span class="md-ellipsis">
     
   
-  Without Docker (beta)
+  Without Docker
 
     
   </span>
@@ -13442,7 +13442,7 @@
 <h1 id="megalinter-vs-super-linter">MegaLinter vs Super-Linter</h1>
 <p><a href="https://github.com/super-linter/super-linter">Super-Linter</a> and MegaLinter are both open-source collections of linters and formatters that run in a container.</p>
 <p>MegaLinter started as a hard fork of Super-Linter, rewritten in Python. Both projects have evolved a lot since then, and Super-Linter is actively maintained.</p>
-<p>This page compares <strong>Super-Linter v9.0.0</strong> with <strong>MegaLinter v11</strong> (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please <a href="https://github.com/oxsecurity/megalinter/issues">open an issue</a>.</p>
+<p>This page compares <strong>Super-Linter v9.0.0</strong> with <strong>MegaLinter v11</strong>, as of December 2026. If something is wrong or outdated, please <a href="https://github.com/oxsecurity/megalinter/issues">open an issue</a>.</p>
 <h2 id="what-both-do">What both do</h2>
 <ul>
 <li>Lint and format many languages with one container image, on the whole repository or on <strong>changed files only</strong></li>
@@ -13469,7 +13469,7 @@
 <ul>
 <li>You want <strong>more linters</strong>: more languages, more infrastructure as code tools, spell checkers and <a href="../supported-linters/">security scanners</a></li>
 <li>You want images <strong>tailored to your project</strong> (<a href="../flavors/">flavors</a>, <a href="../custom-flavors/">custom flavors</a>) or <strong>arm64</strong> support</li>
-<li>You want to lint on your machine <strong>without Docker</strong>: <a href="../install-native/">native mode</a> (beta) installs the linters you need on demand. Super-Linter needs a container engine</li>
+<li>You want to lint on your machine <strong>without Docker</strong>: <a href="../install-native/">native mode</a> installs the linters you need on demand. Super-Linter needs a container engine</li>
 <li>You use <strong>GitLab, Azure Pipelines or Bitbucket</strong>, and want comments and fixes there</li>
 <li>You need <strong>SARIF</strong> output</li>
 <li>You want to <strong>adopt linting progressively</strong> on an existing project, with error thresholds</li>
@@ -13653,7 +13653,7 @@
 <div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner<span class="w"> </span>--install
 </code></pre></div>
 <!-- MAJOR-RELEASE-IMPACTED -->
-<p>You can also replace <code>super-linter/super-linter@v9</code> by <code>oxsecurity/megalinter@v10</code> in your workflow, then check your variables:</p>
+<p>You can also replace <code>super-linter/super-linter@v9</code> by <code>oxsecurity/megalinter@v11</code> in your workflow, then check your variables:</p>
 <table>
 <thead>
 <tr>

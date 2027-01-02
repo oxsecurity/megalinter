@@ -839,7 +839,7 @@
   <span class="md-ellipsis">
     
   
-  Without Docker (beta)
+  Without Docker
 
     
   </span>
@@ -13298,7 +13298,7 @@
 <p>GitLab reads the findings only when the job succeeds, so use a separate job for this report. Your main MegaLinter job can then still fail on errors. Add this job to <code>.gitlab-ci.yml</code>, next to the <a href="../../install-gitlab/">main one</a>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">mega-linter-security-report</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">stage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
-<span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ghcr.io/oxsecurity/megalinter:v10</span>
+<span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ghcr.io/oxsecurity/megalinter:v11</span>
 <span class="w">  </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="w"> </span><span class="s">"true"</span><span class="w"> </span><span class="p p-Indicator">]</span>
 <span class="w">  </span><span class="nt">variables</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">DEFAULT_WORKSPACE</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$CI_PROJECT_DIR</span>

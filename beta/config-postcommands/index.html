@@ -839,7 +839,7 @@
   <span class="md-ellipsis">
     
   
-  Without Docker (beta)
+  Without Docker
 
     
   </span>
@@ -13215,7 +13215,7 @@
 <p>If the report folder is kept between two runs, a post-command can read the report <strong>of the previous run</strong> without any error. Set <code>CLEAR_REPORT_FOLDER: true</code> to empty the folder at the start of each run.</p>
 <p>To use the reports, for example to send <code>mega-linter-report.json</code> somewhere or to count the errors, add a step <strong>after</strong> MegaLinter in your CI job. Example with GitHub Actions:</p>
 <div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MegaLinter</span>
-<span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oxsecurity/megalinter@v10</span>
+<span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oxsecurity/megalinter@v11</span>
 <span class="w">        </span><span class="nt">env</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">JSON_REPORTER</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 

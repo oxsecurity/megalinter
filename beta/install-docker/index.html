@@ -851,7 +851,7 @@
   <span class="md-ellipsis">
     
   
-  Without Docker (beta)
+  Without Docker
 
     
   </span>
@@ -13127,11 +13127,11 @@
 
 <h1 id="docker-container">Docker container</h1>
 <p>You can also run MegaLinter with its Docker container. Execute this command:</p>
-<p><code>docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:rw -v $(pwd):/tmp/lint:rw ghcr.io/oxsecurity/megalinter:v10</code></p>
+<p><code>docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:rw -v $(pwd):/tmp/lint:rw ghcr.io/oxsecurity/megalinter:v11</code></p>
 <p>No extra arguments are needed; however, MegaLinter will lint all files inside the <code>/tmp/lint</code> folder. You may need to configure your tool of choice to use <code>/tmp/lint</code> as its workspace.
 This can be changed:</p>
 <p><em>Example:</em></p>
-<p><code>docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:rw -v $(pwd):/example/folder:rw ghcr.io/oxsecurity/megalinter:v10</code></p>
+<p><code>docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:rw -v $(pwd):/example/folder:rw ghcr.io/oxsecurity/megalinter:v11</code></p>
 
 
 
@@ -13236,13 +13236,13 @@ This can be changed:</p>
         
         
           
-          <a href="../install-native/" class="md-footer__link md-footer__link--next" aria-label="Next: Without Docker (beta)">
+          <a href="../install-native/" class="md-footer__link md-footer__link--next" aria-label="Next: Without Docker">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Without Docker (beta)
+                Without Docker
               </div>
             </div>
             <div class="md-footer__button md-icon">

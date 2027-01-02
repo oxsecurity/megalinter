@@ -636,10 +636,6 @@
   grid-column: 1 / -1;
 }
 
-.md-typeset .ml-home .grid.cards > ul > li > .ml-beta {
-  justify-self: start;
-}
-
 .md-typeset .ml-home .grid.cards > ul > li > p:last-child {
   margin-bottom: 0;
 }
@@ -663,18 +659,6 @@
 
 .md-typeset .grid.ml-features {
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-}
-
-.md-typeset .ml-beta {
-  background: #c6f43c;
-  border-radius: 999px;
-  color: #061c37;
-  font-size: 0.6rem;
-  font-weight: 700;
-  margin-left: 0.3rem;
-  padding: 0.1rem 0.5rem;
-  text-transform: uppercase;
-  vertical-align: middle;
 }
 
 /* "See it in action": the animation has its own background, framed as a card */

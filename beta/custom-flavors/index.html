@@ -839,7 +839,7 @@
   <span class="md-ellipsis">
     
   
-  Without Docker (beta)
+  Without Docker
 
     
   </span>
@@ -13734,11 +13734,11 @@
 You can work directly on <strong>main</strong> branch, or create a sub-branch if you prefer.</p>
 <h3 id="run-the-custom-flavor-setup-command">Run the custom flavor setup command</h3>
 <p>Run the following command in your repository folder:</p>
-<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--custom-flavor-setup
+<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner@latest<span class="w"> </span>--custom-flavor-setup
 </code></pre></div>
 <p>You can also send the list of linters as parameters, available from the logs of any official MegaLinter flavor (if you don't see it, make sure <code>FLAVOR_SUGGESTIONS: true</code> is defined in your <code>.mega-linter.yml</code> config file).</p>
 <p><a class="glightbox" data-type="image" href="../assets/images/custom-flavor-command.png"><img alt="Example command to generate the custom flavor" src="../assets/images/custom-flavor-command.png" /></a></p>
-<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--custom-flavor-setup<span class="w"> </span>--custom-flavor-linters<span class="w"> </span><span class="s2">"PYTHON_BANDIT,PYTHON_BLACK,PYTHON_RUFF,REPOSITORY_TRIVY"</span>
+<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>mega-linter-runner@latest<span class="w"> </span>--custom-flavor-setup<span class="w"> </span>--custom-flavor-linters<span class="w"> </span><span class="s2">"PYTHON_BANDIT,PYTHON_BLACK,PYTHON_RUFF,REPOSITORY_TRIVY"</span>
 </code></pre></div>
 <h3 id="follow-the-interactive-prompts">Follow the interactive prompts</h3>
 <p>Select your custom flavor label and the linters you want to include.</p>
@@ -13900,7 +13900,7 @@ If you do not need fully automatic version sync, you can <strong>skip the PAT en
 <h2 id="update-your-custom-flavor">Update your custom flavor</h2>
 <p>If you add/remove linters in your <code>mega-linter-flavor.yml</code>:</p>
 <ul>
-<li>Run <code>npx mega-linter-runner@beta --custom-flavor-setup</code> to apply upgrades to other files</li>
+<li>Run <code>npx mega-linter-runner@latest --custom-flavor-setup</code> to apply upgrades to other files</li>
 <li>Commit and push the changes</li>
 <li>Create a new release or push to a branch to rebuild your custom flavor</li>
 </ul>
