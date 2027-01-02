@@ -166,6 +166,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
+
       - name: Prepare
         env:
           MATRIX_PLATFORM: ${{ matrix.platform }}
@@ -229,15 +232,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      # Free disk space
-      - name: Free Disk space
-        shell: bash
-        run: |
-          sudo rm -rf /usr/local/lib/android  # will release about 10 GB if you don't need Android
-          sudo rm -rf /usr/share/dotnet # will release about 20GB if you don't need .NET
-          sudo rm -rf /opt/hostedtoolcache/CodeQL # large cache
-          sudo rm -rf /opt/hostedtoolcache/go # Go toolcache
 
       - name: Build Image
         id: build

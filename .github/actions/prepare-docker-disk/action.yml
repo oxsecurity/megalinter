@@ -6,8 +6,9 @@ description: >
   about 90 GB free). Otherwise, when the runner has a separate /mnt disk with
   enough free space, the Docker and containerd data folders are bind-mounted
   there (a few seconds); else the big preinstalled tools are removed from the
-  root disk, as before (about 2 minutes). Run it
-  before docker/setup-buildx-action, so that the BuildKit state is on the same disk.
+  root disk (about 2 minutes). Run it just after the checkout: before
+  docker/setup-buildx-action, so that the BuildKit state is on the same disk, and
+  before actions/setup-node or setup-python, as the tool cache can be removed.
 inputs:
   min-free-gb:
     description: Free space required on the root disk (or on /mnt to use it), in GB

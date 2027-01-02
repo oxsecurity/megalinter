@@ -45,6 +45,16 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - New **`/release` skill** for maintainers: it guides a release step by step, and checks the release commit, the deployments, and everything that users download
 
 - CI
+  - **Faster deployments**: the jobs that build and publish the Docker images free disk space only when less than 40 GB is available, as the pull request jobs already do ([#10385](https://github.com/oxsecurity/megalinter/issues/10385), #10388)
+
+    | Average time spent freeing disk space | Before | After (expected) | Delta |
+    |---------------------------------------|-------:|-----------------:|------:|
+    | Main image, beta                      |  135 s |              1 s | -99 % |
+    | Main image, release                   |   80 s |              1 s | -99 % |
+    | Flavors, beta (34 jobs in total)      | 38 min |             34 s | -99 % |
+    | Flavors, release (18 jobs in total)   | 32 min |             18 s | -99 % |
+    | Automatic update of the linters       |  125 s |              1 s | -99 % |
+    | Tests of mega-linter-runner           |  105 s |              1 s | -99 % |
 
 - Linter versions upgrades (N)
 <!-- linter-versions-end -->
