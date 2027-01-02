@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from megalinter.Linter import find_git_bash
+from megalinter.native.context import find_git_bash
 
 ENTRYPOINT = Path(__file__).resolve().parents[3] / "entrypoint.sh"
 # Variables choosing another mode than the normal run, or another user
