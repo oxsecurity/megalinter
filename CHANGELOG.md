@@ -322,6 +322,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - CI
 
   - **No Docker image is published without a manual approval**: the alpha jobs and the final tag of the custom flavor builder had none
+  - **One approval by beta or release deployment**: a first `approve` job asks for it, instead of each group of jobs of the workflow. A rejection skips all the jobs that publish
+  - **Flavor deployments fail when the image of a flavor is not published**, and name the missing flavors. In beta, a registry error on a flavor no longer prevents the next ones from being published
   - **The images and the vulnerability scanner run with a read-only token** in the beta, alpha and release workflows, in jobs separate from the ones that publish, and no test container receives the Docker socket any more
   - **Coverage and documentation workflows** no longer run a remote script nor install `mike` from a movable tag, and the disabled Docker Hub mirror accepts only MegaLinter images
   - **Release deployments** start when the GitHub release is published, also when it was first saved as a draft: they did not start in that case

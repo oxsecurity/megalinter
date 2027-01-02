@@ -47,6 +47,28 @@ jobs:
     permissions:
       contents: read
 
+  # The only job with the protected environment: one approval is enough for the whole run,
+  # and a rejection skips every job that publishes. It needs no secret, and nothing in this
+  # workflow requests an OIDC token
+  approve:
+    name: Approve the deployment
+    needs: native_locks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    environment:
+      name: beta
+    # Only run this on the main repo
+    if: >-
+      (
+           github.repository == 'oxsecurity/megalinter'
+        && !contains(github.event.head_commit.message, 'skip deploy')
+        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
+      )
+    steps:
+      - name: Deployment approved
+        run: echo "Deployment approved"
+
   publish_runner:
     name: Publish mega-linter-runner (beta)
     needs: native_locks
@@ -101,17 +123,13 @@ jobs:
   build:
     # Name the Job
     name: Deploy Docker Image - BETA
-    needs: native_locks
+    needs: approve
     # Set the agent to run on
     runs-on: ubuntu-latest
     permissions:
       packages: write
     outputs:
       digest: ${{ steps.build.outputs.digest }}
-    # Only run this on the main repo
-    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy') && !contains(github.event.head_commit.message, 'Release MegaLinter v')
-    environment:
-      name: beta
     ##################
     # Load all steps #
     ##################
@@ -337,15 +355,11 @@ jobs:
 
     # Name the Job
     name: Deploy Docker Image (Custom Flavor Builder) - BETA
-    needs: native_locks
+    needs: approve
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
     permissions:
       packages: write
-    # Only run this on the main repo
-    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy') && !contains(github.event.head_commit.message, 'Release MegaLinter v')
-    environment:
-      name: beta
     ##################
     # Load all steps #
     ##################
@@ -407,9 +421,6 @@ jobs:
 
   merge-custom-flavor-builder:
     runs-on: ubuntu-latest
-    environment:
-      name: beta
-
     permissions:
       contents: read
       packages: write
