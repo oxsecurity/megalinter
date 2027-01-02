@@ -21,7 +21,9 @@ You can add secured variables to the default list using the configuration proper
 Values can be:
 
 - String (ex: `MY_SECRET_VAR`)
-- Regular Expression (ex: `(MY.*VAR)`)
+- Regular Expression (ex: `(MY.*VAR)`), between parentheses
+
+Names are compared **without case**: `MY_SECRET_VAR` also hides `my_secret_var`. To make a regular expression case-sensitive, write it `(?-i:MY.*VAR)`.
 
 Environment variables are secured for each command line called (linters, plugins, SARIF formatter, etc.) except for [PRE_COMMANDS](config-precommands.md), and only if you define `secured_env: false` in the command.
 
@@ -49,24 +51,54 @@ If you override `SECURED_ENV_VARIABLES_DEFAULT`, it replaces the default list, s
 
 SECURED_ENV_VARIABLES_DEFAULT contains exact names and (regular expressions) matching patterns for commonly used sensitive environment variables:
 
-- (^|_)(PAT)($|_)
-- SYSTEM_ACCESSTOKEN
-- (^|_)(USERNAME)($|_)
-- (^|_)(PASSWORD|PASSWD|PASS|PWD)($|_)
-- (^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)
-- (^|_)(SECRET|SECRETS)($|_)
-- (^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|_)
-- (^|_)(AUTH|AUTHORIZATION)($|_)
-- (^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG)($|_)
-- (^|_)(CONNECTION_STRING|DATABASE_URL|DB_URL|DSN)($|_)
-- (GOOGLE_APPLICATION_CREDENTIALS)
-- (GCP_SERVICE_ACCOUNT.*)
-- (SFDX_CLIENT_ID_.*)
-- (SFDX_CLIENT_KEY_.*)
-- (^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)
-- CI_REPOSITORY_URL
+- `(^|_)(PAT)($|_)`
+- `SYSTEM_ACCESSTOKEN`
+- `(^|_)(USERNAME)($|_)`
+- `(^|_)(PASS|PWD)($|_)`
+- `(PASSWORD|PASSWD|PASSPHRASE|SSHPASS)`
+- `(APIKEY|ACCESSKEY|PRIVATEKEY|SECRETKEY|ACCESSTOKEN|AUTHTOKEN)`
+- `(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)`
+- `(^|_)(SECRET|SECRETS)($|_)`
+- `(^|_)(CREDENTIAL|CREDENTIALS|CREDS)($|_(?!(FILE|PATH|DIR)))`
+- `(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY|DEPLOY_KEY)($|_)`
+- `((?<!PUBLIC)(?<!PUBLISHABLE)(?<!PROJECT)(?<!CACHE)(?<!HOST)(?<!ISSUE)(?<!OBJECT)(?<!PARTITION)(?<!PLAN)(?<!PRIMARY)(?<!SORT)_KEY$)`
+- `(^|_)(AUTH|AUTHORIZATION)($|_)`
+- `(^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG|KUBE_CONFIG|PUBLISH_PROFILE)($|_)`
+- `(^|_)(CONNECTION_STRING|CONNECTIONSTRINGS?|DSN)($|_)`
+- `(^|_)(DATABASE|DB|MONGO|MONGODB|REDIS|POSTGRES|POSTGRESQL|MYSQL|MARIADB|AMQP|RABBITMQ)_(URL|URI)($|_)`
+- `(GOOGLE_APPLICATION_CREDENTIALS)`
+- `((GCP|GOOGLE)_SERVICE_ACCOUNT.*)`
+- `(SFDX_CLIENT_ID_.*)`
+- `(SFDX_CLIENT_KEY_.*)`
+- `(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)`
+- `SONAR_LOGIN`
+- `VAULT_ROLE_ID`
+- `CI_REPOSITORY_URL`
 
 This compact list is intentionally pattern-based: variables such as `GITHUB_TOKEN`, `CI_JOB_TOKEN`, `NPM_TOKEN`, `GIT_AUTHORIZATION_BEARER`, `AWS_SECRET_ACCESS_KEY`, `AZURE_CLIENT_SECRET`, `OPENAI_API_KEY`, `DOCKER_PASSWORD`, `SMTP_PASSWORD`, `AZURE_PAT`, and `PAT_GITHUB_COM` are hidden through these broader matchers.
+
+Names ending with `_KEY` are hidden, except the ones that are public or identify something, such as `GPG_PUBLIC_KEY`, `SONAR_PROJECT_KEY` or `CACHE_KEY`.
+
+### Credentials in values
+
+A variable is also hidden, **whatever its name**, when its value contains:
+
+- A URL with credentials, such as `https://user:<password>@example.com` or `postgres://user:<password>@db/app`
+- A private key (`-----BEGIN ... PRIVATE KEY-----`)
+
+Variables giving **access to the network** are still sent to the linters with their credentials, as they can not work without them, but they are hidden in the logs:
+
+- Proxies: names ending with `PROXY`, such as `HTTPS_PROXY` or `GOPROXY`
+- Indexes of packages: names ending with `_INDEX`, `_INDEX_URL`, `_FIND_LINKS`, `_REGISTRY` or `_MIRROR`, such as `PIP_INDEX_URL`
+- Settings of git: names starting with `GIT_CONFIG_`
+
+If you override `SECURED_ENV_VARIABLES_DEFAULT`, the values are not checked for the linters anymore, only for the logs.
+
+### Logs and reports
+
+The same variables are hidden in the log displayed with `LOG_LEVEL: DEBUG`.
+
+The [JSON report](reporters/JsonReporter.md) never contains the environment of the linters, nor the settings of the other reporters (URLs, keys). When it is detailed (`JSON_REPORTER_OUTPUT_DETAIL: detailed` or `LOG_LEVEL: DEBUG`), the values of the hidden variables are also replaced in its texts, if they have at least 20 characters, or 8 with a digit.
 
 ## Security boundaries and threat model
 
@@ -151,6 +183,8 @@ Variable names in this list won't be hidden from the linter commands.
 TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES:
   - GITHUB_TOKEN # Can contain string only, not regex
 ```
+
+Names are compared without case. Use it too for a variable hidden by mistake, because its name or its value looks like a secret.
 
 In [native mode](install-native.md), define it in the environment: it is [ignored in `.mega-linter.yml`](#settings-acting-on-your-machine) unless you trust the repository.
 

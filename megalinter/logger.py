@@ -177,17 +177,11 @@ def display_header(mega_linter):
                 "More details: https://docs.github.com/en/actions/using-jobs/assigning-permissions-to-jobs"
             )
     # Display config variables for debug mode
-    secured_env_variables = config.list_secured_variables(mega_linter.request_id)
-    secured_env_variables_regex = config.list_secured_variables_regexes(
-        secured_env_variables
-    )
+    secured_variables = config.get_secured_variables(mega_linter.request_id)
     for name, value in sorted(config.get_config(mega_linter.request_id).items()):
-        if name not in secured_env_variables and not config.match_variable_regexes(
-            name, secured_env_variables_regex
-        ):
-            logging.debug("" + name + "=" + str(value))
-        else:
-            logging.debug("" + name + "=HIDDEN_BY_MEGALINTER")
+        if secured_variables.is_hidden_in_logs(name, value):
+            value = config.HIDDEN_VALUE
+        logging.debug(f"{name}={value}")
     logging.debug(utils.format_hyphens(""))
     logging.info("")
 
