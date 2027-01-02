@@ -1482,6 +1482,7 @@
         "pycodestyle",
         "pydantic",
         "pydocstyle",
+        "pyenv",
         "pyflakes",
         "pygithub",
         "pygments",

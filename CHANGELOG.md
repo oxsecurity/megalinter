@@ -177,6 +177,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Native mode: a plugin is only known by the run that loads it**, no longer by every repository of your machine ([#10233](https://github.com/oxsecurity/megalinter/issues/10233))
       - The plugins left by the previous betas are ignored. If a repository now fails with `Unknown linter(s) in NATIVE_LINTERS`, trust it at each run with `--trust-repo-commands`. For the **git hooks**, set `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, or use `--always-approve-repo`
       - A plugin using the descriptor file name or a linter key of MegaLinter is refused. Docker only shows a warning
+    - **Native mode: files of the repository no longer choose the language runtime that MegaLinter looks for** (`rust-toolchain.toml`, `global.json`, `.tool-versions`...)
+      - With a version manager (rustup, asdf, mise, Volta...), MegaLinter now finds your **default version**: set one if a runtime is no longer found, see [Language runtimes](https://megalinter.io/latest/install-native/#language-runtimes)
   - **Files analyzed**
     - `VALIDATE_ALL_CODEBASE: false` now lints changed files with non-ASCII names, or in a `DEFAULT_WORKSPACE` folder ([#10125](https://github.com/oxsecurity/megalinter/issues/10125))
     - `FILTER_REGEX_EXCLUDE` no longer excludes too much from project scanners (jscpd, trivy, checkov, grype...)
