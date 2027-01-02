@@ -82,6 +82,7 @@ This linter is available in the following flavors
 
 ### How are identified applicable files
 
+- Activated only if the workspace is in a git repository
 - If this linter is active, all files will always be linted
 
 <!-- markdownlint-disable -->

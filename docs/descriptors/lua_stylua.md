@@ -232,7 +232,7 @@ FORMATTING OPTIONS:
 ```dockerfile
 # renovate: datasource=github-releases depName=JohnnyMorganz/StyLua extractVersion=^v(?<version>.+)$
 ARG CARGO_STYLUA_VERSION=2.7.0
-FROM alpine:3.24 AS cargo-bin-stylua
+FROM alpine:3.25 AS cargo-bin-stylua
 ARG TARGETARCH
 ARG CARGO_STYLUA_VERSION
 RUN set -eu; mkdir -p /out/bin; \

@@ -34,7 +34,7 @@ vale also runs [without Docker](https://megalinter.io/beta/install-native/), but
 
 ## vale documentation
 
-- Version in MegaLinter: **3.31.0**
+- Version in MegaLinter: **3.32.0**
 - Visit [Official Web Site](https://vale.sh/){target=_blank}
 - See [How to configure vale rules](https://vale.sh/explorer/){target=_blank}
 - MegaLinter uses `.vale.ini` when found in the workspace or in its rules directories, otherwise the first of `vale.ini`, `_vale.ini` found there
@@ -164,7 +164,9 @@ Flags:
 
 More flags:
 
+ --baseline        With `vale audit --sample`: an earlier copy of the style to compare with.
  --cache           Keep each file's alerts and lint only the files that changed (in $VALE_CACHE_DIR, or the user's cache folder).
+ --checks          With `vale audit`: the kinds to report (--checks=upgrade,correctness).
  --coverage        With `vale test`: fail when a rule produced no alert in any case.
  --ext             An extension to associate with stdin (--ext=.md).
  --if-needed       With `vale sync`: skip the sync when nothing has changed since the last one.
@@ -175,10 +177,12 @@ More flags:
  --no-wrap         Don't wrap CLI output.
  --path            A file path to associate with stdin (--path=docs/example.md).
  --plain-progress  Log each step instead of drawing a progress bar.
+ --sample          With `vale audit`: a document to time each rule over.
 
 
 Commands:
 
+ audit       Audit a style for defects, cost, and what a newer Vale does for it.
  ls-config   Print the current configuration to stdout.
  ls-dirs     Print the default configuration directories to stdout.
  ls-metrics  Print the metrics of the given files to stdout.
@@ -196,7 +200,7 @@ Run vale <command> --help for a command's own help.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=docker depName=jdkato/vale
-ARG SPELL_VALE_VERSION=v3.31.0
+ARG SPELL_VALE_VERSION=v3.32.0
 FROM jdkato/vale:${SPELL_VALE_VERSION} AS vale
 COPY --link --from=vale /bin/vale /bin/vale
 ```
@@ -225,9 +229,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_Linux_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_Linux_64-bit.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.31.0_Linux_64-bit.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.31.0_Linux_64-bit.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.32.0_Linux_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.32.0/vale_3.32.0_Linux_64-bit.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.32.0_Linux_64-bit.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.32.0_Linux_64-bit.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -236,9 +240,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_Linux_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_Linux_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.31.0_Linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.31.0_Linux_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.32.0_Linux_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.32.0/vale_3.32.0_Linux_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.32.0_Linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.32.0_Linux_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -247,9 +251,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_macOS_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_macOS_64-bit.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.31.0_macOS_64-bit.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.31.0_macOS_64-bit.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.32.0_macOS_64-bit.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.32.0/vale_3.32.0_macOS_64-bit.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.32.0_macOS_64-bit.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.32.0_macOS_64-bit.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -258,9 +262,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_macOS_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_macOS_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/vale_3.31.0_macOS_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.31.0_macOS_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.32.0_macOS_arm64.tar.gz" https://github.com/vale-cli/vale/releases/download/v3.32.0/vale_3.32.0_macOS_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/vale_3.32.0_macOS_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.32.0_macOS_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -269,9 +273,9 @@ NATIVE_LINTERS: [SPELL_VALE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/SPELL_VALE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/vale_3.31.0_Windows_64-bit.zip" https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_Windows_64-bit.zip &&
-      unzip -q "$INSTALL_DIR/vale_3.31.0_Windows_64-bit.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/vale_3.31.0_Windows_64-bit.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/vale_3.32.0_Windows_64-bit.zip" https://github.com/vale-cli/vale/releases/download/v3.32.0/vale_3.32.0_Windows_64-bit.zip &&
+      unzip -q "$INSTALL_DIR/vale_3.32.0_Windows_64-bit.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/vale_3.32.0_Windows_64-bit.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
