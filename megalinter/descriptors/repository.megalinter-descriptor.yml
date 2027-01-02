@@ -617,7 +617,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=github-tags depName=anchore/grype
-          ARG REPOSITORY_GRYPE_VERSION=0.122.1
+          ARG REPOSITORY_GRYPE_VERSION=0.124.0
         # The version is given to the script, that installs the latest one otherwise
         - |
           RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
