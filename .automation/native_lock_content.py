@@ -456,6 +456,8 @@ GEM_SPEC_REGEX = re.compile(r" {4}([\w.-]+) \(([\w.-]+)\)")
 GEM_SPEC_DEPENDENCY_REGEX = re.compile(r" {6}([\w.-]+)(?: \([^()]+\))?")
 GEM_DEPENDENCY_REGEX = re.compile(r" {2}([\w.-]+)(?: \(= ([\w.-]+)\))?")
 GEM_CHECKSUM_REGEX = re.compile(r" {2}([\w.-]+) \(([\w.-]+)\) sha256=([0-9a-f]{64})")
+GEM_PLATFORM_REGEX = re.compile(r" {2}([\w.-]+)")
+GEM_BUNDLER_REGEX = re.compile(r" {3}(\d+(?:\.\d+)+)")
 GEM_SECTIONS = ["GEM", "PLATFORMS", "DEPENDENCIES", "CHECKSUMS", "BUNDLED WITH"]
 
 
@@ -494,6 +496,13 @@ class GemfileLock:
                 sections["CHECKSUMS"], GEM_CHECKSUM_REGEX
             )
         }
+        # Bundler reads the lock line by line: a source is also read in the middle of these sections
+        for _ in self.parse_lines(sections["PLATFORMS"], GEM_PLATFORM_REGEX):
+            pass
+        # Bundler installs this version of itself, then restarts with it
+        bundler = list(self.parse_lines(sections["BUNDLED WITH"], GEM_BUNDLER_REGEX))
+        require(len(bundler) == 1, "BUNDLED WITH must be one version")
+        self.bundler_version = bundler[0][0]
 
     @staticmethod
     def parse_lines(lines, regex):

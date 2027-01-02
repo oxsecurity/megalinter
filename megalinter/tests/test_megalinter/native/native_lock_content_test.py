@@ -46,6 +46,7 @@ class GeneratedLocksTest(unittest.TestCase):
         script.check_runtime_locks(check)
         script.check_unknown_lock_files(specs, check)
         self.assertEqual({}, check.invalid)
+        self.assertEqual([], check.unknown)
 
 
 class AssetLockTest(unittest.TestCase):
@@ -261,6 +262,12 @@ class GemLockTest(unittest.TestCase):
             ("  tool (= 1.0.0)", "  tool (= 0.9.0)"),
             ("    tool (1.0.0)\n", "    tool (0.9.0)\n"),
             ("      json (>= 2.3, < 4)\n", ""),
+            (
+                "  ruby\n",
+                "  ruby\nGEM\n  remote: https://gems.example/\n  specs:\n    json (3.0.1)\n",
+            ),
+            ("   2.6.9\n", "   2.6.9\nGIT\n  remote: https://github.com/acme/x\n"),
+            ("   2.6.9\n", "   latest\n"),
         ):
             self.assertIsNotNone(self.refused(old, new), (old, new))
 
@@ -302,7 +309,9 @@ class CheckCommandTest(unittest.TestCase):
 
     def test_lock_of_an_unknown_linter(self):
         self.assertEqual(0, self.check(fixtures.binary_lock()))
-        self.assertEqual(1, self.check(fixtures.binary_lock(), "Y_TOOL.json"))
+        with self.assertLogs(level="ERROR") as logs:
+            self.assertEqual(1, self.check(fixtures.binary_lock(), "Y_TOOL.json"))
+        self.assertIn("Delete this file", logs.output[0])
 
     def test_altered_lock_is_generated_again(self):
         lock = fixtures.binary_lock()
@@ -316,6 +325,9 @@ class CheckCommandTest(unittest.TestCase):
         ):
             self.assertEqual("locked", script.lock_linter(spec, options, ""))
             self.assertEqual("unchanged", script.lock_linter(spec, options, ""))
+            for malformed in ("{", "[]"):
+                self.check(malformed)
+                self.assertEqual("locked", script.lock_linter(spec, options, ""))
         with mock.patch.dict(
             script.LOCKERS, {"binary": lambda *_args: {"platforms": {}}}
         ):

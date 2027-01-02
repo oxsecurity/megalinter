@@ -434,9 +434,13 @@ def lock_binary(key, resolved, folder, previous, options):
     return {"platforms": platforms}
 
 
+# The previous lock can be an altered one, that is generated again: what is malformed is left out
 def previous_assets(previous, platform):
-    platforms = (previous or {}).get("platforms") or {}
-    return (platforms.get(platform) or {}).get("assets") or []
+    try:
+        assets = previous["platforms"][platform]["assets"]
+        return [asset for asset in assets if asset.keys() >= {"url", "sha256"}]
+    except (AttributeError, KeyError, TypeError):
+        return []
 
 
 def check_previous_asset(key, previous, platform, entry, options):
@@ -811,6 +815,19 @@ def read_previous(key):
         return native_lock.load_lock(key)
     except NativeError:
         return None
+    except (AttributeError, ValueError) as e:
+        logging.warning(f"{key}: regenerating a malformed lock: {e}")
+        return None
+
+
+def read_previous_runtime(name, path):
+    try:
+        return read_lock_file(path)
+    except FileNotFoundError:
+        return {}
+    except ValueError as e:
+        logging.warning(f"runtime {name}: regenerating a malformed lock: {e}")
+        return {}
 
 
 PIP_LOCKED_NAME_REGEX = re.compile(r"^([^\s=\[]+)[^\s=]*==", re.MULTILINE)
@@ -887,17 +904,25 @@ def lock_runtime(name, definition, options, folder):
     resolved = runtime_provision_resolved(definition)
     path = native_lock.runtime_lock_path(name)
     spec_hash = native_lock.compute_spec_hash(resolved)
-    previous = read_lock_file(path) if os.path.isfile(path) else {}
-    if previous.get("spec_hash") == spec_hash and not options.force:
+    previous = read_previous_runtime(name, path)
+    problem = None
+    if previous.get("spec_hash") == spec_hash:
         problem = runtime_lock_problem(name, resolved, previous)
-        if problem is None:
+        if problem:
+            logging.warning(f"runtime {name}: regenerating an altered lock: {problem}")
+        elif not options.force:
             return "unchanged"
-        logging.warning(f"runtime {name}: regenerating an altered lock: {problem}")
     try:
         content = lock_binary("runtime " + name, resolved, folder, previous, options)
     except urllib.error.HTTPError as e:
         if e.code != 404 or not provision.get("archives_url"):
             raise
+        if problem:
+            raise NativeError(
+                f"the lock is altered ({problem}), and can not be generated again: this version of "
+                f"{name} is superseded upstream. Restore the lock from the git history, or update "
+                "the version"
+            ) from e
         check_archived_runtime(
             name, provision["archives_url"], previous, spec_hash, folder
         )
@@ -940,6 +965,8 @@ class LockCheck:
         self.stale = []
         # Lock up to date with its descriptor, with another content than the generated one
         self.invalid = {}
+        # Files of a removed or renamed linter: the generator does not delete them
+        self.unknown = []
 
     def add(self, name, path, resolved, find_lock_problem):
         try:
@@ -997,7 +1024,7 @@ def check_unknown_lock_files(specs, check):
     known = {f"{spec.key}.json" for spec in specs}
     known |= {f"runtimes/{name}.json" for name in runtimes_to_lock()}
     for file in sorted(lock_files(native_lock.locks_dir()) - known):
-        check.invalid[file] = "no linter nor runtime of the descriptors uses this lock"
+        check.unknown.append(file)
 
 
 # Another code than the one of a crash: pull requests only get a warning for a stale lock
@@ -1017,7 +1044,12 @@ def run_check(specs, all_locks):
             f"{key}: native lock altered: {problem}. Locks are never edited by hand: run the "
             '"Native locks" workflow, or python .automation/native_lock.py --runtimes'
         )
-    if check.invalid:
+    for file in check.unknown:
+        logging.error(
+            f"{file}: native lock altered: no linter nor runtime of the descriptors uses this lock. "
+            "Delete this file, or add the missing linter to the descriptors"
+        )
+    if check.invalid or check.unknown:
         return 1
     return STALE_EXIT_CODE if check.stale else 0
 

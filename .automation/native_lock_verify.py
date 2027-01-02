@@ -216,9 +216,7 @@ class Verifier:
             for path, entry in packages.items()
             if path and old_packages.get(path) != entry
         }
-        report.changes = package_changes(
-            npm_versions(old_packages), npm_versions(packages)
-        )
+        compare_packages(report, npm_versions(old_packages), npm_versions(packages))
         downloaded = {
             path: entry for path, entry in changed.items() if "resolved" in entry
         }
@@ -240,15 +238,7 @@ class Verifier:
             f"{path}: the npm registry has {distribution['tarball']} "
             f"{distribution.get('integrity')}",
         )
-        # The packages are locked because these fields require them
-        for field in NPM_EDGE_FIELDS:
-            published = manifest.get(field) or {}
-            for dependency, version_range in (entry.get(field) or {}).items():
-                require(
-                    published.get(dependency) == version_range,
-                    f"{path}: {name} {entry['version']} does not require "
-                    f"{dependency} {version_range}",
-                )
+        check_npm_edges(path, entry, manifest)
         require(
             bool(entry.get("hasShrinkwrap")) == bool(manifest.get("_hasShrinkwrap")),
             f"{path}: hasShrinkwrap is not the one of the npm registry",
@@ -266,11 +256,13 @@ class Verifier:
         shrinkwrap, bundled = self.npm_archive(packages[owner])
         relative_path = path.removeprefix(owner + "/")
         if entry.get("inBundle"):
+            package = bundled.get(relative_path) or {}
             require(
-                bundled.get(relative_path)
+                (package.get("name"), package.get("version"))
                 == (npm_package_name(path, entry), entry["version"]),
                 f"{path}: {owner} does not contain this version",
             )
+            check_npm_edges(path, entry, package)
             return
         published = shrinkwrap.get(relative_path) or {}
         for field in ("version", "resolved", "integrity", *NPM_EDGE_FIELDS):
@@ -313,7 +305,10 @@ class Verifier:
             # Test files of some packages: they are not in the lock
             return
         if isinstance(package, dict):
-            bundled[name] = (package.get("name"), package.get("version"))
+            bundled[name] = {
+                field: package.get(field)
+                for field in ("name", "version", *NPM_EDGE_FIELDS)
+            }
 
     # pip
 
@@ -326,8 +321,8 @@ class Verifier:
         old_requirements = (
             parse_requirements(old_common["requirements"]) if old_common else []
         )
-        report.changes = package_changes(
-            pip_versions(old_requirements), pip_versions(requirements)
+        compare_packages(
+            report, pip_versions(old_requirements), pip_versions(requirements)
         )
         edges = {}
         metadata = self.registry_pool.map(self.pypi_metadata, requirements)
@@ -384,9 +379,12 @@ class Verifier:
         gems = GemfileLock(lock["common"]["gemfile_lock"])
         old_common = (base or {}).get("common") or {}
         old = GemfileLock(old_common["gemfile_lock"]) if old_common else None
-        report.changes = package_changes(
-            gem_versions(old.specs) if old else {}, gem_versions(gems.specs)
-        )
+        compare_packages(report, gem_versions(old) if old else {}, gem_versions(gems))
+        if old is None or old.bundler_version != gems.bundler_version:
+            require(
+                gems.bundler_version in self.gem_index("bundler"),
+                f"bundler {gems.bundler_version} is not on {RUBYGEMS_REGISTRY}",
+            )
         changed = [
             spec
             for spec in gems.specs
@@ -445,6 +443,18 @@ class Verifier:
         pass
 
 
+# The other packages are locked because these fields require them
+def check_npm_edges(path, entry, manifest):
+    for field in NPM_EDGE_FIELDS:
+        published = manifest.get(field) or {}
+        for dependency, version_range in (entry.get(field) or {}).items():
+            require(
+                published.get(dependency) == version_range,
+                f"{path}: {npm_package_name(path, entry)} {entry['version']} does not require "
+                f"{dependency} {version_range}",
+            )
+
+
 # Closest downloaded package above a bundled one
 def npm_bundle_owner(path, packages):
     while path := npm_parent_path(path):
@@ -470,9 +480,9 @@ def pip_versions(requirements):
     return versions
 
 
-def gem_versions(specs):
-    versions = {}
-    for name, version in specs:
+def gem_versions(gems):
+    versions = {"bundler": {gems.bundler_version}}
+    for name, version in gems.specs:
         versions.setdefault(name, set()).add(version.partition("-")[0])
     return versions
 
@@ -496,6 +506,32 @@ def package_changes(old, new):
     if removed:
         changes.append(f"{removed} removed")
     return changes
+
+
+def version_numbers(version):
+    return [int(number) for number in re.findall(r"\d+", re.split(r"[-+]", version)[0])]
+
+
+# An older version is a published one too: only a warning shows that a fixed vulnerability is back
+def package_downgrades(old, new):
+    downgrades = []
+    for name in sorted(old.keys() & new.keys()):
+        removed = sorted(old[name] - new[name], key=version_numbers)
+        added = sorted(new[name] - old[name], key=version_numbers)
+        if (
+            removed
+            and added
+            and version_numbers(added[0]) < version_numbers(removed[0])
+        ):
+            downgrades.append(
+                f"{name} goes back from {', '.join(removed)} to {', '.join(added)}"
+            )
+    return downgrades
+
+
+def compare_packages(report, old, new):
+    report.changes = package_changes(old, new)
+    report.warnings += package_downgrades(old, new)
 
 
 def asset_changes(lock, base):
@@ -611,15 +647,26 @@ def describe_error(error):
     return f"{type(error).__name__}: {error}"
 
 
+def read_bytes(folder, file):
+    with open(os.path.join(folder, *file.split("/")), "rb") as f:
+        return f.read()
+
+
+# The lock of a disabled linter is not verified, and would be used once the linter is enabled again
 def unknown_locks(targets, base_folder):
-    known = {target.file for target in targets}
-    files = generator.lock_files(native_lock.locks_dir()) - known
-    if base_folder:
-        files -= generator.lock_files(base_folder)
+    folder = native_lock.locks_dir()
+    files = generator.lock_files(folder) - {target.file for target in targets}
+    base_files = generator.lock_files(base_folder) if base_folder else set()
     reports = []
     for file in sorted(files):
+        if file in base_files and read_bytes(folder, file) == read_bytes(
+            base_folder, file
+        ):
+            continue
         report = LockReport(file)
-        report.errors.append("no linter nor runtime of the descriptors uses this lock")
+        report.errors.append(
+            "no enabled linter nor runtime of the descriptors uses this lock"
+        )
         reports.append(report)
     return reports
 

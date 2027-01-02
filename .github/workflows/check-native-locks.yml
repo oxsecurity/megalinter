@@ -37,6 +37,6 @@ jobs:
           if [ "${status}" -eq 3 ]; then
             echo "::error title=Native locks are stale::Merge the \"[automation] Auto-update linters version, help, documentation and native locks\" pull request (or run the \"Native locks\" workflow manually), then deploy again. A release checks its tagged commit: it needs a new tag (/prepare-release checks the locks before tagging)"
           elif [ "${status}" -ne 0 ]; then
-            echo "::error title=Native locks are altered::The content of a lock is not the one of its descriptor: review its last changes, then run the \"Native locks\" workflow"
+            echo "::error title=Native locks are altered::The content of a lock is not the one of its descriptor: review its last changes, then run the \"Native locks\" workflow. A lock that no linter uses must be deleted"
           fi
           exit "${status}"

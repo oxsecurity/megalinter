@@ -35,6 +35,17 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
+      # The next steps only copy files: a lock replaced by a link would be seen as a removed one, and
+      # still be used after the merge
+      - name: Refuse links instead of files
+        run: |
+          links=$(git ls-tree -r HEAD -- megalinter/descriptors .automation/native-keys | grep -E '^(120000|160000) ' || true)
+          if [ -n "${links}" ]; then
+            echo "${links}"
+            echo "::error title=Native locks::The descriptors, native locks and keys must be files, not symbolic links nor submodules"
+            exit 1
+          fi
+
       - name: Look for changed locks
         id: changes
         run: |

@@ -8,6 +8,7 @@ import tarfile
 import tempfile
 import unittest
 import urllib.error
+from typing import Any
 from unittest import mock
 
 from megalinter.tests.test_megalinter.native import native_lock_fixtures as fixtures
@@ -35,7 +36,7 @@ def sha512_integrity(content):
 
 
 class VerifyTestCase(unittest.TestCase):
-    resolved = None
+    resolved: dict[str, Any] = {}
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -210,10 +211,14 @@ class VerifyBinaryTest(VerifyTestCase):
             with open(os.path.join(folder, "OTHER.json"), "w") as f:
                 f.write("{}")
         self.assertEqual([], self.verify(self.base_lock, self.base_lock))
+        # A new lock, and a changed one (disabled linter)
         os.remove(os.path.join(self.base, "OTHER.json"))
-        (report,) = self.verify(self.base_lock, self.base_lock)
-        self.assertEqual("OTHER.json", report.name)
-        self.assertTrue(report.errors)
+        for _ in range(2):
+            (report,) = self.verify(self.base_lock, self.base_lock)
+            self.assertEqual("OTHER.json", report.name)
+            self.assertTrue(report.errors)
+            with open(os.path.join(self.base, "OTHER.json"), "w") as f:
+                f.write('{"linter": "OTHER"}')
 
 
 class VerifyRuntimeTest(VerifyBinaryTest):
@@ -311,6 +316,15 @@ class VerifyNpmTest(VerifyTestCase):
         )
         self.assertEqual([f"{REGISTRY}left/1.2.0"], self.requests)
         self.assertEqual(["1 updated"], report.changes)
+        self.assertEqual([], report.warnings)
+
+    def test_older_version_is_shown(self):
+        entry = fixtures.npm_entry("left", "1.0.9")
+        self.publish("left", entry)
+        report = self.assert_verified(
+            self.altered("node_modules/left", **entry), self.base_lock
+        )
+        self.assertEqual(["left goes back from 1.1.0 to 1.0.9"], report.warnings)
 
     def test_altered_integrity(self):
         lock = self.altered(
@@ -357,6 +371,11 @@ class VerifyNpmTest(VerifyTestCase):
         self.assert_verified(lock, self.base_lock)
         self.packages(lock)[path] = {**bundled, "version": "1.0.1"}
         self.assert_refused("does not contain this version", lock, self.base_lock)
+        added = fixtures.npm_entry("added", "1.0.0")
+        self.publish("added", added)
+        self.packages(lock)[path] = {**bundled, "dependencies": {"added": "^1.0.0"}}
+        self.packages(lock)["node_modules/added"] = added
+        self.assert_refused("in 1.0.0 does not require added", lock, self.base_lock)
 
 
 class VerifyPipTest(VerifyTestCase):
@@ -440,6 +459,9 @@ class VerifyGemTest(VerifyTestCase):
 
     def publish(self, json_checksum, tool_dependencies="json:< 4&>= 2.3"):
         info = "https://rubygems.org/info/"
+        self.upstream[info + "bundler"] = (
+            f"---\n2.6.9 |checksum:{fixtures.sha256('bundler')}\n"
+        ).encode()
         self.upstream[info + "json"] = (
             f"---\n2.0.0 |checksum:{fixtures.sha256('old')},ruby:>= 2\n"
             f"3.0.0 |checksum:{json_checksum},ruby:>= 2.7,created_at:2026-01-01T00:00:00Z\n"
@@ -451,7 +473,20 @@ class VerifyGemTest(VerifyTestCase):
 
     def test_new_lock(self):
         report = self.assert_verified(fixtures.gem_lock())
-        self.assertEqual(["new json 3.0.0", "new tool 1.0.0"], report.changes)
+        self.assertEqual(
+            ["new bundler 2.6.9", "new json 3.0.0", "new tool 1.0.0"], report.changes
+        )
+
+    def test_bundler_version(self):
+        lock = fixtures.gem_lock()
+        common = lock["common"]
+        common["gemfile_lock"] = common["gemfile_lock"].replace("2.6.9", "2.6.1")
+        self.assert_refused("bundler 2.6.1 is not on", lock, fixtures.gem_lock())
+        self.upstream["https://rubygems.org/info/bundler"] += (
+            f"2.6.1 |checksum:{fixtures.sha256('old bundler')}\n"
+        ).encode()
+        report = self.assert_verified(lock, fixtures.gem_lock())
+        self.assertEqual(["bundler goes back from 2.6.9 to 2.6.1"], report.warnings)
 
     def test_other_checksum(self):
         self.publish(json_checksum=fixtures.sha256("other"))
