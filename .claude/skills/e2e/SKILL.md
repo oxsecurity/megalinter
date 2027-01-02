@@ -26,6 +26,7 @@ Read [scenarios.md](scenarios.md) before a run: what each scenario proves, and i
 | `configuration`    |                | yes                        | yes              |
 | `edge-cases`       |                | yes                        | yes              |
 | `options`          |                | yes                        | yes              |
+| `security`         |                | yes                        | yes              |
 | `merge-requests`   |                | yes                        | yes              |
 | `reporters`        |                | yes                        | yes              |
 | `performance`      |                | yes                        | yes              |

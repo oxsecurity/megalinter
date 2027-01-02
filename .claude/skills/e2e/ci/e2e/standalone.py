@@ -170,7 +170,7 @@ def check_linter(context, sources, linter, settings):
         if found and is_raw_output(lint, result.log):
             context.record(
                 f"{linter}-FINDINGS",
-                WARN,
+                FAIL,
                 "its output could not be read: one raw error",
             )
     context.run(f"{linter}-clean", ["docker", "image", "rm", "-f", image])

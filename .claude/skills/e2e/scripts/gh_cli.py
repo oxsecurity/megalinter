@@ -6,7 +6,15 @@ import subprocess
 import time
 
 # Answers of GitHub worth another try
-TRANSIENT = ("HTTP 5", "timeout", "timed out", "connection", "EOF", "TLS")
+TRANSIENT = (
+    "HTTP 5",
+    "timeout",
+    "timed out",
+    "connection",
+    "EOF",
+    "TLS",
+    "getaddrinfo",
+)
 
 
 def run(command, cwd=None, check=True, retries=4, input_text=None, before_retry=None):

@@ -253,6 +253,7 @@ def linters_management(context, native):
         result.code == 0 and status == "installed",
         f"PYTHON_BLACK: {status}, {result.excerpt(lines=1)}",
     )
+    deleted_program(context, native)
     result = native.run("prune", folder, "--prune-cache")
     context.check("PRUNE-CACHE", result.code == 0, result.excerpt(lines=1))
     total = sum(
@@ -263,6 +264,32 @@ def linters_management(context, native):
     context.metric("native-disk", total / 1024 / 1024, "MB")
     marker = json.dumps({"home": native.env["MEGALINTER_HOME"]})
     context.record("NATIVE-HOME", "OK" if total else WARN, marker)
+
+
+# An antivirus can delete a program, and leave the folder of its install
+def deleted_program(context, native):
+    deleted = []
+    for root, _folders, names in os.walk(native.env["MEGALINTER_HOME"]):
+        for name in names:
+            path = os.path.join(root, name)
+            # The program itself, not the small script that starts it
+            if name in ("shellcheck", "shellcheck.exe") and os.path.getsize(path) > 1e6:
+                os.remove(path)
+                deleted.append(name)
+    folder = context.workspace(
+        "deleted-program",
+        DEMO_FILES,
+        config(
+            yaml_list("NATIVE_LINTERS", ["BASH_SHELLCHECK"]),
+            linters=["BASH_SHELLCHECK"],
+        ),
+    )
+    result = native.run("deleted-program", folder, "--native")
+    context.check(
+        "DELETED-PROGRAM",
+        deleted and "SC2086" in result.log,
+        f"deleted: {deleted}, installed again and used, {result.excerpt(lines=2)}",
+    )
 
 
 def git_hooks(context, native):
