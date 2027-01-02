@@ -226,8 +226,7 @@ def check_powershell_module(key, resolved, lock):
 def check_common(lock, *names, optional=()):
     common = lock.get("common")
     require(
-        isinstance(common, dict)
-        and set(names) <= common.keys() <= {*names, *optional},
+        isinstance(common, dict) and set(names) <= common.keys() <= {*names, *optional},
         f"common must contain {', '.join(names)}",
     )
     return common
