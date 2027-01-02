@@ -48,9 +48,9 @@ CFN-Lint helps ensure your CloudFormation templates are valid, secure, and follo
 
 **Fix cfn-lint errors with your coding agent**
 
-Ask your agent to _"fix the cfn-lint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [cfn-lint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/cloudformation_cfn_lint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the cfn-lint errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [cfn-lint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/cloudformation_cfn_lint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-cfn-lint runs [without Docker](https://megalinter.io/beta/install-native/): add `CLOUDFORMATION_CFN_LINT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+cfn-lint runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `CLOUDFORMATION_CFN_LINT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -68,8 +68,8 @@ cfn-lint runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## Configuration in MegaLinter
 
-- Enable cfn-lint by adding `CLOUDFORMATION_CFN_LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable cfn-lint by adding `CLOUDFORMATION_CFN_LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable cfn-lint by adding `CLOUDFORMATION_CFN_LINT` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Disable cfn-lint by adding `CLOUDFORMATION_CFN_LINT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
 
 | Variable                                             | Description                                                                                                                                                                                                                                                             | Default value                                          |
 |------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
@@ -105,11 +105,11 @@ Use cfn-lint in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)     | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)   | MegaLinter for the most commonly used languages |        97        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/) | Optimized for security                          |        23        |
+|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)     | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.0/flavors/cupcake/)   | MegaLinter for the most commonly used languages |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/11.0.0/flavors/security/) | Optimized for security                          |        23        |
 
 ## Behind the scenes
 
