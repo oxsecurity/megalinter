@@ -1861,6 +1861,13 @@ class Linter:
                     command[0] = cli_absolute
                 else:
                     msg = "Unable to find command: " + command[0]
+                    install_dir = getattr(self.native_toolchain, "install_dir", None)
+                    if install_dir:
+                        msg += (
+                            f"\nIt was installed in {install_dir}: your antivirus may have"
+                            " removed it. Allow this folder in your antivirus, then run"
+                            f" `megalinter install-linters {self.name}`"
+                        )
                     logging.error(msg)
                     return errno.ESRCH, msg
             self.lint_command_log.append(" ".join(command))

@@ -47,6 +47,18 @@ def filter_environment(env, request_id, unsecured_variables=None):
     }
 
 
+# The folder of an install can outlive its binary: an antivirus can delete it at any time
+def is_binary_missing(install_dir, native_install):
+    if native_install.get("method") != "binary":
+        return False
+    for target in (native_install.get("executables") or {}).values():
+        if isinstance(target, str):
+            path = os.path.join(install_dir, *target.split("/"))
+            if not (os.path.isfile(path) or os.path.isfile(path + ".exe")):
+                return True
+    return False
+
+
 def installed_toolchain(home, key, resolved_native_install, policy="never"):
     state = read_state(home)
     spec_hash = compute_spec_hash(resolved_native_install)
@@ -58,6 +70,10 @@ def installed_toolchain(home, key, resolved_native_install, policy="never"):
         or entry.get("spec_hash") != spec_hash
         or entry.get("platform") != current_platform()
         or not os.path.isdir(entry["dir"])
+        or is_binary_missing(
+            entry["dir"],
+            platform_native_install(resolved_native_install, current_platform()),
+        )
     ):
         return None
     path_dirs = list(entry.get("path_dirs", []))
