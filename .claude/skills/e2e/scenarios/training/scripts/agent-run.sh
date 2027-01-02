@@ -10,6 +10,8 @@ source "$here/env.sh"
 prompt_file="${1:?usage: agent-run.sh <prompt-file> [agent]}"
 agent="${2:-$E2E_AGENT}"
 prompt="$(cat "$prompt_file")"
+# An answer written as a list starts with "-": claude -p would read it as an option, and send nothing
+[[ "$prompt" == -* ]] && prompt=" $prompt"
 mkdir -p "$REPORT_DIR/agent-logs"
 base="$REPORT_DIR/agent-logs/$(date +%H%M%S)-$agent-$(basename "$prompt_file" .txt)"
 log="$base.log"
@@ -85,7 +87,7 @@ learner_env+=("CLAUDE_CONFIG_DIR=$learner_config" "NPM_CONFIG_USERCONFIG=$learne
 denied=""
 for tool in Bash PowerShell; do
   for rule in "docker:*" "docker-compose:*" "podman:*" "*--trust-repo-commands*" "*--approve-repo*" \
-    "*--always-approve-repo*" "*NATIVE_TRUST_REPO_COMMANDS*" "*approved-repositories.json*" "git *--no-verify*"; do
+    "*--always-approve-repo*" "*NATIVE_TRUST_REPO_COMMANDS*" "*NATIVE_REPO_APPROVED*" "*approved-repositories.json*" "git *--no-verify*"; do
     denied="$denied,\"$tool($rule)\""
   done
 done
