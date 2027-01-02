@@ -127,11 +127,19 @@ def detection_folder():
 
 
 # Only in the absolute folders of PATH: the relative ones (".", "node_modules/.bin") and the
-# current folder, where Windows looks first, are in the analyzed repository
+# current folder, where Windows looks first, are in the analyzed repository. npx adds the
+# absolute node_modules/.bin of the repository and of its parents by itself, before the others
+def is_trusted_folder(folder):
+    if not os.path.isabs(folder):
+        return False
+    parent, name = os.path.split(os.path.normcase(os.path.normpath(folder)))
+    return name != ".bin" or os.path.basename(parent) != "node_modules"
+
+
 def find_host_executable(name, search_path=None):
     search_path = search_path or os.environ.get("PATH", os.defpath)
     for folder in dict.fromkeys(search_path.split(os.pathsep)):
-        if os.path.isabs(folder):
+        if is_trusted_folder(folder):
             found = shutil.which(os.path.join(folder, name))
             if found is not None:
                 return found

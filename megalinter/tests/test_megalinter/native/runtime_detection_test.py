@@ -98,6 +98,18 @@ class RuntimeDetectionTest(unittest.TestCase):
         os.environ["PATH"] = os.pathsep.join(["", ".", "bin", self.bin])
         self.assertEqual(runtimes.detect_on_host("fake", DEFINITION).version, "1.2.3")
 
+    # npx adds the absolute node_modules/.bin of the current folder and of its parents to PATH
+    def test_folders_added_by_npx_are_ignored(self):
+        npx_bin = os.path.join(self.repository, "node_modules", ".bin")
+        os.makedirs(npx_bin)
+        write_executable(npx_bin, "fake-tool", "tool 6.6.6")
+        for folder in (npx_bin, npx_bin + os.sep):
+            with self.subTest(folder=folder):
+                os.environ["PATH"] = os.pathsep.join([folder, self.bin])
+                self.assertIsNone(runtimes.detect_on_host("fake", DEFINITION))
+        write_executable(self.bin, "fake-tool", "tool 1.2.3")
+        self.assertEqual(runtimes.detect_on_host("fake", DEFINITION).version, "1.2.3")
+
     # The version files are also looked for in the parents of the current folder
     def test_detection_folder_has_no_parent(self):
         folder = runtimes.detection_folder()
