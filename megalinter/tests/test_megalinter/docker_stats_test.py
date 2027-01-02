@@ -63,6 +63,8 @@ class DockerStatsTest(unittest.TestCase):
             {"name": "megalinter-only-tool_a", "pull_count": 2000},
         ]
         self.ghcr_status = 200
+        self.ghcr_page = GHCR_PAGE.format(count="1,000")
+        self.docker_hub_url = self.docker_stats.DOCKER_PACKAGES_ROOT_URL
         self.calls = []
 
     def write(self, path, content):
@@ -78,7 +80,13 @@ class DockerStatsTest(unittest.TestCase):
         if url.startswith(self.docker_stats.GITHUB_PACKAGES_HTML_URL):
             if url.endswith("-only-tool_b"):
                 return FakeResponse(404)
-            return FakeResponse(self.ghcr_status, GHCR_PAGE.format(count="1,000"))
+            return FakeResponse(self.ghcr_status, self.ghcr_page)
+        if params is None:
+            name = url.rsplit("/", maxsplit=1)[1]
+            for repository in self.repositories:
+                if repository["name"] == name:
+                    return FakeResponse(data=repository)
+            return FakeResponse(404)
         names = sorted(
             self.repositories,
             key=lambda repository: repository["name"],
@@ -133,14 +141,29 @@ class DockerStatsTest(unittest.TestCase):
         self.assertEqual(self.read(self.stats_file), previous)
         self.assertIn("pulls-1.0k-blue", self.read(self.readme))
 
-    def test_unreadable_repositories_keep_the_previous_counters(self):
-        self.repositories += [
-            {"name": f"image-{i}", "pull_count": 1} for i in range(200, 400)
-        ]
+    def test_a_page_without_count_keeps_the_previous_counters(self):
+        self.ghcr_page = "<html></html>"
         previous = self.read(self.stats_file)
         with self.assertRaises(ValueError):
             self.update()
         self.assertEqual(self.read(self.stats_file), previous)
+        self.assertIn("pulls-1.0k-blue", self.read(self.readme))
+
+    # Only the first 100 repositories are readable from each end of the list
+    def test_images_missing_from_the_lists_are_read_one_by_one(self):
+        self.repositories += [
+            {"name": f"{prefix}-{i}", "pull_count": 1}
+            for prefix in ("aaa", "zzz")
+            for i in range(100, 250)
+        ]
+        with self.assertLogs(level="WARNING"):
+            self.update()
+        stats = json.loads(self.read(self.stats_file))
+        self.assertEqual(stats["only-tool_a"][-1][1], 3000)
+        self.assertEqual(stats["only-tool_b"][-1][1], 0)
+        image_url = f"{self.docker_hub_url}/oxsecurity/megalinter-only-tool_a"
+        self.assertIn(image_url, self.calls)
+        self.assertNotIn(f"{self.docker_hub_url}/oxsecurity/zzz-120", self.calls)
 
 
 if __name__ == "__main__":

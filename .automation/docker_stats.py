@@ -118,7 +118,10 @@ def _fetch_ghcr_download_count(
         r'Total downloads</span>\s*<h3[^>]*title="([\d,]+)"',
         resp.text,
     )
-    return int(match.group(1).replace(",", "")) if match else None
+    # Counting 0 would replace every counter by a wrong one when GitHub changes its pages
+    if match is None:
+        raise ValueError(f"Download count not found in the page of {package_name}")
+    return int(match.group(1).replace(",", ""))
 
 
 # ---------------------------------------------------------------------------
@@ -127,9 +130,10 @@ def _fetch_ghcr_download_count(
 
 
 # One request by image would exceed the 180 requests by minute of Docker Hub. Anonymous requests
-# can read the first 100 repositories only, so they are read from both ends of the list
+# can read the first 100 repositories only, so they are read from both ends of the list, then
+# one by one for the images that are still missing
 def _fetch_dockerhub_download_counts(
-    session: requests.Session, namespace: str
+    session: requests.Session, namespace: str, images: list[str]
 ) -> dict[str, int]:
     counts = {}
     repositories_number = 0
@@ -145,10 +149,14 @@ def _fetch_dockerhub_download_counts(
         for repository in page["results"]:
             counts[f"{namespace}/{repository['name']}"] = repository["pull_count"]
     if len(counts) < repositories_number:
-        raise ValueError(
-            f"Only {len(counts)} of the {repositories_number} repositories "
-            f"of {namespace} can be read on Docker Hub"
-        )
+        for image in images:
+            if image not in counts:
+                resp = session.get(f"{DOCKER_PACKAGES_ROOT_URL}/{image}", timeout=30)
+                # Never published on Docker Hub
+                if resp.status_code == 404:
+                    continue
+                resp.raise_for_status()
+                counts[image] = resp.json()["pull_count"]
     return counts
 
 
@@ -204,7 +212,15 @@ def update_docker_pulls_counter():
     ):
         dockerhub_counts = {}
         for namespace in DOCKER_HUB_NAMESPACES:
-            dockerhub_counts |= _fetch_dockerhub_download_counts(session, namespace)
+            namespace_images = [
+                image
+                for _package_name, images in images_by_stat_key.values()
+                for image in images
+                if image.startswith(f"{namespace}/")
+            ]
+            dockerhub_counts |= _fetch_dockerhub_download_counts(
+                session, namespace, namespace_images
+            )
         # An error stops the update: the previous counters are better than wrong ones
         ghcr_counts = executor.map(
             lambda images: _fetch_ghcr_download_count(session, images[0]),
@@ -214,7 +230,7 @@ def update_docker_pulls_counter():
             images_by_stat_key.items(), ghcr_counts, strict=True
         ):
             if ghcr_count is None:
-                logging.warning(f"Download count not found on GitHub: {package_name}")
+                logging.warning(f"Image not published on GitHub: {package_name}")
                 ghcr_count = 0
             dockerhub_count = sum(
                 dockerhub_counts.get(image, 0) for image in dockerhub_images
