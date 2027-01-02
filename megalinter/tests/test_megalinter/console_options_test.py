@@ -70,7 +70,6 @@ class ConsoleOptionsTest(unittest.TestCase):
                 self.assertEqual("Only in the file\nEverywhere\n", log.read())
             self.assertEqual(1, console.call_count)
 
-    # The approval of a repository must stay readable whatever its LOG_LEVEL
     def log_with(self, env):
         with (
             tempfile.TemporaryDirectory() as folder,
@@ -84,8 +83,8 @@ class ConsoleOptionsTest(unittest.TestCase):
             logging.info(log_section_start(self.request_id, "key", "Title"))
             pre_post_factory.add_in_logs(None, "[Pre]", ["::add-mask::e"])
             file_handler.close()
-            with open(file_handler.baseFilename, encoding="utf-8") as log_file:
-                file_text = log_file.read()
+            with open(os.path.join(folder, "megalinter.log"), encoding="utf-8") as log:
+                file_text = log.read()
         config.refresh_env_snapshot()
         return console_handler.stream.getvalue(), file_text
 
@@ -103,6 +102,7 @@ class ConsoleOptionsTest(unittest.TestCase):
         console, log_file = self.log_with({})
         self.assertEqual(log_file, console)
 
+    # The approval of a repository must stay readable whatever its LOG_LEVEL
     def test_a_repository_can_not_hide_what_the_user_approves(self):
         with tempfile.TemporaryDirectory() as folder:
             file_handler, console_handler = self.initialize_logger(folder, "ERROR")

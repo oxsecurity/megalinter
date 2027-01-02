@@ -64,8 +64,8 @@ def convert_inline(text):
     text = re.sub(r"<!--.*?-->", "", text)
     text = re.sub(r"<br\s*/?>", " ", text)
     text = re.sub(
-        r"`([^`]+)`",
-        lambda m: protect("{{" + escape_wiki_markup(m.group(1)) + "}}"),
+        r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)",
+        lambda m: protect("{{" + escape_wiki_markup(m.group(2)) + "}}"),
         text,
     )
     text = re.sub(
@@ -77,8 +77,9 @@ def convert_inline(text):
         text,
     )
     text = re.sub(r"</?[A-Za-z][^>]*>", "", text)
-    # Before the emphasis, so that its text is escaped too
-    text = decode_entities(escape_wiki_markup(text))
+    # Before the emphasis, so that its text is escaped too. The entities are decoded first,
+    # as they can hide a mention
+    text = escape_wiki_markup(decode_entities(text))
     text = re.sub(r"(\*\*|__)(.+?)\1", lambda m: protect(f"*{m.group(2)}*"), text)
     text = re.sub(r"~~(.+?)~~", lambda m: protect(f"-{m.group(1)}-"), text)
     # Restore, innermost last: placeholders may be nested in bold

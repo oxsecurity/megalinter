@@ -71,11 +71,57 @@ class UntrustedMarkdownTest(unittest.TestCase):
             ("![x](https://a.example/b.png)", "x (https://a.example/b.png)"),
             ("![](https://a.example/b.png)", "https://a.example/b.png"),
             (
+                "See <https://a.example/b>, (<https://a.example/@c>)",
+                "See https://a.example/b, (https://a.example/%40c)",
+            ),
+            (
                 '[x](https://a.example "title")',
                 '[x&#93;(https://a.example "title")',
             ),
             ("[x](javascript:a)", "[x&#93;(javascript:a)"),
             ("[x]: https://a.example", "[x&#93;: https://a.example"),
+            # Some parsers include the backslash in the URL
+            (
+                "[https://b.example/\\](https://a.example)",
+                "[https://b.example/&#93;(https://a.example)",
+            ),
+        ):
+            with self.subTest(text):
+                self.check(text, expected)
+
+    # Without its brackets, the label must not complete what is written before the link
+    def test_labels_do_not_build_markup(self):
+        link = "(https://a.example)"
+        for text, expected in (
+            (
+                f"![x][(https://b.example/x.png)]{link}",
+                f"![x]&#8203;(https://b.example/x.png) {link}",
+            ),
+            (
+                f"[x][: https://b.example]{link}",
+                f"[x]&#8203;: https://b.example {link}",
+            ),
+            (
+                f"<[p]{link}><[img src=https://b.example/x.png]{link}>",
+                f"<&#8203;p {link}><&#8203;img src=https://b.example/x.png {link}>",
+            ),
+            (f"&[commat;user]{link}", f"&&#8203;commat;user {link}"),
+            (f"&#6[4;user]{link}", f"&#6&#8203;4;user {link}"),
+            (f"See ([docs]{link})", f"See (docs {link})"),
+            (
+                f"``a``[`b``<b>`]{link}",
+                f"``a``&#8203;`b``<b>` {link}",
+            ),
+            # The backtick would belong to the URL, and the tag would not be code
+            (
+                f"[https://b.example/`{IMAGE}`]{link}",
+                "https://b.example/&#96;&lt;img src=https://example.com/x.png>&#96; "
+                f"{link}",
+            ),
+            (
+                f"https:[//b.example/`<b>`]{link}",
+                f"https:&#8203;//b.example/`<b>` {link}",
+            ),
         ):
             with self.subTest(text):
                 self.check(text, expected)
@@ -109,13 +155,17 @@ class UntrustedMarkdownTest(unittest.TestCase):
                 f"|a|b|\n|---|---|\n|`|` `{IMAGE}`|",
                 f"|a|b|\n|---|---|\n|&#96;|&#96; `{IMAGE}`|",
             ),
+            (
+                f"|a|b|\n|---\v|---\f|\n|`|` `{IMAGE}`|",
+                f"|a|b|\n|---\v|---\f|\n|&#96;|&#96; `{IMAGE}`|",
+            ),
             # Backtick glued to a URL
             (
                 f"https://a.example/`{IMAGE}`",
                 f"https://a.example/&#96;{escaped}&#96;",
             ),
             # Blocks in a list or a quote
-            (f"- ```\n{IMAGE}", f"- &#96;&#96;&#96;\n{escaped}"),
+            (f"- a ```\n{IMAGE}", f"- a &#96;&#96;&#96;\n{escaped}"),
             (f"> ~~~\n{IMAGE}", f"> &#126;&#126;&#126;\n{escaped}"),
         ):
             with self.subTest(text):
@@ -128,6 +178,12 @@ class UntrustedMarkdownTest(unittest.TestCase):
             # A line with less spaces ends the list, and the block with it
             (f"- a\n  ```\n{IMAGE}\n  ```", f"- a\n  ```\n  {IMAGE}\n  ```"),
             (f"1. a\n      ```\n      {IMAGE}", f"1. a\n   ```\n   {IMAGE}\n   ```"),
+            # Block starting on the line of a list item: the text after it is not code
+            (
+                f"1. ```sh\n   {IMAGE}\n   ```\n2. **b**",
+                f"1. &#8203;\n   ```sh\n   {IMAGE}\n   ```\n2. **b**",
+            ),
+            ("- ~~~\n  a\n  ~~~\nb", "- &#8203;\n  ```\n  a\n  ```\nb"),
         ):
             with self.subTest(text):
                 self.check(text, expected)
@@ -213,7 +269,12 @@ class JiraTest(unittest.TestCase):
             ("!https://a.example/b.png!", "\\!https://a.example/b.png!"),
             ("**[~user] {code}**", "*\\[~user] \\{code\\}*"),
             ("`[~user]`", "{{\\[~user]}}"),
-            ("<b> @user [a](b)\n/close", "<b> @user \\[a](b)\n/close"),
+            ("[&#126;user] [&#8203;~user]", "\\[~user] \\[~user]"),
+            (
+                "`` ` ![x](https://a.example/b.png) ` ``",
+                "{{ ` ![x](https://a.example/b.png) ` }}",
+            ),
+            ("<b> @user [a](b)\n/close", "<b> @user [a](b)\n/close"),
             ("Done! Use [tool] and `a[0]`!", "Done! Use [tool] and {{a[0]}}!"),
         ):
             with self.subTest(text):

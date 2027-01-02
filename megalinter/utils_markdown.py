@@ -11,9 +11,14 @@ BACKTICKS_REGEX = re.compile(r"`{3,}")
 LONG_BACKTICKS_REGEX = re.compile(r"`{%d,}" % MAX_FENCE_LENGTH)
 
 FENCE_REGEX = re.compile(r"([ \t]*)(`{3,}(?=[^`]*$)|~{3,})[ \t]*([\w+#.-]*)")
+# A block can start on the same line as the item of a list containing it
+LIST_FENCE_REGEX = re.compile(r"[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+(?=`{3}|~{3})")
 LINE_COMMAND_REGEX = re.compile(r"^([ \t]*)/(?=[A-Za-z])")
 # In a table, a cell ends before a code span does. Also matches the horizontal rules
-TABLE_DELIMITER_REGEX = re.compile(r"^[ \t>*+\d.)|:-]*-[ \t|:]*$", re.MULTILINE)
+TABLE_DELIMITER_REGEX = re.compile(r"^[ \t\v\f>*+\d.)|:-]*-[ \t\v\f|:]*$", re.MULTILINE)
+# Characters that would start a tag, an entity, a link, a URL or a longer run of backticks
+# with the label of a link following them, once its opening bracket is removed
+LABEL_GLUE_REGEX = re.compile(r"[\w<&#\]:/.`]")
 
 BACKTICK_ENTITY = "&#96;"
 # A URL goes on until the next space: the backticks glued to it do not start any code
@@ -31,13 +36,13 @@ URL_PATTERN = (
 def _get_inline_regex() -> re.Pattern:
     return re.compile(
         rf"""
-        (?P<escaped>\\[^\w\s@<])
+        (?P<bracket>\\?\](?=[(:]))
+        |(?P<escaped>\\[^\w\s@<])
         |(?P<code>(?P<ticks>`++).+?(?<!`)(?P=ticks)(?!`))
         |(?P<open_ticks>`+)
         |(?P<tildes>~{{3,}})
         |!?\[(?P<label>(?:[^\[\]`\\<@&!~]|`[^`|]+`)*)\]\((?P<target>{URL_PATTERN})\)
-        |(?P<url>(?<![^\s(]){URL_PATTERN})
-        |(?P<bracket>\](?=[(:]))
+        |(?P<url>(?<![^\s(])(?:{URL_PATTERN}|<{URL_PATTERN}>(?=[\s).,:;!?]|$)))
         |(?P<tag>\\?<(?=[A-Za-z/!?]))
         |(?P<mention>(?<![A-Za-z0-9]){AT_PATTERN}(?=\S)|@(?=[{{<]))
         """,
@@ -68,11 +73,17 @@ def sanitize_untrusted_markdown(text: str) -> str:
     while position < len(lines):
         line = lines[position]
         position += 1
-        fence = FENCE_REGEX.match(line)
+        list_item = LIST_FENCE_REGEX.match(line)
+        prefix = list_item[0] if list_item else ""
+        fence = FENCE_REGEX.match(line, len(prefix))
         if fence is None:
             output.append(_sanitize_line(line, has_table))
             continue
         indent, marker, language = fence.groups()
+        if prefix:
+            # The block goes to its own line, where it is one even if this is not a list
+            output.append(f"{prefix}&#8203;")
+            indent = " " * len(prefix)
         code = []
         while position < len(lines):
             line = lines[position]
@@ -123,11 +134,18 @@ def _sanitize_inline(match: re.Match, has_table: bool, urls: list) -> str:
     if match["target"]:
         label = match["label"].strip()
         target = _encode_mentions(match["target"])
-        if "`" in label and _is_in_url(match.start(), urls):
+        if "`" in label and (
+            _is_in_url(match.start(), urls) or AUTOLINK_REGEX.search(label)
+        ):
             label = _remove_code(label)
-        return target if label in ("", target) else f"{label} ({target})"
+        if label in ("", target):
+            return target
+        previous = match.string[match.start() - 1 : match.start()]
+        separator = "&#8203;" if LABEL_GLUE_REGEX.match(previous) else ""
+        return f"{separator}{label} ({target})"
     if match["url"]:
-        return _encode_mentions(text)
+        # Without the < and > of an autolink: a bare URL would include the >
+        return _encode_mentions(text.strip("<>"))
     if match["bracket"]:
         return "&#93;"
     if match["tag"]:
