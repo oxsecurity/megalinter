@@ -336,6 +336,7 @@ linters:
           archive: tar.gz
       provenance:
         github_attestation: kubescape/kubescape
+        signer_workflow: kubescape/kubescape/.github/workflows/02-release.yaml
       platforms:
         - linux/amd64
         - linux/arm64

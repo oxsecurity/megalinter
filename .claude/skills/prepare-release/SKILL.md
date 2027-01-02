@@ -166,6 +166,7 @@ python .automation/native_lock.py --check
 
 - Exit 0: continue.
 - Any `native lock missing or stale` line: **stop**. Tell the user to merge the open "[automation] Auto-update linters version, help, documentation and native locks" pull request (or run the **Native locks** workflow manually from main), then re-invoke `/prepare-release RELEASE_VERSION`.
+- Any `native lock altered` line: **stop**. The content of a lock is not the one of its descriptor: show the user the last commits of this file (`git log -p -- <lock>`) before running the **Native locks** workflow, which generates it again.
 
 ## Step 4c — Check the training
 

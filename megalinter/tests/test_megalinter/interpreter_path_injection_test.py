@@ -12,7 +12,7 @@ import unittest
 import uuid
 from unittest import mock
 
-from megalinter import config, linter_factory, utils
+from megalinter import config, utilstest
 from megalinter.linters.PhpCsFixerLinter import _php_single_quoted
 
 HOSTILE_NAMES = [
@@ -32,28 +32,6 @@ LINTERS = [
 ]
 
 
-def _build_linter(request_id, workspace, descriptor_id, linter_name):
-    params = {
-        key: []
-        for key in (
-            "enable_descriptors",
-            "enable_linters",
-            "disable_descriptors",
-            "disable_linters",
-            "disable_errors_linters",
-        )
-    }
-    for key in ("github_workspace", "workspace", "linter_rules_path"):
-        params[key] = workspace
-    params.update(
-        default_linter_activation=True,
-        default_rules_location=utils.get_default_rules_location(),
-        post_linter_status=False,
-        request_id=request_id,
-    )
-    return linter_factory.build_linter(descriptor_id, linter_name, params)
-
-
 def _script_of(cmd):
     return cmd[-1]
 
@@ -68,7 +46,7 @@ class InterpreterPathInjectionTest(unittest.TestCase):
         config.delete(self.request_id)
 
     def _linter(self, descriptor_id, linter_name):
-        return _build_linter(
+        return utilstest.build_linter(
             self.request_id, self.workspace, descriptor_id, linter_name
         )
 

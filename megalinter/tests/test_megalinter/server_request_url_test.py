@@ -340,11 +340,12 @@ class FakeHTTPException(Exception):
 class FakeFastAPI:
     version = "test"
 
-    def __init__(self, **_kwargs):
-        pass
+    def __init__(self, **kwargs):
+        self.options = kwargs
+        self.middlewares = {}
 
-    def add_middleware(self, *_args, **_kwargs):
-        pass
+    def add_middleware(self, middleware, **kwargs):
+        self.middlewares[middleware] = kwargs
 
     def post(self, *_args, **_kwargs):
         return lambda function: function
@@ -370,7 +371,9 @@ def server_modules():
             FastAPI=FakeFastAPI,
             HTTPException=FakeHTTPException,
             UploadFile=object,
-            status=SimpleNamespace(HTTP_201_CREATED=201, HTTP_400_BAD_REQUEST=400),
+            status=SimpleNamespace(
+                HTTP_201_CREATED=201, HTTP_400_BAD_REQUEST=400, HTTP_404_NOT_FOUND=404
+            ),
         ),
         fake_module("fastapi.concurrency", run_in_threadpool=fake_run_in_threadpool),
         fake_module("fastapi.middleware"),

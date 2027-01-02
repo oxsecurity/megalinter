@@ -21,7 +21,9 @@ You can add secured variables to the default list using the configuration proper
 Values can be:
 
 - String (ex: `MY_SECRET_VAR`)
-- Regular Expression (ex: `(MY.*VAR)`)
+- Regular Expression (ex: `(MY.*VAR)`), between parentheses
+
+Names are compared **without case**: `MY_SECRET_VAR` also hides `my_secret_var`. To make a regular expression case-sensitive, write it `(?-i:MY.*VAR)`.
 
 Environment variables are secured for each command line called (linters, plugins, SARIF formatter, etc.) except for [PRE_COMMANDS](config-precommands.md), and only if you define `secured_env: false` in the command.
 
@@ -49,24 +51,54 @@ If you override `SECURED_ENV_VARIABLES_DEFAULT`, it replaces the default list, s
 
 SECURED_ENV_VARIABLES_DEFAULT contains exact names and (regular expressions) matching patterns for commonly used sensitive environment variables:
 
-- (^|_)(PAT)($|_)
-- SYSTEM_ACCESSTOKEN
-- (^|_)(USERNAME)($|_)
-- (^|_)(PASSWORD|PASSWD|PASS|PWD)($|_)
-- (^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)
-- (^|_)(SECRET|SECRETS)($|_)
-- (^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|_)
-- (^|_)(AUTH|AUTHORIZATION)($|_)
-- (^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG)($|_)
-- (^|_)(CONNECTION_STRING|DATABASE_URL|DB_URL|DSN)($|_)
-- (GOOGLE_APPLICATION_CREDENTIALS)
-- (GCP_SERVICE_ACCOUNT.*)
-- (SFDX_CLIENT_ID_.*)
-- (SFDX_CLIENT_KEY_.*)
-- (^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)
-- CI_REPOSITORY_URL
+- `(^|_)(PAT)($|_)`
+- `SYSTEM_ACCESSTOKEN`
+- `(^|_)(USERNAME)($|_)`
+- `(^|_)(PASS|PWD)($|_)`
+- `(PASSWORD|PASSWD|PASSPHRASE|SSHPASS)`
+- `(APIKEY|ACCESSKEY|PRIVATEKEY|SECRETKEY|ACCESSTOKEN|AUTHTOKEN)`
+- `(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)`
+- `(^|_)(SECRET|SECRETS)($|_)`
+- `(^|_)(CREDENTIAL|CREDENTIALS|CREDS)($|_(?!(FILE|PATH|DIR)))`
+- `(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY|DEPLOY_KEY)($|_)`
+- `((?<!PUBLIC)(?<!PUBLISHABLE)(?<!PROJECT)(?<!CACHE)(?<!HOST)(?<!ISSUE)(?<!OBJECT)(?<!PARTITION)(?<!PLAN)(?<!SORT)_KEY$)`
+- `(^|_)(AUTH|AUTHORIZATION)($|_)`
+- `(^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG|KUBE_CONFIG|PUBLISH_PROFILE)($|_)`
+- `(^|_)(CONNECTION_STRING|CONNECTIONSTRINGS?|DSN)($|_)`
+- `(^|_)(DATABASE|DB|MONGO|MONGODB|REDIS|POSTGRES|POSTGRESQL|MYSQL|MARIADB|AMQP|RABBITMQ)_(URL|URI)($|_)`
+- `(GOOGLE_APPLICATION_CREDENTIALS)`
+- `((GCP|GOOGLE)_SERVICE_ACCOUNT.*)`
+- `(SFDX_CLIENT_ID_.*)`
+- `(SFDX_CLIENT_KEY_.*)`
+- `(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)`
+- `SONAR_LOGIN`
+- `VAULT_ROLE_ID`
+- `CI_REPOSITORY_URL`
 
 This compact list is intentionally pattern-based: variables such as `GITHUB_TOKEN`, `CI_JOB_TOKEN`, `NPM_TOKEN`, `GIT_AUTHORIZATION_BEARER`, `AWS_SECRET_ACCESS_KEY`, `AZURE_CLIENT_SECRET`, `OPENAI_API_KEY`, `DOCKER_PASSWORD`, `SMTP_PASSWORD`, `AZURE_PAT`, and `PAT_GITHUB_COM` are hidden through these broader matchers.
+
+Names ending with `_KEY` are hidden, except the ones that are public or identify something, such as `GPG_PUBLIC_KEY`, `SONAR_PROJECT_KEY` or `CACHE_KEY`.
+
+### Credentials in values
+
+A variable is also hidden, **whatever its name**, when its value contains:
+
+- A URL with credentials, such as `https://user:<password>@example.com` or `postgres://user:<password>@db/app`
+- A private key (`-----BEGIN ... PRIVATE KEY-----`)
+
+Variables giving **access to the network** are still sent to the linters with their credentials, as they can not work without them, but they are hidden in the logs:
+
+- Proxies: names ending with `PROXY`, such as `HTTPS_PROXY` or `GOPROXY`
+- Indexes of packages: names ending with `_INDEX`, `_INDEX_URL`, `_FIND_LINKS`, `_REGISTRY` or `_MIRROR`, such as `PIP_INDEX_URL`
+- Settings of git: names starting with `GIT_CONFIG_`
+
+If you override `SECURED_ENV_VARIABLES_DEFAULT`, the values are not checked for the linters anymore, only for the logs.
+
+### Logs and reports
+
+The same variables are hidden in the log displayed with `LOG_LEVEL: DEBUG`, and the ones whose value contains an `Authorization:` header, such as `GIT_CONFIG_VALUE_0`.
+
+The [JSON report](reporters/JsonReporter.md) never contains the environment of the linters, nor the settings of the other reporters (URLs, keys). When it is detailed (`JSON_REPORTER_OUTPUT_DETAIL: detailed` or `LOG_LEVEL: DEBUG`), the values of the hidden variables are also replaced in its texts, if they have at least 20 characters, or 8 with a digit.
 
 ## Security boundaries and threat model
 
@@ -95,6 +127,30 @@ Example (compromised dependency scenario):
 - In that environment, matched variables are already replaced by `HIDDEN_BY_MEGALINTER`.
 - So reading `GITHUB_TOKEN`, `NPM_TOKEN`, `OPENAI_API_KEY`, or `AWS_SECRET_ACCESS_KEY` from the process environment returns `HIDDEN_BY_MEGALINTER`, not the original secret value.
 - The same attack could still try to obtain secrets from other channels listed above (files, arguments, external services, etc.).
+
+## Environment of the MegaLinter process
+
+MegaLinter and the linters run as the same user. In the Docker image, MegaLinter also prevents the linters from reading the variables **of its own process**, which keeps the original values:
+
+- The entrypoint is replaced by MegaLinter, so no shell of the image keeps them during the run
+- MegaLinter declares its process as not readable by the other processes (`PR_SET_DUMPABLE` of Linux). Only a process with the `SYS_PTRACE` capability can still read it: containers do not have it by default
+
+This protection has limits. The original values remain readable from:
+
+- **A container with more rights**: `--privileged`, or `--cap-add SYS_PTRACE`
+- **The Docker socket**: with `-v /var/run/docker.sock:/var/run/docker.sock`, a linter can ask Docker for the variables of the container. **GitHub Actions always mounts it** in Docker actions, such as the one of MegaLinter. Elsewhere, mount it only if a linter you use needs it
+- **The shell that starts MegaLinter in the container**: when a job runs `/entrypoint.sh` in its script (Jenkins, Bitbucket Pipelines, Concourse, some GitLab CI setups), the shell of the job has its variables. `docker run --init` also adds a process that has them
+- **The commands that receive them**, while they run: `git` commands of MegaLinter, `PRE_COMMANDS` or `POST_COMMANDS` with `secured_env: false`, and linters with `(linter-key)_UNSECURED_ENV_VARIABLES`, as the other linters run at the same time
+- **The files that the linters can change**: a malicious linter can change a file that MegaLinter loads or runs later with the original values, such as its Python modules in the container (when it runs as `root`, the default) or the git configuration of the repository
+- **The SSH mode** (`MEGALINTER_SSH=true`): the entrypoint keeps running with its variables, and also writes them in `/tmp/ml-env-vars`, which the linters can read
+- **[Native mode](install-native.md)**: your shell and `mega-linter-runner` run as the same user as the linters
+- **[MegaLinter Server](#isolate-the-worker)**: the worker must not have secrets in its environment
+
+In these cases, give the job only the secrets it needs, with the smallest permissions and lifetime.
+
+### Python modules of the repository
+
+In the Docker image, the Python process of MegaLinter loads **only its own modules**: a file of the repository named like one of them (`yaml.py`, for example) is not loaded by MegaLinter, even when the job starts in the folder of the repository. For this reason, this process ignores `PYTHONPATH`, the other `PYTHON*` variables, and the packages installed with `pip install --user`. The linters still use them.
 
 ## Remote configuration fetches
 
@@ -152,6 +208,8 @@ TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES:
   - GITHUB_TOKEN # Can contain string only, not regex
 ```
 
+Names are compared without case. Use it too for a variable hidden by mistake, because its name or its value looks like a secret.
+
 In [native mode](install-native.md), define it in the environment: it is [ignored in `.mega-linter.yml`](#settings-acting-on-your-machine) unless you trust the repository.
 
 ## MegaLinter Server
@@ -165,6 +223,23 @@ MegaLinter Server (folder [`server`](https://github.com/oxsecurity/megalinter/tr
 - `WEBHOOK_REPORTER_BEARER_TOKEN` is sent only to the `WEBHOOK_REPORTER_URL` of the environment, never to the `webHookUrl` of a request. To authenticate the calls to your own webhook, use a secret in its URL
 - The linters also run on the submitted files, and some of them open the links they contain. **Restrict the outgoing network of the worker** (firewall, network policy) if it can reach internal services
 
+### Names and web sites allowed to call the API
+
+A web page opened on a machine that can reach the API must not be able to use it. The API refuses:
+
+- With a `400` error, the requests sent to **another name than `localhost`**. IP addresses are accepted
+- With a `403` error, the requests that start an analysis or send a file **from a page of another web site**. Requests that do not come from a browser (`curl`, a backend...) are not concerned
+
+If you call the API by another name (reverse proxy, service name of Docker Compose or Kubernetes), or from your own web application, set these variables in the environment of the **API**:
+
+| Variable                            | Value                                                                                                                                                                                    |
+|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `MEGALINTER_SERVER_ALLOWED_HOSTS`   | Names received in the `Host` header, without port nor wildcard, separated by commas. Ex: `lint.example.com,megalinter_server_api`                                                        |
+| `MEGALINTER_SERVER_ALLOWED_ORIGINS` | Origins of the web applications that can call the API and read its answers (CORS), with their scheme and port, separated by commas. Ex: `https://lint.example.com,http://localhost:3000` |
+
+- A reverse proxy can send the name of the API service instead of the public name (`proxy_pass` of nginx does, for example): list the one that the API receives. It is written in the log when a request is refused
+- `*` allows every name or every web site: use it only if the API can not be reached without authentication
+
 ### Isolate the worker
 
 The worker runs linters on files that you did not write. **Linter configuration files can be code**: `eslint.config.js`, for example, is a JavaScript program that ESLint runs, and other linters load plugins or scripts named in their configuration. Run the worker as an isolated component:
@@ -173,6 +248,35 @@ The worker runs linters on files that you did not write. **Linter configuration 
 - **Restricted outgoing network**: only what the linters, the reporters and the repositories to clone need
 - **API reachable only by trusted callers**
 - No access to the Docker socket, nor to folders of the host other than the uploaded files
+
+The analyses handled by the same worker share its files: the code run by one of them can read what the others are analyzing (`MEGALINTER_SERVER_WORKER_POOL`), and leave files for the next ones. If you receive sources from **users who do not trust each other**, use **one disposable container for each analysis**: a worker that stops after one job, in a container that is removed then created again by your orchestrator (ex: a Kubernetes `Job`):
+
+```bash
+docker run --rm --network <network-of-redis> -e MEGALINTER_SERVER=true --entrypoint rq \
+  ghcr.io/oxsecurity/megalinter-worker-security:latest \
+  worker --max-jobs 1 --url redis://megalinter_server_redis:6379 megalinter:queue:requests
+```
+
+- Add the other variables of your worker, and a limit of memory, CPU and disk
+- Mount the folder of the uploaded files only if you use `/upload-file`: the uploads that wait for their analysis are in it, so the running analysis can read them. Prefer `repositoryUrl`, or one server for each customer
+
+### Files kept on the server
+
+- **Sources and reports are deleted** at the end of each analysis, even when it fails. To keep the reports, receive them with a webhook or Redis, or set `REPORT_OUTPUT_FOLDER` in the environment of the worker to a folder outside of the sources (shared by all the analyses)
+- **An upload is deleted when its analysis starts**: upload the files again to analyze them again
+- An upload that is never analyzed is deleted after 24 hours. So are the sources left by an analysis whose process was killed, when the worker starts another one
+- **Redis keeps the requests**, with their `snippet`: a few minutes after a successful analysis, 24 hours after a failed one
+- `.zip` archives must use the standard compression (deflate): the other ones are refused (error `uploadedArchiveRefused`)
+
+These variables change it. Set them in the environment of **both the API and the worker**:
+
+| Variable                                         | Default  | Description                                                                                                                              |
+|--------------------------------------------------|----------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `MEGALINTER_SERVER_UPLOAD_KEEP_AFTER_ANALYSIS`   | `false`  | `true` to analyze the same upload several times, until the end of its lifetime. The other analyses can read it in the meantime           |
+| `MEGALINTER_SERVER_UPLOAD_LIFETIME_SECONDS`      | `86400`  | Lifetime of an upload. It must be longer than the time an analysis can wait in the queue. `0` to never delete the ones that are not used |
+| `MEGALINTER_SERVER_UPLOAD_MAX_SIZE_MB`           | `1024`   | Maximum size of a request, file included: larger ones get a `413` error                                                                  |
+| `MEGALINTER_SERVER_UPLOAD_MAX_EXTRACTED_SIZE_MB` | `4096`   | Maximum size of the content of a `.zip` archive (error `uploadedArchiveRefused`)                                                         |
+| `MEGALINTER_SERVER_UPLOAD_MAX_FILES`             | `200000` | Maximum number of files and folders in a `.zip` archive (error `uploadedArchiveRefused`)                                                 |
 
 ### Configuration of the analyzed files
 

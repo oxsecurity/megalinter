@@ -11,6 +11,7 @@ import threading
 import uuid
 
 import megalinter
+from megalinter import process_isolation
 from megalinter.config import ConfigurationError
 
 # musl (Alpine) gives every thread a 128 KiB stack, where glibc gives 8 MiB, and
@@ -33,6 +34,8 @@ def enable_crash_diagnostics() -> None:
 
 
 def main() -> None:
+    process_isolation.protect_environment()
+    process_isolation.run_in_child_of_init_process()
     enable_crash_diagnostics()
 
     try:

@@ -26,6 +26,19 @@ FMT_DIFF = """\
 
 # Linter key: (number of errors, number of warnings, output of a failed linter)
 FAILED_OUTPUTS = {
+    # The ignored and suppressed findings are in the total, not in the numbers by severity
+    "ACTION_ZIZMOR": (
+        4,
+        0,
+        """\
+error[template-injection]: code injection via template expansion
+  --> .github/workflows/release-notes.yml:21:32
+   |
+   = note: audit confidence → High
+
+15 findings (1 ignored, 10 suppressed, 2 unsafe fixes): 0 informational, 0 low, 2 medium, 2 high
+""",
+    ),
     "API_SPECTRAL": (
         4,
         0,
@@ -392,6 +405,20 @@ Files that were not fixed due to errors reported during linting before fixing:
         """\
 [protobuf/bad/protobuf_bad_1.proto:8:1] The order of Import is invalid.
 [protobuf/bad/protobuf_bad_2.proto:47:5] RPC name "search" must be UpperCamelCase
+""",
+    ),
+    "PYTHON_BANDIT": (
+        2,
+        0,
+        """\
+>> Issue: [B506:yaml_load] Use of unsafe yaml load.
+   Severity: Medium   Confidence: High
+   Location: api/patchwork/cache.py:16:15
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable.
+   Severity: Low   Confidence: High
+   Location: api/patchwork/github_client.py:19:11
+--------------------------------------------------
 """,
     ),
     "PYTHON_BLACK": (
@@ -830,6 +857,14 @@ a.rb:3:5: C: [Correctable] Style/NumericPredicate: Use zero?.
             ],
             [],
         )
+
+    # These linters fail whatever the severity of their findings
+    def test_linters_failing_on_warnings_give_the_same_number_in_sarif(self):
+        stdout = json.dumps(sarif_log(["error", "warning", "warning", "note"]))
+        for name in ("ACTION_ZIZMOR", "PYTHON_BANDIT"):
+            with self.subTest(linter=name):
+                linter = self.run_linter(self.linters[name], output_sarif=True)
+                self.assertEqual(self.count(linter, stdout), (4, 0))
 
     def test_nothing_counted_in_a_failure_is_one_error(self):
         for name in FAILED_OUTPUTS:

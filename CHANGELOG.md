@@ -25,6 +25,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Error counts are now real**: many linters showed **1 error** whatever they had found ([#10143](https://github.com/oxsecurity/megalinter/issues/10143))
     - A **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`** of 2 or more **can now fail**: set it to the number of errors displayed, plus one
+    - **zizmor** no longer counts the findings that you ignored (#10361)
     - A linter that passed still passes
   - **pylint** now reports **warnings, conventions and refactoring messages**, no longer only errors, if you have no pylint configuration of your own ([#9762](https://github.com/oxsecurity/megalinter/issues/9762))
     - To keep the previous behavior, add **`--errors-only`** to `PYTHON_PYLINT_ARGUMENTS`
@@ -40,7 +41,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - If you get `Unable to retrieve EXTENDS config file`, list your local file in the `EXTENDS` of your `.mega-linter.yml` (in the `EXTENDS` environment variable if you use a remote `MEGALINTER_CONFIG`), see [Extend another configuration file](https://megalinter.io/latest/config-file/#extend-another-configuration-file)
   - **Fixes are never pushed directly to your default branch**, nor to `main` or `master`: open a pull request to get them (#10184)
     - In an existing GitHub workflow, apply the new condition of the steps "Prepare commit" and "Commit and push applied linter fixes", described in [GitHub Action installation](https://megalinter.io/latest/install-github/)
-  - **MegaLinter server** has stricter security defaults, see [its security settings](https://megalinter.io/latest/config-variables-security/#megalinter-server) (#9930, #10300, #10301)
+  - **More variables are hidden from linters**: names in lowercase (`npm_token`), credentials (`GOOGLE_CREDENTIALS`), passphrases, names ending with `_KEY`, and URLs with a password, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables) (#10359)
+    - If a linter needs one of them, add it to **`<LINTER_KEY>_UNSECURED_ENV_VARIABLES`**. The credentials of your proxies and package indexes still reach the linters
+  - **dotnet-format arguments are no longer read by a shell**: in `CSHARP_DOTNET_FORMAT_ARGUMENTS` and `VBDOTNET_DOTNET_FORMAT_ARGUMENTS`, write the name of your solution or project instead of `*.sln`, and `{{WORKSPACE}}` instead of a `$VARIABLE` for the folder of the repository (#10356)
+  - **MegaLinter server** has stricter security defaults, see [its security settings](https://megalinter.io/latest/config-variables-security/#megalinter-server) (#9930, #10300, #10301, #10351)
 
 - Core
 
@@ -126,9 +130,14 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **New errors can appear**, in files that were silently skipped:
     - **black** checks Jupyter notebooks in the main, `python` and `cupcake` images ([#10197](https://github.com/oxsecurity/megalinter/issues/10197))
     - **kubeconform** lints the Kubernetes manifests written in JSON (#10204)
+    - **dotnet-format** (C#, VB.NET) checks the files of every folder (#10356)
     - **osv-scanner** fails when the only lock file of a repository can not be read. Without any lock file, it now passes cleanly ([#10232](https://github.com/oxsecurity/megalinter/issues/10232))
   - **Security**
-    - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...). A linter that needs a hidden variable can receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
+    - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...) (#10359)
+    - The **JSON report** no longer contains the URLs and keys of your reporters, nor the environment variables of the linters. If you published such reports, **renew these keys** (#10359)
+    - **Docker**: linters can no longer read the original secrets in the process of MegaLinter, except in some setups such as **GitHub Actions**, see the [limits](https://megalinter.io/latest/config-variables-security/#environment-of-the-megalinter-process) (#10353)
+    - **Docker**: a Python file of your repository, such as a `yaml.py` at its root, no longer replaces a module of MegaLinter (#10353)
+    - On **GitHub Actions and Azure Pipelines**, a line displayed by a linter can no longer set variables, outputs or the result of the job. Error and warning annotations still work (#10357)
     - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
     - **Salesforce CLI** 2.162.7 fixes a high severity vulnerability (CVE-2026-144776) (#10031)
   - **Pull request comments**
@@ -136,6 +145,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - MegaLinter **no longer waits up to one hour** to post its comment when the **GitHub API rate limit** is reached (#10317)
     - GitLab posts on the right merge request, including from forks ([#10144](https://github.com/oxsecurity/megalinter/issues/10144))
     - Bitbucket reports a refused comment and no longer duplicates it (#10028)
+    - The output of a linter always stays in its code block, and the suggestions of the **LLM Advisor** can no longer display images, hide links nor mention people (#10357)
   - **SARIF and JSON reports**
     - **GitHub code scanning** accepts the SARIF report again: it now holds a single **MegaLinter** run, as GitHub accepts at most 25 (#9784, #9791)
       - Rule ids start with the linter key (`PYTHON_BANDIT/B311`). Set `SARIF_REPORTER_MERGE_RUNS: false` for one run per linter
@@ -207,9 +217,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **License**: the npm package now declares **AGPL-3.0**, the license of the MegaLinter repository, instead of MIT by mistake (#10193)
   - **Starts about 1.2 s faster** on most commands (#9604)
   - **Fixes**
+    - `--custom-flavor-setup` links **every linter** of the generated README to its documentation page ([#10362](https://github.com/oxsecurity/megalinter/issues/10362))
     - The exit code is now 1 when the container engine can not start with `--nodockerpull`: CI jobs passed without checking anything
     - `--no-remove-container` keeps the container ([#10146](https://github.com/oxsecurity/megalinter/issues/10146)), and `--custom-flavor-setup --no-prompt` no longer asks anything (#9788)
     - `--path` refuses a missing folder, and wrong options show a message instead of a stack trace
+    - **Security**: the runner no longer starts a container engine or a `git` placed in the **current folder** when another one is installed (#10352)
     - `--upload-dashboards` no longer reports success when the service refuses them ([#10150](https://github.com/oxsecurity/megalinter/issues/10150))
     - Behind HTTPS inspection, the error now tells which variables to set ([#9761](https://github.com/oxsecurity/megalinter/issues/9761))
 
@@ -243,7 +255,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Documentation** pages are edited directly in `docs/`, no longer generated from `README.md` (#9670)
   - **Security**
     - **Native downloads are verified**: every file is checked against the sha256 of its lock. When a lock is generated, the publisher's attestation, signature or checksum is checked where it exists (#9499)
-    - **The repository being linted is not trusted** in native mode: its commands, plugins and sensitive settings are ignored, and linters receive only an allowlist of environment variables (#9930, #10080, #10084)
+      - Pull requests verify the changed locks again with the publisher, and a download that loses its attestation is refused (#10358)
+    - **The repository being linted is not trusted** in native mode: its commands, plugins and sensitive settings are ignored, its files do not change how linters are installed, and linters receive only an allowlist of environment variables (#9930, #10080, #10084, #10349)
+    - **The MegaLinter process is isolated** from the linters and from the Python files of the repository in Docker (`megalinter/process_isolation.py`) (#10353)
     - **Remote configuration downloads** all go through one module that refuses internal addresses, on redirects too (#9715)
     - **Secrets masking** uses the betterleaks 2 rules (#10082)
     - **Vulnerabilities** are now reported [privately](https://github.com/oxsecurity/megalinter/security/advisories/new), no longer in public issues (#10299)
@@ -256,8 +270,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Security**
     - **No Docker image is published without a manual approval** of a maintainer (#10320)
+    - **The images and the vulnerability scanner run with a read-only token**, in jobs separate from the ones that publish the images, and without the Docker socket (#10355)
     - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA (#10323)
     - The `megalinter` Python package is published to PyPI **without any stored token**, with an **attestation** that mega-linter-runner checks before installing it (#9499)
+      - It is built only with pinned and hash-checked tools, and compared with the commit before it is published (#10350)
     - **New versions wait 14 days** before they are proposed by Renovate or Dependabot, or locked as a dependency of a native linter. Security fixes are excepted, and Renovate no longer merges by itself (#9980, #10069, #10181)
     - The **`/build` and `/help` pull request commands** are removed, as `/build` ran the code of the pull request with a token able to write to the repository. Run `make megalinter-build` locally instead ([#10252](https://github.com/oxsecurity/megalinter/issues/10252))
     - **Community plugins** are audited again at each automatic update, and a pull request adding an invalid or unreachable plugin fails (#9663)
@@ -498,6 +514,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [djlint](https://djlint.com/) from 1.54.8 to **1.54.9** on 2026-12-31
   - [prettier](https://prettier.io/) from 3.10.2 to **3.10.3** on 2026-12-31
   - [sqlfluff](https://www.sqlfluff.com/) from 4.6.0 to **4.6.1** on 2026-12-31
+  - [jscpd](https://github.com/kucherenko/jscpd) from 5.4.3 to **5.4.4** on 2027-01-02
+  - [psalm](https://psalm.dev) from Psalm.7.40.0@ to **Psalm.7.44.0@** on 2027-01-02
+  - [grype](https://github.com/anchore/grype) from 0.122.1 to **0.124.0** on 2027-01-02
+  - [syft](https://github.com/anchore/syft) from 1.57.2 to **1.58.0** on 2027-01-02
+  - [vale](https://vale.sh/) from 3.31.0 to **3.32.0** on 2027-01-02
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31

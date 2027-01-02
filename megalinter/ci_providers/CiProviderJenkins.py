@@ -48,7 +48,10 @@ def apply_jenkins_ci_vars(request_id):
 
     parsed = _parse_git_url(git_url)
     if parsed is None:
-        logging.warning(f"[Jenkins CI Vars] Could not parse GIT_URL: {git_url}")
+        logging.warning(
+            "[Jenkins CI Vars] Could not parse GIT_URL: "
+            + config.hide_url_credentials(git_url)
+        )
         return
 
     mappers = {
@@ -227,7 +230,8 @@ def _map_azure_vars(request_id, parsed):
 
     if org is None:
         logging.warning(
-            f"[Jenkins CI Vars] Could not parse Azure DevOps URL: {parsed['raw_url']}"
+            "[Jenkins CI Vars] Could not parse Azure DevOps URL: "
+            + config.hide_url_credentials(parsed["raw_url"])
         )
         return
 

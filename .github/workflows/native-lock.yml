@@ -17,10 +17,11 @@ on:
       - "megalinter/descriptors/shared/**"
       - "megalinter/descriptors/native-runtimes.yml"
       - ".automation/native_lock.py"
+      - ".automation/native_lock_content.py"
       - ".automation/native-keys/**"
       - ".github/workflows/native-lock.yml"
   # Manual run: from main, a pull request is opened with the refreshed locks (force, accept_changes,
-  # accept_recent). On a branch, the locks are committed there
+  # accept_weaker, accept_recent). On a branch, the locks are committed there
   workflow_dispatch:
     inputs:
       force:
@@ -31,6 +32,10 @@ on:
         description: "Accept artifacts that changed upstream for an already locked version (review the diff!)"
         type: boolean
         default: false
+      accept_weaker:
+        description: "Linters or runtimes whose new version lost its build attestation (comma-separated), after finding out why"
+        type: string
+        default: ""
       accept_recent:
         description: "Security fix: packages accepted before the end of the release cooldown (comma-separated, @scope/* for npm). The locks containing them are regenerated"
         type: string
@@ -76,8 +81,9 @@ jobs:
         env:
           FORCE: ${{ inputs.force && '--force' || '' }}
           ACCEPT_CHANGES: ${{ inputs.accept_changes && '--accept-changes' || '' }}
+          ACCEPT_WEAKER: ${{ inputs.accept_weaker }}
           ACCEPT_RECENT: ${{ inputs.accept_recent }}
-        run: python .automation/native_lock.py --runtimes --verify-signatures ${FORCE:+"$FORCE"} ${ACCEPT_CHANGES:+"$ACCEPT_CHANGES"} ${ACCEPT_RECENT:+"--accept-recent=$ACCEPT_RECENT"}
+        run: python .automation/native_lock.py --runtimes --verify-signatures ${FORCE:+"$FORCE"} ${ACCEPT_CHANGES:+"$ACCEPT_CHANGES"} ${ACCEPT_WEAKER:+"--accept-weaker=$ACCEPT_WEAKER"} ${ACCEPT_RECENT:+"--accept-recent=$ACCEPT_RECENT"}
 
       - name: Stage generated changes
         if: ${{ !cancelled() }}
@@ -114,5 +120,7 @@ jobs:
             Review the diff of `megalinter/descriptors/native-locks/`: every artifact was verified
             with its declared provenance before being pinned, and any upstream change of an already
             locked version is refused unless `accept_changes` was set.
+            ${{ inputs.accept_weaker && format('
+            Accepted without build attestation, unlike their previous version: `{0}`.', inputs.accept_weaker) || '' }}
             ${{ inputs.accept_recent && format('
             Accepted before the end of the release cooldown: `{0}`. Check the security advisory before merging.', inputs.accept_recent) || '' }}

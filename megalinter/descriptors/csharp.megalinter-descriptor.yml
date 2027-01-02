@@ -32,7 +32,8 @@ linters:
       **Note**: dotnet-format requires a `.sln` or `.csproj` file to run correctly.
     cli_lint_errors_regex: ".cs\\([0-9]+,[0-9]+\\):\\s(?:warning|error)"
     cli_lint_mode_project_extra_args_after:
-      - "--include **/*.cs"
+      - "--include"
+      - "**/*.cs"
       - "--verify-no-changes"
     examples:
       - "dotnet format --verify-no-changes"

@@ -8,12 +8,26 @@ import re
 import sys
 import tomllib
 
-from megalinter import config, utils
+from megalinter import ci_providers, config, utils
 from megalinter.__about__ import __version__
 from megalinter.constants import BETTERLEAKS_RULESET_FILE_NAME, ML_DOC_URL
 from megalinter.flavor_factory import is_custom_flavor
 from megalinter.native.context import current_platform
 from megalinter.utils_reporter import log_section_start
+
+
+# Everything displayed in the console goes through it, whatever wrote it (output of a linter,
+# name of a file, exception...): the log file keeps the original text
+class ConsoleFormatter(logging.Formatter):
+    def __init__(self):
+        super().__init__("%(message)s")
+        self.ci_provider = ci_providers.get_ci_provider(None)
+
+    def format(self, record):
+        message = super().format(record)
+        if getattr(record, "keep_ci_commands", False) is True:
+            return message
+        return self.ci_provider.neutralize_log_commands(message)
 
 
 def initialize_logger(mega_linter):
@@ -39,6 +53,7 @@ def initialize_logger(mega_linter):
     file_level = min(logging_level, logging.INFO)
     handler_stream = logging.StreamHandler(sys.stdout)
     handler_stream.setLevel(logging_level)
+    handler_stream.setFormatter(ConsoleFormatter())
     if config.get(
         mega_linter.request_id, "LOG_FILE", ""
     ) == "none" or not utils.can_write_report_files(mega_linter):
@@ -177,17 +192,12 @@ def display_header(mega_linter):
                 "More details: https://docs.github.com/en/actions/using-jobs/assigning-permissions-to-jobs"
             )
     # Display config variables for debug mode
-    secured_env_variables = config.list_secured_variables(mega_linter.request_id)
-    secured_env_variables_regex = config.list_secured_variables_regexes(
-        secured_env_variables
-    )
-    for name, value in sorted(config.get_config(mega_linter.request_id).items()):
-        if name not in secured_env_variables and not config.match_variable_regexes(
-            name, secured_env_variables_regex
-        ):
-            logging.debug("" + name + "=" + str(value))
-        else:
-            logging.debug("" + name + "=HIDDEN_BY_MEGALINTER")
+    if logging.getLogger().isEnabledFor(logging.DEBUG):
+        secured_variables = config.get_secured_variables(mega_linter.request_id)
+        for name, value in sorted(config.get_config(mega_linter.request_id).items()):
+            if secured_variables.is_hidden_in_logs(name, value):
+                value = config.HIDDEN_VALUE
+            logging.debug(f"{name}={value}")
     logging.debug(utils.format_hyphens(""))
     logging.info("")
 

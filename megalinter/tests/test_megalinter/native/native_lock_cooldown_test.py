@@ -22,6 +22,7 @@ def lock_options(accept_recent=(), force=False):
         verify_signatures=False,
         force=force,
         accept_changes=False,
+        accept_weaker=[],
     )
 
 
@@ -248,6 +249,7 @@ class LockRegenerationTest(unittest.TestCase):
             mock.patch.object(script, "resolve_native_install", return_value=resolved),
             mock.patch.object(script, "read_previous", return_value=previous),
             mock.patch.object(script, "lock_npm", return_value={}),
+            mock.patch.object(script, "linter_lock_problem", return_value=None),
             mock.patch.object(script.native_lock, "write_lock"),
         ):
             return script.lock_linter(spec, lock_options(**options), "")

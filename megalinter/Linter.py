@@ -50,7 +50,6 @@ from megalinter.native import long_command
 from megalinter.native import toolchain as native_toolchain
 from megalinter.native.context import (
     cache_dir,
-    find_git_bash,
     is_native_mode,
     megalinter_home,
 )
@@ -1573,8 +1572,7 @@ class Linter:
         if (
             sys.platform != "win32"
             or self.cli_lint_mode != "list_of_files"
-            or not isinstance(command, list)
-            or len(subprocess.list2cmdline(command))
+            or len(long_command.quote_script_command(command))
             <= long_command.WINDOWS_SCRIPT_COMMAND_LINE_MAX_CHARS
         ):
             return False
@@ -1674,7 +1672,7 @@ class Linter:
             self.files = list(kept)
             command = self.build_lint_command()
             overflow = (
-                len(subprocess.list2cmdline([executable, *command[1:]])) - max_chars
+                long_command.command_line_chars([executable, *command[1:]]) - max_chars
             )
             if overflow <= 0:
                 return command, len(kept)
@@ -1712,7 +1710,8 @@ class Linter:
         route = long_command.find_route(command, self.cli_arguments_file_prefix)
         if route in (long_command.ROUTE_DIRECT, long_command.ROUTE_TOO_LONG):
             return_code, return_stdout = self._run_lint_subprocess(
-                command, {"env": subprocess_env, "cwd": cwd}
+                long_command.build_windows_command(command),
+                {"env": subprocess_env, "cwd": cwd},
             )
             self.detect_windows_launch_failure(command, return_code, return_stdout)
             return return_code, return_stdout
@@ -1731,7 +1730,8 @@ class Linter:
                 self.cli_arguments_file_prefix,
             )
             return_code, return_stdout = self._run_lint_subprocess(
-                launch_command, {"env": launch_env, "cwd": cwd}
+                long_command.build_windows_command(launch_command),
+                {"env": launch_env, "cwd": cwd},
             )
         self.detect_windows_launch_failure(command, return_code, return_stdout)
         return return_code, return_stdout
@@ -1831,63 +1831,48 @@ class Linter:
         if self.lint_command_env:
             subprocess_env = {**subprocess_env, **self.lint_command_env}
             logging.debug(f"[{self.linter_name}] Command env: {self.lint_command_env}")
-        if isinstance(command, str) and sys.platform == "win32":
-            self.lint_command_log.append(command)
-            # Windows: shell=True would wrap the command for cmd.exe, so call Git Bash
-            # directly with the command as a single argument
-            return_code, return_stdout = self._run_lint_subprocess(
-                [find_git_bash() or shutil.which("bash"), "-c", command],
-                {"cwd": cwd, "env": subprocess_env},
+        # The command is always a list, never run by a shell: it contains names of files and
+        # folders of the analyzed repository
+        # Use full executable path if we are on Windows
+        if sys.platform == "win32":
+            cli_absolute = shutil.which(
+                command[0], path=self.native_search_path(subprocess_env)
             )
-        elif isinstance(command, str):
-            self.lint_command_log.append(command)
-            # Call linter with a sub-process
-            return_code, return_stdout = self._run_lint_subprocess(
-                command,
-                {
-                    "shell": True,
-                    "cwd": cwd,
-                    "env": subprocess_env,
-                    "executable": "/bin/bash",
-                },
-            )
-        else:
-            # Use full executable path if we are on Windows
+            if cli_absolute is not None:
+                command[0] = cli_absolute
+            else:
+                msg = "Unable to find command: " + command[0]
+                install_dir = getattr(self.native_toolchain, "install_dir", None)
+                if install_dir:
+                    msg += (
+                        f"\nIt was installed in {install_dir}, and is not there anymore."
+                        " An antivirus may have removed it: check its quarantine or its"
+                        " alert before you allow anything. To install it again, run"
+                        f" `megalinter install-linters {self.name}`"
+                    )
+                logging.error(msg)
+                return errno.ESRCH, msg
+        self.lint_command_log.append(" ".join(command))
+        # Call linter with a sub-process
+        try:
             if sys.platform == "win32":
-                cli_absolute = shutil.which(
-                    command[0], path=self.native_search_path(subprocess_env)
+                return_code, return_stdout = self.run_windows_lint_subprocess(
+                    command, subprocess_env, cwd
                 )
-                if cli_absolute is not None:
-                    command[0] = cli_absolute
-                else:
-                    msg = "Unable to find command: " + command[0]
-                    logging.error(msg)
-                    return errno.ESRCH, msg
-            self.lint_command_log.append(" ".join(command))
-            # Call linter with a sub-process (RECOMMENDED: with a list of strings corresponding to the command)
-            try:
-                if sys.platform == "win32":
-                    return_code, return_stdout = self.run_windows_lint_subprocess(
-                        command, subprocess_env, cwd
-                    )
-                else:
-                    return_code, return_stdout = self._run_lint_subprocess(
-                        command,
-                        {
-                            "env": subprocess_env,
-                            "cwd": cwd,
-                        },
-                    )
-            except FileNotFoundError as err:
-                return_code = 999
-                return_stdout = (
-                    f"Fatal error while calling {self.linter_name}: {str(err)}"
+            else:
+                return_code, return_stdout = self._run_lint_subprocess(
+                    command,
+                    {
+                        "env": subprocess_env,
+                        "cwd": cwd,
+                    },
                 )
-            except Exception as err:
-                return_code = 99
-                return_stdout = (
-                    f"Fatal error while calling {self.linter_name}: {str(err)}"
-                )
+        except FileNotFoundError as err:
+            return_code = 999
+            return_stdout = f"Fatal error while calling {self.linter_name}: {str(err)}"
+        except Exception as err:
+            return_code = 99
+            return_stdout = f"Fatal error while calling {self.linter_name}: {str(err)}"
         return_code, return_stdout = self.apply_common_linter_errors(
             return_code, return_stdout
         )

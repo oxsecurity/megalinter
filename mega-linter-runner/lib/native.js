@@ -18,7 +18,7 @@ import { spawnSync } from "child_process";
 import { load as yamlLoad } from "js-yaml";
 import { fileURLToPath } from "url";
 import { expandEnvEntries } from "./env-parser.js";
-import { which } from "./which.js";
+import { safePathEnvironment, which } from "./which.js";
 
 const PYPI_PROJECT_URL = "https://pypi.org/pypi/megalinter";
 const PYPI_INTEGRITY_URL = "https://pypi.org/integrity/megalinter";
@@ -181,7 +181,7 @@ export class NativeRunner {
       return;
     }
     const appleSilicon = this.spawnSyncFn(
-      "sysctl",
+      "/usr/sbin/sysctl",
       ["-n", "hw.optional.arm64"],
       {
         encoding: "utf8",
@@ -255,7 +255,8 @@ export class NativeRunner {
   }
 
   buildEnvironment(options) {
-    const env = { ...process.env };
+    // The engine searches uv, git and the tools of the machine in PATH
+    const env = safePathEnvironment();
     if (options.fix === true) {
       env.APPLY_FIXES = "all";
     }
@@ -491,12 +492,15 @@ export class NativeRunner {
     );
   }
 
-  run_(command, args, options = {}) {
+  // The current folder is the analyzed repository: always call Python with -I, which imports
+  // nothing from it, and uv with --no-config, which ignores its configuration
+  run_(command, args) {
     const result = this.spawnSyncFn(command, args, {
       stdio: "pipe",
       windowsHide: true,
       encoding: "utf8",
-      ...options,
+      // uv searches Python in PATH
+      env: safePathEnvironment(),
     });
     if (result.status !== 0) {
       const output = `${result.stdout || ""}${result.stderr || ""}`;
@@ -521,9 +525,9 @@ export class NativeRunner {
     );
   }
 
-  async findUv() {
+  async findUv(workspace) {
     try {
-      return await this.whichFn("uv");
+      return await this.whichFn("uv", workspace);
     } catch {
       const hint = UV_INSTALL_HELP[process.platform] || UV_INSTALL_HELP.linux;
       throw new Error(
@@ -772,7 +776,7 @@ export class NativeRunner {
         }
       });
     }
-    return this.binDir(venv);
+    return this.pythonOf(venv);
   }
 
   async installCore(version, uv, { coreDir, venv, marker }) {
@@ -793,6 +797,7 @@ export class NativeRunner {
     await this.fetchAttestation(version, wheel.filename, wheelPath);
     const verifierPython = this.ensureVerifier(uv);
     this.run_(verifierPython, [
+      "-I",
       "-m",
       "pypi_attestations",
       "verify",
@@ -803,6 +808,7 @@ export class NativeRunner {
     ]);
     const lockPath = path.join(coreDir, "core-requirements.lock");
     this.run_(verifierPython, [
+      "-I",
       "-c",
       "import sys, zipfile; open(sys.argv[2], 'wb').write(zipfile.ZipFile(sys.argv[1]).read('megalinter/_core-requirements.lock'))",
       wheelPath,
@@ -838,24 +844,28 @@ export class NativeRunner {
   async run(options) {
     this.assertSupportedOptions(options);
     this.assertSupportedPlatform();
-    const pinned = options.release
-      ? null
-      : this.readPinnedVersion(path.resolve(options.path || "."));
-    const uv = await this.findUv();
-    const binDir = await this.ensureCore(options.release || pinned, uv);
+    const workspace = path.resolve(options.path || ".");
+    const pinned = options.release ? null : this.readPinnedVersion(workspace);
+    const uv = await this.findUv(workspace);
+    const python = await this.ensureCore(options.release || pinned, uv);
     if (pinned) {
       this.assertGuardedEngine(pinned);
     }
-    const executable = path.join(
-      binDir,
-      process.platform === "win32" ? "megalinter.exe" : "megalinter",
-    );
-    const args = this.buildArguments(options);
+    const env = this.buildEnvironment(options);
+    const args = [
+      // Like the git hooks: PYTHONPATH can name folders of the repository
+      "-I",
+      // PYTHONUTF8 is ignored with -I
+      ...(env.PYTHONUTF8 === "1" ? ["-X", "utf8"] : []),
+      "-m",
+      "megalinter.cli",
+      ...this.buildArguments(options),
+    ];
     const timeoutSeconds = Number(options.timeout);
-    const result = this.spawnSyncFn(executable, args, {
+    const result = this.spawnSyncFn(python, args, {
       stdio: "inherit",
       windowsHide: true,
-      env: this.buildEnvironment(options),
+      env,
       ...(timeoutSeconds > 0 ? { timeout: timeoutSeconds * 1000 } : {}),
     });
     if (result.error && result.error.code === "ETIMEDOUT") {

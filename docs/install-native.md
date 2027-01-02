@@ -156,7 +156,7 @@ export UV_NATIVE_TLS=1             # uv (MegaLinter itself and Python linters)
 export NODE_USE_SYSTEM_CA=1        # Node.js linters
 ```
 
-`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`, `PIP_CERT` and `NPM_CONFIG_CAFILE` are given to the installers too.
+`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`, `PIP_CERT` and `NPM_CONFIG_CAFILE` are given to the installers too: set them to absolute paths.
 
 ## Line endings on Windows
 
@@ -195,8 +195,10 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 - Linter configuration and ignore files **outside of the repository** are ignored when the repository chooses them (`<LINTER>_CONFIG_FILE`, `LINTER_RULES_PATH`, symbolic links). Set `LINTER_RULES_PATH` in the environment to use yours.
 - Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`, in the environment.
 - The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
+- Package managers (uv, pip, npm, Bundler, .NET) run outside of the repository when they install a linter: its `nuget.config`, `global.json`, `.npmrc`... do not change what is installed.
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
 - The `megalinter` Python package is installed by `mega-linter-runner` after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.
+- `mega-linter-runner` starts Python in isolated mode, so it ignores the `PYTHONPATH` of your environment. The folders that `npx` and `npm` add to `PATH` (`node_modules/.bin`) are ignored, for `uv`, the tools of your machine and the `PRE_COMMANDS`: call a program of your project with `npx`, or by its path.
 
 ## Commands
 

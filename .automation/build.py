@@ -254,7 +254,7 @@ USED_BY_STATS_ROW_REGEX = re.compile(
 )
 USED_BY_TOTAL_REGEX = re.compile(r"label=Used%20by&message=(?P<total>\d+)")
 # The docker pulls count of this badge is updated by .automation/docker_stats.py
-DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.7M-blue"
+DOCKER_PULLS_BADGE = "https://img.shields.io/badge/docker%20pulls-30.8M-blue"
 
 DESCRIPTORS_FOR_BUILD_CACHE = None
 
@@ -979,7 +979,7 @@ def generate_linter_dockerfiles():
                 "    chmod u+x /usr/bin/setup-runtime-user.sh && \\",
                 "    printf '%s\\\\n' \\",
                 "      '#!/usr/bin/env sh' \\",
-                "      'exec python -m megalinter.run \"$@\"' \\",
+                "      'exec python -I -m megalinter.run \"$@\"' \\",
                 "      > /usr/local/bin/megalinter && \\",
                 "    chmod u+x /usr/local/bin/megalinter && \\",
                 "    ln -sf /usr/bin/megalinter_exec.sh /usr/local/bin/megalinter_exec",
@@ -1034,7 +1034,8 @@ def generate_linter_dockerfiles():
 
 # Generate .automation/generated/linters_ci_map.json: the source files that impact
 # each standalone linter image, read by .automation/select_linters_matrix.py to
-# test in pull requests only the linter images that a change can affect
+# test in pull requests only the linter images that a change can affect, and the
+# variables that activate each linter, read by the workflows that test these images
 def generate_linters_ci_map():
     with open(
         f"{REPO_HOME}/.automation/generated/linters_matrix.json", encoding="utf-8"
@@ -1045,6 +1046,7 @@ def generate_linters_ci_map():
     class_files_map = {}
     test_folders_map = {}
     config_files_map = {}
+    activation_variables_map = {}
 
     def add(mapping, key, linter_key):
         mapping.setdefault(key, [])
@@ -1083,6 +1085,10 @@ def generate_linters_ci_map():
                         linter_key,
                     )
             add(test_folders_map, linter.test_folder, linter_key)
+            # The CI jobs give a secret only to the linters that it activates
+            for rule in linter.activation_rules:
+                if rule["type"] == "variable_is_set":
+                    add(activation_variables_map, linter_key, rule["variable"])
             for file_name in [linter.config_file_name, linter.ignore_file_name]:
                 if file_name is not None and file_name != "LINTER_DEFAULT":
                     add(config_files_map, file_name, linter_key)
@@ -1102,6 +1108,7 @@ def generate_linters_ci_map():
     with open(linters_ci_map_file, "w", encoding="utf-8", newline="\n") as file:
         json.dump(
             {
+                "activation_variables": sorted_map(activation_variables_map),
                 "class_files": sorted_map(class_files_map),
                 "config_files": sorted_map(config_files_map),
                 "core_subset": sorted(core_subset),
@@ -4806,6 +4813,16 @@ def process_type_mkdocs_yml(linters_by_type, type1):
     )
 
 
+def get_linter_doc_pages_by_key(linters):
+    doc_pages = {}
+    for linter in linters:
+        lang_lower, linter_name_lower, _descriptor_label = get_linter_base_info(linter)
+        doc_page = f"{lang_lower}_{linter_name_lower}"
+        if doc_page != linter.name.lower():
+            doc_pages[linter.name] = doc_page
+    return doc_pages
+
+
 def generate_json_schema_enums():
     # Update list of flavors in descriptor schema
     flavors = megalinter.flavor_factory.list_megalinter_flavors()
@@ -4841,6 +4858,11 @@ def generate_json_schema_enums():
     )
     json_schema["definitions"]["enum_linter_keys"]["enum"] = sorted(
         set(json_schema["definitions"]["enum_linter_keys"]["enum"])
+    )
+    # Linters whose documentation page is not named after their key: mega-linter-runner
+    # needs them to write links in the README of custom flavors
+    json_schema["definitions"]["enum_linter_keys"]["x-doc-pages"] = (
+        get_linter_doc_pages_by_key(linters)
     )
     write_config_json_schema(json_schema)
     # Also update megalinter custom flavor schema

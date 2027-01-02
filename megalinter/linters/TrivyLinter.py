@@ -149,7 +149,7 @@ class TrivyLinter(Linter):
     # the first one being the directory trivy uses for this run
     def get_trivy_cache_dirs(self, command):
         candidates = []
-        if isinstance(command, list) and "--cache-dir" in command:
+        if "--cache-dir" in command:
             candidates.append(command[command.index("--cache-dir") + 1])
         # trivy reads its variables before its configuration file
         candidates.append(self.get_trivy_env_value("TRIVY_CACHE_DIR"))
@@ -199,8 +199,6 @@ class TrivyLinter(Linter):
         offline_args = ["--skip-db-update", "--skip-check-update"]
         if cached_db_dir != self.get_trivy_cache_dirs(command)[0]:
             offline_args += ["--cache-dir", cached_db_dir]
-        if isinstance(command, str):
-            return command + " " + " ".join(offline_args)
         return command + offline_args
 
     def is_db_download_error(self, return_output):

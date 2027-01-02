@@ -397,6 +397,15 @@ Add each one as it is found, with the date.
 - **2026-12-28, the REST quota of GitHub (5,000 requests per hour) is shared** by every session, sub-agent and check of
   the account. `gh pr checks` and `gh pr merge` use another quota (GraphQL). Poll every 30 seconds or more
 
+- **2027-01-02, never count on the agent to decline.** In Lab 3.4 it ran the linters with `--trust-repo-commands` by
+  itself, after declining it in Lab 3.1. `agent-run.sh` now refuses the options that trust or approve a repository, and
+  `--no-verify`, for Claude Code only: watch the other agents. In Labs 2.8 and 3.9, the user approves, never the agent
+- **2027-01-02, from Lab 2.1 the plugin of `E2E_PLUGIN_DIR` is no longer used in Patchwork.** The agent loads the skills
+  that Lab 1.5 committed, which come from `main`. To test the skills of a branch, name them in the prompt, or use the
+  repositories of Level 3, which have none
+- **2027-01-02, a check that passes can look at something else.** The check of Lab 3.6 passed with the name of another
+  flavor. Compare what it prints with what the walk created
+
 ## Known gaps to state in every report, unless you close them
 
 - **An agent is not a beginner.** It reads past ambiguities a first-timer stops at, because it knows the

@@ -1,5 +1,6 @@
 [build-system]
-requires = ["hatchling"]
+# Same version, with the hashes, in .config/python/wheel-build/requirements.txt: see make python-build-requirements
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
