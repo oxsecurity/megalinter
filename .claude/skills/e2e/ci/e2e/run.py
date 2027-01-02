@@ -14,6 +14,7 @@ SCENARIOS = {
     "configuration": "configuration",
     "edge-cases": "edge_cases",
     "options": "options",
+    "security": "security",
     "native": "native_mode",
     "reporters": "reporters",
     "merge-requests": "merge_requests",

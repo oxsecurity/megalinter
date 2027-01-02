@@ -146,6 +146,12 @@ def cmd_analyze(args):
 def cmd_apply(args):
     if not VERSION_RE.match(args.version):
         sys.exit(f"--version must match vX.Y.Z, got: {args.version}")
+    with open(args.changelog, encoding="utf-8") as file:
+        if f"## [{args.version}]" in file.read():
+            sys.exit(
+                f"{args.changelog} already has an entry for {args.version}: restore the "
+                "file, then apply again"
+            )
     release_date = args.date or date.today().strftime("%Y-%m-%d")
 
     prs = {}
