@@ -5,6 +5,7 @@ import importlib.util
 import os
 import socket
 import unittest
+from http.client import IncompleteRead
 from unittest import mock
 from urllib.error import HTTPError, URLError
 
@@ -55,7 +56,14 @@ class ArticlesPageTest(unittest.TestCase):
         unknown_domain = URLError(socket.gaierror())
         self.assertEqual("gone", self.status(http_error(404), http_error(410)))
         self.assertEqual("gone", self.status(unknown_domain, unknown_domain))
-        for error in (http_error(403), http_error(429), TimeoutError()):
+        for error in (
+            http_error(403),
+            http_error(429),
+            TimeoutError(),
+            IncompleteRead(b""),
+            LookupError("unknown encoding"),
+            URLError(socket.gaierror(socket.EAI_AGAIN, "try again")),
+        ):
             self.assertEqual("not verified", self.status(http_error(404), error))
 
     def test_page_content_and_address(self):
@@ -71,11 +79,14 @@ class ArticlesPageTest(unittest.TestCase):
         self.assertEqual("ok", self.status(answer, **video))
         self.assertEqual("gone", self.status(http_error(404), **video))
         self.assertEqual("not verified", self.status(http_error(401), **video))
+        for content in ("<html></html>", "{}"):
+            self.assertEqual("not verified", self.status(("", content), **video))
 
     def test_invalid_data(self):
         for values in (
             {"language": "xx"},
             {"date": "03/05/2026"},
+            {"date": "2026-02-30"},
             {"url": f"{URL}?utm_source=x"},
             {"url": "javascript:alert(1)"},
         ):
@@ -86,12 +97,31 @@ class ArticlesPageTest(unittest.TestCase):
             1, len(self.articles.find_problems([self.entry(), self.entry()]))
         )
 
+    def test_only_tracking_parameters_are_removed(self):
+        for query, expected in (
+            ("?p=/a%20b&lang", "?p=/a%20b&lang"),
+            ("?v=abc&si=x&t=10s", "?v=abc&t=10s"),
+            ("?utm_source=x", ""),
+        ):
+            self.assertEqual(
+                f"{URL}{expected}", self.articles.remove_tracking(f"{URL}{query}")
+            )
+
     def test_text_of_the_web_is_escaped(self):
         card = self.articles.render_card(
             self.entry(title="A [link](x) <b>", source="<script>")
         )
-        self.assertIn(r"A \[link\](x) \<b\>", card)
+        self.assertIn(r"A \[link\](x) &lt;b\>", card)
         self.assertIn("&lt;script&gt;", card)
+
+    def test_heading_keeps_the_text_between_angle_brackets(self):
+        self.assertEqual(
+            "Lint List<String> now",
+            self.articles.read_heading(
+                '<h1 class="title">Lint <b>List&lt;String&gt;</b>\n now</h1>'
+            ),
+        )
+        self.assertEqual("", self.articles.read_heading("<p>No heading</p>"))
 
     def test_format_date(self):
         for value, expected in (

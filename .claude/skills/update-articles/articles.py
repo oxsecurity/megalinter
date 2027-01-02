@@ -21,8 +21,9 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qsl, quote, urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 SKILL_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +57,8 @@ USER_AGENTS = (
 )
 TIMEOUT_SECONDS = 30
 RETRY_WAIT_SECONDS = 5
+# Connection problem, answer cut before its end, unknown charset
+FETCH_ERRORS = (OSError, HTTPException, LookupError, ValueError)
 MENTION_REGEX = re.compile(r"mega-?\s?linter", re.IGNORECASE)
 YOUTUBE_HOSTS = ("www.youtube.com", "youtube.com", "youtu.be")
 
@@ -72,12 +75,25 @@ def write_entries(entries: list[dict]) -> None:
 
 def remove_tracking(url: str) -> str:
     parts = urlsplit(url)
+    # The other parameters stay as written: encoding them again would change the link
     query = [
-        (key, value)
-        for key, value in parse_qsl(parts.query, keep_blank_values=True)
-        if not TRACKING_REGEX.fullmatch(key)
+        parameter
+        for parameter in parts.query.split("&")
+        if not TRACKING_REGEX.fullmatch(parameter.partition("=")[0])
     ]
-    return parts._replace(query=urlencode(query)).geturl()
+    return parts._replace(query="&".join(query)).geturl()
+
+
+def is_valid_date(value: str) -> bool:
+    if not value:
+        return True
+    if not DATE_REGEX.fullmatch(value):
+        return False
+    try:
+        format_date(value)
+    except ValueError:
+        return False
+    return True
 
 
 def find_problems(entries: list[dict]) -> list[str]:
@@ -93,8 +109,8 @@ def find_problems(entries: list[dict]) -> list[str]:
             problems.append(f"{name}: unknown type {entry['type']}")
         if entry["language"] not in LANGUAGES:
             problems.append(f"{name}: unknown language {entry['language']}")
-        if entry["date"] and not DATE_REGEX.fullmatch(entry["date"]):
-            problems.append(f"{name}: the date is not YYYY, YYYY-MM or YYYY-MM-DD")
+        if not is_valid_date(entry["date"]):
+            problems.append(f"{name}: not a valid YYYY, YYYY-MM or YYYY-MM-DD date")
         links = [entry["url"], *[a["url"] for a in entry["authors"] if a.get("url")]]
         for link in links:
             if not re.fullmatch(r"https?://[^\s()<>]+", link):
@@ -108,7 +124,8 @@ def find_problems(entries: list[dict]) -> list[str]:
 
 
 def escape_markdown(text: str) -> str:
-    return re.sub(r"([\\`*_\[\]<>])", r"\\\1", text)
+    # Python-Markdown has no backslash escape for "<"
+    return re.sub(r"([\\`*_\[\]>])", r"\\\1", text).replace("<", "&lt;")
 
 
 def format_date(value: str) -> str:
@@ -239,14 +256,14 @@ def check_video(entry: dict) -> tuple[str, str]:
     query = urlencode({"url": entry["url"], "format": "json"})
     try:
         _url, content = fetch(f"https://www.youtube.com/oembed?{query}", USER_AGENTS[0])
+        video = json.loads(content)
+        return "ok", f"{video['title']} by {video['author_name']}"
     except HTTPError as error:
         if error.code in (400, 404):
             return "gone", f"YouTube does not know this video (HTTP {error.code})"
         return "not verified", f"HTTP {error.code}, maybe a private video"
-    except OSError as error:
-        return "not verified", str(error)
-    video = json.loads(content)
-    return "ok", f"{video['title']} by {video['author_name']}"
+    except FETCH_ERRORS as error:
+        return "not verified", str(error) or type(error).__name__
 
 
 def check_page(entry: dict) -> tuple[str, str]:
@@ -257,9 +274,13 @@ def check_page(entry: dict) -> tuple[str, str]:
         except HTTPError as error:
             errors.append(f"HTTP {error.code}")
         except URLError as error:
-            unknown_host = isinstance(error.reason, socket.gaierror)
+            # EAI_AGAIN: the DNS server did not answer, the domain can still exist
+            unknown_host = (
+                isinstance(error.reason, socket.gaierror)
+                and error.reason.errno != socket.EAI_AGAIN
+            )
             errors.append("unknown domain" if unknown_host else str(error.reason))
-        except (OSError, ValueError) as error:
+        except FETCH_ERRORS as error:
             errors.append(str(error) or type(error).__name__)
         else:
             if not MENTION_REGEX.search(read_text(content)):
@@ -306,11 +327,17 @@ def find_first(patterns: tuple[str, ...], content: str) -> str:
     return ""
 
 
+def read_heading(content: str) -> str:
+    match = re.search(r"<h1[^>]*>(.*?)</h1>", content, re.IGNORECASE | re.DOTALL)
+    # The tags are removed first: once decoded, "&lt;String&gt;" looks like one
+    return " ".join(html.unescape(read_text(match[1])).split()) if match else ""
+
+
 def describe_page(url: str) -> dict:
     try:
         final_url, content = fetch(url, USER_AGENTS[0])
-    except (OSError, ValueError) as error:
-        return {"url": url, "error": str(error)}
+    except FETCH_ERRORS as error:
+        return {"url": url, "error": str(error) or type(error).__name__}
 
     def meta(name: str) -> tuple[str, str]:
         attribute = rf'(?:name|property|itemprop)="{name}"'
@@ -325,7 +352,7 @@ def describe_page(url: str) -> dict:
         "url": final_url,
         "title": find_first((*meta("og:title"), r"<title[^>]*>(.*?)</title>"), content),
         # Often better than the title, written for the search engines
-        "heading": read_text(find_first((r"<h1[^>]*>(.*?)</h1>",), content)).strip(),
+        "heading": read_heading(content),
         "author": find_first(
             (
                 *meta("author"),
