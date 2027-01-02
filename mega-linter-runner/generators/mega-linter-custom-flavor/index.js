@@ -2,11 +2,12 @@ import { asciiArt } from "../../lib/ascii.js";
 import Generator from "yeoman-generator";
 import { execFileSync } from "child_process";
 import c from "../../lib/colors.js";
+import { which } from "../../lib/which.js";
 import fs from "fs";
 import { load as yamlLoad } from "js-yaml";
 
 function gitOutput(args) {
-  return execFileSync("git", args, { encoding: "utf8" }).trim();
+  return execFileSync(which("git"), args, { encoding: "utf8" }).trim();
 }
 
 function getFirstRemoteFetchUrl() {

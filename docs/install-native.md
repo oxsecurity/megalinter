@@ -198,6 +198,7 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 - Package managers (uv, pip, npm, Bundler, .NET) run outside of the repository when they install a linter: its `nuget.config`, `global.json`, `.npmrc`... do not change what is installed.
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
 - The `megalinter` Python package is installed by `mega-linter-runner` after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.
+- `mega-linter-runner` starts Python in isolated mode, so it ignores the `PYTHONPATH` of your environment. The folders that `npx` and `npm` add to `PATH` (`node_modules/.bin`) are ignored, for `uv`, the tools of your machine and the `PRE_COMMANDS`: call a program of your project with `npx`, or by its path.
 
 ## Commands
 
