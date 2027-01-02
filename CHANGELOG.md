@@ -255,6 +255,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - CI
 
   - **No Docker image is published without a manual approval**: the alpha jobs and the final tag of the custom flavor builder had none
+  - **Release deployments** start when the GitHub release is published, also when it was first saved as a draft: they did not start in that case
   - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA
   - **Security**
     - The `megalinter` Python package is published to PyPI **without any stored token**, with an **attestation** that mega-linter-runner checks before installing it (#9499)
