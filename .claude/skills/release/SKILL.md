@@ -52,7 +52,7 @@ It says which step comes next. With `status` as argument, report it and stop. Pr
 1. **Version**: propose it from the **Unreleased** section of `CHANGELOG.md`. Breaking changes: major. New features: minor. Fixes only: patch
 2. **Open pull requests and issues**: list what must be in, what can wait, and what must not be merged. A version of Python or Node without packages for every dependency waits
 3. **State of `main`**: last runs of the tests, native mode included. Explain each red job
-4. **End to end tests**: last line of `.claude/skills/e2e/history/runs.jsonl`. Before a major or a minor release, a `standard` run at least, after the last change that users see. Only the maintainer can call `/e2e`
+4. **End to end tests**: last line of `.claude/skills/e2e/history/runs.jsonl`. Before a major or a minor release, a `standard` run at least, after the last change that users see: compare its `scenarios` with the **Levels** table of `.claude/skills/e2e/SKILL.md`. A `FAIL` without a merged fix is a "no go". Only the maintainer can call `/e2e`
 5. **Training**: `python .automation/training_impact.py --base <last tag>`. When labs are named, follow `training-impact`. On a major or a minor version, ask for `/e2e training` on Level 1 at least. Never block a patch for it
 6. **Security**: every fix waiting for the release is merged. A problem that can be exploited in a published version is never described in a public place before the release
 7. **Accesses of the maintainer**: approver of the environments `beta`, `release`, `release-runner` and `release-tag`, and npm account with 2FA, allowed to approve the staged versions of `mega-linter-runner`
@@ -66,16 +66,17 @@ Follow `/prepare-release vX.Y.Z` (`.claude/skills/prepare-release/SKILL.md`): re
 - **Major version**: the references go in a pull request of their own, **the last one merged before the release**. Its banner invites the users of older versions to upgrade as soon as it is on `main`: merge it only when the release follows within hours
 - **Changelog**: it stays a local change of `CHANGELOG.md`, on an up to date `main`. The release build commits it. Write it once everything is merged
 
-**Release notes**, for step 7. List the pull requests, choose the main ones by theme, and write them in a JSON file (`{"Native mode": [9499, 10080]}`):
+**Release notes**, for step 7. List the pull requests, choose the main ones by theme, and write them in a JSON file (`{"Native mode": [9499, 10080]}`). Both files go **outside of the repository**: the release build would commit them.
 
 ```bash
 CHECK notes vX.Y.Z
-CHECK notes vX.Y.Z --picks picks.json --out <file outside of the repository>
+CHECK notes vX.Y.Z --picks <folder>/picks.json --out <folder>/release-notes.md
 ```
 
 The file holds the whole changelog entry without the list of linter versions, **every pull request of the other contributors**, the chosen ones of the maintainers (`--maintainers a,b`), the new contributors and the links. The `@name` of the contributors makes GitHub show their pictures. Never use the **Generate release notes** button: v11.0.0 had 802 pull requests, over the limit of GitHub.
 
 - **Patch version**: `{}` for `--picks` when two or three pull requests tell everything. Add a first sentence saying what is fixed and for whom, and a link to the notes of the last major or minor version, as most readers discover it there
+- When an issue announces the release, add its link as the first line under `## What's Changed`
 - Show the text to the maintainer before step 5
 
 ## 3. Build the final beta
@@ -96,19 +97,19 @@ Then:
 CHECK beta             # or: beta --linters
 ```
 
-Images older than `main` are fine only when every commit listed changes nothing in the image (documentation, skills, tests).
+`LOOK` lists the commits that are not in the images. They are fine only when each one changes nothing in an image (documentation, skills, tests).
 
 ## 4. Test the final beta
 
 Ask the maintainer to type `/e2e quick`, on these images. Not before: a test of older images proves nothing.
 
-When a fix needs it, go back to step 3. A problem that is rare, old or without consequence can wait for a patch version: say it, and let the maintainer choose.
+When a fix needs it, go back to step 3, then redo the changelog: save its text outside of the repository, run `git restore CHANGELOG.md`, pull `main`, run step 2 again and put your texts back. A problem that is rare, old or without consequence can wait for a patch version: say it, and let the maintainer choose.
 
 ## 5. Release build
 
 Check first:
 
-- `CHECK beta` passes: `main` is up to date, and the only local change is `CHANGELOG.md`. **The build commits every modified file**: nothing else may be there
+- `CHECK beta` has no `FAIL`, and you judged each `LOOK`: `main` is up to date, and the only local change is `CHANGELOG.md`. **The build commits every modified file**: nothing else may be there
 - `python .automation/native_lock.py --check` exits with 0. A release checks the locks of its **tagged** commit: a stale lock found later needs a new version. Exit code 3: merge the automatic update, or run the **Native locks** workflow, then step 3 again. Exit code 1: the content of a lock is wrong, look at its last commits before anything else
 - `git tag --list vX.Y.Z` is empty
 - The tools are up to date: `uv pip install --requirement .config/python/dev/requirements.txt`. An old zensical builds the documentation without its pages
@@ -144,7 +145,7 @@ git push origin main
 git push origin vX.Y.Z
 ```
 
-> **Exception**: this push to `main` is the only one allowed by the rules of `CLAUDE.md`, and only after this yes.
+> This push to `main` is the only exception of `CLAUDE.md`, and only after this yes.
 
 Pushing publishes nothing and starts no beta build, but it makes the tag public.
 
@@ -190,9 +191,11 @@ Then the **smoke test**, which installs the published version as a user does. Do
 CHECK smoke vX.Y.Z <empty folder>
 cd <empty folder> && git init -b main && git add . && git commit -m "Test of a released version"
 gh repo create megalinter-smoke-X-Y-Z --public --source . --push
-gh run watch -R <account>/megalinter-smoke-X-Y-Z
-gh repo archive <account>/megalinter-smoke-X-Y-Z
+gh run list -R <account>/megalinter-smoke-X-Y-Z --json databaseId,status
+gh run watch <databaseId> --exit-status -R <account>/megalinter-smoke-X-Y-Z
 ```
+
+Once it is green, and only then: `gh repo archive <account>/megalinter-smoke-X-Y-Z --yes`.
 
 It covers native mode on Linux, Windows and macOS, with the Python of the machine and without any, the GitHub Action, and the runner with Docker. On a major version, also try `--upgrade` on files of the previous one.
 

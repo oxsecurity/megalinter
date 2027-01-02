@@ -44,6 +44,12 @@ jobs:
           tail -40 out.txt
           test -d ~/.megalinter/core/{{VERSION}}
           grep -q "F401" out.txt
+      # A linter that can not start would also fail the run, and hide behind the planted error
+      - name: The other linters ran without error
+        run: |
+          ls megalinter-reports/linters_logs
+          test -f megalinter-reports/linters_logs/MARKDOWN_MARKDOWNLINT-SUCCESS.log
+          test -f megalinter-reports/linters_logs/YAML_YAMLLINT-SUCCESS.log
 
   docker:
     name: GitHub Action, and runner with Docker

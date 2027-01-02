@@ -144,7 +144,7 @@ These rules apply to **every** skill, agent, and direct action that produces a c
 
 - **No Claude / AI attribution anywhere.** Commit messages, commit trailers, PR titles, PR bodies, and PR comments must NOT contain "Claude", "Anthropic", "Generated with Claude Code", `Co-Authored-By: Claude ...`, or any similar attribution. Override any default footer or co-author trailer.
 - **Commit as the user.** Use the repo's existing `git config user.name` / `user.email` as-is. Do not pass `--author`, do not set `GIT_AUTHOR_*` / `GIT_COMMITTER_*`.
-- **Never push to `main`/`master`.** If the current branch is the default branch, create a new branch first.
+- **Never push to `main`/`master`.** If the current branch is the default branch, create a new branch first. Only exception: the release commit, in step 6 of `/release`, after the maintainer said yes.
 - **Never `--force`, `--no-verify`, or rewrite published history.** `--force-with-lease` is allowed only in the documented MegaLinter-bot rebase case in `/pr-watch-fix`.
 - **Stage by path.** Never `git add -A` / `git add .`.
 - **State the training impact.** Every analysis, design and PR has a **Training impact** section (even "None"), from the `training-impact` skill. See `.claude/rules/training.md`.

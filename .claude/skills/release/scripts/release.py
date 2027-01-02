@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -31,6 +32,12 @@ VERSION_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 NOTES_MAX_LENGTH = 125000  # limit of GitHub for the text of a release
 LINTER_VERSIONS = "Linter versions upgrades"
 PACKAGE_WORKFLOWS = ("Deploy MegaLinter to PyPI", "Deploy mega-linter-runner")
+RELEASE_WORKFLOWS = (
+    "Build & Deploy - RELEASE",
+    "Build & Deploy - RELEASE - Flavors",
+    "Build & Deploy - Release linters",
+    "Keep GitHub tag versions up-to-date",
+)
 ACTIVE = ("queued", "in_progress", "waiting", "pending", "requested")
 MANIFESTS = ", ".join(
     f"application/vnd.{kind}+json"
@@ -44,11 +51,16 @@ MANIFESTS = ", ".join(
 PULL_REQUEST_RE = re.compile(
     r"^\* (.*) by @(\S+) in https://github\.com/[^/]+/[^/]+/pull/(\d+)$", re.M
 )
-NOTES_END = """\
-[![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner-light.png)](https://www.ox.security/?ref=megalinter)
-
-⭐ If MegaLinter is useful to you, please [give it a star on GitHub](https://github.com/oxsecurity/megalinter/stargazers), it helps the project a lot!
-"""
+BANNER = (
+    "https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images"
+    "/ox-banner-light.png"
+)
+NOTES_END = (
+    f"[![MegaLinter is provided by OX Security]({BANNER})]"
+    "(https://www.ox.security/?ref=megalinter)\n\n"
+    "⭐ If MegaLinter is useful to you, please [give it a star on GitHub]"
+    f"(https://github.com/{REPOSITORY}/stargazers), it helps the project a lot!"
+)
 
 
 class Checks:
@@ -99,6 +111,17 @@ def in_parallel(function, items, workers=12):
 
 def git(*args, **options):
     return gh_cli.git(None, *args, **options).strip()
+
+
+# Two commands of this script at the same time can not both update the same reference
+def fetch_git(*args):
+    for attempt in range(5):
+        try:
+            return gh_cli.git(None, "fetch", "--quiet", *args)
+        except RuntimeError:
+            if attempt == 4:
+                raise
+            time.sleep(2)
 
 
 def git_show(ref, path):
@@ -193,15 +216,20 @@ def is_release_run(run, version, commit):
     )
 
 
-def release_runs(version, commit):
-    answers = in_parallel(
-        lambda event: gh_cli.api(
-            f"repos/{REPOSITORY}/actions/runs?event={event}&per_page=100"
-        ),
-        ("release", "workflow_dispatch"),
+# (last run of each workflow of the release, workflows that did not start)
+def release_runs(version):
+    commit = git("rev-parse", f"{version}^{{commit}}")
+    answer = gh_cli.api(
+        f"repos/{REPOSITORY}/actions/runs?head_sha={commit}&per_page=100"
     )
-    runs = [run for answer in answers for run in answer["workflow_runs"]]
-    return [run for run in runs if is_release_run(run, version, commit)]
+    runs = {}
+    for run in sorted(answer["workflow_runs"], key=lambda item: item["created_at"]):
+        if is_release_run(run, version, commit):
+            runs[run["name"]] = run
+    missing = [
+        name for name in RELEASE_WORKFLOWS + PACKAGE_WORKFLOWS if name not in runs
+    ]
+    return list(runs.values()), missing
 
 
 # [(conclusion, or status while it runs, name)]
@@ -305,7 +333,7 @@ def build_notes(entry, generated, maintainers, picks):
         entry_to_notes(entry),
         pull_requests_notes(pull_requests(generated), maintainers, picks),
         newcomers[0] if newcomers else "",
-        NOTES_END.strip(),
+        NOTES_END,
         full_changelog[0] if full_changelog else "",
     ]
     return "\n\n".join(part for part in parts if part) + "\n"
@@ -317,7 +345,6 @@ def version_marks(version, flavor_names):
     marks = {
         "megalinter/__about__.py": f'__version__ = "{number}"',
         "mega-linter-runner/package.json": f'"version": "{number}"',
-        ".pre-commit-hooks.yaml": f"mega-linter-runner@{number}",
         "action.yml": f'/megalinter:{version}"',
         "CHANGELOG.md": f"## [{version}] - ",
     }
@@ -326,15 +353,31 @@ def version_marks(version, flavor_names):
     return marks
 
 
-# Added lines with a folder of the user or a GitHub token
-def private_lines(diff, home):
-    homes = {home, home.replace("\\", "/"), home.replace("\\", "\\\\")} - {"", "/"}
+# Versions of the runner and of MegaLinter pinned in the native pre-commit hooks
+def hook_versions(hooks):
+    return set(
+        re.findall(r"(?:mega-linter-runner@|--release(?:\n\s+- |\s+))([\w.-]+)", hooks)
+    )
+
+
+# Ways to write a folder: C:\\x, C:\x, C:/x, and /c/x for Git Bash
+def folder_forms(folder):
+    slashes = folder.replace("\\", "/").rstrip("/")
+    forms = {slashes, slashes.replace("/", "\\"), slashes.replace("/", "\\\\")}
+    if re.match(r"[A-Za-z]:/", slashes):
+        forms.add(f"/{slashes[0]}{slashes[2:]}")
+    return {form.lower() for form in forms if form}
+
+
+# Added lines with a folder of this computer or a GitHub token
+def private_lines(diff, folders):
+    forms = set().union(*(folder_forms(folder) for folder in folders))
     token = re.compile(r"\b(gh[opsur]_[A-Za-z0-9]{30,}|github_pat_\w{30,})")
     return [
         line[:120]
         for line in diff.split("\n")
         if line.startswith("+")
-        and (any(folder in line for folder in homes) or token.search(line))
+        and (any(form in line.lower() for form in forms) or token.search(line))
     ]
 
 
@@ -343,7 +386,7 @@ def private_lines(diff, home):
 
 def command_status(_args):
     # Forced: the tags vN and latest move at each release
-    gh_cli.git(None, "fetch", "--quiet", "--tags", "--force", "origin", "main")
+    fetch_git("--tags", "--force", "origin", "main")
     head, main = git("rev-parse", "HEAD"), git("rev-parse", "origin/main")
     latest = gh_cli.api(f"repos/{REPOSITORY}/releases/latest")["tag_name"]
     tags = [
@@ -354,9 +397,10 @@ def command_status(_args):
     newest = tags[0]
     print(f"Latest GitHub release: {latest}\nNewest tag here: {newest}")
     if newest == latest:
-        runs = release_runs(latest, git("rev-parse", f"{latest}^{{commit}}"))
-        if any(run["status"] != "completed" for run in runs):
-            print(f"Next step: 8, the deployments of {latest} are not finished")
+        runs, missing = release_runs(latest)
+        missing += [run["name"] for run in runs if run["conclusion"] != "success"]
+        if missing:
+            print(f"Next step: 8, not deployed for {latest}: {', '.join(missing)}")
             return 0
         commits = git("rev-list", "--count", f"{latest}..origin/main")
         print(f"{commits} commits on main since {latest}")
@@ -373,11 +417,18 @@ def command_status(_args):
 
 def command_beta(args):
     checks = Checks()
-    gh_cli.git(None, "fetch", "--quiet", "origin", "main")
+    fetch_git("origin", "main")
     head = git("rev-parse", "origin/main")
     checks.add(git("rev-parse", "HEAD") == head, f"checkout at main ({head[:10]})")
-    changes = git("status", "--porcelain")
-    checks.add(not changes, "no local change" + (f":\n{changes}" if changes else ""))
+    # The changelog of the release stays a local change until the release build
+    changes = [
+        line
+        for line in gh_cli.git(None, "status", "--porcelain").splitlines()
+        if line != " M CHANGELOG.md"
+    ]
+    checks.add(
+        not changes, "\n     ".join(["no local change besides CHANGELOG.md", *changes])
+    )
     images = main_images("origin/main")
     if args.linters:
         images += linter_images("origin/main")
@@ -388,12 +439,15 @@ def command_beta(args):
         by_revision.setdefault(key, []).append(name)
     for revision, names in by_revision.items():
         listed = "" if len(names) > 6 else ": " + ", ".join(names)
-        checks.add(
-            revision == head, f"{len(names)} beta images from {revision[:80]}{listed}"
-        )
+        text = f"{len(names)} beta images from {revision[:80]}{listed}"
+        log = ""
         if revision != head and re.fullmatch(r"[0-9a-f]{40}", revision):
             log = git("log", "--format=%h %s", f"{revision}..{head}", check=False)
-            print("     " + (log or "no newer commit").replace("\n", "\n     "))
+        if log:
+            # Only a person can say whether these commits change something in the images
+            print(f"LOOK {text}. Not in them:\n     " + log.replace("\n", "\n     "))
+        else:
+            checks.add(revision == head, text)
     # Only one PyPI publication runs at a time: one waiting for its approval blocks the next ones
     for run in active_runs():
         if run["name"] in PACKAGE_WORKFLOWS:
@@ -418,11 +472,13 @@ def command_notes(args):
     maintainers = args.maintainers.split(",") if args.maintainers else []
     if not maintainers:
         maintainers = [gh_cli.api("user")["login"]]
-    if not args.picks:
+    if not (args.picks and args.out):
         for number, (author, line) in pull_requests(generated).items():
             if author in maintainers:
                 print(number, line[2:].split(" by @")[0])
-        print("\nChoose the main ones, grouped by theme, then give them with --picks")
+        print(
+            "\nChoose the main ones, grouped by theme, then give them with --picks and --out"
+        )
         return 0
     with open(args.picks, encoding="utf-8") as file:
         notes = build_notes(entry, generated, maintainers, json.load(file))
@@ -435,7 +491,7 @@ def command_notes(args):
 def command_commit(args):
     version = args.version
     checks = Checks()
-    gh_cli.git(None, "fetch", "--quiet", "origin", "main")
+    fetch_git("origin", "main")
     subject = git("log", "-1", "--format=%s", version)
     checks.add(subject == f"Release MegaLinter {version}", f"commit: {subject}")
     is_head = git("rev-parse", f"{version}^{{commit}}") == git("rev-parse", "HEAD")
@@ -450,8 +506,10 @@ def command_commit(args):
     )
     for path in wrong:
         print(f"     {path}: {marks[path]} not found")
+    hooks = hook_versions(git_show("HEAD", ".pre-commit-hooks.yaml"))
+    checks.add(hooks == {version[1:]}, f"native hooks: {', '.join(sorted(hooks))}")
     diff = gh_cli.git(None, "diff", f"{version}^", version)
-    private = private_lines(diff, os.path.expanduser("~"))
+    private = private_lines(diff, [os.path.expanduser("~"), os.getcwd()])
     checks.add(
         not private,
         "no personal folder nor token" + "".join(f"\n     {x}" for x in private[:5]),
@@ -464,8 +522,8 @@ def command_runs(args):
     version = args.version
     if github_release(version) is None:
         sys.exit(f"The GitHub release {version} is not published: nothing is deployed")
-    gh_cli.git(None, "fetch", "--quiet", "--force", "origin", "tag", version)
-    related = release_runs(version, git("rev-parse", f"{version}^{{commit}}"))
+    fetch_git("--force", "origin", "tag", version)
+    related, missing = release_runs(version)
     unfinished = 0
     for run, jobs in zip(related, in_parallel(run_jobs, related)):
         states = {}
@@ -478,10 +536,8 @@ def command_runs(args):
             print(f"            TO APPROVE: {run['html_url']}")
         for name in states.get("failure", []):
             print(f"            FAILED: {name} {run['html_url']}")
-    missing = {"Build & Deploy - RELEASE", *PACKAGE_WORKFLOWS}
-    missing -= {run["name"] for run in related}
     if missing:
-        print("Not started yet:", ", ".join(sorted(missing)))
+        print("Not started yet:", ", ".join(missing))
     ids = {run["id"] for run in related}
     others = [run for run in active_runs() if run["id"] not in ids]
     if others:
@@ -496,7 +552,7 @@ def command_runs(args):
 def command_published(args):
     version, number, major = args.version, args.version[1:], major_tag(args.version)
     checks = Checks()
-    gh_cli.git(None, "fetch", "--quiet", "--tags", "--force", "origin")
+    fetch_git("--tags", "--force", "origin")
     release = gh_cli.api(f"repos/{REPOSITORY}/releases/latest")
     checks.add(
         release["tag_name"] == version and not release["prerelease"],
@@ -555,10 +611,13 @@ def command_published(args):
 def command_smoke(args):
     with open(os.path.join(HERE, "smoke.yml"), encoding="utf-8") as file:
         workflow = file.read().replace("{{VERSION}}", args.version[1:])
+    linters = "".join(
+        f"  - {key}\n"
+        for key in ("PYTHON_RUFF", "MARKDOWN_MARKDOWNLINT", "YAML_YAMLLINT")
+    )
     files = {
         ".github/workflows/smoke.yml": workflow,
-        ".mega-linter.yml": "ENABLE_LINTERS:\n  - PYTHON_RUFF\n  - MARKDOWN_MARKDOWNLINT\n"
-        "NATIVE_LINTERS:\n  - PYTHON_RUFF\n  - MARKDOWN_MARKDOWNLINT\nPRINT_ALPACA: false\n",
+        ".mega-linter.yml": f"---\nENABLE_LINTERS:\n{linters}NATIVE_LINTERS:\n{linters}",
         "README.md": "# Test\n\nTest of a released MegaLinter version.\n",
         # The unused import (F401) is the error that every job must find
         "src/planted.py": "import os\n\n\ndef add(a, b):\n    return a + b\n",
@@ -599,7 +658,7 @@ def main():
             command.add_argument(
                 "--picks", help='JSON file: {"Theme": [pull requests]}'
             )
-            command.add_argument("--out", default="release-notes.md")
+            command.add_argument("--out", help="file, outside of the repository")
             command.add_argument("--previous", help="tag of the previous release")
             command.add_argument("--maintainers", help="logins, default: yours")
         elif name == "commit":

@@ -102,8 +102,22 @@ class ReleaseSkillTest(unittest.TestCase):
 
     def test_private_lines_finds_folders_and_tokens(self):
         token = "ghp_" + "a" * 36
-        diff = f"+path C:/Users/me/x\n-C:/Users/me/y\n+{token}\n+normal"
-        self.assertEqual(2, len(self.release.private_lines(diff, "C:\\Users\\me")))
+        folders = ["C:\\Users\\me", "C:/git/megalinter"]
+        for line in (
+            "C:/Users/me/x",
+            "c:\\users\\me\\x",
+            '"C:\\\\Users\\\\me"',
+            "/c/Users/me/x",
+            "/c/git/megalinter/x",
+            token,
+        ):
+            found = self.release.private_lines(f" kept\n-{line}\n+{line}", folders)
+            self.assertEqual(1, len(found), line)
+        self.assertEqual([], self.release.private_lines("+normal /home/x", folders))
+
+    def test_hook_versions_reads_every_pin(self):
+        hooks = "- mega-linter-runner@1.2.0\n- --release\n    - beta\n`--release 1.2.0`"
+        self.assertEqual({"1.2.0", "beta"}, self.release.hook_versions(hooks))
 
     # The files of the repository must still carry the version where the skill looks for it
     def test_version_is_found_in_the_files_of_the_repository(self):
@@ -112,7 +126,9 @@ class ReleaseSkillTest(unittest.TestCase):
             os.path.join(root, "megalinter", "__about__.py"), encoding="utf-8"
         ).read()
         version = "v" + re.search(r'__version__ = "([^"]+)"', about)[1]
-        for path, mark in self.release.version_marks(version, ["python"]).items():
+        # Not the flavors: between two releases, a build writes the major version in them
+        marks = self.release.version_marks(version, [])
+        for path, mark in marks.items():
             with open(os.path.join(root, path), encoding="utf-8") as file:
                 self.assertIn(mark, file.read(), path)
 
@@ -123,7 +139,7 @@ class ReleaseSkillTest(unittest.TestCase):
             with open(os.path.join(folder, name), encoding="utf-8") as file:
                 names.add((yaml.safe_load(file) or {}).get("name"))
         self.assertLessEqual(
-            {"Build & Deploy - RELEASE", *self.release.PACKAGE_WORKFLOWS}, names
+            {*self.release.RELEASE_WORKFLOWS, *self.release.PACKAGE_WORKFLOWS}, names
         )
 
     def test_smoke_workflow_is_valid(self):
