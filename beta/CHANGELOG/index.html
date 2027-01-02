@@ -13091,6 +13091,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#v1100-2027-01-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        [v11.0.0] - 2027-01-02
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v1020-2026-10-31" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -14881,6 +14892,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#v1100-2027-01-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        [v11.0.0] - 2027-01-02
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v1020-2026-10-31" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -16611,9 +16633,58 @@
 <h2 id="unreleased-beta-main-branch-content">[Unreleased] (beta, main branch content)</h2>
 <p>Note: Can be used with <code>oxsecurity/megalinter@beta</code> in your GitHub Action mega-linter.yml file, or with <code>oxsecurity/megalinter:beta</code> docker image</p>
 <ul>
-<li>
-<p>Highlights</p>
+<li>Highlights</li>
+</ul>
 <ul>
+<li>Breaking changes</li>
+</ul>
+<ul>
+<li>Core</li>
+</ul>
+<ul>
+<li>New linters</li>
+</ul>
+<ul>
+<li>Deprecated linters</li>
+</ul>
+<ul>
+<li>Removed linters</li>
+</ul>
+<ul>
+<li>Linters enhancements</li>
+</ul>
+<ul>
+<li>Fixes</li>
+</ul>
+<ul>
+<li>Reporters</li>
+</ul>
+<ul>
+<li>Flavors</li>
+</ul>
+<ul>
+<li>Doc</li>
+</ul>
+<ul>
+<li>mega-linter-runner</li>
+</ul>
+<ul>
+<li>Agent Skills</li>
+</ul>
+<ul>
+<li>Dev</li>
+</ul>
+<ul>
+<li>CI</li>
+</ul>
+<ul>
+<li>Linter versions upgrades (N)</li>
+</ul>
+<!-- linter-versions-end -->
+
+<h2 id="v1100-2027-01-02">[v11.0.0] - 2027-01-02</h2>
+<ul>
+<li>Highlights<ul>
 <li><strong>Run MegaLinter without Docker</strong> (native mode), on Linux, macOS, WSL and Windows, with optional <strong>git hooks</strong></li>
 <li><strong>Made for coding agents</strong>: richer <a href="https://megalinter.io/latest/coding-agents/">agent skills</a>, a JSON report with findings, and fix guidance on every linter page</li>
 <li><strong>Smaller and faster</strong>: the main Docker image download shrinks by <strong>23%</strong>, MegaLinter itself runs up to <strong>3 times faster</strong>, and <strong>16 flavors</strong> now also run on <strong>linux/arm64</strong></li>
@@ -16630,9 +16701,7 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>Breaking changes</p>
-<ul>
+<li>Breaking changes<ul>
 <li><strong>Error counts are now real</strong>: many linters showed <strong>1 error</strong> whatever they had found (<a href="https://github.com/oxsecurity/megalinter/issues/10143">#10143</a>)<ul>
 <li>A <strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code></strong> of 2 or more <strong>can now fail</strong>: set it to the number of errors displayed, plus one</li>
 <li><strong>zizmor</strong> no longer counts the findings that you ignored (#10361)</li>
@@ -16821,26 +16890,20 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>New linters</p>
-<ul>
+<li>New linters<ul>
 <li><strong><a href="https://github.com/crate-ci/typos">typos</a></strong> (<code>SPELL_TYPOS</code>): fast source-code spell checker with few false positives, able to fix typos with <code>APPLY_FIXES</code> (#9494)</li>
 <li><strong><a href="https://docs.astral.sh/ty/">ty</a></strong> (<code>PYTHON_TY</code>): fast Python type checker written in Rust (#9447)</li>
 </ul>
 </li>
 </ul>
 <ul>
-<li>
-<p>Deprecated linters</p>
-<ul>
+<li>Deprecated linters<ul>
 <li><strong><code>SPELL_PROSELINT</code></strong>: unmaintained. Use <strong><code>SPELL_VALE</code></strong> for prose style or <strong><code>SPELL_TYPOS</code></strong> for spelling, and add <code>SPELL_PROSELINT</code> to <code>DISABLE_LINTERS</code> (#9494)</li>
 </ul>
 </li>
 </ul>
 <ul>
-<li>
-<p>Removed linters</p>
-<ul>
+<li>Removed linters<ul>
 <li>
 <p>Existing <code>.mega-linter.yml</code> files stay valid, see <a href="https://megalinter.io/latest/removed-linters/">Removed linters</a> (<a href="https://github.com/oxsecurity/megalinter/issues/9870">#9870</a>)</p>
 <table>
@@ -16890,9 +16953,7 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>Linters enhancements</p>
-<ul>
+<li>Linters enhancements<ul>
 <li><strong>Now on linux/arm64</strong> (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>): chktex, clj-kondo, dartanalyzer, jscpd, PowerShell (linter and formatter), ARM-TTK and Salesforce Code Analyzer</li>
 <li><strong>jsonlint</strong> now reports all invalid files, instead of stopping at the first one (#9596)</li>
 <li><strong>zizmor</strong> 1.33.1 no longer stops its whole audit on workflows using <code>uses: $/...</code> (<a href="https://github.com/oxsecurity/megalinter/issues/9651">#9651</a>)<ul>
@@ -16903,9 +16964,7 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>Fixes</p>
-<ul>
+<li>Fixes<ul>
 <li><strong>New errors can appear</strong>, in files that were silently skipped:<ul>
 <li><strong>black</strong> checks Jupyter notebooks in the main, <code>python</code> and <code>cupcake</code> images (<a href="https://github.com/oxsecurity/megalinter/issues/10197">#10197</a>)</li>
 <li><strong>kubeconform</strong> lints the Kubernetes manifests written in JSON (#10204)</li>
@@ -16987,9 +17046,7 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>Reporters</p>
-<ul>
+<li>Reporters<ul>
 <li>New <strong>Jira reporter</strong>: comments the lint summary on the tickets referenced by pull request labels, see <a href="https://megalinter.io/latest/reporters/JiraReporter/">Jira Reporter</a> (#9501)</li>
 <li><strong>JSON report</strong> gives agents and tools each linter's <code>blocking</code> flag and <code>findings</code> (with SARIF enabled), plus <code>skipped_linters</code> and <code>tips</code> (#9604)</li>
 <li><strong>Pull request comments</strong> are shorter and cleaner, with the performance advice in <strong>collapsed sections</strong> (<a href="https://github.com/oxsecurity/megalinter/issues/9488">#9488</a>, #10322)</li>
@@ -16999,17 +17056,13 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>Flavors</p>
-<ul>
+<li>Flavors<ul>
 <li><strong>Now also on linux/arm64</strong> (related to <a href="https://github.com/oxsecurity/megalinter/issues/1180">#1180</a>): <strong>c_cpp</strong>, <strong>ci_light</strong>, <strong>cupcake</strong>, <strong>documentation</strong>, <strong>formatters</strong>, <strong>go</strong>, <strong>java</strong>, <strong>javascript</strong>, <strong>php</strong>, <strong>python</strong>, <strong>ruby</strong>, <strong>rust</strong>, <strong>salesforce</strong>, <strong>security</strong>, <strong>swift</strong> and <strong>terraform</strong></li>
 </ul>
 </li>
 </ul>
 <ul>
-<li>
-<p>Doc</p>
-<ul>
+<li>Doc<ul>
 <li>New <a href="https://megalinter.io/latest/">home page</a>, <a href="https://megalinter.io/latest/configuration/">Configuration</a> overview, and <a href="https://megalinter.io/latest/agentic-engineering/">MegaLinter for coding agents</a> page (#9670, #9673)</li>
 <li><strong><a href="https://megalinter.io/latest/comparisons/">Comparison pages</a></strong> say when to choose MegaLinter or another tool, such as Super-Linter, pre-commit, Qlty, Trunk, CodeRabbit or SonarQube (#10193)</li>
 <li>The <a href="https://megalinter.io/latest/reporters/SarifReporter/">SARIF reporter</a> page shows how to get findings in the <strong>GitLab</strong> Security tab (<a href="https://github.com/oxsecurity/megalinter/issues/9981">#9981</a>)</li>
@@ -17018,9 +17071,7 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>mega-linter-runner</p>
-<ul>
+<li>mega-linter-runner<ul>
 <li><strong><code>--upgrade</code></strong> now migrates <strong>v10 references to v11</strong>, flavors and standalone linter images included, and <code>--install</code> defaults to <code>v11</code> (#10178)<ul>
 <li>It no longer removes what <strong>follows the version</strong> on the line (closing quote, comment, end of a command)</li>
 </ul>
@@ -17049,9 +17100,7 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>Agent Skills</p>
-<ul>
+<li>Agent Skills<ul>
 <li><strong>All skills</strong><ul>
 <li>They work with <strong>MegaLinter 10.2.0 and every later version</strong> (#10191)</li>
 <li>Recommended install: the <strong>agent plugin</strong>, with the skills and the sub-agents. With Claude Code: <code>claude plugin marketplace add oxsecurity/megalinter</code>, then <code>claude plugin install megalinter@megalinter</code> (#9670)</li>
@@ -17079,9 +17128,7 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>Dev</p>
-<ul>
+<li>Dev<ul>
 <li><strong>Architecture</strong><ul>
 <li><strong>Native mode engine</strong>: new <code>megalinter/native/</code> package and <code>megalinter</code> command, published on PyPI. Each descriptor declares how its linter is installed on 5 platforms (<code>native_install</code>), and generated <strong>locks</strong> pin every download (#9499)</li>
 <li><strong>Linters run in threads</strong> instead of worker processes, and heavy optional libraries are loaded only when used (#9601)</li>
@@ -17115,9 +17162,7 @@
 </li>
 </ul>
 <ul>
-<li>
-<p>CI</p>
-<ul>
+<li>CI<ul>
 <li><strong>Security</strong><ul>
 <li><strong>No Docker image is published without a manual approval</strong> of a maintainer (#10320), asked once by deployment (#10369)</li>
 <li><strong>The images and the vulnerability scanner run with a read-only token</strong>, in jobs separate from the ones that publish the images, and without the Docker socket (#10355)</li>
@@ -17147,244 +17192,86 @@
 </li>
 </ul>
 <ul>
-<li>Linter versions upgrades (N)<ul>
-<li><a href="https://github.com/aws-cloudformation/cfn-lint">cfn-lint</a> from 1.58.0 to <strong>1.59.0</strong> on 2026-11-09</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.47.0 to <strong>1.49.2</strong> on 2026-11-09</li>
-<li><a href="https://pmd.github.io/">pmd</a> from 7.28.0 to <strong>7.29.0</strong> on 2026-11-09</li>
-<li><a href="https://eslint.org">eslint</a> from 10.13.0 to <strong>10.14.0</strong> on 2026-11-09</li>
-<li><a href="https://github.com/kubescape/kubescape">kubescape</a> from 4.0.16 to <strong>4.0.17</strong> on 2026-11-09</li>
-<li><a href="https://www.npmjs.com/package/markdown-table-formatter">markdown-table-formatter</a> from 1.7.0 to <strong>2.1.0</strong> on 2026-11-09</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell_formatter</a> from 7.6.8 to <strong>7.6.9</strong> on 2026-11-09</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell</a> from 7.6.8 to <strong>7.6.9</strong> on 2026-11-09</li>
-<li><a href="https://flake8.pycqa.org">flake8</a> from 7.4.1 to <strong>7.5.0</strong> on 2026-11-09</li>
-<li><a href="https://www.checkov.io/">checkov</a> from 3.3.30 to <strong>3.4.0</strong> on 2026-11-09</li>
-<li><a href="https://github.com/anchore/grype">grype</a> from 0.121.0 to <strong>0.121.2</strong> on 2026-11-09</li>
-<li><a href="https://github.com/secretlint/secretlint">secretlint</a> from 13.0.7 to <strong>13.1.0</strong> on 2026-11-09</li>
-<li><a href="https://semgrep.dev/">semgrep</a> from 1.182.1 to <strong>1.183.0</strong> on 2026-11-09</li>
-<li><a href="https://github.com/anchore/syft">syft</a> from 1.55.0 to <strong>1.57.0</strong> on 2026-11-09</li>
-<li><a href="https://rubocop.org/">rubocop</a> from 1.92.1 to <strong>1.92.2</strong> on 2026-11-09</li>
-<li><a href="https://vale.sh/">vale</a> from 3.24.0 to <strong>3.26.0</strong> on 2026-11-09</li>
-<li><a href="https://www.sqlfluff.com/">sqlfluff</a> from 4.4.0 to <strong>4.5.0</strong> on 2026-11-09</li>
-<li><a href="https://github.com/anchore/grype">grype</a> from 0.121.2 to <strong>0.121.3</strong> on 2026-11-10</li>
-<li><a href="https://github.com/anchore/syft">syft</a> from 1.57.0 to <strong>1.57.1</strong> on 2026-11-10</li>
-<li><a href="https://github.com/clj-kondo/clj-kondo">clj-kondo</a> from 2026.10.20 to <strong>2026.10.26</strong> on 2026-11-11</li>
-<li><a href="https://npmpackagejsonlint.org/">npm-package-json-lint</a> from 11.0.0 to <strong>11.0.1</strong> on 2026-11-11</li>
-<li><a href="https://phpstan.org/">phpstan</a> from 2.3.2 to <strong>2.3.5</strong> on 2026-11-11</li>
-<li><a href="https://git-scm.com">git_diff</a> from 2.54.0 to <strong>2.54.1</strong> on 2026-11-11</li>
-<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.3.0 to <strong>0.3.2</strong> on 2026-11-13</li>
-<li><a href="https://biomejs.dev">biome</a> from 2.6.3 to <strong>2.6.4</strong> on 2026-11-16</li>
-<li><a href="https://github.com/DavidAnson/markdownlint">markdownlint</a> from 0.49.1 to <strong>0.50.0</strong> on 2026-11-16</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.6.20.1@ to <strong>Psalm.6.20.5@</strong> on 2026-11-16</li>
-<li><a href="https://mypy.readthedocs.io/en/stable/">mypy</a> from 1.19.1 to <strong>2.4.1</strong> on 2026-11-16</li>
-<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.14.0 to <strong>2.16.0</strong> on 2026-11-16</li>
-<li><a href="https://github.com/dotnet/Roslynator">roslynator</a> from 0.13.0.0 to <strong>1.0.1.0</strong> on 2026-11-17</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.49.2 to <strong>1.49.3</strong> on 2026-11-17</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.6.20.5@ to <strong>Psalm.6.20.6@</strong> on 2026-11-17</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff-format</a> from 0.17.2 to <strong>0.17.3</strong> on 2026-11-17</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff</a> from 0.17.2 to <strong>0.17.3</strong> on 2026-11-17</li>
-<li><a href="https://github.com/anchore/grype">grype</a> from 0.121.3 to <strong>0.122.0</strong> on 2026-11-17</li>
-<li><a href="https://github.com/anchore/syft">syft</a> from 1.57.1 to <strong>1.57.2</strong> on 2026-11-17</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.49.3 to <strong>1.49.4</strong> on 2026-11-17</li>
-<li><a href="https://www.checkov.io/">checkov</a> from 3.4.0 to <strong>3.4.3</strong> on 2026-11-17</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.6.20.6@ to <strong>Psalm.6.20.7@</strong> on 2026-11-17</li>
-<li><a href="https://github.com/trufflesecurity/trufflehog">trufflehog</a> from 3.99.7 to <strong>3.99.8</strong> on 2026-11-17</li>
-<li><a href="https://github.com/IBM/tekton-lint">tekton-lint</a> from 1.2.4 to <strong>1.3.0</strong> on 2026-11-17</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.49.4 to <strong>1.49.6</strong> on 2026-11-19</li>
-<li><a href="https://github.com/anchore/grype">grype</a> from 0.122.0 to <strong>0.122.1</strong> on 2026-11-19</li>
-<li><a href="https://biomejs.dev">biome</a> from 2.6.4 to <strong>2.6.5</strong> on 2026-11-19</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.49.6 to <strong>1.49.9</strong> on 2026-11-19</li>
-<li><a href="https://cs.symfony.com/">php-cs-fixer</a> from 3.95.27 to <strong>3.95.28</strong> on 2026-11-19</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.6.20.7@ to <strong>Psalm.6.20.9@</strong> on 2026-11-19</li>
-<li><a href="https://github.com/betterleaks/betterleaks">betterleaks</a> from 1.7.3 to <strong>1.10.1</strong> on 2026-11-19</li>
-<li><a href="https://github.com/kubescape/kubescape">kubescape</a> from 4.0.17 to <strong>4.0.19</strong> on 2026-11-20</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.6.20.9@ to <strong>Psalm.7.0.3@</strong> on 2026-11-20</li>
-<li><a href="https://semgrep.dev/">semgrep</a> from 1.183.0 to <strong>1.184.0</strong> on 2026-11-20</li>
-<li><a href="https://aquasecurity.github.io/trivy/">trivy-sbom</a> from 0.76.1 to <strong>0.76.2</strong> on 2026-11-20</li>
-<li><a href="https://aquasecurity.github.io/trivy/">trivy</a> from 0.76.1 to <strong>0.76.2</strong> on 2026-11-20</li>
-<li><a href="https://ansible-lint.readthedocs.io/">ansible-lint</a> from 26.10.1 to <strong>26.11.0</strong> on 2026-11-21</li>
-<li><a href="https://github.com/stoplightio/spectral">spectral</a> from 6.17.0 to <strong>6.17.1</strong> on 2026-11-21</li>
-<li><a href="https://biomejs.dev">biome</a> from 2.6.5 to <strong>2.6.6</strong> on 2026-11-21</li>
-<li><a href="https://stylelint.io">stylelint</a> from 17.16.0 to <strong>18.0.0</strong> on 2026-11-21</li>
-<li><a href="https://github.com/kubescape/kubescape">kubescape</a> from 4.0.19 to <strong>4.0.20</strong> on 2026-11-21</li>
-<li><a href="https://cs.symfony.com/">php-cs-fixer</a> from 3.95.28 to <strong>3.95.29</strong> on 2026-11-21</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.0.3@ to <strong>Psalm.7.0.5@</strong> on 2026-11-21</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff-format</a> from 0.17.3 to <strong>0.17.4</strong> on 2026-11-21</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff</a> from 0.17.3 to <strong>0.17.4</strong> on 2026-11-21</li>
-<li><a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell">cspell</a> from 10.4.0 to <strong>10.4.1</strong> on 2026-11-21</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.49.9 to <strong>1.49.10</strong> on 2026-11-22</li>
-<li><a href="https://github.com/kucherenko/jscpd/tree/master/apps/jscpd">jscpd</a> from 5.4.2 to <strong>5.4.3</strong> on 2026-11-22</li>
-<li><a href="https://developer.hashicorp.com/terraform/cli/commands/fmt">terraform-fmt</a> from 1.17.0 to <strong>1.17.1</strong> on 2026-11-23</li>
-<li><a href="https://nvuillam.github.io/npm-groovy-lint/">npm-groovy-lint</a> from 19.0.0 to <strong>19.0.1</strong> on 2026-11-23</li>
-<li><a href="https://cs.symfony.com/">php-cs-fixer</a> from 3.95.29 to <strong>3.95.30</strong> on 2026-11-25</li>
-<li><a href="https://biomejs.dev">biome</a> from 2.6.6 to <strong>2.6.7</strong> on 2026-11-26</li>
-<li><a href="https://github.com/overtrue/phplint">phplint</a> from 9.8.0 to <strong>9.8.3</strong> on 2026-11-26</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell_formatter</a> from 7.6.9 to <strong>7.6.10</strong> on 2026-11-26</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell</a> from 7.6.9 to <strong>7.6.10</strong> on 2026-11-26</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff-format</a> from 0.17.4 to <strong>0.17.5</strong> on 2026-11-26</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff</a> from 0.17.4 to <strong>0.17.5</strong> on 2026-11-26</li>
-<li><a href="https://github.com/crate-ci/typos">typos</a> from 1.52.0 to <strong>1.52.2</strong> on 2026-11-26</li>
-<li><a href="https://github.com/kubescape/kubescape">kubescape</a> from 4.0.20 to <strong>4.0.21</strong> on 2026-11-27</li>
-<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.3.2 to <strong>0.3.4</strong> on 2026-11-27</li>
-<li><a href="https://docs.astral.sh/ty/">ty</a> from 0.0.100 to <strong>0.0.103</strong> on 2026-11-27</li>
-<li><a href="https://github.com/trufflesecurity/trufflehog">trufflehog</a> from 3.99.8 to <strong>3.99.9</strong> on 2026-11-27</li>
-<li><a href="https://github.com/myint/rstcheck">rstcheck</a> from 6.3.0 to <strong>6.3.1</strong> on 2026-11-27</li>
-<li><a href="https://scalacenter.github.io/scalafix/">scalafix</a> from 0.14.9 to <strong>0.14.10</strong> on 2026-11-27</li>
-<li><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter">bicep_linter</a> from 0.48.1 to <strong>0.49.2</strong> on 2026-11-27</li>
-<li><a href="https://github.com/aws-cloudformation/cfn-lint">cfn-lint</a> from 1.59.0 to <strong>1.60.1</strong> on 2026-11-27</li>
-<li><a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell">cspell</a> from 10.4.1 to <strong>10.5.0</strong> on 2026-11-27</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.49.10 to <strong>1.54.0</strong> on 2026-12-04</li>
-<li><a href="https://prettier.io/">prettier</a> from 3.9.10 to <strong>3.10.1</strong> on 2026-12-04</li>
-<li><a href="https://npmpackagejsonlint.org/">npm-package-json-lint</a> from 11.0.1 to <strong>11.4.0</strong> on 2026-12-04</li>
-<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.3.4 to <strong>0.3.5</strong> on 2026-12-04</li>
-<li><a href="https://cs.symfony.com/">php-cs-fixer</a> from 3.95.30 to <strong>3.95.32</strong> on 2026-12-04</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.0.5@ to <strong>Psalm.7.12.0@</strong> on 2026-12-04</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell_formatter</a> from 7.6.10 to <strong>7.7.0</strong> on 2026-12-04</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell</a> from 7.6.10 to <strong>7.7.0</strong> on 2026-12-04</li>
-<li><a href="https://github.com/nbQA-dev/nbQA">nbqa</a> from 1.9.1 to <strong>1.10.0</strong> on 2026-12-04</li>
-<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.16.0 to <strong>2.19.1</strong> on 2026-12-04</li>
-<li><a href="https://semgrep.dev/">semgrep</a> from 1.184.0 to <strong>1.186.0</strong> on 2026-12-04</li>
-<li><a href="https://github.com/MarketSquare/robotframework-robocop">robocop</a> from 9.1.2 to <strong>9.4.0</strong> on 2026-12-04</li>
-<li><a href="https://github.com/rust-lang/rust-clippy">clippy</a> from 0.1.99 to <strong>0.1.100</strong> on 2026-12-04</li>
-<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html">code-analyzer-apex</a> from 5.16.0 to <strong>5.17.0</strong> on 2026-12-04</li>
-<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-apexguru.html">code-analyzer-apexguru</a> from 5.16.0 to <strong>5.17.0</strong> on 2026-12-04</li>
-<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html">code-analyzer-aura</a> from 5.16.0 to <strong>5.17.0</strong> on 2026-12-04</li>
-<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-flow.html">code-analyzer-flow</a> from 5.16.0 to <strong>5.17.0</strong> on 2026-12-04</li>
-<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html">code-analyzer-lwc</a> from 5.16.0 to <strong>5.17.0</strong> on 2026-12-04</li>
-<li><a href="https://zizmor.sh/">zizmor</a> from 1.25.0 to <strong>1.33.1</strong> on 2026-12-05</li>
-<li><a href="https://github.com/aws-cloudformation/cfn-lint">cfn-lint</a> from 1.60.1 to <strong>1.61.0</strong> on 2026-12-05</li>
-<li><a href="https://biomejs.dev">biome</a> from 2.6.7 to <strong>2.6.8</strong> on 2026-12-05</li>
-<li><a href="https://stylelint.io">stylelint</a> from 18.0.0 to <strong>18.1.0</strong> on 2026-12-05</li>
-<li><a href="https://eslint.org">eslint</a> from 10.14.0 to <strong>10.15.0</strong> on 2026-12-05</li>
-<li><a href="https://phpstan.org/">phpstan</a> from 2.3.5 to <strong>2.3.7</strong> on 2026-12-05</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.12.0@ to <strong>Psalm.7.13.1@</strong> on 2026-12-05</li>
-<li><a href="https://pylint.readthedocs.io">pylint</a> from 4.1.3 to <strong>4.1.4</strong> on 2026-12-05</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff-format</a> from 0.17.5 to <strong>0.17.6</strong> on 2026-12-05</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff</a> from 0.17.5 to <strong>0.17.6</strong> on 2026-12-05</li>
-<li><a href="https://raku.org/">raku</a> from 2026.09 to <strong>2026.11</strong> on 2026-12-05</li>
-<li><a href="https://www.checkov.io/">checkov</a> from 3.4.3 to <strong>3.4.6</strong> on 2026-12-05</li>
-<li><a href="https://github.com/secretlint/secretlint">secretlint</a> from 13.1.0 to <strong>14.0.1</strong> on 2026-12-05</li>
-<li><a href="https://github.com/trufflesecurity/trufflehog">trufflehog</a> from 3.99.9 to <strong>3.100.0</strong> on 2026-12-05</li>
-<li><a href="https://rubocop.org/">rubocop</a> from 1.92.2 to <strong>1.92.3</strong> on 2026-12-05</li>
-<li><a href="https://snakemake.github.io/">snakemake</a> from 9.27.1 to <strong>9.27.2</strong> on 2026-12-05</li>
-<li><a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell">cspell</a> from 10.5.0 to <strong>10.5.2</strong> on 2026-12-05</li>
-<li><a href="https://vale.sh/">vale</a> from 3.26.0 to <strong>3.28.1</strong> on 2026-12-05</li>
-<li><a href="https://black.readthedocs.io/en/stable/">black</a> from 26.10.1 to <strong>26.12.0</strong> on 2026-12-06</li>
-<li><a href="https://www.checkov.io/">checkov</a> from 3.4.6 to <strong>3.4.10</strong> on 2026-12-09</li>
-<li><a href="https://github.com/DavidAnson/markdownlint">markdownlint</a> from 0.50.0 to <strong>0.50.1</strong> on 2026-12-09</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.13.1@ to <strong>Psalm.7.13.2@</strong> on 2026-12-09</li>
-<li><a href="https://github.com/secretlint/secretlint">secretlint</a> from 14.0.1 to <strong>14.1.0</strong> on 2026-12-09</li>
-<li><a href="https://biomejs.dev">biome</a> from 2.6.8 to <strong>2.6.9</strong> on 2026-12-10</li>
-<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.3.5 to <strong>0.3.6</strong> on 2026-12-10</li>
-<li><a href="https://docs.astral.sh/ty/">ty</a> from 0.0.103 to <strong>0.0.111</strong> on 2026-12-10</li>
-<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.19.1 to <strong>2.20.0</strong> on 2026-12-10</li>
-<li><a href="https://semgrep.dev/">semgrep</a> from 1.186.0 to <strong>1.187.0</strong> on 2026-12-10</li>
-<li><a href="https://github.com/trufflesecurity/trufflehog">trufflehog</a> from 3.100.0 to <strong>3.100.1</strong> on 2026-12-10</li>
-<li><a href="https://ansible-lint.readthedocs.io/">ansible-lint</a> from 26.11.0 to <strong>26.11.1</strong> on 2026-12-11</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.13.2@ to <strong>Psalm.7.21.1@</strong> on 2026-12-11</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell_formatter</a> from 7.7.0 to <strong>7.7.1</strong> on 2026-12-11</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell</a> from 7.7.0 to <strong>7.7.1</strong> on 2026-12-11</li>
-<li><a href="https://www.checkov.io/">checkov</a> from 3.4.10 to <strong>3.4.11</strong> on 2026-12-13</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.54.0 to <strong>1.54.2</strong> on 2026-12-13</li>
-<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.3.6 to <strong>0.3.10</strong> on 2026-12-14</li>
-<li><a href="https://pylint.readthedocs.io">pylint</a> from 4.1.4 to <strong>4.1.5</strong> on 2026-12-14</li>
-<li><a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell">cspell</a> from 10.5.2 to <strong>10.6.0</strong> on 2026-12-14</li>
-<li><a href="https://eslint.org">eslint</a> from 10.15.0 to <strong>10.16.0</strong> on 2026-12-15</li>
-<li><a href="https://pmd.github.io/">pmd</a> from 7.29.0 to <strong>7.30.0</strong> on 2026-12-15</li>
-<li><a href="https://docs.astral.sh/ty/">ty</a> from 0.0.111 to <strong>0.0.115</strong> on 2026-12-15</li>
-<li><a href="https://rubocop.org/">rubocop</a> from 1.92.3 to <strong>1.93.0</strong> on 2026-12-15</li>
-<li><a href="https://github.com/crate-ci/typos">typos</a> from 1.52.2 to <strong>1.53.0</strong> on 2026-12-15</li>
-<li><a href="https://aquasecurity.github.io/trivy/">trivy-sbom</a> from 0.76.2 to <strong>0.77.0</strong> on 2026-12-15</li>
-<li><a href="https://aquasecurity.github.io/trivy/">trivy</a> from 0.76.2 to <strong>0.77.0</strong> on 2026-12-15</li>
-<li><a href="https://github.com/MarketSquare/robotframework-robocop">robocop</a> from 9.4.0 to <strong>9.5.0</strong> on 2026-12-15</li>
-<li><a href="https://github.com/clj-kondo/clj-kondo">clj-kondo</a> from 2026.10.26 to <strong>2026.12.01</strong> on 2026-12-15</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.21.1@ to <strong>Psalm.7.24.1@</strong> on 2026-12-15</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell</a> from 7.7.1 to <strong>7.6.10</strong> on 2026-12-16</li>
-<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell_formatter</a> from 7.7.1 to <strong>7.6.10</strong> on 2026-12-16</li>
-<li><a href="https://vale.sh/">vale</a> from 3.28.1 to <strong>3.29.0</strong> on 2026-12-16</li>
-<li><a href="https://github.com/anchore/syft">syft</a> from 1.57.2 to <strong>1.58.0</strong> on 2026-12-17</li>
-<li><a href="https://stylelint.io">stylelint</a> from 18.1.0 to <strong>18.2.0</strong> on 2026-12-17</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.54.2 to <strong>1.54.3</strong> on 2026-12-17</li>
-<li><a href="https://www.checkov.io/">checkov</a> from 3.4.11 to <strong>3.4.14</strong> on 2026-12-17</li>
-<li><a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell">cspell</a> from 10.6.0 to <strong>10.7.0</strong> on 2026-12-17</li>
-<li><a href="https://github.com/koalaman/shellcheck">shellcheck</a> from 0.11.0 to <strong>0.12.0</strong> on 2026-12-17</li>
-<li><a href="https://github.com/mvdan/sh">shfmt</a> from 3.14.1 to <strong>3.15.0</strong> on 2026-12-17</li>
-<li><a href="https://biomejs.dev">biome</a> from 2.6.9 to <strong>2.6.10</strong> on 2026-12-17</li>
-<li><a href="https://prettier.io/">prettier</a> from 3.10.1 to <strong>3.10.2</strong> on 2026-12-17</li>
-<li><a href="https://github.com/yoheimuta/protolint">protolint</a> from 0.58.0 to <strong>0.59.1</strong> on 2026-12-17</li>
-<li><a href="https://docs.astral.sh/ty/">ty</a> from 0.0.115 to <strong>1.1.0</strong> on 2026-12-17</li>
-<li><a href="https://github.com/anchore/grype">grype</a> from 0.122.1 to <strong>0.124.0</strong> on 2026-12-17</li>
-<li><a href="https://semgrep.dev/">semgrep</a> from 1.187.0 to <strong>1.188.0</strong> on 2026-12-17</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.54.3 to <strong>1.54.4</strong> on 2026-12-18</li>
-<li><a href="https://cs.symfony.com/">php-cs-fixer</a> from 3.95.32 to <strong>3.95.33</strong> on 2026-12-18</li>
-<li><a href="https://www.sqlfluff.com/">sqlfluff</a> from 4.5.0 to <strong>4.6.0</strong> on 2026-12-18</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.24.1@ to <strong>Psalm.7.26.0@</strong> on 2026-12-18</li>
-<li><a href="https://csharpier.com/">csharpier</a> from 1.2.6 to <strong>1.4.2</strong> on 2026-12-18</li>
-<li><a href="https://nvuillam.github.io/npm-groovy-lint/">npm-groovy-lint</a> from 19.0.1 to <strong>19.0.2</strong> on 2026-12-18</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.54.4 to <strong>1.54.5</strong> on 2026-12-18</li>
-<li><a href="https://phpstan.org/">phpstan</a> from 2.3.7 to <strong>2.4.0</strong> on 2026-12-18</li>
-<li><a href="https://github.com/microsoft/DevSkim">devskim</a> from 1.0.70 to <strong>1.0.103</strong> on 2026-12-18</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.26.0@ to <strong>Psalm.7.27.0@</strong> on 2026-12-18</li>
-<li><a href="https://github.com/overtrue/phplint">phplint</a> from 9.8.3 to <strong>9.8.4</strong> on 2026-12-19</li>
-<li><a href="https://docs.astral.sh/ty/">ty</a> from 1.1.0 to <strong>1.2.0</strong> on 2026-12-19</li>
-<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.3.10 to <strong>0.3.11</strong> on 2026-12-19</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.27.0@ to <strong>Psalm.7.28.0@</strong> on 2026-12-19</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.28.0@ to <strong>Psalm.7.29.0@</strong> on 2026-12-20</li>
-<li><a href="https://vale.sh/">vale</a> from 3.29.0 to <strong>3.30.0</strong> on 2026-12-20</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.29.0@ to <strong>Psalm.7.30.0@</strong> on 2026-12-22</li>
-<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.20.0 to <strong>2.21.0</strong> on 2026-12-22</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.30.0@ to <strong>Psalm.7.31.0@</strong> on 2026-12-23</li>
-<li><a href="https://github.com/hadolint/hadolint">hadolint</a> from 2.15.1 to <strong>2.16.1</strong> on 2026-12-24</li>
-<li><a href="https://ktlint.github.io">ktlint</a> from 1.8.0 to <strong>2.0.0</strong> on 2026-12-24</li>
-<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.21.0 to <strong>2.22.0</strong> on 2026-12-24</li>
-<li><a href="https://github.com/clj-kondo/clj-kondo">clj-kondo</a> from 2026.12.01 to <strong>2026.12.07</strong> on 2026-12-24</li>
-<li><a href="https://github.com/aws-cloudformation/cfn-lint">cfn-lint</a> from 1.61.0 to <strong>1.62.0</strong> on 2026-12-24</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.54.5 to <strong>1.54.8</strong> on 2026-12-24</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff-format</a> from 0.17.6 to <strong>0.17.7</strong> on 2026-12-24</li>
-<li><a href="https://github.com/astral-sh/ruff">ruff</a> from 0.17.6 to <strong>0.17.7</strong> on 2026-12-24</li>
-<li><a href="https://github.com/MarketSquare/robotframework-robocop">robocop</a> from 9.5.0 to <strong>9.5.1</strong> on 2026-12-24</li>
-<li><a href="https://github.com/aws-cloudformation/cfn-lint">cfn-lint</a> from 1.62.0 to <strong>1.63.0</strong> on 2026-12-25</li>
-<li><a href="https://golangci-lint.run/">golangci-lint</a> from 2.15.0 to <strong>2.16.0</strong> on 2026-12-25</li>
-<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.3.11 to <strong>0.4.1</strong> on 2026-12-25</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.31.0@ to <strong>Psalm.7.36.0@</strong> on 2026-12-25</li>
-<li><a href="https://pylint.readthedocs.io">pylint</a> from 4.1.5 to <strong>4.2.0</strong> on 2026-12-25</li>
-<li><a href="https://semgrep.dev/">semgrep</a> from 1.188.0 to <strong>1.189.0</strong> on 2026-12-25</li>
-<li><a href="https://github.com/terraform-linters/tflint">tflint</a> from 0.65.0 to <strong>0.66.0</strong> on 2026-12-25</li>
-<li><a href="https://docs.astral.sh/ty/">ty</a> from 1.2.0 to <strong>1.4.0</strong> on 2026-12-25</li>
-<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.22.0 to <strong>2.25.0</strong> on 2026-12-25</li>
-<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.25.0 to <strong>2.22.0</strong> on 2026-12-25</li>
-<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.4.1 to <strong>0.4.2</strong> on 2026-12-25</li>
-<li><a href="https://github.com/betterleaks/betterleaks">betterleaks</a> from 1.10.1 to <strong>2.0.3</strong> on 2026-12-25</li>
-<li><a href="https://vale.sh/">vale</a> from 3.30.0 to <strong>3.31.0</strong> on 2026-12-25</li>
-<li><a href="https://eslint.org">eslint</a> from 10.16.0 to <strong>10.17.0</strong> on 2026-12-25</li>
-<li><a href="https://github.com/anchore/grype">grype</a> from 0.124.0 to <strong>0.122.1</strong> on 2026-12-25</li>
-<li><a href="https://github.com/anchore/syft">syft</a> from 1.58.0 to <strong>1.57.2</strong> on 2026-12-25</li>
-<li><a href="https://opentofu.org/docs/cli/commands/fmt/">tofu-fmt</a> from 1.13.2 to <strong>1.13.13</strong> on 2026-12-25</li>
-<li><a href="https://opentofu.org/docs/cli/commands/validate/">tofu-validate</a> from 1.13.2 to <strong>1.13.13</strong> on 2026-12-25</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.36.0@ to <strong>Psalm.7.37.0@</strong> on 2026-12-26</li>
-<li><a href="https://npmpackagejsonlint.org/">npm-package-json-lint</a> from 11.4.0 to <strong>11.6.0</strong> on 2026-12-26</li>
-<li><a href="https://biomejs.dev">biome</a> from 2.6.10 to <strong>2.6.11</strong> on 2026-12-26</li>
-<li><a href="https://github.com/JohnnyMorganz/StyLua">stylua</a> from 2.6.0 to <strong>2.7.0</strong> on 2026-12-27</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.37.0@ to <strong>Psalm.7.38.0@</strong> on 2026-12-27</li>
-<li><a href="https://github.com/dotnet/Roslynator">roslynator</a> from 1.0.1.0 to <strong>1.0.2.0</strong> on 2026-12-28</li>
-<li><a href="https://github.com/snakemake/snakefmt">snakefmt</a> from 2.1.0 to <strong>2.1.1</strong> on 2026-12-28</li>
-<li><a href="https://csharpier.com/">csharpier</a> from 1.4.2 to <strong>1.4.3</strong> on 2026-12-28</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.38.0@ to <strong>Psalm.7.39.0@</strong> on 2026-12-28</li>
-<li><a href="https://www.checkov.io/">checkov</a> from 3.4.14 to <strong>3.4.15</strong> on 2026-12-29</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.39.0@ to <strong>Psalm.7.40.0@</strong> on 2026-12-29</li>
-<li><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter">bicep_linter</a> from 0.49.2 to <strong>0.50.24</strong> on 2026-12-31</li>
-<li><a href="https://djlint.com/">djlint</a> from 1.54.8 to <strong>1.54.9</strong> on 2026-12-31</li>
-<li><a href="https://prettier.io/">prettier</a> from 3.10.2 to <strong>3.10.3</strong> on 2026-12-31</li>
-<li><a href="https://www.sqlfluff.com/">sqlfluff</a> from 4.6.0 to <strong>4.6.1</strong> on 2026-12-31</li>
-<li><a href="https://github.com/kucherenko/jscpd">jscpd</a> from 5.4.3 to <strong>5.4.4</strong> on 2027-01-02</li>
-<li><a href="https://psalm.dev">psalm</a> from Psalm.7.40.0@ to <strong>Psalm.7.44.0@</strong> on 2027-01-02</li>
-<li><a href="https://github.com/anchore/grype">grype</a> from 0.122.1 to <strong>0.124.0</strong> on 2027-01-02</li>
-<li><a href="https://github.com/anchore/syft">syft</a> from 1.57.2 to <strong>1.58.0</strong> on 2027-01-02</li>
-<li><a href="https://vale.sh/">vale</a> from 3.31.0 to <strong>3.32.0</strong> on 2027-01-02</li>
+<li>Linter versions upgrades (76)<ul>
+<li><a href="https://ansible-lint.readthedocs.io/">ansible-lint</a> from 26.10.1 to <strong>26.11.1</strong></li>
+<li><a href="https://github.com/betterleaks/betterleaks">betterleaks</a> from 1.7.3 to <strong>2.0.3</strong></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/linter">bicep_linter</a> from 0.48.1 to <strong>0.50.24</strong></li>
+<li><a href="https://biomejs.dev">biome</a> from 2.6.3 to <strong>2.6.11</strong></li>
+<li><a href="https://black.readthedocs.io/en/stable/">black</a> from 26.10.1 to <strong>26.12.0</strong></li>
+<li><a href="https://github.com/aws-cloudformation/cfn-lint">cfn-lint</a> from 1.58.0 to <strong>1.63.0</strong></li>
+<li><a href="https://www.checkov.io/">checkov</a> from 3.3.30 to <strong>3.4.15</strong></li>
+<li><a href="https://github.com/rust-lang/rust-clippy">clippy</a> from 0.1.99 to <strong>0.1.100</strong></li>
+<li><a href="https://github.com/clj-kondo/clj-kondo">clj-kondo</a> from 2026.10.20 to <strong>2026.12.07</strong></li>
+<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html">code-analyzer-apex</a> from 5.16.0 to <strong>5.17.0</strong></li>
+<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-apexguru.html">code-analyzer-apexguru</a> from 5.16.0 to <strong>5.17.0</strong></li>
+<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html">code-analyzer-aura</a> from 5.16.0 to <strong>5.17.0</strong></li>
+<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/engine-flow.html">code-analyzer-flow</a> from 5.16.0 to <strong>5.17.0</strong></li>
+<li><a href="https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/get-started.html">code-analyzer-lwc</a> from 5.16.0 to <strong>5.17.0</strong></li>
+<li><a href="https://csharpier.com/">csharpier</a> from 1.2.6 to <strong>1.4.3</strong></li>
+<li><a href="https://github.com/streetsidesoftware/cspell/tree/master/packages/cspell">cspell</a> from 10.4.0 to <strong>10.7.0</strong></li>
+<li><a href="https://github.com/microsoft/DevSkim">devskim</a> from 1.0.70 to <strong>1.0.103</strong></li>
+<li><a href="https://djlint.com/">djlint</a> from 1.47.0 to <strong>1.54.9</strong></li>
+<li><a href="https://eslint.org">eslint</a> from 10.13.0 to <strong>10.17.0</strong></li>
+<li><a href="https://flake8.pycqa.org">flake8</a> from 7.4.1 to <strong>7.5.0</strong></li>
+<li><a href="https://git-scm.com">git_diff</a> from 2.54.0 to <strong>2.54.1</strong></li>
+<li><a href="https://golangci-lint.run/">golangci-lint</a> from 2.15.0 to <strong>2.16.0</strong></li>
+<li><a href="https://github.com/anchore/grype">grype</a> from 0.121.0 to <strong>0.124.0</strong></li>
+<li><a href="https://github.com/hadolint/hadolint">hadolint</a> from 2.15.1 to <strong>2.16.1</strong></li>
+<li><a href="https://github.com/kucherenko/jscpd/tree/master/apps/jscpd">jscpd</a> from 5.4.2 to <strong>5.4.4</strong></li>
+<li><a href="https://github.com/mongodb/kingfisher">kingfisher</a> from 2.14.0 to <strong>2.22.0</strong></li>
+<li><a href="https://ktlint.github.io">ktlint</a> from 1.8.0 to <strong>2.0.0</strong></li>
+<li><a href="https://github.com/kubescape/kubescape">kubescape</a> from 4.0.16 to <strong>4.0.21</strong></li>
+<li><a href="https://www.npmjs.com/package/markdown-table-formatter">markdown-table-formatter</a> from 1.7.0 to <strong>2.1.0</strong></li>
+<li><a href="https://github.com/DavidAnson/markdownlint">markdownlint</a> from 0.49.1 to <strong>0.50.1</strong></li>
+<li><a href="https://mypy.readthedocs.io/en/stable/">mypy</a> from 1.19.1 to <strong>2.4.1</strong></li>
+<li><a href="https://github.com/nbQA-dev/nbQA">nbqa</a> from 1.9.1 to <strong>1.10.0</strong></li>
+<li><a href="https://nvuillam.github.io/npm-groovy-lint/">npm-groovy-lint</a> from 19.0.0 to <strong>19.0.2</strong></li>
+<li><a href="https://npmpackagejsonlint.org/">npm-package-json-lint</a> from 11.0.0 to <strong>11.6.0</strong></li>
+<li><a href="https://cs.symfony.com/">php-cs-fixer</a> from 3.95.27 to <strong>3.95.33</strong></li>
+<li><a href="https://github.com/overtrue/phplint">phplint</a> from 9.8.0 to <strong>9.8.4</strong></li>
+<li><a href="https://phpstan.org/">phpstan</a> from 2.3.2 to <strong>2.4.0</strong></li>
+<li><a href="https://pmd.github.io/">pmd</a> from 7.28.0 to <strong>7.30.0</strong></li>
+<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell</a> from 7.6.8 to <strong>7.6.10</strong></li>
+<li><a href="https://github.com/PowerShell/PSScriptAnalyzer">powershell_formatter</a> from 7.6.8 to <strong>7.6.10</strong></li>
+<li><a href="https://prettier.io/">prettier</a> from 3.9.10 to <strong>3.10.3</strong></li>
+<li><a href="https://github.com/yoheimuta/protolint">protolint</a> from 0.58.0 to <strong>0.59.1</strong></li>
+<li><a href="https://psalm.dev">psalm</a> from Psalm.6.20.1@ to <strong>Psalm.7.44.0@</strong></li>
+<li><a href="https://pylint.readthedocs.io">pylint</a> from 4.1.3 to <strong>4.2.0</strong></li>
+<li><a href="https://raku.org/">raku</a> from 2026.09 to <strong>2026.11</strong></li>
+<li><a href="https://github.com/MarketSquare/robotframework-robocop">robocop</a> from 9.1.2 to <strong>9.5.1</strong></li>
+<li><a href="https://github.com/dotnet/Roslynator">roslynator</a> from 0.13.0.0 to <strong>1.0.2.0</strong></li>
+<li><a href="https://github.com/myint/rstcheck">rstcheck</a> from 6.3.0 to <strong>6.3.1</strong></li>
+<li><a href="https://rubocop.org/">rubocop</a> from 1.92.1 to <strong>1.93.0</strong></li>
+<li><a href="https://github.com/astral-sh/ruff">ruff</a> from 0.17.2 to <strong>0.17.7</strong></li>
+<li><a href="https://github.com/astral-sh/ruff">ruff-format</a> from 0.17.2 to <strong>0.17.7</strong></li>
+<li><a href="https://github.com/rvben/rumdl">rumdl</a> from 0.3.0 to <strong>0.4.2</strong></li>
+<li><a href="https://scalacenter.github.io/scalafix/">scalafix</a> from 0.14.9 to <strong>0.14.10</strong></li>
+<li><a href="https://github.com/secretlint/secretlint">secretlint</a> from 13.0.7 to <strong>14.1.0</strong></li>
+<li><a href="https://semgrep.dev/">semgrep</a> from 1.182.1 to <strong>1.189.0</strong></li>
+<li><a href="https://github.com/koalaman/shellcheck">shellcheck</a> from 0.11.0 to <strong>0.12.0</strong></li>
+<li><a href="https://github.com/mvdan/sh">shfmt</a> from 3.14.1 to <strong>3.15.0</strong></li>
+<li><a href="https://github.com/snakemake/snakefmt">snakefmt</a> from 2.1.0 to <strong>2.1.1</strong></li>
+<li><a href="https://snakemake.github.io/">snakemake</a> from 9.27.1 to <strong>9.27.2</strong></li>
+<li><a href="https://github.com/stoplightio/spectral">spectral</a> from 6.17.0 to <strong>6.17.1</strong></li>
+<li><a href="https://www.sqlfluff.com/">sqlfluff</a> from 4.4.0 to <strong>4.6.1</strong></li>
+<li><a href="https://stylelint.io">stylelint</a> from 17.16.0 to <strong>18.2.0</strong></li>
+<li><a href="https://github.com/JohnnyMorganz/StyLua">stylua</a> from 2.6.0 to <strong>2.7.0</strong></li>
+<li><a href="https://github.com/anchore/syft">syft</a> from 1.55.0 to <strong>1.58.0</strong></li>
+<li><a href="https://github.com/IBM/tekton-lint">tekton-lint</a> from 1.2.4 to <strong>1.3.0</strong></li>
+<li><a href="https://developer.hashicorp.com/terraform/cli/commands/fmt">terraform-fmt</a> from 1.17.0 to <strong>1.17.1</strong></li>
+<li><a href="https://github.com/terraform-linters/tflint">tflint</a> from 0.65.0 to <strong>0.66.0</strong></li>
+<li><a href="https://opentofu.org/docs/cli/commands/fmt/">tofu-fmt</a> from 1.13.2 to <strong>1.13.13</strong></li>
+<li><a href="https://opentofu.org/docs/cli/commands/validate/">tofu-validate</a> from 1.13.2 to <strong>1.13.13</strong></li>
+<li><a href="https://aquasecurity.github.io/trivy/">trivy</a> from 0.76.1 to <strong>0.77.0</strong></li>
+<li><a href="https://aquasecurity.github.io/trivy/">trivy-sbom</a> from 0.76.1 to <strong>0.77.0</strong></li>
+<li><a href="https://github.com/trufflesecurity/trufflehog">trufflehog</a> from 3.99.7 to <strong>3.100.1</strong></li>
+<li><a href="https://docs.astral.sh/ty/">ty</a> from 0.0.100 to <strong>1.4.0</strong></li>
+<li><a href="https://github.com/crate-ci/typos">typos</a> from 1.52.0 to <strong>1.53.0</strong></li>
+<li><a href="https://vale.sh/">vale</a> from 3.24.0 to <strong>3.32.0</strong></li>
+<li><a href="https://zizmor.sh/">zizmor</a> from 1.25.0 to <strong>1.33.1</strong></li>
 </ul>
 </li>
 </ul>
-<!-- linter-versions-end -->
-
 <h2 id="v1020-2026-10-31">[v10.2.0] - 2026-10-31</h2>
 <ul>
 <li>Core<ul>

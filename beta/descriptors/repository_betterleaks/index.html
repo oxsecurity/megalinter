@@ -13772,7 +13772,7 @@ git<span class="w"> </span>rev-parse<span class="w"> </span>refs/remotes/origin/
 <span class="w">    </span>-e<span class="w"> </span><span class="nv">SYSTEM_PULLREQUEST_SOURCECOMMITID</span><span class="o">=</span><span class="k">$(</span>System.PullRequest.SourceCommitId<span class="k">)</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-e<span class="w"> </span><span class="nv">SYSTEM_PULLREQUEST_TARGETBRANCH</span><span class="o">=</span><span class="k">$(</span>System.PullRequest.TargetBranch<span class="k">)</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-e<span class="w"> </span><span class="nv">BUILD_REASON</span><span class="o">=</span><span class="k">$(</span>Build.Reason<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>ghcr.io/oxsecurity/megalinter:v10
+<span class="w">    </span>ghcr.io/oxsecurity/megalinter:v11
 </code></pre></div>
 <h2 id="migration-from-betterleaks-v1-or-gitleaks">Migration from betterleaks v1 or gitleaks</h2>
 <p>betterleaks v2 does not read the configuration written for betterleaks v1 or gitleaks. If you have no <code>.betterleaks.toml</code>, <code>.gitleaks.toml</code> nor ignore file, you have nothing to do.</p>
@@ -13831,8 +13831,8 @@ git<span class="w"> </span>rev-parse<span class="w"> </span>refs/remotes/origin/
 <p><code>betterleaks:allow</code> and <code>gitleaks:allow</code> comments still work. See the <a href="https://github.com/betterleaks/betterleaks/blob/main/docs/v2_migration.md" target="_blank">betterleaks v2 migration guide</a> for all the changes.</p>
 <div class="ml-agent-fix">
 <p><strong>Fix betterleaks errors with your coding agent</strong></p>
-<p>Ask your agent to <em>"fix the betterleaks errors"</em>. With the <a href="https://megalinter.io/beta/agent-plugins/">MegaLinter plugin</a>, it follows the <a href="https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/repository_betterleaks.md" target="_blank">betterleaks fix guide</a>: it fixes the errors from the rules documentation, and it asks you before disabling a rule.</p>
-<p>betterleaks also runs <a href="https://megalinter.io/beta/install-native/">without Docker</a>, but it scans the whole repository: it is usually left to CI, where every pull request is checked.</p>
+<p>Ask your agent to <em>"fix the betterleaks errors"</em>. With the <a href="https://megalinter.io/11.0.0/agent-plugins/">MegaLinter plugin</a>, it follows the <a href="https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/repository_betterleaks.md" target="_blank">betterleaks fix guide</a>: it fixes the errors from the rules documentation, and it asks you before disabling a rule.</p>
+<p>betterleaks also runs <a href="https://megalinter.io/11.0.0/install-native/">without Docker</a>, but it scans the whole repository: it is usually left to CI, where every pull request is checked.</p>
 </div>
 <h2 id="betterleaks-documentation">betterleaks documentation</h2>
 <ul>
@@ -13848,8 +13848,8 @@ git<span class="w"> </span>rev-parse<span class="w"> </span>refs/remotes/origin/
 <p><a href="https://github.com/betterleaks/betterleaks" target="_blank"><img alt="betterleaks - GitHub" src="https://github-stats-extended.vercel.app/api/pin/?username=betterleaks&amp;repo=betterleaks&amp;show_owner=true" /></a></p>
 <h2 id="configuration-in-megalinter">Configuration in MegaLinter</h2>
 <ul>
-<li>Enable betterleaks by adding <code>REPOSITORY_BETTERLEAKS</code> in <a href="https://megalinter.io/beta/config-activation/">ENABLE_LINTERS variable</a></li>
-<li>Disable betterleaks by adding <code>REPOSITORY_BETTERLEAKS</code> in <a href="https://megalinter.io/beta/config-activation/">DISABLE_LINTERS variable</a></li>
+<li>Enable betterleaks by adding <code>REPOSITORY_BETTERLEAKS</code> in <a href="https://megalinter.io/11.0.0/config-activation/">ENABLE_LINTERS variable</a></li>
+<li>Disable betterleaks by adding <code>REPOSITORY_BETTERLEAKS</code> in <a href="https://megalinter.io/11.0.0/config-activation/">DISABLE_LINTERS variable</a></li>
 </ul>
 <table>
 <thead>
@@ -13966,109 +13966,109 @@ git<span class="w"> </span>rev-parse<span class="w"> </span>refs/remotes/origin/
 <tbody>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/supported-linters/">all</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/supported-linters/">all</a></td>
 <td style="text-align: left;">Default MegaLinter Flavor</td>
 <td style="text-align: center;">129</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/c_cpp/">c_cpp</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/c_cpp/">c_cpp</a></td>
 <td style="text-align: left;">Optimized for pure C/C++ projects</td>
 <td style="text-align: center;">58</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ci_light.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ci_light.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/ci_light/">ci_light</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/ci_light/">ci_light</a></td>
 <td style="text-align: left;">Optimized for CI items (Dockerfile, Jenkinsfile, JSON/YAML schemas,XML</td>
 <td style="text-align: center;">23</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/cupcake/">cupcake</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/cupcake/">cupcake</a></td>
 <td style="text-align: left;">MegaLinter for the most commonly used languages</td>
 <td style="text-align: center;">97</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/documentation/">documentation</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/documentation/">documentation</a></td>
 <td style="text-align: left;">MegaLinter for documentation projects</td>
 <td style="text-align: center;">52</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/dotnet/">dotnet</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/dotnet/">dotnet</a></td>
 <td style="text-align: left;">Optimized for C, C++, C# or VB based projects</td>
 <td style="text-align: center;">65</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/dotnetweb/">dotnetweb</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/dotnetweb/">dotnetweb</a></td>
 <td style="text-align: left;">Optimized for C, C++, C# or VB based projects with JS/TS</td>
 <td style="text-align: center;">79</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/go/">go</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/go/">go</a></td>
 <td style="text-align: left;">Optimized for GO based projects</td>
 <td style="text-align: center;">54</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/java/">java</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/java/">java</a></td>
 <td style="text-align: left;">Optimized for JAVA based projects</td>
 <td style="text-align: center;">55</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/javascript/">javascript</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/javascript/">javascript</a></td>
 <td style="text-align: left;">Optimized for JAVASCRIPT or TYPESCRIPT based projects</td>
 <td style="text-align: center;">67</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/php/">php</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/php/">php</a></td>
 <td style="text-align: left;">Optimized for PHP based projects</td>
 <td style="text-align: center;">57</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/python/">python</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/python/">python</a></td>
 <td style="text-align: left;">Optimized for PYTHON based projects</td>
 <td style="text-align: center;">69</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/ruby/">ruby</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/ruby/">ruby</a></td>
 <td style="text-align: left;">Optimized for RUBY based projects</td>
 <td style="text-align: center;">53</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/rust.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/rust.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/rust/">rust</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/rust/">rust</a></td>
 <td style="text-align: left;">Optimized for RUST based projects</td>
 <td style="text-align: center;">53</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/salesforce/">salesforce</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/salesforce/">salesforce</a></td>
 <td style="text-align: left;">Optimized for Salesforce based projects</td>
 <td style="text-align: center;">58</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/security/">security</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/security/">security</a></td>
 <td style="text-align: left;">Optimized for security</td>
 <td style="text-align: center;">23</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/swift/">swift</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/swift/">swift</a></td>
 <td style="text-align: left;">Optimized for SWIFT based projects</td>
 <td style="text-align: center;">53</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/terraform/">terraform</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/terraform/">terraform</a></td>
 <td style="text-align: left;">Optimized for TERRAFORM based projects</td>
 <td style="text-align: center;">57</td>
 </tr>

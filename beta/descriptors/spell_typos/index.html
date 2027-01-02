@@ -13446,8 +13446,8 @@
 <p>To be active within MegaLinter, a configuration file (<code>typos.toml</code>, <code>_typos.toml</code>, or <code>.typos.toml</code>) must be present in your repository or in <code>LINTER_RULES_PATH</code>.</p>
 <div class="ml-agent-fix">
 <p><strong>Fix typos errors with your coding agent</strong></p>
-<p>Ask your agent to <em>"fix the typos errors"</em>. With the <a href="https://megalinter.io/beta/agent-plugins/">MegaLinter plugin</a>, it follows the <a href="https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/spell_typos.md" target="_blank">typos fix guide</a>: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.</p>
-<p>typos runs <a href="https://megalinter.io/beta/install-native/">without Docker</a>: add <code>SPELL_TYPOS</code> to <code>NATIVE_LINTERS</code> so your agent checks its changes in seconds.</p>
+<p>Ask your agent to <em>"fix the typos errors"</em>. With the <a href="https://megalinter.io/11.0.0/agent-plugins/">MegaLinter plugin</a>, it follows the <a href="https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/spell_typos.md" target="_blank">typos fix guide</a>: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.</p>
+<p>typos runs <a href="https://megalinter.io/11.0.0/install-native/">without Docker</a>: add <code>SPELL_TYPOS</code> to <code>NATIVE_LINTERS</code> so your agent checks its changes in seconds.</p>
 </div>
 <h2 id="typos-documentation">typos documentation</h2>
 <ul>
@@ -13462,11 +13462,11 @@
 <p><a href="https://github.com/crate-ci/typos" target="_blank"><img alt="typos - GitHub" src="https://github-stats-extended.vercel.app/api/pin/?username=crate-ci&amp;repo=typos&amp;show_owner=true" /></a></p>
 <h2 id="configuration-in-megalinter">Configuration in MegaLinter</h2>
 <ul>
-<li>Enable typos by adding <code>SPELL_TYPOS</code> in <a href="https://megalinter.io/beta/config-activation/">ENABLE_LINTERS variable</a></li>
-<li>Disable typos by adding <code>SPELL_TYPOS</code> in <a href="https://megalinter.io/beta/config-activation/">DISABLE_LINTERS variable</a></li>
+<li>Enable typos by adding <code>SPELL_TYPOS</code> in <a href="https://megalinter.io/11.0.0/config-activation/">ENABLE_LINTERS variable</a></li>
+<li>Disable typos by adding <code>SPELL_TYPOS</code> in <a href="https://megalinter.io/11.0.0/config-activation/">DISABLE_LINTERS variable</a></li>
 </ul>
 <ul>
-<li>Enable <strong>autofixes</strong> by adding <code>SPELL_TYPOS</code> in <a href="https://megalinter.io/beta/config-apply-fixes/">APPLY_FIXES variable</a></li>
+<li>Enable <strong>autofixes</strong> by adding <code>SPELL_TYPOS</code> in <a href="https://megalinter.io/11.0.0/config-apply-fixes/">APPLY_FIXES variable</a></li>
 </ul>
 <table>
 <thead>
@@ -13598,103 +13598,103 @@
 <tbody>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/supported-linters/">all</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/supported-linters/">all</a></td>
 <td style="text-align: left;">Default MegaLinter Flavor</td>
 <td style="text-align: center;">129</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/c_cpp/">c_cpp</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/c_cpp/">c_cpp</a></td>
 <td style="text-align: left;">Optimized for pure C/C++ projects</td>
 <td style="text-align: center;">58</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/cupcake/">cupcake</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/cupcake/">cupcake</a></td>
 <td style="text-align: left;">MegaLinter for the most commonly used languages</td>
 <td style="text-align: center;">97</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/documentation.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/documentation/">documentation</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/documentation/">documentation</a></td>
 <td style="text-align: left;">MegaLinter for documentation projects</td>
 <td style="text-align: center;">52</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/dotnet/">dotnet</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/dotnet/">dotnet</a></td>
 <td style="text-align: left;">Optimized for C, C++, C# or VB based projects</td>
 <td style="text-align: center;">65</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/dotnetweb/">dotnetweb</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/dotnetweb/">dotnetweb</a></td>
 <td style="text-align: left;">Optimized for C, C++, C# or VB based projects with JS/TS</td>
 <td style="text-align: center;">79</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/formatters.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/formatters/">formatters</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/formatters/">formatters</a></td>
 <td style="text-align: left;">Contains only formatters</td>
 <td style="text-align: center;">20</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/go.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/go/">go</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/go/">go</a></td>
 <td style="text-align: left;">Optimized for GO based projects</td>
 <td style="text-align: center;">54</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/java/">java</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/java/">java</a></td>
 <td style="text-align: left;">Optimized for JAVA based projects</td>
 <td style="text-align: center;">55</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/javascript/">javascript</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/javascript/">javascript</a></td>
 <td style="text-align: left;">Optimized for JAVASCRIPT or TYPESCRIPT based projects</td>
 <td style="text-align: center;">67</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/php/">php</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/php/">php</a></td>
 <td style="text-align: left;">Optimized for PHP based projects</td>
 <td style="text-align: center;">57</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/python/">python</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/python/">python</a></td>
 <td style="text-align: left;">Optimized for PYTHON based projects</td>
 <td style="text-align: center;">69</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/ruby/">ruby</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/ruby/">ruby</a></td>
 <td style="text-align: left;">Optimized for RUBY based projects</td>
 <td style="text-align: center;">53</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/rust.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/rust.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/rust/">rust</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/rust/">rust</a></td>
 <td style="text-align: left;">Optimized for RUST based projects</td>
 <td style="text-align: center;">53</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/salesforce/">salesforce</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/salesforce/">salesforce</a></td>
 <td style="text-align: left;">Optimized for Salesforce based projects</td>
 <td style="text-align: center;">58</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/swift/">swift</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/swift/">swift</a></td>
 <td style="text-align: left;">Optimized for SWIFT based projects</td>
 <td style="text-align: center;">53</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/beta/flavors/terraform/">terraform</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/terraform/">terraform</a></td>
 <td style="text-align: left;">Optimized for TERRAFORM based projects</td>
 <td style="text-align: center;">57</td>
 </tr>

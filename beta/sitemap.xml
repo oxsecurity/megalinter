@@ -937,10 +937,16 @@
         <loc>https://megalinter.io/beta/licenses/mypy/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/licenses/nbqa/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/licenses/npm-groovy-lint/</loc>
       </url>
       <url>
         <loc>https://megalinter.io/beta/licenses/npm-package-json-lint/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/licenses/osv-scanner/</loc>
       </url>
       <url>
         <loc>https://megalinter.io/beta/licenses/perlcritic/</loc>
@@ -1012,6 +1018,9 @@
         <loc>https://megalinter.io/beta/licenses/ruff/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/licenses/rumdl/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/licenses/scalafix/</loc>
       </url>
       <url>
@@ -1031,6 +1040,9 @@
       </url>
       <url>
         <loc>https://megalinter.io/beta/licenses/snakemake/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/licenses/spectral/</loc>
       </url>
       <url>
         <loc>https://megalinter.io/beta/licenses/sqlfluff/</loc>
@@ -1063,6 +1075,12 @@
         <loc>https://megalinter.io/beta/licenses/tflint/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/licenses/tofu-fmt/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/licenses/tofu-validate/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/licenses/trivy-sbom/</loc>
       </url>
       <url>
@@ -1075,6 +1093,12 @@
         <loc>https://megalinter.io/beta/licenses/ts-standard/</loc>
       </url>
       <url>
+        <loc>https://megalinter.io/beta/licenses/ty/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/licenses/typos/</loc>
+      </url>
+      <url>
         <loc>https://megalinter.io/beta/licenses/v8r/</loc>
       </url>
       <url>
@@ -1082,6 +1106,9 @@
       </url>
       <url>
         <loc>https://megalinter.io/beta/licenses/yamllint/</loc>
+      </url>
+      <url>
+        <loc>https://megalinter.io/beta/licenses/zizmor/</loc>
       </url>
       <url>
         <loc>https://megalinter.io/beta/llm-advisor/</loc>
