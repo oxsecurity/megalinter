@@ -117,8 +117,15 @@ def run_command(command, env, cwd):
         )
 
 
+# The relative folders of PATH (".", "node_modules/.bin") are in the analyzed repository:
+# a program committed there must not install the linters
+def find_in_absolute_path(name, search_path):
+    folders = (search_path or os.defpath).split(os.pathsep)
+    return shutil.which(name, path=os.pathsep.join(filter(os.path.isabs, folders)))
+
+
 def find_tool(name, env):
-    found = shutil.which(name, path=env.get("PATH"))
+    found = find_in_absolute_path(name, env.get("PATH"))
     if found is None:
         raise NativeError(f"{name} not found in PATH")
     return found
@@ -153,7 +160,7 @@ def install_pip(ctx):
     )
     # The lock raises the declared floor to the Requires-Python of the pinned packages
     constraint = ctx.common.get("python_requires") or python_constraint(ctx.native)
-    uv = shutil.which("uv")
+    uv = find_in_absolute_path("uv", os.environ.get("PATH"))
     if uv:
         run_command(
             [
@@ -227,13 +234,20 @@ def install_npm(ctx):
         ) as f:
             json.dump(ctx.common[key], f, indent=2)
     npm = find_tool("npm", ctx.env)
+    # When MEGALINTER_HOME is inside the repository, its package.json could declare this folder
+    # as a workspace: npm would then use the lock and the .npmrc of the repository
+    no_workspace = "--workspaces=false"
     run_command(
-        [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+        [npm, "ci", no_workspace, "--ignore-scripts", "--no-audit", "--no-fund"],
         ctx.env,
         cwd=ctx.destination,
     )
     for allowed in ctx.native.get("allow_install_scripts", []):
-        run_command([npm, "rebuild", allowed["package"]], ctx.env, cwd=ctx.destination)
+        run_command(
+            [npm, "rebuild", no_workspace, allowed["package"]],
+            ctx.env,
+            cwd=ctx.destination,
+        )
     return InstallResult(
         [os.path.join(ctx.destination, "node_modules", ".bin")],
         {"NODE_PATH": os.path.join(ctx.destination, "node_modules")},
@@ -381,6 +395,10 @@ def install_dotnet_tool(ctx):
             f'<add key="megalinter" value={quoteattr(source)} />'
             "</packageSources></configuration>\n"
         )
+    # .NET uses the first global.json of the parent folders, which can choose another SDK:
+    # MEGALINTER_HOME may be inside the repository
+    with open(os.path.join(ctx.destination, "global.json"), "w", encoding="utf-8") as f:
+        f.write("{}\n")
     if ctx.offline:
         # The certificates of signed packages are otherwise checked online
         env["NUGET_CERT_REVOCATION_MODE"] = "offline"

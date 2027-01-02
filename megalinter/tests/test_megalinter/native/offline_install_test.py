@@ -44,7 +44,9 @@ class OfflineInstallTest(unittest.TestCase):
         failed = subprocess.CompletedProcess([], 1, stdout=b"not in the cache")
         with (
             mock.patch.object(methods, "find_tool", side_effect=lambda name, _: name),
-            mock.patch.object(methods.shutil, "which", side_effect=lambda name: name),
+            mock.patch.object(
+                methods.shutil, "which", side_effect=lambda name, path: name
+            ),
             mock.patch.object(methods.subprocess, "run", return_value=failed) as run,
             self.assertRaises(NativeError) as error,
         ):

@@ -61,7 +61,7 @@ class InstallIsolationTest(unittest.TestCase):
             [],
             offline,
         )
-        which = mock.Mock(side_effect=lambda name: name if has_uv else None)
+        which = mock.Mock(side_effect=lambda name, path: name if has_uv else None)
         with (
             mock.patch.object(methods, "find_tool", side_effect=lambda name, _: name),
             mock.patch.object(methods, "fetch_verified", return_value=archive),
@@ -103,6 +103,31 @@ class InstallIsolationTest(unittest.TestCase):
                 packages = os.path.join(self.destination, "packages")
                 self.assertEqual(packages, sources[1].get("value"))
                 self.assertEqual(["tool.1.0.0.nupkg"], os.listdir(packages))
+
+    # .NET stops at the first global.json found in the current folder and its parents
+    def test_dotnet_ignores_the_global_json_of_the_parent_folders(self):
+        self.install("dotnet_tool")
+        ((_, kwargs),) = self.calls
+        with open(os.path.join(kwargs["cwd"], "global.json"), encoding="utf-8") as f:
+            self.assertEqual({}, json.load(f))
+
+    # npm otherwise uses the lock of a parent folder declaring the current one as a workspace
+    def test_npm_ignores_the_workspaces_of_the_parent_folders(self):
+        self.install("npm")
+        for command, _ in self.calls:
+            self.assertIn("--workspaces=false", command)
+
+    # They are in the repository: a program committed there would install the linters
+    def test_tools_are_not_searched_in_the_relative_folders_of_path(self):
+        absolute = os.path.abspath("tools")
+        path = os.pathsep.join(["bin", ".", absolute])
+        with mock.patch.object(
+            methods.shutil, "which", return_value=os.path.join(absolute, "tool")
+        ) as which:
+            methods.find_tool("tool", {"PATH": path})
+        which.assert_called_once_with("tool", path=absolute)
+        with self.assertRaises(methods.NativeError):
+            methods.find_tool("tool", {"PATH": "bin"})
 
     # "python -m venv" looks for the module in the current folder first
     def test_python_modules_of_the_repository_are_not_run(self):
