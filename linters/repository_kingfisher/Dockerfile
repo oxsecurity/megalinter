@@ -12,7 +12,7 @@
 #############################################################################################
 #ARGTOP__START
 # renovate: datasource=docker depName=ghcr.io/mongodb/kingfisher
-ARG REPOSITORY_KINGFISHER_VERSION=2.22.0
+ARG REPOSITORY_KINGFISHER_VERSION=2.25.0
 #ARGTOP__END
 
 #############################################################################################
