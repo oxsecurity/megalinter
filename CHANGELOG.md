@@ -234,6 +234,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Upgrades** to the latest MegaLinter, applies the breaking changes that concern your repository, and offers to set up native mode if you do not use it yet (#10178, #10179)
     - Asks where MegaLinter should run (CI, your machine or both), proposes the native linters, and offers git or pre-commit hooks (#9604, #9615)
     - Can send the findings to the **GitHub Security tab** (#10255)
+    - Offers to add a [MegaLinter **badge**](https://megalinter.io/latest/badge/) to your README, with GitHub Actions. If your badge shows `no status` or a broken image, replace its URL with the new format of this page (#10367)
     - Can create a [MegaLinter plugin](https://megalinter.io/latest/plugins/#create-your-own-plugin) for your own tool or rules (#10061)
   - **megalinter-check**
     - Lints **natively, without Docker**, when `NATIVE_LINTERS` is set, and checks fixes again in one fast run (#9604)
@@ -256,7 +257,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Security**
     - **Native downloads are verified**: every file is checked against the sha256 of its lock. When a lock is generated, the publisher's attestation, signature or checksum is checked where it exists (#9499)
       - Pull requests verify the changed locks again with the publisher, and a download that loses its attestation is refused (#10358)
-    - **The repository being linted is not trusted** in native mode: its commands, plugins and sensitive settings are ignored, its files do not change how linters are installed, and linters receive only an allowlist of environment variables (#9930, #10080, #10084, #10349)
+    - **The repository being linted is not trusted** in native mode: its commands, plugins and sensitive settings are ignored, its files do not change how linters are installed nor which language runtime is looked for, and linters receive only an allowlist of environment variables (#9930, #10080, #10084, #10349, #10354)
     - **The MegaLinter process is isolated** from the linters and from the Python files of the repository in Docker (`megalinter/process_isolation.py`) (#10353)
     - **Remote configuration downloads** all go through one module that refuses internal addresses, on redirects too (#9715)
     - **Secrets masking** uses the betterleaks 2 rules (#10082)

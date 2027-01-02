@@ -1,6 +1,8 @@
 # Upgrade MegaLinter
 
-Loaded from step 2 of `SKILL.md` when the repository already has a MegaLinter configuration. When the user only asks to update the MegaLinter skills, go straight to section 5.
+Loaded from step 2 of `SKILL.md` when the repository already has a MegaLinter configuration. When the user only asks to update the MegaLinter skills, go straight to section 5, and do not offer the README badge.
+
+After the last section, continue with step 3 of `SKILL.md` up to its wrap up. It includes the offer of a **MegaLinter badge** in the README (step 5b), also when the repository was already up to date.
 
 ## 1. Upgrade the configuration
 

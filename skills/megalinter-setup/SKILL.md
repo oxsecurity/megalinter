@@ -249,6 +249,39 @@ Offer this to the user only if they seem interested in monitoring or already use
 2. Provision the dashboards: `npx mega-linter-runner --upload-dashboards <provider>` (idempotent, re-run anytime to refresh).
 3. Add to `.mega-linter.yml`: `API_REPORTER: true`, `API_REPORTER_PROVIDER: <provider>`, and the provider's non-secret variables (endpoints, site, region — see the documentation page of the provider). Point the user to the CI secrets to define for the auth variables (`API_REPORTER_*` tokens/keys).
 
+## 5b. README badge (optional)
+
+On install and upgrade alike, offer to show the MegaLinter status with a badge in the README of the repository. **Ask the user** (a structured question when your platform has one: **Add the badge** / **No badge**), before the pull request of step 6 so that it is part of it. Never edit the README without their yes: no answer, or a non-interactive run, means no badge.
+
+Do not ask when:
+
+- The request is neither an install nor an upgrade (a change of `.mega-linter.yml`, the native linters, the skills alone)
+- MegaLinter does not run with **GitHub Actions** (native only, or another CI system): the badge shows the status of a GitHub workflow
+- The repository has no README: do not create one for the badge
+- The README already has a MegaLinter badge: leave it as it is. Only when its image URL has the older format `/workflows/<NAME>/badge.svg`, which can show `no status`, offer to replace it with the one below instead
+
+If the user accepts:
+
+1. Get `<OWNER>/<REPOSITORY>` from the git remote (the repository that the pull request targets, such as `upstream`, when `origin` is a fork), `<BRANCH>` from the default branch, and `<FILE>` from the file name of the MegaLinter workflow in `.github/workflows/` (`mega-linter.yml` when it comes from the installer). When the remote is a GitHub Enterprise host, use this host instead of `github.com` in the URLs below.
+2. Add the badge next to the existing ones, in their style, otherwise on its own line under the main title:
+
+   ```markdown
+   [![MegaLinter](https://github.com/<OWNER>/<REPOSITORY>/actions/workflows/<FILE>/badge.svg?branch=<BRANCH>)](https://github.com/<OWNER>/<REPOSITORY>/actions/workflows/<FILE>?query=branch%3A<BRANCH>)
+   ```
+
+   - Always use the file name of the workflow, never its name (`/workflows/MegaLinter/badge.svg`): that older format shows `no status` or a broken image
+   - For a reStructuredText README, use the same two URLs in an image directive. Not a substitution (`.. |name| image::`), which shows nothing until `|name|` is written in the text, unless the existing badges are written this way: then add both
+
+     ```rst
+     .. image:: <image URL>
+        :target: <link URL>
+        :alt: MegaLinter
+     ```
+
+   - When the repository is not public and `SPELL_LYCHEE` is active, tell the user that this linter checks links without credentials, so the badge URLs are broken links for it, and propose to add `^https://github\.com/<OWNER>/<REPOSITORY>/actions/workflows/` to `.lycheeignore`
+   - On a first install, the badge URLs can also be broken links in a local run, until GitHub has run the workflow once: when `SPELL_LYCHEE` reports them there, tell the user, and neither remove the badge nor ignore its URLs for that
+3. Tell the user that the badge shows the last run **on the default branch**: it has no status before the first one, and is red while this branch has errors. When the workflow does not run on pushes to this branch (no `push` trigger), say that the badge needs it, and let them decide.
+
 ## 6. Wrap up
 
 - Show the user the generated/updated files.

@@ -342,6 +342,11 @@ class Megalinter:
             config.delete(self.request_id)
             return
 
+        # Not when the linters are loaded: --install-linters would also run the host tools
+        if self.native_mode is True:
+            for linter in self.active_linters:
+                self.check_host_linter_version(linter, linter.native_pinned_version)
+
         # Initialize reports
         for reporter in self.reporters:
             reporter.initialize()
@@ -1079,9 +1084,7 @@ class Megalinter:
                         )
                     installer.install(spec)
                 linter.native_toolchain = installer.toolchain(spec)
-                self.check_host_linter_version(
-                    linter, installer.pinned_host_version(spec)
-                )
+                linter.native_pinned_version = installer.pinned_host_version(spec)
                 ready_linters.append(linter)
             except NativeError as e:
                 # Without its linter, a run after a network error would succeed
