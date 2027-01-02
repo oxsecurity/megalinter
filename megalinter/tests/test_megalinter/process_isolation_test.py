@@ -21,8 +21,8 @@ process_isolation.protect_environment()
 print(read_from_child())
 """
 
-# As the first process of a container: with PR_SET_CHILD_SUBREAPER (36), the process
-# receives the orphans of its children. The child leaves an orphan, and waits for its end
+# As the first process of a container: prctl(36) makes the process receive the orphans of
+# its children. The child leaves an orphan, and waits for its end
 RUN_AS_INIT_PROCESS = """
 import ctypes, os, signal, sys, time
 from unittest import mock

@@ -106,9 +106,11 @@ MegaLinter and the linters run as the same user. In the Docker image, MegaLinter
 This protection has limits. The original values remain readable from:
 
 - **A container with more rights**: `--privileged`, or `--cap-add SYS_PTRACE`
-- **The Docker socket**: with `-v /var/run/docker.sock:/var/run/docker.sock`, a linter can ask Docker for the variables of the container. Mount it only if a linter you use needs it
+- **The Docker socket**: with `-v /var/run/docker.sock:/var/run/docker.sock`, a linter can ask Docker for the variables of the container. **GitHub Actions always mounts it** in Docker actions, such as the one of MegaLinter. Elsewhere, mount it only if a linter you use needs it
 - **The shell that starts MegaLinter in the container**: when a job runs `/entrypoint.sh` in its script (Jenkins, Bitbucket Pipelines, Concourse, some GitLab CI setups), the shell of the job has its variables. `docker run --init` also adds a process that has them
-- **The commands that receive them**, while they run: `git` commands of MegaLinter, and `PRE_COMMANDS` or `POST_COMMANDS` with `secured_env: false`
+- **The commands that receive them**, while they run: `git` commands of MegaLinter, `PRE_COMMANDS` or `POST_COMMANDS` with `secured_env: false`, and linters with `(linter-key)_UNSECURED_ENV_VARIABLES`, as the other linters run at the same time
+- **The files that the linters can change**: a malicious linter can change a file that MegaLinter loads or runs later with the original values, such as its Python modules in the container (when it runs as `root`, the default) or the git configuration of the repository
+- **The SSH mode** (`MEGALINTER_SSH=true`): the entrypoint keeps running with its variables, and also writes them in `/tmp/ml-env-vars`, which the linters can read
 - **[Native mode](install-native.md)**: your shell and `mega-linter-runner` run as the same user as the linters
 - **[MegaLinter Server](#isolate-the-worker)**: the worker must not have secrets in its environment
 
@@ -116,7 +118,7 @@ In these cases, give the job only the secrets it needs, with the smallest permis
 
 ### Python modules of the repository
 
-In the Docker image, the Python process of MegaLinter loads **only its own modules**: a file of the repository named like one of them (`yaml.py`, for example) is not loaded by MegaLinter, even when the job starts in the folder of the repository. For this reason, this process ignores `PYTHONPATH` and the other `PYTHON*` variables. The linters still receive them.
+In the Docker image, the Python process of MegaLinter loads **only its own modules**: a file of the repository named like one of them (`yaml.py`, for example) is not loaded by MegaLinter, even when the job starts in the folder of the repository. For this reason, this process ignores `PYTHONPATH`, the other `PYTHON*` variables, and the packages installed with `pip install --user`. The linters still use them.
 
 ## Remote configuration fetches
 

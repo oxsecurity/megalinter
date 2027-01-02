@@ -45,6 +45,9 @@ class EntrypointTest(unittest.TestCase):
                 "PATH": os.pathsep.join([str(commands), env["PATH"]]),
                 "PYTHONPATH": "",
                 "CAPTURE_FILE": capture_file.as_posix(),
+                # Git Bash finds the real git before the fake one: without this, the
+                # entrypoint would change the git configuration of the developer
+                "GIT_CONFIG_GLOBAL": str(self.folder / "gitconfig"),
             }
         )
         bash = find_git_bash() if sys.platform == "win32" else shutil.which("bash")
@@ -91,8 +94,9 @@ class EntrypointTest(unittest.TestCase):
                 check=True,
             ).stdout
 
-        self.assertIn("workspace", import_modules([]))
-        self.assertNotIn("workspace", import_modules(options))
+        # Not "workspace": MegaLinter itself can be in such a folder (dev container)
+        self.assertIn(self.folder.name, import_modules([]))
+        self.assertNotIn(self.folder.name, import_modules(options))
 
 
 if __name__ == "__main__":

@@ -156,7 +156,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Security**
     - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
     - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
-    - **Docker: linters can no longer read the original secrets in the process of MegaLinter**. Some setups still expose them, such as a mounted Docker socket: see the [limits](https://megalinter.io/beta/config-variables-security/#environment-of-the-megalinter-process)
+    - **Docker: linters can no longer read the original secrets in the process of MegaLinter**. Some setups still expose them, such as a mounted Docker socket (always the case with **GitHub Actions**): see the [limits](https://megalinter.io/beta/config-variables-security/#environment-of-the-megalinter-process)
     - **Docker: a Python file of your repository no longer replaces a module of MegaLinter** (ex: a `yaml.py` at the root). MegaLinter itself now ignores the `PYTHON*` variables, such as `PYTHONPATH`: the linters still receive them
     - Hiding private keys no longer removes the results located between them ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
     - **Native mode: a plugin is only known by the run that loads it**, no longer by every repository of your machine ([#10233](https://github.com/oxsecurity/megalinter/issues/10233))
