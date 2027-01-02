@@ -14,6 +14,14 @@ You play a new engineer at OX Security. A fictional hackathon prototype called P
 
 ## What you will do
 
+Each level earns a badge:
+
+<p align="center">
+  <a href="https://oxsecurity.github.io/megalinter-training/badges/"><img src="https://oxsecurity.github.io/megalinter-training/assets/badges/level-1.svg" alt="MegaLinter Setup Basics badge, level 1" width="200" class="off-glb"></a>
+  <a href="https://oxsecurity.github.io/megalinter-training/badges/"><img src="https://oxsecurity.github.io/megalinter-training/assets/badges/level-2.svg" alt="MegaLinter Setup Expert badge, level 2" width="200" class="off-glb"></a>
+  <a href="https://oxsecurity.github.io/megalinter-training/badges/"><img src="https://oxsecurity.github.io/megalinter-training/assets/badges/level-3.svg" alt="MegaLinter Platform Engineer badge, level 3" width="200" class="off-glb"></a>
+</p>
+
 <!-- training-showcase:start -->
 
 | Level                                    | Labs | Time         | You learn to                                                                                                                                                           | Badge                        |

@@ -165,6 +165,23 @@ MegaLinter Server (folder [`server`](https://github.com/oxsecurity/megalinter/tr
 - `WEBHOOK_REPORTER_BEARER_TOKEN` is sent only to the `WEBHOOK_REPORTER_URL` of the environment, never to the `webHookUrl` of a request. To authenticate the calls to your own webhook, use a secret in its URL
 - The linters also run on the submitted files, and some of them open the links they contain. **Restrict the outgoing network of the worker** (firewall, network policy) if it can reach internal services
 
+### Names and web sites allowed to call the API
+
+A web page opened on a machine that can reach the API must not be able to use it. The API refuses:
+
+- With a `400` error, the requests sent to **another name than `localhost`**. IP addresses are accepted
+- With a `403` error, the requests that start an analysis or send a file **from a page of another web site**. Requests that do not come from a browser (`curl`, a backend...) are not concerned
+
+If you call the API by another name (reverse proxy, service name of Docker Compose or Kubernetes), or from your own web application, set these variables in the environment of the **API**:
+
+| Variable                            | Value                                                                                                                                                                                    |
+|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `MEGALINTER_SERVER_ALLOWED_HOSTS`   | Names received in the `Host` header, without port nor wildcard, separated by commas. Ex: `lint.example.com,megalinter_server_api`                                                        |
+| `MEGALINTER_SERVER_ALLOWED_ORIGINS` | Origins of the web applications that can call the API and read its answers (CORS), with their scheme and port, separated by commas. Ex: `https://lint.example.com,http://localhost:3000` |
+
+- A reverse proxy can send the name of the API service instead of the public name (`proxy_pass` of nginx does, for example): list the one that the API receives. It is written in the log when a request is refused
+- `*` allows every name or every web site: use it only if the API can not be reached without authentication
+
 ### Isolate the worker
 
 The worker runs linters on files that you did not write. **Linter configuration files can be code**: `eslint.config.js`, for example, is a JavaScript program that ESLint runs, and other linters load plugins or scripts named in their configuration. Run the worker as an isolated component:
@@ -173,6 +190,35 @@ The worker runs linters on files that you did not write. **Linter configuration 
 - **Restricted outgoing network**: only what the linters, the reporters and the repositories to clone need
 - **API reachable only by trusted callers**
 - No access to the Docker socket, nor to folders of the host other than the uploaded files
+
+The analyses handled by the same worker share its files: the code run by one of them can read what the others are analyzing (`MEGALINTER_SERVER_WORKER_POOL`), and leave files for the next ones. If you receive sources from **users who do not trust each other**, use **one disposable container for each analysis**: a worker that stops after one job, in a container that is removed then created again by your orchestrator (ex: a Kubernetes `Job`):
+
+```bash
+docker run --rm --network <network-of-redis> -e MEGALINTER_SERVER=true --entrypoint rq \
+  ghcr.io/oxsecurity/megalinter-worker-security:latest \
+  worker --max-jobs 1 --url redis://megalinter_server_redis:6379 megalinter:queue:requests
+```
+
+- Add the other variables of your worker, and a limit of memory, CPU and disk
+- Mount the folder of the uploaded files only if you use `/upload-file`: the uploads that wait for their analysis are in it, so the running analysis can read them. Prefer `repositoryUrl`, or one server for each customer
+
+### Files kept on the server
+
+- **Sources and reports are deleted** at the end of each analysis, even when it fails. To keep the reports, receive them with a webhook or Redis, or set `REPORT_OUTPUT_FOLDER` in the environment of the worker to a folder outside of the sources (shared by all the analyses)
+- **An upload is deleted when its analysis starts**: upload the files again to analyze them again
+- An upload that is never analyzed is deleted after 24 hours. So are the sources left by an analysis whose process was killed, when the worker starts another one
+- **Redis keeps the requests**, with their `snippet`: a few minutes after a successful analysis, 24 hours after a failed one
+- `.zip` archives must use the standard compression (deflate): the other ones are refused (error `uploadedArchiveRefused`)
+
+These variables change it. Set them in the environment of **both the API and the worker**:
+
+| Variable                                         | Default  | Description                                                                                                                              |
+|--------------------------------------------------|----------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `MEGALINTER_SERVER_UPLOAD_KEEP_AFTER_ANALYSIS`   | `false`  | `true` to analyze the same upload several times, until the end of its lifetime. The other analyses can read it in the meantime           |
+| `MEGALINTER_SERVER_UPLOAD_LIFETIME_SECONDS`      | `86400`  | Lifetime of an upload. It must be longer than the time an analysis can wait in the queue. `0` to never delete the ones that are not used |
+| `MEGALINTER_SERVER_UPLOAD_MAX_SIZE_MB`           | `1024`   | Maximum size of a request, file included: larger ones get a `413` error                                                                  |
+| `MEGALINTER_SERVER_UPLOAD_MAX_EXTRACTED_SIZE_MB` | `4096`   | Maximum size of the content of a `.zip` archive (error `uploadedArchiveRefused`)                                                         |
+| `MEGALINTER_SERVER_UPLOAD_MAX_FILES`             | `200000` | Maximum number of files and folders in a `.zip` archive (error `uploadedArchiveRefused`)                                                 |
 
 ### Configuration of the analyzed files
 

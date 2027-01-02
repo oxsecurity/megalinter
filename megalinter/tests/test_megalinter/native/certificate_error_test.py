@@ -9,7 +9,7 @@ class CertificateErrorTest(unittest.TestCase):
     def failure_message(self, output):
         script = f"import sys; print({output!r}); sys.exit(1)"
         with self.assertRaises(NativeError) as raised:
-            methods.run_command([sys.executable, "-c", script], None)
+            methods.run_command([sys.executable, "-c", script], None, cwd=None)
         return str(raised.exception)
 
     def test_certificate_errors_explain_how_to_trust_the_system_certificates(self):

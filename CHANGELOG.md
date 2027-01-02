@@ -33,6 +33,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Git LFS files** of the repositories are no longer downloaded
     - `WEBHOOK_REPORTER_BEARER_TOKEN` is no longer sent to the `webHookUrl` of a request
     - `docker-compose.yml` now publishes the **API (8000) and Redis (6379) on `127.0.0.1` only**: to reach the API from another machine, put a reverse proxy that authenticates in front of it
+    - The API only answers on `localhost`, an IP address, or a name listed in **`MEGALINTER_SERVER_ALLOWED_HOSTS`** (reverse proxy, Docker service), and no longer to other web sites (`MEGALINTER_SERVER_ALLOWED_ORIGINS`)
+    - **Submitted sources are deleted** after their analysis, and uploads are limited in size: see [Files kept on the server](https://megalinter.io/latest/config-variables-security/#files-kept-on-the-server)
   - **MegaLinter server chooses the arguments of the linters**: the ones written in the configuration of the analyzed files are ignored, and named in the log, see [Configuration of the analyzed files](https://megalinter.io/latest/config-variables-security/#configuration-of-the-analyzed-files)
     - It applies to `<LINTER_KEY>_ARGUMENTS`, `<LINTER_KEY>_COMMAND_REMOVE_ARGUMENTS`, similar options such as `REPOSITORY_SEMGREP_RULESETS`, and **variables that are not MegaLinter ones**
     - If you host the server, set them in the environment of the worker, or trust the analyzed files with **`NATIVE_TRUST_REPO_COMMANDS=true`**
@@ -157,6 +159,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
     - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
     - Hiding private keys no longer removes the results located between them ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
+    - **Native mode: the files of the repository no longer change how a linter is installed** (`nuget.config`, `global.json`, Python modules...). .NET linters are installed only from the package verified by MegaLinter
     - **Native mode: a plugin is only known by the run that loads it**, no longer by every repository of your machine ([#10233](https://github.com/oxsecurity/megalinter/issues/10233))
       - The plugins left by the previous betas are ignored. If a repository now fails with `Unknown linter(s) in NATIVE_LINTERS`, trust it at each run with `--trust-repo-commands`. For the **git hooks**, set `NATIVE_TRUST_REPO_COMMANDS=true` in the environment, or use `--always-approve-repo`
       - A plugin using the descriptor file name or a linter key of MegaLinter is refused. Docker only shows a warning
@@ -330,6 +333,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **Renovate**: 14-day release cooldown (security fixes excepted, `skip-release-cooldown` to bypass), no more automerge, and Alpine versions read from the Alpine index
   - **Docker builds** stop at the first failed tool download, and retry the scalafix install
   - **Publish jobs** wait until the version can be downloaded from npm and PyPI
+  - **PyPI wheel** built with pinned and hash-checked build tools only, and compared with the commit before it is published
   - **Native locks** apply the same 14-day cooldown to the npm, pip and gem dependencies of the linters (`accept_recent` to take a security fix earlier)
   - **Native locks** can be regenerated with `force` once the vendor has moved a locked runtime to its archives (PHP on Windows)
   - **Auto-Update Linters** also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly

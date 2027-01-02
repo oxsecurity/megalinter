@@ -1,6 +1,7 @@
 # Python default launcher
 python_launcher ?= python$(shell cut -d. -f1,2 .python-version)
 python_requirements_dev_file ?= .config/python/dev/requirements.txt
+python_requirements_build_file ?= .config/python/wheel-build/requirements.txt
 
 UV = $(shell command -v uv 2> /dev/null)
 
@@ -95,6 +96,14 @@ ifeq ($(strip $(UV)),)
 else
 	$(UV) pip install --upgrade flake8
 endif
+
+# accept_recent: packages allowed before the end of the 14-day cooldown (security fixes)
+.PHONY: python-build-requirements
+python-build-requirements: ## Lock with hashes the tools building the wheel, from the build-system requirements of pyproject.toml
+	$(python_launcher) -c "import tomllib; print(*tomllib.load(open('pyproject.toml', 'rb'))['build-system']['requires'], sep='\n')" \
+		| $(UV) pip compile - --quiet --generate-hashes --universal --python-version 3.12 \
+			--exclude-newer "14 days" $(foreach package,hatchling $(accept_recent),--exclude-newer-package $(package)=false) \
+			--custom-compile-command "make python-build-requirements" --output-file $(python_requirements_build_file)
 
 .PHONY: python-venv-purge
 python-venv-purge: ## Remove venv ".venv/" folder

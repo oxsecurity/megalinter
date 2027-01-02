@@ -161,7 +161,7 @@ export UV_NATIVE_TLS=1             # uv (MegaLinter itself and Python linters)
 export NODE_USE_SYSTEM_CA=1        # Node.js linters
 ```
 
-`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`, `PIP_CERT` and `NPM_CONFIG_CAFILE` are given to the installers too.
+`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`, `PIP_CERT` and `NPM_CONFIG_CAFILE` are given to the installers too: set them to absolute paths.
 
 ## Line endings on Windows
 
@@ -201,6 +201,7 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 - Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`, in the environment.
 - The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
 - The language runtimes are looked for outside of the repository, and only in the absolute folders of `PATH`, without the `node_modules/.bin` folders that `npx` adds to it. `--doctor`, `--native-setup`, `--install-linters` and `--install-hooks` therefore do not run a toolchain that the repository chooses (`rust-toolchain.toml`, `global.json`, `.tool-versions`...) to find them. A linter itself runs in the repository: a runtime managed by a version manager then follows these files.
+- Package managers (uv, pip, npm, Bundler, .NET) run outside of the repository when they install a linter: its `nuget.config`, `global.json`, `.npmrc`... do not change what is installed.
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
 - The `megalinter` Python package is installed by `mega-linter-runner` after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.
 

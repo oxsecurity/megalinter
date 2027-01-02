@@ -78,7 +78,9 @@ class InstallResult:
         self.env = env or {}
 
 
-def run_command(command, env, cwd=None):
+# cwd is never the analyzed repository: package managers and runtimes read their configuration
+# in the current folder (nuget.config, global.json...), and "python -m" loads modules from it
+def run_command(command, env, cwd):
     logging.debug(f"[native] running {command}")
     try:
         process = subprocess.run(
@@ -115,8 +117,15 @@ def run_command(command, env, cwd=None):
         )
 
 
+# The relative folders of PATH (".", "node_modules/.bin") are in the analyzed repository:
+# a program committed there must not install the linters
+def find_in_absolute_path(name, search_path):
+    folders = (search_path or os.defpath).split(os.pathsep)
+    return shutil.which(name, path=os.pathsep.join(filter(os.path.isabs, folders)))
+
+
 def find_tool(name, env):
-    found = shutil.which(name, path=env.get("PATH"))
+    found = find_in_absolute_path(name, env.get("PATH"))
     if found is None:
         raise NativeError(f"{name} not found in PATH")
     return found
@@ -151,7 +160,7 @@ def install_pip(ctx):
     )
     # The lock raises the declared floor to the Requires-Python of the pinned packages
     constraint = ctx.common.get("python_requires") or python_constraint(ctx.native)
-    uv = shutil.which("uv")
+    uv = find_in_absolute_path("uv", os.environ.get("PATH"))
     if uv:
         run_command(
             [
@@ -164,6 +173,7 @@ def install_pip(ctx):
                 *(["--python", constraint] if constraint else []),
             ],
             ctx.env,
+            cwd=ctx.destination,
         )
         run_command(
             [
@@ -180,6 +190,7 @@ def install_pip(ctx):
                 requirements_file,
             ],
             ctx.env,
+            cwd=ctx.destination,
         )
     else:
         if not satisfies(
@@ -190,7 +201,7 @@ def install_pip(ctx):
                 f"{ctx.key} needs Python {constraint} and uv is not installed "
                 "(install uv: https://docs.astral.sh/uv/getting-started/installation/)"
             )
-        run_command([sys.executable, "-m", "venv", venv], ctx.env)
+        run_command([sys.executable, "-m", "venv", venv], ctx.env, cwd=ctx.destination)
         run_command(
             [
                 venv_python(venv),
@@ -205,6 +216,7 @@ def install_pip(ctx):
                 requirements_file,
             ],
             ctx.env,
+            cwd=ctx.destination,
         )
     return InstallResult([venv_bin_dir(venv)], {"VIRTUAL_ENV": venv})
 
@@ -222,13 +234,20 @@ def install_npm(ctx):
         ) as f:
             json.dump(ctx.common[key], f, indent=2)
     npm = find_tool("npm", ctx.env)
+    # When MEGALINTER_HOME is inside the repository, its package.json could declare this folder
+    # as a workspace: npm would then use the lock and the .npmrc of the repository
+    no_workspace = "--workspaces=false"
     run_command(
-        [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+        [npm, "ci", no_workspace, "--ignore-scripts", "--no-audit", "--no-fund"],
         ctx.env,
         cwd=ctx.destination,
     )
     for allowed in ctx.native.get("allow_install_scripts", []):
-        run_command([npm, "rebuild", allowed["package"]], ctx.env, cwd=ctx.destination)
+        run_command(
+            [npm, "rebuild", no_workspace, allowed["package"]],
+            ctx.env,
+            cwd=ctx.destination,
+        )
     return InstallResult(
         [os.path.join(ctx.destination, "node_modules", ".bin")],
         {"NODE_PATH": os.path.join(ctx.destination, "node_modules")},
@@ -367,17 +386,20 @@ def install_dotnet_tool(ctx):
         )
         shutil.copyfile(archive, os.path.join(source, asset["name"]))
     env = {**ctx.env, "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1"}
-    sources = ["--add-source", source]
+    # The verified packages are the only source: with any other one (nuget.org, the nuget.config
+    # of the repository or of the user), NuGet may take the same version from there
+    config_file = os.path.join(ctx.destination, "nuget.config")
+    with open(config_file, "w", encoding="utf-8", newline="\n") as f:
+        f.write(
+            "<configuration><packageSources><clear />"
+            f'<add key="megalinter" value={quoteattr(source)} />'
+            "</packageSources></configuration>\n"
+        )
+    # .NET uses the first global.json of the parent folders, which can choose another SDK:
+    # MEGALINTER_HOME may be inside the repository
+    with open(os.path.join(ctx.destination, "global.json"), "w", encoding="utf-8") as f:
+        f.write("{}\n")
     if ctx.offline:
-        # Without the sources of the computer, like nuget.org
-        config_file = os.path.join(ctx.destination, "nuget.config")
-        with open(config_file, "w", encoding="utf-8", newline="\n") as f:
-            f.write(
-                "<configuration><packageSources><clear />"
-                f'<add key="megalinter" value={quoteattr(source)} />'
-                "</packageSources></configuration>\n"
-            )
-        sources = ["--configfile", config_file]
         # The certificates of signed packages are otherwise checked online
         env["NUGET_CERT_REVOCATION_MODE"] = "offline"
     run_command(
@@ -390,10 +412,12 @@ def install_dotnet_tool(ctx):
             ctx.platform_entry["version"],
             "--tool-path",
             tools,
-            *sources,
+            "--configfile",
+            config_file,
             "--ignore-failed-sources",
         ],
         env,
+        cwd=ctx.destination,
     )
     return InstallResult([tools], {"DOTNET_CLI_TELEMETRY_OPTOUT": "1"})
 
