@@ -13879,6 +13879,11 @@ npx<span class="w"> </span>mega-linter-runner@beta<span class="w"> </span>--nati
 </tbody>
 </table>
 <p>Ruby, R and Rust have no portable, verifiable download: install them with your package manager.</p>
+<p>MegaLinter looks for the runtimes <strong>outside of the repository</strong>, so that a file of the repository can not choose a program to run (see <a href="#security-model">Security model</a>). With a version manager (rustup, asdf, mise, Volta, pyenv...), it finds your <strong>default version</strong>, not the one of <code>.tool-versions</code>, <code>rust-toolchain.toml</code> or <code>global.json</code>:</p>
+<ul>
+<li>If a runtime is not found, set its default version in your version manager, or let MegaLinter install it with <code>NATIVE_INSTALL_RUNTIMES=auto</code></li>
+<li>If the repository asks for a version too old for a linter, which then fails, define <code>NATIVE_IGNORE_HOST_RUNTIMES=true</code> and <code>NATIVE_INSTALL_RUNTIMES=auto</code> in the environment: the linters use the runtimes installed by MegaLinter</li>
+</ul>
 <h2 id="corporate-proxies">Corporate proxies</h2>
 <p>Downloads go through <code>HTTP_PROXY</code> / <code>HTTPS_PROXY</code>. When your network or antivirus inspects HTTPS connections (uv fails with <code>invalid peer certificate: UnknownIssuer</code>), tell the installers to trust the certificates of your system:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">UV_NATIVE_TLS</span><span class="o">=</span><span class="m">1</span><span class="w">             </span><span class="c1"># uv (MegaLinter itself and Python linters)</span>
@@ -13910,6 +13915,7 @@ git<span class="w"> </span>reset<span class="w"> </span>--hard
 <li>Linter configuration and ignore files <strong>outside of the repository</strong> are ignored when the repository chooses them (<code>&lt;LINTER&gt;_CONFIG_FILE</code>, <code>LINTER_RULES_PATH</code>, symbolic links). Set <code>LINTER_RULES_PATH</code> in the environment to use yours.</li>
 <li>Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with <code>NATIVE_ENV_ALLOWLIST</code>, in the environment.</li>
 <li>The settings of <code>.mega-linter.yml</code> acting on your machine are <strong>ignored</strong> too, with a warning: set them in the environment (<code>export NATIVE_ENV_ALLOWLIST=MY_VAR</code>, or <code>--env</code> of <code>mega-linter-runner</code>), or trust the repository. See <a href="../config-variables-security/#settings-acting-on-your-machine">the complete list</a>.</li>
+<li>The language runtimes are looked for outside of the repository, and only in the absolute folders of <code>PATH</code>, without the <code>node_modules/.bin</code> folders that <code>npx</code> adds to it. <code>--doctor</code>, <code>--native-setup</code>, <code>--install-linters</code> and <code>--install-hooks</code> therefore do not run a toolchain that the repository chooses (<code>rust-toolchain.toml</code>, <code>global.json</code>, <code>.tool-versions</code>...) to find them. A linter itself runs in the repository: a runtime managed by a version manager then follows these files.</li>
 <li>Package managers (uv, pip, npm, Bundler, .NET) run outside of the repository when they install a linter: its <code>nuget.config</code>, <code>global.json</code>, <code>.npmrc</code>... do not change what is installed.</li>
 <li>Native mode refuses to run when <code>MEGALINTER_HOME</code> belongs to another user or is writable by others.</li>
 <li>The <code>megalinter</code> Python package is installed by <code>mega-linter-runner</code> after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.</li>

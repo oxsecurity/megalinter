@@ -16972,6 +16972,10 @@
 <li>A plugin using the descriptor file name or a linter key of MegaLinter is refused. Docker only shows a warning</li>
 </ul>
 </li>
+<li><strong>Native mode: files of the repository no longer choose the language runtime that MegaLinter looks for</strong> (<code>rust-toolchain.toml</code>, <code>global.json</code>, <code>.tool-versions</code>...)<ul>
+<li>With a version manager (rustup, asdf, mise, Volta...), MegaLinter now finds your <strong>default version</strong>: set one if a runtime is no longer found, see <a href="https://megalinter.io/latest/install-native/#language-runtimes">Language runtimes</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li><strong>Files analyzed</strong><ul>
@@ -17153,6 +17157,10 @@
 <li><strong>megalinter-check</strong> tells you which linters the <strong>git hooks skipped</strong> because the repository is not approved, and leaves the approval to you (<a href="https://github.com/oxsecurity/megalinter/issues/10208">#10208</a>)</li>
 <li><strong>megalinter-check</strong> no longer says that your <strong>shared configuration was ignored</strong> when you approved the repository with <code>--always-approve-repo</code>, and stops reminding you of this approval at each run (<a href="https://github.com/oxsecurity/megalinter/issues/10256">#10256</a>)</li>
 <li><strong>megalinter-setup</strong> knows how to send the findings to the <strong>GitHub Security tab</strong>: it uploads the merged SARIF report, so the run of <code>main</code> no longer fails with <code>Only 25 runs allowed</code> (<a href="https://github.com/oxsecurity/megalinter/issues/10254">#10254</a>)</li>
+<li><strong>megalinter-setup</strong> offers to add a <a href="https://megalinter.io/latest/badge/">MegaLinter <strong>badge</strong></a> to your README, on install and upgrade with GitHub Actions: nothing is added unless you accept<ul>
+<li>If your <strong>badge shows <code>no status</code></strong> or a broken image, replace its URL with the new format of this page, based on the name of the workflow file</li>
+</ul>
+</li>
 <li>The <strong>documentation links</strong> of the skills open again: agents got a 404 on some of them, and could copy them in your files (<a href="https://github.com/oxsecurity/megalinter/issues/10231">#10231</a>)</li>
 <li>The skills work with <strong>MegaLinter 10.2.0 and every later version</strong>, betas included, except the creation of plugins, which needs v11 or the beta</li>
 <li>Recommended install: the <strong>agent plugin</strong> (with Claude Code: <code>claude plugin marketplace add oxsecurity/megalinter</code>, then <code>claude plugin install megalinter@megalinter</code>)</li>
