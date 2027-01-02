@@ -2,8 +2,10 @@
 # Script of the update-articles skill: when an entry of docs/articles.md can be removed,
 # and the page generated from the data. No network, no linter
 import importlib.util
+import io
 import os
 import socket
+import tempfile
 import unittest
 from http.client import IncompleteRead
 from unittest import mock
@@ -15,6 +17,7 @@ SCRIPT_PATH = os.path.join(
     utilstest.get_root_dir(), ".claude", "skills", "update-articles", "articles.py"
 )
 URL = "https://example.com/megalinter"
+NO_PICTURES: dict = {"authors": {}, "logos": {}}
 
 
 def http_error(code):
@@ -47,10 +50,12 @@ class ArticlesPageTest(unittest.TestCase):
 
     def test_data_is_valid_and_page_is_up_to_date(self):
         entries = self.articles.read_entries()
+        pictures = self.articles.read_pictures()
         self.assertEqual([], self.articles.find_problems(entries))
+        self.assertEqual([], self.articles.find_picture_problems(entries, pictures))
         with open(self.articles.PAGE_FILE, encoding="utf-8") as file:
             page = file.read()
-        self.assertEqual(self.articles.build_page(page, entries), page)
+        self.assertEqual(self.articles.build_page(page, entries, pictures), page)
 
     def test_only_a_missing_page_is_gone(self):
         unknown_domain = URLError(socket.gaierror())
@@ -118,10 +123,17 @@ class ArticlesPageTest(unittest.TestCase):
 
     def test_text_of_the_web_is_escaped(self):
         card = self.articles.render_card(
-            self.entry(title="A [link](x) <b>", source="<script>")
+            self.entry(
+                title="A [link](x) <b>",
+                source="<script>",
+                authors=[{"name": "<i>", "url": 'https://example.com/"x'}],
+            ),
+            NO_PICTURES,
         )
         self.assertIn(r"A \[link\](x) &lt;b\>", card)
         self.assertIn("&lt;script&gt;", card)
+        self.assertIn('href="https://example.com/&quot;x"', card)
+        self.assertNotIn("<i>", card)
 
     def test_heading_keeps_the_text_between_angle_brackets(self):
         self.assertEqual(
@@ -140,6 +152,158 @@ class ArticlesPageTest(unittest.TestCase):
             ("", ""),
         ):
             self.assertEqual(expected, self.articles.format_date(value))
+
+    def encode(self, color="red", size=(200, 100), image_format="PNG", **options):
+        image = self.pillow.new("RGB", size, color)
+        # More than 4 colors, unlike a generated picture
+        for index in range(8):
+            image.putpixel((index, 0), (index * 30, 0, 0))
+        output = io.BytesIO()
+        image.save(output, image_format, **options)
+        return output.getvalue()
+
+    def use_pictures(self, entries, pictures=NO_PICTURES):
+        pillow = importlib.util.find_spec("PIL")
+        if not pillow:
+            self.skipTest("Pillow is not installed")
+        self.pillow = importlib.import_module("PIL.Image")
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for name, value in (
+            ("DATA_FILE", os.path.join(folder.name, "articles.json")),
+            ("PICTURES_FILE", os.path.join(folder.name, "pictures.json")),
+            ("PICTURES_DIR", os.path.join(folder.name, "pictures")),
+        ):
+            patch = mock.patch.object(self.articles, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.articles.write_entries(entries)
+        self.articles.write_pictures(pictures)
+
+    def update(self, page="", picture=None, refresh=None, remove=None):
+        # The answer of every page, then the one of every picture
+        opener = mock.MagicMock()
+        response = opener.open.return_value.__enter__.return_value
+        response.read.return_value = self.encode() if picture is None else picture
+        with (
+            mock.patch.object(self.articles, "fetch", return_value=(URL, page)),
+            mock.patch.object(self.articles, "build_opener", return_value=opener),
+        ):
+            self.assertEqual(0, self.articles.update_pictures(refresh, remove))
+        self.requested = [call.args[0].full_url for call in opener.open.call_args_list]
+        entries, pictures = self.articles.read_entries(), self.articles.read_pictures()
+        self.assertEqual([], self.articles.find_picture_problems(entries, pictures))
+        return pictures
+
+    def test_pictures_are_collected_once_and_removed_for_ever(self):
+        entry = self.entry(authors=[{"name": "Ann Lee", "url": "https://github.com/a"}])
+        self.use_pictures([entry])
+        page = '<link rel="icon" href="/icon.png" sizes="192x192">'
+        pictures = self.update(page)
+        self.assertEqual("https://example.com/icon.png", self.requested[1])
+        self.assertEqual("https://github.com/a.png", self.requested[0])
+        card = self.articles.render_card(entry, pictures)
+        self.assertEqual(2, card.count('class="off-glb"'))
+        self.update(page)
+        self.assertEqual([], self.requested)
+        pictures = self.update(page, remove=["Ann Lee"])
+        self.assertEqual(["removed"], list(pictures["authors"]["Ann Lee"]))
+        self.assertEqual(1, len(self.articles.list_picture_files()))
+        self.assertIn(">AL<", self.articles.render_card(entry, pictures))
+        for refresh in (None, [], ["Ann Lee"]):
+            pictures = self.update(page, refresh=refresh)
+            self.assertNotIn("https://github.com/a.png", self.requested)
+        # The removal is kept without any entry, the picture of the site is not
+        self.articles.write_entries([])
+        pictures = self.update()
+        self.assertEqual(["Ann Lee"], list(pictures["authors"]))
+        self.assertEqual({}, pictures["logos"])
+        self.assertEqual([], self.articles.list_picture_files())
+
+    def test_failed_refresh_keeps_the_picture(self):
+        self.use_pictures([self.entry()])
+        page = '<link rel="icon" href="/icon.png">'
+        self.assertEqual(
+            self.update(page), self.update(page, picture=b"<svg/>", refresh=[])
+        )
+        self.assertEqual(1, self.articles.update_pictures(None, ["Unknown"]))
+
+    def test_picture_files_are_checked(self):
+        self.use_pictures([self.entry()])
+        pictures = self.update('<link rel="icon" href="/icon.png">')
+        folder = self.articles.PICTURES_DIR
+        file = os.path.join(folder, pictures["logos"]["Example"]["file"])
+
+        def count_problems(entries):
+            return len(self.articles.find_picture_problems(entries, pictures))
+
+        self.assertEqual(1, count_problems([self.entry(source="Other")]))
+        with open(file, "w", encoding="utf-8") as picture:
+            picture.write("<svg/>")
+        self.assertEqual(1, count_problems([self.entry()]))
+        os.rename(file, os.path.join(folder, "other.webp"))
+        self.assertEqual(2, count_problems([self.entry()]))
+
+    def test_author_picture_carries_the_name_of_the_author(self):
+        page = "".join(
+            f'<img src="/{index}.png" alt="{alt}">'
+            for index, alt in enumerate(
+                ("Ann Lee", "Picture of Ann Lee", "Ann Lee at work", "Bob", "")
+            )
+        )
+        found = ["https://example.com/0.png", "https://example.com/1.png"]
+        linkedin = "https://www.linkedin.com/in/ann"
+        for profile, expected in (
+            ("", found),
+            (linkedin, found),
+            ("https://blog.example.com/ann", found * 2),
+            ("https://ann.github.io/", ["https://github.com/ann.png", *found]),
+            ("https://company.github.io/authors/ann", found * 2),
+        ):
+            entry = self.entry(authors=[{"name": "Ann Lee", "url": profile}])
+            with mock.patch.object(
+                self.articles, "fetch", return_value=(URL, page)
+            ) as fetch:
+                urls = list(self.articles.list_author_pictures(entry))
+            self.assertEqual(expected, urls, profile)
+            self.assertNotIn(linkedin, [call.args[0] for call in fetch.mock_calls])
+
+    def test_only_https_pictures_are_downloaded(self):
+        for url in (
+            "http://example.com/a.png",
+            "data:image/png;base64,AAAA",
+            "https://media.licdn.com/a.png",
+            "https://miro.medium.com/v2/1*dmbNkD5D-u45r44go_cf0g.png",
+        ):
+            with mock.patch.object(self.articles, "build_opener") as opener:
+                self.assertIsNone(self.articles.download_picture(url, True))
+            opener.assert_not_called()
+        handler = self.articles.HttpsRedirectHandler()
+        with self.assertRaises(URLError):
+            handler.redirect_request(None, None, 302, "", {}, "http://example.com/")
+
+    def test_pictures_are_encoded_again(self):
+        self.use_pictures([])
+        encode = self.articles.encode_picture
+        exif = self.pillow.Exif()
+        exif[0x010F] = "Camera"
+        photo = self.encode(image_format="JPEG", exif=exif)
+        for is_author, size in ((True, (96, 96)), (False, (96, 48))):
+            content = encode(photo, is_author)
+            with self.pillow.open(io.BytesIO(content)) as image:
+                self.assertEqual(("WEBP", size), (image.format, image.size))
+                self.assertEqual({}, dict(image.getexif()))
+        for content in (b"<svg></svg>", b"", self.encode(size=(20, 20)), photo[:300]):
+            self.assertIsNone(encode(content, False))
+        with mock.patch.object(self.articles, "MAX_PICTURE_PIXELS", 100):
+            self.assertIsNone(encode(photo, False))
+        # Generated picture of an account without one: 2 colors
+        generated = self.pillow.new("RGB", (100, 100), "white")
+        generated.paste("green", (0, 0, 50, 50))
+        output = io.BytesIO()
+        generated.save(output, "PNG")
+        self.assertIsNone(encode(output.getvalue(), True))
+        self.assertIsNotNone(encode(output.getvalue(), False))
 
 
 if __name__ == "__main__":

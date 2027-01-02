@@ -1,0 +1,246 @@
+{
+  "authors": {
+    "Aammir Mirza": {
+      "file": "891c020b8798fbb5.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:80:80/1*pwW4v2k6BEHRunOqPcAy6Q@2x.jpeg"
+    },
+    "Albion Bame": {
+      "file": "b8e3e8e5ab6be040.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:64:64/1*9bJ91RZA8ccHAzKXg9YGLg.jpeg"
+    },
+    "Bertrand Thomas": {
+      "file": "25c59b9cf0a17c12.webp",
+      "from": "https://github.com/devpro.png"
+    },
+    "Dan Rios": {
+      "file": "1f8fec542a65e37f.webp",
+      "from": "https://rios.engineer/wp-content/uploads/2026/10/dan-rios-headshot-close.webp"
+    },
+    "Don Koning": {
+      "file": "201e6f5474d1bce4.webp",
+      "from": "https://github.com/DonKoning.png"
+    },
+    "Edu Mínguez": {
+      "file": "14f2085ab1ecc279.webp",
+      "from": "https://media2.dev.to/dynamic/image/width=50,height=50,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Fuser%2Fprofile_image%2F898450%2F15144944-52bb-4622-a4ff-89cea26488e4.jpg"
+    },
+    "Guillaume Arnaud": {
+      "file": "0811f71ca350a023.webp",
+      "from": "https://blog.wescale.fr/hubfs/Guillaume%20Arnaud.jpg"
+    },
+    "Keith Fung": {
+      "file": "7c00c3bd037d6ddb.webp",
+      "from": "https://www.gravatar.com/avatar/7f371b8b1302c83e5469a4d90bab9710?s=250&d=mm&r=x"
+    },
+    "Luke Murray": {
+      "file": "6550307cd08d0701.webp",
+      "from": "https://luke.geek.nz/img/logo.png"
+    },
+    "Nicolai Antiferov": {
+      "file": "7286f95ff35f95b4.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:80:80/1*ayMyDWexePBEwGqsOr9Tzg@2x.jpeg"
+    },
+    "Nicolas Vuillamy": {
+      "file": "f61d26bb8585c1dc.webp",
+      "from": "https://github.com/nvuillam.png"
+    },
+    "Peng Cao": {
+      "file": "1365cff989164cd5.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:64:64/1*OSvrBbD7-ROSEFO9YBExHQ.jpeg"
+    },
+    "Rishav Kumar": {
+      "file": "0f0a0dbef76a7486.webp",
+      "from": "https://geekflare.com/wp-content/uploads/2023/06/rishav-80x80.jpg"
+    },
+    "Seasoned Developer": {
+      "file": "7f5caca26afcfeb8.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:80:80/1*KU9Z5wv5TUuVdeR4T6hqRA.png"
+    },
+    "Simone de Gijt": {
+      "file": "49418ee634bed766.webp",
+      "from": "https://github.com/SimonedeGijt.png"
+    },
+    "Steve Taylor": {
+      "file": "31965ceadb86db11.webp",
+      "from": "https://github.com/sbtaylor15.png"
+    },
+    "Thomas Sanson": {
+      "file": "9990c453722bf3bd.webp",
+      "from": "https://github.com/ThomasSanson.png"
+    },
+    "Thorsten Foltz": {
+      "file": "3a64fb7155bba2bf.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:80:80/1*LQeIxJtQ09HjJJtk_RpkLQ.png"
+    },
+    "Wes Dean": {
+      "file": "08430041ccbdc89d.webp",
+      "from": "https://github.com/wesley-dean.png"
+    }
+  },
+  "logos": {
+    "5.15 Technologies": {
+      "file": "b34cd9cfec218cfe.webp",
+      "from": "https://yt3.ggpht.com/IQcqJMNCFNVy111hlwbJ0loNFR0f74G1iA_ytmlS_-QJWrpOCunyBsfIm0B3DT6tjZwgYsCH=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "Anchore": {
+      "file": "a24de1aca011f48e.webp",
+      "from": "https://yt3.ggpht.com/9L3XiglvTapyJrTLAsf4chY0a7lMmtRuAkTbL_lVC1w_ds-vjvSFFjSEO-h_MAnKF7h-2bEYuw=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "Azure DevOps Blog": {
+      "file": "f5bf9c9ff172e6af.webp",
+      "from": "https://devblogs.microsoft.com/devops/wp-content/themes/devblogs-evo/images/favicon/favicon-192.png?ver=1789493481"
+    },
+    "Canal dotNET": {
+      "file": "9f8f9d50974423e7.webp",
+      "from": "https://yt3.ggpht.com/ytc/AIdro_kgpBA4P9me4-twHroDiaqTQhoyZ6fycvkUeo5CX6cTuiQ=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "Chris Chinchilla": {
+      "file": "19cd90e20c3b4f64.webp",
+      "from": "https://yt3.ggpht.com/cN3LmYCoHE5VGTTSad1fNA_HK7Hu9W1CWz6xNd9yLNoiyREoNZVJRssE4fpUImFq-Z8hiJDatl8=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "Cloud Tuned": {
+      "file": "611065e9c7bc00a2.webp",
+      "from": "https://cloudtuned.dev/favicon.ico"
+    },
+    "CloudbeesTV": {
+      "file": "2189afd54fa386be.webp",
+      "from": "https://yt3.ggpht.com/qUy7scK03pa0DwESqMxV6kWeU3XjMqoD1wWjDCJ9LlH_wYFjdb9nmV5WP5iMWMZ7bIpeyF17WSI=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "CodandoTV": {
+      "file": "91a6459827ee85d3.webp",
+      "from": "https://yt3.ggpht.com/uLqFr1Fhf9790myieurkJzA7waz4huIhTjpeBuanOKuPY8T9PoRJSp5hn1wTbHcxThuYpS70dg=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "DEV Community": {
+      "file": "371bde7c92d57699.webp",
+      "from": "https://media2.dev.to/dynamic/image/width=192,height=,fit=scale-down,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2F8j7kvp660rqzt99zui8e.png"
+    },
+    "DINA DevOps blog": {
+      "file": "b9f8cfd725c5f1d4.webp",
+      "from": "https://cdn.hashnode.com/res/hashnode/image/upload/v1730878577272/fbe52cac-8b7b-4293-b6a9-61d4d5640cb9.png"
+    },
+    "Data Minded": {
+      "file": "4eb7b676177bb98f.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:304:304/10fd5c419ac61637245384e7099e131627900034828f4f386bdaa47a74eae156"
+    },
+    "DevPro - IT made simple": {
+      "file": "b43f0d60f559e80d.webp",
+      "from": "https://yt3.ggpht.com/mvr0rspkN46f286Q-8G0LHuGrYz7DcidNp3GG4FeiAXE9UQ_2UhnaU4YJ-YbabLWTWnZswADsQ=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "Flexion": {
+      "file": "fe2dd456be744b11.webp",
+      "from": "https://flexion.us/wp-content/uploads/2025/10/cropped-flexion-favicon-192x192.png"
+    },
+    "Future": {
+      "file": "b2c7a1bc597b3e8b.webp",
+      "from": "https://future-architect.github.io/apple-touch-icon.png"
+    },
+    "Geekflare": {
+      "file": "87f41d23adeae72a.webp",
+      "from": "https://geekflare.com/wp-content/uploads/2024/05/cropped-geekflare-brand-favicon-192x192.png"
+    },
+    "Google Cloud": {
+      "file": "78876fb2cd5f04af.webp",
+      "from": "https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/clouddocs/images/favicons/onecloud/super_cloud.png"
+    },
+    "Hackitect's playground": {
+      "file": "f77ac7fff44ca188.webp",
+      "from": "https://yt3.ggpht.com/ytc/AIdro_mTToTHNaclL4tijuzNSv8a9FAduBn4zYd7a4DavOFNqQ=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "InfernoRed Technology": {
+      "file": "0e6217d692d7c033.webp",
+      "from": "https://blog.infernored.com/content/images/size/w256h256/2019/12/Logo-Icon.png"
+    },
+    "JavaScript in Plain English": {
+      "file": "4eb7b676177bb98f.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:304:304/10fd5c419ac61637245384e7099e131627900034828f4f386bdaa47a74eae156"
+    },
+    "Medium": {
+      "file": "4eb7b676177bb98f.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:304:304/10fd5c419ac61637245384e7099e131627900034828f4f386bdaa47a74eae156"
+    },
+    "Nicolas Vuillamy": {
+      "file": "472975848f121e50.webp",
+      "from": "https://yt3.ggpht.com/_WMCVRlIv-E8lf5FH_llAOS3idAVFHSfYGyt5iXBKeaWXsvekxQ_DPIAssGSoOXc1KiwRL-B=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "Néosoft": {
+      "file": "02bd755a49ed6d3f.webp",
+      "from": "https://www.neosoft.fr/wp-content/themes/neosoft/favicons/apple-touch-icon.png"
+    },
+    "Ortelius Open Source": {
+      "file": "6e4e757bb46b8b6f.webp",
+      "from": "https://yt3.ggpht.com/ytc/AIdro_mKAFoxcnLVT9H3Iz6xfK_k9-9BvyApiQa4wa1zj0W7wQ=s176-c-k-c0x00ffffff-no-rj"
+    },
+    "Practicalli": {
+      "file": "d03530f4312dbdea.webp",
+      "from": "https://practical.li/engineering-playbook/assets/images/practicalli-logo.png"
+    },
+    "Programmez!": {
+      "file": "21bd4541494fae85.webp",
+      "from": "https://www.programmez.com/themes/custom/programmez/favicon.ico"
+    },
+    "Secure Git Guide": {
+      "file": "c39c2db37411b756.webp",
+      "from": "https://secure-git.guide/favicon.png"
+    },
+    "SlideShare": {
+      "file": "99c8dac2c92fa551.webp",
+      "from": "https://public.slidesharecdn.com/_next/static/media/favicon-apple-touch.3a6j3d4_1ji64.png"
+    },
+    "Stackademic": {
+      "file": "4eb7b676177bb98f.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:304:304/10fd5c419ac61637245384e7099e131627900034828f4f386bdaa47a74eae156"
+    },
+    "University of Sheffield": {
+      "file": "e7e3813ecd379f4a.webp",
+      "from": "https://rse.shef.ac.uk/assets/images/favicons/apple-touch-icon.png"
+    },
+    "WeScale": {
+      "file": "c2b52a1e80e2e9a6.webp",
+      "from": "https://blog.wescale.fr/favicon.ico"
+    },
+    "analysis-tools.dev": {
+      "file": "bf2fcd31aff01cca.webp",
+      "from": "https://analysis-tools.dev/favicon.ico"
+    },
+    "awesome-linters": {
+      "file": "23dd227f68028ae7.webp",
+      "from": "https://github.com/fluidicon.png"
+    },
+    "ayyjohn.com": {
+      "file": "d44cb10fdc1bd67e.webp",
+      "from": "https://www.ayyjohn.com/favicon.ico"
+    },
+    "codewithme.cloud": {
+      "file": "a26e9e0eca484cd2.webp",
+      "from": "https://codewithme.cloud/images/favicon.png"
+    },
+    "jamescook.dev": {
+      "file": "7f724fda3a5f77f4.webp",
+      "from": "https://cdn.hashnode.com/res/hashnode/image/upload/v1613047315587/cZxG7q1Sz.png"
+    },
+    "luke.geek.nz": {
+      "file": "b4c1a3c5ee7675be.webp",
+      "from": "https://luke.geek.nz/img/favicon.ico"
+    },
+    "my-devops-lab.com": {
+      "file": "c622e4ee6b7bd42b.webp",
+      "from": "https://www.my-devops-lab.com/favicon.ico"
+    },
+    "nicolas.vuillamy.fr": {
+      "file": "4eb7b676177bb98f.webp",
+      "from": "https://miro.medium.com/v2/resize:fill:304:304/10fd5c419ac61637245384e7099e131627900034828f4f386bdaa47a74eae156"
+    },
+    "rios.engineer": {
+      "file": "e069fd5361045698.webp",
+      "from": "https://rios.engineer/wp-content/uploads/2023/10/favicon-icon-200x200.png"
+    },
+    "schemastore.org": {
+      "file": "1486a38ba86722b8.webp",
+      "from": "https://www.schemastore.org/img/favicon/favicon-192x192.png"
+    },
+    "stephane-robert.info": {
+      "file": "66940bf70564dcd6.webp",
+      "from": "https://www.stephane-robert.info/favicon-32x32.png"
+    }
+  }
+}

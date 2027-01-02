@@ -6,11 +6,14 @@ The entries are in articles.json, next to this script:
 - render: writes the cards in docs/articles.md (--check: only fails when the page is not up to date)
 - check: opens the page of every entry (--update: writes the date in the entries that are fine)
 - inspect <url>...: shows the title, authors, date and mentions of MegaLinter of a page
+- pictures: downloads the missing logos and author pictures (--refresh: again, --remove: for ever).
+  The only command that needs Pillow
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import io
 import json
@@ -20,17 +23,22 @@ import re
 import socket
 import sys
 import time
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from html.parser import HTMLParser
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.parse import quote, urlencode, urljoin, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 SKILL_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(SKILL_DIR, "articles.json")
 REPO_HOME = os.path.dirname(os.path.dirname(os.path.dirname(SKILL_DIR)))
 PAGE_FILE = os.path.join(REPO_HOME, "docs", "articles.md")
+PICTURES_FILE = os.path.join(SKILL_DIR, "pictures.json")
+PICTURES_URL = "assets/images/articles"
+PICTURES_DIR = os.path.join(REPO_HOME, "docs", *PICTURES_URL.split("/"))
 START_MARKER = "<!-- articles-start -->"
 END_MARKER = "<!-- articles-end -->"
 
@@ -65,6 +73,22 @@ FETCH_ERRORS = (OSError, HTTPException, LookupError, ValueError)
 MENTION_REGEX = re.compile(r"mega-?\s?linter", re.IGNORECASE)
 YOUTUBE_HOSTS = ("www.youtube.com", "youtube.com", "youtu.be")
 
+PICTURE_SIZE = 96
+MIN_PICTURE_SIZE = 32
+MAX_PICTURE_BYTES = 5_000_000
+MAX_PICTURE_PIXELS = 20_000_000
+# No SVG: it can contain scripts
+PICTURE_FORMATS = ("PNG", "JPEG", "GIF", "WEBP", "ICO")
+LINKEDIN_REGEX = re.compile(r"(.*\.)?(linkedin|licdn)\.com")
+# Medium: picture of the accounts that did not choose one
+DEFAULT_PICTURE_REGEX = re.compile(r"1\*dmbNkD5D-u45r44go_cf0g")
+# The pages link small pictures. Gravatar: an error rather than its default picture
+PICTURE_URL_CHANGES = (
+    (re.compile(r"resize:fill:\d+:\d+"), "resize:fill:192:192"),
+    (re.compile(r"/width=\d+,height=\d+,"), "/width=192,height=192,"),
+    (re.compile(r"(gravatar\.com/.*[?&]d=)[^&]*"), r"\g<1>404"),
+)
+
 
 def read_entries() -> list[dict]:
     with open(DATA_FILE, encoding="utf-8") as file:
@@ -74,6 +98,17 @@ def read_entries() -> list[dict]:
 def write_entries(entries: list[dict]) -> None:
     with open(DATA_FILE, "w", encoding="utf-8", newline="\n") as file:
         file.write(json.dumps(entries, indent=2, ensure_ascii=False) + "\n")
+
+
+def read_pictures() -> dict[str, dict]:
+    with open(PICTURES_FILE, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def write_pictures(pictures: dict[str, dict]) -> None:
+    with open(PICTURES_FILE, "w", encoding="utf-8", newline="\n") as file:
+        content = json.dumps(pictures, indent=2, ensure_ascii=False, sort_keys=True)
+        file.write(content + "\n")
 
 
 def remove_tracking(url: str) -> str:
@@ -130,6 +165,55 @@ def find_problems(entries: list[dict]) -> list[str]:
     return problems
 
 
+def list_picture_names(entries: list[dict]) -> dict[str, dict[str, list[dict]]]:
+    names: dict[str, dict[str, list[dict]]] = {"authors": {}, "logos": {}}
+    for entry in entries:
+        names["logos"].setdefault(entry["source"], []).append(entry)
+        # With several authors, a card has no picture
+        if len(entry["authors"]) == 1:
+            name = entry["authors"][0]["name"]
+            names["authors"].setdefault(name, []).append(entry)
+    return names
+
+
+def get_picture_file_name(content: bytes) -> str:
+    return f"{hashlib.sha256(content).hexdigest()[:16]}.webp"
+
+
+def list_picture_files() -> list[str]:
+    return sorted(os.listdir(PICTURES_DIR)) if os.path.isdir(PICTURES_DIR) else []
+
+
+def list_used_pictures(pictures: dict[str, dict]) -> set[str]:
+    return {
+        record["file"]
+        for records in pictures.values()
+        for record in records.values()
+        if "removed" not in record
+    }
+
+
+def find_picture_problems(entries: list[dict], pictures: dict[str, dict]) -> list[str]:
+    names = list_picture_names(entries)
+    problems = [
+        f"Picture of {name}: no entry uses it"
+        for kind, records in pictures.items()
+        for name, record in records.items()
+        if "removed" not in record and name not in names[kind]
+    ]
+    used = list_used_pictures(pictures)
+    files = list_picture_files()
+    problems += [f"{file}: missing picture" for file in sorted(used.difference(files))]
+    for file in files:
+        if file not in used:
+            problems.append(f"{file}: unused picture")
+            continue
+        with open(os.path.join(PICTURES_DIR, file), "rb") as picture:
+            if get_picture_file_name(picture.read()) != file:
+                problems.append(f"{file}: not written by the pictures command")
+    return problems
+
+
 def escape_markdown(text: str) -> str:
     # Python-Markdown has no backslash escape for "<"
     return re.sub(r"([\\`*_\[\]>])", r"\\\1", text).replace("<", "&lt;")
@@ -150,36 +234,79 @@ def render_link(text: str, url: str, css_class: str = "") -> str:
     return f"[{escape_markdown(text)}]({url}){{{css_class}target=_blank}}"
 
 
-def render_card(entry: dict) -> str:
-    kind = f"{entry['type'].capitalize()} · {LANGUAGES[entry['language']]}"
-    authors = " and ".join(
-        (
-            render_link(author["name"], author["url"])
-            if author.get("url")
-            else escape_markdown(author["name"])
-        )
-        for author in entry["authors"]
+def render_picture(pictures: dict[str, dict], kind: str, name: str, size: int) -> str:
+    file = pictures[kind].get(name, {}).get("file")
+    if not file:
+        return ""
+    # Decorative: the name is next to it. off-glb: no lightbox
+    return (
+        f'<img src="{PICTURES_URL}/{file}" alt="" width="{size}" height="{size}" '
+        'loading="lazy" class="off-glb">'
     )
-    details = " · ".join(filter(None, [authors, format_date(entry["date"])]))
+
+
+def get_initials(name: str) -> str:
+    return "".join(word[0] for word in name.split()[:2]).upper()
+
+
+def render_author(author: dict) -> str:
+    name = html.escape(author["name"])
+    if not author.get("url"):
+        return name
+    return f'<a href="{html.escape(author["url"])}" target="_blank">{name}</a>'
+
+
+def render_details(entry: dict, pictures: dict[str, dict]) -> str:
+    authors = entry["authors"]
+    lines = [
+        " and ".join(render_author(author) for author in authors),
+        format_date(entry["date"]),
+    ]
+    text = "".join(f"<span>{line}</span>" for line in lines if line)
+    if not text:
+        return ""
+    face = ""
+    if len(authors) == 1:
+        name = authors[0]["name"]
+        face = render_picture(pictures, "authors", name, 40) or (
+            f'<span aria-hidden="true">{html.escape(get_initials(name))}</span>'
+        )
+        face = f'<span class="ml-article-face">{face}</span>'
+    return f'<p class="ml-article-details">{face}<span>{text}</span></p>'
+
+
+def render_card(entry: dict, pictures: dict[str, dict]) -> str:
+    kind = f"{entry['type'].capitalize()} · {LANGUAGES[entry['language']]}"
+    source = entry["source"]
+    # A long domain can go to the next line after a dot
+    name = html.escape(source).replace(".", ".<wbr>")
+    logo = render_picture(pictures, "logos", source, 40) or (
+        f'<span aria-hidden="true">{html.escape(source[0].upper())}</span>'
+    )
     blocks = [
         f'<div class="ml-article ml-article-{entry["type"]}" markdown>',
-        f'<p class="ml-article-cover"><span>{kind}</span>'
-        f"<strong>{html.escape(entry['source'])}</strong></p>",
+        f'<p class="ml-article-cover"><span class="ml-article-logo">{logo}</span>'
+        f"<span><small>{kind}</small><strong>{name}</strong></span></p>",
         render_link(entry["title"], entry["url"], "ml-article-title"),
-        details,
+        render_details(entry, pictures),
         "</div>",
     ]
     return "\n\n".join(filter(None, blocks))
 
 
-def render_cards(entries: list[dict]) -> str:
+def render_cards(entries: list[dict], pictures: dict[str, dict]) -> str:
     # Most recent first, entries without date at the end
     entries = sorted(entries, key=lambda entry: entry["date"], reverse=True)
-    cards = "\n\n".join(render_card(entry) for entry in entries)
+    cards = "\n\n".join(render_card(entry, pictures) for entry in entries)
     return f'<div class="ml-articles" markdown>\n\n{cards}\n\n</div>'
 
 
-def render_entries(entries: list[dict]) -> str:
+def render_website(entry: dict, pictures: dict[str, dict]) -> str:
+    logo = render_picture(pictures, "logos", entry["source"], 20)
+    return f"- {logo}{render_link(entry['title'], entry['url'])}"
+
+
+def render_entries(entries: list[dict], pictures: dict[str, dict]) -> str:
     blocks = []
     for language, label in LANGUAGES.items():
         articles = [
@@ -188,14 +315,14 @@ def render_entries(entries: list[dict]) -> str:
             if entry["type"] == "article" and entry["language"] == language
         ]
         if articles:
-            blocks += [f"## {label} articles", render_cards(articles)]
+            blocks += [f"## {label} articles", render_cards(articles, pictures)]
     videos = [entry for entry in entries if entry["type"] == "video"]
     if videos:
-        blocks += ["## Videos", render_cards(videos)]
+        blocks += ["## Videos", render_cards(videos, pictures)]
     websites = [entry for entry in entries if entry["type"] == "website"]
     if websites:
         websites = sorted(websites, key=lambda entry: entry["title"].lower())
-        links = [f"- {render_link(site['title'], site['url'])}" for site in websites]
+        links = [render_website(entry, pictures) for entry in websites]
         blocks += [
             "## Web Sites",
             "Lists of tools where you can find MegaLinter.",
@@ -206,24 +333,32 @@ def render_entries(entries: list[dict]) -> str:
     return "\n\n".join(blocks)
 
 
-def build_page(page: str, entries: list[dict]) -> str:
+def build_page(page: str, entries: list[dict], pictures: dict[str, dict]) -> str:
     before, separator, rest = page.partition(START_MARKER)
     _old, end_separator, after = rest.partition(END_MARKER)
     if not separator or not end_separator:
         raise ValueError(f"{START_MARKER} or {END_MARKER} not found in {PAGE_FILE}")
-    return f"{before}{START_MARKER}\n\n{render_entries(entries)}\n\n{END_MARKER}{after}"
+    cards = render_entries(entries, pictures)
+    return f"{before}{START_MARKER}\n\n{cards}\n\n{END_MARKER}{after}"
 
 
 def render(check_only: bool) -> int:
     entries = read_entries()
-    problems = find_problems(entries)
+    pictures = read_pictures()
+    picture_problems = find_picture_problems(entries, pictures)
+    problems = find_problems(entries) + picture_problems
     for problem in problems:
         logging.error(problem)
+    if picture_problems:
+        logging.error(
+            "Update the pictures with "
+            "python .claude/skills/update-articles/articles.py pictures"
+        )
     if problems:
         return 1
     with open(PAGE_FILE, encoding="utf-8") as file:
         page = file.read()
-    new_page = build_page(page, entries)
+    new_page = build_page(page, entries, pictures)
     if not check_only:
         with open(PAGE_FILE, "w", encoding="utf-8", newline="\n") as file:
             file.write(new_page)
@@ -395,17 +530,211 @@ def inspect(urls: list[str]) -> int:
     return 0
 
 
+class TagReader(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.tags: list[tuple[str, dict[str, str]]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("link", "img"):
+            values = {name: value or "" for name, value in attrs}
+            self.tags.append((tag, values))
+
+
+class HttpsRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_allowed(newurl):
+            raise URLError(f"refused redirection to {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def is_allowed(url: str) -> bool:
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    return parts.scheme == "https" and not LINKEDIN_REGEX.fullmatch(host)
+
+
+def read_tags(content: str) -> list[tuple[str, dict[str, str]]]:
+    reader = TagReader()
+    reader.feed(content)
+    return reader.tags
+
+
+def open_page(url: str) -> tuple[str, str]:
+    for user_agent in USER_AGENTS if is_allowed(url) else ():
+        try:
+            return fetch(url, user_agent)
+        except FETCH_ERRORS:
+            time.sleep(1)
+    return url, ""
+
+
+def list_logos(entry: dict) -> Iterator[str]:
+    final_url, content = open_page(entry["url"])
+    if urlsplit(entry["url"]).hostname in YOUTUBE_HOSTS:
+        # Picture of the channel, the largest at the end
+        owner = r'"videoOwnerRenderer":\{"thumbnail":\{"thumbnails":\[(.*?)\]'
+        thumbnails = re.search(owner, content)
+        urls = re.findall(r'"url":"([^"]+)"', thumbnails[1]) if thumbnails else []
+        yield from urls[-1:]
+        return
+    icons = []
+    for tag, values in read_tags(content):
+        relations = values.get("rel", "").lower().split()
+        if tag == "link" and re.search(r"(?<!mask-)icon", " ".join(relations)):
+            default_size = 32 if "icon" in relations else 180
+            size = re.search(r"\d+", values.get("sizes", ""))
+            distance = abs(int(size[0] if size else default_size) - 2 * PICTURE_SIZE)
+            icons.append((distance, urljoin(final_url, values.get("href", "").strip())))
+    # Without the page, the site is unknown: favicon.ico can be the one of its host
+    if content:
+        yield from [icon for _distance, icon in sorted(icons)][:3]
+        yield urljoin(final_url, "/favicon.ico")
+
+
+def list_author_pictures(entry: dict) -> Iterator[str]:
+    author = entry["authors"][0]
+    profile = urlsplit(author.get("url") or "")
+    host, path = profile.hostname or "", profile.path.strip("/")
+    login = ""
+    if host == "github.com" and "/" not in path:
+        login = path
+    elif host.endswith(".github.io") and not path:
+        login = host.removesuffix(".github.io")
+    if login:
+        yield f"https://github.com/{quote(login)}.png"
+    # Only a picture that the page describes with the name of the author
+    alt = rf"((picture|photo) of )?{re.escape(author['name'])}"
+    for url in (entry["url"], "" if login else author.get("url", "")):
+        final_url, content = open_page(url)
+        for tag, values in read_tags(content):
+            description = " ".join(values.get("alt", "").split())
+            if tag == "img" and re.fullmatch(alt, description, re.IGNORECASE):
+                yield urljoin(final_url, values.get("src", ""))
+
+
+def encode_picture(content: bytes, is_author: bool) -> bytes | None:
+    # Imported on use: the other commands work without Pillow
+    from PIL import Image, ImageOps
+
+    try:
+        with Image.open(io.BytesIO(content), formats=PICTURE_FORMATS) as source:
+            if source.width * source.height > MAX_PICTURE_PIXELS:
+                return None
+            image = ImageOps.exif_transpose(source).convert("RGBA")
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+        return None
+    smallest_side = min(image.size)
+    if smallest_side < MIN_PICTURE_SIZE:
+        return None
+    if is_author:
+        # GitHub draws a picture of 2 colors for the accounts without one
+        if image.getcolors(4):
+            return None
+        size = min(PICTURE_SIZE, smallest_side)
+        image = ImageOps.fit(image, (size, size))
+    else:
+        image.thumbnail((PICTURE_SIZE, PICTURE_SIZE))
+    # Only the pixels are kept: no position, no camera, no color profile
+    pixels = Image.new("RGBA", image.size)
+    pixels.paste(image)
+    output = io.BytesIO()
+    pixels.save(output, "WEBP", quality=82)
+    return output.getvalue()
+
+
+def download_picture(url: str, is_author: bool) -> bytes | None:
+    for regex, replacement in PICTURE_URL_CHANGES:
+        url = regex.sub(replacement, url)
+    if not is_allowed(url) or DEFAULT_PICTURE_REGEX.search(url):
+        return None
+    request = Request(
+        quote(url, safe="/:?&=#%+,;@~!$'*[]()"), headers={"User-Agent": USER_AGENTS[0]}
+    )
+    try:
+        opener = build_opener(HttpsRedirectHandler)
+        with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+            content = response.read(MAX_PICTURE_BYTES + 1)
+    except FETCH_ERRORS:
+        return None
+    if len(content) > MAX_PICTURE_BYTES:
+        return None
+    return encode_picture(content, is_author)
+
+
+def find_picture(kind: str, entries: list[dict]) -> dict | None:
+    is_author = kind == "authors"
+    for entry in entries:
+        for url in list_author_pictures(entry) if is_author else list_logos(entry):
+            content = download_picture(url, is_author)
+            if content:
+                file_name = get_picture_file_name(content)
+                os.makedirs(PICTURES_DIR, exist_ok=True)
+                with open(os.path.join(PICTURES_DIR, file_name), "wb") as file:
+                    file.write(content)
+                return {"file": file_name, "from": url}
+    return None
+
+
+def update_pictures(refresh: list[str] | None, remove: list[str] | None) -> int:
+    pictures = read_pictures()
+    names = list_picture_names(read_entries())
+    unknown = {*(refresh or []), *(remove or [])} - {*names["logos"], *names["authors"]}
+    if unknown:
+        logging.error(f"No source nor author with this name: {', '.join(unknown)}")
+        return 1
+    files = list_picture_files()
+    for kind, entries_by_name in names.items():
+        records = pictures[kind]
+        for name, entries in entries_by_name.items():
+            record = records.get(name, {})
+            if remove is not None:
+                if name in remove:
+                    records[name] = {"removed": date.today().isoformat()}
+                    logging.info(f"{kind:<8}{name}: removed")
+                continue
+            is_wanted = (
+                record.get("file") not in files
+                if refresh is None
+                else not refresh or name in refresh
+            )
+            if "removed" in record or not is_wanted:
+                continue
+            new_record = find_picture(kind, entries)
+            if new_record:
+                records[name] = new_record
+            elif record.get("file") not in files:
+                records.pop(name, None)
+            result = new_record["from"] if new_record else "no picture found"
+            logging.info(f"{kind:<8}{name}: {result}")
+        # A removal is kept: the person can write another article
+        pictures[kind] = {
+            name: record
+            for name, record in records.items()
+            if name in entries_by_name or "removed" in record
+        }
+    for file_name in set(list_picture_files()) - list_used_pictures(pictures):
+        os.remove(os.path.join(PICTURES_DIR, file_name))
+    write_pictures(pictures)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("render").add_argument("--check", action="store_true")
     commands.add_parser("check").add_argument("--update", action="store_true")
     commands.add_parser("inspect").add_argument("urls", nargs="+")
+    picture_options = commands.add_parser("pictures").add_mutually_exclusive_group()
+    picture_options.add_argument("--refresh", nargs="*", metavar="NAME")
+    picture_options.add_argument("--remove", nargs="+", metavar="NAME")
     arguments = parser.parse_args()
     if arguments.command == "render":
         return render(arguments.check)
     if arguments.command == "check":
         return check(arguments.update)
+    if arguments.command == "pictures":
+        return update_pictures(arguments.refresh, arguments.remove)
     return inspect(arguments.urls)
 
 
