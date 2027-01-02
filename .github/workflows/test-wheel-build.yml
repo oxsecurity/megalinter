@@ -1,0 +1,48 @@
+---
+# Builds the megalinter wheel with the steps of the publishing workflow (deploy-megalinter-pypi.yml), which
+# only runs on main. Fails when a build requirement has no hash, for example when a new version of hatchling
+# needs another package: run `make python-build-requirements` on the branch
+name: "Test the wheel build"
+on:
+  pull_request:
+    paths:
+      - ".automation/check_wheel.py"
+      - ".config/python/wheel-build/**"
+      - ".github/actions/build-wheel/**"
+      - ".github/workflows/deploy-megalinter-pypi.yml"
+      - ".github/workflows/test-wheel-build.yml"
+      - ".gitignore"
+      - "pyproject.toml"
+      - "uv.lock"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version-file: .python-version
+      # Same configuration as deploy-megalinter-pypi.yml
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: false
+      - name: Build and check the wheel
+        uses: ./.github/actions/build-wheel

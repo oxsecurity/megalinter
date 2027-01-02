@@ -177,6 +177,31 @@
       ],
     },
     {
+      // Tools building the published wheel: the exact version of hatchling in pyproject.toml,
+      // and its dependencies with their hashes. wheel_build_test.py fails when the two files
+      // differ, and the "Test the wheel build" workflow when a new dependency is missing:
+      // run `make python-build-requirements` on the branch.
+      groupName: 'Python build backend',
+      matchFileNames: [
+        'pyproject.toml',
+      ],
+      matchDepTypes: [
+        'build-system.requires',
+      ],
+      schedule: [
+        '* 0-3 1 * *',
+      ],
+    },
+    {
+      groupName: 'Python build backend',
+      matchFileNames: [
+        '.config/python/wheel-build/requirements.txt',
+      ],
+      schedule: [
+        '* 0-3 1 * *',
+      ],
+    },
+    {
       groupName: 'Roslynator',
       matchSourceUrls: [
         'https://github.com/dotnet/roslynator',
