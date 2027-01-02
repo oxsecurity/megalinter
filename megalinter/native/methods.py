@@ -78,7 +78,9 @@ class InstallResult:
         self.env = env or {}
 
 
-def run_command(command, env, cwd=None):
+# cwd is never the analyzed repository: package managers and runtimes read their configuration
+# in the current folder (nuget.config, global.json...), and "python -m" loads modules from it
+def run_command(command, env, cwd):
     logging.debug(f"[native] running {command}")
     try:
         process = subprocess.run(
@@ -164,6 +166,7 @@ def install_pip(ctx):
                 *(["--python", constraint] if constraint else []),
             ],
             ctx.env,
+            cwd=ctx.destination,
         )
         run_command(
             [
@@ -180,6 +183,7 @@ def install_pip(ctx):
                 requirements_file,
             ],
             ctx.env,
+            cwd=ctx.destination,
         )
     else:
         if not satisfies(
@@ -190,7 +194,9 @@ def install_pip(ctx):
                 f"{ctx.key} needs Python {constraint} and uv is not installed "
                 "(install uv: https://docs.astral.sh/uv/getting-started/installation/)"
             )
-        run_command([sys.executable, "-m", "venv", venv], ctx.env)
+        run_command(
+            [sys.executable, "-m", "venv", venv], ctx.env, cwd=ctx.destination
+        )
         run_command(
             [
                 venv_python(venv),
@@ -205,6 +211,7 @@ def install_pip(ctx):
                 requirements_file,
             ],
             ctx.env,
+            cwd=ctx.destination,
         )
     return InstallResult([venv_bin_dir(venv)], {"VIRTUAL_ENV": venv})
 
@@ -367,17 +374,16 @@ def install_dotnet_tool(ctx):
         )
         shutil.copyfile(archive, os.path.join(source, asset["name"]))
     env = {**ctx.env, "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1"}
-    sources = ["--add-source", source]
+    # The verified packages are the only source: with any other one (nuget.org, the nuget.config
+    # of the repository or of the user), NuGet may take the same version from there
+    config_file = os.path.join(ctx.destination, "nuget.config")
+    with open(config_file, "w", encoding="utf-8", newline="\n") as f:
+        f.write(
+            "<configuration><packageSources><clear />"
+            f'<add key="megalinter" value={quoteattr(source)} />'
+            "</packageSources></configuration>\n"
+        )
     if ctx.offline:
-        # Without the sources of the computer, like nuget.org
-        config_file = os.path.join(ctx.destination, "nuget.config")
-        with open(config_file, "w", encoding="utf-8", newline="\n") as f:
-            f.write(
-                "<configuration><packageSources><clear />"
-                f'<add key="megalinter" value={quoteattr(source)} />'
-                "</packageSources></configuration>\n"
-            )
-        sources = ["--configfile", config_file]
         # The certificates of signed packages are otherwise checked online
         env["NUGET_CERT_REVOCATION_MODE"] = "offline"
     run_command(
@@ -390,10 +396,12 @@ def install_dotnet_tool(ctx):
             ctx.platform_entry["version"],
             "--tool-path",
             tools,
-            *sources,
+            "--configfile",
+            config_file,
             "--ignore-failed-sources",
         ],
         env,
+        cwd=ctx.destination,
     )
     return InstallResult([tools], {"DOTNET_CLI_TELEMETRY_OPTOUT": "1"})
 

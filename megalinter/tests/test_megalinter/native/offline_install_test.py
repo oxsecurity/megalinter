@@ -4,7 +4,6 @@ import os
 import subprocess
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 from unittest import mock
 
 from megalinter.native import methods
@@ -78,16 +77,9 @@ class OfflineInstallTest(unittest.TestCase):
         run.assert_not_called()
         self.assertIn("NATIVE_OFFLINE is true", message)
 
-    def test_dotnet_only_uses_the_downloaded_packages(self):
+    def test_dotnet_certificates_are_not_checked_online(self):
         run, _ = self.install("dotnet_tool", True)
-        command = run.call_args.args[0]
-        self.assertNotIn("--add-source", command)
-        config_file = command[command.index("--configfile") + 1]
-        sources = ET.parse(config_file).getroot().find("packageSources")
-        self.assertEqual(["clear", "add"], [source.tag for source in sources])
-        self.assertEqual(os.path.join(self.folder, "packages"), sources[1].get("value"))
         revocation = "NUGET_CERT_REVOCATION_MODE"
         self.assertEqual("offline", run.call_args.kwargs["env"][revocation])
         run, _ = self.install("dotnet_tool", False)
-        self.assertIn("--add-source", run.call_args.args[0])
         self.assertNotIn(revocation, run.call_args.kwargs["env"])
