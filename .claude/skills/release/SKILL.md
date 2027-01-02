@@ -40,7 +40,7 @@ It says which step comes next. With `status` as argument, report it and stop. Pr
 | [2. Prepare the content](#2-prepare-the-content)               | You        |                                          |
 | [3. Build the final beta](#3-build-the-final-beta)             | Maintainer | 30 to 50 min, linter images 1 h          |
 | [4. Test the final beta](#4-test-the-final-beta)               | Maintainer | `/e2e quick`: about 15 min               |
-| [5. Release build](#5-release-build)                           | Maintainer | 13 min                                   |
+| [5. Release build](#5-release-build)                           | Maintainer | A few minutes                            |
 | [6. Check, then push](#6-check-then-push)                      | You        | A few minutes                            |
 | [7. Publish the GitHub release](#7-publish-the-github-release) | Maintainer | A few minutes                            |
 | [8. Approve the deployments](#8-approve-the-deployments)       | Maintainer | 10 min, linter images 25 min             |

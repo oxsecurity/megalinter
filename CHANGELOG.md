@@ -42,6 +42,17 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - **Much faster build**: `make megalinter-build`, the automatic updates and the release build no longer repeat the same work for each linter, and send their requests in parallel ([#10377](https://github.com/oxsecurity/megalinter/issues/10377))
+
+    | Steps of the build, on a Windows laptop | Before | After | Delta |
+    |:----------------------------------------|-------:|------:|------:|
+    | All the steps without documentation     |  145 s |  12 s |  -92% |
+    | Documentation pages                     |  163 s |   5 s |  -97% |
+    | Licenses of the linters                 |  139 s |   9 s |  -94% |
+    | Docker pull counters                    |  447 s |  26 s |  -94% |
+
+    - The log gives the **duration of each step**, and ends with their list, slowest first
+    - When GitHub or Docker Hub can not be read, the **previous Docker pull counters are kept**, no longer replaced by 0
   - New **`/release` skill** for maintainers: it guides a release step by step, and checks the release commit, the deployments, and everything that users download
 
 - CI
