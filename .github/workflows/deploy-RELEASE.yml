@@ -32,6 +32,27 @@ jobs:
     permissions:
       contents: read
 
+  # The only job with the protected environment: one approval is enough for the whole run,
+  # and a rejection skips every job that publishes. It needs no secret, and nothing in this
+  # workflow requests an OIDC token
+  approve:
+    name: Approve the deployment
+    needs: native_locks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    environment:
+      name: release
+    # Only run this on the main repo
+    if: >-
+      (
+           github.repository == 'oxsecurity/megalinter'
+        && !contains(github.event.head_commit.message, 'skip deploy')
+      )
+    steps:
+      - name: Deployment approved
+        run: echo "Deployment approved"
+
   publish_runner:
     name: Publish mega-linter-runner (release)
     needs: native_locks
@@ -86,15 +107,11 @@ jobs:
   build:
     # Name the Job
     name: Deploy Docker Image - RELEASE
-    needs: native_locks
+    needs: approve
     # Set the agent to run on
     runs-on: ubuntu-latest
-    # Only run on main repo
-    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
     permissions:
       packages: write
-    environment:
-      name: release
     ##################
     # Load all steps #
     ##################
@@ -223,15 +240,11 @@ jobs:
 
     # Name the Job
     name: Deploy Docker Image (Custom Flavor Builder) - RELEASE
-    needs: native_locks
+    needs: approve
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
-    # Only run on main repo
-    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
     permissions:
       packages: write
-    environment:
-      name: release
     ##################
     # Load all steps #
     ##################
@@ -297,9 +310,6 @@ jobs:
 
   merge-custom-flavor-builder:
     runs-on: ubuntu-latest
-    environment:
-      name: release
-
     permissions:
       contents: read
       packages: write
@@ -354,8 +364,6 @@ jobs:
     if: github.repository == 'oxsecurity/megalinter'
     permissions:
       contents: write
-    environment:
-      name: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

@@ -51,6 +51,29 @@ jobs:
     permissions:
       contents: read
 
+  # The only job with the protected environment: one approval is enough for the whole run,
+  # and a rejection skips every job that publishes. It needs no secret, and nothing in this
+  # workflow requests an OIDC token
+  approve:
+    name: Approve the deployment
+    needs: native_locks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    environment:
+      name: beta
+    # Only run this on the main repo
+    if: >-
+      (
+           github.repository == 'oxsecurity/megalinter'
+        && !contains(github.event.head_commit.message, 'skip deploy')
+        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
+        && (github.event_name == 'workflow_dispatch' || vars.BETA_LINTERS_ENABLED != 'false')
+      )
+    steps:
+      - name: Deployment approved
+        run: echo "Deployment approved"
+
   get-linters-matrix:
     name: Get Linters Matrix
     needs: native_locks
@@ -89,23 +112,15 @@ jobs:
   build-amd64:
     name: BETA/Linters
     runs-on: ${{ matrix.runner }}
-    needs: get-linters-matrix
+    needs:
+      - approve
+      - get-linters-matrix
     permissions:
       packages: write
-    environment:
-      name: beta
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_amd64) }}
-    # Only run this on the main repo
-    if: >-
-      (
-           github.repository == 'oxsecurity/megalinter'
-        && !contains(github.event.head_commit.message, 'skip deploy')
-        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
-        && (github.event_name == 'workflow_dispatch' || vars.BETA_LINTERS_ENABLED != 'false')
-      )
     ##################
     # Load all steps #
     ##################
@@ -207,27 +222,18 @@ jobs:
   build-arm64:
     name: BETA/Linters
     runs-on: ${{ matrix.runner }}
-    needs: get-linters-matrix
+    needs:
+      - approve
+      - get-linters-matrix
     permissions:
       packages: write
-    environment:
-      name: beta
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_arm64) }}
-    # Only run this on the main repo
-    if: >-
-      (
-           github.repository == 'oxsecurity/megalinter'
-        && !contains(github.event.head_commit.message, 'skip deploy')
-        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
-        && (github.event_name == 'workflow_dispatch' || vars.BETA_LINTERS_ENABLED != 'false')
-      )
     steps: *build-steps
 
   # A failed build of some linters does not prevent the tests of the other ones.
-  # No environment: these jobs publish nothing, and use no secret of the environment.
   test-amd64:
     name: BETA/Linters Tests
     runs-on: ${{ matrix.runner }}
@@ -412,8 +418,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    environment:
-      name: beta
     strategy:
       fail-fast: false
       matrix:

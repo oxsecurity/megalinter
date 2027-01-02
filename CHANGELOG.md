@@ -270,7 +270,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - CI
 
   - **Security**
-    - **No Docker image is published without a manual approval** of a maintainer (#10320)
+    - **No Docker image is published without a manual approval** of a maintainer (#10320), asked once by deployment (#10369)
     - **The images and the vulnerability scanner run with a read-only token**, in jobs separate from the ones that publish the images, and without the Docker socket (#10355)
     - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA (#10323)
     - The `megalinter` Python package is published to PyPI **without any stored token**, with an **attestation** that mega-linter-runner checks before installing it (#9499)
@@ -280,7 +280,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Community plugins** are audited again at each automatic update, and a pull request adding an invalid or unreachable plugin fails (#9663)
     - MegaLinter's own workflows pass **zizmor 1.33.1** (#9705)
   - **Builds**
-    - **Flavors** are built by platform, amd64 and arm64, and never published with a platform missing (#9858, #9885)
+    - **Flavors** are built by platform, amd64 and arm64, and never published with a platform missing (#9858, #9885). A deployment fails when the image of a flavor is not published, and names it (#10369)
     - **Docker builds** stop at the first failed tool download (#9755, #10105)
     - **Native mode** and its git hooks are tested on 5 platforms, and compared with Docker in a benchmark (#9499, #9508)
   - **Faster pull requests**

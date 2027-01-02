@@ -48,16 +48,36 @@ jobs:
     permissions:
       contents: read
 
+  # The only job with the protected environment: one approval is enough for the whole run,
+  # and a rejection skips every job that publishes. It needs no secret, and nothing in this
+  # workflow requests an OIDC token
+  approve:
+    name: Approve the deployment
+    needs: native_locks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    environment:
+      name: beta
+    # Only run this on the main repo
+    if: >-
+      (
+           github.repository == 'oxsecurity/megalinter'
+        && !contains(github.event.head_commit.message, 'skip deploy')
+        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
+      )
+    steps:
+      - name: Deployment approved
+        run: echo "Deployment approved"
+
   build:
     # Name the Job: the merge job finds the legs of a flavor by this name
     name: BETA/Flavors (${{ matrix.flavor }}, ${{ matrix.platform }})
-    needs: native_locks
+    needs: approve
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
     permissions:
       packages: write
-    environment:
-      name: beta
     strategy: &flavors-strategy
       fail-fast: false
       matrix:
@@ -137,13 +157,6 @@ jobs:
           - flavor: terraform
             platform: linux/arm64
             runner: ubuntu-24.04-arm
-    # Only run this on the main repo
-    if: >-
-      (
-        github.repository == 'oxsecurity/megalinter'
-        && !contains(github.event.head_commit.message, 'skip deploy')
-        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
-      )
     ##################
     # Load all steps #
     ##################
@@ -388,7 +401,8 @@ jobs:
   # Publish the beta manifest list of each flavor once every build is done,
   # from the digests the build legs uploaded. A flavor with a platform that
   # uploaded no digest keeps its previous beta tag: a beta image never misses
-  # one of its platforms, and the other flavors are still published.
+  # one of its platforms, and the other flavors are still published. The job then
+  # fails, and names every flavor that is not published.
   merge:
     name: BETA/Flavors Merge
     runs-on: ubuntu-latest
@@ -401,10 +415,14 @@ jobs:
     timeout-minutes: 30
     permissions:
       actions: read
+      contents: read
       packages: write
-    environment:
-      name: beta
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
       - name: Login to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
@@ -428,10 +446,14 @@ jobs:
           # knowing every platform of a flavor.
           legs=$(gh api --paginate "repos/${GH_REPO}/actions/runs/${RUN_ID}/jobs?filter=latest&per_page=100" \
             --jq '.jobs[] | select(.name | startswith("BETA/Flavors (")) | [.name, ([.steps[]? | select(.name == "Upload digest") | .conclusion] | first // "missing")] | @tsv')
-          mapfile -t flavors < <(cut -f1 <<<"${legs}" | sed -E 's/^BETA\/Flavors \(([^,]+), .*$/\1/' | sort -u)
+          # Every flavor of MegaLinter, not only the ones that have a job in this run
+          flavors=$(jq -r 'keys[]' megalinter/descriptors/all_flavors.json | tr -d '\r')
+          if [ -z "${flavors}" ]; then
+            echo "::error::No flavor in all_flavors.json"
+            exit 1
+          fi
           failed=()
-          for flavor in "${flavors[@]}"; do
-            [ -n "${flavor}" ] || continue
+          for flavor in ${flavors}; do
             prefix="BETA/Flavors (${flavor}, "
             refs=()
             missing=""
@@ -460,16 +482,25 @@ jobs:
               fi
               refs+=("${IMAGE_PREFIX}-${flavor}@sha256:$(basename "${digest_files[0]}")")
             done < <(grep -F "${prefix}" <<<"${legs}")
+            if [ "${#refs[@]}" -eq 0 ] && [ -z "${missing}" ]; then
+              echo "::error::No build job for the ${flavor} flavor: its beta image is not published"
+              failed+=("${flavor}")
+              continue
+            fi
             if [ -n "${missing}" ]; then
               echo "::error::No digest for the${missing} image of the ${flavor} flavor: its beta image is not published"
               failed+=("${flavor}")
               continue
             fi
             echo "Publishing ${IMAGE_PREFIX}-${flavor}:beta from ${#refs[@]} platform(s)"
-            docker buildx imagetools create -t "${IMAGE_PREFIX}-${flavor}:beta" "${refs[@]}"
-            docker buildx imagetools inspect "${IMAGE_PREFIX}-${flavor}:beta"
+            # A registry error on a flavor does not prevent the next ones from being published
+            if ! docker buildx imagetools create -t "${IMAGE_PREFIX}-${flavor}:beta" "${refs[@]}" \
+              || ! docker buildx imagetools inspect "${IMAGE_PREFIX}-${flavor}:beta"; then
+              echo "::error::Could not publish the beta image of the ${flavor} flavor"
+              failed+=("${flavor}")
+            fi
           done
           if [ "${#failed[@]}" -gt 0 ]; then
-            echo "::error::Beta images not published: ${failed[*]}"
+            echo "::error::Beta images not published: ${failed[*]}. Run the failed jobs again"
             exit 1
           fi
