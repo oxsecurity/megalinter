@@ -17161,6 +17161,7 @@
 <p>CI</p>
 <ul>
 <li><strong>No Docker image is published without a manual approval</strong>: the alpha jobs and the final tag of the custom flavor builder had none</li>
+<li><strong>Release deployments</strong> start when the GitHub release is published, also when it was first saved as a draft: they did not start in that case</li>
 <li><strong>mega-linter-runner uses npm staged publishing</strong>: a version is public only once a maintainer approves it on npm with 2FA</li>
 <li>Remove the <strong><code>/build</code> and <code>/help</code> pull request commands</strong> and their workflows, as <code>/build</code> ran the code of the pull request with a token that can write to the repository (<a href="https://github.com/oxsecurity/megalinter/issues/10252">#10252</a>). Run <code>make megalinter-build</code> locally instead</li>
 <li>
