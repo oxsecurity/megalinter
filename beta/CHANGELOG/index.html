@@ -16670,6 +16670,10 @@
 <li>To keep the previous behavior, add <strong><code>--errors-only</code></strong> to <code>PYTHON_PYLINT_ARGUMENTS</code></li>
 </ul>
 </li>
+<li><strong>dotnet-format arguments are no longer read by a shell</strong>: in <code>CSHARP_DOTNET_FORMAT_ARGUMENTS</code> and <code>VBDOTNET_DOTNET_FORMAT_ARGUMENTS</code>, <code>*.sln</code> and <code>$VARIABLE</code> are not replaced anymore<ul>
+<li>Write the name of your solution or project, with <code>{{WORKSPACE}}</code> for the folder of the repository</li>
+</ul>
+</li>
 <li><strong>No longer bundled</strong> in the images, if your configuration <code>extends</code> them:<ul>
 <li><code>stylelint-config-sass-guidelines</code> (no stylelint 18 support yet): use another shared config such as <code>stylelint-config-standard-scss</code></li>
 <li><code>npm-package-json-lint-config-default</code> (deprecated): copy the rules of the <a href="https://github.com/oxsecurity/megalinter/blob/main/TEMPLATES/.npmpackagejsonlintrc.json">MegaLinter default configuration</a></li>
@@ -16926,6 +16930,11 @@
 <p>Fixes</p>
 <ul>
 <li><strong>JSONC configuration values containing <code>,}</code> or <code>,]</code></strong> are no longer corrupted when a linter configuration file is read to forward excluded directories: only a real trailing comma is removed, never one inside a string</li>
+<li><strong>dotnet-format</strong> (C#, VB.NET) receives the names of your folders as they are, whatever their characters: they are no longer read by a shell<ul>
+<li>It now checks the files of <strong>every folder</strong>: some were skipped when a folder at the root of the repository contained source files, so new errors can appear</li>
+</ul>
+</li>
+<li><strong>Native mode on Windows</strong>: files and folders whose name contains <code>&amp;</code>, <code>%</code>, <code>^</code> or parentheses are passed as they are to the linters started by a <code>.cmd</code> launcher, such as the npm ones</li>
 <li><strong><code>--native-setup &lt;KEYS&gt;</code></strong> adds the given linters to the <code>NATIVE_LINTERS</code> already configured instead of silently replacing them. <code>--native-setup-replace</code> replaces the list, and says which linters it removed (<a href="https://github.com/oxsecurity/megalinter/issues/10207">#10207</a>)</li>
 <li><strong>Reporters no longer stop or block a run</strong> when their server refuses the request or does not answer (<a href="https://github.com/oxsecurity/megalinter/issues/10121">#10121</a>)</li>
 <li><strong>Pull request comments</strong><ul>
