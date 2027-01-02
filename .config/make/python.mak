@@ -97,11 +97,12 @@ else
 	$(UV) pip install --upgrade flake8
 endif
 
+# accept_recent: packages allowed before the end of the 14-day cooldown (security fixes)
 .PHONY: python-build-requirements
 python-build-requirements: ## Lock with hashes the tools building the wheel, from the build-system requirements of pyproject.toml
 	$(python_launcher) -c "import tomllib; print(*tomllib.load(open('pyproject.toml', 'rb'))['build-system']['requires'], sep='\n')" \
 		| $(UV) pip compile - --quiet --generate-hashes --universal --python-version 3.12 \
-			--exclude-newer "14 days" --exclude-newer-package hatchling=false \
+			--exclude-newer "14 days" $(foreach package,hatchling $(accept_recent),--exclude-newer-package $(package)=false) \
 			--custom-compile-command "make python-build-requirements" --output-file $(python_requirements_build_file)
 
 .PHONY: python-venv-purge

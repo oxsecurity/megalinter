@@ -169,6 +169,8 @@ The published wheel is built only with the packages listed, with their hashes, i
 
 To do it by hand, or when a new version of `hatchling` needs another package, change the version in `pyproject.toml`, then run `make python-build-requirements`.
 
+This command ignores the releases of the last 14 days, even the ones already in the file. To take or keep a recent security fix, name its package: `make python-build-requirements accept_recent=packaging` (separate several packages with spaces, between quotes).
+
 #### Development Environment Commands
 
 - **Bootstrap environment**: `make bootstrap` (sets up venv, installs all dependencies)

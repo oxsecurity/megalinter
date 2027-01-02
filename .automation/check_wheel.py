@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Checks the megalinter wheel before its publication (.github/actions/build-wheel): every packaged
-# file must be identical to the one of the commit, and the wheel must contain nothing else
+# file must be identical to the one of the commit, and the wheel must contain nothing else. What the
+# build writes (core requirements, commands, dependencies) must match uv.lock and pyproject.toml
 #
 #   check_wheel.py <wheel folder>   prints a Markdown summary, exit code 1 when a check fails
 import argparse
@@ -9,7 +10,9 @@ import logging
 import re
 import subprocess
 import sys
+import tomllib
 import zipfile
+from email.parser import BytesParser
 from pathlib import Path
 
 PACKAGE = "megalinter/"
@@ -28,6 +31,10 @@ REQUIRED_FILES = (
     CORE_LOCK,
     f"{PACKAGED_TEMPLATES}mega-linter.yml",
     "megalinter/descriptors/native-runtimes.yml",
+)
+CORE_REQUIREMENT_RE = re.compile(
+    r"(?P<name>[\w.-]+)==(?P<version>[^\s;]+)(?: ?;(?:(?!--)[^#])*?)?"
+    r"(?P<hashes>(?:\s+--hash=sha256:[0-9a-f]{64})+)\s*"
 )
 METADATA_FILES = ("METADATA", "WHEEL", "entry_points.txt", "RECORD", "licenses/LICENSE")
 
@@ -54,6 +61,13 @@ def read_committed_files() -> dict[str, str]:
     return committed
 
 
+def read_committed_toml(path: str) -> dict:
+    content = subprocess.run(
+        ["git", "show", f"HEAD:{path}"], check=True, capture_output=True
+    ).stdout
+    return tomllib.loads(content.decode("utf-8"))
+
+
 def read_wheel(wheel: Path) -> dict[str, bytes]:
     with zipfile.ZipFile(wheel) as archive:
         return {name: archive.read(name) for name in archive.namelist()}
@@ -66,7 +80,19 @@ def dist_info(wheel: Path) -> str:
 def find_problems(
     files: dict[str, bytes], committed: dict[str, str], metadata_dir: str
 ) -> list[str]:
-    problems = [f"{name} is missing" for name in REQUIRED_FILES if name not in files]
+    expected = {
+        (
+            path.replace(TEMPLATES, PACKAGED_TEMPLATES, 1)
+            if path.startswith(TEMPLATES)
+            else path
+        )
+        for path in committed
+        if not path.startswith(TESTS)
+    }
+    problems = [
+        f"{name} is missing"
+        for name in sorted(expected.union(REQUIRED_FILES).difference(files))
+    ]
     if not any(name.startswith(NATIVE_LOCKS) for name in files):
         problems.append("the native locks are missing")
     metadata_files = {metadata_dir + name for name in METADATA_FILES}
@@ -84,6 +110,73 @@ def find_problems(
                 problems.append(f"{name} is not in the commit")
             elif committed[source] != git_blob_id(content):
                 problems.append(f"{name} is different from the commit")
+    return problems
+
+
+# mega-linter-runner installs the packages of this file: each version and hash must come from uv.lock
+def find_core_lock_problems(content: bytes, uv_lock: dict) -> list[str]:
+    locked = {
+        (package["name"], package["version"]): {
+            file["hash"]
+            for file in [*package.get("wheels", []), package.get("sdist", {})]
+            if "hash" in file
+        }
+        for package in uv_lock["package"]
+        if "version" in package
+    }
+    # Comments first: a backslash at their end does not continue them
+    lines = [
+        line
+        for line in content.decode("utf-8").split("\n")
+        if not line.lstrip().startswith("#")
+    ]
+    problems = []
+    names = set()
+    for line in "\n".join(lines).replace("\\\n", " ").split("\n"):
+        if not line.strip():
+            continue
+        requirement = CORE_REQUIREMENT_RE.fullmatch(line)
+        if requirement is None:
+            problems.append(f"{CORE_LOCK} contains an unexpected line: {line.strip()}")
+            continue
+        name, version = requirement["name"], requirement["version"]
+        names.add(name)
+        hashes = set(re.findall(r"sha256:[0-9a-f]{64}", requirement["hashes"]))
+        if not hashes <= locked.get((name, version), set()):
+            problems.append(f"{name}=={version} of {CORE_LOCK} is not in uv.lock")
+    problems += [
+        f"{dependency['name']} is missing from {CORE_LOCK}"
+        for package in uv_lock["package"]
+        if package["source"] == {"editable": "."}
+        for dependency in package["dependencies"]
+        if dependency["name"] not in names
+    ]
+    return problems
+
+
+def find_metadata_problems(
+    files: dict[str, bytes], metadata_dir: str, project: dict
+) -> list[str]:
+    problems = []
+    commands = ["[console_scripts]"] + [
+        f"{name} = {target}" for name, target in project["scripts"].items()
+    ]
+    entry_points = files.get(f"{metadata_dir}entry_points.txt", b"").decode("utf-8")
+    if sorted(filter(None, entry_points.splitlines())) != sorted(commands):
+        problems.append("the commands are different from pyproject.toml")
+    dependencies = project["dependencies"] + [
+        f"{dependency}; extra == '{extra}'"
+        for extra, extra_dependencies in project.get(
+            "optional-dependencies", {}
+        ).items()
+        for dependency in extra_dependencies
+    ]
+    metadata = BytesParser().parsebytes(files.get(f"{metadata_dir}METADATA", b""))
+    different = set(metadata.get_all("Requires-Dist", [])) ^ set(dependencies)
+    if different:
+        problems.append(
+            f"dependencies different from pyproject.toml: {', '.join(sorted(different))}"
+        )
     return problems
 
 
@@ -122,6 +215,12 @@ def main() -> int:
     wheel = wheels[0]
     files = read_wheel(wheel)
     problems = find_problems(files, read_committed_files(), dist_info(wheel))
+    problems += find_core_lock_problems(
+        files.get(CORE_LOCK, b""), read_committed_toml("uv.lock")
+    )
+    problems += find_metadata_problems(
+        files, dist_info(wheel), read_committed_toml("pyproject.toml")["project"]
+    )
     for problem in problems:
         logging.error(f"::error::{wheel.name}: {problem}")
     if problems:

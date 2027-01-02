@@ -157,10 +157,100 @@ class CheckWheelTest(unittest.TestCase):
         self.assertEqual(
             [
                 "megalinter/_core-requirements.lock is missing",
+                "megalinter/descriptors/native-locks/A.json is missing",
                 "the native locks are missing",
             ],
             self.problems(),
         )
+
+    def test_committed_file_not_packaged(self):
+        self.committed["megalinter/Linter.py"] = check_wheel.git_blob_id(b"linter")
+        self.committed["TEMPLATES/.ruff.toml"] = check_wheel.git_blob_id(b"ruff")
+        self.assertEqual(
+            [
+                "megalinter/Linter.py is missing",
+                "megalinter/_templates/.ruff.toml is missing",
+            ],
+            self.problems(),
+        )
+
+    def test_core_lock(self):
+        wheel_hash, sdist_hash = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+        uv_lock = {
+            "package": [
+                {
+                    "name": "megalinter",
+                    "source": {"editable": "."},
+                    "dependencies": [{"name": "redis"}],
+                },
+                {
+                    "name": "redis",
+                    "version": "1.0.0",
+                    "source": {"registry": "https://pypi.org/simple"},
+                    "sdist": {"hash": sdist_hash},
+                    "wheels": [{"hash": wheel_hash}],
+                },
+            ]
+        }
+        valid = (
+            "# comment\n"
+            "redis==1.0.0 ; sys_platform == 'win32' \\\n"
+            f"    --hash={wheel_hash} \\\n"
+            f"    --hash={sdist_hash}\n"
+            "    # via megalinter\n"
+        )
+        self.assertEqual(
+            [], check_wheel.find_core_lock_problems(valid.encode(), uv_lock)
+        )
+        for changed in (
+            valid.replace("redis==1.0.0", "redis==1.0.1"),
+            valid + f"other==1.0.0 --hash={wheel_hash}\n",
+            valid.replace("'win32'", f"'win32' --hash=sha512:{'c' * 128}"),
+            valid + f"# comment \\\nother==1.0.0 --hash={wheel_hash}\n",
+            "",
+            valid.replace("b" * 64, "c" * 64),
+            valid + "redis==1.0.0\n",
+            valid + "--index-url https://example.com/simple\n",
+            valid + f"other @ https://example.com/a.whl --hash={wheel_hash}\n",
+        ):
+            with self.subTest(changed=changed):
+                self.assertNotEqual(
+                    [], check_wheel.find_core_lock_problems(changed.encode(), uv_lock)
+                )
+
+    def test_commands_and_dependencies(self):
+        project = {
+            "scripts": {"megalinter": "megalinter.cli:main"},
+            "dependencies": ["redis", "pyjwt>=2.12.0"],
+            "optional-dependencies": {"all-llm": ["torch"]},
+        }
+        entry_points = b"[console_scripts]\nmegalinter = megalinter.cli:main\n"
+        metadata = (
+            b"Name: megalinter\nRequires-Dist: pyjwt>=2.12.0\nRequires-Dist: redis\n"
+            b"Requires-Dist: torch; extra == 'all-llm'\n"
+        )
+        for added_command, added_metadata, problems in (
+            (b"", b"", []),
+            (
+                b"pip = other:main\n",
+                b"",
+                ["the commands are different from pyproject.toml"],
+            ),
+            (
+                b"",
+                b"Requires-Dist: other\n",
+                ["dependencies different from pyproject.toml: other"],
+            ),
+        ):
+            with self.subTest(problems=problems):
+                files = {
+                    f"{DIST_INFO}entry_points.txt": entry_points + added_command,
+                    f"{DIST_INFO}METADATA": metadata + added_metadata + b"\nReadme\n",
+                }
+                self.assertEqual(
+                    problems,
+                    check_wheel.find_metadata_problems(files, DIST_INFO, project),
+                )
 
 
 if __name__ == "__main__":
