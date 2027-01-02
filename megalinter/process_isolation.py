@@ -19,9 +19,7 @@ def protect_environment() -> None:
 
     unused = ctypes.c_ulong(0)
     # The result is not checked: when a sandbox refuses the call, MegaLinter runs without it
-    ctypes.CDLL(None).prctl(
-        PR_SET_DUMPABLE, ctypes.c_ulong(0), unused, unused, unused
-    )
+    ctypes.CDLL(None).prctl(PR_SET_DUMPABLE, ctypes.c_ulong(0), unused, unused, unused)
 
 
 # The first process of a container receives the processes left by the linters, and must
