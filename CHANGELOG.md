@@ -254,10 +254,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - CI
 
-  - **No Docker image is published without a manual approval**: the alpha jobs and the final tag of the custom flavor builder had none
-  - **Release deployments** start when the GitHub release is published, also when it was first saved as a draft: they did not start in that case
-  - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA
   - **Security**
+    - **No Docker image is published without a manual approval** of a maintainer (#10320)
+    - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA (#10323)
     - The `megalinter` Python package is published to PyPI **without any stored token**, with an **attestation** that mega-linter-runner checks before installing it (#9499)
     - **New versions wait 14 days** before they are proposed by Renovate or Dependabot, or locked as a dependency of a native linter. Security fixes are excepted, and Renovate no longer merges by itself (#9980, #10069, #10181)
     - The **`/build` and `/help` pull request commands** are removed, as `/build` ran the code of the pull request with a token able to write to the repository. Run `make megalinter-build` locally instead ([#10252](https://github.com/oxsecurity/megalinter/issues/10252))
