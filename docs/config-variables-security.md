@@ -61,7 +61,7 @@ SECURED_ENV_VARIABLES_DEFAULT contains exact names and (regular expressions) mat
 - `(^|_)(SECRET|SECRETS)($|_)`
 - `(^|_)(CREDENTIAL|CREDENTIALS|CREDS)($|_(?!(FILE|PATH|DIR)))`
 - `(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY|DEPLOY_KEY)($|_)`
-- `((?<!PUBLIC)(?<!PUBLISHABLE)(?<!PROJECT)(?<!CACHE)(?<!HOST)(?<!ISSUE)(?<!OBJECT)(?<!PARTITION)(?<!PLAN)(?<!PRIMARY)(?<!SORT)_KEY$)`
+- `((?<!PUBLIC)(?<!PUBLISHABLE)(?<!PROJECT)(?<!CACHE)(?<!HOST)(?<!ISSUE)(?<!OBJECT)(?<!PARTITION)(?<!PLAN)(?<!SORT)_KEY$)`
 - `(^|_)(AUTH|AUTHORIZATION)($|_)`
 - `(^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG|KUBE_CONFIG|PUBLISH_PROFILE)($|_)`
 - `(^|_)(CONNECTION_STRING|CONNECTIONSTRINGS?|DSN)($|_)`
@@ -96,7 +96,7 @@ If you override `SECURED_ENV_VARIABLES_DEFAULT`, the values are not checked for 
 
 ### Logs and reports
 
-The same variables are hidden in the log displayed with `LOG_LEVEL: DEBUG`.
+The same variables are hidden in the log displayed with `LOG_LEVEL: DEBUG`, and the ones whose value contains an `Authorization:` header, such as `GIT_CONFIG_VALUE_0`.
 
 The [JSON report](reporters/JsonReporter.md) never contains the environment of the linters, nor the settings of the other reporters (URLs, keys). When it is detailed (`JSON_REPORTER_OUTPUT_DETAIL: detailed` or `LOG_LEVEL: DEBUG`), the values of the hidden variables are also replaced in its texts, if they have at least 20 characters, or 8 with a digit.
 

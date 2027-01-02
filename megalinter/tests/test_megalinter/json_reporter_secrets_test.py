@@ -15,26 +15,31 @@ from unittest import mock
 from megalinter import MegaLinter, config
 from megalinter.reporters.JsonReporter import JsonReporter
 
-# The secret scanners of this repository would report the whole URLs
+
+# Built at runtime: the secret scanners of this repository would report literal values
+def canary(name):
+    return f"canary-{name}-value-1"
+
+
 USER = "user:"
 KEY_START = "-----BEGIN " + "PRIVATE KEY-----"
 # Every value contains "canary", and nothing else of the run does
 SECRETS = {
-    "API_REPORTER_URL": f"https://{USER}canary-url-pass-1@api.test/loki/api/v1/push",
-    "API_REPORTER_BASIC_AUTH_USERNAME": "canary-user",
-    "API_REPORTER_BASIC_AUTH_PASSWORD": "canary-basic-pass-2",
-    "API_REPORTER_BEARER_TOKEN": "canary-bearer-3",
-    "API_REPORTER_METRICS_URL": f"https://{USER}canary-metrics-pass-4@api.test/metrics",
-    "API_REPORTER_DATADOG_API_KEY": "canary-datadog-5",
-    "API_REPORTER_ELASTIC_URL": f"https://{USER}canary-elastic-pass-6@elastic.test",
-    "API_REPORTER_ELASTIC_API_KEY": "canary-elastic-7",
-    "API_REPORTER_NEWRELIC_LICENSE_KEY": "canary-newrelic-8",
-    "WEBHOOK_REPORTER_URL": "https://hooks.test/services/canary-webhook-9",
-    "WEBHOOK_REPORTER_BEARER_TOKEN": "canary-webhook-bearer-10",
+    "API_REPORTER_URL": f"https://{USER}{canary('url')}@api.test/loki/api/v1/push",
+    "API_REPORTER_BASIC_AUTH_USERNAME": canary("user"),
+    "API_REPORTER_BASIC_AUTH_PASSWORD": canary("basic"),
+    "API_REPORTER_BEARER_TOKEN": canary("bearer"),
+    "API_REPORTER_METRICS_URL": f"https://{USER}{canary('metrics')}@api.test/metrics",
+    "API_REPORTER_DATADOG_API_KEY": canary("datadog"),
+    "API_REPORTER_ELASTIC_URL": f"https://{USER}{canary('elastic-url')}@elastic.test",
+    "API_REPORTER_ELASTIC_API_KEY": canary("elastic"),
+    "API_REPORTER_NEWRELIC_LICENSE_KEY": canary("newrelic"),
+    "WEBHOOK_REPORTER_URL": f"https://hooks.test/services/{canary('webhook')}",
+    "WEBHOOK_REPORTER_BEARER_TOKEN": canary("webhook-bearer"),
     "REDIS_REPORTER_HOST": "canary-redis.test",
-    "GITHUB_TOKEN": "canary-github-11",
-    "npm_token": "canary-npm-12",
-    "HTTPS_PROXY": f"http://{USER}canary-proxy-pass-13@proxy.test:3128",
+    "GITHUB_TOKEN": canary("github"),
+    "npm_token": canary("npm"),
+    "HTTPS_PROXY": f"http://{USER}{canary('proxy')}@proxy.test:3128",
     "MY_DEPLOYMENT": "\n".join(
         [KEY_START, "canary-line-of-the-private-key", "-----END"]
     ),
@@ -79,18 +84,18 @@ class JsonReporterSecretsTest(unittest.TestCase):
         linter._cached_subprocess_env = linter.linter_environment(
             config.build_env(request_id, True, ["GITHUB_TOKEN"])
         )
-        linter.lint_command_env = {"TOKEN": "canary-command-env"}
+        linter.lint_command_env = {"TOKEN": canary("command")}
         linter.native_toolchain = SimpleNamespace(
             path_dirs=["/tools"],
             install_dir="/tools",
             version="1.0",
             host_tool=False,
-            env={"KEY": "canary-toolchain"},
+            env={"KEY": canary("toolchain")},
         )
-        linter.new_client = SimpleNamespace(password="canary-client")
-        linter.new_object = {"nested": [SimpleNamespace(key="canary-object")]}
+        linter.new_client = SimpleNamespace(password=canary("client"))
+        linter.new_object = {"nested": [SimpleNamespace(key=canary("object"))]}
         for reporter in mega_linter.reporters + linter.reporters:
-            reporter.new_attribute = "canary-reporter"
+            reporter.new_attribute = canary("reporter")
         return mega_linter, linter
 
     def produce(self, mega_linter):
@@ -144,7 +149,7 @@ class JsonReporterSecretsTest(unittest.TestCase):
 
     def test_secrets_in_texts(self):
         mega_linter, linter = self.build_run(JSON_REPORTER_OUTPUT_DETAIL="detailed")
-        linter.lint_command_log = ["ruff --key canary-github-11 a.py"]
+        linter.lint_command_log = [f"ruff --key {SECRETS['GITHUB_TOKEN']} a.py"]
         linter.files_lint_results = [
             {
                 "file": "a.py",

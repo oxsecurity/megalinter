@@ -18,13 +18,21 @@ SCHEMA_FILE = os.path.join(
     "schemas",
     "megalinter-configuration.jsonschema.json",
 )
-# Built by parts: the secret scanners of this repository would report them
+
+
+# Built at runtime: the secret scanners of this repository would report literal values
+def canary(name):
+    return f"canary-{name}-value-1"
+
+
+PASSWORD = canary("password")
 KEY_START = "-----BEGIN " + "PRIVATE KEY-----"
 PRIVATE_KEY = "\n".join([KEY_START, "line-of-key-1", "-----END"])
-USER = "user:" + "s3cr3t@"
+USER = f"user:{PASSWORD}@"
 HIDDEN_NAMES = [
     "AMQP_URL",
     "APIKEY",
+    "AZURE_COSMOS_PRIMARY_KEY",
     "AZURE_CREDENTIALS",
     "AZURE_PUBLISH_PROFILE",
     "ConnectionStrings__Default",
@@ -44,7 +52,7 @@ HIDDEN_NAMES = [
     "TENABLE_APIKEY",
     "VAULT_ROLE_ID",
     "github_token",
-    "npm_config_//registry.npmjs.org/:_authToken",
+    "npm_config_//registry.test/:_authToken",
     "npm_token",
     # Already hidden before
     "AWS_SECRET_ACCESS_KEY",
@@ -179,8 +187,9 @@ class SecuredVariablesTest(unittest.TestCase):
     def test_credentials_in_values(self):
         hidden = {
             "MY_BACKEND": f"postgres://{USER}db.test:5432/app",
-            "MY_CACHE": "redis://:" + "s3cr3t@cache.test",
+            "MY_CACHE": f"redis://:{PASSWORD}@cache.test",
             "REPO": "https://" + "x" * 24 + "@github.com/a/b",
+            "REPO_EMPTY_PASSWORD": "https://" + "x" * 24 + ":@github.com/a/b",
             "DEPLOYMENT": PRIVATE_KEY,
             "EXTENDS": [f"https://{USER}config.test/base.yml"],
         }
@@ -273,11 +282,11 @@ class SecuredVariablesTest(unittest.TestCase):
         config.set_config(
             self.request_id,
             {
-                "NPM_TOKEN": "npm_0123456789",
-                "HTTPS_PROXY": "http://user:" + "proxy-password-1@proxy.test:3128",
+                "NPM_TOKEN": canary("npm"),
+                "HTTPS_PROXY": f"http://{USER}proxy.test:3128",
                 "DEPLOY_KEY": PRIVATE_KEY,
                 # Can be in any text without being a secret
-                "CI_REGISTRY_USERNAME": "gitlab-ci-token-1",
+                "CI_REGISTRY_USERNAME": "registry-user-1",
                 "PWD": "/builds/project/1",
                 "AUTH_SERVICE": "auth-service",
                 "TOKEN_ENABLED": "true",
@@ -286,9 +295,71 @@ class SecuredVariablesTest(unittest.TestCase):
             },
         )
         self.assertEqual(
-            {"npm_0123456789", "proxy-password-1", "line-of-key-1"},
+            {canary("npm"), PASSWORD, "line-of-key-1"},
             {*config.list_secret_values(self.request_id)},
         )
+
+    def test_secret_values_of_urls(self):
+        token = "x" * 24
+        for credentials, expected in {
+            f"{token}:": [token],
+            f"{token}:x-oauth-basic": [token],
+            f"user:with@{PASSWORD}": [f"with@{PASSWORD}"],
+            f"user.name.12345:{PASSWORD}": [PASSWORD],
+            f"first.last@example.test:{PASSWORD}": [PASSWORD],
+        }.items():
+            with self.subTest(credentials=credentials):
+                url = f"https://{credentials}@github.com/a/b?mail=a@b.test"
+                config.set_config(self.request_id, {"REPO": url})
+                self.assertEqual(expected, config.list_secret_values(self.request_id))
+
+    # git reads it as http.extraheader: needed by the linters, but not in the logs
+    def test_authorization_header_is_hidden_in_logs(self):
+        header = "AUTHORIZATION: basic " + "eHh4" * 4
+        variables = {
+            "GIT_CONFIG_VALUE_0": header,
+            "GIT_CONFIG_PARAMETERS": f"'http.extraheader'='{header}'",
+        }
+        self.assertEqual(set(), self.hidden_from_linters(variables))
+        self.assertEqual(set(variables), self.hidden_in_logs(variables))
+        config.set_config(self.request_id, variables)
+        self.assertEqual(["eHh4" * 4], config.list_secret_values(self.request_id))
+
+    def test_request_errors_do_not_quote_the_url(self):
+        for error in (
+            OSError(f"Max retries exceeded with url: /push?token={PASSWORD} (x)"),
+            ValueError(f"Invalid URL 'http://{USER}/push': No host supplied"),
+        ):
+            with (
+                self.subTest(error=error),
+                mock.patch("requests.post", side_effect=error),
+                self.assertLogs(level="WARNING") as logs,
+            ):
+                provider = ApiProvider(self.request_id)
+                url = f"http://{USER}api.test/push?token={PASSWORD}"
+                provider.post_json(url, {}, {}, "test")
+                provider.post_raw(url, {}, "", "test")
+            self.assertEqual(2, len(logs.output))
+            self.assertNotIn(PASSWORD, "".join(logs.output))
+
+    def test_extends_url_is_displayed_without_credentials(self):
+        base = mock.Mock(status_code=200, content=b"SHOW_ELAPSED_TIME: true")
+        url = f"https://{USER}config.test/base.yml?token={PASSWORD}"
+        with mock.patch.object(config, "http_get_with_retry", return_value=base):
+            source = config.combine_config(".", {"EXTENDS": url}, {}, "")
+        self.assertIn("extends from: https://config.test/base.yml", source)
+        self.assertNotIn(PASSWORD, source)
+
+    def test_download_errors_are_displayed_without_credentials(self):
+        url = f"https://{USER}config.test/base.yml?token={PASSWORD}"
+        error = OSError(f"Max retries exceeded with url: /base.yml?token={PASSWORD}")
+        with (
+            mock.patch("requests.get", side_effect=error),
+            self.assertRaises(config.ConfigurationError) as raised,
+        ):
+            config.http_get_with_retry(url, retries=1)
+        self.assertIn("https://config.test/base.yml", str(raised.exception))
+        self.assertNotIn(PASSWORD, str(raised.exception))
 
     def test_url_credentials_are_not_logged_by_api_providers(self):
         url = f"http://{USER}api.test/push"
@@ -299,7 +370,7 @@ class SecuredVariablesTest(unittest.TestCase):
             sent = ApiProvider(self.request_id).post_json(url, {}, {}, "test")
         self.assertFalse(sent)
         self.assertIn("http://api.test/push", "".join(logs.output))
-        self.assertNotIn("s3cr3t", "".join(logs.output))
+        self.assertNotIn(PASSWORD, "".join(logs.output))
 
 
 if __name__ == "__main__":

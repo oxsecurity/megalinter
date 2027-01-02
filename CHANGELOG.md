@@ -157,6 +157,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
       - Also **names in lowercase** (`npm_token`), passphrases, credentials, any other `..._KEY` that is not public, URLs with a password and private keys, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables). Linters still receive the credentials of your **proxies** and **package indexes**
       - `SECURED_ENV_VARIABLES` is now compared without case
+      - The errors of reporters and of remote configurations (`MEGALINTER_CONFIG`, `EXTENDS`) show URLs **without their credentials**
     - The **JSON report** no longer contains the URLs and keys of your reporters, nor the environment variables of the linters with `JSON_REPORTER_OUTPUT_DETAIL: detailed` or `LOG_LEVEL: DEBUG`. If you published such reports, renew these keys
     - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
     - Hiding private keys no longer removes the results located between them ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))

@@ -59,7 +59,8 @@ class ApiProvider:
             )
         except Exception as e:
             logging.warning(
-                f"[Api Reporter] [{label}] Error posting data to {safe_url}: {str(e)}"
+                f"[Api Reporter] [{label}] Error posting data to {safe_url}: "
+                + config.describe_request_error(e)
             )
         return False
 
@@ -84,7 +85,8 @@ class ApiProvider:
             )
         except Exception as e:
             logging.warning(
-                f"[Api Reporter] [{label}] Error posting data to {safe_url}: {str(e)}"
+                f"[Api Reporter] [{label}] Error posting data to {safe_url}: "
+                + config.describe_request_error(e)
             )
         return False
 

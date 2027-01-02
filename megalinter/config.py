@@ -100,7 +100,7 @@ DEFAULT_SECURED_ENV_VARIABLES = (
     "PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY|DEPLOY_KEY)($|_)",
     # Any other key (STRIPE_KEY...), except the ones that are public or identify something
     "((?<!PUBLIC)(?<!PUBLISHABLE)(?<!PROJECT)(?<!CACHE)(?<!HOST)(?<!ISSUE)(?<!OBJECT)"
-    "(?<!PARTITION)(?<!PLAN)(?<!PRIMARY)(?<!SORT)_KEY$)",
+    "(?<!PARTITION)(?<!PLAN)(?<!SORT)_KEY$)",
     "(^|_)(AUTH|AUTHORIZATION)($|_)",
     "(^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG|KUBE_CONFIG|PUBLISH_PROFILE)($|_)",
     "(^|_)(CONNECTION_STRING|CONNECTIONSTRINGS?|DSN)($|_)",
@@ -116,11 +116,17 @@ DEFAULT_SECURED_ENV_VARIABLES = (
     # GitLab embeds the CI_JOB_TOKEN in the clone URL
     "CI_REPOSITORY_URL",
 )
-# Credentials in a value, whatever the name of its variable: private keys, and URLs with a
-# password, or with a token as user (a short text is only the name of a user)
+# Credentials in a value, whatever the name of its variable: private keys, and URLs with
+# a password, or with a token as user (a short text is only the name of a user). A
+# password can contain @, as a user written as an email: the host is after the last one
 URL_CREDENTIALS_REGEX = re.compile(
-    r"(https?://(?P<token>[^/\s:@]{20,})|://[^/\s:@]*:(?P<password>[^/\s@]+))@",
+    r"(https?://(?P<token>[^/\s:@]{20,}):?"
+    r"|://(?P<user>[^/\s:]*):(?P<password>[^/\s@]+(?:@[^/\s@?#]+)*))@",
     re.IGNORECASE,
+)
+# Header in a command or in a setting of git (http.extraheader): hidden in the logs only
+AUTHORIZATION_HEADER_REGEX = re.compile(
+    r"authorization:\s*(?:\w+\s+)?(?P<credentials>[^\s'\"]+)", re.IGNORECASE
 )
 PRIVATE_KEY_REGEX = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY")
 # Proxies, indexes of packages and git settings: a linter, or the package manager installing
@@ -170,6 +176,7 @@ def http_get_with_retry(
 
     last_response = None
     last_error = None
+    safe_url = hide_url_credentials(url)
     for attempt in range(retries):
         try:
             if public_only:
@@ -184,7 +191,7 @@ def http_get_with_retry(
                 return last_response
             last_error = f"HTTP {last_response.status_code}"
         except remote_fetch.RemoteFetchBlocked as e:
-            message = f"Unable to retrieve {url}: {e}"
+            message = f"Unable to retrieve {safe_url}: {e}"
             if not private_hosts_allowed():
                 message += (
                     " (a server of a private network needs "
@@ -193,18 +200,18 @@ def http_get_with_retry(
             raise ConfigurationError(message) from e
         except (requests.RequestException, OSError, http.client.HTTPException) as e:
             last_response = None
-            last_error = str(e)
+            last_error = describe_request_error(e)
         if attempt < retries - 1:
             delay = backoff_base**attempt
             logging.warning(
-                f"[config] Attempt {attempt + 1}/{retries} to fetch {url} failed "
+                f"[config] Attempt {attempt + 1}/{retries} to fetch {safe_url} failed "
                 f"({last_error}); retrying in {delay}s"
             )
             time.sleep(delay)
     if last_response is not None:
         return last_response
     raise ConfigurationError(
-        f"Unable to retrieve {url} after {retries} attempts: {last_error}"
+        f"Unable to retrieve {safe_url} after {retries} attempts: {last_error}"
     )
 
 
@@ -268,8 +275,8 @@ def init_config(request_id, workspace=None, params=None, ignored_settings=None):
             r = http_get_with_retry(config_file_name)
             if r.status_code != 200:
                 raise ConfigurationError(
-                    f"Unable to retrieve config file {config_file_name}: "
-                    f"HTTP {r.status_code}"
+                    "Unable to retrieve config file "
+                    f"{hide_url_credentials(config_file_name)}: HTTP {r.status_code}"
                 )
             with open(config_file, "wb") as f:
                 f.write(r.content)
@@ -365,8 +372,17 @@ def add_ignored_setting(ignored_settings, key, url=None):
 # Without user, password, query string (it can hold a token) and fragment. Not urlsplit,
 # which fails on a malformed URL
 def hide_url_credentials(url):
-    without_user = re.sub(r"^(\w+://)[^/]*@", r"\1", url)
+    without_user = re.sub(r"^(\w+://)?[^/]*@", r"\1", url)
     return re.split(r"[?#]", without_user, maxsplit=1)[0]
+
+
+# The errors of requests quote the URL, or only its path and its query string. The ones
+# about an invalid URL or header are ValueErrors: they quote the credentials in various
+# ways
+def describe_request_error(error):
+    if isinstance(error, ValueError):
+        return type(error).__name__
+    return re.sub(r" with url: \S+", "", str(error))
 
 
 # Commands of the repository (PRE_COMMANDS, POST_COMMANDS): also allowed when the user of
@@ -662,7 +678,8 @@ def combine_config(
                 github_token = os.environ["GITHUB_TOKEN"]
                 headers["Authorization"] = f"token {github_token}"
             r = http_get_with_retry(extends_url, headers=headers, public_only=True)
-            error_message = f"Unable to retrieve EXTENDS config file {extends_url}"
+            source = hide_url_credentials(extends_url)
+            error_message = f"Unable to retrieve EXTENDS config file {source}"
             if extends_url != extends_item:
                 error_message += (
                     f" ({extends_item} is written in a remote config: it is resolved "
@@ -674,6 +691,7 @@ def combine_config(
         else:
             # Not os.path.join: "/base.yml" is a file of the workspace, as in the
             # approvals of native mode (approval.list_megalinter_config_files)
+            source = extends_item
             extends_file = workspace + os.path.sep + extends_item
             if not os.path.isfile(extends_file):
                 raise ConfigurationError(
@@ -681,9 +699,9 @@ def combine_config(
                 )
             with open(extends_file, "rb") as f:
                 content = f.read()
-        extends_config_data = parse_config(content, extends_url or extends_item)
+        extends_config_data = parse_config(content, source)
         merge_dicts(combined_config, extends_config_data, config_properties_to_append)
-        config_source += f"\n[config] - extends from: {extends_url or extends_item}"
+        config_source += f"\n[config] - extends from: {source}"
         if "EXTENDS" in extends_config_data:
             combine_config(
                 workspace,
@@ -712,7 +730,9 @@ def resolve_extends_url(extends_item, parent_url):
     ).geturl()
     extends_url = urljoin(base_url, extends_item)
     if extends_url == base_url:
-        raise ConfigurationError(f"EXTENDS config file {extends_url} extends itself")
+        raise ConfigurationError(
+            f"EXTENDS config file {hide_url_credentials(extends_url)} extends itself"
+        )
     return extends_url
 
 
@@ -956,7 +976,12 @@ class SecuredVariables:
         )
 
     def is_hidden_in_logs(self, name, value):
-        return self.match_name(name) or has_credentials(str(value))
+        text = str(value)
+        return (
+            self.match_name(name)
+            or has_credentials(text)
+            or AUTHORIZATION_HEADER_REGEX.search(text) is not None
+        )
 
 
 # The regexes are compiled once for each list of expressions, not for each linter
@@ -1005,6 +1030,11 @@ def list_secret_values(request_id) -> list[str]:
         text = str(value)
         for match in URL_CREDENTIALS_REGEX.finditer(text):
             values.append(match["password"] or match["token"])
+            # https://<token>:x-oauth-basic@github.com: a short user is only a name
+            if re.fullmatch(r"[^@]{20,}", match["user"] or ""):
+                values.append(match["user"])
+        for match in AUTHORIZATION_HEADER_REGEX.finditer(text):
+            values.append(match["credentials"])
         if (
             (secured_variables.match_name(name) or PRIVATE_KEY_REGEX.search(text))
             and not IDENTIFIER_VARIABLE_REGEX.search(name)
