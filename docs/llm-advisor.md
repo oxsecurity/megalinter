@@ -186,6 +186,12 @@ ANTHROPIC_API_KEY=sk-ant-your-api-key
 GOOGLE_API_KEY=AIza-your-api-key
 ```
 
+In the comments and summaries, the answer of the model is displayed as an untrusted text, as it can repeat what the linters found in your sources. Lists, tables, emphasis and code are kept, but:
+
+- HTML tags and images are not rendered
+- Links are replaced by their text followed by their address
+- `@name` does not notify anybody, and GitLab quick actions (`/merge`, `/close`...) are not run
+
 For detailed provider setup instructions, see the individual provider documentation pages linked above.
 
 ## Bot Detection & Cost Control

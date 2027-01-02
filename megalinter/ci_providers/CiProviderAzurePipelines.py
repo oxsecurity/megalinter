@@ -14,6 +14,10 @@ from megalinter import config, utils
 from megalinter.ci_providers.CiProvider import CiProvider
 from megalinter.constants import NETWORK_TIMEOUT_SECONDS
 
+# Read by the agent anywhere in a line. All of them change the job or its result, except
+# the one that adds an error or a warning
+LOG_COMMAND_REGEX = re.compile(r"##vso\[(?!task\.logissue[ \]])", re.IGNORECASE)
+
 
 class CiProviderAzurePipelines(CiProvider):
     name = "Azure Pipelines"
@@ -220,3 +224,8 @@ class CiProviderAzurePipelines(CiProvider):
 
     def log_section_end(self, section_key: str) -> str:
         return "##[endgroup]"
+
+    def neutralize_log_commands(self, text: str) -> str:
+        if "##vso[" in text:
+            text = LOG_COMMAND_REGEX.sub(r"##\\vso[", text)
+        return text

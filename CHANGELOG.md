@@ -149,6 +149,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - MegaLinter **no longer waits up to one hour** to post its comment when the **GitHub API rate limit** is reached: it shows a warning and ends
     - GitLab posts on the right merge request, including from forks ([#10144](https://github.com/oxsecurity/megalinter/issues/10144))
     - Bitbucket reports a refused comment and no longer duplicates it
+    - The **output of a linter always stays in its code block**, even when it contains a line of backticks. In the suggestions of the **LLM Advisor**, HTML and images are displayed as text, links show their address, and nobody is mentioned
+    - On GitHub Actions and Azure Pipelines, a line displayed by a linter can no longer **set variables, outputs or the result of the job**. [Error and warning annotations](https://megalinter.io/beta/reporters/ConsoleReporter/#commands-of-the-ci-platform) still work
   - **E-mail reporter** uses `EMAIL_REPORTER_SENDER` as the sender of the message
   - **SARIF and JSON reports**
     - No more rejection by GitHub code scanning when a linter fails without findings

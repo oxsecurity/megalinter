@@ -18,6 +18,7 @@ from megalinter.constants import (
     OX_MARKDOWN_LINK,
 )
 from megalinter.flavor_factory import is_custom_flavor
+from megalinter.utils_markdown import build_code_block, sanitize_untrusted_markdown
 
 # Most severe first, used to sort linters with issues in reports
 _ICON_SEVERITY_ORDER = {"❌": 0, "⚠️": 1, "☑️": 2, "✅": 3}
@@ -1002,8 +1003,7 @@ def _build_sections_content(
                             + f"\n\n(Truncated to last {max_chars_per_linter} characters out of {total_chars})"
                         )
                     if linter_output.strip():
-                        # Escape any HTML in the output and wrap in code block
-                        linter_output = f"```\n{linter_output.strip()}\n```"
+                        linter_output = build_code_block(linter_output.strip())
                     else:
                         linter_output = _build_missing_output_message(
                             linter, action_run_url, "No output available"
@@ -1021,7 +1021,7 @@ def _build_sections_content(
             ai_suggestion_content = f"""
 🤖 AI-Powered Fix Suggestions for {linter.llm_suggestion['linter']} (by {linter.llm_suggestion['provider']} {linter.llm_suggestion['model']})
 
-{linter.llm_suggestion['text']}
+{sanitize_untrusted_markdown(linter.llm_suggestion['text'])}
 
 """
 

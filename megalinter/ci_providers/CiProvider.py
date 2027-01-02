@@ -92,6 +92,13 @@ class CiProvider:
     def log_section_end(self, section_key: str) -> str:
         return ""
 
+    # Some platforms run commands found in the console log. Linters display lines of the
+    # analyzed sources: the commands that change the job (outputs, environment, masks...)
+    # are disabled by a backslash, the ones that only annotate or fold the log still work.
+    # No invisible character: some parsers ignore them
+    def neutralize_log_commands(self, text: str) -> str:
+        return text
+
     # ----------------------------------------------------------------------
     # Job outputs
     # ----------------------------------------------------------------------
