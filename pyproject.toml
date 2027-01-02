@@ -13,7 +13,7 @@ license = "AGPL-3.0-only"
 keywords = []
 authors = [{ name = "Nicolas Vuillamy", email = "nicolas.vuillamy@gmail.com" }]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",

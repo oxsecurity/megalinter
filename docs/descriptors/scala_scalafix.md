@@ -24,9 +24,9 @@ description: How to use scalafix (configure, ignore files, ignore errors, help &
 
 **Fix scalafix errors with your coding agent**
 
-Ask your agent to _"fix the scalafix errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [scalafix fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/scala_scalafix.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the scalafix errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [scalafix fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/scala_scalafix.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-scalafix runs [without Docker](https://megalinter.io/beta/install-native/): add `SCALA_SCALAFIX` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+scalafix runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `SCALA_SCALAFIX` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -43,8 +43,8 @@ scalafix runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 ## Configuration in MegaLinter
 
-- Enable scalafix by adding `SCALA_SCALAFIX` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable scalafix by adding `SCALA_SCALAFIX` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable scalafix by adding `SCALA_SCALAFIX` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable scalafix by adding `SCALA_SCALAFIX` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                    | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -70,9 +70,9 @@ scalafix runs [without Docker](https://megalinter.io/beta/install-native/): add 
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 

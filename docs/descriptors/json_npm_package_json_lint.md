@@ -24,9 +24,9 @@ description: How to use npm-package-json-lint (configure, ignore files, ignore e
 
 **Fix npm-package-json-lint errors with your coding agent**
 
-Ask your agent to _"fix the npm-package-json-lint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [npm-package-json-lint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/json_npm_package_json_lint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the npm-package-json-lint errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [npm-package-json-lint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/json_npm_package_json_lint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-npm-package-json-lint also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+npm-package-json-lint also runs [without Docker](https://megalinter.io/11.0.1/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
 
 </div>
 
@@ -45,8 +45,8 @@ npm-package-json-lint also runs [without Docker](https://megalinter.io/beta/inst
 
 ## Configuration in MegaLinter
 
-- Enable npm-package-json-lint by adding `JSON_NPM_PACKAGE_JSON_LINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable npm-package-json-lint by adding `JSON_NPM_PACKAGE_JSON_LINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable npm-package-json-lint by adding `JSON_NPM_PACKAGE_JSON_LINT` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable npm-package-json-lint by adding `JSON_NPM_PACKAGE_JSON_LINT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                                | Description                                                                                                                                                                                                                                                             | Default value                                                                                                                                                                                                                                   |
 |---------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -72,14 +72,14 @@ npm-package-json-lint also runs [without Docker](https://megalinter.io/beta/inst
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor                                |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)       | MegaLinter for the most commonly used languages          |        97        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/beta/flavors/dotnet/)         | Optimized for C, C++, C# or VB based projects            |        65        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/beta/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/beta/flavors/javascript/) | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        67        |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/) | Optimized for Salesforce based projects                  |        58        |
+|                                                                         <!-- -->                                                                         | Flavor                                                         | Description                                              | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)         | Default MegaLinter Flavor                                |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/)       | MegaLinter for the most commonly used languages          |        97        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/11.0.1/flavors/dotnet/)         | Optimized for C, C++, C# or VB based projects            |        65        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/11.0.1/flavors/dotnetweb/)   | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/javascript.ico" alt="" height="32px" class="megalinter-icon"></a>      | [javascript](https://megalinter.io/11.0.1/flavors/javascript/) | Optimized for JAVASCRIPT or TYPESCRIPT based projects    |        67        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/11.0.1/flavors/salesforce/) | Optimized for Salesforce based projects                  |        58        |
 
 ## Behind the scenes
 

@@ -42,7 +42,7 @@ formatters and security scanners on a whole repository, in CI jobs or on a machi
 
 - **In CI jobs**, MegaLinter is recommended with its Docker images: GitHub Actions, \
 GitLab CI, Azure Pipelines, Bitbucket Pipelines, Jenkins and others
-- **On a machine**, it is recommended in native mode (beta), without Docker: the linters are installed on demand
+- **On a machine**, it is recommended in native mode, without Docker: the linters are installed on demand
 - It has no server: everything runs on the machine of the user or in their own CI
 - To set it up in a repository: `npx mega-linter-runner --install`
 - Its configuration is in the file `.mega-linter.yml`, at the root of the repository

@@ -20651,11 +20651,11 @@
     },
     "MEGALINTER_VERSION": {
       "default": "latest",
-      "description": "MegaLinter version tag to use (e.g. latest, beta, v10, v10.0.0). Used by mega-linter-runner and coding agents to select the Docker image version.",
+      "description": "MegaLinter version tag to use (e.g. latest, beta, v11, v11.0.0). Used by mega-linter-runner and coding agents to select the Docker image version.",
       "examples": [
         "latest",
         "beta",
-        "v10"
+        "v11"
       ],
       "title": "MegaLinter version",
       "type": "string",

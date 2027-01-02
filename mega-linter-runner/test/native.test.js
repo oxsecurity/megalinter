@@ -643,12 +643,44 @@ describe("mega-linter-runner native mode", () => {
       );
     });
 
-    it("explains that no stable native version exists while in beta", async () => {
+    it("latest and stable resolve the most recent release that is not yanked", async () => {
+      const response = project({
+        ...releases,
+        "11.0.0": "2027-01-02T00:00:00Z",
+        "11.9.0": "2027-02-01T00:00:00Z",
+        "11.10.0": "2027-03-01T00:00:00Z",
+        "11.11.0": "2027-04-01T00:00:00Z",
+      });
+      response.releases["11.11.0"][0].yanked = true;
+      const runner = makeRunner(async () => jsonResponse(response));
+      for (const release of ["latest", "stable"]) {
+        assert.strictEqual(await runner.resolveVersion(release), "11.10.0");
+      }
+    });
+
+    it("runs by default the latest release, or the latest beta with a beta of the runner", async () => {
+      for (const [runnerVersion, expected] of [
+        ["11.0.0", "10.2.0"],
+        ["11.0.1-beta202701030000.0", "10.2.0.post0.dev20261110000000"],
+      ]) {
+        const runner = makeRunner(async () => jsonResponse(project(releases)), {
+          runnerVersion,
+        });
+        assert.strictEqual(
+          await runner.resolveCoreVersion(undefined),
+          expected,
+        );
+      }
+    });
+
+    it("explains that no release has native mode yet", async () => {
       const onlyBetas = {
         "10.2.0.post0.dev20261110000000": "2026-11-10T00:00:00Z",
       };
       const runner = makeRunner(async () => jsonResponse(project(onlyBetas)));
-      await assert.rejects(runner.resolveVersion("v10"), /--release beta/);
+      for (const release of ["v10", "latest"]) {
+        await assert.rejects(runner.resolveVersion(release), /--release beta/);
+      }
     });
 
     function installCore(runner, version) {
@@ -690,6 +722,31 @@ describe("mega-linter-runner native mode", () => {
         await runner.resolveCoreVersion("beta"),
         "10.2.0.post0.dev20261110000000",
       );
+    });
+
+    it("keeps the most recent installed release when PyPI is unreachable", async () => {
+      const runner = makeRunner(async () => {
+        throw new TypeError("fetch failed");
+      });
+      installCore(runner, "11.9.0");
+      installCore(runner, "11.10.0");
+      installCore(runner, "11.10.0.post0.dev20270401000000");
+      assert.strictEqual(await runner.resolveCoreVersion("latest"), "11.10.0");
+    });
+
+    it("remembers the latest release and the latest beta separately", async () => {
+      const fetchFn = countingFetch();
+      const runner = makeRunner(fetchFn);
+      installCore(runner, "10.2.0");
+      installCore(runner, "10.2.0.post0.dev20261110000000");
+      for (let i = 0; i < 2; i++) {
+        assert.strictEqual(await runner.resolveCoreVersion("latest"), "10.2.0");
+        assert.strictEqual(
+          await runner.resolveCoreVersion("beta"),
+          "10.2.0.post0.dev20261110000000",
+        );
+      }
+      assert.strictEqual(fetchFn.calls, 2);
     });
 
     it("fails when PyPI is unreachable and nothing is installed", async () => {
@@ -902,6 +959,13 @@ describe("mega-linter-runner native mode", () => {
       for (const { args } of calls.filter(({ command }) => command === "uv")) {
         assert.ok(args.includes("--no-config"), args.join(" "));
       }
+      // Without a maximum, uv chooses a Python for which the locked packages have no build
+      assert.deepStrictEqual(
+        calls
+          .filter(({ args }) => args[0] === "venv")
+          .map(({ args }) => args[args.indexOf("--python") + 1]),
+        [">=3.10,<3.15", ">=3.12,<3.15"],
+      );
       for (const { options } of calls) {
         const names = Object.keys(options.env);
         const name = names.find((key) => key.toUpperCase() === "PATH");

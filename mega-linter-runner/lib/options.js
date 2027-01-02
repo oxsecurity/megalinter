@@ -71,7 +71,7 @@ export const optionsDefinition = optionator.default({
       type: "String",
       description:
         // MAJOR-RELEASE-IMPACTED
-        "MegaLinter version tag pulled from ghcr.io/oxsecurity/megalinter. Accepts a release tag (`v10.0.0`), a moving tag (`stable`, `latest`, `beta`, `alpha`), or a major-version tag (`v10`).\n" +
+        "MegaLinter version tag pulled from ghcr.io/oxsecurity/megalinter. Accepts a release tag (`v11.0.0`), a moving tag (`stable`, `latest`, `beta`, `alpha`), or a major-version tag (`v11`).\n" +
         "Default: MEGALINTER_VERSION property of .mega-linter.yml if defined, else `latest`.",
       example: ["stable", "latest", "beta", `${DEFAULT_RELEASE}.1.2`],
     },
@@ -224,16 +224,16 @@ export const optionsDefinition = optionator.default({
       option: "native",
       type: "Boolean",
       description:
-        "[beta] Run MegaLinter on this machine WITHOUT Docker. Only the linters listed in NATIVE_LINTERS (in .mega-linter.yml) are run, " +
+        "Run MegaLinter on this machine WITHOUT Docker. Only the linters listed in NATIVE_LINTERS (in .mega-linter.yml) are run, " +
         "and they are installed from verified, pinned downloads in ~/.megalinter. Requires uv, and Git Bash on Windows. " +
         "Docker remains the recommended mode, especially for code you do not fully trust: linters can execute the code of the analyzed repository. " +
-        "Use --release beta (the default for --native) to choose the MegaLinter version.",
+        "It runs the latest release of MegaLinter: use NATIVE_VERSION (in .mega-linter.yml) or --release to choose another version.",
     },
     {
       option: "install-linters",
       type: "Boolean",
       description:
-        "[beta] Install the linters for native mode (--native): the ones given as arguments (example: PYTHON_BLACK JAVASCRIPT_ES), " +
+        "Install the linters for native mode (--native): the ones given as arguments (example: PYTHON_BLACK JAVASCRIPT_ES), " +
         "or the ones listed in NATIVE_LINTERS. Not to be confused with --install, that sets up MegaLinter in your repository.",
       example: ["PYTHON_BLACK JAVASCRIPT_ES"],
     },
@@ -241,7 +241,7 @@ export const optionsDefinition = optionator.default({
       option: "native-setup",
       type: "Boolean",
       description:
-        "[beta] Set up native mode in one command: choose the linters to run on this machine (suggested from their speed, the others stay for CI), " +
+        "Set up native mode in one command: choose the linters to run on this machine (suggested from their speed, the others stay for CI), " +
         "write them in NATIVE_LINTERS, install them and run a first lint. The linters given as arguments skip the choice " +
         "(example: PYTHON_BLACK JAVASCRIPT_ES). Without arguments, it asks in a terminal and only prints the suggestion otherwise.",
       example: ["PYTHON_BLACK JAVASCRIPT_ES"],
@@ -250,34 +250,34 @@ export const optionsDefinition = optionator.default({
       option: "native-setup-replace",
       type: "Boolean",
       description:
-        "[beta] With --native-setup and linter keys: replace the NATIVE_LINTERS of .mega-linter.yml with the given keys, " +
+        "With --native-setup and linter keys: replace the NATIVE_LINTERS of .mega-linter.yml with the given keys, " +
         "instead of adding them to the list.",
     },
     {
       option: "uninstall-linters",
       type: "Boolean",
       description:
-        "[beta] Remove the given linters (example: PYTHON_BLACK JAVASCRIPT_ES) installed for native mode (--native).",
+        "Remove the given linters (example: PYTHON_BLACK JAVASCRIPT_ES) installed for native mode (--native).",
       example: ["PYTHON_BLACK JAVASCRIPT_ES"],
     },
     {
       option: "list-linters",
       type: "Boolean",
       description:
-        "[beta] Show the native status of every linter (installed, available, unsupported on this platform...). Add --json for a machine-readable list.",
+        "Show the native status of every linter (installed, available, unsupported on this platform...). Add --json for a machine-readable list.",
     },
     {
       option: "install-hooks",
       type: "Boolean",
       description:
-        "[beta] Install git hooks running the linters of NATIVE_LINTERS without Docker, and without the pre-commit framework: " +
+        "Install git hooks running the linters of NATIVE_LINTERS without Docker, and without the pre-commit framework: " +
         "pre-commit (default, checks the staged files) and pre-push (whole repository), given as arguments.",
       example: ["pre-commit pre-push"],
     },
     {
       option: "uninstall-hooks",
       type: "Boolean",
-      description: "[beta] Remove the git hooks installed by --install-hooks.",
+      description: "Remove the git hooks installed by --install-hooks.",
     },
     {
       option: "force",
@@ -289,14 +289,14 @@ export const optionsDefinition = optionator.default({
       option: "approve-repo",
       type: "Boolean",
       description:
-        "[beta] Approve the current repository on this machine, after showing what it allows: the PRE_COMMANDS / POST_COMMANDS of the repository run in native mode, " +
+        "Approve the current repository on this machine, after showing what it allows: the PRE_COMMANDS / POST_COMMANDS of the repository run in native mode, " +
         "and the git hooks run the linters able to execute its code. Asked again when its configuration changes. Interactive terminals only.",
     },
     {
       option: "always-approve-repo",
       type: "Boolean",
       description:
-        "[beta] DANGEROUS. Use everything the MegaLinter configuration of the current repository asks for (commands, plugins, executables, remote configuration, servers), whatever it becomes: " +
+        "DANGEROUS. Use everything the MegaLinter configuration of the current repository asks for (commands, plugins, executables, remote configuration, servers), whatever it becomes: " +
         "any future commit, including one from the branch or pull request of somebody else, can then run code on this machine without a question. " +
         "Alone: stored on this machine for this folder, after a confirmation in an interactive terminal, until --revoke-repo. " +
         "With --native: for this run only, nothing is stored or asked (CI). Never use it in CI on pull requests from forks. No effect with Docker. Prefer --approve-repo.",
@@ -305,13 +305,13 @@ export const optionsDefinition = optionator.default({
       option: "revoke-repo",
       type: "Boolean",
       description:
-        "[beta] Remove the approval given with --approve-repo or --always-approve-repo.",
+        "Remove the approval given with --approve-repo or --always-approve-repo.",
     },
     {
       option: "doctor",
       type: "Boolean",
       description:
-        "[beta] Check the prerequisites of native mode (--native): Git Bash on Windows, uv, language runtimes and the ~/.megalinter folder.",
+        "Check the prerequisites of native mode (--native): Git Bash on Windows, uv, language runtimes and the ~/.megalinter folder.",
     },
     {
       option: "check-plugin",
@@ -325,7 +325,7 @@ export const optionsDefinition = optionator.default({
       option: "prune-cache",
       type: "Boolean",
       description:
-        "[beta] Empty the download and linter caches of native mode (--native).",
+        "Empty the download and linter caches of native mode (--native).",
     },
     {
       option: "all",

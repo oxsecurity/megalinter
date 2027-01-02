@@ -876,7 +876,12 @@ export class MegaLinterRunner {
       );
       console.warn(
         c.bold(
-          "- Running the command at the root of your repo (requires node.js): npx mega-linter-runner@latest --upgrade",
+          '- With your coding agent and the MegaLinter skills (https://megalinter.io/latest/coding-agents/): ask "Upgrade MegaLinter to the latest version"',
+        ),
+      );
+      console.warn(
+        c.bold(
+          "- or run the command at the root of your repo (requires node.js): npx mega-linter-runner@latest --upgrade",
         ),
       );
       console.warn(

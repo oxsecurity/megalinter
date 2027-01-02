@@ -24,9 +24,9 @@ description: How to use phpstan (configure, ignore files, ignore errors, help & 
 
 **Fix phpstan errors with your coding agent**
 
-Ask your agent to _"fix the phpstan errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [phpstan fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/php_phpstan.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the phpstan errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [phpstan fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/php_phpstan.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-phpstan runs [without Docker](https://megalinter.io/beta/install-native/): add `PHP_PHPSTAN` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+phpstan runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `PHP_PHPSTAN` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -43,8 +43,8 @@ phpstan runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## Configuration in MegaLinter
 
-- Enable phpstan by adding `PHP_PHPSTAN` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable phpstan by adding `PHP_PHPSTAN` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable phpstan by adding `PHP_PHPSTAN` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable phpstan by adding `PHP_PHPSTAN` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                                                                             | Default value                                                                                                              |
 |------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
@@ -70,11 +70,11 @@ phpstan runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
-|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/beta/flavors/php/)         | Optimized for PHP based projects                |        57        |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|         <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/php.ico" alt="" height="32px" class="megalinter-icon"></a>         | [php](https://megalinter.io/11.0.1/flavors/php/)         | Optimized for PHP based projects                |        57        |
 
 ## Behind the scenes
 

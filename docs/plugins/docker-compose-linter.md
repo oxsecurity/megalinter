@@ -66,10 +66,10 @@ The descriptor followed by the catalog is [https://raw.githubusercontent.com/wes
 
 ## Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `DOCKERFILE_DCLINT` to `ENABLE_LINTERS` if needed.
-- Disable dclint by adding `DOCKERFILE_DCLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `DOCKERFILE_DCLINT` to `ENABLE_LINTERS` if needed.
+- Disable dclint by adding `DOCKERFILE_DCLINT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
-- Enable **autofixes** by adding `DOCKERFILE_DCLINT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
+- Enable **autofixes** by adding `DOCKERFILE_DCLINT` in [APPLY_FIXES variable](https://megalinter.io/11.0.1/config-apply-fixes/)
 
 | Variable                                      | Description                                                                                                                                                                                                         | Default value                       |
 |-----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------|

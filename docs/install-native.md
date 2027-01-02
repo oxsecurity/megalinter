@@ -1,12 +1,12 @@
 ---
-title: Run MegaLinter without Docker (native mode, beta)
+title: Run MegaLinter without Docker (native mode)
 description: Run MegaLinter directly on your machine, without Docker, with the linters you choose
 ---
 <!-- markdownlint-disable MD013 -->
 
 # Native mode (without Docker)
 
-> **Beta:** native mode is in beta. [Docker](install-docker.md) remains the default and the recommended way to run MegaLinter, especially on code you do not fully trust: linters (and the configuration files they load) can execute the code of the analyzed repository, and in Docker this happens inside a container.
+> [Docker](install-docker.md) remains the recommended way to run MegaLinter in CI, and on code you do not fully trust: linters (and the configuration files they load) can execute the code of the analyzed repository, and in Docker this happens inside a container.
 
 MegaLinter can run directly on your machine, without a container engine and without downloading a multi-GB image. Only the linters you list are installed, so a run starts in seconds.
 
@@ -18,14 +18,14 @@ Supported platforms: Linux (x86-64 and ARM64), macOS (Apple Silicon), Windows wi
 
 Requirements:
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) (Windows: `winget install --id astral-sh.uv -e`, macOS: `brew install uv`)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (Windows: `winget install --id astral-sh.uv -e`, macOS: `brew install uv`). Python is not required: uv downloads a version between 3.12 and 3.14 when your computer has none of them
 - Node.js, to run `mega-linter-runner`, the launcher that downloads, verifies and calls the MegaLinter engine (see [how the pieces fit](#how-the-runner-and-megalinter-fit-together))
 - Windows only: [Git for Windows](https://git-scm.com/download/win) (Git Bash), `winget install --id Git.Git -e`
 
 Set up native mode in one command:
 
 ```shell
-npx mega-linter-runner@beta --native-setup
+npx mega-linter-runner@latest --native-setup
 ```
 
 It analyzes your repository, proposes the linters to run on your machine, writes them in `NATIVE_LINTERS` (your comments and the rest of `.mega-linter.yml` are kept), installs them and runs a first lint. In a terminal, it asks you to confirm or edit the proposed list. Give the linter keys as arguments to skip the question (`--native-setup PYTHON_BLACK MARKDOWN_MARKDOWNLINT`). The keys you give are **added** to the `NATIVE_LINTERS` already in `.mega-linter.yml` (no duplicates). Add `--native-setup-replace` to replace the list with the given keys instead: the log then names the linters that were removed from it.
@@ -33,7 +33,7 @@ It analyzes your repository, proposes the linters to run on your machine, writes
 Then lint whenever you want:
 
 ```shell
-npx mega-linter-runner@beta --native
+npx mega-linter-runner@latest --native
 ```
 
 To do it by hand instead:
@@ -50,11 +50,11 @@ To do it by hand instead:
 2. Install them, then run:
 
     ```shell
-    npx mega-linter-runner@beta --install-linters
-    npx mega-linter-runner@beta --native
+    npx mega-linter-runner@latest --install-linters
+    npx mega-linter-runner@latest --native
     ```
 
-While native mode is in beta, use the beta of `mega-linter-runner` (`@beta`): released versions older than native mode do not know these options. Native mode uses the latest beta of MegaLinter by default: define `NATIVE_VERSION` in `.mega-linter.yml` to [pin an exact version](#pin-the-version), or pass `--release <version>`.
+Native mode needs `mega-linter-runner` v11 or later: `@latest` avoids an older version installed on your machine. It runs the latest release of MegaLinter by default (the latest beta with `mega-linter-runner@beta`): define `NATIVE_VERSION` in `.mega-linter.yml` to [pin an exact version](#pin-the-version), or pass `--release <version>`.
 
 The linter keys are the ones used everywhere else in MegaLinter (`ENABLE_LINTERS`, `DISABLE_LINTERS`...). Each [linter page](supported-linters.md) has a "native mode" section with its key and the platforms it supports.
 
@@ -113,7 +113,7 @@ NATIVE_LINTERS:
 
 `NATIVE_LINTERS` is usually a subset of what your CI runs. CI keeps running every active linter: the variable only scopes the runs on your machine, where you want fast feedback. The slow linters (spell checkers, type checkers, link checkers) and the ones scanning the whole repository (secret and vulnerability scanners, copy-paste detection) are better left to CI.
 
-`npx mega-linter-runner@beta --native --prerun` shows the proposal without running or installing anything, and `--native-setup` applies it. A linter is proposed for your machine unless:
+`npx mega-linter-runner@latest --native --prerun` shows the proposal without running or installing anything, and `--native-setup` applies it. A linter is proposed for your machine unless:
 
 - it is not available natively on your platform, or the tool it needs from your machine is missing
 - it runs in project mode (it scans the whole repository)
@@ -235,13 +235,13 @@ The engine installed by the runner is not on your `PATH`. As a shortcut, you can
 `npx` checks its copy of `mega-linter-runner` and of its dependencies on each call, which adds several seconds to every run. When you run MegaLinter often, install the runner once:
 
 ```shell
-npm install -g mega-linter-runner@beta
-mega-linter-runner --native --release beta
+npm install -g mega-linter-runner@latest
+mega-linter-runner --native
 ```
 
 Upgrade it with the same `npm install -g` command.
 
-With `--release beta`, the runner looks for a new beta on PyPI at most once an hour: the runs in between start the installed beta without downloading the list of releases. Pass an exact version to `--release` to never contact PyPI once it is installed.
+The runner looks for a new release on PyPI at most once an hour: the runs in between start the installed one without downloading the list of releases. Pass an exact version to `--release` to never contact PyPI once it is installed.
 
 MegaLinter runs the linters in parallel **threads**: they start instantly, where a worker process loaded MegaLinter again (about a second on Windows and macOS). Each linter still runs in its own process, so the linters use all your cores.
 
@@ -250,8 +250,8 @@ MegaLinter runs the linters in parallel **threads**: they start instantly, where
 Native mode is fast enough to check each commit. MegaLinter installs its git hooks itself, so you do not need another tool:
 
 ```shell
-npx mega-linter-runner@beta --native-setup    # once by repository: choose the linters
-npx mega-linter-runner@beta --install-hooks   # once by clone
+npx mega-linter-runner@latest --native-setup    # once by repository: choose the linters
+npx mega-linter-runner@latest --install-hooks   # once by clone
 ```
 
 | Hook                   | What it checks                                                                                                                           |
@@ -283,7 +283,7 @@ A hook runs by itself, also on the branch of someone else that you just checked 
 ### Approve a repository
 
 ```shell
-npx mega-linter-runner@beta --approve-repo
+npx mega-linter-runner@latest --approve-repo
 ```
 
 It shows what you allow, then asks for a confirmation, in a terminal only. On this machine, for this folder:
@@ -319,10 +319,10 @@ The approval does not watch the scripts and plugins these files call: approve on
 
 It allows what `--approve-repo` and `--trust-repo-commands` allow: the commands, the linters able to run code in the git hooks, `PLUGINS`, remote `EXTENDS` and rules, `<LINTER>_CLI_EXECUTABLE`, the servers, and the [settings acting on your machine](config-variables-security.md#settings-acting-on-your-machine), which choose the variables of your environment given to the linters.
 
-| Command                                                      | Effect                                                                                                    |
-|:-------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------|
-| `npx mega-linter-runner@beta --always-approve-repo`          | Stored on this machine, for this folder, until `--revoke-repo`. Asks to type `always`, in a terminal only |
-| `npx mega-linter-runner@beta --native --always-approve-repo` | For this run only: nothing is asked or stored. For native mode in CI                                      |
+| Command                                                        | Effect                                                                                                    |
+|:---------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------|
+| `npx mega-linter-runner@latest --always-approve-repo`          | Stored on this machine, for this folder, until `--revoke-repo`. Asks to type `always`, in a terminal only |
+| `npx mega-linter-runner@latest --native --always-approve-repo` | For this run only: nothing is asked or stored. For native mode in CI                                      |
 
 - **In CI, never use it on pull requests from forks**: their configuration is written by strangers, who could take the secrets of the job. Keep it for the branches that only your team can push to
 - It is stored for the **folder**, whatever repository you put in it later
@@ -370,7 +370,7 @@ repos:
 | Variable                      | Default         | Description                                                                 |
 |:------------------------------|:----------------|:----------------------------------------------------------------------------|
 | `NATIVE_LINTERS`              | empty           | Linters allowed to run natively (keys, or `all`)                            |
-| `NATIVE_VERSION`              | latest beta     | Exact version of MegaLinter to run, see [Pin the version](#pin-the-version) |
+| `NATIVE_VERSION`              | latest release  | Exact version of MegaLinter to run, see [Pin the version](#pin-the-version) |
 | `NATIVE_INSTALL_RUNTIMES`     | `ask`           | `ask`, `auto` or `never`                                                    |
 | `NATIVE_MISSING_LINTERS`      | `install`       | `install`, `skip` or `fail` for a listed linter that is not installed       |
 | `NATIVE_ENV_ALLOWLIST`        | empty           | Extra environment variables given to the linters                            |

@@ -71,8 +71,8 @@ The descriptor followed by the catalog is [https://raw.githubusercontent.com/gls
 
 ## Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `GITLAB_GLSEC` to `ENABLE_LINTERS` if needed.
-- Disable glsec by adding `GITLAB_GLSEC` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `GITLAB_GLSEC` to `ENABLE_LINTERS` if needed.
+- Disable glsec by adding `GITLAB_GLSEC` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                         | Default value                                        |
 |------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|

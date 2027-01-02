@@ -20,7 +20,7 @@ Coding agents write code faster than anyone can review it. Linters are the check
 | Step                  | What it does                                                                                                                    |
 |:----------------------|:--------------------------------------------------------------------------------------------------------------------------------|
 | **1. The plugin**     | Your agent gets the MegaLinter skills: set up, check, fix in a loop ([Coding agents](coding-agents.md))                         |
-| **2. Native linters** | The fast linters run on your machine, without Docker, after each change ([native mode](install-native.md), beta)                |
+| **2. Native linters** | The fast linters run on your machine, without Docker, after each change ([native mode](install-native.md))                      |
 | **3. CI**             | Every linter runs again on each pull request, in the MegaLinter Docker image, including the slow ones and the security scanners |
 
 With Claude Code:
@@ -34,7 +34,7 @@ Then ask your agent to _"setup megalinter"_: it asks whether you want MegaLinter
 
 ```shell
 npx mega-linter-runner --install
-npx mega-linter-runner@beta --native-setup
+npx mega-linter-runner@latest --native-setup
 ```
 
 The plugin also exists for Cursor, GitHub Copilot, Codex, Gemini CLI and Antigravity: see [Coding Agents (Plugins)](agent-plugins.md). Other agents can [copy the skills in the repository](install-agent-skills.md).
@@ -67,7 +67,7 @@ These linters catch what agents slip in. They are active by default, unless your
 | **Insecure code patterns**  | [semgrep](descriptors/repository_semgrep.md), [bandit](descriptors/python_bandit.md), [devskim](descriptors/repository_devskim.md)                           | CI, bandit also native   |
 | **Copy-pasted code**        | [jscpd](descriptors/copypaste_jscpd.md)                                                                                                                      | CI                       |
 
-All of them can also run without Docker: add one to `NATIVE_LINTERS` when you want your agent to run it on each change. `npx mega-linter-runner@beta --native --prerun` proposes the linters that are fast enough.
+All of them can also run without Docker: add one to `NATIVE_LINTERS` when you want your agent to run it on each change. `npx mega-linter-runner@latest --native --prerun` proposes the linters that are fast enough.
 
 ## Tell your agent to use it
 
@@ -76,7 +76,7 @@ The plugin teaches your agent how to run MegaLinter. To make it a rule of your r
 ```markdown
 ## Linting
 
-- Before saying a change is done, run MegaLinter (`npx mega-linter-runner@beta --native --json`) and fix every error it reports
+- Before saying a change is done, run MegaLinter (`npx mega-linter-runner@latest --native --json`) and fix every error it reports
 - Never add inline suppressions (`# noqa`, `eslint-disable`...) and never disable a linter or a rule without asking me
 ```
 

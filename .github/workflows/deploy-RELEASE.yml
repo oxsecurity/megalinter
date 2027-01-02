@@ -162,7 +162,7 @@ jobs:
             GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
           # MAJOR-RELEASE-IMPACTED
           tags: |
-            ghcr.io/oxsecurity/megalinter:v10
+            ghcr.io/oxsecurity/megalinter:v11
             ghcr.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}
             ghcr.io/oxsecurity/megalinter:latest
           # Release is one-shot per tag — read BETA's warm cache only. No
@@ -175,21 +175,21 @@ jobs:
       #   with:
       #     workflow: mirror-docker-image.yml
       #     # MAJOR-RELEASE-IMPACTED
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:v10" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v11", "target-image": "docker.io/oxsecurity/megalinter:v11" }'
       #     ref: main
       # - name: Invoke Mirror docker image workflow (Main image)
       #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
       #   with:
       #     workflow: mirror-docker-image.yml
       #     # MAJOR-RELEASE-IMPACTED
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v11", "target-image": "docker.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}" }'
       #     ref: main
       # - name: Invoke Mirror docker image workflow (Main image)
       #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
       #   with:
       #     workflow: mirror-docker-image.yml
       #     # MAJOR-RELEASE-IMPACTED
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:latest" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v11", "target-image": "docker.io/oxsecurity/megalinter:latest" }'
       #     ref: main
 
       # - name: Build Worker Image
@@ -208,7 +208,7 @@ jobs:
       #     secrets: |
       #       GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
       #     tags: |
-      #       ghcr.io/oxsecurity/megalinter-worker:v10
+      #       ghcr.io/oxsecurity/megalinter-worker:v11
       #       ghcr.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}
       #       ghcr.io/oxsecurity/megalinter-worker:latest
 
@@ -216,17 +216,17 @@ jobs:
       #   uses: benc-uk/workflow-dispatch@v1
       #   with:
       #     workflow: mirror-docker-image.yml
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:v10" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v11", "target-image": "docker.io/oxsecurity/megalinter-worker:v11" }'
       # - name: Invoke Mirror docker image workflow (Worker image)
       #   uses: benc-uk/workflow-dispatch@v1
       #   with:
       #     workflow: mirror-docker-image.yml
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v11", "target-image": "docker.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}" }'
       # - name: Invoke Mirror docker image workflow (Worker image)
       #   uses: benc-uk/workflow-dispatch@v1
       #   with:
       #     workflow: mirror-docker-image.yml
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:latest" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v11", "target-image": "docker.io/oxsecurity/megalinter-worker:latest" }'
 
 
   build-custom-flavor-builder:
@@ -341,7 +341,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}-custom-flavor-builder
           tags: |
-            type=raw,value=v10
+            type=raw,value=v11
             type=raw,value=${{ github.event.release.tag_name }}
             type=raw,value=latest
 
