@@ -30,6 +30,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Doc
 
+  - New in the plugins catalog: **[before-launch](https://github.com/LaunchYay/before-launch-python#readme)** finds what should not be in a page that goes live, such as a default title, `noindex`, localhost addresses or missing files (#10341)
+
 - mega-linter-runner
 
 - Agent Skills
