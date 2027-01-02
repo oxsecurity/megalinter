@@ -276,7 +276,7 @@ RUN find /usr/bin/megalinter-sh/ -type f -iname "*.sh" -exec chmod +x {} \; && \
     chmod u+x /usr/bin/setup-runtime-user.sh && \
     printf '%s\n' \
       '#!/usr/bin/env sh' \
-      'exec python -m megalinter.run "$@"' \
+      'exec python -I -m megalinter.run "$@"' \
       > /usr/local/bin/megalinter && \
     chmod u+x /usr/local/bin/megalinter && \
     ln -sf /usr/bin/megalinter_exec.sh /usr/local/bin/megalinter_exec

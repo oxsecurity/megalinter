@@ -1,16 +1,17 @@
-import importlib.util
+import importlib
 import os
+import sys
 
 from megalinter import utilstest
 
 
-# .automation is not a package: the lock generator is loaded from its path
-def load_native_lock_script():
-    path = os.path.join(utilstest.get_root_dir(), ".automation", "native_lock.py")
-    spec = importlib.util.spec_from_file_location("native_lock_script", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+# .automation is not a package: its scripts are loaded from their path, once, as they import each other
+def load_automation_script(name):
+    folder = os.path.join(utilstest.get_root_dir(), ".automation")
+    if folder not in sys.path:
+        sys.path.append(folder)
+    return importlib.import_module(name)
 
 
-script = load_native_lock_script()
+script = load_automation_script("native_lock")
+verify_script = load_automation_script("native_lock_verify")

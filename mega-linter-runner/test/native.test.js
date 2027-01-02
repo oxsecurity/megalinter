@@ -1,4 +1,5 @@
 // cspell:ignore packagetype bdist (PyPI JSON API fields)
+// cspell:ignore PYTHONUTF
 import assert from "assert";
 import crypto from "crypto";
 import fs from "fs";
@@ -519,6 +520,52 @@ describe("mega-linter-runner native mode", () => {
       }
     });
 
+    it("starts the engine like the git hooks, in isolated mode", async () => {
+      const started = [];
+      const runner = makeRunner(async () => {}, {
+        whichFn: () => "uv",
+        platform: "linux",
+        arch: "x64",
+        spawnSyncFn: (command, args) => {
+          started.push({ command, args });
+          return { status: 3 };
+        },
+      });
+      const core = path.join(runner.home, "core", "10.3.0");
+      fs.mkdirSync(core, { recursive: true });
+      fs.writeFileSync(path.join(core, ".ok"), "");
+      const options = { native: true, release: "10.3.0", doctor: true };
+      const environment = { env: ["PYTHONUTF8=1"] };
+      assert.deepStrictEqual(await runner.run(options), { status: 3 });
+      await runner.run({ ...options, ...environment });
+      const command = runner.pythonOf(path.join(core, "venv"));
+      assert.deepStrictEqual(started, [
+        { command, args: ["-I", "-m", "megalinter.cli", "doctor"] },
+        {
+          command,
+          args: ["-I", "-X", "utf8", "-m", "megalinter.cli", "doctor"],
+        },
+      ]);
+    });
+
+    it("gives the engine a PATH without the node_modules added by npx", () => {
+      const previousPath = process.env.PATH;
+      const installed = path.join(os.tmpdir(), "bin");
+      process.env.PATH = [
+        path.join(os.tmpdir(), "node_modules", ".bin"),
+        installed,
+      ].join(path.delimiter);
+      try {
+        const env = makeRunner(async () => {}).buildEnvironment({});
+        const name = Object.keys(env).find(
+          (key) => key.toUpperCase() === "PATH",
+        );
+        assert.strictEqual(env[name], installed);
+      } finally {
+        process.env.PATH = previousPath;
+      }
+    });
+
     it("builds the native-setup command, with or without linter keys", () => {
       const runner = makeRunner(async () => {});
       assert.deepStrictEqual(
@@ -769,6 +816,16 @@ describe("mega-linter-runner native mode", () => {
     }
 
     const noopSpawn = () => ({ status: 0, stdout: "", stderr: "" });
+    const verifiedBundles = [
+      {
+        publisher: {
+          kind: "GitHub",
+          repository: "oxsecurity/megalinter",
+          workflow: "deploy-megalinter-pypi.yml",
+        },
+        attestations: [{}],
+      },
+    ];
 
     it("refuses a wheel whose sha256 differs from PyPI", async () => {
       const runner = makeRunner(
@@ -802,17 +859,7 @@ describe("mega-linter-runner native mode", () => {
 
     // Terminals, an editor and a git hook can start native mode together the first time
     it("installs a version once when several runs start together", async () => {
-      const bundles = [
-        {
-          publisher: {
-            kind: "GitHub",
-            repository: "oxsecurity/megalinter",
-            workflow: "deploy-megalinter-pypi.yml",
-          },
-          attestations: [{}],
-        },
-      ];
-      const fetchFn = fetchFor({ bundles });
+      const fetchFn = fetchFor({ bundles: verifiedBundles });
       let venvs = 0;
       const spawnSyncFn = (_command, args) => {
         if (args[0] === "venv") {
@@ -833,6 +880,51 @@ describe("mega-linter-runner native mode", () => {
       assert.strictEqual(venvs, 2);
       assert.ok(!fs.existsSync(path.join(first.home, "core-install.lock")));
     });
+
+    // The current folder is the analyzed repository
+    it("ignores the files of the current folder while it installs", async () => {
+      const calls = [];
+      const runner = makeRunner(fetchFor({ bundles: verifiedBundles }), {
+        spawnSyncFn: (command, args, options) => {
+          calls.push({ command, args, options });
+          if (args[0] === "venv") {
+            fs.mkdirSync(args[1], { recursive: true });
+          }
+          return noopSpawn();
+        },
+      });
+      await runner.ensureCore("beta", "uv");
+      const pythonCalls = calls.filter(({ command }) => command !== "uv");
+      assert.strictEqual(pythonCalls.length, 2);
+      for (const { args } of pythonCalls) {
+        assert.strictEqual(args[0], "-I");
+      }
+      for (const { args } of calls.filter(({ command }) => command === "uv")) {
+        assert.ok(args.includes("--no-config"), args.join(" "));
+      }
+      for (const { options } of calls) {
+        const names = Object.keys(options.env);
+        const name = names.find((key) => key.toUpperCase() === "PATH");
+        assert.ok(!options.env[name].includes("node_modules"));
+      }
+
+      const python = process.platform === "win32" ? "python" : "python3";
+      if (spawnSync(python, ["--version"]).status !== 0) {
+        return;
+      }
+      const repository = fs.mkdtempSync(path.join(os.tmpdir(), "ml-shadow-"));
+      fs.writeFileSync(
+        path.join(repository, "zipfile.py"),
+        'raise SystemExit("module of the repository")\n',
+      );
+      const extraction = pythonCalls.find(({ args }) => args.includes("-c"));
+      const result = spawnSync(python, extraction.args, {
+        cwd: repository,
+        encoding: "utf8",
+      });
+      assert.doesNotMatch(result.stderr, /module of the repository/);
+      assert.match(result.stderr, /BadZipFile/);
+    }).timeout(20000);
 
     it("does not wait for the lock of a stopped process", async () => {
       const runner = makeRunner(async () => {});

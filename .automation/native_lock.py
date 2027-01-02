@@ -10,6 +10,9 @@
 # (security updates skip it). The dependencies they pull (npm, pip, gem) wait for it here: a version
 # younger than the cooldown is not chosen, and a lock that can not do without it fails.
 # --accept-recent accepts the younger versions of a package, for a security fix.
+#
+# --check compares the locks with the descriptors, without network (native_lock_content.py).
+# native_lock_verify.py compares the locks changed by a pull request with their upstream.
 import argparse
 import base64
 import codecs
@@ -17,6 +20,7 @@ import datetime
 import fnmatch
 import gzip
 import hashlib
+import http.client
 import json
 import logging
 import os
@@ -30,22 +34,43 @@ import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 
 REPO_HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_HOME)
 sys.path.insert(0, os.path.join(REPO_HOME, ".automation"))
 
+from megalinter.native import download as native_download  # noqa: E402
 from megalinter.native import lock as native_lock  # noqa: E402
 from megalinter.native.catalog import load_native_specs  # noqa: E402
 from megalinter.native.context import NativeError  # noqa: E402
 from megalinter.native.download import build_opener, check_https  # noqa: E402
 from megalinter.native.resolve import (  # noqa: E402
-    NATIVE_PLATFORMS,
     platform_native_install,
     render_asset_template,
     resolve_native_install,
 )
 from megalinter.native.runtimes import load_runtime_catalog  # noqa: E402
+from native_lock_content import (  # noqa: E402
+    BUILD_ATTESTATION,
+    NUGET_VERIFICATION,
+    POWERSHELL_VERIFICATION,
+    RELEASE_ATTESTATION,
+    RELEASE_TAG_REGEX,
+    asset_for_platform,
+    binary_asset_fields,
+    gemfile_content,
+    linter_lock_problem,
+    lock_files,
+    normalized_name,
+    npm_package_json,
+    nuget_fields,
+    powershell_module_fields,
+    provenance_identity,
+    read_lock_file,
+    runtime_lock_problem,
+    runtime_provision_resolved,
+)
 from renovate_release_cooldown import read_cooldown  # noqa: E402
 
 KEYS_DIR = os.path.join(REPO_HOME, ".automation", "native-keys")
@@ -125,7 +150,24 @@ def require_tool(name):
     return found
 
 
+def with_retries(action):
+    for attempt in range(1, native_download.ATTEMPTS + 1):
+        try:
+            return action()
+        except (OSError, http.client.HTTPException) as e:
+            if (
+                not native_download.is_transient_error(e)
+                or attempt == native_download.ATTEMPTS
+            ):
+                raise
+            time.sleep(native_download.retry_delay(e, attempt))
+
+
 def download(url, folder, name=None):
+    return with_retries(lambda: download_once(url, folder, name))
+
+
+def download_once(url, folder, name):
     check_https(url)
     target = os.path.join(folder, name or os.path.basename(url.split("?")[0]) or "file")
     digest = hashlib.sha256()
@@ -141,6 +183,11 @@ def download(url, folder, name=None):
             digest.update(chunk)
             size += len(chunk)
             out.write(chunk)
+        # Reading by chunks does not report a connection closed before the end of the file: a
+        # partial file would be locked, or called altered
+        expected = response.headers.get("Content-Length")
+    if expected is not None and size != int(expected):
+        raise http.client.IncompleteRead(b"", int(expected) - size)
     return target, digest.hexdigest(), size
 
 
@@ -176,12 +223,17 @@ def file_digest(path, algorithm):
 def verify_cosign(provenance, version, target_file, folder, asset_name):
     cosign = require_tool("cosign")
     cosign_info = provenance["cosign"]
-    if cosign_info.get("identity"):
-        identity = render_asset_template(cosign_info["identity"], version)
-        command = [cosign, "verify-blob", "--certificate-identity", identity]
-    else:
-        identity = render_asset_template(cosign_info["identity_regexp"], version)
-        command = [cosign, "verify-blob", "--certificate-identity-regexp", identity]
+    identity = provenance_identity(cosign_info, version)
+    command = [
+        cosign,
+        "verify-blob",
+        (
+            "--certificate-identity"
+            if cosign_info.get("identity")
+            else "--certificate-identity-regexp"
+        ),
+        identity,
+    ]
     command += ["--certificate-oidc-issuer", cosign_info["issuer"]]
     for key, option, file_name in (
         ("bundle_url", "--bundle", "cosign.sigstore.json"),
@@ -230,7 +282,12 @@ def verify_gpg(provenance, version, target_file, folder, asset_name):
 
 SIGSTORE_RETRIES = 3
 SIGSTORE_RETRY_DELAY_SECONDS = 15
-RELEASE_TAG_REGEX = re.compile(r"/releases/download/([^/]+)/")
+# gh, cosign, or the download of the sigstore trust root (TUF) on a cold cache
+SIGSTORE_TRANSIENT_REGEX = re.compile(
+    r"Sigstore verifier|HTTP (?:429|5\d\d)|timeout|TLS handshake"
+    r"|connection (?:reset|refused)|unexpected EOF",
+    re.IGNORECASE,
+)
 
 
 def run_sigstore(command):
@@ -239,22 +296,49 @@ def run_sigstore(command):
             with SIGSTORE_LOCK:
                 return run(command)
         except NativeError as e:
-            # The sigstore trust root download (TUF) fails transiently on a cold cache
-            if "Sigstore verifier" not in str(e) or attempt == SIGSTORE_RETRIES:
+            if (
+                not SIGSTORE_TRANSIENT_REGEX.search(str(e))
+                or attempt == SIGSTORE_RETRIES
+            ):
                 raise
             time.sleep(SIGSTORE_RETRY_DELAY_SECONDS)
 
 
-# Build provenance attestation (actions/attest-build-provenance), else attestation of an
-# immutable GitHub release (gh release verify-asset): both are signed by GitHub
-def verify_github_attestation(repository, asset_file, asset_url):
-    gh = require_tool("gh")
+def has_build_attestation(repository, sha256):
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repository}/attestations/sha256:{sha256}"
+        "?predicate_type=provenance",
+        headers={"User-Agent": "megalinter-native-lock"},
+    )
+    if os.environ.get("GH_TOKEN"):
+        # Not sent to the host of a redirection
+        request.add_unredirected_header(
+            "Authorization", f"Bearer {os.environ['GH_TOKEN']}"
+        )
     try:
-        run_sigstore([gh, "attestation", "verify", asset_file, "--repo", repository])
-        return "github_attestation:" + repository
+        return bool(json.loads(read_url(request))["attestations"])
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
+
+
+# Build provenance attestation (actions/attest-build-provenance), else attestation of an
+# immutable GitHub release (gh release verify-asset): both are signed by GitHub. The second one
+# only says that the file is the one of the release, not how it was built: it is used only when
+# no build attestation exists, never when one exists and is refused
+def verify_github_attestation(provenance, asset_file, asset_url, sha256):
+    gh = require_tool("gh")
+    repository = provenance["github_attestation"]
+    command = [gh, "attestation", "verify", asset_file, "--repo", repository]
+    if provenance.get("signer_workflow"):
+        command += ["--signer-workflow", provenance["signer_workflow"]]
+    try:
+        run_sigstore(command)
+        return f"{BUILD_ATTESTATION}:{repository}"
     except NativeError as build_error:
         tag = RELEASE_TAG_REGEX.search(asset_url)
-        if tag is None:
+        if tag is None or has_build_attestation(repository, sha256):
             raise
         try:
             run_sigstore(
@@ -270,7 +354,10 @@ def verify_github_attestation(repository, asset_file, asset_url):
             )
         except NativeError as release_error:
             raise NativeError(f"{build_error}\n{release_error}") from release_error
-        return f"github_release_attestation:{repository}@{tag.group(1)}"
+        logging.warning(
+            f"{asset_url}: no build attestation, only the release attestation is verified"
+        )
+        return f"{RELEASE_ATTESTATION}:{repository}@{tag.group(1)}"
 
 
 def verify_asset(provenance, version, asset_file, asset_url, sha256, folder):
@@ -313,9 +400,7 @@ def verify_asset(provenance, version, asset_file, asset_url, sha256, folder):
         )
     if provenance.get("github_attestation"):
         verifications.append(
-            verify_github_attestation(
-                provenance["github_attestation"], asset_file, asset_url
-            )
+            verify_github_attestation(provenance, asset_file, asset_url, sha256)
         )
     if not verifications:
         raise NativeError("provenance declares no verification mechanism")
@@ -323,51 +408,45 @@ def verify_asset(provenance, version, asset_file, asset_url, sha256, folder):
 
 
 def lock_asset(asset, provenance, version, folder):
-    url = render_asset_template(asset["url"], version)
+    fields = binary_asset_fields(asset, version)
+    url = fields["url"]
     asset_folder = tempfile.mkdtemp(dir=folder)
     path, sha256, size = download(url, asset_folder)
     verification = verify_asset(provenance, version, path, url, sha256, asset_folder)
-    entry = {
-        "url": url,
-        "sha256": sha256,
-        "size": size,
-        "archive": asset.get("archive", "none"),
-        "verification": verification,
-    }
-    if asset.get("strip_components"):
-        entry["strip_components"] = asset["strip_components"]
-    if asset.get("name"):
-        entry["name"] = asset["name"]
-    return entry
+    return {**fields, "sha256": sha256, "size": size, "verification": verification}
 
 
-def assets_for_platform(effective, platform):
-    assets = effective.get("assets") or {}
-    return assets.get(platform) or assets.get("any")
-
-
-def lock_binary(key, resolved, folder, previous):
+def lock_binary(key, resolved, folder, previous, options):
     platforms = {}
     jobs = {}
     with ThreadPoolExecutor(max_workers=DOWNLOAD_WORKERS) as pool:
         for platform in resolved.get("platforms", []):
             effective = platform_native_install(resolved, platform)
-            asset = assets_for_platform(effective, platform)
+            asset = asset_for_platform(effective, platform)
             jobs[platform] = pool.submit(
                 lock_asset, asset, effective["provenance"], effective["version"], folder
             )
         for platform, job in jobs.items():
             entry = job.result()
             platforms[platform] = {"version": resolved["version"], "assets": [entry]}
-            check_immutable(key, previous, platform, entry)
+            check_previous_asset(key, previous, platform, entry, options)
+            check_not_weaker(key, previous, platform, entry, options)
     return {"platforms": platforms}
 
 
-def check_immutable(key, previous, platform, entry):
-    if not previous:
+# The previous lock can be an altered one, that is generated again: what is malformed is left out
+def previous_assets(previous, platform):
+    try:
+        assets = previous["platforms"][platform]["assets"]
+        return [asset for asset in assets if asset.keys() >= {"url", "sha256"}]
+    except (AttributeError, KeyError, TypeError):
+        return []
+
+
+def check_previous_asset(key, previous, platform, entry, options):
+    if options.accept_changes:
         return
-    old_platform = (previous.get("platforms") or {}).get(platform) or {}
-    for old_asset in old_platform.get("assets", []):
+    for old_asset in previous_assets(previous, platform):
         if old_asset["url"] == entry["url"] and old_asset["sha256"] != entry["sha256"]:
             raise NativeError(
                 f"{key} {platform}: {entry['url']} changed upstream "
@@ -375,11 +454,29 @@ def check_immutable(key, previous, platform, entry):
             )
 
 
-def parse_npm_package(package):
-    name, _, version = package.rpartition("@")
-    if name == "":
-        return package, "latest"
-    return name, version
+def has_build_verification(verification):
+    return any(item.startswith(BUILD_ATTESTATION + ":") for item in verification)
+
+
+# The other kinds of verification are written in the descriptor: changing them is a visible choice.
+# The release attestation replaces the one of the build without any change of the descriptor
+def is_weaker(verification, old_verification):
+    return has_build_verification(old_verification) and any(
+        item.startswith(RELEASE_ATTESTATION + ":") for item in verification
+    )
+
+
+def check_not_weaker(key, previous, platform, entry, options):
+    name = key.removeprefix("runtime ")
+    if name in options.accept_weaker:
+        return
+    for old_asset in previous_assets(previous, platform):
+        if is_weaker(entry["verification"], old_asset.get("verification") or []):
+            raise NativeError(
+                f"{key} {platform}: {entry['url']} has no build attestation anymore, its previous "
+                "version had one: only the attestation of the release remains. Find out why, then "
+                f"re-run with --accept-weaker {name}"
+            )
 
 
 # Platform-specific packages reachable only through optionalDependencies are optional for npm, but
@@ -427,17 +524,9 @@ def check_npm_optional_packages(package_lock):
 
 def lock_npm(key, resolved, folder, options):
     work = tempfile.mkdtemp(dir=folder)
-    dependencies = dict(parse_npm_package(package) for package in resolved["packages"])
+    package_json = npm_package_json(key, resolved["packages"])
     with open(os.path.join(work, "package.json"), "w", encoding="utf-8") as f:
-        json.dump(
-            {
-                "name": "megalinter-native-" + key.lower(),
-                "version": "0.0.0",
-                "private": True,
-                "dependencies": dependencies,
-            },
-            f,
-        )
+        json.dump(package_json, f)
     npm = require_tool("npm")
     command = [
         npm,
@@ -450,7 +539,7 @@ def lock_npm(key, resolved, folder, options):
         format_cutoff(options),
     ]
     # Exclusions need npm 11.17: an older version applies the cooldown to these packages too
-    for name in [*dependencies, *options.accept_recent]:
+    for name in [*package_json["dependencies"], *options.accept_recent]:
         command += ["--min-release-age-exclude", name]
     run_resolution(command, cwd=work)
     if options.verify_signatures:
@@ -464,8 +553,6 @@ def lock_npm(key, resolved, folder, options):
             cwd=work,
             timeout=NPM_SIGNATURES_TIMEOUT_SECONDS,
         )
-    with open(os.path.join(work, "package.json"), "r", encoding="utf-8") as f:
-        package_json = json.load(f)
     with open(os.path.join(work, "package-lock.json"), "r", encoding="utf-8") as f:
         package_lock = mark_platform_packages_optional(json.load(f))
     check_npm_optional_packages(package_lock)
@@ -555,11 +642,10 @@ def lock_gem(key, resolved, folder, options):
     work = tempfile.mkdtemp(dir=folder)
     gemfile_path = os.path.join(work, "Gemfile")
     lock_path = os.path.join(work, "Gemfile.lock")
-    gemfile = 'source "https://rubygems.org"\n'
+    gemfile = gemfile_content(resolved["packages"])
     exempted = set(options.accept_recent)
     for package in resolved["packages"]:
         name, _, version = package.partition(":")
-        gemfile += f'gem "{name}"' + (f', "{version}"' if version else "") + "\n"
         if version:
             exempted.add(name)
     bundle = require_tool("bundle")
@@ -603,6 +689,10 @@ GZIP_MAGIC = bytes([0x1F, 0x8B])
 
 
 def read_url(url):
+    return with_retries(lambda: read_url_once(url))
+
+
+def read_url_once(url):
     with build_opener().open(url, timeout=60) as response:
         return response.read()
 
@@ -622,34 +712,33 @@ def nuget_package_hash(package, version):
     return read_json_url(leaf["catalogEntry"])["packageHash"]
 
 
-def lock_dotnet_tool(key, resolved, folder):
+# One package for every platform
+def same_entry_for_platforms(key, resolved, entry, previous, options):
+    platforms = resolved.get("platforms", [])
+    for platform in platforms:
+        for asset in entry["assets"]:
+            check_previous_asset(key, previous, platform, asset, options)
+    return {"platforms": {platform: entry for platform in platforms}}
+
+
+def lock_dotnet_tool(key, resolved, folder, previous, options):
     package = resolved["packages"][0]
     version = resolved["version"]
-    lower = package.lower()
-    url = f"https://api.nuget.org/v3-flatcontainer/{lower}/{version.lower()}/{lower}.{version.lower()}.nupkg"
-    work = tempfile.mkdtemp(dir=folder)
-    path, sha256, size = download(url, work)
+    fields = nuget_fields(package, version)
+    path, sha256, size = download(fields["url"], tempfile.mkdtemp(dir=folder))
     registry_hash = base64.b64decode(nuget_package_hash(package, version)).hex()
     if file_digest(path, "sha512") != registry_hash:
         raise NativeError(
             f"{package} {version}: nupkg differs from the NuGet registry hash"
         )
-    entry = {
-        "package": package,
-        "version": version,
-        "assets": [
-            {
-                "url": url,
-                "sha256": sha256,
-                "size": size,
-                "name": f"{lower}.{version.lower()}.nupkg",
-                "verification": ["nuget_registry_sha512"],
-            }
-        ],
+    asset = {
+        **fields,
+        "sha256": sha256,
+        "size": size,
+        "verification": NUGET_VERIFICATION,
     }
-    return {
-        "platforms": {platform: entry for platform in resolved.get("platforms", [])}
-    }
+    entry = {"package": package, "version": version, "assets": [asset]}
+    return same_entry_for_platforms(key, resolved, entry, previous, options)
 
 
 def lock_go(key, resolved, folder):
@@ -679,34 +768,32 @@ def lock_go(key, resolved, folder):
     return {"common": {"packages": resolved["packages"], "sums": sums}}
 
 
-def lock_powershell_module(key, resolved, folder):
-    entries = []
+def lock_powershell_module(key, resolved, folder, previous, options):
+    assets = []
     for package in resolved["packages"]:
-        name, _, pinned = package.partition("@")
-        version = pinned or resolved["version"]
-        url = f"https://www.powershellgallery.com/api/v2/package/{name}/{version}"
-        work = tempfile.mkdtemp(dir=folder)
-        path, sha256, size = download(url, work, f"{name}.{version}.nupkg")
-        entries.append(
+        fields = powershell_module_fields(package, resolved.get("version"))
+        _, sha256, size = download(
+            fields["url"],
+            tempfile.mkdtemp(dir=folder),
+            f"{fields['module']}.{fields['module_version']}.nupkg",
+        )
+        assets.append(
             {
-                "url": url,
+                **fields,
                 "sha256": sha256,
                 "size": size,
-                "module": name,
-                "module_version": version,
-                "verification": ["powershell_gallery_pinned_on_first_download"],
+                "verification": POWERSHELL_VERIFICATION,
             }
         )
-    entry = {"assets": entries}
-    return {
-        "platforms": {platform: entry for platform in resolved.get("platforms", [])}
-    }
+    return same_entry_for_platforms(
+        key, resolved, {"assets": assets}, previous, options
+    )
 
 
 LOCKERS = {
-    "binary": lambda key, resolved, folder, previous, options: lock_binary(
-        key, resolved, folder, previous
-    ),
+    "binary": lock_binary,
+    "dotnet_tool": lock_dotnet_tool,
+    "powershell_module": lock_powershell_module,
     "npm": lambda key, resolved, folder, previous, options: lock_npm(
         key, resolved, folder, options
     ),
@@ -716,13 +803,7 @@ LOCKERS = {
     "gem": lambda key, resolved, folder, previous, options: lock_gem(
         key, resolved, folder, options
     ),
-    "dotnet_tool": lambda key, resolved, folder, previous, options: lock_dotnet_tool(
-        key, resolved, folder
-    ),
     "go": lambda key, resolved, folder, previous, options: lock_go(
-        key, resolved, folder
-    ),
-    "powershell_module": lambda key, resolved, folder, previous, options: lock_powershell_module(
         key, resolved, folder
     ),
     "runtime_provided": lambda key, resolved, folder, previous, options: {},
@@ -734,6 +815,19 @@ def read_previous(key):
         return native_lock.load_lock(key)
     except NativeError:
         return None
+    except (AttributeError, ValueError) as e:
+        logging.warning(f"{key}: regenerating a malformed lock: {e}")
+        return None
+
+
+def read_previous_runtime(name, path):
+    try:
+        return read_lock_file(path)
+    except FileNotFoundError:
+        return {}
+    except ValueError as e:
+        logging.warning(f"runtime {name}: regenerating a malformed lock: {e}")
+        return {}
 
 
 PIP_LOCKED_NAME_REGEX = re.compile(r"^([^\s=\[]+)[^\s=]*==", re.MULTILINE)
@@ -759,11 +853,6 @@ def contains_accepted_package(lock, options):
     )
 
 
-# PyPI does not distinguish PyYAML from pyyaml, nor typing_extensions from typing-extensions
-def normalized_name(name):
-    return re.sub(r"[-_.]+", "-", name).lower()
-
-
 def lock_linter(spec, options, folder):
     if spec.linter.get("disabled") is True:
         return "skipped (disabled linter)"
@@ -778,34 +867,33 @@ def lock_linter(spec, options, folder):
         and not options.force
         and not contains_accepted_package(previous, options)
     ):
-        return "unchanged"
-    if options.accept_changes:
-        previous = None
+        problem = linter_lock_problem(spec.key, resolved, generator, previous)
+        if problem is None:
+            return "unchanged"
+        logging.warning(f"{spec.key}: regenerating an altered lock: {problem}")
     method = resolved["method"]
     if method not in LOCKERS:
         raise NativeError(f"{spec.key}: no lock generator for method {method}")
     content = LOCKERS[method](spec.key, resolved, folder, previous, options)
-    native_lock.write_lock(
-        spec.key,
-        {
-            "linter": spec.key,
-            "method": method,
-            "spec_hash": spec_hash,
-            "generator": generator,
-            **content,
-        },
-    )
+    lock = {
+        "linter": spec.key,
+        "method": method,
+        "spec_hash": spec_hash,
+        "generator": generator,
+        **content,
+    }
+    problem = linter_lock_problem(spec.key, resolved, generator, with_lock_header(lock))
+    if problem:
+        raise NativeError(f"{spec.key}: the generated lock is refused: {problem}")
+    native_lock.write_lock(spec.key, lock)
     return "locked"
 
 
-def runtime_provision_resolved(definition):
-    provision = definition["provision"]
-    platforms = [p for p in NATIVE_PLATFORMS if p in (provision.get("assets") or {})]
+def with_lock_header(lock):
     return {
-        "version": provision["version"],
-        "assets": provision["assets"],
-        "provenance": provision.get("provenance") or {},
-        "platforms": platforms,
+        "@generated": native_lock.LOCK_HEADER,
+        "format": native_lock.LOCK_FORMAT_VERSION,
+        **lock,
     }
 
 
@@ -816,27 +904,33 @@ def lock_runtime(name, definition, options, folder):
     resolved = runtime_provision_resolved(definition)
     path = native_lock.runtime_lock_path(name)
     spec_hash = native_lock.compute_spec_hash(resolved)
-    if os.path.isfile(path) and not options.force:
-        with open(path, "r", encoding="utf-8") as f:
-            if json.load(f).get("spec_hash") == spec_hash:
-                return "unchanged"
+    previous = read_previous_runtime(name, path)
+    problem = None
+    if previous.get("spec_hash") == spec_hash:
+        problem = runtime_lock_problem(name, resolved, previous)
+        if problem:
+            logging.warning(f"runtime {name}: regenerating an altered lock: {problem}")
+        elif not options.force:
+            return "unchanged"
     try:
-        content = lock_binary("runtime " + name, resolved, folder, None)
+        content = lock_binary("runtime " + name, resolved, folder, previous, options)
     except urllib.error.HTTPError as e:
         if e.code != 404 or not provision.get("archives_url"):
             raise
-        check_archived_runtime(name, provision["archives_url"], path, spec_hash, folder)
+        if problem:
+            raise NativeError(
+                f"the lock is altered ({problem}), and can not be generated again: this version of "
+                f"{name} is superseded upstream. Restore the lock from the git history, or update "
+                "the version"
+            ) from e
+        check_archived_runtime(
+            name, provision["archives_url"], previous, spec_hash, folder
+        )
         return "unchanged (superseded upstream, verified in the archives)"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(
-            {
-                "@generated": native_lock.LOCK_HEADER,
-                "format": native_lock.LOCK_FORMAT_VERSION,
-                "runtime": name,
-                "spec_hash": spec_hash,
-                **content,
-            },
+            with_lock_header({"runtime": name, "spec_hash": spec_hash, **content}),
             f,
             indent=2,
             sort_keys=True,
@@ -847,11 +941,7 @@ def lock_runtime(name, definition, options, folder):
 
 # The vendor moves a superseded build to its archives, and removes it from its checksums file: the
 # archived file is compared with the sha256 locked when the provenance could still be verified
-def check_archived_runtime(name, archives_url, path, spec_hash, folder):
-    previous = {}
-    if os.path.isfile(path):
-        with open(path, "r", encoding="utf-8") as f:
-            previous = json.load(f)
+def check_archived_runtime(name, archives_url, previous, spec_hash, folder):
     if previous.get("spec_hash") != spec_hash:
         raise NativeError(
             f"this version of {name} is superseded upstream: its provenance can not be verified "
@@ -869,36 +959,103 @@ def check_archived_runtime(name, archives_url, path, spec_hash, folder):
                 )
 
 
+class LockCheck:
+    def __init__(self):
+        # Without lock, or whose lock is the one of another version of the descriptor
+        self.stale = []
+        # Lock up to date with its descriptor, with another content than the generated one
+        self.invalid = {}
+        # Files of a removed or renamed linter: the generator does not delete them
+        self.unknown = []
+
+    def add(self, name, path, resolved, find_lock_problem):
+        try:
+            lock = read_lock_file(path)
+        except FileNotFoundError:
+            self.stale.append(name)
+            return
+        except ValueError as e:
+            self.invalid[name] = f"malformed lock ({e})"
+            return
+        if lock.get("spec_hash") != native_lock.compute_spec_hash(resolved):
+            self.stale.append(name)
+            return
+        problem = find_lock_problem(lock)
+        if problem:
+            self.invalid[name] = problem
+
+
 def check_locks(specs):
-    stale = []
+    check = LockCheck()
     for spec in specs:
         if spec.linter.get("disabled") is True:
             continue
-        previous = read_previous(spec.key)
         resolved = resolve_native_install(spec)
-        if previous is None or previous.get(
-            "spec_hash"
-        ) != native_lock.compute_spec_hash(resolved):
-            stale.append(spec.key)
-    return stale
-
-
-def check_runtime_locks():
-    stale = []
-    for name, definition in load_runtime_catalog().items():
-        if not (definition.get("provision") or {}).get("assets"):
-            continue
-        path = native_lock.runtime_lock_path(name)
-        spec_hash = native_lock.compute_spec_hash(
-            runtime_provision_resolved(definition)
+        generator = GENERATOR_VERSIONS.get(resolved["method"], 1)
+        check.add(
+            spec.key,
+            native_lock.lock_path(spec.key),
+            resolved,
+            partial(linter_lock_problem, spec.key, resolved, generator),
         )
-        if not os.path.isfile(path):
-            stale.append(f"runtime {name}")
-            continue
-        with open(path, "r", encoding="utf-8") as f:
-            if json.load(f).get("spec_hash") != spec_hash:
-                stale.append(f"runtime {name}")
-    return stale
+    return check
+
+
+def runtimes_to_lock():
+    return {
+        name: runtime_provision_resolved(definition)
+        for name, definition in load_runtime_catalog().items()
+        if (definition.get("provision") or {}).get("assets")
+    }
+
+
+def check_runtime_locks(check):
+    for name, resolved in runtimes_to_lock().items():
+        check.add(
+            f"runtime {name}",
+            native_lock.runtime_lock_path(name),
+            resolved,
+            partial(runtime_lock_problem, name, resolved),
+        )
+
+
+# A file that no linter uses yet would be used by the one that later takes its name
+def check_unknown_lock_files(specs, check):
+    known = {f"{spec.key}.json" for spec in specs}
+    known |= {f"runtimes/{name}.json" for name in runtimes_to_lock()}
+    for file in sorted(lock_files(native_lock.locks_dir()) - known):
+        check.unknown.append(file)
+
+
+# Another code than the one of a crash: pull requests only get a warning for a stale lock
+STALE_EXIT_CODE = 3
+
+
+def run_check(specs, all_locks):
+    check = check_locks(specs)
+    # The runtime locks ship in the PyPI package too: check them unless linters were selected
+    if all_locks:
+        check_runtime_locks(check)
+        check_unknown_lock_files(specs, check)
+    for key in check.stale:
+        logging.error(f"{key}: native lock missing or stale")
+    for key, problem in check.invalid.items():
+        logging.error(
+            f"{key}: native lock altered: {problem}. Locks are never edited by hand: run the "
+            '"Native locks" workflow, or python .automation/native_lock.py --runtimes'
+        )
+    for file in check.unknown:
+        logging.error(
+            f"{file}: native lock altered: no linter nor runtime of the descriptors uses this lock. "
+            "Delete this file, or add the missing linter to the descriptors"
+        )
+    if check.invalid or check.unknown:
+        return 1
+    return STALE_EXIT_CODE if check.stale else 0
+
+
+def split_names(value):
+    return re.findall(r"[^\s,]+", value)
 
 
 def main(argv=None):
@@ -907,7 +1064,10 @@ def main(argv=None):
         "only", nargs="*", help="Linter keys or descriptor ids (default: all)"
     )
     parser.add_argument(
-        "--check", action="store_true", help="Only report missing or stale locks"
+        "--check",
+        action="store_true",
+        help="Only report the missing or stale locks (exit code 3), and the ones whose content is "
+        "not the one of the descriptors (exit code 1)",
     )
     parser.add_argument(
         "--force",
@@ -920,9 +1080,17 @@ def main(argv=None):
         help="Accept upstream changes of an already locked version",
     )
     parser.add_argument(
+        "--accept-weaker",
+        metavar="LINTERS",
+        type=split_names,
+        default=[],
+        help="Accept that the new version of these linters or runtimes has no build attestation "
+        "anymore. Names separated by commas or spaces",
+    )
+    parser.add_argument(
         "--accept-recent",
         metavar="PACKAGES",
-        type=lambda value: re.findall(r"[^\s,]+", value),
+        type=split_names,
         default=[],
         help="Accept the versions of these packages younger than the release cooldown (security "
         "fix), and regenerate the locks that contain them. Names separated by commas or spaces, "
@@ -942,13 +1110,7 @@ def main(argv=None):
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     specs = load_native_specs(only=set(options.only) or None)
     if options.check:
-        stale = check_locks(specs)
-        # The runtime locks ship in the PyPI package too: check them unless linters were selected
-        if not options.only:
-            stale += check_runtime_locks()
-        for key in stale:
-            logging.error(f"{key}: native lock missing or stale")
-        return 1 if stale else 0
+        return run_check(specs, all_locks=not options.only)
     options.cooldown_cutoff = datetime.datetime.now(datetime.UTC) - read_cooldown()
     failures = []
     folder = tempfile.mkdtemp(prefix="native-lock-")

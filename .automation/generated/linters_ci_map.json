@@ -1,4 +1,9 @@
 {
+  "activation_variables": {
+    "salesforce_code_analyzer_apexguru": [
+      "SFDX_AUTH_URL"
+    ]
+  },
   "class_files": {
     "megalinter/linters/ArmLinter.py": [
       "arm_arm_ttk"

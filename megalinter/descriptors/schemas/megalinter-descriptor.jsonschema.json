@@ -265,6 +265,11 @@
         },
         "provenance": {
           "additionalProperties": false,
+          "dependencies": {
+            "signer_workflow": [
+              "github_attestation"
+            ]
+          },
           "properties": {
             "checksums_format": {
               "default": "sha256sum",
@@ -339,6 +344,11 @@
                 "signature_url"
               ],
               "type": "object"
+            },
+            "signer_workflow": {
+              "description": "Workflow that must have signed the build attestation (owner/repo/.github/workflows/file.yml), read in the attestations of the releases. Without it, any workflow of github_attestation is accepted",
+              "pattern": "^[\\w.-]+/[\\w.-]+/\\.github/workflows/[\\w.-]+\\.ya?ml$",
+              "type": "string"
             },
             "unverified": {
               "description": "Justification, reviewed in the pull request",

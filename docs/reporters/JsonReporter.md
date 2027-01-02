@@ -22,6 +22,10 @@ Activate the reporter (`JSON_REPORTER: true`) to generate JSON report file
 | JSON_REPORTER_OUTPUT_DETAIL | "simple" or "detailed"                | simple                  |
 | JSON_REPORTER_FILE_NAME     | File name for JSON report output file | mega-linter-report.json |
 
+With `detailed`, or with `LOG_LEVEL: DEBUG`, the report also contains the configuration and the state of every linter, to investigate a problem. It is much larger.
+
+The report never contains the environment variables of the linters, nor the URLs and keys of the other reporters. In the detailed report, the values of the [secured variables](../config-variables-security.md#logs-and-reports) are replaced by `HIDDEN_BY_MEGALINTER`. A secret written directly in an argument of a linter is not known by MegaLinter, and stays visible: use a variable instead.
+
 ## Content for tools and coding agents
 
 The report is read by tools and coding agents, so the fields they need are available without parsing the logs:

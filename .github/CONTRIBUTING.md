@@ -308,7 +308,6 @@ docker run \
   --env OUTPUT_DETAIL=detailed \
   --env TEST_KEYWORDS="${TEST_KEYWORDS}" \
   --env MEGALINTER_VOLUME_ROOT="." \
-  --volume "/var/run/docker.sock:/var/run/docker.sock:rw" \
   --volume "$(pwd):/tmp/lint" \
   $LINTER
 ```

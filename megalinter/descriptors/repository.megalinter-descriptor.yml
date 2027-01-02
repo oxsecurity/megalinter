@@ -1812,6 +1812,7 @@ linters:
             kingfisher: kingfisher.exe
       provenance:
         github_attestation: mongodb/kingfisher
+        signer_workflow: mongodb/kingfisher/.github/workflows/release.yml
     supported_platforms:
       platform:
         - linux/amd64

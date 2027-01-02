@@ -10,6 +10,16 @@ import re
 from megalinter import config, utils
 from megalinter.ci_providers.CiProvider import CiProvider
 
+# Commands changing the job have a hyphen in their name (set-output, add-mask, stop-commands...),
+# except echo. The other ones are error, warning, notice, debug, group and endgroup
+LOG_COMMAND_REGEX = re.compile(r"::(?=[a-z]+-|echo[ :])", re.IGNORECASE)
+# Read by the runner only at the start of a line, possibly after spaces
+LINE_LOG_COMMAND_REGEX = re.compile(
+    r"((?:^|[\r\n])[^\S\r\n]*+)::(?=[a-z]+-|echo[ :])", re.IGNORECASE
+)
+# Previous syntax, still read by the runner anywhere in a line
+LEGACY_LOG_COMMAND_REGEX = re.compile(r"##\[(?=[a-z]+-|echo[ \]])", re.IGNORECASE)
+
 
 class CiProviderGithubActions(CiProvider):
     name = "GitHub Actions"
@@ -123,6 +133,13 @@ class CiProviderGithubActions(CiProvider):
 
     def log_section_end(self, section_key: str) -> str:
         return "::endgroup::"
+
+    def neutralize_log_commands(self, text: str) -> str:
+        if "::" in text and LOG_COMMAND_REGEX.search(text):
+            text = LINE_LOG_COMMAND_REGEX.sub(r"\1\\::", text)
+        if "##[" in text:
+            text = LEGACY_LOG_COMMAND_REGEX.sub(r"##\\[", text)
+        return text
 
     def set_output(self, name: str, value) -> bool:
         github_output = config.get(self.request_id, "GITHUB_OUTPUT", "")

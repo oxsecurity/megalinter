@@ -16,7 +16,11 @@ DEFAULT_LABEL_REGEX = r"^(?:jira[:/])?([A-Za-z][A-Za-z0-9_]+-\d+)$"
 MAX_MARKDOWN_CHARS = 30000
 
 PLACEHOLDER = "\x00{}\x00"
-FENCE_REGEX = re.compile(r"^\s*```")
+FENCE_REGEX = re.compile(r"^\s*(`{3,})([^`]*)$")
+CODE_MACRO_REGEX = re.compile(r"\{(?=code[:}])", re.IGNORECASE)
+# Mentions, attachments and links with a label, and images
+WIKI_LINK_REGEX = re.compile(r"\[(?=[~^]|[^\]]*(?:\||$))")
+WIKI_IMAGE_REGEX = re.compile(r"!(?=[^\s!][^!]*!)")
 HEADING_REGEX = re.compile(r"^(#{1,6})\s+(.*)$")
 TABLE_ROW_REGEX = re.compile(r"^\s*\|(.*)\|\s*$")
 TABLE_SEPARATOR_REGEX = re.compile(r"^[\s|:-]+$")
@@ -25,8 +29,28 @@ NUMBERED_REGEX = re.compile(r"^(\s*)\d+[.)]\s+(.*)$")
 HR_REGEX = re.compile(r"^\s*([-*_])(\s*\1){2,}\s*$")
 
 
-def escape_braces(text):
-    return text.replace("{", "\\{").replace("}", "\\}")
+# Written by sanitize_untrusted_markdown: Jira has its own escapes
+ENTITIES = {
+    "&#8203;": "",
+    "&#47;": "/",
+    "&#93;": "]",
+    "&#96;": "`",
+    "&#126;": "~",
+    "&lt;": "<",
+}
+
+
+# Braces start Jira macros
+def escape_wiki_markup(text):
+    text = text.replace("{", "\\{").replace("}", "\\}")
+    text = WIKI_LINK_REGEX.sub(r"\\[", text)
+    return WIKI_IMAGE_REGEX.sub(r"\\!", text)
+
+
+def decode_entities(text):
+    for entity, character in ENTITIES.items():
+        text = text.replace(entity, character)
+    return text
 
 
 # Converts the inline markdown subset produced by MegaLinter reports to Jira wiki markup
@@ -40,7 +64,9 @@ def convert_inline(text):
     text = re.sub(r"<!--.*?-->", "", text)
     text = re.sub(r"<br\s*/?>", " ", text)
     text = re.sub(
-        r"`([^`]+)`", lambda m: protect("{{" + escape_braces(m.group(1)) + "}}"), text
+        r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)",
+        lambda m: protect("{{" + escape_wiki_markup(m.group(2)) + "}}"),
+        text,
     )
     text = re.sub(
         r"!\[[^\]]*\]\(([^)\s]+)[^)]*\)", lambda m: protect(f"!{m.group(1)}!"), text
@@ -51,10 +77,11 @@ def convert_inline(text):
         text,
     )
     text = re.sub(r"</?[A-Za-z][^>]*>", "", text)
+    # Before the emphasis, so that its text is escaped too. The entities are decoded first,
+    # as they can hide a mention
+    text = escape_wiki_markup(decode_entities(text))
     text = re.sub(r"(\*\*|__)(.+?)\1", lambda m: protect(f"*{m.group(2)}*"), text)
     text = re.sub(r"~~(.+?)~~", lambda m: protect(f"-{m.group(1)}-"), text)
-    # Braces start Jira macros
-    text = escape_braces(text)
     # Restore, innermost last: placeholders may be nested in bold
     for _ in range(3):
         text = re.sub("\x00(\\d+)\x00", lambda m: protected[int(m.group(1))], text)
@@ -71,15 +98,24 @@ def convert_table_row(line, is_header):
 # Converts the markdown built by build_markdown_summary to Jira wiki markup
 def markdown_to_jira(markdown):
     output = []
-    in_code = False
+    fence = None
     in_table = False
     for line in markdown.splitlines():
-        if FENCE_REGEX.match(line):
+        fence_match = FENCE_REGEX.match(line)
+        if fence is None and fence_match:
             output.append("{code}")
-            in_code = not in_code
+            fence = fence_match.group(1)
             continue
-        if in_code:
-            output.append(line)
+        if fence is not None:
+            if (
+                fence_match
+                and len(fence_match.group(1)) >= len(fence)
+                and not fence_match.group(2).strip()
+            ):
+                output.append("{code}")
+                fence = None
+            else:
+                output.append(CODE_MACRO_REGEX.sub("{ ", line))
             continue
         table_match = TABLE_ROW_REGEX.match(line)
         if table_match:
@@ -108,7 +144,7 @@ def markdown_to_jira(markdown):
             output.append("bq. " + convert_inline(line.lstrip("> ")))
         else:
             output.append(convert_inline(line))
-    if in_code:
+    if fence is not None:
         output.append("{code}")
     return "\n".join(output)
 

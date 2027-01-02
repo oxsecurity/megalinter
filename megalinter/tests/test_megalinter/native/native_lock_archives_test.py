@@ -11,7 +11,7 @@ from megalinter.tests.test_megalinter.native.native_lock_script import script
 
 RELEASES = "https://vendor.example/releases"
 NAME = "tool-1.0.0.zip"
-LOCKED_SHA256 = "a" * 64
+LOCKED_SHA256 = "ab12" * 16
 
 
 class ArchivedRuntimeTest(unittest.TestCase):
@@ -32,10 +32,20 @@ class ArchivedRuntimeTest(unittest.TestCase):
             "provenance": {"checksums_url": RELEASES + "/sha256sum.txt"},
         }
 
-    def write_lock(self):
+    def write_lock(self, **altered):
         resolved = script.runtime_provision_resolved({"provision": self.provision})
-        asset = {"url": f"{RELEASES}/{NAME}", "sha256": LOCKED_SHA256}
+        asset = {
+            "url": f"{RELEASES}/{NAME}",
+            "archive": "zip",
+            "sha256": LOCKED_SHA256,
+            "size": 1,
+            "verification": ["checksums_url"],
+            **altered,
+        }
         content = {
+            "@generated": script.native_lock.LOCK_HEADER,
+            "format": script.native_lock.LOCK_FORMAT_VERSION,
+            "runtime": "tool",
             "spec_hash": script.native_lock.compute_spec_hash(resolved),
             "platforms": {"windows/amd64": {"version": "1.0.0", "assets": [asset]}},
         }
@@ -61,7 +71,7 @@ class ArchivedRuntimeTest(unittest.TestCase):
             return script.lock_runtime(
                 "tool",
                 {"provision": self.provision},
-                argparse.Namespace(force=True),
+                argparse.Namespace(force=True, accept_changes=False, accept_weaker=[]),
                 self.folder,
             )
 
@@ -78,6 +88,17 @@ class ArchivedRuntimeTest(unittest.TestCase):
         self.write_lock()
         with self.assertRaisesRegex(NativeError, "differs from the locked build"):
             self.lock(archived_sha256="b" * 64)
+
+    def test_altered_lock_is_not_kept(self):
+        self.write_lock(verification=["gpg:tool"])
+        with self.assertRaisesRegex(NativeError, "the lock is altered"):
+            self.lock()
+
+    def test_malformed_lock_is_not_kept(self):
+        with open(self.lock_path, "w", encoding="utf-8") as f:
+            f.write("{")
+        with self.assertRaisesRegex(NativeError, "provenance can not be verified"):
+            self.lock()
 
     def test_superseded_build_never_locked_is_refused(self):
         with self.assertRaisesRegex(NativeError, "provenance can not be verified"):

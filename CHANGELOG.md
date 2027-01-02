@@ -21,6 +21,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
   - **Error counts are now real**: many linters showed **1 error** whatever they had found ([#10143](https://github.com/oxsecurity/megalinter/issues/10143))
     - A **`<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`** of 2 or more **can now fail**: set it to the number of errors displayed, plus one
+    - **zizmor** no longer counts the findings that you ignored
     - A linter that passed still passes
   - **Remote configuration only reaches public addresses** (`EXTENDS`, `PLUGINS`, `LINTER_RULES_PATH`): for an internal server, set **`REMOTE_CONFIG_ALLOW_PRIVATE_HOSTS=true`** in the environment of the job, see [Remote configuration fetches](https://megalinter.io/latest/config-variables-security/#remote-configuration-fetches)
   - **Relative `EXTENDS` in a remote configuration** now resolves against its URL, no longer against your workspace ([#2371](https://github.com/oxsecurity/megalinter/issues/2371))
@@ -154,6 +155,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - MegaLinter **no longer waits up to one hour** to post its comment when the **GitHub API rate limit** is reached: it shows a warning and ends
     - GitLab posts on the right merge request, including from forks ([#10144](https://github.com/oxsecurity/megalinter/issues/10144))
     - Bitbucket reports a refused comment and no longer duplicates it
+    - The **output of a linter always stays in its code block**, even when it contains a line of backticks. In the suggestions of the **LLM Advisor**, HTML and images are displayed as text, links show their address, and nobody is mentioned
+    - On GitHub Actions and Azure Pipelines, a line displayed by a linter can no longer **set variables, outputs or the result of the job**. [Error and warning annotations](https://megalinter.io/beta/reporters/ConsoleReporter/#commands-of-the-ci-platform) still work
   - **E-mail reporter** uses `EMAIL_REPORTER_SENDER` as the sender of the message
   - **SARIF and JSON reports**
     - No more rejection by GitHub code scanning when a linter fails without findings
@@ -162,7 +165,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - No more `falling back to raw SARIF` warnings ([#9826](https://github.com/oxsecurity/megalinter/issues/9826))
   - **Security**
     - More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with `<LINTER_KEY>_UNSECURED_ENV_VARIABLES`
+      - Also **names in lowercase** (`npm_token`), passphrases, credentials, any other `..._KEY` that is not public, URLs with a password and private keys, see [Default secured variables](https://megalinter.io/latest/config-variables-security/#default-secured-variables). Linters still receive the credentials of your **proxies** and **package indexes**
+      - `SECURED_ENV_VARIABLES` is now compared without case
+      - The errors of reporters and of remote configurations (`MEGALINTER_CONFIG`, `EXTENDS`) show URLs **without their credentials**
+    - The **JSON report** no longer contains the URLs and keys of your reporters, nor the environment variables of the linters with `JSON_REPORTER_OUTPUT_DETAIL: detailed` or `LOG_LEVEL: DEBUG`. If you published such reports, renew these keys
     - Secrets are no longer sent to the **LLM Advisor** provider through formatter outputs or command lines ([#10156](https://github.com/oxsecurity/megalinter/issues/10156))
+    - **Docker: linters can no longer read the original secrets in the process of MegaLinter**. Some setups still expose them, such as a mounted Docker socket (always the case with **GitHub Actions**): see the [limits](https://megalinter.io/beta/config-variables-security/#environment-of-the-megalinter-process)
+    - **Docker: a Python file of your repository no longer replaces a module of MegaLinter** (ex: a `yaml.py` at the root). MegaLinter itself now ignores the `PYTHON*` variables, such as `PYTHONPATH`: the linters still receive them
     - Hiding private keys no longer removes the results located between them ([#10107](https://github.com/oxsecurity/megalinter/issues/10107))
     - **Native mode: the files of the repository no longer change how a linter is installed** (`nuget.config`, `global.json`, Python modules...). .NET linters are installed only from the package verified by MegaLinter
     - **Native mode: a plugin is only known by the run that loads it**, no longer by every repository of your machine ([#10233](https://github.com/oxsecurity/megalinter/issues/10233))
@@ -262,9 +271,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     | Start of the runner                             | 1.40 s | 0.15 s |  -89% |
 
   - **Fixes**
+    - `--custom-flavor-setup` links **every linter** of the generated README to its documentation page ([#10362](https://github.com/oxsecurity/megalinter/issues/10362))
     - The exit code is now 1 when the container engine can not start with `--nodockerpull`: CI jobs passed without checking anything
     - `--no-remove-container` keeps the container ([#10146](https://github.com/oxsecurity/megalinter/issues/10146))
     - `--path` refuses a missing folder, and wrong options show a message instead of a stack trace
+    - **Security**: the runner no longer takes programs (container engine, uv, git) from the **current folder** or its `node_modules`, nor Python modules from the analyzed repository
     - `--install` shows a working link to the instructions when you choose another CI, as do the **flavor pages** for GitHub Actions ([#10247](https://github.com/oxsecurity/megalinter/issues/10247))
     - `--upload-dashboards` no longer reports success when the service refuses them ([#10150](https://github.com/oxsecurity/megalinter/issues/10150))
     - Behind HTTPS inspection, the error now tells which variables to set ([#9761](https://github.com/oxsecurity/megalinter/issues/9761))
@@ -307,6 +318,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - CI
 
   - **No Docker image is published without a manual approval**: the alpha jobs and the final tag of the custom flavor builder had none
+  - **The images and the vulnerability scanner run with a read-only token** in the beta, alpha and release workflows, in jobs separate from the ones that publish, and no test container receives the Docker socket any more
+  - **Coverage and documentation workflows** no longer run a remote script nor install `mike` from a movable tag, and the disabled Docker Hub mirror accepts only MegaLinter images
   - **Release deployments** start when the GitHub release is published, also when it was first saved as a draft: they did not start in that case
   - **mega-linter-runner uses npm staged publishing**: a version is public only once a maintainer approves it on npm with 2FA
   - Remove the **`/build` and `/help` pull request commands** and their workflows, as `/build` ran the code of the pull request with a token that can write to the repository ([#10252](https://github.com/oxsecurity/megalinter/issues/10252)). Run `make megalinter-build` locally instead
@@ -339,6 +352,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - **PyPI wheel** built with pinned and hash-checked build tools only, and compared with the commit before it is published
   - **Native locks** apply the same 14-day cooldown to the npm, pip and gem dependencies of the linters (`accept_recent` to take a security fix earlier)
   - **Native locks** can be regenerated with `force` once the vendor has moved a locked runtime to its archives (PHP on Windows)
+  - **Native locks** are verified in pull requests: their whole content is compared with the descriptors, and the changed entries with their upstream (download, hash, provenance, registries). An asset losing its build attestation is refused, unless `accept_weaker` is set
   - **Auto-Update Linters** also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly
   - Pull requests changing `plugins.yml` fail on an unreachable or invalid plugin descriptor
   - MegaLinter's own workflows pass **zizmor 1.33.1**
