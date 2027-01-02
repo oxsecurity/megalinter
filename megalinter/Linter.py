@@ -1873,6 +1873,8 @@ class Linter:
             return_code = 999
             return_stdout = f"Fatal error while calling {self.linter_name}: {str(err)}"
         except OSError as err:
+            # Nothing was linted: this is not one of the errors that the user accepted
+            self.disable_errors_if_less_than = None
             return_code = 99
             return_stdout = (
                 f"Fatal error while calling {self.linter_name}: "

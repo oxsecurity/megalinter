@@ -30,12 +30,15 @@ class BlockedProgramTest(NativeHomeTestCase):
         linter.linter_version_cache = None
         linter.hidden_token_variables = []
         linter.can_run_repository_code = None
+        linter.disable_errors_if_less_than = 5
         linter.native_toolchain = Toolchain(
             [self.home], install_dir=self.home, version="1.2.3"
         )
         linter.build_version_command = lambda: [self.program, "--version"]
         return_code, output = linter.execute_lint_command([self.program])
         self.assertNotEqual(return_code, 0)
+        # The accepted errors must not hide a linter that did not run
+        self.assertIsNone(linter.disable_errors_if_less_than)
         self.assertEqual(linter.get_linter_version(), "1.2.3")
         return output
 
