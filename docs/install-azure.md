@@ -24,7 +24,7 @@ Add the following to an `azure-pipelines.yaml` file within your code repository:
       - checkout: self
 
       # Pull MegaLinter docker image
-      - script: docker pull ghcr.io/oxsecurity/megalinter:v10
+      - script: docker pull ghcr.io/oxsecurity/megalinter:v11
         displayName: Pull MegaLinter
 
       # Run MegaLinter
@@ -33,7 +33,7 @@ Add the following to an `azure-pipelines.yaml` file within your code repository:
             --env-file <(env | grep -e SYSTEM_ -e BUILD_ -e TF_ -e AGENT_) \
             -e SYSTEM_ACCESSTOKEN=$(System.AccessToken) \
             -e GIT_AUTHORIZATION_BEARER=$(System.AccessToken) \
-            ghcr.io/oxsecurity/megalinter:v10
+            ghcr.io/oxsecurity/megalinter:v11
         displayName: Run MegaLinter
 
       # Upload MegaLinter reports
@@ -66,7 +66,7 @@ steps:
     displayName: Checkout Triggering Repository
 
   # Pull MegaLinter docker image
-  - script: docker pull ghcr.io/oxsecurity/megalinter:v10
+  - script: docker pull ghcr.io/oxsecurity/megalinter:v11
     displayName: Pull MegaLinter
 
   # Run MegaLinter
@@ -75,7 +75,7 @@ steps:
         --env-file <(env | grep -e SYSTEM_ -e BUILD_ -e TF_ -e AGENT_) \
         -e SYSTEM_ACCESSTOKEN=$(System.AccessToken) \
         -e GIT_AUTHORIZATION_BEARER=$(System.AccessToken) \
-        ghcr.io/oxsecurity/megalinter:v10
+        ghcr.io/oxsecurity/megalinter:v11
     displayName: Run MegaLinter
 
   # Upload MegaLinter reports

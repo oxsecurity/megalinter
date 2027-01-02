@@ -1,9 +1,9 @@
 import glob
 import logging
 import os
+import re
 import shutil
 import tempfile
-import zipfile
 from typing import List
 
 import git
@@ -19,11 +19,22 @@ from megalinter.run import enable_crash_diagnostics
 from pygments import lexers
 from server.errors import MegalinterServerException
 from server.types import AnalysisRequestInput, AnalysisStatus
-from server.uploads import get_upload_dir, remove_git_repositories
+from server.uploads import (
+    DEFAULT_LIFETIME_SECONDS,
+    UploadRefused,
+    extract_archive,
+    keep_upload_after_analysis,
+    remove_expired_folders,
+    remove_folder,
+    remove_git_repositories,
+    take_upload,
+)
 
 logger = logging.getLogger(__name__)
 
 BARE_REPOSITORY_SETTING = "safe.bareRepository"
+WORK_FOLDER_PREFIX = "ct-megalinter-x"
+WORK_FOLDER_REGEX = re.compile(WORK_FOLDER_PREFIX + r"[a-z0-9_]{8}")
 
 
 def processAnalysisRequest(
@@ -35,12 +46,21 @@ def processAnalysisRequest(
     # crash diagnostics and thread stack size before any linters pool is created
     enable_crash_diagnostics()
     restrict_git_discovery()
-    analysis = MegaLinterAnalysis()
-    analysis.initialize(
-        AnalysisRequestInput.parse_obj(request_input), request_id, server_id
+    # Left by the jobs whose process has been killed (out of memory...)
+    remove_expired_folders(
+        tempfile.gettempdir(), WORK_FOLDER_REGEX, DEFAULT_LIFETIME_SECONDS
     )
-    analysis.initialize_files()
-    analysis.process()
+    analysis = MegaLinterAnalysis()
+    try:
+        analysis.initialize(
+            AnalysisRequestInput.parse_obj(request_input), request_id, server_id
+        )
+        analysis.initialize_files()
+        analysis.process()
+    finally:
+        # The results are already sent by the reporters
+        if analysis.work_folder:
+            remove_folder(analysis.work_folder)
     return analysis.__dict__
 
 
@@ -66,6 +86,7 @@ class MegaLinterAnalysis:
     repository: str | None = None
     snippet_language: str | None = None
     workspace: str | None = None
+    work_folder: str | None = None
     web_hook_url: str | None = None
     results: List = []
 
@@ -150,16 +171,14 @@ class MegaLinterAnalysis:
     # Init by getting uploaded file(s)
     def init_from_file_upload(self, file_upload_id):
         temp_dir = self.create_temp_dir()
-        upload_dir = get_upload_dir(file_upload_id)
-        if os.path.exists(upload_dir):
-            zip_files = glob.glob(upload_dir + "/*.zip")
-            if len(zip_files) == 1:
-                # Unique zip file
-                with zipfile.ZipFile(zip_files[0], "r") as zip_ref:
-                    zip_ref.extractall(temp_dir)
-            else:
-                # No zip file
-                shutil.copytree(upload_dir, temp_dir, dirs_exist_ok=True)
+        upload_dir = take_upload(file_upload_id)
+        if upload_dir:
+            try:
+                self.copy_upload(upload_dir, temp_dir)
+            finally:
+                # Before the linters run: they could read the files of other uploads
+                if not keep_upload_after_analysis():
+                    remove_folder(upload_dir)
             logger.info(f"Copied uploaded files from {self.id} in temp dir {temp_dir}")
             removed = remove_git_repositories(temp_dir)
             logger.info(
@@ -179,9 +198,32 @@ class MegaLinterAnalysis:
             err.send_redis_message()
             raise err
 
+    def copy_upload(self, upload_dir, temp_dir):
+        zip_files = glob.glob(upload_dir + "/*.zip")
+        if len(zip_files) != 1:
+            # No zip file
+            shutil.copytree(upload_dir, temp_dir, dirs_exist_ok=True)
+            # copytree also copies the date of the upload: an old one would let another job
+            # remove this folder during the analysis
+            os.utime(temp_dir)
+            return
+        # Unique zip file
+        try:
+            extract_archive(zip_files[0], temp_dir)
+        except UploadRefused as e:
+            err = MegalinterServerException(
+                f"The uploaded archive is refused: {e}",
+                "uploadedArchiveRefused",
+                self.id,
+                {"error": str(e)},
+            )
+            err.send_redis_message()
+            raise err from e
+
     # Init from user snippet
     def init_from_snippet(self):
-        logger.info(f"Input snippet:\n {self.request_input.snippet}")
+        # Not its content: the logs are kept after the analysis
+        logger.info(f"Input snippet: {len(self.request_input.snippet)} characters")
         if self.request_input.snippetExtension:
             snippet_file_name = "snippet" + self.request_input.snippetExtension
         elif self.request_input.snippetLanguage:
@@ -291,7 +333,8 @@ class MegaLinterAnalysis:
 
     # Create uniform temp directories
     def create_temp_dir(self):
-        return tempfile.mkdtemp(prefix="ct-megalinter-x")
+        self.work_folder = tempfile.mkdtemp(prefix=WORK_FOLDER_PREFIX)
+        return self.work_folder
 
     # Change status of analysis request
     def change_status(self, status: AnalysisStatus):

@@ -18,6 +18,7 @@ from megalinter.constants import (
     OX_MARKDOWN_LINK,
 )
 from megalinter.flavor_factory import is_custom_flavor
+from megalinter.utils_markdown import build_code_block, sanitize_untrusted_markdown
 
 # Most severe first, used to sort linters with issues in reports
 _ICON_SEVERITY_ORDER = {"❌": 0, "⚠️": 1, "☑️": 2, "✅": 3}
@@ -270,7 +271,7 @@ def build_native_suggestion(request_id, native_mode):
 
 def build_native_suggestion_lines(suggestion):
     return [
-        "Lint faster on your machine with MegaLinter native mode (beta, without Docker): "
+        "Lint faster on your machine with MegaLinter native mode (without Docker): "
         "only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds. "
         "(Skip this info by defining `NATIVE_SUGGESTIONS: false`)",
         *_build_native_suggestion_bullets(suggestion),
@@ -412,7 +413,7 @@ def _build_markdown_native_block(reporter_self):
     return _build_collapsible_block(
         reporter_self,
         "Lint faster on your machine with native mode",
-        " (beta, without Docker)",
+        " (without Docker)",
         [
             "Only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds.",
             "",
@@ -755,7 +756,8 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
             )
     except requests.exceptions.RequestException as e:
         logging.warning(
-            f"[WebHook Reporter] Error posting {success_label}{context}: {str(e)}"
+            f"[WebHook Reporter] Error posting {success_label}{context}: "
+            + config.describe_request_error(e)
         )
 
 
@@ -1002,8 +1004,7 @@ def _build_sections_content(
                             + f"\n\n(Truncated to last {max_chars_per_linter} characters out of {total_chars})"
                         )
                     if linter_output.strip():
-                        # Escape any HTML in the output and wrap in code block
-                        linter_output = f"```\n{linter_output.strip()}\n```"
+                        linter_output = build_code_block(linter_output.strip())
                     else:
                         linter_output = _build_missing_output_message(
                             linter, action_run_url, "No output available"
@@ -1021,7 +1022,7 @@ def _build_sections_content(
             ai_suggestion_content = f"""
 🤖 AI-Powered Fix Suggestions for {linter.llm_suggestion['linter']} (by {linter.llm_suggestion['provider']} {linter.llm_suggestion['model']})
 
-{linter.llm_suggestion['text']}
+{sanitize_untrusted_markdown(linter.llm_suggestion['text'])}
 
 """
 

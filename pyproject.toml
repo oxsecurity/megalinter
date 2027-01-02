@@ -1,5 +1,6 @@
 [build-system]
-requires = ["hatchling"]
+# Same version, with the hashes, in .config/python/wheel-build/requirements.txt: see make python-build-requirements
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -12,7 +13,7 @@ license = "AGPL-3.0-only"
 keywords = []
 authors = [{ name = "Nicolas Vuillamy", email = "nicolas.vuillamy@gmail.com" }]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",

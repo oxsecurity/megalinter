@@ -30,7 +30,7 @@ You can work directly on **main** branch, or create a sub-branch if you prefer.
 Run the following command in your repository folder:
 
 ```bash
-npx mega-linter-runner@beta --custom-flavor-setup
+npx mega-linter-runner@latest --custom-flavor-setup
 ```
 
 You can also send the list of linters as parameters, available from the logs of any official MegaLinter flavor (if you don't see it, make sure `FLAVOR_SUGGESTIONS: true` is defined in your `.mega-linter.yml` config file).
@@ -38,7 +38,7 @@ You can also send the list of linters as parameters, available from the logs of 
 ![Example command to generate the custom flavor](assets/images/custom-flavor-command.png)
 
 ```bash
-npx mega-linter-runner@beta --custom-flavor-setup --custom-flavor-linters "PYTHON_BANDIT,PYTHON_BLACK,PYTHON_RUFF,REPOSITORY_TRIVY"
+npx mega-linter-runner@latest --custom-flavor-setup --custom-flavor-linters "PYTHON_BANDIT,PYTHON_BLACK,PYTHON_RUFF,REPOSITORY_TRIVY"
 ```
 
 ### Follow the interactive prompts
@@ -259,7 +259,7 @@ The generated README already contains a **License** section stating this, so you
 
 If you add/remove linters in your `mega-linter-flavor.yml`:
 
-- Run `npx mega-linter-runner@beta --custom-flavor-setup` to apply upgrades to other files
+- Run `npx mega-linter-runner@latest --custom-flavor-setup` to apply upgrades to other files
 - Commit and push the changes
 - Create a new release or push to a branch to rebuild your custom flavor
 

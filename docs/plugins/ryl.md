@@ -45,7 +45,7 @@ Append the descriptor URL to `PLUGINS` in `.mega-linter.yml`. Keep any existing 
 
 ```yaml
 PLUGINS:
-  - https://raw.githubusercontent.com/owenlamont/ryl/995250b47c90a8da2eada2f2076a0b2445c50f00/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml
+  - https://raw.githubusercontent.com/owenlamont/ryl/580b996df183d83cea461fbefb473b7c353180af/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml
 ```
 
 This URL is **pinned to the commit** last checked by MegaLinter: the descriptor can not change without you knowing it. Review the changes before moving to another commit. What the install commands download is not pinned by this URL.
@@ -71,10 +71,10 @@ ryl enables no rules by default, so this linter runs only where MegaLinter finds
 
 ### Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `YAML_RYL` to `ENABLE_LINTERS` if needed.
-- Disable ryl by adding `YAML_RYL` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `YAML_RYL` to `ENABLE_LINTERS` if needed.
+- Disable ryl by adding `YAML_RYL` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
-- Enable **autofixes** by adding `YAML_RYL` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
+- Enable **autofixes** by adding `YAML_RYL` in [APPLY_FIXES variable](https://megalinter.io/11.0.1/config-apply-fixes/)
 
 | Variable                             | Description                                                                                                                                                                                                         | Default value       |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
@@ -131,7 +131,7 @@ MegaLinter runs these commands when it loads the plugin (only `RUN` instructions
 
 ```dockerfile
 RUN python3 -m venv /venvs/ryl && \
-    /venvs/ryl/bin/pip install --no-cache-dir --only-binary :all: ryl==0.31.0 && \
+    /venvs/ryl/bin/pip install --no-cache-dir --only-binary :all: ryl==0.32.0 && \
     ln -sf /venvs/ryl/bin/ryl /usr/local/bin/ryl
 ```
 
@@ -157,7 +157,7 @@ The plugin declares the following installation details:
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/YAML_RYL"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ryl==0.31.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ryl==0.32.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -166,7 +166,7 @@ The plugin declares the following installation details:
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/YAML_RYL"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ryl==0.31.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ryl==0.32.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
@@ -188,8 +188,8 @@ The plugin declares the following installation details:
 
 ### Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `YAML_RYL_FORMAT` to `ENABLE_LINTERS` if needed.
-- Disable ryl by adding `YAML_RYL_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `YAML_RYL_FORMAT` to `ENABLE_LINTERS` if needed.
+- Disable ryl by adding `YAML_RYL_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                    | Description                                                                                                                                                                                                         | Default value       |
 |---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
@@ -246,7 +246,7 @@ MegaLinter runs these commands when it loads the plugin (only `RUN` instructions
 
 ```dockerfile
 RUN python3 -m venv /venvs/ryl && \
-    /venvs/ryl/bin/pip install --no-cache-dir --only-binary :all: ryl==0.31.0 && \
+    /venvs/ryl/bin/pip install --no-cache-dir --only-binary :all: ryl==0.32.0 && \
     ln -sf /venvs/ryl/bin/ryl /usr/local/bin/ryl
 ```
 
@@ -272,7 +272,7 @@ The plugin declares the following installation details:
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/YAML_RYL_FORMAT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ryl==0.31.0"
+    uv pip install --python "$INSTALL_DIR/bin/python" --only-binary :all: "ryl==0.32.0"
     export PATH="$INSTALL_DIR/bin:$PATH"
     ```
 
@@ -281,14 +281,14 @@ The plugin declares the following installation details:
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/YAML_RYL_FORMAT"
     uv venv "$INSTALL_DIR" --python ">=3.11"
-    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ryl==0.31.0"
+    uv pip install --python "$INSTALL_DIR/Scripts/python.exe" --only-binary :all: "ryl==0.32.0"
     export PATH="$INSTALL_DIR/Scripts:$PATH"
     ```
 
 
 ## MegaLinter checks
 
-These results last changed on 2026-12-27, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
+These results last changed on 2027-01-02, and MegaLinter checks the plugins every day. The checks only look at the descriptor of the plugin: they do not review the plugin, nor the tool it runs.
 
 | Check        | Result                                  |
 |:-------------|:----------------------------------------|

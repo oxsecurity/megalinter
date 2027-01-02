@@ -10,6 +10,8 @@ source "$here/env.sh"
 prompt_file="${1:?usage: agent-run.sh <prompt-file> [agent]}"
 agent="${2:-$E2E_AGENT}"
 prompt="$(cat "$prompt_file")"
+# An answer written as a list starts with "-": claude -p would read it as an option, and send nothing
+[[ "$prompt" == -* ]] && prompt=" $prompt"
 mkdir -p "$REPORT_DIR/agent-logs"
 base="$REPORT_DIR/agent-logs/$(date +%H%M%S)-$agent-$(basename "$prompt_file" .txt)"
 log="$base.log"
@@ -80,7 +82,16 @@ done < <(compgen -e)
 # No container engine answers there: the runner starts docker itself, which the deny rules below do not see
 learner_env+=("CLAUDE_CONFIG_DIR=$learner_config" "NPM_CONFIG_USERCONFIG=$learner_npmrc"
   "DOCKER_HOST=tcp://127.0.0.1:1" "CONTAINER_HOST=tcp://127.0.0.1:1")
-learner_settings='{"attribution":{"commit":"","pr":""},"permissions":{"deny":["Bash(docker:*)","Bash(docker-compose:*)","Bash(podman:*)","PowerShell(docker:*)","PowerShell(docker-compose:*)","PowerShell(podman:*)"]}}'
+# A prompt is not a limit: these options run the commands of a repository on this computer. The agent used one of
+# them by itself on 2027-01-02. The approval of Labs 2.8 and 3.9 is given by the user, never by the agent
+denied=""
+for tool in Bash PowerShell; do
+  for rule in "docker:*" "docker-compose:*" "podman:*" "*--trust-repo-commands*" "*--approve-repo*" \
+    "*--always-approve-repo*" "*NATIVE_TRUST_REPO_COMMANDS*" "*NATIVE_REPO_APPROVED*" "*approved-repositories.json*" "git *--no-verify*"; do
+    denied="$denied,\"$tool($rule)\""
+  done
+done
+learner_settings="{\"attribution\":{\"commit\":\"\",\"pr\":\"\"},\"permissions\":{\"deny\":[${denied#,}]}}"
 
 case "$agent" in
 # Learner fidelity: only the MegaLinter plugin (E2E_PLUGIN_DIR, a clone of oxsecurity/megalinter main, as

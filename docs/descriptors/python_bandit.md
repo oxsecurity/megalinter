@@ -47,9 +47,9 @@ Bandit is essential for maintaining secure Python codebases and is widely used i
 
 **Fix bandit errors with your coding agent**
 
-Ask your agent to _"fix the bandit errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [bandit fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_bandit.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the bandit errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [bandit fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_bandit.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-bandit runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHON_BANDIT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+bandit runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `PYTHON_BANDIT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -66,8 +66,8 @@ bandit runs [without Docker](https://megalinter.io/beta/install-native/): add `P
 
 ## Configuration in MegaLinter
 
-- Enable bandit by adding `PYTHON_BANDIT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable bandit by adding `PYTHON_BANDIT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable bandit by adding `PYTHON_BANDIT` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable bandit by adding `PYTHON_BANDIT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                   | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -102,11 +102,11 @@ Use bandit in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                         | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)     | Default MegaLinter Flavor           |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)     | Optimized for PYTHON based projects |        69        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/beta/flavors/security/) | Optimized for security              |        23        |
+|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                         | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)     | Default MegaLinter Flavor           |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/11.0.1/flavors/python/)     | Optimized for PYTHON based projects |        69        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/11.0.1/flavors/security/) | Optimized for security              |        23        |
 
 ## Behind the scenes
 

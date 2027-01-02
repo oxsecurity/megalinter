@@ -18,7 +18,7 @@ import { spawnSync } from "child_process";
 import { load as yamlLoad } from "js-yaml";
 import { fileURLToPath } from "url";
 import { expandEnvEntries } from "./env-parser.js";
-import { which } from "./which.js";
+import { safePathEnvironment, which } from "./which.js";
 
 const PYPI_PROJECT_URL = "https://pypi.org/pypi/megalinter";
 const PYPI_INTEGRITY_URL = "https://pypi.org/integrity/megalinter";
@@ -29,12 +29,22 @@ const VERIFIER_LOCK = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "native-verifier.requirements.lock",
 );
-// MAJOR-RELEASE-IMPACTED: decide if v11, first release with native mode, still runs the beta by default
-const NATIVE_DEFAULT_RELEASE = "beta";
-// The latest beta found on PyPI is remembered for an hour: frequent runs (pre-commit hooks)
-// do not download the list of all the releases of the project from PyPI each time
-const LATEST_BETA_CHECK_FILE = ".latest-beta.json";
-const LATEST_BETA_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+const RUNNER_VERSION = JSON.parse(
+  fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+).version;
+// Versions that move: the one found on PyPI is remembered for an hour, so that frequent runs
+// (pre-commit hooks) do not download the list of all the releases of the project each time
+const MOVING_RELEASES = {
+  beta: { checkFile: ".latest-beta.json", matches: isPreRelease },
+  latest: {
+    checkFile: ".latest-release.json",
+    matches: (version) => !isPreRelease(version),
+  },
+};
+const LATEST_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+// The locked packages have no build for the next Python version: uv would choose it, as it takes the latest one.
+// Same maximum as PYTHON_MAXIMUM in megalinter/native/methods.py
+const PYTHON_MAXIMUM = "<3.15";
 const INSTALL_LOCK_FILE = "core-install.lock";
 const INSTALL_POLL_MS = 500;
 // Far longer than an installation, even with a slow network: an older lock was left by a
@@ -116,9 +126,14 @@ const CERTIFICATE_ERROR_HELP =
   "Set UV_NATIVE_TLS=1 (uv), and NODE_USE_SYSTEM_CA=1 or NODE_EXTRA_CA_CERTS=<certificates file> (npm), then run the same command again. " +
   "See https://megalinter.io/latest/install-native/#corporate-proxies";
 
-// Timestamp of a beta version (X.Y.Z.post0.devYYYYMMDDHHMMSS), comparable as a string
-function devTimestamp(version) {
-  return (version.split(".dev")[1] || "").padStart(14, "0");
+// X.Y.Z.post0.devYYYYMMDDHHMMSS
+function isPreRelease(version) {
+  return version.includes(".dev");
+}
+
+// Most recent first
+function compareReleases(a, b) {
+  return b.localeCompare(a, "en", { numeric: true });
 }
 
 // --always-approve-repo alone is stored on this machine. With --native it applies to the run,
@@ -145,11 +160,13 @@ export class NativeRunner {
     platform,
     arch,
     nowFn,
+    runnerVersion,
   } = {}) {
     this.spawnSyncFn = spawnSyncFn || spawnSync;
     this.nowFn = nowFn || Date.now;
     this.fetchFn = fetchFn || globalThis.fetch;
     this.whichFn = whichFn || which;
+    this.runnerVersion = runnerVersion || RUNNER_VERSION;
     this.platform = platform || process.platform;
     this.arch = arch || process.arch;
     this.home =
@@ -167,7 +184,7 @@ export class NativeRunner {
       return;
     }
     const appleSilicon = this.spawnSyncFn(
-      "sysctl",
+      "/usr/sbin/sysctl",
       ["-n", "hw.optional.arm64"],
       {
         encoding: "utf8",
@@ -241,7 +258,8 @@ export class NativeRunner {
   }
 
   buildEnvironment(options) {
-    const env = { ...process.env };
+    // The engine searches uv, git and the tools of the machine in PATH
+    const env = safePathEnvironment();
     if (options.fix === true) {
       env.APPLY_FIXES = "all";
     }
@@ -428,7 +446,16 @@ export class NativeRunner {
     return response.json();
   }
 
-  // beta: latest pre-release | exact version | stable (not published while native mode is in beta)
+  // Without --release: the latest release, or the latest beta when the runner is itself a beta,
+  // so that both always know the same options
+  wantedRelease(release) {
+    if (release) {
+      return release === "stable" ? "latest" : release;
+    }
+    return this.runnerVersion.includes("-") ? "beta" : "latest";
+  }
+
+  // beta: latest pre-release | latest, stable: latest release | exact version
   async resolveVersion(release) {
     const project = await this.fetchJson(`${PYPI_PROJECT_URL}/json`);
     const versions = Object.keys(project.releases).filter(
@@ -436,9 +463,12 @@ export class NativeRunner {
     );
     const uploaded = (version) =>
       Date.parse(project.releases[version][0].upload_time_iso_8601);
-    const wanted = release || NATIVE_DEFAULT_RELEASE;
+    const wanted = this.wantedRelease(release);
+    const stable = versions
+      .filter((version) => !isPreRelease(version))
+      .sort(compareReleases);
     if (wanted === "beta") {
-      const betas = versions.filter((version) => version.includes(".dev"));
+      const betas = versions.filter(isPreRelease);
       if (betas.length === 0) {
         throw new Error("No MegaLinter native beta has been published yet");
       }
@@ -447,23 +477,33 @@ export class NativeRunner {
     if (versions.includes(wanted)) {
       return wanted;
     }
-    const stable = versions.filter((version) => !version.includes(".dev"));
     if (stable.length === 0) {
       throw new Error(
-        `Native mode is in beta: no stable version has been published yet. Use --release beta (or an exact beta version).`,
+        "No MegaLinter release with native mode has been published yet. Use --release beta (or an exact beta version).",
       );
+    }
+    if (wanted === "latest") {
+      const usable = stable.filter((version) =>
+        project.releases[version].some((file) => !file.yanked),
+      );
+      if (usable.length > 0) {
+        return usable[0];
+      }
     }
     throw new Error(
       `MegaLinter ${wanted} not found on PyPI. Available stable versions: ${stable.join(", ")}`,
     );
   }
 
-  run_(command, args, options = {}) {
+  // The current folder is the analyzed repository: always call Python with -I, which imports
+  // nothing from it, and uv with --no-config, which ignores its configuration
+  run_(command, args) {
     const result = this.spawnSyncFn(command, args, {
       stdio: "pipe",
       windowsHide: true,
       encoding: "utf8",
-      ...options,
+      // uv searches Python in PATH
+      env: safePathEnvironment(),
     });
     if (result.status !== 0) {
       const output = `${result.stdout || ""}${result.stderr || ""}`;
@@ -488,9 +528,9 @@ export class NativeRunner {
     );
   }
 
-  async findUv() {
+  async findUv(workspace) {
     try {
-      return await this.whichFn("uv");
+      return await this.whichFn("uv", workspace);
     } catch {
       const hint = UV_INSTALL_HELP[process.platform] || UV_INSTALL_HELP.linux;
       throw new Error(
@@ -509,7 +549,13 @@ export class NativeRunner {
     const marker = path.join(venv, ".ok");
     if (!fs.existsSync(marker)) {
       fs.rmSync(venv, { recursive: true, force: true });
-      this.run_(uv, ["venv", venv, "--no-config", "--python", ">=3.10"]);
+      this.run_(uv, [
+        "venv",
+        venv,
+        "--no-config",
+        "--python",
+        `>=3.10,${PYTHON_MAXIMUM}`,
+      ]);
       this.run_(uv, [
         "pip",
         "install",
@@ -583,15 +629,15 @@ export class NativeRunner {
       .filter((version) => fs.existsSync(path.join(coreRoot, version, ".ok")));
   }
 
-  latestBetaCheckPath() {
-    return path.join(this.home, "core", LATEST_BETA_CHECK_FILE);
+  latestCheckPath(wanted) {
+    return path.join(this.home, "core", MOVING_RELEASES[wanted].checkFile);
   }
 
-  // The latest beta found less than an hour ago, if it is installed
-  rememberedLatestBeta(installed) {
+  // The latest version found less than an hour ago, if it is installed
+  rememberedLatest(wanted, installed) {
     let check;
     try {
-      check = JSON.parse(fs.readFileSync(this.latestBetaCheckPath(), "utf8"));
+      check = JSON.parse(fs.readFileSync(this.latestCheckPath(wanted), "utf8"));
     } catch {
       return null;
     }
@@ -600,7 +646,7 @@ export class NativeRunner {
       typeof check.version === "string" &&
       typeof check.checkedAt === "number" &&
       age >= 0 &&
-      age < LATEST_BETA_CHECK_INTERVAL_MS &&
+      age < LATEST_CHECK_INTERVAL_MS &&
       installed.includes(check.version)
     ) {
       return check.version;
@@ -608,14 +654,14 @@ export class NativeRunner {
     return null;
   }
 
-  rememberLatestBeta(version) {
+  rememberLatest(wanted, version) {
     try {
       fs.mkdirSync(path.join(this.home, "core"), {
         recursive: true,
         mode: 0o700,
       });
       fs.writeFileSync(
-        this.latestBetaCheckPath(),
+        this.latestCheckPath(wanted),
         JSON.stringify({ version, checkedAt: this.nowFn() }),
       );
     } catch {
@@ -624,38 +670,33 @@ export class NativeRunner {
   }
 
   // An exact version already installed needs no network access (pre-commit hooks pinned to
-  // a release). For beta, PyPI is asked for the latest one (at most once an hour when it is
-  // installed), and when it can not be reached the most recent installed beta keeps working
+  // a release). For beta and latest, PyPI is asked for the latest one (at most once an hour when
+  // it is installed), and when it can not be reached the most recent installed one keeps working
   // offline
   async resolveCoreVersion(release) {
-    const wanted = release || NATIVE_DEFAULT_RELEASE;
+    const wanted = this.wantedRelease(release);
     const installed = this.installedCoreVersions();
-    if (wanted !== "beta" && installed.includes(wanted)) {
-      return wanted;
+    const moving = MOVING_RELEASES[wanted];
+    if (!moving) {
+      return installed.includes(wanted) ? wanted : this.resolveVersion(wanted);
     }
-    if (wanted === "beta") {
-      const remembered = this.rememberedLatestBeta(installed);
-      if (remembered !== null) {
-        return remembered;
-      }
+    const remembered = this.rememberedLatest(wanted, installed);
+    if (remembered !== null) {
+      return remembered;
     }
     try {
-      const version = await this.resolveVersion(release);
-      if (wanted === "beta") {
-        this.rememberLatestBeta(version);
-      }
+      const version = await this.resolveVersion(wanted);
+      this.rememberLatest(wanted, version);
       return version;
     } catch (error) {
-      const betas = installed
-        .filter((version) => version.includes(".dev"))
-        .sort((a, b) => devTimestamp(b).localeCompare(devTimestamp(a)));
-      if (wanted !== "beta" || betas.length === 0) {
+      const usable = installed.filter(moving.matches).sort(compareReleases);
+      if (usable.length === 0) {
         throw error;
       }
       console.warn(
-        `Unable to check the latest MegaLinter beta on PyPI (${error.message}): using the installed ${betas[0]}`,
+        `Unable to check the latest MegaLinter version on PyPI (${error.message}): using the installed ${usable[0]}`,
       );
-      return betas[0];
+      return usable[0];
     }
   }
 
@@ -744,7 +785,7 @@ export class NativeRunner {
         }
       });
     }
-    return this.binDir(venv);
+    return this.pythonOf(venv);
   }
 
   async installCore(version, uv, { coreDir, venv, marker }) {
@@ -765,6 +806,7 @@ export class NativeRunner {
     await this.fetchAttestation(version, wheel.filename, wheelPath);
     const verifierPython = this.ensureVerifier(uv);
     this.run_(verifierPython, [
+      "-I",
       "-m",
       "pypi_attestations",
       "verify",
@@ -775,12 +817,19 @@ export class NativeRunner {
     ]);
     const lockPath = path.join(coreDir, "core-requirements.lock");
     this.run_(verifierPython, [
+      "-I",
       "-c",
       "import sys, zipfile; open(sys.argv[2], 'wb').write(zipfile.ZipFile(sys.argv[1]).read('megalinter/_core-requirements.lock'))",
       wheelPath,
       lockPath,
     ]);
-    this.run_(uv, ["venv", venv, "--no-config", "--python", ">=3.12"]);
+    this.run_(uv, [
+      "venv",
+      venv,
+      "--no-config",
+      "--python",
+      `>=3.12,${PYTHON_MAXIMUM}`,
+    ]);
     const python = this.pythonOf(venv);
     this.run_(uv, [
       "pip",
@@ -810,24 +859,28 @@ export class NativeRunner {
   async run(options) {
     this.assertSupportedOptions(options);
     this.assertSupportedPlatform();
-    const pinned = options.release
-      ? null
-      : this.readPinnedVersion(path.resolve(options.path || "."));
-    const uv = await this.findUv();
-    const binDir = await this.ensureCore(options.release || pinned, uv);
+    const workspace = path.resolve(options.path || ".");
+    const pinned = options.release ? null : this.readPinnedVersion(workspace);
+    const uv = await this.findUv(workspace);
+    const python = await this.ensureCore(options.release || pinned, uv);
     if (pinned) {
       this.assertGuardedEngine(pinned);
     }
-    const executable = path.join(
-      binDir,
-      process.platform === "win32" ? "megalinter.exe" : "megalinter",
-    );
-    const args = this.buildArguments(options);
+    const env = this.buildEnvironment(options);
+    const args = [
+      // Like the git hooks: PYTHONPATH can name folders of the repository
+      "-I",
+      // PYTHONUTF8 is ignored with -I
+      ...(env.PYTHONUTF8 === "1" ? ["-X", "utf8"] : []),
+      "-m",
+      "megalinter.cli",
+      ...this.buildArguments(options),
+    ];
     const timeoutSeconds = Number(options.timeout);
-    const result = this.spawnSyncFn(executable, args, {
+    const result = this.spawnSyncFn(python, args, {
       stdio: "inherit",
       windowsHide: true,
-      env: this.buildEnvironment(options),
+      env,
       ...(timeoutSeconds > 0 ? { timeout: timeoutSeconds * 1000 } : {}),
     });
     if (result.error && result.error.code === "ETIMEDOUT") {

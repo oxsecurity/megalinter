@@ -2,9 +2,10 @@
 # Checks that the native install locks (megalinter/descriptors/native-locks) match the descriptors.
 #
 # Called by the alpha, beta and release deploy workflows: their publish jobs need it, so nothing
-# is published while a lock is missing or stale. Pull requests only get a warning (test-native.yml):
-# the "Native locks" workflow refreshes the locks on the branch, and "Auto-Update Linters" on main
-# (after a Renovate merge).
+# is published while a lock is missing, stale or altered by hand. Pull requests only get a warning
+# for a stale lock (test-native.yml): the "Native locks" workflow refreshes the locks on the branch,
+# and "Auto-Update Linters" on main (after a Renovate merge). Their changed locks are compared with
+# their upstream (native-lock-verify.yml).
 name: "Check native locks"
 on:
   workflow_call:
@@ -31,7 +32,11 @@ jobs:
         run: python -m pip install -e . jsonschema
       - name: Check locks are up to date
         run: |
-          if ! python .automation/native_lock.py --check; then
+          status=0
+          python .automation/native_lock.py --check || status=$?
+          if [ "${status}" -eq 3 ]; then
             echo "::error title=Native locks are stale::Merge the \"[automation] Auto-update linters version, help, documentation and native locks\" pull request (or run the \"Native locks\" workflow manually), then deploy again. A release checks its tagged commit: it needs a new tag (/prepare-release checks the locks before tagging)"
-            exit 1
+          elif [ "${status}" -ne 0 ]; then
+            echo "::error title=Native locks are altered::The content of a lock is not the one of its descriptor: review its last changes, then run the \"Native locks\" workflow. A lock that no linter uses must be deleted"
           fi
+          exit "${status}"

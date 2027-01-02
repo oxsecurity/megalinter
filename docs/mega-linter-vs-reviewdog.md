@@ -8,7 +8,7 @@ description: A fair comparison of MegaLinter and reviewdog, when to choose each 
 
 [reviewdog](https://github.com/reviewdog/reviewdog) reads the output of linters that you run, and posts it as **review comments on the lines you changed**. It does not embed linters. MegaLinter chooses, installs and runs the linters, then reports their results. They can be used together.
 
-This page compares **reviewdog v0.21.3** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+This page compares **reviewdog v0.21.3** with **MegaLinter v11**, as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
 
 ## When to choose reviewdog
 

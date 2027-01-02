@@ -1,6 +1,6 @@
 ---
 name: megalinter-setup
-description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode, beta), choose again which linters run on their machine (NATIVE_LINTERS), update MegaLinter configuration or version, change .mega-linter.yml, even one line (exclude files or folders, configure a linter, know what MegaLinter forwards to each linter), or says "install megalinter", "setup linting", "add code quality checks", "which linters should run on my machine", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a custom flavor repository, or creates a MegaLinter plugin (own linter), when the user explicitly asks for one.
+description: Install or upgrade MegaLinter on a repository, in CI, natively on the machine, or both. Use when the user wants to add MegaLinter to a project, set up linting CI, set up fast local checks or pre-commit hooks without Docker (native mode), choose again which linters run on their machine (NATIVE_LINTERS), update MegaLinter configuration or version, change .mega-linter.yml, even one line (exclude files or folders, configure a linter, know what MegaLinter forwards to each linter), or says "install megalinter", "setup linting", "add code quality checks", "which linters should run on my machine", "exclude this folder from megalinter", "update megalinter skills". Always goes through mega-linter-runner (--install, --upgrade, --native-setup), then refines .mega-linter.yml. In upgrade mode it also refreshes the installed MegaLinter skills and sub-agents. Also sets up a custom flavor repository, or creates a MegaLinter plugin (own linter), when the user explicitly asks for one.
 argument-hint: "[install|upgrade|native|custom-flavor|plugin] [flavor, e.g. python|javascript|all]"
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, WebFetch, Skill, AskUserQuestion
 user-invocable: true
@@ -25,7 +25,7 @@ Gather what you need to answer the installer's options:
 
 ## 1b. Choose where MegaLinter runs
 
-MegaLinter can run in CI (Docker, every active linter), natively on the user's machine (a fast subset of the linters, no Docker, beta), or both. Ask the user (a structured question when your platform has one), unless the request already says it:
+MegaLinter can run in CI (Docker, every active linter), natively on the user's machine (a fast subset of the linters, no Docker), or both. Ask the user (a structured question when your platform has one), unless the request already says it:
 
 | Choice                               | Commands                                 | What runs where                                                                                                    |
 |:-------------------------------------|:-----------------------------------------|:-------------------------------------------------------------------------------------------------------------------|
@@ -33,6 +33,7 @@ MegaLinter can run in CI (Docker, every active linter), natively on the user's m
 | **CI only**                          | step 2 (`--install`)                     | CI checks every active linter. Local runs use Docker                                                               |
 | **Native only** (no CI, or CI later) | "Native mode" alone, skip `--install`    | The user's machine runs the `NATIVE_LINTERS` subset. `--native-setup` creates `.mega-linter.yml` when it is absent |
 
+- **Upgrade**: do not ask this question, the repository already runs MegaLinter somewhere. Section 4 of `upgrade.md` offers to add native mode.
 - A request that only says "install MegaLinter" does not answer this question: ask it, before step 2. Only when nobody can answer (non-interactive run), do **CI only**.
 - Always run `--install` **before** `--native-setup`: the installer backs up and overwrites `.mega-linter.yml`. When adding CI to a native-only repository, re-apply `NATIVE_LINTERS` from the `.megalinter-setup.bak` file.
 - `NATIVE_LINTERS` is a subset of what CI runs: never copy the CI list into it.
@@ -105,7 +106,7 @@ Only when the user wants the findings in the **Security** tab of GitHub (code sc
 
 See <https://megalinter.io/beta/reporters/SarifReporter/>.
 
-### Native mode (beta)
+### Native mode
 
 Native mode lints on the user's machine without Docker, and a run takes seconds. Recommend it next to CI (step 1b), and propose it when the user wants fast local checks, has no container engine, or asks for pre-commit hooks. For a **native-only** setup, run this section without `--install`.
 
@@ -247,6 +248,39 @@ Offer this to the user only if they seem interested in monitoring or already use
    - newrelic: `NEW_RELIC_API_KEY` + `NEW_RELIC_ACCOUNT_ID` + `NEW_RELIC_REGION`
 2. Provision the dashboards: `npx mega-linter-runner --upload-dashboards <provider>` (idempotent, re-run anytime to refresh).
 3. Add to `.mega-linter.yml`: `API_REPORTER: true`, `API_REPORTER_PROVIDER: <provider>`, and the provider's non-secret variables (endpoints, site, region — see the documentation page of the provider). Point the user to the CI secrets to define for the auth variables (`API_REPORTER_*` tokens/keys).
+
+## 5b. README badge (optional)
+
+On install and upgrade alike, offer to show the MegaLinter status with a badge in the README of the repository. **Ask the user** (a structured question when your platform has one: **Add the badge** / **No badge**), before the pull request of step 6 so that it is part of it. Never edit the README without their yes: no answer, or a non-interactive run, means no badge.
+
+Do not ask when:
+
+- The request is neither an install nor an upgrade (a change of `.mega-linter.yml`, the native linters, the skills alone)
+- MegaLinter does not run with **GitHub Actions** (native only, or another CI system): the badge shows the status of a GitHub workflow
+- The repository has no README: do not create one for the badge
+- The README already has a MegaLinter badge: leave it as it is. Only when its image URL has the older format `/workflows/<NAME>/badge.svg`, which can show `no status`, offer to replace it with the one below instead
+
+If the user accepts:
+
+1. Get `<OWNER>/<REPOSITORY>` from the git remote (the repository that the pull request targets, such as `upstream`, when `origin` is a fork), `<BRANCH>` from the default branch, and `<FILE>` from the file name of the MegaLinter workflow in `.github/workflows/` (`mega-linter.yml` when it comes from the installer). When the remote is a GitHub Enterprise host, use this host instead of `github.com` in the URLs below.
+2. Add the badge next to the existing ones, in their style, otherwise on its own line under the main title:
+
+   ```markdown
+   [![MegaLinter](https://github.com/<OWNER>/<REPOSITORY>/actions/workflows/<FILE>/badge.svg?branch=<BRANCH>)](https://github.com/<OWNER>/<REPOSITORY>/actions/workflows/<FILE>?query=branch%3A<BRANCH>)
+   ```
+
+   - Always use the file name of the workflow, never its name (`/workflows/MegaLinter/badge.svg`): that older format shows `no status` or a broken image
+   - For a reStructuredText README, use the same two URLs in an image directive. Not a substitution (`.. |name| image::`), which shows nothing until `|name|` is written in the text, unless the existing badges are written this way: then add both
+
+     ```rst
+     .. image:: <image URL>
+        :target: <link URL>
+        :alt: MegaLinter
+     ```
+
+   - When the repository is not public and `SPELL_LYCHEE` is active, tell the user that this linter checks links without credentials, so the badge URLs are broken links for it, and propose to add `^https://github\.com/<OWNER>/<REPOSITORY>/actions/workflows/` to `.lycheeignore`
+   - On a first install, the badge URLs can also be broken links in a local run, until GitHub has run the workflow once: when `SPELL_LYCHEE` reports them there, tell the user, and neither remove the badge nor ignore its URLs for that
+3. Tell the user that the badge shows the last run **on the default branch**: it has no status before the first one, and is red while this branch has errors. When the workflow does not run on pushes to this branch (no `push` trigger), say that the badge needs it, and let them decide.
 
 ## 6. Wrap up
 

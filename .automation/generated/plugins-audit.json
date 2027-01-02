@@ -1080,7 +1080,7 @@
       "status": "incomplete"
     },
     "groovyfmt": {
-      "changed_at": "2027-01-01",
+      "changed_at": "2027-01-02",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -1097,7 +1097,7 @@
         ],
         "install": {
           "dockerfile": [
-            "RUN set -eu; v=0.41.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=d3665a2523c9d6941a287cdf9b3a84837aac48bf239bdd36158e1daa1360060b ;; \\\n      aarch64) sum=c5db8133e1dbf2a402551184363f051d4eb46e5596a8a3e89eca550901c7f2ef ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
+            "RUN set -eu; v=0.42.0; arch=\"$(uname -m)\"; \\\n    case \"$arch\" in \\\n      x86_64) sum=0fa5ba176aa500df9552753e9637c9f79031748830371e6212c9268972bed3c7 ;; \\\n      aarch64) sum=7717164f0e7808f524c6ea87e4a454cf1aeac81dd9ee1dd84943fba1be8d8f29 ;; \\\n      *) echo \"groovyfmt has no Linux binary for $arch\"; exit 1 ;; \\\n    esac; \\\n    n=\"groovyfmt-v$v-$arch-unknown-linux-musl\"; t=\"$(mktemp -d)\"; \\\n    curl -fsSL --retry 3 -o \"$t/g.tar.gz\" \"https://github.com/costajohnt/groovyfmt/releases/download/v$v/$n.tar.gz\"; \\\n    echo \"$sum  $t/g.tar.gz\" | sha256sum -c -; \\\n    tar -xzf \"$t/g.tar.gz\" -C \"$t\"; \\\n    install -m 755 \"$t/$n/groovyfmt\" /usr/local/bin/groovyfmt; \\\n    rm -rf \"$t\""
           ]
         },
         "linters": [
@@ -1139,7 +1139,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.41.0"
+                "groovyfmt@0.42.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1198,7 +1198,7 @@
             "native_install": {
               "method": "npm",
               "packages": [
-                "groovyfmt@0.41.0"
+                "groovyfmt@0.42.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -1222,7 +1222,7 @@
         ]
       },
       "descriptor_id": "GROOVY",
-      "descriptor_sha256": "8b81f0e1fd356eebca5fa528f996b36bf18f2d5204e3e7fb325854f9f44bb0cc",
+      "descriptor_sha256": "e1119596dec1b4f7265651d8368e2c96beb58a5b84da0da2f44dc51f6269423c",
       "descriptor_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
@@ -1230,7 +1230,7 @@
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2027-01-01",
+      "last_success_at": "2027-01-02",
       "linters": {
         "GROOVY_GROOVYFMT": {
           "linter_name": "groovyfmt",
@@ -1284,7 +1284,7 @@
       },
       "lock": "none",
       "name": "groovyfmt",
-      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/ba7db6b12637afc9fcf693f076fc2caeafaaa008/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/546db903df560eac14b3a2c4f50b329be16724d7/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/costajohnt/groovyfmt/main/mega-linter-plugin-groovyfmt/groovyfmt.megalinter-descriptor.yml",
       "repository": "costajohnt/groovyfmt",
       "repository_info": {
@@ -2451,7 +2451,7 @@
       "status": "incomplete"
     },
     "ryl": {
-      "changed_at": "2026-12-27",
+      "changed_at": "2027-01-02",
       "descriptor": {
         "descriptor_flavors": [
           "all_flavors"
@@ -2464,7 +2464,7 @@
         ],
         "install": {
           "dockerfile": [
-            "RUN python3 -m venv /venvs/ryl && \\\n    /venvs/ryl/bin/pip install --no-cache-dir --only-binary :all: ryl==0.31.0 && \\\n    ln -sf /venvs/ryl/bin/ryl /usr/local/bin/ryl"
+            "RUN python3 -m venv /venvs/ryl && \\\n    /venvs/ryl/bin/pip install --no-cache-dir --only-binary :all: ryl==0.32.0 && \\\n    ln -sf /venvs/ryl/bin/ryl /usr/local/bin/ryl"
           ]
         },
         "linters": [
@@ -2488,6 +2488,12 @@
             "cli_lint_mode": "list_of_files",
             "cli_lint_warnings_count": "regex_count",
             "cli_lint_warnings_regex": "(?m)^.+?:\\d+:\\d+: \\[warning\\] ",
+            "cli_sarif_args": [
+              "--output-format",
+              "sarif",
+              "--output-file",
+              "{{SARIF_OUTPUT_FILE}}"
+            ],
             "examples": [
               "ryl check myfile.yaml",
               "ryl check --fix myfile.yaml"
@@ -2513,7 +2519,7 @@
             "native_install": {
               "method": "pip",
               "packages": [
-                "ryl==0.31.0"
+                "ryl==0.32.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -2589,7 +2595,7 @@
             "native_install": {
               "method": "pip",
               "packages": [
-                "ryl==0.31.0"
+                "ryl==0.32.0"
               ],
               "platforms": [
                 "linux/amd64",
@@ -2620,14 +2626,14 @@
         ]
       },
       "descriptor_id": "YAML",
-      "descriptor_sha256": "1f891e71331961d7e899215771bbd1a53d11a4ff178cc3a785590d5daacd48e8",
+      "descriptor_sha256": "e2b3c762ee504e376b9b2b71d9053cb2625165b3b8e891065fa1d39c3242269d",
       "descriptor_url": "https://raw.githubusercontent.com/owenlamont/ryl/main/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml",
       "errors": [],
       "flags": [
         "moving_url"
       ],
       "install_findings": [],
-      "last_success_at": "2026-12-27",
+      "last_success_at": "2027-01-02",
       "linters": {
         "YAML_RYL": {
           "linter_name": "ryl",
@@ -2652,7 +2658,7 @@
             "test_folder"
           ],
           "required_missing": [],
-          "sarif": "text"
+          "sarif": "native"
         },
         "YAML_RYL_FORMAT": {
           "linter_name": "ryl",
@@ -2682,7 +2688,7 @@
       },
       "lock": "none",
       "name": "ryl",
-      "pinned_url": "https://raw.githubusercontent.com/owenlamont/ryl/995250b47c90a8da2eada2f2076a0b2445c50f00/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml",
+      "pinned_url": "https://raw.githubusercontent.com/owenlamont/ryl/580b996df183d83cea461fbefb473b7c353180af/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml",
       "raw_url": "https://raw.githubusercontent.com/owenlamont/ryl/main/mega-linter-plugin-ryl/ryl.megalinter-descriptor.yml",
       "repository": "owenlamont/ryl",
       "repository_info": {

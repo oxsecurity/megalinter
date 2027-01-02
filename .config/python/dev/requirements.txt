@@ -12,7 +12,7 @@ jsonschema==4.26.0
 markdown==3.11.4
 mdx_truly_sane_lists==1.3
 # renovate: datasource=git-refs depName=https://github.com/squidfunk/mike branch=master
-mike @ git+https://github.com/squidfunk/mike@2.2.0+zensical-0.0.1
+mike @ git+https://github.com/squidfunk/mike@c6935e99fd13a3a4e752393febf08f69940e337c
 pygithub==2.11.0
 pymdown-extensions==14.0
 pytablewriter==1.2.1

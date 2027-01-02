@@ -56,7 +56,12 @@ class Native:
         self.context = context
         # Exact versions are named without v on PyPI
         self.release = context.megalinter.removeprefix("v")
-        self.env = {"MEGALINTER_HOME": os.path.join(context.work_dir, "home")}
+        self.env = {
+            "MEGALINTER_HOME": os.path.join(context.work_dir, "home"),
+            # As on a computer without Python: uv downloads the version it chooses for the engine
+            "UV_PYTHON_PREFERENCE": "only-managed",
+            "UV_PYTHON_INSTALL_DIR": os.path.join(context.work_dir, "python"),
+        }
 
     def run(self, name, folder, *args):
         # A run that crashes must not be judged on the report of the previous one
@@ -70,7 +75,10 @@ class Native:
 # options. The beta always has it
 def is_unavailable(context, result):
     return context.megalinter != "beta" and bool(
-        re.search("no stable version|Invalid option", result.log)
+        re.search(
+            "No MegaLinter release with native mode|not found on PyPI|Invalid option",
+            result.log,
+        )
     )
 
 

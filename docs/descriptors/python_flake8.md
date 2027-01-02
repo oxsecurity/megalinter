@@ -24,9 +24,9 @@ description: How to use flake8 (configure, ignore files, ignore errors, help & v
 
 **Fix flake8 errors with your coding agent**
 
-Ask your agent to _"fix the flake8 errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [flake8 fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_flake8.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the flake8 errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [flake8 fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_flake8.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-flake8 runs [without Docker](https://megalinter.io/beta/install-native/): add `PYTHON_FLAKE8` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+flake8 runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `PYTHON_FLAKE8` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -43,8 +43,8 @@ flake8 runs [without Docker](https://megalinter.io/beta/install-native/): add `P
 
 ## Configuration in MegaLinter
 
-- Enable flake8 by adding `PYTHON_FLAKE8` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable flake8 by adding `PYTHON_FLAKE8` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable flake8 by adding `PYTHON_FLAKE8` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable flake8 by adding `PYTHON_FLAKE8` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                   | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -78,11 +78,11 @@ Use flake8 in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/beta/flavors/python/)   | Optimized for PYTHON based projects             |        69        |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/11.0.1/flavors/python/)   | Optimized for PYTHON based projects             |        69        |
 
 ## Behind the scenes
 

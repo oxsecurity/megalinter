@@ -11,14 +11,14 @@ Full documentation: <https://megalinter.io/beta/plugins/#create-your-own-plugin>
 The plugins created with this guide need **MegaLinter v11 or later, or the beta**: v10 does not know `sarif_text_regex`, `sarif_unified_diff` nor `native_install`. Check the version of the repository using the plugin before anything else (`MEGALINTER_VERSION` in `.mega-linter.yml`, else the version in its CI file):
 
 - **`beta`, `v11` or later**: continue
-- **`v10` or older**: do not create the plugin yet. Ask the user to choose between an upgrade to v11 when it is released (`upgrade.md`), and the beta (`MEGALINTER_VERSION: beta`, and the `beta` tag in the CI file)
-- **`latest`, or no version** (dedicated repository): continue with `beta` as long as v11 is not released
+- **`v10` or older**: do not create the plugin yet. Propose an upgrade to the latest version first (`upgrade.md`)
+- **`latest`, or no version** (dedicated repository): continue
 
-v11 is released when `npx mega-linter-runner@latest --version` prints `11` or more. In the commands below:
+In the commands below:
 
 | Repository version               | `<runner>`                      | `<release>`                                  |
 |:---------------------------------|:--------------------------------|:---------------------------------------------|
-| `beta`, or v11 not released yet  | `npx mega-linter-runner@beta`   | `beta`                                       |
+| `beta`                           | `npx mega-linter-runner@beta`   | `beta`                                       |
 | `v11` or later, `latest` or none | `npx mega-linter-runner@latest` | the version of the repository, else `latest` |
 
 ## 1. Check that a plugin is needed

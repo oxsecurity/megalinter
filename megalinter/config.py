@@ -81,25 +81,64 @@ REPORT_FOLDER_VARIABLES = ("REPORT_OUTPUT_FOLDER", "OUTPUT_FOLDER")
 REPORT_PATH_VARIABLE_REGEX = re.compile(
     r"^LOG_FILE$|_REPORTER_(SUB_FOLDER|FILE_NAME|DIR)$"
 )
+# Names of variables that can hold a secret, whatever their case: regexes when they start with
+# a parenthesis, exact names otherwise. Also the default value of SECURED_ENV_VARIABLES_DEFAULT
+# in the configuration schema, and listed in docs/config-variables-security.md
 DEFAULT_SECURED_ENV_VARIABLES = (
     "(^|_)(PAT)($|_)",
     "SYSTEM_ACCESSTOKEN",
     "(^|_)(USERNAME)($|_)",
-    "(^|_)(PASSWORD|PASSWD|PASS|PWD)($|_)",
+    "(^|_)(PASS|PWD)($|_)",
+    # Also inside a word, like in PGPASSWORD
+    "(PASSWORD|PASSWD|PASSPHRASE|SSHPASS)",
+    "(APIKEY|ACCESSKEY|PRIVATEKEY|SECRETKEY|ACCESSTOKEN|AUTHTOKEN)",
     "(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)",
     "(^|_)(SECRET|SECRETS)($|_)",
+    # The path of a file is not a secret
+    "(^|_)(CREDENTIAL|CREDENTIALS|CREDS)($|_(?!(FILE|PATH|DIR)))",
     "(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|"
-    "PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|_)",
+    "PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY|DEPLOY_KEY)($|_)",
+    # Any other key (STRIPE_KEY...), except the ones that are public or identify something
+    "((?<!PUBLIC)(?<!PUBLISHABLE)(?<!PROJECT)(?<!CACHE)(?<!HOST)(?<!ISSUE)(?<!OBJECT)"
+    "(?<!PARTITION)(?<!PLAN)(?<!SORT)_KEY$)",
     "(^|_)(AUTH|AUTHORIZATION)($|_)",
-    "(^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG)($|_)",
-    "(^|_)(CONNECTION_STRING|DATABASE_URL|DB_URL|DSN)($|_)",
+    "(^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG|KUBE_CONFIG|PUBLISH_PROFILE)($|_)",
+    "(^|_)(CONNECTION_STRING|CONNECTIONSTRINGS?|DSN)($|_)",
+    "(^|_)(DATABASE|DB|MONGO|MONGODB|REDIS|POSTGRES|POSTGRESQL|MYSQL|MARIADB|AMQP|RABBITMQ)"
+    "_(URL|URI)($|_)",
     "(GOOGLE_APPLICATION_CREDENTIALS)",
-    "(GCP_SERVICE_ACCOUNT.*)",
+    "((GCP|GOOGLE)_SERVICE_ACCOUNT.*)",
     "(SFDX_CLIENT_ID_.*)",
     "(SFDX_CLIENT_KEY_.*)",
     "(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)",
+    "SONAR_LOGIN",
+    "VAULT_ROLE_ID",
     # GitLab embeds the CI_JOB_TOKEN in the clone URL
     "CI_REPOSITORY_URL",
+)
+# Credentials in a value, whatever the name of its variable: private keys, and URLs with
+# a password, or with a token as user (a short text is only the name of a user). A
+# password can contain @, as a user written as an email: the host is after the last one
+URL_CREDENTIALS_REGEX = re.compile(
+    r"(https?://(?P<token>[^/\s:@]{20,}):?"
+    r"|://(?P<user>[^/\s:]*):(?P<password>[^/\s@]+(?:@[^/\s@?#]+)*))@",
+    re.IGNORECASE,
+)
+# Header in a command or in a setting of git (http.extraheader): hidden in the logs only
+AUTHORIZATION_HEADER_REGEX = re.compile(
+    r"authorization:\s*(?:\w+\s+)?(?P<credentials>[^\s'\"]+)", re.IGNORECASE
+)
+PRIVATE_KEY_REGEX = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY")
+# Proxies, indexes of packages and git settings: a linter, or the package manager installing
+# what it needs, can not reach the network without the credentials of these URLs. They are
+# hidden in the logs
+NETWORK_ACCESS_VARIABLE_REGEX = re.compile(
+    r"(PROXY|_INDEX|_INDEX_URL|_FIND_LINKS|[_:]REGISTRY|_MIRROR)$|^GIT_CONFIG_",
+    re.IGNORECASE,
+)
+# Variables hidden by their name whose value is not a secret, and can be in any text
+IDENTIFIER_VARIABLE_REGEX = re.compile(
+    r"(^|_)(USERNAME|CLIENT_ID)($|_)|^PWD$", re.IGNORECASE
 )
 
 
@@ -137,6 +176,7 @@ def http_get_with_retry(
 
     last_response = None
     last_error = None
+    safe_url = hide_url_credentials(url)
     for attempt in range(retries):
         try:
             if public_only:
@@ -151,7 +191,7 @@ def http_get_with_retry(
                 return last_response
             last_error = f"HTTP {last_response.status_code}"
         except remote_fetch.RemoteFetchBlocked as e:
-            message = f"Unable to retrieve {url}: {e}"
+            message = f"Unable to retrieve {safe_url}: {e}"
             if not private_hosts_allowed():
                 message += (
                     " (a server of a private network needs "
@@ -160,18 +200,18 @@ def http_get_with_retry(
             raise ConfigurationError(message) from e
         except (requests.RequestException, OSError, http.client.HTTPException) as e:
             last_response = None
-            last_error = str(e)
+            last_error = describe_request_error(e)
         if attempt < retries - 1:
             delay = backoff_base**attempt
             logging.warning(
-                f"[config] Attempt {attempt + 1}/{retries} to fetch {url} failed "
+                f"[config] Attempt {attempt + 1}/{retries} to fetch {safe_url} failed "
                 f"({last_error}); retrying in {delay}s"
             )
             time.sleep(delay)
     if last_response is not None:
         return last_response
     raise ConfigurationError(
-        f"Unable to retrieve {url} after {retries} attempts: {last_error}"
+        f"Unable to retrieve {safe_url} after {retries} attempts: {last_error}"
     )
 
 
@@ -235,8 +275,8 @@ def init_config(request_id, workspace=None, params=None, ignored_settings=None):
             r = http_get_with_retry(config_file_name)
             if r.status_code != 200:
                 raise ConfigurationError(
-                    f"Unable to retrieve config file {config_file_name}: "
-                    f"HTTP {r.status_code}"
+                    "Unable to retrieve config file "
+                    f"{hide_url_credentials(config_file_name)}: HTTP {r.status_code}"
                 )
             with open(config_file, "wb") as f:
                 f.write(r.content)
@@ -332,8 +372,17 @@ def add_ignored_setting(ignored_settings, key, url=None):
 # Without user, password, query string (it can hold a token) and fragment. Not urlsplit,
 # which fails on a malformed URL
 def hide_url_credentials(url):
-    without_user = re.sub(r"^(\w+://)[^/]*@", r"\1", url)
+    without_user = re.sub(r"^(\w+://)?[^/]*@", r"\1", url)
     return re.split(r"[?#]", without_user, maxsplit=1)[0]
+
+
+# The errors of requests quote the URL, or only its path and its query string. The ones
+# about an invalid URL or header are ValueErrors: they quote the credentials in various
+# ways
+def describe_request_error(error):
+    if isinstance(error, ValueError):
+        return type(error).__name__
+    return re.sub(r" with url: \S+", "", str(error))
 
 
 # Commands of the repository (PRE_COMMANDS, POST_COMMANDS): also allowed when the user of
@@ -629,7 +678,8 @@ def combine_config(
                 github_token = os.environ["GITHUB_TOKEN"]
                 headers["Authorization"] = f"token {github_token}"
             r = http_get_with_retry(extends_url, headers=headers, public_only=True)
-            error_message = f"Unable to retrieve EXTENDS config file {extends_url}"
+            source = hide_url_credentials(extends_url)
+            error_message = f"Unable to retrieve EXTENDS config file {source}"
             if extends_url != extends_item:
                 error_message += (
                     f" ({extends_item} is written in a remote config: it is resolved "
@@ -641,6 +691,7 @@ def combine_config(
         else:
             # Not os.path.join: "/base.yml" is a file of the workspace, as in the
             # approvals of native mode (approval.list_megalinter_config_files)
+            source = extends_item
             extends_file = workspace + os.path.sep + extends_item
             if not os.path.isfile(extends_file):
                 raise ConfigurationError(
@@ -648,9 +699,9 @@ def combine_config(
                 )
             with open(extends_file, "rb") as f:
                 content = f.read()
-        extends_config_data = parse_config(content, extends_url or extends_item)
+        extends_config_data = parse_config(content, source)
         merge_dicts(combined_config, extends_config_data, config_properties_to_append)
-        config_source += f"\n[config] - extends from: {extends_url or extends_item}"
+        config_source += f"\n[config] - extends from: {source}"
         if "EXTENDS" in extends_config_data:
             combine_config(
                 workspace,
@@ -679,7 +730,9 @@ def resolve_extends_url(extends_item, parent_url):
     ).geturl()
     extends_url = urljoin(base_url, extends_item)
     if extends_url == base_url:
-        raise ConfigurationError(f"EXTENDS config file {extends_url} extends itself")
+        raise ConfigurationError(
+            f"EXTENDS config file {hide_url_credentials(extends_url)} extends itself"
+        )
     return extends_url
 
 
@@ -879,34 +932,70 @@ HIDDEN_VALUE = "HIDDEN_BY_MEGALINTER"
 
 
 def build_env(request_id, secured=True, allow_list=None):
-    if allow_list is None:
-        allow_list = []
-    secured_env_variables = []
-    secured_env_variables_regex = []
-    if secured is True:
-        secured_env_variables = list_secured_variables(request_id)
-        secured_env_variables_regex = list_secured_variables_regexes(
-            secured_env_variables
-        )
-    # Build a frozenset of plain variable names (non-regex) for O(1) lookup
-    secured_plain_vars = frozenset(
-        v for v in secured_env_variables if not v.startswith("(")
-    )
-    allow_set = frozenset(allow_list)
+    secured_variables = get_secured_variables(request_id) if secured is True else None
+    # Without case, as the variables allowed in native mode
+    allowed_names = {name.upper() for name in allow_list or []}
     env_dict = {}
     # Iterate a copy: linters running in parallel threads can set
     # variables meanwhile, and dict() copies it without releasing the GIL
     for key, value in dict(get_config(request_id)).items():
-        if key not in allow_set and (
-            key in secured_plain_vars
-            or match_variable_regexes(key, secured_env_variables_regex)
+        if not isinstance(value, str):
+            value = str(value)
+        if (
+            secured_variables is not None
+            and secured_variables.is_hidden_from_linters(key, value)
+            and key.upper() not in allowed_names
         ):
-            env_dict[key] = HIDDEN_VALUE
-        elif not isinstance(value, str):
-            env_dict[key] = str(value)
-        else:
-            env_dict[key] = value
+            value = HIDDEN_VALUE
+        env_dict[key] = value
     return env_dict
+
+
+class SecuredVariables:
+    def __init__(self, expressions, hide_linters_url_credentials):
+        self.hide_linters_url_credentials = hide_linters_url_credentials
+        self.names = {name.upper() for name in expressions if not name.startswith("(")}
+        self.regexes = [
+            re.compile(regex, re.IGNORECASE)
+            for regex in expressions
+            if regex.startswith("(")
+        ]
+        # The names are nearly the same for every linter and every request
+        self.match_name = functools.lru_cache(maxsize=5000)(self.search_name)
+
+    def search_name(self, name):
+        return name.upper() in self.names or any(
+            regex.search(name) for regex in self.regexes
+        )
+
+    def is_hidden_from_linters(self, name, value):
+        return self.match_name(name) or (
+            self.hide_linters_url_credentials
+            and has_credentials(value)
+            and not NETWORK_ACCESS_VARIABLE_REGEX.search(name)
+        )
+
+    def is_hidden_in_logs(self, name, value):
+        text = str(value)
+        return (
+            self.match_name(name)
+            or has_credentials(text)
+            or AUTHORIZATION_HEADER_REGEX.search(text) is not None
+        )
+
+
+# The regexes are compiled once for each list of expressions, not for each linter
+@functools.lru_cache(maxsize=32)
+def compile_secured_variables(expressions, hide_linters_url_credentials):
+    return SecuredVariables(expressions, hide_linters_url_credentials)
+
+
+def get_secured_variables(request_id) -> SecuredVariables:
+    return compile_secured_variables(
+        tuple(list_secured_variables(request_id)),
+        # Who replaces the default list decides what the linters receive
+        get(request_id, "SECURED_ENV_VARIABLES_DEFAULT") is None,
+    )
 
 
 def list_secured_variables(request_id) -> list[str]:
@@ -923,18 +1012,43 @@ def list_secured_variables(request_id) -> list[str]:
     return secured_env_variables_default + secured_env_variables
 
 
-def list_secured_variables_regexes(secured_env_variables: list[str]):
-    regexes = []
-    for variable_expression in secured_env_variables:
-        if variable_expression.startswith("("):
-            regexes += [re.compile(variable_expression)]
-    return regexes
+# The texts are searched first: nearly no value is a URL or a key
+def has_credentials(value: str) -> bool:
+    return (
+        "@" in value
+        and "://" in value
+        and URL_CREDENTIALS_REGEX.search(value) is not None
+    ) or ("PRIVATE KEY" in value and PRIVATE_KEY_REGEX.search(value) is not None)
 
 
-def match_variable_regexes(
-    variable_name, secured_env_variable_regexes: list[re.Pattern]
-):
-    for regex in secured_env_variable_regexes:
-        if regex.search(variable_name):
-            return True
-    return False
+# Secrets of the variables of the run, to hide them in a text, longest first. Short values,
+# words and existing paths are left out: they can be in any text without being a secret
+def list_secret_values(request_id) -> list[str]:
+    secured_variables = get_secured_variables(request_id)
+    values = []
+    for name, value in dict(get_config(request_id)).items():
+        text = str(value)
+        for match in URL_CREDENTIALS_REGEX.finditer(text):
+            values.append(match["password"] or match["token"])
+            # https://<token>:x-oauth-basic@github.com: a short user is only a name
+            if re.fullmatch(r"[^@]{20,}", match["user"] or ""):
+                values.append(match["user"])
+        for match in AUTHORIZATION_HEADER_REGEX.finditer(text):
+            values.append(match["credentials"])
+        if (
+            (secured_variables.match_name(name) or PRIVATE_KEY_REGEX.search(text))
+            and not IDENTIFIER_VARIABLE_REGEX.search(name)
+            and not os.path.exists(text)
+        ):
+            # The lines of a key, as the line breaks are not written the same way everywhere
+            values += [line.strip() for line in text.splitlines()]
+    return sorted(
+        {
+            value
+            for value in values
+            if (len(value) >= 20 or (len(value) >= 8 and re.search(r"\d", value)))
+            and not value.startswith("-----")
+        },
+        key=len,
+        reverse=True,
+    )

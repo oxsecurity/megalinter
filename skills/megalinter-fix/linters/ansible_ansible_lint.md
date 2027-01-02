@@ -3,7 +3,7 @@
 <!-- generated-descriptor-info-start -->
 - Linter: **ansible-lint** (MegaLinter key: `ANSIBLE_ANSIBLE_LINT`)
 - Descriptor: **ANSIBLE** (tooling_format)
-- MegaLinter documentation: <https://megalinter.io/beta/descriptors/ansible_ansible_lint/>
+- MegaLinter documentation: <https://megalinter.io/11.0.1/descriptors/ansible_ansible_lint/>
 - Official documentation: <https://ansible-lint.readthedocs.io/>
 - Auto-fix support: no (errors must be fixed manually)
 - Configuration file: `.ansible-lint` (else `.ansible-lint.yml`, `.ansible-lint.yaml`, in that order; custom path can be defined with `ANSIBLE_ANSIBLE_LINT_CONFIG_FILE`)

@@ -2,8 +2,9 @@ import importlib.util
 import json
 import os
 import unittest
+import uuid
 
-from megalinter import utilstest
+from megalinter import config, linter_factory, utilstest
 
 
 def load_selection_module():
@@ -127,6 +128,24 @@ class SelectLintersMatrixTest(unittest.TestCase):
     def test_default_rules_select_their_linters(self):
         self.assertEqual(self.select(["TEMPLATES/.bandit.yml"]), ["python_bandit"])
         self.assertEqual(self.select(["TEMPLATES/unknown-rules.txt"]), [])
+
+    # deploy-BETA-linters.yml and deploy-DEV-linters.yml give a secret only to the
+    # linters of this map: a missing one would have its tests silently skipped
+    def test_activation_variables_match_the_descriptors(self):
+        expected = {}
+        request_id = str(uuid.uuid1())
+        config.init_config(request_id)
+        self.addCleanup(config.delete, request_id)
+        for linter in linter_factory.list_all_linters({"request_id": request_id}):
+            variables = [
+                rule["variable"]
+                for rule in linter.activation_rules
+                if rule["type"] == "variable_is_set"
+            ]
+            if variables and linter.name.lower() in self.matrix:
+                expected[linter.name.lower()] = sorted(variables)
+        self.assertNotEqual(expected, {})
+        self.assertEqual(self.ci_map["activation_variables"], expected)
 
     def test_full_matrix_requests(self):
         self.assertEqual(

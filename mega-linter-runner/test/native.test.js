@@ -1,4 +1,5 @@
 // cspell:ignore packagetype bdist (PyPI JSON API fields)
+// cspell:ignore PYTHONUTF
 import assert from "assert";
 import crypto from "crypto";
 import fs from "fs";
@@ -519,6 +520,52 @@ describe("mega-linter-runner native mode", () => {
       }
     });
 
+    it("starts the engine like the git hooks, in isolated mode", async () => {
+      const started = [];
+      const runner = makeRunner(async () => {}, {
+        whichFn: () => "uv",
+        platform: "linux",
+        arch: "x64",
+        spawnSyncFn: (command, args) => {
+          started.push({ command, args });
+          return { status: 3 };
+        },
+      });
+      const core = path.join(runner.home, "core", "10.3.0");
+      fs.mkdirSync(core, { recursive: true });
+      fs.writeFileSync(path.join(core, ".ok"), "");
+      const options = { native: true, release: "10.3.0", doctor: true };
+      const environment = { env: ["PYTHONUTF8=1"] };
+      assert.deepStrictEqual(await runner.run(options), { status: 3 });
+      await runner.run({ ...options, ...environment });
+      const command = runner.pythonOf(path.join(core, "venv"));
+      assert.deepStrictEqual(started, [
+        { command, args: ["-I", "-m", "megalinter.cli", "doctor"] },
+        {
+          command,
+          args: ["-I", "-X", "utf8", "-m", "megalinter.cli", "doctor"],
+        },
+      ]);
+    });
+
+    it("gives the engine a PATH without the node_modules added by npx", () => {
+      const previousPath = process.env.PATH;
+      const installed = path.join(os.tmpdir(), "bin");
+      process.env.PATH = [
+        path.join(os.tmpdir(), "node_modules", ".bin"),
+        installed,
+      ].join(path.delimiter);
+      try {
+        const env = makeRunner(async () => {}).buildEnvironment({});
+        const name = Object.keys(env).find(
+          (key) => key.toUpperCase() === "PATH",
+        );
+        assert.strictEqual(env[name], installed);
+      } finally {
+        process.env.PATH = previousPath;
+      }
+    });
+
     it("builds the native-setup command, with or without linter keys", () => {
       const runner = makeRunner(async () => {});
       assert.deepStrictEqual(
@@ -596,12 +643,44 @@ describe("mega-linter-runner native mode", () => {
       );
     });
 
-    it("explains that no stable native version exists while in beta", async () => {
+    it("latest and stable resolve the most recent release that is not yanked", async () => {
+      const response = project({
+        ...releases,
+        "11.0.0": "2027-01-02T00:00:00Z",
+        "11.9.0": "2027-02-01T00:00:00Z",
+        "11.10.0": "2027-03-01T00:00:00Z",
+        "11.11.0": "2027-04-01T00:00:00Z",
+      });
+      response.releases["11.11.0"][0].yanked = true;
+      const runner = makeRunner(async () => jsonResponse(response));
+      for (const release of ["latest", "stable"]) {
+        assert.strictEqual(await runner.resolveVersion(release), "11.10.0");
+      }
+    });
+
+    it("runs by default the latest release, or the latest beta with a beta of the runner", async () => {
+      for (const [runnerVersion, expected] of [
+        ["11.0.0", "10.2.0"],
+        ["11.0.1-beta202701030000.0", "10.2.0.post0.dev20261110000000"],
+      ]) {
+        const runner = makeRunner(async () => jsonResponse(project(releases)), {
+          runnerVersion,
+        });
+        assert.strictEqual(
+          await runner.resolveCoreVersion(undefined),
+          expected,
+        );
+      }
+    });
+
+    it("explains that no release has native mode yet", async () => {
       const onlyBetas = {
         "10.2.0.post0.dev20261110000000": "2026-11-10T00:00:00Z",
       };
       const runner = makeRunner(async () => jsonResponse(project(onlyBetas)));
-      await assert.rejects(runner.resolveVersion("v10"), /--release beta/);
+      for (const release of ["v10", "latest"]) {
+        await assert.rejects(runner.resolveVersion(release), /--release beta/);
+      }
     });
 
     function installCore(runner, version) {
@@ -643,6 +722,31 @@ describe("mega-linter-runner native mode", () => {
         await runner.resolveCoreVersion("beta"),
         "10.2.0.post0.dev20261110000000",
       );
+    });
+
+    it("keeps the most recent installed release when PyPI is unreachable", async () => {
+      const runner = makeRunner(async () => {
+        throw new TypeError("fetch failed");
+      });
+      installCore(runner, "11.9.0");
+      installCore(runner, "11.10.0");
+      installCore(runner, "11.10.0.post0.dev20270401000000");
+      assert.strictEqual(await runner.resolveCoreVersion("latest"), "11.10.0");
+    });
+
+    it("remembers the latest release and the latest beta separately", async () => {
+      const fetchFn = countingFetch();
+      const runner = makeRunner(fetchFn);
+      installCore(runner, "10.2.0");
+      installCore(runner, "10.2.0.post0.dev20261110000000");
+      for (let i = 0; i < 2; i++) {
+        assert.strictEqual(await runner.resolveCoreVersion("latest"), "10.2.0");
+        assert.strictEqual(
+          await runner.resolveCoreVersion("beta"),
+          "10.2.0.post0.dev20261110000000",
+        );
+      }
+      assert.strictEqual(fetchFn.calls, 2);
     });
 
     it("fails when PyPI is unreachable and nothing is installed", async () => {
@@ -769,6 +873,16 @@ describe("mega-linter-runner native mode", () => {
     }
 
     const noopSpawn = () => ({ status: 0, stdout: "", stderr: "" });
+    const verifiedBundles = [
+      {
+        publisher: {
+          kind: "GitHub",
+          repository: "oxsecurity/megalinter",
+          workflow: "deploy-megalinter-pypi.yml",
+        },
+        attestations: [{}],
+      },
+    ];
 
     it("refuses a wheel whose sha256 differs from PyPI", async () => {
       const runner = makeRunner(
@@ -802,17 +916,7 @@ describe("mega-linter-runner native mode", () => {
 
     // Terminals, an editor and a git hook can start native mode together the first time
     it("installs a version once when several runs start together", async () => {
-      const bundles = [
-        {
-          publisher: {
-            kind: "GitHub",
-            repository: "oxsecurity/megalinter",
-            workflow: "deploy-megalinter-pypi.yml",
-          },
-          attestations: [{}],
-        },
-      ];
-      const fetchFn = fetchFor({ bundles });
+      const fetchFn = fetchFor({ bundles: verifiedBundles });
       let venvs = 0;
       const spawnSyncFn = (_command, args) => {
         if (args[0] === "venv") {
@@ -833,6 +937,58 @@ describe("mega-linter-runner native mode", () => {
       assert.strictEqual(venvs, 2);
       assert.ok(!fs.existsSync(path.join(first.home, "core-install.lock")));
     });
+
+    // The current folder is the analyzed repository
+    it("ignores the files of the current folder while it installs", async () => {
+      const calls = [];
+      const runner = makeRunner(fetchFor({ bundles: verifiedBundles }), {
+        spawnSyncFn: (command, args, options) => {
+          calls.push({ command, args, options });
+          if (args[0] === "venv") {
+            fs.mkdirSync(args[1], { recursive: true });
+          }
+          return noopSpawn();
+        },
+      });
+      await runner.ensureCore("beta", "uv");
+      const pythonCalls = calls.filter(({ command }) => command !== "uv");
+      assert.strictEqual(pythonCalls.length, 2);
+      for (const { args } of pythonCalls) {
+        assert.strictEqual(args[0], "-I");
+      }
+      for (const { args } of calls.filter(({ command }) => command === "uv")) {
+        assert.ok(args.includes("--no-config"), args.join(" "));
+      }
+      // Without a maximum, uv chooses a Python for which the locked packages have no build
+      assert.deepStrictEqual(
+        calls
+          .filter(({ args }) => args[0] === "venv")
+          .map(({ args }) => args[args.indexOf("--python") + 1]),
+        [">=3.10,<3.15", ">=3.12,<3.15"],
+      );
+      for (const { options } of calls) {
+        const names = Object.keys(options.env);
+        const name = names.find((key) => key.toUpperCase() === "PATH");
+        assert.ok(!options.env[name].includes("node_modules"));
+      }
+
+      const python = process.platform === "win32" ? "python" : "python3";
+      if (spawnSync(python, ["--version"]).status !== 0) {
+        return;
+      }
+      const repository = fs.mkdtempSync(path.join(os.tmpdir(), "ml-shadow-"));
+      fs.writeFileSync(
+        path.join(repository, "zipfile.py"),
+        'raise SystemExit("module of the repository")\n',
+      );
+      const extraction = pythonCalls.find(({ args }) => args.includes("-c"));
+      const result = spawnSync(python, extraction.args, {
+        cwd: repository,
+        encoding: "utf8",
+      });
+      assert.doesNotMatch(result.stderr, /module of the repository/);
+      assert.match(result.stderr, /BadZipFile/);
+    }).timeout(20000);
 
     it("does not wait for the lock of a stopped process", async () => {
       const runner = makeRunner(async () => {});

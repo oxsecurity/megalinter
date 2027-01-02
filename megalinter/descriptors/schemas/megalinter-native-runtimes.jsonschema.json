@@ -264,10 +264,20 @@
       "type": "object",
       "description": "How the lock generator verifies the download. Same vocabulary as native_install.provenance. gpg together with checksums_url means the signature covers the checksums file",
       "additionalProperties": false,
+      "dependencies": {
+        "signer_workflow": [
+          "github_attestation"
+        ]
+      },
       "properties": {
         "github_attestation": {
           "type": "string",
           "description": "owner/repo publishing GitHub artifact attestations"
+        },
+        "signer_workflow": {
+          "type": "string",
+          "pattern": "^[\\w.-]+/[\\w.-]+/\\.github/workflows/[\\w.-]+\\.ya?ml$",
+          "description": "Workflow that must have signed the build attestation (owner/repo/.github/workflows/file.yml)"
         },
         "cosign": {
           "type": "object",

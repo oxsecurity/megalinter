@@ -384,7 +384,7 @@ linters:
           -e SYSTEM_PULLREQUEST_SOURCECOMMITID=$(System.PullRequest.SourceCommitId) \
           -e SYSTEM_PULLREQUEST_TARGETBRANCH=$(System.PullRequest.TargetBranch) \
           -e BUILD_REASON=$(Build.Reason) \
-          ghcr.io/oxsecurity/megalinter:v10
+          ghcr.io/oxsecurity/megalinter:v11
       ```
 
       ## Migration from betterleaks v1 or gitleaks
@@ -1812,6 +1812,7 @@ linters:
             kingfisher: kingfisher.exe
       provenance:
         github_attestation: mongodb/kingfisher
+        signer_workflow: mongodb/kingfisher/.github/workflows/release.yml
     supported_platforms:
       platform:
         - linux/amd64

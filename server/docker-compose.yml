@@ -21,6 +21,10 @@ services:
       - MEGALINTER_SERVER_REDIS_QUEUE=megalinter:queue:requests
       # Internal hosts allowed in repositoryUrl and webHookUrl (same value for the API and the worker)
       # - MEGALINTER_SERVER_ALLOWED_PRIVATE_HOSTS=git.example.internal,hooks.example.internal
+      # Names used to call the API, other than localhost and IP addresses: this service, your reverse proxy...
+      - MEGALINTER_SERVER_ALLOWED_HOSTS=megalinter_server_api
+      # Web sites whose pages can call the API
+      # - MEGALINTER_SERVER_ALLOWED_ORIGINS=https://lint.example.com
     # The API has no authentication: it is only reachable from this machine.
     # To open it to other machines, put a reverse proxy that authenticates in front of it
     ports:

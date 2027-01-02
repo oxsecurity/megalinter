@@ -22,9 +22,9 @@ description: How to use lintr (configure, ignore files, ignore errors, help & ve
 
 **Fix lintr errors with your coding agent**
 
-Ask your agent to _"fix the lintr errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [lintr fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/r_lintr.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the lintr errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [lintr fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/r_lintr.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-lintr runs [without Docker](https://megalinter.io/beta/install-native/): add `R_LINTR` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+lintr runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `R_LINTR` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -39,8 +39,8 @@ lintr runs [without Docker](https://megalinter.io/beta/install-native/): add `R_
 
 ## Configuration in MegaLinter
 
-- Enable lintr by adding `R_LINTR` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable lintr by adding `R_LINTR` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable lintr by adding `R_LINTR` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable lintr by adding `R_LINTR` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                            | Description                                                                                                                                                                                                         | Default value                                   |
 |-------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -77,9 +77,9 @@ Use lintr in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                               | Description               | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------|:--------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/) | Default MegaLinter Flavor |       129        |
+|                                                                         <!-- -->                                                                         | Flavor                                                 | Description               | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:--------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 

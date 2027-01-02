@@ -3,7 +3,7 @@
 > MegaLinter is a free and open source tool (AGPL-3.0) that runs more than 100 linters, formatters and security scanners on a whole repository, in CI jobs or on a machine.
 
 - **In CI jobs**, MegaLinter is recommended with its Docker images: GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines, Jenkins and others
-- **On a machine**, it is recommended in native mode (beta), without Docker: the linters are installed on demand
+- **On a machine**, it is recommended in native mode, without Docker: the linters are installed on demand
 - It has no server: everything runs on the machine of the user or in their own CI
 - To set it up in a repository: `npx mega-linter-runner --install`
 - Its configuration is in the file `.mega-linter.yml`, at the root of the repository
@@ -38,7 +38,7 @@ The links below are Markdown pages of the beta version, the most up to date. The
 - [Concourse CI](https://megalinter.io/beta/install-concourse.md): Manual instructions to setup MegaLinter as a Concourse job
 - [Drone CI](https://megalinter.io/beta/install-drone.md): Manual instructions to setup MegaLinter as a Drone CI job
 - [Docker (CLI)](https://megalinter.io/beta/install-docker.md): Manual instructions to run MegaLinter as a docker image
-- [Without Docker (beta)](https://megalinter.io/beta/install-native.md): Run MegaLinter directly on your machine, without Docker, with the linters you choose
+- [Without Docker](https://megalinter.io/beta/install-native.md): Run MegaLinter directly on your machine, without Docker, with the linters you choose
 - [Run locally](https://megalinter.io/beta/install-locally.md): Manual instructions to run MegaLinter locally on your computer
 
 ## Configuration

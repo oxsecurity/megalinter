@@ -167,6 +167,10 @@ else
   else
     # Normal  (run megalinter)
     echo "[MegaLinter init] ONE-SHOT RUN"
-    python -m megalinter.run
+    # exec: this shell must not stay, as the linters could read its environment (see
+    # megalinter/process_isolation.py).
+    # -I: the current folder can be the analyzed repository, whose Python files must not
+    # replace the modules of MegaLinter. PYTHONPATH still reaches the linters.
+    exec python -I -m megalinter.run
   fi
 fi

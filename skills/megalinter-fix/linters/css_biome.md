@@ -3,7 +3,7 @@
 <!-- generated-descriptor-info-start -->
 - Linter: **biome** (MegaLinter key: `CSS_BIOME`)
 - Descriptor: **CSS** (format)
-- MegaLinter documentation: <https://megalinter.io/beta/descriptors/css_biome/>
+- MegaLinter documentation: <https://megalinter.io/11.0.1/descriptors/css_biome/>
 - Official documentation: <https://biomejs.dev>
 - Auto-fix support: **yes** — add `CSS_BIOME` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter CSS_BIOME --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Configuration file: `biome.json` (else `biome.jsonc`, `.biome.json`, `.biome.jsonc`, in that order; custom path can be defined with `CSS_BIOME_CONFIG_FILE`)

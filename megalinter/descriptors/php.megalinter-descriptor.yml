@@ -119,6 +119,7 @@ linters:
             - "{{NATIVE_INSTALL_DIR}}/phpcs.phar"
       provenance:
         github_attestation: PHPCSStandards/PHP_CodeSniffer
+        signer_workflow: PHPCSStandards/PHP_CodeSniffer/.github/workflows/reusable-build-phar.yml
       linter_overrides:
         # SARIF output needs bartlett/sarif-php-converters, a Composer package only installed in Docker
         can_output_sarif: false

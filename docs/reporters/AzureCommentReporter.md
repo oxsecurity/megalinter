@@ -35,7 +35,7 @@ Example:
             -e BUILD_BUILD_ID=$(Build.BuildId) \
             -e BUILD_REPOSITORY_ID=$(Build.Repository.ID) \
             -e GIT_AUTHORIZATION_BEARER=$(System.AccessToken) \
-            ghcr.io/oxsecurity/megalinter:v10
+            ghcr.io/oxsecurity/megalinter:v11
         displayName: Run MegaLinter
 ```
 

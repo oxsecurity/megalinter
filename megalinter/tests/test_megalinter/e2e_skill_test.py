@@ -198,7 +198,11 @@ class E2eSkillTest(unittest.TestCase):
 
     def test_native_mode_is_missing_only_in_stable_versions(self):
         native_mode = importlib.import_module("native_mode")
-        for log in ("Invalid option '--doctor'", "Native mode: no stable version has"):
+        for log in (
+            "Invalid option '--doctor'",
+            "No MegaLinter release with native mode has been published yet",
+            "MegaLinter 10.2.0 not found on PyPI",
+        ):
             result = self.e2e.common.CommandResult(1, 1, log)
             for version, expected in (("v10.2.0", True), ("beta", False)):
                 context = mock.Mock(megalinter=version)

@@ -32,6 +32,27 @@ jobs:
     permissions:
       contents: read
 
+  # The only job with the protected environment: one approval is enough for the whole run,
+  # and a rejection skips every job that publishes. It needs no secret, and nothing in this
+  # workflow requests an OIDC token
+  approve:
+    name: Approve the deployment
+    needs: native_locks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    environment:
+      name: release
+    # Only run this on the main repo
+    if: >-
+      (
+           github.repository == 'oxsecurity/megalinter'
+        && !contains(github.event.head_commit.message, 'skip deploy')
+      )
+    steps:
+      - name: Deployment approved
+        run: echo "Deployment approved"
+
   publish_runner:
     name: Publish mega-linter-runner (release)
     needs: native_locks
@@ -86,16 +107,11 @@ jobs:
   build:
     # Name the Job
     name: Deploy Docker Image - RELEASE
-    needs: native_locks
+    needs: approve
     # Set the agent to run on
     runs-on: ubuntu-latest
-    # Only run on main repo
-    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
     permissions:
-      actions: write
       packages: write
-    environment:
-      name: release
     ##################
     # Load all steps #
     ##################
@@ -146,7 +162,7 @@ jobs:
             GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
           # MAJOR-RELEASE-IMPACTED
           tags: |
-            ghcr.io/oxsecurity/megalinter:v10
+            ghcr.io/oxsecurity/megalinter:v11
             ghcr.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}
             ghcr.io/oxsecurity/megalinter:latest
           # Release is one-shot per tag — read BETA's warm cache only. No
@@ -159,21 +175,21 @@ jobs:
       #   with:
       #     workflow: mirror-docker-image.yml
       #     # MAJOR-RELEASE-IMPACTED
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:v10" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v11", "target-image": "docker.io/oxsecurity/megalinter:v11" }'
       #     ref: main
       # - name: Invoke Mirror docker image workflow (Main image)
       #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
       #   with:
       #     workflow: mirror-docker-image.yml
       #     # MAJOR-RELEASE-IMPACTED
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v11", "target-image": "docker.io/oxsecurity/megalinter:${{ github.event.release.tag_name }}" }'
       #     ref: main
       # - name: Invoke Mirror docker image workflow (Main image)
       #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
       #   with:
       #     workflow: mirror-docker-image.yml
       #     # MAJOR-RELEASE-IMPACTED
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v10", "target-image": "docker.io/oxsecurity/megalinter:latest" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter:v11", "target-image": "docker.io/oxsecurity/megalinter:latest" }'
       #     ref: main
 
       # - name: Build Worker Image
@@ -192,7 +208,7 @@ jobs:
       #     secrets: |
       #       GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
       #     tags: |
-      #       ghcr.io/oxsecurity/megalinter-worker:v10
+      #       ghcr.io/oxsecurity/megalinter-worker:v11
       #       ghcr.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}
       #       ghcr.io/oxsecurity/megalinter-worker:latest
 
@@ -200,17 +216,17 @@ jobs:
       #   uses: benc-uk/workflow-dispatch@v1
       #   with:
       #     workflow: mirror-docker-image.yml
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:v10" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v11", "target-image": "docker.io/oxsecurity/megalinter-worker:v11" }'
       # - name: Invoke Mirror docker image workflow (Worker image)
       #   uses: benc-uk/workflow-dispatch@v1
       #   with:
       #     workflow: mirror-docker-image.yml
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v11", "target-image": "docker.io/oxsecurity/megalinter-worker:${{ github.event.release.tag_name }}" }'
       # - name: Invoke Mirror docker image workflow (Worker image)
       #   uses: benc-uk/workflow-dispatch@v1
       #   with:
       #     workflow: mirror-docker-image.yml
-      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v10", "target-image": "docker.io/oxsecurity/megalinter-worker:latest" }'
+      #     inputs: '{ "source-image": "ghcr.io/oxsecurity/megalinter-worker:v11", "target-image": "docker.io/oxsecurity/megalinter-worker:latest" }'
 
 
   build-custom-flavor-builder:
@@ -224,16 +240,11 @@ jobs:
 
     # Name the Job
     name: Deploy Docker Image (Custom Flavor Builder) - RELEASE
-    needs: native_locks
+    needs: approve
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
-    # Only run on main repo
-    if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
     permissions:
-      actions: write
       packages: write
-    environment:
-      name: release
     ##################
     # Load all steps #
     ##################
@@ -299,9 +310,6 @@ jobs:
 
   merge-custom-flavor-builder:
     runs-on: ubuntu-latest
-    environment:
-      name: release
-
     permissions:
       contents: read
       packages: write
@@ -333,7 +341,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}-custom-flavor-builder
           tags: |
-            type=raw,value=v10
+            type=raw,value=v11
             type=raw,value=${{ github.event.release.tag_name }}
             type=raw,value=latest
 
@@ -356,8 +364,6 @@ jobs:
     if: github.repository == 'oxsecurity/megalinter'
     permissions:
       contents: write
-    environment:
-      name: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

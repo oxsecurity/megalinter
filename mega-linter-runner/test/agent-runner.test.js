@@ -272,6 +272,7 @@ describe("Timeout handling", () => {
   function makeRunnerWithFakeEngine({ timeoutOnRun }) {
     const r = new MegaLinterRunner();
     const calls = [];
+    r.whichFn = (command) => command;
     r.spawnSyncFn = (cmd, args, opts) => {
       calls.push({ cmd, args, opts });
       if (args[0] === "run" && timeoutOnRun) {
@@ -432,6 +433,7 @@ describe("Container removal and mistakes in the options", () => {
   async function dockerRunArgs(argv) {
     const r = new MegaLinterRunner();
     const calls = [];
+    r.whichFn = (command) => command;
     r.spawnSyncFn = (_command, args) => {
       calls.push(args);
       return { status: 0 };

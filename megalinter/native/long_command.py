@@ -38,6 +38,10 @@ LAUNCH_FAILURE_REGEX = re.compile(
     r"|The command line is too long|La ligne de commande est trop longue"
 )
 
+# The .cmd and .bat launchers run in cmd.exe, which reads the whole command line: these
+# characters keep a meaning there, even in the name of a file
+SCRIPT_SPECIAL_CHARS_REGEX = re.compile(r"[&|<>^%()]")
+
 # Loaded by node before the tool: adds the arguments to process.argv, then removes
 # itself from the environment so that the child processes of the tool are not affected
 NODE_PRELOAD = r"""const { isMainThread } = require("worker_threads");
@@ -114,6 +118,37 @@ GIT_BASH_SCRIPT = 'mapfile -d "" -t arguments < "$1" && exec "$2" "${arguments[@
 
 def is_windows_script(executable):
     return executable.lower().endswith((".cmd", ".bat"))
+
+
+# What Windows receives: the list, which Python quotes for a program but not for cmd.exe,
+# or the quoted command line when cmd.exe would interpret one of the arguments
+def build_windows_command(command):
+    if is_windows_script(command[0]) and any(
+        SCRIPT_SPECIAL_CHARS_REGEX.search(part) for part in command
+    ):
+        return quote_script_command(command)
+    return command
+
+
+def quote_script_command(command):
+    return " ".join([f'"{command[0]}"', *map(quote_script_argument, command[1:])])
+
+
+# Everything is between quotes, where only " and % keep a meaning. A backslash before a
+# quote must be doubled, like for any program. There is no escape character for %: it is
+# followed by %cd:~,%, an empty extract of the current folder, so that it never delimits
+# the name of a variable
+def quote_script_argument(argument):
+    argument = re.sub(r'(\\*)"', r'\1\1""', argument)
+    argument = re.sub(r"(\\+)\Z", r"\1\1", argument)
+    return '"' + argument.replace("%", "%%cd:~,%") + '"'
+
+
+def command_line_chars(command):
+    windows_command = build_windows_command(command)
+    if isinstance(windows_command, str):
+        return len(windows_command)
+    return len(subprocess.list2cmdline(windows_command))
 
 
 def read_posix_launcher(executable):
@@ -236,7 +271,7 @@ def max_chars_for(executable):
 # cli_arguments_file_prefix of its descriptor
 def find_route(command, arguments_file_prefix=None):
     executable = command[0]
-    command_chars = len(subprocess.list2cmdline(command))
+    command_chars = command_line_chars(command)
     is_script = is_windows_script(executable)
     max_chars = (
         WINDOWS_SCRIPT_COMMAND_LINE_MAX_CHARS

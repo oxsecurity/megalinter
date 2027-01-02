@@ -331,6 +331,60 @@ class CiProvidersContextTest(CiProviderTestCase):
         )
         self.assertEqual("##[endgroup]", provider.log_section_end("k"))
 
+    def test_github_log_commands_of_linters(self):
+        provider = CiProviderGithubActions(None)
+        # The number of the case, not its text: pytest displays it, and the CI would run it
+        for case, (text, expected) in enumerate(
+            (
+                ("::set-output name=a::b", "\\::set-output name=a::b"),
+                ("x\n \t::SET-ENV name=a::b", "x\n \t\\::SET-ENV name=a::b"),
+                ("x\r::add-mask::b", "x\r\\::add-mask::b"),
+                ("x\n\n::stop-commands::b\n", "x\n\n\\::stop-commands::b\n"),
+                ("::echo::on", "\\::echo::on"),
+                ("a ##[add-path]/b", "a ##\\[add-path]/b"),
+            )
+        ):
+            with self.subTest(case=case):
+                self.assertEqual(expected, provider.neutralize_log_commands(text))
+        for case, text in enumerate(
+            (
+                "::error file=a.py,line=1::b\n::warning::b\n::notice::b\n::debug::b",
+                "::group::a\n::endgroup::\n##[group]a\n##[error]a",
+                # Not at the start of a line: displayed as is by the runner
+                'a.yml:1: echo "::set-output name=a::b"',
+                "::std::string a;\nstd::vector a",
+                "##vso[task.setvariable variable=a]b",
+            )
+        ):
+            with self.subTest(case=case):
+                self.assertEqual(text, provider.neutralize_log_commands(text))
+
+    def test_azure_log_commands_of_linters(self):
+        provider = CiProviderAzurePipelines(None)
+        self.assertEqual(
+            "a ##\\vso[task.setvariable variable=a]b\n##\\vso[task.complete]",
+            provider.neutralize_log_commands(
+                "a ##vso[task.setvariable variable=a]b\n##vso[task.complete]"
+            ),
+        )
+        for case, text in enumerate(
+            (
+                "##vso[task.logissue type=error]b",
+                "##[group]a\n##[error]a",
+                "::set-output name=a::b",
+            )
+        ):
+            with self.subTest(case=case):
+                self.assertEqual(text, provider.neutralize_log_commands(text))
+
+    def test_other_providers_have_no_log_commands(self):
+        text = "::set-output name=a::b\n##vso[task.setvariable variable=a]b"
+        for provider_class in (CiProvider, CiProviderGitlab, CiProviderBitbucket):
+            with self.subTest(provider_class.__name__):
+                self.assertEqual(
+                    text, provider_class(None).neutralize_log_commands(text)
+                )
+
     def test_gitlab_log_sections_sanitize_the_key(self):
         provider = self.provider(CiProviderGitlab)
         started = provider.log_section_start("some key/with:chars", "Title")

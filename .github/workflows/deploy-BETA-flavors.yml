@@ -48,20 +48,37 @@ jobs:
     permissions:
       contents: read
 
+  # The only job with the protected environment: one approval is enough for the whole run,
+  # and a rejection skips every job that publishes. It needs no secret, and nothing in this
+  # workflow requests an OIDC token
+  approve:
+    name: Approve the deployment
+    needs: native_locks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    environment:
+      name: beta
+    # Only run this on the main repo
+    if: >-
+      (
+           github.repository == 'oxsecurity/megalinter'
+        && !contains(github.event.head_commit.message, 'skip deploy')
+        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
+      )
+    steps:
+      - name: Deployment approved
+        run: echo "Deployment approved"
+
   build:
     # Name the Job: the merge job finds the legs of a flavor by this name
     name: BETA/Flavors (${{ matrix.flavor }}, ${{ matrix.platform }})
-    needs: native_locks
+    needs: approve
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
     permissions:
-      actions: write
       packages: write
-      # Require writing security events to upload SARIF file to security tab
-      security-events: write
-    environment:
-      name: beta
-    strategy:
+    strategy: &flavors-strategy
       fail-fast: false
       matrix:
         # flavors-start
@@ -140,13 +157,6 @@ jobs:
           - flavor: terraform
             platform: linux/arm64
             runner: ubuntu-24.04-arm
-    # Only run this on the main repo
-    if: >-
-      (
-        github.repository == 'oxsecurity/megalinter'
-        && !contains(github.event.head_commit.message, 'skip deploy')
-        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
-      )
     ##################
     # Load all steps #
     ##################
@@ -261,7 +271,8 @@ jobs:
           name: flavor-beta-digests-${{ matrix.flavor }}-${{ env.PLATFORM_PAIR }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
-          retention-days: 1
+          # Jobs of this run that failed can be run again during this time
+          retention-days: 7
           # A re-run of the job replaces the digest of the previous attempt
           overwrite: true
 
@@ -295,6 +306,62 @@ jobs:
       #     workflow: mirror-docker-image.yml
       #     inputs: '{ "source-image": "${{ steps.meta-w.outputs.tags }}", "target-image": "${{ steps.meta-w-dhub.outputs.tags }}" }'
 
+  # Separate job: the vulnerability scanner does not run with a token that can write packages
+  scan:
+    name: BETA/Flavors Scan (${{ matrix.flavor }}, ${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    needs: build
+    if: >-
+      (
+           !cancelled()
+        && needs.build.result != 'skipped'
+      )
+    permissions:
+      contents: read
+      packages: read
+    strategy: *flavors-strategy
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare
+        env:
+          MATRIX_PLATFORM: ${{ matrix.platform }}
+        run: |
+          echo "PLATFORM_PAIR=${MATRIX_PLATFORM//\//-}" >> "${GITHUB_ENV}"
+
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Not found when the build of this image failed
+      - name: Download the digest of the built image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: flavor-beta-digests-${{ matrix.flavor }}-${{ env.PLATFORM_PAIR }}
+          path: ${{ runner.temp }}/digests
+
+      - name: Read the digest of the built image
+        id: digest
+        env:
+          DIGESTS_DIR: ${{ runner.temp }}/digests
+        run: |
+          digests=("${DIGESTS_DIR}"/*)
+          digest="${digests[0]##*/}"
+          if [[ ! "${digest}" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Invalid image digest: ${digest}"
+            exit 1
+          fi
+          echo "digest=sha256:${digest}" >> "${GITHUB_OUTPUT}"
+
       # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
       # The cache of trivy-action is disabled below: it saved a 1 GB entry per
       # pull request and per day, which evicted the Docker layer cache.
@@ -314,7 +381,7 @@ jobs:
           cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
           version: "v0.77.0"
-          image-ref: "ghcr.io/${{ github.repository }}-${{ matrix.flavor }}@${{ steps.build.outputs.digest }}"
+          image-ref: "ghcr.io/${{ github.repository }}-${{ matrix.flavor }}@${{ steps.digest.outputs.digest }}"
           format: "table"
           exit-code: "1"
           ignore-unfixed: true
@@ -323,8 +390,7 @@ jobs:
           severity: "CRITICAL,HIGH"
           timeout: 10m0s
         env:
-            ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-            TRIVY_PLATFORM: ${{ matrix.platform }}
+          TRIVY_PLATFORM: ${{ matrix.platform }}
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
@@ -335,7 +401,8 @@ jobs:
   # Publish the beta manifest list of each flavor once every build is done,
   # from the digests the build legs uploaded. A flavor with a platform that
   # uploaded no digest keeps its previous beta tag: a beta image never misses
-  # one of its platforms, and the other flavors are still published.
+  # one of its platforms, and the other flavors are still published. The job then
+  # fails, and names every flavor that is not published.
   merge:
     name: BETA/Flavors Merge
     runs-on: ubuntu-latest
@@ -348,10 +415,14 @@ jobs:
     timeout-minutes: 30
     permissions:
       actions: read
+      contents: read
       packages: write
-    environment:
-      name: beta
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
       - name: Login to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
@@ -375,10 +446,14 @@ jobs:
           # knowing every platform of a flavor.
           legs=$(gh api --paginate "repos/${GH_REPO}/actions/runs/${RUN_ID}/jobs?filter=latest&per_page=100" \
             --jq '.jobs[] | select(.name | startswith("BETA/Flavors (")) | [.name, ([.steps[]? | select(.name == "Upload digest") | .conclusion] | first // "missing")] | @tsv')
-          mapfile -t flavors < <(cut -f1 <<<"${legs}" | sed -E 's/^BETA\/Flavors \(([^,]+), .*$/\1/' | sort -u)
+          # Every flavor of MegaLinter, not only the ones that have a job in this run
+          flavors=$(jq -r 'keys[]' megalinter/descriptors/all_flavors.json | tr -d '\r')
+          if [ -z "${flavors}" ]; then
+            echo "::error::No flavor in all_flavors.json"
+            exit 1
+          fi
           failed=()
-          for flavor in "${flavors[@]}"; do
-            [ -n "${flavor}" ] || continue
+          for flavor in ${flavors}; do
             prefix="BETA/Flavors (${flavor}, "
             refs=()
             missing=""
@@ -407,16 +482,25 @@ jobs:
               fi
               refs+=("${IMAGE_PREFIX}-${flavor}@sha256:$(basename "${digest_files[0]}")")
             done < <(grep -F "${prefix}" <<<"${legs}")
+            if [ "${#refs[@]}" -eq 0 ] && [ -z "${missing}" ]; then
+              echo "::error::No build job for the ${flavor} flavor: its beta image is not published"
+              failed+=("${flavor}")
+              continue
+            fi
             if [ -n "${missing}" ]; then
               echo "::error::No digest for the${missing} image of the ${flavor} flavor: its beta image is not published"
               failed+=("${flavor}")
               continue
             fi
             echo "Publishing ${IMAGE_PREFIX}-${flavor}:beta from ${#refs[@]} platform(s)"
-            docker buildx imagetools create -t "${IMAGE_PREFIX}-${flavor}:beta" "${refs[@]}"
-            docker buildx imagetools inspect "${IMAGE_PREFIX}-${flavor}:beta"
+            # A registry error on a flavor does not prevent the next ones from being published
+            if ! docker buildx imagetools create -t "${IMAGE_PREFIX}-${flavor}:beta" "${refs[@]}" \
+              || ! docker buildx imagetools inspect "${IMAGE_PREFIX}-${flavor}:beta"; then
+              echo "::error::Could not publish the beta image of the ${flavor} flavor"
+              failed+=("${flavor}")
+            fi
           done
           if [ "${#failed[@]}" -gt 0 ]; then
-            echo "::error::Beta images not published: ${failed[*]}"
+            echo "::error::Beta images not published: ${failed[*]}. Run the failed jobs again"
             exit 1
           fi

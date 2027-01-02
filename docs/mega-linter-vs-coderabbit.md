@@ -8,7 +8,7 @@ description: A fair comparison of MegaLinter and CodeRabbit (linters, AI code re
 
 [CodeRabbit](https://www.coderabbit.ai/) is a service that **reviews pull requests with AI**. It also runs linters, as [hints for its AI model](https://docs.coderabbit.ai/tools). MegaLinter runs linters, and reports all that they find. They are complementary.
 
-This page compares the **CodeRabbit documentation** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+This page compares the **CodeRabbit documentation** with **MegaLinter v11**, as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
 
 ## When to choose CodeRabbit
 

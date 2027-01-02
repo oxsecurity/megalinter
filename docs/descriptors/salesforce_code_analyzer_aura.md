@@ -33,9 +33,9 @@ See more details in [Help](#help-content)
 
 **Fix code-analyzer-aura errors with your coding agent**
 
-Ask your agent to _"fix the code-analyzer-aura errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [code-analyzer-aura fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/salesforce_code_analyzer_aura.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the code-analyzer-aura errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [code-analyzer-aura fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/salesforce_code_analyzer_aura.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-code-analyzer-aura also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+code-analyzer-aura also runs [without Docker](https://megalinter.io/11.0.1/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
 
 </div>
 
@@ -53,8 +53,8 @@ code-analyzer-aura also runs [without Docker](https://megalinter.io/beta/install
 
 ## Configuration in MegaLinter
 
-- Enable code-analyzer-aura by adding `SALESFORCE_CODE_ANALYZER_AURA` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable code-analyzer-aura by adding `SALESFORCE_CODE_ANALYZER_AURA` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable code-analyzer-aura by adding `SALESFORCE_CODE_ANALYZER_AURA` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable code-analyzer-aura by adding `SALESFORCE_CODE_ANALYZER_AURA` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                                   | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -87,10 +87,10 @@ Use code-analyzer-aura in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                             | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:----------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)         | Default MegaLinter Flavor               |       129        |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/beta/flavors/salesforce/) | Optimized for Salesforce based projects |        58        |
+|                                                                         <!-- -->                                                                         | Flavor                                                         | Description                             | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------------|:----------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)         | Default MegaLinter Flavor               |       129        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/11.0.1/flavors/salesforce/) | Optimized for Salesforce based projects |        58        |
 
 ## Behind the scenes
 

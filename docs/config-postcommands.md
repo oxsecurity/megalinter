@@ -32,7 +32,7 @@ To use the reports, for example to send `mega-linter-report.json` somewhere or t
 
 ```yaml
       - name: MegaLinter
-        uses: oxsecurity/megalinter@v10
+        uses: oxsecurity/megalinter@v11
         env:
           JSON_REPORTER: true
 

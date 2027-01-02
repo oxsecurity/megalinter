@@ -83,7 +83,6 @@ jobs:
     environment:
       name: alpha
     permissions:
-      actions: write
       packages: write
     # Only run this on the main repo
     if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')
@@ -184,7 +183,6 @@ jobs:
     environment:
       name: alpha
     permissions:
-      actions: write
       packages: write
     # Only run this on the main repo
     if: github.repository == 'oxsecurity/megalinter' && !contains(github.event.head_commit.message, 'skip deploy')

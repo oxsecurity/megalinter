@@ -17,6 +17,14 @@ from megalinter.sarif_builder import (
 
 
 class StyLuaLinter(Linter):
+    # With --output-format json, stylua prints the files that it can not parse, but
+    # exits with 0 when it has no other problem. Without it, they give exit code 2
+    def execute_lint_command(self, command):
+        return_code, return_stdout = super().execute_lint_command(command)
+        if return_code == 0 and len(find_parse_errors(return_stdout)) > 0:
+            return_code = 2
+        return return_code, return_stdout
+
     def convert_output_to_sarif(self, return_stdout):
         return stylua_json_to_sarif(return_stdout, self.workspace)
 
@@ -86,21 +94,27 @@ def stylua_json_to_sarif(stdout, workspace=None):
                     ),
                 )
             )
-    for errors in utils.find_json_values(stdout, list):
-        for error in errors:
-            if not isinstance(error, dict) or error.get("type") != "parse_error":
-                continue
-            location = error.get("location") or {}
-            run.add_result(
-                SarifResultBuilder().init_simple(
-                    LEVEL_ERROR,
-                    error.get("message"),
-                    "parse-error",
-                    file_uri=to_sarif_uri(error.get("filename"), workspace),
-                    start_line=to_one_based(location.get("start_line")),
-                    start_column=to_one_based(location.get("start_column")),
-                    end_line=to_one_based(location.get("end_line")),
-                    end_column=to_one_based(location.get("end_column")),
-                )
+    for error in find_parse_errors(stdout):
+        location = error.get("location") or {}
+        run.add_result(
+            SarifResultBuilder().init_simple(
+                LEVEL_ERROR,
+                error.get("message"),
+                "parse-error",
+                file_uri=to_sarif_uri(error.get("filename"), workspace),
+                start_line=to_one_based(location.get("start_line")),
+                start_column=to_one_based(location.get("start_column")),
+                end_line=to_one_based(location.get("end_line")),
+                end_column=to_one_based(location.get("end_column")),
             )
+        )
     return SarifBuilder().add_run(run)
+
+
+def find_parse_errors(stdout):
+    return [
+        error
+        for errors in utils.find_json_values(stdout, list)
+        for error in errors
+        if isinstance(error, dict) and error.get("type") == "parse_error"
+    ]

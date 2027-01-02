@@ -1,6 +1,6 @@
 ---
 name: "Benchmark native mode"
-# Compares MegaLinter native mode (without Docker, beta) with Docker on a demo repository with planted
+# Compares MegaLinter native mode (without Docker) with Docker on a demo repository with planted
 # problems (.automation/test/benchmark_native), using the published packages a user would run:
 # - native: mega-linter-runner@beta (npm) and the megalinter beta (PyPI) on the 5 native platforms
 # - Docker: the beta images of ghcr.io on the Linux runners (macOS and Windows runners have no Docker).
