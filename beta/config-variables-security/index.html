@@ -1288,6 +1288,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#environment-of-the-megalinter-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Environment of the MegaLinter process
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Environment of the MegaLinter process">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python-modules-of-the-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python modules of the repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#remote-configuration-fetches" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13364,6 +13392,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#environment-of-the-megalinter-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Environment of the MegaLinter process
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Environment of the MegaLinter process">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python-modules-of-the-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python modules of the repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#remote-configuration-fetches" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -13583,6 +13639,26 @@
 <li>So reading <code>GITHUB_TOKEN</code>, <code>NPM_TOKEN</code>, <code>OPENAI_API_KEY</code>, or <code>AWS_SECRET_ACCESS_KEY</code> from the process environment returns <code>HIDDEN_BY_MEGALINTER</code>, not the original secret value.</li>
 <li>The same attack could still try to obtain secrets from other channels listed above (files, arguments, external services, etc.).</li>
 </ul>
+<h2 id="environment-of-the-megalinter-process">Environment of the MegaLinter process</h2>
+<p>MegaLinter and the linters run as the same user. In the Docker image, MegaLinter also prevents the linters from reading the variables <strong>of its own process</strong>, which keeps the original values:</p>
+<ul>
+<li>The entrypoint is replaced by MegaLinter, so no shell of the image keeps them during the run</li>
+<li>MegaLinter declares its process as not readable by the other processes (<code>PR_SET_DUMPABLE</code> of Linux). Only a process with the <code>SYS_PTRACE</code> capability can still read it: containers do not have it by default</li>
+</ul>
+<p>This protection has limits. The original values remain readable from:</p>
+<ul>
+<li><strong>A container with more rights</strong>: <code>--privileged</code>, or <code>--cap-add SYS_PTRACE</code></li>
+<li><strong>The Docker socket</strong>: with <code>-v /var/run/docker.sock:/var/run/docker.sock</code>, a linter can ask Docker for the variables of the container. <strong>GitHub Actions always mounts it</strong> in Docker actions, such as the one of MegaLinter. Elsewhere, mount it only if a linter you use needs it</li>
+<li><strong>The shell that starts MegaLinter in the container</strong>: when a job runs <code>/entrypoint.sh</code> in its script (Jenkins, Bitbucket Pipelines, Concourse, some GitLab CI setups), the shell of the job has its variables. <code>docker run --init</code> also adds a process that has them</li>
+<li><strong>The commands that receive them</strong>, while they run: <code>git</code> commands of MegaLinter, <code>PRE_COMMANDS</code> or <code>POST_COMMANDS</code> with <code>secured_env: false</code>, and linters with <code>(linter-key)_UNSECURED_ENV_VARIABLES</code>, as the other linters run at the same time</li>
+<li><strong>The files that the linters can change</strong>: a malicious linter can change a file that MegaLinter loads or runs later with the original values, such as its Python modules in the container (when it runs as <code>root</code>, the default) or the git configuration of the repository</li>
+<li><strong>The SSH mode</strong> (<code>MEGALINTER_SSH=true</code>): the entrypoint keeps running with its variables, and also writes them in <code>/tmp/ml-env-vars</code>, which the linters can read</li>
+<li><strong><a href="../install-native/">Native mode</a></strong>: your shell and <code>mega-linter-runner</code> run as the same user as the linters</li>
+<li><strong><a href="#isolate-the-worker">MegaLinter Server</a></strong>: the worker must not have secrets in its environment</li>
+</ul>
+<p>In these cases, give the job only the secrets it needs, with the smallest permissions and lifetime.</p>
+<h3 id="python-modules-of-the-repository">Python modules of the repository</h3>
+<p>In the Docker image, the Python process of MegaLinter loads <strong>only its own modules</strong>: a file of the repository named like one of them (<code>yaml.py</code>, for example) is not loaded by MegaLinter, even when the job starts in the folder of the repository. For this reason, this process ignores <code>PYTHONPATH</code>, the other <code>PYTHON*</code> variables, and the packages installed with <code>pip install --user</code>. The linters still use them.</p>
 <h2 id="remote-configuration-fetches">Remote configuration fetches</h2>
 <p>MegaLinter downloads configuration from the URLs given in:</p>
 <ul>

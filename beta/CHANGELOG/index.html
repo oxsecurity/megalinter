@@ -16945,6 +16945,8 @@
 <li><strong>Security</strong><ul>
 <li>More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with <code>&lt;LINTER_KEY&gt;_UNSECURED_ENV_VARIABLES</code></li>
 <li>Secrets are no longer sent to the <strong>LLM Advisor</strong> provider through formatter outputs or command lines (<a href="https://github.com/oxsecurity/megalinter/issues/10156">#10156</a>)</li>
+<li><strong>Docker: linters can no longer read the original secrets in the process of MegaLinter</strong>. Some setups still expose them, such as a mounted Docker socket (always the case with <strong>GitHub Actions</strong>): see the <a href="https://megalinter.io/beta/config-variables-security/#environment-of-the-megalinter-process">limits</a></li>
+<li><strong>Docker: a Python file of your repository no longer replaces a module of MegaLinter</strong> (ex: a <code>yaml.py</code> at the root). MegaLinter itself now ignores the <code>PYTHON*</code> variables, such as <code>PYTHONPATH</code>: the linters still receive them</li>
 <li>Hiding private keys no longer removes the results located between them (<a href="https://github.com/oxsecurity/megalinter/issues/10107">#10107</a>)</li>
 <li><strong>Native mode: the files of the repository no longer change how a linter is installed</strong> (<code>nuget.config</code>, <code>global.json</code>, Python modules...). .NET linters are installed only from the package verified by MegaLinter</li>
 <li><strong>Native mode: a plugin is only known by the run that loads it</strong>, no longer by every repository of your machine (<a href="https://github.com/oxsecurity/megalinter/issues/10233">#10233</a>)<ul>
