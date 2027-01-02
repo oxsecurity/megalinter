@@ -17106,6 +17106,7 @@
 <li>The exit code is now 1 when the container engine can not start with <code>--nodockerpull</code>: CI jobs passed without checking anything</li>
 <li><code>--no-remove-container</code> keeps the container (<a href="https://github.com/oxsecurity/megalinter/issues/10146">#10146</a>)</li>
 <li><code>--path</code> refuses a missing folder, and wrong options show a message instead of a stack trace</li>
+<li><strong>Security</strong>: the runner no longer takes programs (container engine, uv, git) from the <strong>current folder</strong> or its <code>node_modules</code>, nor Python modules from the analyzed repository</li>
 <li><code>--install</code> shows a working link to the instructions when you choose another CI, as do the <strong>flavor pages</strong> for GitHub Actions (<a href="https://github.com/oxsecurity/megalinter/issues/10247">#10247</a>)</li>
 <li><code>--upload-dashboards</code> no longer reports success when the service refuses them (<a href="https://github.com/oxsecurity/megalinter/issues/10150">#10150</a>)</li>
 <li>Behind HTTPS inspection, the error now tells which variables to set (<a href="https://github.com/oxsecurity/megalinter/issues/9761">#9761</a>)</li>
