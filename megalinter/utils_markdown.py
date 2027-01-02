@@ -140,7 +140,9 @@ def _sanitize_inline(match: re.Match, has_table: bool, urls: list) -> str:
             label = _remove_code(label)
         if label in ("", target):
             return target
-        previous = match.string[match.start() - 1 : match.start()]
+        start = match.start()
+        before = start - 1
+        previous = match.string[before:start]
         separator = "&#8203;" if LABEL_GLUE_REGEX.match(previous) else ""
         return f"{separator}{label} ({target})"
     if match["url"]:
