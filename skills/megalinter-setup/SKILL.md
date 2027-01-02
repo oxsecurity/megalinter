@@ -126,7 +126,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
 
    Read `megalinter-reports/prerun-report.json`. The suggestion whose `variable` is `NATIVE_LINTERS` has the recommended keys in `values` and one row per active linter in `details`: `recommended`, `reason`, `in_flavor` (`false` when the `MEGALINTER_FLAVOR` image, so CI, does not run it), `cli_lint_mode`, `linter_speed`, `measured_seconds` (from the previous run), `native_status`.
 
-2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. Write these lists in a message **before** asking (a table or one line per linter): the question alone does not show them, and the user can not ask why a linter stays in CI without seeing it there. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
+2. **Confirm with the user.** Show the lists, each linter with its `reason`: the ones proposed for native runs, the ones left to CI, and the ones CI does not run (`in_flavor: false`), which run only on the machine if the user adds them. **End your turn with these lists** (a table or one line per linter) and a plain question, in the same message: "Apply these lists, or change something?". Do not use a structured question here: some platforms hide or summarize the text written before one, and the user would confirm linters that they never saw. Let the user move linters between them. Never use `all` without their explicit, informed consent: it installs and trusts every matching linter.
 3. **Apply** with the confirmed keys. This writes `NATIVE_LINTERS` in `.mega-linter.yml`, installs the linters and runs a first lint:
 
    ```bash
@@ -149,7 +149,7 @@ Native mode lints on the user's machine without Docker, and a run takes seconds.
    - **On commit and push**: `megalinter-native-incremental`, plus `megalinter-native-full` on push
    - **No hooks**: skip the rest of this step
 
-   Say before they answer that the hooks run `NATIVE_LINTERS`, **apply fixes** to the committed files, block the commit or push on an error, and that each teammate has to install them once.
+   Say **in the question itself**, as the text written before it can be hidden, that the hooks run `NATIVE_LINTERS`, **apply fixes** to the committed files, block the commit or push on an error, and that each teammate has to install them once.
 
    When the repository has no `.pre-commit-config.yaml` and `<runner> --help` lists `--install-hooks`, use the git hooks of MegaLinter, without the pre-commit framework, then stop here:
 

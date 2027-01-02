@@ -53,7 +53,7 @@ In this order:
 
 During the setup of MegaLinter, a user does not have to fix everything to get a green run: real errors that are not urgent can be accepted as **technical debt that can not grow**, and paid back later. **Only in a setup phase** (see above), propose it when the user asks for it ("accept the current errors", "make it green without fixing everything today", "baseline"), at the end of a first setup whose run is still red (`megalinter-setup` sends you here), or when errors remain after the 3 fix iterations. Never apply it silently.
 
-**Ask first** (a structured question when your platform has one), with the linters still in error, their counts and the proposed values. Ask even when the user already asked to accept the errors: they confirm the proposal per linter.
+**Ask first** (a structured question when your platform has one), with the linters still in error, their counts and the proposed values **in the question itself**, as the text written before it can be hidden. When they are too many for it, end your turn with the list and a plain question. Ask even when the user already asked to accept the errors: they confirm the proposal per linter.
 
 - **Fix now**: continue with section 3. Recommended when few errors are left, or when the linter fixes them itself
 - **Accept as debt**: a threshold per linter, `<KEY>_DISABLE_ERRORS_IF_LESS_THAN` (below). Recommended on a first install of an existing codebase, once the security findings are fixed
