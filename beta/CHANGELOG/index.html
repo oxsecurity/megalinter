@@ -16697,15 +16697,78 @@
 </ul>
 <ul>
 <li>Agent Skills<ul>
-<li><strong>megalinter-setup</strong>: always asks whether to add the MegaLinter <strong>badge</strong> to your README on a first install with GitHub Actions, a question that was often skipped (#10373)</li>
+<li><strong>megalinter-setup</strong><ul>
+<li>Always asks whether to add the MegaLinter <strong>badge</strong> to your README on a first install with GitHub Actions, a question that was often skipped (#10373)</li>
+<li>The <strong>lists of native and CI linters</strong> are visible when you confirm them: some coding agents only showed their number (<a href="https://github.com/oxsecurity/megalinter/issues/10390">#10390</a>)</li>
+</ul>
+</li>
+<li><strong>megalinter-fix</strong>: the proposed error thresholds are written in the question that asks you to accept them (<a href="https://github.com/oxsecurity/megalinter/issues/10390">#10390</a>)</li>
 </ul>
 </li>
 </ul>
 <ul>
-<li>Dev</li>
+<li>
+<p>Dev</p>
+<ul>
+<li>New <strong><code>/release</code> skill</strong> for maintainers: it guides a release step by step, and checks the release commit, the deployments, and everything that users download</li>
+</ul>
+</li>
 </ul>
 <ul>
-<li>CI</li>
+<li>CI<ul>
+<li>
+<p><strong>Faster deployments</strong>: the jobs that build and publish the Docker images free disk space only when less than 40 GB is available, as the pull request jobs already do (<a href="https://github.com/oxsecurity/megalinter/issues/10385">#10385</a>, #10388)</p>
+<table>
+<thead>
+<tr>
+<th>Average time spent freeing disk space</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After (expected)</th>
+<th style="text-align: right;">Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main image, beta</td>
+<td style="text-align: right;">135 s</td>
+<td style="text-align: right;">1 s</td>
+<td style="text-align: right;">-99 %</td>
+</tr>
+<tr>
+<td>Main image, release</td>
+<td style="text-align: right;">80 s</td>
+<td style="text-align: right;">1 s</td>
+<td style="text-align: right;">-99 %</td>
+</tr>
+<tr>
+<td>Flavors, beta (34 jobs in total)</td>
+<td style="text-align: right;">38 min</td>
+<td style="text-align: right;">34 s</td>
+<td style="text-align: right;">-99 %</td>
+</tr>
+<tr>
+<td>Flavors, release (18 jobs in total)</td>
+<td style="text-align: right;">32 min</td>
+<td style="text-align: right;">18 s</td>
+<td style="text-align: right;">-99 %</td>
+</tr>
+<tr>
+<td>Automatic update of the linters</td>
+<td style="text-align: right;">125 s</td>
+<td style="text-align: right;">1 s</td>
+<td style="text-align: right;">-99 %</td>
+</tr>
+<tr>
+<td>Tests of mega-linter-runner</td>
+<td style="text-align: right;">105 s</td>
+<td style="text-align: right;">1 s</td>
+<td style="text-align: right;">-99 %</td>
+</tr>
+</tbody>
+</table>
+</li>
+</ul>
+</li>
 </ul>
 <ul>
 <li>Linter versions upgrades (N)</li>
