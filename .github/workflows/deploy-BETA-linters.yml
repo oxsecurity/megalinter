@@ -60,6 +60,7 @@ jobs:
       jobs_amd64: ${{ steps.set-matrix.outputs.jobs_amd64 }}
       jobs_arm64: ${{ steps.set-matrix.outputs.jobs_arm64 }}
       linters: ${{ steps.set-matrix.outputs.linters }}
+      activation_variables: ${{ steps.set-matrix.outputs.activation_variables }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -75,7 +76,14 @@ jobs:
           # Unique list of linters across platforms, used by the manifest-merge job
           linters=$(jq -c '([.["linux/amd64"][]] + [.["linux/arm64"][]]) | unique' .automation/generated/linters_matrix.json)
           echo "linters=${linters}" >> "${GITHUB_OUTPUT}"
+          # Variables that activate a linter: only its job receives the secret
+          activation_variables=$(jq -c '.activation_variables' .automation/generated/linters_ci_map.json)
+          echo "activation_variables=${activation_variables}" >> "${GITHUB_OUTPUT}"
 
+  # The build jobs push each image by digest, without tag, and never run it: their
+  # token can write packages. The test jobs run the images and the vulnerability
+  # scanner with a read-only token, then the merge job tags the tested digests.
+  #
   # One build job per platform: GitHub refuses a matrix of more than 256 jobs,
   # and the linters of both platforms together exceed it
   build-amd64:
@@ -83,10 +91,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     needs: get-linters-matrix
     permissions:
-      actions: write
       packages: write
-      # Require writing security events to upload SARIF file to security tab
-      security-events: write
     environment:
       name: beta
     strategy:
@@ -170,6 +175,116 @@ jobs:
           cache-from: type=gha,scope=beta-linter-${{ matrix.linter }}-${{ matrix.platform }},ignore-error=true
           cache-to: type=gha,mode=max,scope=beta-linter-${{ matrix.linter }}-${{ matrix.platform }},compression=zstd
 
+      # Docker Hub mirroring is disabled — MegaLinter is published to ghcr.io only.
+      # - name: Invoke Mirror docker image workflow (Standalone linter image)
+      #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
+      #   with:
+      #     workflow: mirror-docker-image.yml
+      #     inputs: '{ "source-image": "${{ fromJson(steps.meta.outputs.json).tags[0]}}", "target-image": "${{ fromJson(steps.meta-dhub.outputs.json).tags[0]}}", "free-space-before": "false" }'
+
+      # Read by the test job of this image. The merge job does not read it: an
+      # image that did not pass the tests is never tagged
+      - name: Export digest
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          digest="${BUILD_DIGEST}"
+          touch "${RUNNER_TEMP}/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: linter-beta-built-digest-${{ matrix.linter }}-${{ env.PLATFORM_PAIR }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+          # A re-run of the job replaces the digest of the previous attempt
+          overwrite: true
+
+  build-arm64:
+    name: BETA/Linters
+    runs-on: ${{ matrix.runner }}
+    needs: get-linters-matrix
+    permissions:
+      packages: write
+    environment:
+      name: beta
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_arm64) }}
+    # Only run this on the main repo
+    if: >-
+      (
+           github.repository == 'oxsecurity/megalinter'
+        && !contains(github.event.head_commit.message, 'skip deploy')
+        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
+        && (github.event_name == 'workflow_dispatch' || vars.BETA_LINTERS_ENABLED != 'false')
+      )
+    steps: *build-steps
+
+  # A failed build of some linters does not prevent the tests of the other ones.
+  # No environment: these jobs publish nothing, and use no secret of the environment.
+  test-amd64:
+    name: BETA/Linters Tests
+    runs-on: ${{ matrix.runner }}
+    needs:
+      - get-linters-matrix
+      - build-amd64
+    if: >-
+      (
+           !cancelled()
+        && needs.get-linters-matrix.result == 'success'
+        && needs.build-amd64.result != 'skipped'
+      )
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_amd64) }}
+    steps: &test-steps
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare
+        env:
+          MATRIX_PLATFORM: ${{ matrix.platform }}
+        run: |
+          echo "PLATFORM_PAIR=${MATRIX_PLATFORM//\//-}" >> "${GITHUB_ENV}"
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Not found when the build of this image failed
+      - name: Download the digest of the built image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: linter-beta-built-digest-${{ matrix.linter }}-${{ env.PLATFORM_PAIR }}
+          path: ${{ runner.temp }}/digests
+
+      - name: Read the digest of the built image
+        id: digest
+        env:
+          DIGESTS_DIR: ${{ runner.temp }}/digests
+        run: |
+          digests=("${DIGESTS_DIR}"/*)
+          digest="${digests[0]##*/}"
+          if [[ ! "${digest}" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Invalid image digest: ${digest}"
+            exit 1
+          fi
+          echo "digest=sha256:${digest}" >> "${GITHUB_OUTPUT}"
+
       #####################################
       # Run Linter test cases #
       #####################################
@@ -182,12 +297,13 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           REF_NAME: ${{ github.ref_name }}
           MATRIX_LINTER: ${{ matrix.linter }}
-          DOCKER_IMAGE: ghcr.io/${{ github.repository }}-only-${{ matrix.linter }}@${{ steps.build.outputs.digest }}
+          DOCKER_IMAGE: ghcr.io/${{ github.repository }}-only-${{ matrix.linter }}@${{ steps.digest.outputs.digest }}
           GH_SHA: ${{ github.sha }}
+          # Read-only token, for the rate limit of the GitHub API
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Salesforce org auth url used by SALESFORCE_CODE_ANALYZER_APEXGURU.
-          # Empty on pull requests from forks: the ApexGuru tests then skip themselves
-          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+          # Salesforce org auth url, only for the linters it activates (see activation_rules
+          # in the descriptors). The tests of these linters skip themselves without it
+          SFDX_AUTH_URL: ${{ contains(fromJson(needs.get-linters-matrix.outputs.activation_variables)[matrix.linter], 'SFDX_AUTH_URL') && secrets.SFDX_AUTH_URL || '' }}
         run: |
           GITHUB_REPOSITORY=$([ "$EVENT_NAME" == "pull_request" ] && echo "$PR_HEAD_REPO" || echo "$GH_REPOSITORY")
           GITHUB_BRANCH=$([ "$EVENT_NAME" == "pull_request" ] && echo "$HEAD_REF" || echo "$REF_NAME")
@@ -196,15 +312,8 @@ jobs:
           TEST_KEYWORDS_TO_USE="${TEST_KEYWORDS_TO_USE_UPPER,,}"
           docker image ls
           # GITHUB_ACTIONS lets tests skip remote service rate limits (ApexGuru 429) in CI only
-          docker run -e GITHUB_ACTIONS -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER="${GH_SHA}" -e OUTPUT_DETAIL=detailed -e GITHUB_SHA="${GH_SHA}" -e GITHUB_REPOSITORY="${GITHUB_REPOSITORY}" -e GITHUB_BRANCH="${GITHUB_BRANCH}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e SFDX_AUTH_URL="${SFDX_AUTH_URL}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "${GITHUB_WORKSPACE}:/tmp/lint" "${DOCKER_IMAGE}"
+          docker run -e GITHUB_ACTIONS -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER="${GH_SHA}" -e OUTPUT_DETAIL=detailed -e GITHUB_SHA="${GH_SHA}" -e GITHUB_REPOSITORY="${GITHUB_REPOSITORY}" -e GITHUB_BRANCH="${GITHUB_BRANCH}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e SFDX_AUTH_URL="${SFDX_AUTH_URL}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "${GITHUB_WORKSPACE}:/tmp/lint" "${DOCKER_IMAGE}"
         timeout-minutes: 30
-
-      # Docker Hub mirroring is disabled — MegaLinter is published to ghcr.io only.
-      # - name: Invoke Mirror docker image workflow (Standalone linter image)
-      #   uses: benc-uk/workflow-dispatch@7a027648b88c2413826b6ddd6c76114894dc5ec4 # v1
-      #   with:
-      #     workflow: mirror-docker-image.yml
-      #     inputs: '{ "source-image": "${{ fromJson(steps.meta.outputs.json).tags[0]}}", "target-image": "${{ fromJson(steps.meta-dhub.outputs.json).tags[0]}}", "free-space-before": "false" }'
 
       # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
       # The cache of trivy-action is disabled below: it saved a 1 GB entry per
@@ -225,7 +334,7 @@ jobs:
           cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
           version: "v0.77.0"
-          image-ref: "ghcr.io/${{ github.repository }}-only-${{ matrix.linter }}@${{ steps.build.outputs.digest }}"
+          image-ref: "ghcr.io/${{ github.repository }}-only-${{ matrix.linter }}@${{ steps.digest.outputs.digest }}"
           format: "table"
           exit-code: "1"
           ignore-unfixed: true
@@ -234,8 +343,7 @@ jobs:
           severity: "CRITICAL,HIGH"
           timeout: 10m0s
         env:
-            ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-            TRIVY_PLATFORM: ${{ matrix.platform }}
+          TRIVY_PLATFORM: ${{ matrix.platform }}
 
       ################################################################
       # Publish the digest only once the image passed the test cases #
@@ -243,22 +351,14 @@ jobs:
       # :beta manifest from the digests uploaded here, so uploading  #
       # before the quality gates would publish untested images.      #
       ################################################################
-      - name: Export digest
-        env:
-          RUNNER_TEMP: ${{ runner.temp }}
-          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          mkdir -p "${RUNNER_TEMP}/digests"
-          digest="${BUILD_DIGEST}"
-          touch "${RUNNER_TEMP}/digests/${digest#sha256:}"
-
-      - name: Upload digest
+      - name: Upload the digest of the tested image
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: linter-beta-digests-${{ matrix.linter }}-${{ env.PLATFORM_PAIR }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 1
+          overwrite: true
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
@@ -266,50 +366,46 @@ jobs:
       #     scan-args: |-
       #       --docker ${{ fromJson(steps.meta.outputs.json).tags[0]}}
 
-  build-arm64:
-    name: BETA/Linters
+  test-arm64:
+    name: BETA/Linters Tests
     runs-on: ${{ matrix.runner }}
-    needs: get-linters-matrix
+    needs:
+      - get-linters-matrix
+      - build-arm64
+    if: >-
+      (
+           !cancelled()
+        && needs.get-linters-matrix.result == 'success'
+        && needs.build-arm64.result != 'skipped'
+      )
     permissions:
-      actions: write
-      packages: write
-      # Require writing security events to upload SARIF file to security tab
-      security-events: write
-    environment:
-      name: beta
+      contents: read
+      packages: read
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.get-linters-matrix.outputs.jobs_arm64) }}
-    # Only run this on the main repo
-    if: >-
-      (
-           github.repository == 'oxsecurity/megalinter'
-        && !contains(github.event.head_commit.message, 'skip deploy')
-        && !contains(github.event.head_commit.message, 'Release MegaLinter v')
-        && (github.event_name == 'workflow_dispatch' || vars.BETA_LINTERS_ENABLED != 'false')
-      )
-    steps: *build-steps
+    steps: *test-steps
 
   # Assemble a multi-arch manifest list per linter from the per-platform digests
-  # pushed by the build jobs, then publish it under the :beta (and dated) tags.
+  # that passed the test jobs, then publish it under the :beta (and dated) tags.
   merge:
     name: BETA/Linters Merge
     runs-on: ubuntu-latest
     needs:
       - get-linters-matrix
-      - build-amd64
-      - build-arm64
+      - test-amd64
+      - test-arm64
     # get-linters-matrix must have succeeded: when it is skipped (BETA linters
     # disabled), its outputs are empty and `fromJson` below would abort the run.
-    # The builds must not be skipped either, otherwise there is no digest to merge.
+    # The tests must not be skipped either, otherwise there is no digest to merge.
     if: >-
       (
            !cancelled()
         && github.repository == 'oxsecurity/megalinter'
         && needs.get-linters-matrix.result == 'success'
-        && needs.build-amd64.result != 'skipped'
-        && needs.build-arm64.result != 'skipped'
+        && needs.test-amd64.result != 'skipped'
+        && needs.test-arm64.result != 'skipped'
       )
     permissions:
       contents: read
@@ -366,6 +462,13 @@ jobs:
             echo "::error::No tested image digest was published for ${MATRIX_LINTER}: its BETA/Linters jobs failed (build, test cases or vulnerability scan), or never started. The previously published manifest is left untouched."
             exit 1
           fi
+          # These file names come from jobs that run the images: accept only digests
+          for digest in "${digests[@]}"; do
+            if [[ ! "${digest}" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::Invalid image digest: ${digest}"
+              exit 1
+            fi
+          done
           # shellcheck disable=SC2046
           docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
             $(printf "ghcr.io/${GITHUB_REPOSITORY_NAME}-only-${MATRIX_LINTER}@sha256:%s " "${digests[@]}")

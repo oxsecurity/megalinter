@@ -55,13 +55,10 @@ jobs:
     # Set the agent to run on
     runs-on: ${{ matrix.runner }}
     permissions:
-      actions: write
       packages: write
-      # Require writing security events to upload SARIF file to security tab
-      security-events: write
     environment:
       name: beta
-    strategy:
+    strategy: &flavors-strategy
       fail-fast: false
       matrix:
         # flavors-start
@@ -295,6 +292,62 @@ jobs:
       #     workflow: mirror-docker-image.yml
       #     inputs: '{ "source-image": "${{ steps.meta-w.outputs.tags }}", "target-image": "${{ steps.meta-w-dhub.outputs.tags }}" }'
 
+  # Separate job: the vulnerability scanner does not run with a token that can write packages
+  scan:
+    name: BETA/Flavors Scan (${{ matrix.flavor }}, ${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    needs: build
+    if: >-
+      (
+           !cancelled()
+        && needs.build.result != 'skipped'
+      )
+    permissions:
+      contents: read
+      packages: read
+    strategy: *flavors-strategy
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare
+        env:
+          MATRIX_PLATFORM: ${{ matrix.platform }}
+        run: |
+          echo "PLATFORM_PAIR=${MATRIX_PLATFORM//\//-}" >> "${GITHUB_ENV}"
+
+      - name: Prepare Docker disk
+        uses: ./.github/actions/prepare-docker-disk
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Not found when the build of this image failed
+      - name: Download the digest of the built image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: flavor-beta-digests-${{ matrix.flavor }}-${{ env.PLATFORM_PAIR }}
+          path: ${{ runner.temp }}/digests
+
+      - name: Read the digest of the built image
+        id: digest
+        env:
+          DIGESTS_DIR: ${{ runner.temp }}/digests
+        run: |
+          digests=("${DIGESTS_DIR}"/*)
+          digest="${digests[0]##*/}"
+          if [[ ! "${digest}" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Invalid image digest: ${digest}"
+            exit 1
+          fi
+          echo "digest=sha256:${digest}" >> "${GITHUB_OUTPUT}"
+
       # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
       # The cache of trivy-action is disabled below: it saved a 1 GB entry per
       # pull request and per day, which evicted the Docker layer cache.
@@ -314,7 +367,7 @@ jobs:
           cache: "false"
           # renovate: datasource=github-releases depName=aquasecurity/trivy
           version: "v0.77.0"
-          image-ref: "ghcr.io/${{ github.repository }}-${{ matrix.flavor }}@${{ steps.build.outputs.digest }}"
+          image-ref: "ghcr.io/${{ github.repository }}-${{ matrix.flavor }}@${{ steps.digest.outputs.digest }}"
           format: "table"
           exit-code: "1"
           ignore-unfixed: true
@@ -323,8 +376,7 @@ jobs:
           severity: "CRITICAL,HIGH"
           timeout: 10m0s
         env:
-            ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-            TRIVY_PLATFORM: ${{ matrix.platform }}
+          TRIVY_PLATFORM: ${{ matrix.platform }}
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5

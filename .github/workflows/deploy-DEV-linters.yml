@@ -32,6 +32,7 @@ jobs:
     outputs:
       jobs_amd64: ${{ steps.set-matrix.outputs.jobs_amd64 }}
       jobs_arm64: ${{ steps.set-matrix.outputs.jobs_arm64 }}
+      activation_variables: ${{ steps.activation-variables.outputs.activation_variables }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -61,6 +62,12 @@ jobs:
           COMMIT_MESSAGE="$(git log -1 --pretty=%B)"
           export COMMIT_MESSAGE
           CHANGED_FILES_FILE="${RUNNER_TEMP}/changed-files.txt" python3 .automation/select_linters_matrix.py
+      # Variables that activate a linter: only the job of this linter receives the secret
+      - name: Read the activation variables
+        id: activation-variables
+        run: |
+          activation_variables=$(jq -c '.activation_variables' .automation/generated/linters_ci_map.json)
+          echo "activation_variables=${activation_variables}" >> "${GITHUB_OUTPUT}"
 
   # One build job per platform: GitHub refuses a matrix of more than 256 jobs,
   # and all the linters of both platforms together exceed it
@@ -72,8 +79,6 @@ jobs:
     needs: get-linters-matrix
     permissions:
       contents: read
-      # Require writing security events to upload SARIF file to security tab
-      security-events: write
     strategy:
       fail-fast: false
       # 18 jobs at the same time for both platforms together
@@ -167,9 +172,10 @@ jobs:
           DOCKER_IMAGE: ${{ fromJson(steps.meta.outputs.json).tags[0] }}
           GH_SHA: ${{ github.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Salesforce org auth url used by SALESFORCE_CODE_ANALYZER_APEXGURU.
-          # Empty on pull requests from forks: the ApexGuru tests then skip themselves
-          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+          # Salesforce org auth url, only for the linters it activates (see activation_rules
+          # in the descriptors). Empty on pull requests from forks: the tests of these
+          # linters then skip themselves
+          SFDX_AUTH_URL: ${{ contains(fromJson(needs.get-linters-matrix.outputs.activation_variables)[matrix.linter], 'SFDX_AUTH_URL') && secrets.SFDX_AUTH_URL || '' }}
         run: |
           GITHUB_REPOSITORY=$([ "$EVENT_NAME" == "pull_request" ] && echo "$PR_HEAD_REPO" || echo "$GH_REPOSITORY")
           GITHUB_BRANCH=$([ "$EVENT_NAME" == "pull_request" ] && echo "$HEAD_REF" || echo "$REF_NAME")
@@ -178,7 +184,7 @@ jobs:
           TEST_KEYWORDS_TO_USE="${TEST_KEYWORDS_TO_USE_UPPER,,}"
           docker image ls
           # GITHUB_ACTIONS lets tests skip remote service rate limits (ApexGuru 429) in CI only
-          docker run -e GITHUB_ACTIONS -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER="${GH_SHA}" -e OUTPUT_DETAIL=detailed -e GITHUB_SHA="${GH_SHA}" -e GITHUB_REPOSITORY="${GITHUB_REPOSITORY}" -e GITHUB_BRANCH="${GITHUB_BRANCH}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e SFDX_AUTH_URL="${SFDX_AUTH_URL}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "/var/run/docker.sock:/var/run/docker.sock:rw" -v "${GITHUB_WORKSPACE}:/tmp/lint" "${DOCKER_IMAGE}"
+          docker run -e GITHUB_ACTIONS -e TEST_CASE_RUN=true -e OUTPUT_FORMAT=text -e OUTPUT_FOLDER="${GH_SHA}" -e OUTPUT_DETAIL=detailed -e GITHUB_SHA="${GH_SHA}" -e GITHUB_REPOSITORY="${GITHUB_REPOSITORY}" -e GITHUB_BRANCH="${GITHUB_BRANCH}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e SFDX_AUTH_URL="${SFDX_AUTH_URL}" -e TEST_KEYWORDS="${TEST_KEYWORDS_TO_USE}" -e MEGALINTER_VOLUME_ROOT="${GITHUB_WORKSPACE}" -v "${GITHUB_WORKSPACE}:/tmp/lint" "${DOCKER_IMAGE}"
         timeout-minutes: 30
 
       # Restore the newest Trivy database saved on main by trivy-db-cache.yml.
@@ -208,8 +214,6 @@ jobs:
           vuln-type: "os,library"
           severity: "CRITICAL,HIGH"
           timeout: 10m0s
-        env:
-            ACTIONS_RUNTIME_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # - name: Run OSV-Scanner vulnerability scanner
       #   uses: google/osv-scanner-action/osv-scanner-action@v2.3.5
@@ -223,8 +227,6 @@ jobs:
     needs: get-linters-matrix
     permissions:
       contents: read
-      # Require writing security events to upload SARIF file to security tab
-      security-events: write
     strategy:
       fail-fast: false
       max-parallel: 9

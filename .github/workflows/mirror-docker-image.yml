@@ -28,7 +28,27 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: alpha
+    env:
+      SOURCE_TAG: alpha
+      TARGET_TAG: alpha
     steps:
+      # Before the login: only the images of MegaLinter can be mirrored
+      - &validate-images
+        name: Check the source and target images
+        env:
+          SOURCE_IMAGE: ${{ github.event.inputs.source-image }}
+          TARGET_IMAGE: ${{ github.event.inputs.target-image }}
+        run: |
+          image='oxsecurity/megalinter(-[a-z0-9_]+)*'
+          if [[ ! "${SOURCE_IMAGE}" =~ ^ghcr\.io/(${image}):(${SOURCE_TAG})$ ]]; then
+            echo "::error::The source must be a MegaLinter image of ghcr.io with a tag matching ${SOURCE_TAG}"
+            exit 1
+          fi
+          source_name="${BASH_REMATCH[1]}"
+          if [[ ! "${TARGET_IMAGE}" =~ ^(docker\.io/)?(${image}):(${TARGET_TAG})$ ]] || [[ "${BASH_REMATCH[2]}" != "${source_name}" ]]; then
+            echo "::error::The target must be ${source_name} on Docker Hub with a tag matching ${TARGET_TAG}"
+            exit 1
+          fi
       # Login to docker hub
       - name: Login to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
@@ -64,7 +84,11 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: beta
+    env:
+      SOURCE_TAG: beta
+      TARGET_TAG: beta
     steps:
+      - *validate-images
       # Free disk space
       - name: Free Disk space
         if: github.event.inputs.free-space-before == 'true'
@@ -101,7 +125,12 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: release
+    # The major version is checked by the condition above
+    env:
+      SOURCE_TAG: 'v[0-9]+(\.[0-9]+\.[0-9]+)?'
+      TARGET_TAG: 'v[0-9]+(\.[0-9]+\.[0-9]+)?|latest'
     steps:
+      - *validate-images
       # Free disk space
       - name: Free Disk space
         if: github.event.inputs.free-space-before == 'true'
