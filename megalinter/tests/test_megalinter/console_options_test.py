@@ -3,6 +3,7 @@
 Unit tests for the options of the console log
 """
 
+import io
 import logging
 import os
 import tempfile
@@ -10,7 +11,7 @@ import unittest
 import uuid
 from unittest import mock
 
-from megalinter import cli, config, logger
+from megalinter import cli, config, logger, pre_post_factory
 from megalinter.MegaLinter import Megalinter
 from megalinter.reporters.ConsoleLinterReporter import ConsoleLinterReporter
 from megalinter.utils_reporter import log_section_end, log_section_start
@@ -70,6 +71,38 @@ class ConsoleOptionsTest(unittest.TestCase):
             self.assertEqual(1, console.call_count)
 
     # The approval of a repository must stay readable whatever its LOG_LEVEL
+    def log_with(self, env):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.dict(os.environ, env, clear=True),
+        ):
+            config.refresh_env_snapshot()
+            file_handler, console_handler = self.initialize_logger(folder, "INFO")
+            console_handler.setStream(io.StringIO())
+            logging.error("--Error detail:\n::set-output name=a::b\n::error::c")
+            logging.info("d ##vso[task.setvariable variable=a]b")
+            logging.info(log_section_start(self.request_id, "key", "Title"))
+            pre_post_factory.add_in_logs(None, "[Pre]", ["::add-mask::e"])
+            file_handler.close()
+            with open(file_handler.baseFilename, encoding="utf-8") as log_file:
+                file_text = log_file.read()
+        config.refresh_env_snapshot()
+        return console_handler.stream.getvalue(), file_text
+
+    def test_linters_can_not_send_commands_to_the_ci_platform(self):
+        console, log_file = self.log_with({"GITHUB_ACTIONS": "true"})
+        self.assertIn("\n\\::set-output name=a::b\n::error::c\n", console)
+        self.assertIn("\n::group::Title", console)
+        # Commands of the user
+        self.assertIn("\n::add-mask::e\n", console)
+        self.assertIn("\n::set-output name=a::b\n", log_file)
+        console, _ = self.log_with({"TF_BUILD": "True"})
+        self.assertIn(
+            "d ##\\vso[task.setvariable variable=a]b\n##[group]Title", console
+        )
+        console, log_file = self.log_with({})
+        self.assertEqual(log_file, console)
+
     def test_a_repository_can_not_hide_what_the_user_approves(self):
         with tempfile.TemporaryDirectory() as folder:
             file_handler, console_handler = self.initialize_logger(folder, "ERROR")

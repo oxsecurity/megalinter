@@ -288,7 +288,8 @@ def add_in_logs(linter, log_key, lines):
         elif "[Post]" in log_key:
             linter.log_lines_post += lines
     else:
-        logging.info("\n".join(lines))
+        # PRE_COMMANDS and POST_COMMANDS can send commands to the CI platform on purpose
+        logging.info("\n".join(lines), extra={"keep_ci_commands": True})
 
 
 def has_npm_or_yarn_commands(request_id):
