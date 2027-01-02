@@ -206,8 +206,14 @@ linters:
     supported_cli_lint_modes:
       - file
       - list_of_files
-    cli_lint_errors_count: regex_number
-    cli_lint_errors_regex: ([0-9]+) findings?
+    # "15 findings (1 ignored, 10 suppressed): 0 informational, 0 low, 2 medium, 2 high": the total
+    # includes the ignored and suppressed findings, the numbers by severity do not
+    cli_lint_errors_count: regex_sum
+    cli_lint_errors_regex: (?m)([0-9]+) (?:informational|low|medium|high)(?=,|\s*$)
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     cli_version_arg_name: --version
     cli_sarif_args:
       - "--format=sarif"
