@@ -40,7 +40,7 @@ effort. A change that invalidates a lab is not finished until that Pull Request 
 
 ## Release
 
-`prepare-release` runs `training-impact` over the release diff. On a major or minor release, the
+`release` runs `training-impact` over the release diff. On a major or minor release, the
 `e2e` skill (scenario `training`) walks Level 1 at least, then the course's `course.megalinterVersion` is bumped
 in a course Pull Request together with the labs the walk fixed.
 
