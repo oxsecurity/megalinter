@@ -414,6 +414,19 @@ Add each one as it is found, with the date.
   first try and stops there
 - **2027-01-02, GitHub can refuse to rename several repositories in a row** ("namespace lock could not be acquired").
   Wait 20 seconds and try again, before archiving
+- **2027-01-02, `claude plugin` changes the project settings of the current folder.** Started from the MegaLinter clone,
+  `vscode.ps1` emptied `enabledPlugins` and `extraKnownMarketplaces` in its `.claude/settings.json`. The script now runs
+  these commands from the learner profile. At the end of a walk, check that `git status` is clean in the clone
+- **2027-01-02, the trust dialog of Claude Code belongs to the user.** Ask before the walk, as the driver accepts it. Save
+  the list of trusted folders first, and remove the ones of the walk at the end, with VS Code stopped (`projects` in the
+  `.claude.json` of the learner profile). It is not the approval of MegaLinter, which stays refused
+- **2027-01-02, a text written before a structured question can be invisible.** The panel replaces the text between two
+  tool calls by a summary. The log of the session has it, the learner does not: read the screenshot, not the log
+- **2027-01-02, the public pages of GitHub can be captured signed out.** Check that no sign-in banner shows
+- **2027-01-02, a flavor repository with another name.** The package of an older walk keeps the name of Lab 3.6. Give the
+  new name to `capture-web.mjs` of the course with `FLAVOR_REPO`, and to the check with a copy of the course, where
+  `training-universe.json` has this name. The check of the course itself fails: this is not a defect of the lab
+- **2027-01-02, the panel loses its scroll position between two commands of the driver.** Scroll and shoot in one command
 
 ## Known gaps to state in every report, unless you close them
 

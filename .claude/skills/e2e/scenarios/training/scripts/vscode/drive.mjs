@@ -100,6 +100,7 @@ const COMMANDS = {
 // Claude Code's dialog for a folder it has never seen
 const TRUST_DIALOG = "Trust this folder in Claude Code?";
 const TRUST_BUTTON = "Trust folder";
+const REVIEW_TRUST = "Review trust";
 
 const MODES = { manual: "default", default: "default", acceptedits: "acceptEdits", plan: "plan", auto: "auto" };
 
@@ -546,6 +547,16 @@ export class Driver {
         }
         return { state: "dialog", dialog: state.dialog, permissions, ...(await this.summary()) };
       }
+      // The dialog does not open by itself when it was closed once (the Escape of "reset"): the banner of the
+      // panel opens it again
+      if (!trusted && !deny && state.notSent && !state.busy) {
+        const review = (await this.waitPanel()).getByText(REVIEW_TRUST, { exact: true }).first();
+        if (await review.count()) {
+          await this.humanClick(review);
+          await sleep(2000);
+          continue;
+        }
+      }
       if (trusted && state.notSent && prompt && !state.busy) {
         // The panel takes a few seconds to start the session after the trust is given
         await sleep(3000);
@@ -745,9 +756,10 @@ export class Driver {
           const patterns = [
             /[A-Za-z]:[\\/]Users[\\/][^\\/\s"'`]+(?:[\\/]megalinter-e2e)?/gi,
             /\/[a-z]\/Users\/[^/\s"'`]+(?:\/megalinter-e2e)?/gi,
-            // The learner clone outside the home folder (see preflight.sh): C:\megalinter-e2e
-            /[A-Za-z]:[\\/]megalinter-e2e(?=[\\/])/gi,
-            /\/[a-z]\/megalinter-e2e(?=\/)/gi,
+            // The learner clone outside the home folder (see preflight.sh): C:\megalinter-e2e, or
+            // C:\megalinter-e2e-<walk> when another walk uses the first one
+            /[A-Za-z]:[\\/]megalinter-e2e(?:-[\w-]+)?(?=[\\/])/gi,
+            /\/[a-z]\/megalinter-e2e(?:-[\w-]+)?(?=\/)/gi,
           ];
           const walker = document.createTreeWalker(document.body || document, NodeFilter.SHOW_TEXT);
           for (let node = walker.nextNode(); node; node = walker.nextNode()) {
