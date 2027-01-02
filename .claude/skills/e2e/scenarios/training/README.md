@@ -405,6 +405,15 @@ Add each one as it is found, with the date.
   repositories of Level 3, which have none
 - **2027-01-02, a check that passes can look at something else.** The check of Lab 3.6 passed with the name of another
   flavor. Compare what it prints with what the walk created
+- **2027-01-02, never edit `agent-run.sh` while a session runs.** Bash reads the script as it goes: the end of the
+  session fails, and its answer is not shown. The log is complete
+- **2027-01-02, to walk Level 2 with the skills of a branch**, replace the skills committed by Lab 1.5 in
+  `.claude/skills` and `.agents/skills`, after the check of this lab, in a commit of its own. Say it in the report
+- **2027-01-02, an open pull request changes the answer of a repeated prompt.** To measure how often an agent asks a
+  question, repeat the prompt in new repositories: in a clone of the same one, the agent finds the pull request of the
+  first try and stops there
+- **2027-01-02, GitHub can refuse to rename several repositories in a row** ("namespace lock could not be acquired").
+  Wait 20 seconds and try again, before archiving
 
 ## Known gaps to state in every report, unless you close them
 
