@@ -147,6 +147,11 @@ Some linters need a runtime (Node.js, Java, .NET, Go, PowerShell, Dart, PHP...).
 
 Ruby, R and Rust have no portable, verifiable download: install them with your package manager.
 
+MegaLinter looks for the runtimes **outside of the repository**, so that a file of the repository can not choose a program to run (see [Security model](#security-model)). With a version manager (rustup, asdf, mise, Volta, pyenv...), it finds your **default version**, not the one of `.tool-versions`, `rust-toolchain.toml` or `global.json`:
+
+- If a runtime is not found, set its default version in your version manager, or let MegaLinter install it with `NATIVE_INSTALL_RUNTIMES=auto`
+- If the repository asks for a version too old for a linter, which then fails, define `NATIVE_IGNORE_HOST_RUNTIMES=true` and `NATIVE_INSTALL_RUNTIMES=auto` in the environment: the linters use the runtimes installed by MegaLinter
+
 ## Corporate proxies
 
 Downloads go through `HTTP_PROXY` / `HTTPS_PROXY`. When your network or antivirus inspects HTTPS connections (uv fails with `invalid peer certificate: UnknownIssuer`), tell the installers to trust the certificates of your system:
@@ -195,6 +200,7 @@ Each teammate on Windows does the same once, after pulling the commit. `git ls-f
 - Linter configuration and ignore files **outside of the repository** are ignored when the repository chooses them (`<LINTER>_CONFIG_FILE`, `LINTER_RULES_PATH`, symbolic links). Set `LINTER_RULES_PATH` in the environment to use yours.
 - Linters only receive an allowlist of system environment variables, so the secrets of your machine (cloud credentials, tokens...) do not leak to them. Add more with `NATIVE_ENV_ALLOWLIST`, in the environment.
 - The settings of `.mega-linter.yml` acting on your machine are **ignored** too, with a warning: set them in the environment (`export NATIVE_ENV_ALLOWLIST=MY_VAR`, or `--env` of `mega-linter-runner`), or trust the repository. See [the complete list](config-variables-security.md#settings-acting-on-your-machine).
+- The language runtimes are looked for outside of the repository, and only in the absolute folders of `PATH`. `--doctor`, `--native-setup`, `--install-linters` and `--install-hooks` therefore do not run a toolchain that the repository chooses (`rust-toolchain.toml`, `global.json`, `.tool-versions`...) to find them. A linter itself runs in the repository: a runtime managed by a version manager then follows these files.
 - Native mode refuses to run when `MEGALINTER_HOME` belongs to another user or is writable by others.
 - The `megalinter` Python package is installed by `mega-linter-runner` after checking its PyPI attestation: it must have been published by the release workflow of the MegaLinter repository.
 

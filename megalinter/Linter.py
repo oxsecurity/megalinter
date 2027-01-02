@@ -80,6 +80,8 @@ class Linter:
     TEMPLATES_DIR = "/action/lib/.automation/"
     # Native mode (MegaLinter without Docker): toolchain of the installed linter
     native_toolchain = None
+    # Version of the Docker image, for a tool taken from the host
+    native_pinned_version = None
     # Prefix of a file holding arguments, one per line, that the tool reads (ex: @)
     cli_arguments_file_prefix = None
     # Windows: state of a list of files too long for the command line

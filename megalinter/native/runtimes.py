@@ -16,6 +16,7 @@ from megalinter.native.context import (
     current_libc,
     current_os_family,
     current_platform,
+    is_posix,
     runtimes_dir,
 )
 from megalinter.native.download import fetch_verified
@@ -114,10 +115,33 @@ def detect_on_host(name, definition, search_path=None):
     return found_runtime
 
 
+# Version managers (asdf, mise, rustup...) and some runtimes (.NET, Go) choose the program to
+# run from files of the current folder and of its parents. In the analyzed repository, a
+# committed file would choose what runs, before the user approved anything. The root of the
+# system drive has no parent, and only an administrator can create files in it
+def detection_folder():
+    if is_posix():
+        return "/"
+    system_root = os.environ.get("SystemRoot", r"C:\Windows")
+    return os.path.splitdrive(system_root)[0] + "\\"
+
+
+# Only in the absolute folders of PATH: the relative ones (".", "node_modules/.bin") and the
+# current folder, where Windows looks first, are in the analyzed repository
+def find_host_executable(name, search_path=None):
+    search_path = search_path or os.environ.get("PATH", os.defpath)
+    for folder in dict.fromkeys(search_path.split(os.pathsep)):
+        if os.path.isabs(folder):
+            found = shutil.which(os.path.join(folder, name))
+            if found is not None:
+                return found
+    return None
+
+
 def find_on_host(name, definition, search_path=None):
     detect = definition["detect"]
     for executable in detect["executables"]:
-        found = shutil.which(executable, path=search_path)
+        found = find_host_executable(executable, search_path)
         if found is None:
             continue
         command = [
@@ -127,6 +151,7 @@ def find_on_host(name, definition, search_path=None):
         try:
             process = subprocess.run(
                 command,
+                cwd=detection_folder(),
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 timeout=VERSION_TIMEOUT_SECONDS,
@@ -252,13 +277,17 @@ def ask_user(question):
     return answer.strip().lower() in ("y", "yes")
 
 
+def is_host_ignored():
+    return config.get(None, "NATIVE_IGNORE_HOST_RUNTIMES", "false") == "true"
+
+
 def find_runtime(name, constraint, home, policy="ask", offline=False, catalog=None):
     catalog = catalog or load_runtime_catalog()
     definition = catalog[name]
     provisioned = provisioned_info(home, name, definition)
     if provisioned and satisfies(provisioned.version, constraint):
         return provisioned
-    ignore_host = config.get(None, "NATIVE_IGNORE_HOST_RUNTIMES", "false") == "true"
+    ignore_host = is_host_ignored()
     host = None if ignore_host else detect_on_host(name, definition)
     if host and satisfies(host.version, constraint):
         return host
@@ -296,6 +325,15 @@ def missing_runtime_message(name, constraint, definition):
     if can_provision(definition):
         message += (
             " Or allow MegaLinter to install it with NATIVE_INSTALL_RUNTIMES=auto."
+        )
+    # The version manager can give a suitable version in the repository only
+    if not is_host_ignored() and any(
+        find_host_executable(executable)
+        for executable in definition["detect"]["executables"]
+    ):
+        message += (
+            " If you use a version manager, set its default version: the version files of "
+            "the repository are not used to look for a runtime."
         )
     return message
 
