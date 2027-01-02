@@ -10314,6 +10314,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#commands-of-the-ci-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Commands of the CI platform
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13197,6 +13208,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#commands-of-the-ci-platform" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Commands of the CI platform
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13250,6 +13272,15 @@
 </tr>
 </tbody>
 </table>
+<h2 id="commands-of-the-ci-platform">Commands of the CI platform</h2>
+<p>GitHub Actions and Azure Pipelines run the commands that they find in the console log. As linters display lines of your sources, MegaLinter disables the commands that change the job, by adding a <code>\</code> to them: <code>\::set-output name=a::b</code> or <code>##\vso[task.setvariable variable=a]b</code>.</p>
+<p>These ones are not changed:</p>
+<ul>
+<li>The annotations of linters: <code>::error</code>, <code>::warning</code>, <code>::notice</code>, <code>::debug</code> and <code>::group</code> on GitHub Actions, <code>##vso[task.logissue]</code> on Azure Pipelines</li>
+<li>The output of your own <code>PRE_COMMANDS</code> and <code>POST_COMMANDS</code>, but not the one of <code>&lt;LINTER_KEY&gt;_PRE_COMMANDS</code> and <code>&lt;LINTER_KEY&gt;_POST_COMMANDS</code></li>
+<li>The log file <code>megalinter.log</code> of the reports</li>
+</ul>
+<p>The platform is detected from the variables <code>GITHUB_ACTIONS</code> and <code>TF_BUILD</code>: send them to the container if you call <code>docker run</code> or <code>mega-linter-runner</code> yourself in a job.</p>
 
 
 

@@ -1274,6 +1274,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Default secured variables">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#credentials-in-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Credentials in values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logs-and-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Logs and reports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13378,6 +13406,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Default secured variables">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#credentials-in-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Credentials in values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#logs-and-reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Logs and reports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13573,8 +13629,9 @@
 <p>Values can be:</p>
 <ul>
 <li>String (ex: <code>MY_SECRET_VAR</code>)</li>
-<li>Regular Expression (ex: <code>(MY.*VAR)</code>)</li>
+<li>Regular Expression (ex: <code>(MY.*VAR)</code>), between parentheses</li>
 </ul>
+<p>Names are compared <strong>without case</strong>: <code>MY_SECRET_VAR</code> also hides <code>my_secret_var</code>. To make a regular expression case-sensitive, write it <code>(?-i:MY.*VAR)</code>.</p>
 <p>Environment variables are secured for each command line called (linters, plugins, SARIF formatter, etc.) except for <a href="../config-precommands/">PRE_COMMANDS</a>, and only if you define <code>secured_env: false</code> in the command.</p>
 <h2 id="secured-configuration-examples">Secured configuration examples</h2>
 <ul>
@@ -13595,24 +13652,48 @@
 <p>If you override <code>SECURED_ENV_VARIABLES_DEFAULT</code>, it replaces the default list, so it's better to only define <code>SECURED_ENV_VARIABLES</code> to add items to the default list.</p>
 <p>SECURED_ENV_VARIABLES_DEFAULT contains exact names and (regular expressions) matching patterns for commonly used sensitive environment variables:</p>
 <ul>
-<li>(^|<em>)(PAT)($|</em>)</li>
-<li>SYSTEM_ACCESSTOKEN</li>
-<li>(^|<em>)(USERNAME)($|</em>)</li>
-<li>(^|<em>)(PASSWORD|PASSWD|PASS|PWD)($|</em>)</li>
-<li>(^|<em>)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|</em>)</li>
-<li>(^|<em>)(SECRET|SECRETS)($|</em>)</li>
-<li>(^|<em>)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY)($|</em>)</li>
-<li>(^|<em>)(AUTH|AUTHORIZATION)($|</em>)</li>
-<li>(^|<em>)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG)($|</em>)</li>
-<li>(^|<em>)(CONNECTION_STRING|DATABASE_URL|DB_URL|DSN)($|</em>)</li>
-<li>(GOOGLE_APPLICATION_CREDENTIALS)</li>
-<li>(GCP_SERVICE_ACCOUNT.*)</li>
-<li>(SFDX_CLIENT_ID_.*)</li>
-<li>(SFDX_CLIENT_KEY_.*)</li>
-<li>(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?<em>URL($|</em>)</li>
-<li>CI_REPOSITORY_URL</li>
+<li><code>(^|_)(PAT)($|_)</code></li>
+<li><code>SYSTEM_ACCESSTOKEN</code></li>
+<li><code>(^|_)(USERNAME)($|_)</code></li>
+<li><code>(^|_)(PASS|PWD)($|_)</code></li>
+<li><code>(PASSWORD|PASSWD|PASSPHRASE|SSHPASS)</code></li>
+<li><code>(APIKEY|ACCESSKEY|PRIVATEKEY|SECRETKEY|ACCESSTOKEN|AUTHTOKEN)</code></li>
+<li><code>(^|_)(TOKEN|ID_TOKEN|ACCESS_TOKEN|REFRESH_TOKEN|BEARER|JWT)($|_)</code></li>
+<li><code>(^|_)(SECRET|SECRETS)($|_)</code></li>
+<li><code>(^|_)(CREDENTIAL|CREDENTIALS|CREDS)($|_(?!(FILE|PATH|DIR)))</code></li>
+<li><code>(^|_)(API_KEY|APP_KEY|CLIENT_ID|CLIENT_SECRET|CLIENT_KEY|SECRET_KEY|ACCESS_KEY|ACCESS_KEY_ID|PRIVATE_KEY|SSH_KEY|SIGNING_KEY|ENCRYPTION_KEY|LICENSE_KEY|DEPLOY_KEY)($|_)</code></li>
+<li><code>((?&lt;!PUBLIC)(?&lt;!PUBLISHABLE)(?&lt;!PROJECT)(?&lt;!CACHE)(?&lt;!HOST)(?&lt;!ISSUE)(?&lt;!OBJECT)(?&lt;!PARTITION)(?&lt;!PLAN)(?&lt;!SORT)_KEY$)</code></li>
+<li><code>(^|_)(AUTH|AUTHORIZATION)($|_)</code></li>
+<li><code>(^|_)(CERT|CERTIFICATE|CA_BUNDLE|KUBECONFIG|KUBE_CONFIG|PUBLISH_PROFILE)($|_)</code></li>
+<li><code>(^|_)(CONNECTION_STRING|CONNECTIONSTRINGS?|DSN)($|_)</code></li>
+<li><code>(^|_)(DATABASE|DB|MONGO|MONGODB|REDIS|POSTGRES|POSTGRESQL|MYSQL|MARIADB|AMQP|RABBITMQ)_(URL|URI)($|_)</code></li>
+<li><code>(GOOGLE_APPLICATION_CREDENTIALS)</code></li>
+<li><code>((GCP|GOOGLE)_SERVICE_ACCOUNT.*)</code></li>
+<li><code>(SFDX_CLIENT_ID_.*)</code></li>
+<li><code>(SFDX_CLIENT_KEY_.*)</code></li>
+<li><code>(^|_)(SLACK|DISCORD|TEAMS|WEBHOOK)(_REPORTER)?_URL($|_)</code></li>
+<li><code>SONAR_LOGIN</code></li>
+<li><code>VAULT_ROLE_ID</code></li>
+<li><code>CI_REPOSITORY_URL</code></li>
 </ul>
 <p>This compact list is intentionally pattern-based: variables such as <code>GITHUB_TOKEN</code>, <code>CI_JOB_TOKEN</code>, <code>NPM_TOKEN</code>, <code>GIT_AUTHORIZATION_BEARER</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AZURE_CLIENT_SECRET</code>, <code>OPENAI_API_KEY</code>, <code>DOCKER_PASSWORD</code>, <code>SMTP_PASSWORD</code>, <code>AZURE_PAT</code>, and <code>PAT_GITHUB_COM</code> are hidden through these broader matchers.</p>
+<p>Names ending with <code>_KEY</code> are hidden, except the ones that are public or identify something, such as <code>GPG_PUBLIC_KEY</code>, <code>SONAR_PROJECT_KEY</code> or <code>CACHE_KEY</code>.</p>
+<h3 id="credentials-in-values">Credentials in values</h3>
+<p>A variable is also hidden, <strong>whatever its name</strong>, when its value contains:</p>
+<ul>
+<li>A URL with credentials, such as <code>https://user:&lt;password&gt;@example.com</code> or <code>postgres://user:&lt;password&gt;@db/app</code></li>
+<li>A private key (<code>-----BEGIN ... PRIVATE KEY-----</code>)</li>
+</ul>
+<p>Variables giving <strong>access to the network</strong> are still sent to the linters with their credentials, as they can not work without them, but they are hidden in the logs:</p>
+<ul>
+<li>Proxies: names ending with <code>PROXY</code>, such as <code>HTTPS_PROXY</code> or <code>GOPROXY</code></li>
+<li>Indexes of packages: names ending with <code>_INDEX</code>, <code>_INDEX_URL</code>, <code>_FIND_LINKS</code>, <code>_REGISTRY</code> or <code>_MIRROR</code>, such as <code>PIP_INDEX_URL</code></li>
+<li>Settings of git: names starting with <code>GIT_CONFIG_</code></li>
+</ul>
+<p>If you override <code>SECURED_ENV_VARIABLES_DEFAULT</code>, the values are not checked for the linters anymore, only for the logs.</p>
+<h3 id="logs-and-reports">Logs and reports</h3>
+<p>The same variables are hidden in the log displayed with <code>LOG_LEVEL: DEBUG</code>, and the ones whose value contains an <code>Authorization:</code> header, such as <code>GIT_CONFIG_VALUE_0</code>.</p>
+<p>The <a href="../reporters/JsonReporter/">JSON report</a> never contains the environment of the linters, nor the settings of the other reporters (URLs, keys). When it is detailed (<code>JSON_REPORTER_OUTPUT_DETAIL: detailed</code> or <code>LOG_LEVEL: DEBUG</code>), the values of the hidden variables are also replaced in its texts, if they have at least 20 characters, or 8 with a digit.</p>
 <h2 id="security-boundaries-and-threat-model">Security boundaries and threat model</h2>
 <p>When a linter or plugin command is executed, MegaLinter builds a child-process environment where matched sensitive variables are replaced with <code>HIDDEN_BY_MEGALINTER</code>.</p>
 <p>This means:</p>
@@ -13706,6 +13787,7 @@
 <div class="highlight"><pre><span></span><code><span class="nt">TERRAFORM_TFLINT_UNSECURED_ENV_VARIABLES</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GITHUB_TOKEN</span><span class="w"> </span><span class="c1"># Can contain string only, not regex</span>
 </code></pre></div>
+<p>Names are compared without case. Use it too for a variable hidden by mistake, because its name or its value looks like a secret.</p>
 <p>In <a href="../install-native/">native mode</a>, define it in the environment: it is <a href="#settings-acting-on-your-machine">ignored in <code>.mega-linter.yml</code></a> unless you trust the repository.</p>
 <h2 id="megalinter-server">MegaLinter Server</h2>
 <p>MegaLinter Server (folder <a href="https://github.com/oxsecurity/megalinter/tree/main/server"><code>server</code></a> of the repository) is an API that lints repositories, files and snippets on request. Host it with these rules in mind:</p>

@@ -16629,6 +16629,7 @@
 <ul>
 <li><strong>Error counts are now real</strong>: many linters showed <strong>1 error</strong> whatever they had found (<a href="https://github.com/oxsecurity/megalinter/issues/10143">#10143</a>)<ul>
 <li>A <strong><code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code></strong> of 2 or more <strong>can now fail</strong>: set it to the number of errors displayed, plus one</li>
+<li><strong>zizmor</strong> no longer counts the findings that you ignored</li>
 <li>A linter that passed still passes</li>
 </ul>
 </li>
@@ -16932,6 +16933,8 @@
 <li>MegaLinter <strong>no longer waits up to one hour</strong> to post its comment when the <strong>GitHub API rate limit</strong> is reached: it shows a warning and ends</li>
 <li>GitLab posts on the right merge request, including from forks (<a href="https://github.com/oxsecurity/megalinter/issues/10144">#10144</a>)</li>
 <li>Bitbucket reports a refused comment and no longer duplicates it</li>
+<li>The <strong>output of a linter always stays in its code block</strong>, even when it contains a line of backticks. In the suggestions of the <strong>LLM Advisor</strong>, HTML and images are displayed as text, links show their address, and nobody is mentioned</li>
+<li>On GitHub Actions and Azure Pipelines, a line displayed by a linter can no longer <strong>set variables, outputs or the result of the job</strong>. <a href="https://megalinter.io/beta/reporters/ConsoleReporter/#commands-of-the-ci-platform">Error and warning annotations</a> still work</li>
 </ul>
 </li>
 <li><strong>E-mail reporter</strong> uses <code>EMAIL_REPORTER_SENDER</code> as the sender of the message</li>
@@ -16943,7 +16946,13 @@
 </ul>
 </li>
 <li><strong>Security</strong><ul>
-<li>More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with <code>&lt;LINTER_KEY&gt;_UNSECURED_ENV_VARIABLES</code></li>
+<li>More secrets are hidden from logs, reports and linter processes (URL passwords, CI job tokens, webhook URL...), and several in a row are all hidden. A linter that needs a hidden variable can receive it with <code>&lt;LINTER_KEY&gt;_UNSECURED_ENV_VARIABLES</code><ul>
+<li>Also <strong>names in lowercase</strong> (<code>npm_token</code>), passphrases, credentials, any other <code>..._KEY</code> that is not public, URLs with a password and private keys, see <a href="https://megalinter.io/latest/config-variables-security/#default-secured-variables">Default secured variables</a>. Linters still receive the credentials of your <strong>proxies</strong> and <strong>package indexes</strong></li>
+<li><code>SECURED_ENV_VARIABLES</code> is now compared without case</li>
+<li>The errors of reporters and of remote configurations (<code>MEGALINTER_CONFIG</code>, <code>EXTENDS</code>) show URLs <strong>without their credentials</strong></li>
+</ul>
+</li>
+<li>The <strong>JSON report</strong> no longer contains the URLs and keys of your reporters, nor the environment variables of the linters with <code>JSON_REPORTER_OUTPUT_DETAIL: detailed</code> or <code>LOG_LEVEL: DEBUG</code>. If you published such reports, renew these keys</li>
 <li>Secrets are no longer sent to the <strong>LLM Advisor</strong> provider through formatter outputs or command lines (<a href="https://github.com/oxsecurity/megalinter/issues/10156">#10156</a>)</li>
 <li><strong>Docker: linters can no longer read the original secrets in the process of MegaLinter</strong>. Some setups still expose them, such as a mounted Docker socket (always the case with <strong>GitHub Actions</strong>): see the <a href="https://megalinter.io/beta/config-variables-security/#environment-of-the-megalinter-process">limits</a></li>
 <li><strong>Docker: a Python file of your repository no longer replaces a module of MegaLinter</strong> (ex: a <code>yaml.py</code> at the root). MegaLinter itself now ignores the <code>PYTHON*</code> variables, such as <code>PYTHONPATH</code>: the linters still receive them</li>
@@ -17105,6 +17114,7 @@
 </ul>
 <ul>
 <li><strong>Fixes</strong><ul>
+<li><code>--custom-flavor-setup</code> links <strong>every linter</strong> of the generated README to its documentation page (<a href="https://github.com/oxsecurity/megalinter/issues/10362">#10362</a>)</li>
 <li>The exit code is now 1 when the container engine can not start with <code>--nodockerpull</code>: CI jobs passed without checking anything</li>
 <li><code>--no-remove-container</code> keeps the container (<a href="https://github.com/oxsecurity/megalinter/issues/10146">#10146</a>)</li>
 <li><code>--path</code> refuses a missing folder, and wrong options show a message instead of a stack trace</li>
@@ -17167,6 +17177,8 @@
 <p>CI</p>
 <ul>
 <li><strong>No Docker image is published without a manual approval</strong>: the alpha jobs and the final tag of the custom flavor builder had none</li>
+<li><strong>The images and the vulnerability scanner run with a read-only token</strong> in the beta, alpha and release workflows, in jobs separate from the ones that publish, and no test container receives the Docker socket any more</li>
+<li><strong>Coverage and documentation workflows</strong> no longer run a remote script nor install <code>mike</code> from a movable tag, and the disabled Docker Hub mirror accepts only MegaLinter images</li>
 <li><strong>Release deployments</strong> start when the GitHub release is published, also when it was first saved as a draft: they did not start in that case</li>
 <li><strong>mega-linter-runner uses npm staged publishing</strong>: a version is public only once a maintainer approves it on npm with 2FA</li>
 <li>Remove the <strong><code>/build</code> and <code>/help</code> pull request commands</strong> and their workflows, as <code>/build</code> ran the code of the pull request with a token that can write to the repository (<a href="https://github.com/oxsecurity/megalinter/issues/10252">#10252</a>). Run <code>make megalinter-build</code> locally instead</li>
@@ -17268,6 +17280,7 @@
 <li><strong>PyPI wheel</strong> built with pinned and hash-checked build tools only, and compared with the commit before it is published</li>
 <li><strong>Native locks</strong> apply the same 14-day cooldown to the npm, pip and gem dependencies of the linters (<code>accept_recent</code> to take a security fix earlier)</li>
 <li><strong>Native locks</strong> can be regenerated with <code>force</code> once the vendor has moved a locked runtime to its archives (PHP on Windows)</li>
+<li><strong>Native locks</strong> are verified in pull requests: their whole content is compared with the descriptors, and the changed entries with their upstream (download, hash, provenance, registries). An asset losing its build attestation is refused, unless <code>accept_weaker</code> is set</li>
 <li><strong>Auto-Update Linters</strong> also refreshes native locks and audits plugins, with a read-only container token, and updates dependents figures weekly</li>
 <li>Pull requests changing <code>plugins.yml</code> fail on an unreachable or invalid plugin descriptor</li>
 <li>MegaLinter's own workflows pass <strong>zizmor 1.33.1</strong></li>

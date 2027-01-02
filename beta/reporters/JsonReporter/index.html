@@ -13272,6 +13272,8 @@
 </tr>
 </tbody>
 </table>
+<p>With <code>detailed</code>, or with <code>LOG_LEVEL: DEBUG</code>, the report also contains the configuration and the state of every linter, to investigate a problem. It is much larger.</p>
+<p>The report never contains the environment variables of the linters, nor the URLs and keys of the other reporters. In the detailed report, the values of the <a href="../../config-variables-security/#logs-and-reports">secured variables</a> are replaced by <code>HIDDEN_BY_MEGALINTER</code>. A secret written directly in an argument of a linter is not known by MegaLinter, and stays visible: use a variable instead.</p>
 <h2 id="content-for-tools-and-coding-agents">Content for tools and coding agents</h2>
 <p>The report is read by tools and coding agents, so the fields they need are available without parsing the logs:</p>
 <ul>

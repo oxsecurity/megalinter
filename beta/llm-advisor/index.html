@@ -14055,6 +14055,12 @@
 <span class="nv">ANTHROPIC_API_KEY</span><span class="o">=</span>sk-ant-your-api-key
 <span class="nv">GOOGLE_API_KEY</span><span class="o">=</span>AIza-your-api-key
 </code></pre></div>
+<p>In the comments and summaries, the answer of the model is displayed as an untrusted text, as it can repeat what the linters found in your sources. Lists, tables, emphasis and code are kept, but:</p>
+<ul>
+<li>HTML tags and images are not rendered</li>
+<li>Links are replaced by their text followed by their address</li>
+<li><code>@name</code> does not notify anybody, and GitLab quick actions (<code>/merge</code>, <code>/close</code>...) are not run</li>
+</ul>
 <p>For detailed provider setup instructions, see the individual provider documentation pages linked above.</p>
 <h2 id="bot-detection-cost-control">Bot Detection &amp; Cost Control</h2>
 <p>To prevent unnecessary API costs and avoid analyzing automated dependency updates, MegaLinter automatically disables LLM Advisor for bot-generated pull requests in CI/CD environments (requires an up to date CI/CD workflow)</p>
