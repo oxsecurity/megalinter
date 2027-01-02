@@ -147,6 +147,14 @@ function Write-LearnerModel {
         $json | Add-Member -NotePropertyName 'env' -NotePropertyValue (New-Object PSObject)
     }
     $json.env | Add-Member -NotePropertyName 'NPM_CONFIG_USERCONFIG' -NotePropertyValue ($npmrc -replace '\\', '/') -Force
+    # No container engine answers: the runner starts docker itself, which the rules below do not see
+    $json.env | Add-Member -NotePropertyName 'DOCKER_HOST' -NotePropertyValue 'tcp://127.0.0.1:1' -Force
+    $json.env | Add-Member -NotePropertyName 'CONTAINER_HOST' -NotePropertyValue 'tcp://127.0.0.1:1' -Force
+    # The same refusals as agent-run.sh: no container, and no repository approved or trusted by the agent
+    $rules = @('docker:*', 'docker-compose:*', 'podman:*', '*--trust-repo-commands*', '*--approve-repo*', '*--always-approve-repo*',
+        '*NATIVE_TRUST_REPO_COMMANDS*', '*NATIVE_REPO_APPROVED*', '*approved-repositories.json*', 'git *--no-verify*')
+    $deny = @(foreach ($tool in @('Bash', 'PowerShell')) { foreach ($rule in $rules) { "$tool($rule)" } })
+    $json | Add-Member -NotePropertyName 'permissions' -NotePropertyValue ([PSCustomObject]@{ deny = $deny }) -Force
     [IO.File]::WriteAllText($path, ($json | ConvertTo-Json -Depth 20))
     Write-Output "learner model: $Model"
 }
@@ -196,28 +204,37 @@ function Sync-LearnerPlugin {
         Write-Output 'WARN claude CLI not found: the MegaLinter plugin of the learner configuration is not checked'
         return
     }
-    $installed = Join-Path $ClaudeConfig 'plugins\installed_plugins.json'
-    $present = (Test-Path $installed) -and ((Get-Content -Raw $installed) -match 'megalinter@megalinter')
-    # The marketplace follows -PluginRef: a marketplace of another ref is removed and added again
-    $known = Join-Path $ClaudeConfig 'plugins\known_marketplaces.json'
-    $currentRef = if (Test-Path $known) { (Get-Content -Raw $known | ConvertFrom-Json).megalinter.source.ref } else { $null }
-    if ($present -and ("$currentRef" -ne "$PluginRef")) {
-        & $claude.Source plugin uninstall megalinter@megalinter | Out-Null
-        & $claude.Source plugin marketplace remove megalinter | Out-Null
-        $present = $false
+    # claude plugin also edits the project settings of the current folder (enabledPlugins and
+    # extraKnownMarketplaces of .claude/settings.json): run it where there are none
+    $null = New-Item -ItemType Directory -Force $ClaudeConfig
+    Push-Location $ClaudeConfig
+    try {
+        $installed = Join-Path $ClaudeConfig 'plugins\installed_plugins.json'
+        $present = (Test-Path $installed) -and ((Get-Content -Raw $installed) -match 'megalinter@megalinter')
+        # The marketplace follows -PluginRef: a marketplace of another ref is removed and added again
+        $known = Join-Path $ClaudeConfig 'plugins\known_marketplaces.json'
+        $currentRef = if (Test-Path $known) { (Get-Content -Raw $known | ConvertFrom-Json).megalinter.source.ref } else { $null }
+        if ($present -and ("$currentRef" -ne "$PluginRef")) {
+            & $claude.Source plugin uninstall megalinter@megalinter | Out-Null
+            & $claude.Source plugin marketplace remove megalinter | Out-Null
+            $present = $false
+        }
+        if (-not $present) {
+            $source = if ($PluginRef) { "oxsecurity/megalinter#$PluginRef" } else { 'oxsecurity/megalinter' }
+            & $claude.Source plugin marketplace add $source
+            & $claude.Source plugin install megalinter@megalinter
+        }
+        elseif (-not $InstallOnly) {
+            # A learner installs the plugin on the day: the walk uses the latest one
+            # plugin update keeps the cached copy while the version number is unchanged, which is the case of every
+            # commit of a branch: install it again to get the skills of the branch head
+            & $claude.Source plugin marketplace update megalinter | Out-Null
+            & $claude.Source plugin uninstall megalinter@megalinter | Out-Null
+            & $claude.Source plugin install megalinter@megalinter | Out-Null
+        }
     }
-    if (-not $present) {
-        $source = if ($PluginRef) { "oxsecurity/megalinter#$PluginRef" } else { 'oxsecurity/megalinter' }
-        & $claude.Source plugin marketplace add $source
-        & $claude.Source plugin install megalinter@megalinter
-    }
-    elseif (-not $InstallOnly) {
-        # A learner installs the plugin on the day: the walk uses the latest one
-        # plugin update keeps the cached copy while the version number is unchanged, which is the case of every
-        # commit of a branch: install it again to get the skills of the branch head
-        & $claude.Source plugin marketplace update megalinter | Out-Null
-        & $claude.Source plugin uninstall megalinter@megalinter | Out-Null
-        & $claude.Source plugin install megalinter@megalinter | Out-Null
+    finally {
+        Pop-Location
     }
 }
 
