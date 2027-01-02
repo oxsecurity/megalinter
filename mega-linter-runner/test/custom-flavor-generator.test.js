@@ -55,7 +55,13 @@ describe("Custom flavor generator (--custom-flavor-setup)", function () {
       const fakeSchema = {
         definitions: {
           enum_linter_keys: {
-            enum: ["YAML_PRETTIER", "YAML_YAMLLINT", "PYTHON_RUFF"],
+            enum: [
+              "YAML_PRETTIER",
+              "YAML_YAMLLINT",
+              "PYTHON_RUFF",
+              "JAVASCRIPT_ES",
+            ],
+            "x-doc-pages": { JAVASCRIPT_ES: "javascript_eslint" },
           },
         },
       };
@@ -163,6 +169,28 @@ describe("Custom flavor generator (--custom-flavor-setup)", function () {
       assert.match(flavorYml, /label: patchwork/);
       assert.match(flavorYml, /PYTHON_RUFF/);
       assert.match(flavorYml, /YAML_YAMLLINT/);
+    });
+
+    it("links each linter to its documentation page, even when it is not named after its key", async () => {
+      const tmpDir = await makeGitRepo(
+        "https://github.com/example/megalinter-custom-flavor-links.git",
+      );
+      await runGenerator(tmpDir, {
+        customFlavorLabel: "Links",
+        selectedLinters: ["JAVASCRIPT_ES", "PYTHON_RUFF"],
+      });
+      const readme = await fs.promises.readFile(
+        path.join(tmpDir, "README.md"),
+        "utf8",
+      );
+      assert.match(
+        readme,
+        /\[JAVASCRIPT_ES\]\(https:\/\/megalinter\.io\/latest\/descriptors\/javascript_eslint\/\)/,
+      );
+      assert.match(
+        readme,
+        /\[PYTHON_RUFF\]\(https:\/\/megalinter\.io\/latest\/descriptors\/python_ruff\/\)/,
+      );
     });
 
     it("rejects noPrompt without any linter", async () => {

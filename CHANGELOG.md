@@ -257,6 +257,7 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - The exit code is now 1 when the container engine can not start with `--nodockerpull`: CI jobs passed without checking anything
     - `--no-remove-container` keeps the container ([#10146](https://github.com/oxsecurity/megalinter/issues/10146))
     - `--path` refuses a missing folder, and wrong options show a message instead of a stack trace
+    - `--custom-flavor-setup` links **every linter** of the generated README to its documentation page ([#10362](https://github.com/oxsecurity/megalinter/issues/10362))
     - `--install` shows a working link to the instructions when you choose another CI, as do the **flavor pages** for GitHub Actions ([#10247](https://github.com/oxsecurity/megalinter/issues/10247))
     - `--upload-dashboards` no longer reports success when the service refuses them ([#10150](https://github.com/oxsecurity/megalinter/issues/10150))
     - Behind HTTPS inspection, the error now tells which variables to set ([#9761](https://github.com/oxsecurity/megalinter/issues/9761))

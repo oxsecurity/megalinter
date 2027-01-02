@@ -636,7 +636,15 @@
         "YAML V8R",
         "YAML YAMLLINT"
       ],
-      "type": "string"
+      "type": "string",
+      "x-doc-pages": {
+        "BASH_EXEC": "bash_bash_exec",
+        "JAVASCRIPT_ES": "javascript_eslint",
+        "PHP_PHPCSFIXER": "php_php_cs_fixer",
+        "PYTHON_NBQA_MYPY": "python_nbqa",
+        "SNAKEMAKE_LINT": "snakemake_snakemake",
+        "TYPESCRIPT_ES": "typescript_eslint"
+      }
     }
   },
   "description": "MegaLinter configuration file",

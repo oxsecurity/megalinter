@@ -4806,6 +4806,16 @@ def process_type_mkdocs_yml(linters_by_type, type1):
     )
 
 
+def get_linter_doc_pages_by_key(linters):
+    doc_pages = {}
+    for linter in linters:
+        lang_lower, linter_name_lower, _descriptor_label = get_linter_base_info(linter)
+        doc_page = f"{lang_lower}_{linter_name_lower}"
+        if doc_page != linter.name.lower():
+            doc_pages[linter.name] = doc_page
+    return doc_pages
+
+
 def generate_json_schema_enums():
     # Update list of flavors in descriptor schema
     flavors = megalinter.flavor_factory.list_megalinter_flavors()
@@ -4841,6 +4851,11 @@ def generate_json_schema_enums():
     )
     json_schema["definitions"]["enum_linter_keys"]["enum"] = sorted(
         set(json_schema["definitions"]["enum_linter_keys"]["enum"])
+    )
+    # Linters whose documentation page is not named after their key: mega-linter-runner
+    # needs them to write links in the README of custom flavors
+    json_schema["definitions"]["enum_linter_keys"]["x-doc-pages"] = (
+        get_linter_doc_pages_by_key(linters)
     )
     write_config_json_schema(json_schema)
     # Also update megalinter custom flavor schema
