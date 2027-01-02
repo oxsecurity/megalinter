@@ -55,7 +55,7 @@ jscpd also runs [without Docker](https://megalinter.io/beta/install-native/), bu
 
 ## jscpd documentation
 
-- Version in MegaLinter: **5.4.3**
+- Version in MegaLinter: **5.4.4**
 - Visit [Official Web Site](https://github.com/kucherenko/jscpd#readme){target=_blank}
 - See [How to configure jscpd rules](https://github.com/kucherenko/jscpd/blob/master/docs/rust.md#config-file){target=_blank}
   - If custom `.jscpd.json` config file isn't found, [.jscpd.json](https://github.com/oxsecurity/megalinter/tree/main/TEMPLATES/.jscpd.json){target=_blank} will be used
@@ -152,7 +152,7 @@ Options:
   -l, --min-lines <MIN_LINES>
           Minimum number of lines to consider a duplicate
   -x, --max-lines <MAX_LINES>
-          Maximum number of lines per block to consider
+          Skip files with more than MAX_LINES lines
       --max-gap-lines <N>
           Merge clones of the same file pair that are separated by at most N unmatched lines in both files into one near-miss clone (Type-3, reported as "similar"); 0 disables
       --similarity[=<RATIO>]
@@ -199,8 +199,8 @@ Options:
           Base name for report files, without the extension (default: jscpd-report): the json, xml, csv, html, markdown, sarif and edn reports. Lets several tools write into one directory without overwriting each other's reports. The badge, OpenMetrics and CodeClimate files and the reports of --dashboard, --health, --dead-code and --compare keep their names
   -c, --config <CONFIG>
           Path to config file (.jscpd.json)
-      --exit-code [<EXIT_CODE>]
-          Exit with code if duplicates found (default code: 1)
+      --exit-code[=<CODE>]
+          Exit with code if duplicates found (default code: 1). A number after the flag is the code, so write the paths before it or the code as --exit-code=N
   -t, --threshold <THRESHOLD>
           Maximum duplication percentage before exit 1
       --sarif-error-tokens <TOKENS>
@@ -209,10 +209,12 @@ Options:
           Path to a clone baseline file (e.g. .jscpd-baseline.json): clones whose fingerprint is absent from it are reported as new
       --update-baseline
           Rewrite the baseline file from the current run, creating it if missing, and print added/removed fingerprint counts (requires --baseline or --changed)
-      --fail-on-new-clones [<N>]
-          Exit 1 when more than N new clones are found (default N: 0; requires --baseline, --baseline-from-ref or --changed)
+      --fail-on-new-clones[=<N>]
+          Exit 1 when more than N new clones are found (default N: 0; requires --baseline, --baseline-from-ref or --changed). A number after the flag is N, so write the paths before it or N as --fail-on-new-clones=N
       --fail-on-empty
           Exit 1 when the scan analyzes no files: the paths exist but nothing matched the --format, --ignore and --pattern filters, or every file was below --min-tokens
+      --new-only
+          List only the new clones in the reports of a run with --baseline, --baseline-from-ref or --changed; the totals, --threshold and the exit code still count every clone
       --baseline-from-ref <REF>
           Compare against an ephemeral baseline built from a git ref's tree (e.g. origin/main): the base ref is scanned with the same configuration and clones absent from it are reported as new
       --changed
@@ -228,11 +230,13 @@ Options:
   -z, --max-size <MAX_SIZE>
           Skip files larger than SIZE (e.g. 1kb, 1mb, 100kb, or raw bytes). Default: 1mb
       --workers <WORKERS>
-          Number of worker threads (default: auto)
+          Number of worker threads (default: auto, the CPUs jscpd may use, which on Linux counts a container CPU limit; 0 also means auto)
       --no-colors
           Disable ANSI color output
   -a, --absolute
           Use absolute paths in reports
+      --git-root
+          Start the file paths of the SARIF report at the root of the git repository that holds the working directory, not at the working directory. For a run inside a package of a monorepo, `cd packages/app && jscpd src --git-root`, so GitHub code scanning finds the files. Outside a repository the paths start at the working directory
       --ignore-case
           Ignore case of symbols in code (experimental)
       --ignore-identifiers[=<MATCHING>]
@@ -316,11 +320,11 @@ Options:
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=npm depName=jscpd
-ARG NPM_JSCPD_VERSION=5.4.3
+ARG NPM_JSCPD_VERSION=5.4.4
 ```
 
 - NPM packages (node.js):
-  - [jscpd@5.4.3](https://www.npmjs.com/package/jscpd/v/5.4.3)
+  - [jscpd@5.4.4](https://www.npmjs.com/package/jscpd/v/5.4.4)
 
 ### Installation without Docker (native mode)
 
@@ -345,7 +349,7 @@ NATIVE_LINTERS: [COPYPASTE_JSCPD]
 
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/COPYPASTE_JSCPD"
-    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "jscpd@5.4.3"
+    npm install --prefix "$INSTALL_DIR" --ignore-scripts --no-audit --no-fund "jscpd@5.4.4"
     export PATH="$INSTALL_DIR/node_modules/.bin:$PATH"
     export NODE_PATH="$INSTALL_DIR/node_modules"
     ```

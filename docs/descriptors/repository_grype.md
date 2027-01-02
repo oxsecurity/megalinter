@@ -40,7 +40,7 @@ grype also runs [without Docker](https://megalinter.io/beta/install-native/), bu
 
 ## grype documentation
 
-- Version in MegaLinter: **0.122.1**
+- Version in MegaLinter: **0.124.0**
 - Visit [Official Web Site](https://github.com/anchore/grype#readme){target=_blank}
 - See [How to configure grype rules](https://github.com/anchore/grype#configuration){target=_blank}
 - MegaLinter uses `.grype.yaml` when found in the workspace or in its rules directories, otherwise the first of `.grype.yml` found there
@@ -194,7 +194,7 @@ Use "grype [command] --help" for more information about a command.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-tags depName=anchore/grype
-ARG REPOSITORY_GRYPE_VERSION=0.122.1
+ARG REPOSITORY_GRYPE_VERSION=0.124.0
 RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-grype.sh https://raw.githubusercontent.com/anchore/grype/refs/tags/v${REPOSITORY_GRYPE_VERSION}/install.sh \
     && sh /tmp/install-grype.sh -b /usr/local/bin "v${REPOSITORY_GRYPE_VERSION}" \
     && rm /tmp/install-grype.sh
@@ -225,9 +225,9 @@ NATIVE_LINTERS: [REPOSITORY_GRYPE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_GRYPE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/grype_0.122.1_linux_amd64.tar.gz" https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/grype_0.122.1_linux_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/grype_0.122.1_linux_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/grype_0.124.0_linux_amd64.tar.gz" https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/grype_0.124.0_linux_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/grype_0.124.0_linux_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -236,9 +236,9 @@ NATIVE_LINTERS: [REPOSITORY_GRYPE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_GRYPE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/grype_0.122.1_linux_arm64.tar.gz" https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/grype_0.122.1_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/grype_0.122.1_linux_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/grype_0.124.0_linux_arm64.tar.gz" https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/grype_0.124.0_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/grype_0.124.0_linux_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -247,9 +247,9 @@ NATIVE_LINTERS: [REPOSITORY_GRYPE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_GRYPE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/grype_0.122.1_darwin_amd64.tar.gz" https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_darwin_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/grype_0.122.1_darwin_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/grype_0.122.1_darwin_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/grype_0.124.0_darwin_amd64.tar.gz" https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_darwin_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/grype_0.124.0_darwin_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/grype_0.124.0_darwin_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -258,9 +258,9 @@ NATIVE_LINTERS: [REPOSITORY_GRYPE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_GRYPE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/grype_0.122.1_darwin_arm64.tar.gz" https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_darwin_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/grype_0.122.1_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/grype_0.122.1_darwin_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/grype_0.124.0_darwin_arm64.tar.gz" https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_darwin_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/grype_0.124.0_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/grype_0.124.0_darwin_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -269,9 +269,9 @@ NATIVE_LINTERS: [REPOSITORY_GRYPE]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_GRYPE"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/grype_0.122.1_windows_amd64.zip" https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_windows_amd64.zip &&
-      unzip -q "$INSTALL_DIR/grype_0.122.1_windows_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/grype_0.122.1_windows_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/grype_0.124.0_windows_amd64.zip" https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_windows_amd64.zip &&
+      unzip -q "$INSTALL_DIR/grype_0.124.0_windows_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/grype_0.124.0_windows_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

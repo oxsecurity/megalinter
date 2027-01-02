@@ -189,7 +189,7 @@ NATIVE_LINTERS: [REPOSITORY_OSV_SCANNER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_OSV_SCANNER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 &&
+    curl -fsSL -o "$INSTALL_DIR/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64 &&
       chmod +x "$INSTALL_DIR/osv-scanner" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -199,7 +199,7 @@ NATIVE_LINTERS: [REPOSITORY_OSV_SCANNER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_OSV_SCANNER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_arm64 &&
       chmod +x "$INSTALL_DIR/osv-scanner" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -209,7 +209,7 @@ NATIVE_LINTERS: [REPOSITORY_OSV_SCANNER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_OSV_SCANNER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_darwin_amd64 &&
+    curl -fsSL -o "$INSTALL_DIR/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_darwin_amd64 &&
       chmod +x "$INSTALL_DIR/osv-scanner" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -219,7 +219,7 @@ NATIVE_LINTERS: [REPOSITORY_OSV_SCANNER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_OSV_SCANNER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_darwin_arm64 &&
+    curl -fsSL -o "$INSTALL_DIR/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_darwin_arm64 &&
       chmod +x "$INSTALL_DIR/osv-scanner" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
@@ -229,7 +229,7 @@ NATIVE_LINTERS: [REPOSITORY_OSV_SCANNER]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_OSV_SCANNER"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/osv-scanner.exe" https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_windows_amd64.exe &&
+    curl -fsSL -o "$INSTALL_DIR/osv-scanner.exe" https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_windows_amd64.exe &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 

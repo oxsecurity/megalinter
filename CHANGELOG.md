@@ -562,6 +562,11 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
   - [djlint](https://djlint.com/) from 1.54.8 to **1.54.9** on 2026-12-31
   - [prettier](https://prettier.io/) from 3.10.2 to **3.10.3** on 2026-12-31
   - [sqlfluff](https://www.sqlfluff.com/) from 4.6.0 to **4.6.1** on 2026-12-31
+  - [jscpd](https://github.com/kucherenko/jscpd) from 5.4.3 to **5.4.4** on 2027-01-02
+  - [psalm](https://psalm.dev) from Psalm.7.40.0@ to **Psalm.7.44.0@** on 2027-01-02
+  - [grype](https://github.com/anchore/grype) from 0.122.1 to **0.124.0** on 2027-01-02
+  - [syft](https://github.com/anchore/syft) from 1.57.2 to **1.58.0** on 2027-01-02
+  - [vale](https://vale.sh/) from 3.31.0 to **3.32.0** on 2027-01-02
 <!-- linter-versions-end -->
 
 ## [v10.2.0] - 2026-10-31
