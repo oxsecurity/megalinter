@@ -33,7 +33,10 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - mega-linter-runner
 
 - Agent Skills
-  - **megalinter-setup**: always asks whether to add the MegaLinter **badge** to your README on a first install with GitHub Actions, a question that was often skipped (#10373)
+  - **megalinter-setup**
+    - Always asks whether to add the MegaLinter **badge** to your README on a first install with GitHub Actions, a question that was often skipped (#10373)
+    - The **lists of native and CI linters** are visible when you confirm them: some coding agents only showed their number ([#10390](https://github.com/oxsecurity/megalinter/issues/10390))
+  - **megalinter-fix**: the proposed error thresholds are written in the question that asks you to accept them ([#10390](https://github.com/oxsecurity/megalinter/issues/10390))
 
 - Dev
 
