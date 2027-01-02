@@ -60,6 +60,12 @@ class NativeVersionCacheTest(unittest.TestCase):
         with mock.patch("os.path.getmtime", return_value=0.0):
             self.assertIsNone(FakeLinter(self.install_dir).read_native_version_cache())
 
+    # By an antivirus, between its search and the read of its date
+    def test_executable_deleted_during_the_read(self):
+        FakeLinter(self.install_dir).write_native_version_cache("1.2.3")
+        with mock.patch("os.path.getmtime", side_effect=FileNotFoundError):
+            self.assertIsNone(FakeLinter(self.install_dir).read_native_version_cache())
+
     def test_without_native_toolchain_nothing_is_cached(self):
         linter = FakeLinter(self.install_dir)
         linter.native_toolchain = None

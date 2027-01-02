@@ -1872,6 +1872,14 @@ class Linter:
         except FileNotFoundError as err:
             return_code = 999
             return_stdout = f"Fatal error while calling {self.linter_name}: {str(err)}"
+        except OSError as err:
+            # Nothing was linted: this is not one of the errors that the user accepted
+            self.disable_errors_if_less_than = None
+            return_code = 99
+            return_stdout = (
+                f"Fatal error while calling {self.linter_name}: "
+                + self.describe_start_error(command[0], err)
+            )
         except Exception as err:
             return_code = 99
             return_stdout = f"Fatal error while calling {self.linter_name}: {str(err)}"
@@ -1882,6 +1890,29 @@ class Linter:
         self.manage_sarif_output(return_stdout)
         # Return linter result
         return return_code, return_stdout
+
+    def describe_start_error(self, program, err):
+        message = f"the system refused to start {program} ({err})"
+        if sys.platform == "win32":
+            # Windows has many error codes for a blocked or damaged program
+            message += (
+                "\nIf this error does not give the reason, an antivirus is a likely cause:"
+                " check its alert or its quarantine before you allow anything."
+            )
+        elif err.errno in (errno.EACCES, errno.EPERM, errno.ENOEXEC):
+            message += (
+                "\nCheck that the file is not damaged, and that you have the permission"
+                " to execute it."
+            )
+        else:
+            return message
+        toolchain = self.native_toolchain
+        if toolchain is not None and toolchain.install_dir and not toolchain.host_tool:
+            message += (
+                " To install it again, run"
+                f" `megalinter install-linters {self.name} --force`"
+            )
+        return message
 
     # Run the linter sub-process, enforcing timeout_seconds when set
     # (from <LINTER_KEY>_TIMEOUT_SECONDS or LINTER_TIMEOUT_SECONDS).
@@ -2144,9 +2175,10 @@ class Linter:
         try:
             with open(cache_file, "r", encoding="utf-8") as f:
                 cached = json.load(f)
+            # An antivirus can delete the program at any time
+            key = self.native_version_cache_key()
         except (OSError, ValueError):
             return None
-        key = self.native_version_cache_key()
         if key["executable"] is None or cached.get("key") != key:
             return None
         return cached.get("version")
@@ -2189,8 +2221,8 @@ class Linter:
             return_code = process.returncode
             output = utils.clean_string(process.stdout)
             logging.debug("Linter version result: " + str(return_code) + " " + output)
-        except FileNotFoundError:
-            logging.warning("Unable to call command [" + " ".join(command) + "]")
+        except OSError as err:
+            logging.warning(f"Unable to call command [{' '.join(command)}]: {err}")
             return_code = 666
             output = "ERROR"
 

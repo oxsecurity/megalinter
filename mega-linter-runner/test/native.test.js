@@ -959,6 +959,13 @@ describe("mega-linter-runner native mode", () => {
       for (const { args } of calls.filter(({ command }) => command === "uv")) {
         assert.ok(args.includes("--no-config"), args.join(" "));
       }
+      // Without a maximum, uv chooses a Python for which the locked packages have no build
+      assert.deepStrictEqual(
+        calls
+          .filter(({ args }) => args[0] === "venv")
+          .map(({ args }) => args[args.indexOf("--python") + 1]),
+        [">=3.10,<3.15", ">=3.12,<3.15"],
+      );
       for (const { options } of calls) {
         const names = Object.keys(options.env);
         const name = names.find((key) => key.toUpperCase() === "PATH");

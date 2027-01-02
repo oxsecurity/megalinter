@@ -56,6 +56,9 @@ ALLOWED_ENV_NAMES = {
     "FORCE_COLOR",
     "NO_COLOR",
     "CI",
+    # Python installed by uv for the engine: the Python linters use it too
+    "UV_PYTHON_INSTALL_DIR",
+    "UV_PYTHON_PREFERENCE",
     # Toolchain locations (not secrets): linters launched by a runtime need them
     "JAVA_HOME",
     "DOTNET_ROOT",
