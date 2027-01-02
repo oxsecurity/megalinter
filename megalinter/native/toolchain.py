@@ -1,4 +1,5 @@
 import os
+import shutil
 
 from megalinter import config
 from megalinter.native.context import NativeError, current_platform
@@ -47,6 +48,31 @@ def filter_environment(env, request_id, unsecured_variables=None):
     }
 
 
+# Programs of an install, found as the run will find them. The ones of the host are left out
+def find_installed_programs(install_dir, path_dirs, names):
+    search_path = os.pathsep.join(path_dirs)
+    root = os.path.join(os.path.abspath(install_dir), "")
+    found = [shutil.which(name, path=search_path) for name in names]
+    return [path for path in found if path and os.path.abspath(path).startswith(root)]
+
+
+# The folder of an install can outlive its binary: an antivirus can delete it at any time
+def is_binary_missing(entry, native_install):
+    if native_install.get("method") != "binary":
+        return False
+    install_dir = entry["dir"]
+    # Recorded by the installer. Absent from the installs of an older version of MegaLinter
+    if not all(os.path.isfile(path) for path in entry.get("programs", [])):
+        return True
+    # The shim of a renamed binary stays when the binary is deleted
+    for target in (native_install.get("executables") or {}).values():
+        if isinstance(target, str):
+            path = os.path.join(install_dir, *target.split("/"))
+            if not (os.path.isfile(path) or os.path.isfile(path + ".exe")):
+                return True
+    return False
+
+
 def installed_toolchain(home, key, resolved_native_install, policy="never"):
     state = read_state(home)
     spec_hash = compute_spec_hash(resolved_native_install)
@@ -58,6 +84,10 @@ def installed_toolchain(home, key, resolved_native_install, policy="never"):
         or entry.get("spec_hash") != spec_hash
         or entry.get("platform") != current_platform()
         or not os.path.isdir(entry["dir"])
+        or is_binary_missing(
+            entry,
+            platform_native_install(resolved_native_install, current_platform()),
+        )
     ):
         return None
     path_dirs = list(entry.get("path_dirs", []))
