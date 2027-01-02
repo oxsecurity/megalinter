@@ -143,7 +143,7 @@ def display_width(text):
 def table_cell(value):
     text = str(value).replace("|", "\\|")
     return re.sub(
-        r"(?<![<(\"'`])\bhttps?://[^\s<>|\\]+[^\s<>|\\.,;:!?)\"'`]", r"<\g<0>>", text
+        r"(?<![<(\"`])\bhttps?://[^\s<>|\\]+[^\s<>|\\.,;:!?)\"'`]", r"<\g<0>>", text
     )
 
 
