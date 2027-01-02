@@ -12,10 +12,12 @@ DOCKER_DEFAULT_PLATFORM=linux/amd64 docker-compose -f server/docker-compose.yml 
 
 """
 
+import asyncio
+import contextlib
 import logging
 import logging.config
 import os
-from uuid import uuid1
+from uuid import uuid4
 
 import aiofiles
 from fastapi import FastAPI, HTTPException, UploadFile, status
@@ -24,22 +26,55 @@ from fastapi.middleware.cors import CORSMiddleware
 from megalinter.request_url import REFUSED_URL_MESSAGE, find_refused_field
 from redis import Redis
 from rq import Queue
+from server.request_guard import RequestGuardMiddleware, list_allowed_origins
 from server.types import AnalysisRequestInput, AnalysisRequestOutput
-from server.uploads import get_upload_dir, get_upload_file_path
+from server.uploads import (
+    MEGABYTE,
+    get_upload_dir,
+    get_upload_file_path,
+    get_upload_max_size,
+    remove_expired_uploads,
+)
+
+REMOVE_EXPIRED_UPLOADS_INTERVAL_SECONDS = 600
 
 print("MegaLinter Server starting…")
 logging.config.fileConfig("logging.conf", disable_existing_loggers=False)  # type: ignore[attr-defined]
 logger = logging.getLogger(__name__)
 
+
+# Uploads that were never analyzed, or kept to be analyzed again
+async def remove_expired_uploads_regularly():
+    while True:
+        await run_in_threadpool(remove_expired_uploads)
+        await asyncio.sleep(REMOVE_EXPIRED_UPLOADS_INTERVAL_SECONDS)
+
+
+@contextlib.asynccontextmanager
+async def lifespan(_app):
+    task = asyncio.create_task(remove_expired_uploads_regularly())
+    yield
+    task.cancel()
+
+
 # Initialize FastAPI
-server_id = "SRV_" + str(uuid1())
-app = FastAPI(title="MegaLinter Server", version=os.environ.get("BUILD_VERSION", "DEV"))
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+server_id = "SRV_" + str(uuid4())
+app = FastAPI(
+    title="MegaLinter Server",
+    version=os.environ.get("BUILD_VERSION", "DEV"),
+    lifespan=lifespan,
+    max_body_size=get_upload_max_size(),
 )
+app.add_middleware(RequestGuardMiddleware)
+# Without this variable, browsers do not let other web sites read the answers
+allowed_origins = list_allowed_origins()
+if allowed_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 logging.info("Fast API: " + app.version)
 # Initialize redis connection
 redis_host: str = os.environ.get(
@@ -90,7 +125,9 @@ async def request_analysis(
             )
         if not os.path.isdir(uploaded_file_path):
             raise HTTPException(
-                status_code=500, detail="Unable to load uploaded files for analysis"
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Uploaded files not found: they are removed once analyzed, or "
+                "after their lifetime. Upload them again",
             )
     # Resolving a name can be slow: do not block the other requests
     refused_field = await run_in_threadpool(find_refused_field, item)
@@ -100,7 +137,7 @@ async def request_analysis(
             detail=f"{refused_field} {REFUSED_URL_MESSAGE}",
         )
     # Enqueue request in python RQ, so the worker handles it
-    request_id = "RQ_" + str(uuid1())
+    request_id = "RQ_" + str(uuid4())
     job = q.enqueue(
         "server.server_worker.processAnalysisRequest",
         item.model_dump(),
@@ -120,7 +157,7 @@ async def create_upload_file(file: UploadFile):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded file must have a filename",
         )
-    file_upload_id = "FILE_" + str(uuid1())
+    file_upload_id = "FILE_" + str(uuid4())
     uploaded_file_path = get_upload_dir(file_upload_id)
     try:
         uploaded_file = get_upload_file_path(uploaded_file_path, file.filename)
@@ -131,6 +168,6 @@ async def create_upload_file(file: UploadFile):
         )
     os.makedirs(uploaded_file_path)
     async with aiofiles.open(uploaded_file, "wb") as out_file:
-        content = await file.read()  # async read
-        await out_file.write(content)  # async write
+        while content := await file.read(MEGABYTE):  # async read
+            await out_file.write(content)  # async write
     return {"filename": file.filename, "fileUploadId": file_upload_id}

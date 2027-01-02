@@ -33,6 +33,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
     - **Git LFS files** of the repositories are no longer downloaded
     - `WEBHOOK_REPORTER_BEARER_TOKEN` is no longer sent to the `webHookUrl` of a request
     - `docker-compose.yml` now publishes the **API (8000) and Redis (6379) on `127.0.0.1` only**: to reach the API from another machine, put a reverse proxy that authenticates in front of it
+    - The API only answers on `localhost`, an IP address, or a name listed in **`MEGALINTER_SERVER_ALLOWED_HOSTS`** (reverse proxy, Docker service), and no longer to other web sites (`MEGALINTER_SERVER_ALLOWED_ORIGINS`)
+    - **Submitted sources are deleted** after their analysis, and uploads are limited in size: see [Files kept on the server](https://megalinter.io/latest/config-variables-security/#files-kept-on-the-server)
   - **MegaLinter server chooses the arguments of the linters**: the ones written in the configuration of the analyzed files are ignored, and named in the log, see [Configuration of the analyzed files](https://megalinter.io/latest/config-variables-security/#configuration-of-the-analyzed-files)
     - It applies to `<LINTER_KEY>_ARGUMENTS`, `<LINTER_KEY>_COMMAND_REMOVE_ARGUMENTS`, similar options such as `REPOSITORY_SEMGREP_RULESETS`, and **variables that are not MegaLinter ones**
     - If you host the server, set them in the environment of the worker, or trust the analyzed files with **`NATIVE_TRUST_REPO_COMMANDS=true`**
