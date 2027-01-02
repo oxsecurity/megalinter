@@ -731,6 +731,16 @@ def test_linter_report_sarif(linter, test_self):
             any(len(run["results"]) > 0 for run in sarif_content["runs"]),
             f"No result in the SARIF of the formatter: {str(sarif_content)}",
         )
+    # Without any location, the output has not been converted: its format is not the one that
+    # sarif_text_regex reads, and sarif_whole_output kept it as a single result
+    sarif_results = [
+        result for run in sarif_content["runs"] for result in run["results"]
+    ]
+    if linter.sarif_text_regex is not None and len(sarif_results) > 0:
+        test_self.assertTrue(
+            any("locations" in result for result in sarif_results),
+            f"No located result in the SARIF of {linter.name}: {str(sarif_content)}",
+        )
     # Check number of errors and warnings is ok
     for linter in mega_linter.linters:
         if (

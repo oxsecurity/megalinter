@@ -1,0 +1,5 @@
+# Output that MegaLinter converts to SARIF, sent after the configuration file of chktex
+CmdLine
+{
+  "-f%f:%l:%c:%k:%n:%m!n"
+}
