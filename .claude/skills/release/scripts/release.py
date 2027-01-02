@@ -356,7 +356,10 @@ def version_marks(version, flavor_names):
 # Versions of the runner and of MegaLinter pinned in the native pre-commit hooks
 def hook_versions(hooks):
     return set(
-        re.findall(r"(?:mega-linter-runner@|--release(?:\n\s+- |\s+))([\w.-]+)", hooks)
+        re.findall(
+            r"(?:mega-linter-runner@|--release(?:\n\s+- |\s+))(beta|latest|\d[\w.-]*)",
+            hooks,
+        )
     )
 
 

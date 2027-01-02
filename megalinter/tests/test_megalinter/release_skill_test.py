@@ -116,7 +116,9 @@ class ReleaseSkillTest(unittest.TestCase):
         self.assertEqual([], self.release.private_lines("+normal /home/x", folders))
 
     def test_hook_versions_reads_every_pin(self):
-        hooks = "- mega-linter-runner@1.2.0\n- --release\n    - beta\n`--release 1.2.0`"
+        hooks = (
+            "- mega-linter-runner@1.2.0\n- --release\n    - beta\n`--release vx.y.z`"
+        )
         self.assertEqual({"1.2.0", "beta"}, self.release.hook_versions(hooks))
 
     # The files of the repository must still carry the version where the skill looks for it
