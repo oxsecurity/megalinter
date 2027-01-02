@@ -33,6 +33,7 @@ from megalinter.native.state import (
 from megalinter.native.toolchain import (
     Toolchain,
     build_subprocess_env,
+    find_installed_programs,
     installed_toolchain,
 )
 
@@ -216,6 +217,7 @@ class NativeInstaller:
             "spec_hash": spec_hash,
             "platform": self.platform,
             "path_dirs": result.path_dirs,
+            "programs": find_installed_programs(destination, result.path_dirs, names),
             # A host-provided tool keeps its own version: the pinned one is only compared with it
             "version": (
                 None
