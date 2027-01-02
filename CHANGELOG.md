@@ -35,9 +35,13 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - mega-linter-runner
 
 - Agent Skills
-  - **megalinter-setup**: always asks whether to add the MegaLinter **badge** to your README on a first install with GitHub Actions, a question that was often skipped (#10373)
+  - **megalinter-setup**
+    - Always asks whether to add the MegaLinter **badge** to your README on a first install with GitHub Actions, a question that was often skipped (#10373)
+    - The **lists of native and CI linters** are visible when you confirm them: some coding agents only showed their number ([#10390](https://github.com/oxsecurity/megalinter/issues/10390))
+  - **megalinter-fix**: the proposed error thresholds are written in the question that asks you to accept them ([#10390](https://github.com/oxsecurity/megalinter/issues/10390))
 
 - Dev
+
   - **Much faster build**: `make megalinter-build`, the automatic updates and the release build no longer repeat the same work for each linter, and send their requests in parallel ([#10377](https://github.com/oxsecurity/megalinter/issues/10377))
 
     | Steps of the build, on a Windows laptop | Before | After | Delta |
@@ -49,8 +53,19 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
     - The log gives the **duration of each step**, and ends with their list, slowest first
     - When GitHub or Docker Hub can not be read, the **previous Docker pull counters are kept**, no longer replaced by 0
+  - New **`/release` skill** for maintainers: it guides a release step by step, and checks the release commit, the deployments, and everything that users download
 
 - CI
+  - **Faster deployments**: the jobs that build and publish the Docker images free disk space only when less than 40 GB is available, as the pull request jobs already do ([#10385](https://github.com/oxsecurity/megalinter/issues/10385), #10388)
+
+    | Average time spent freeing disk space | Before | After (expected) | Delta |
+    |---------------------------------------|-------:|-----------------:|------:|
+    | Main image, beta                      |  135 s |              1 s | -99 % |
+    | Main image, release                   |   80 s |              1 s | -99 % |
+    | Flavors, beta (34 jobs in total)      | 38 min |             34 s | -99 % |
+    | Flavors, release (18 jobs in total)   | 32 min |             18 s | -99 % |
+    | Automatic update of the linters       |  125 s |              1 s | -99 % |
+    | Tests of mega-linter-runner           |  105 s |              1 s | -99 % |
 
 - Linter versions upgrades (N)
 <!-- linter-versions-end -->
