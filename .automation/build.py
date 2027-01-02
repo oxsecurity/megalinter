@@ -4424,7 +4424,8 @@ def copy_md_file(source_file, target_file):
 def update_welcome_phrase(linters_by_type):
     welcome_phrase = (
         "**One command to lint your whole repository, for you and your coding agent.**\n\n"
-        + "MegaLinter is a free and **open-source** tool that lints and formats "
+        + "MegaLinter is a free and **open-source** tool, **maintained since 2020**, "
+        + "that lints and formats "
         + "**code**, **IaC**, **configuration** and **scripts**, in your CI or on your machine. "
         + "Powered by [**OX Security**](https://www.ox.security/?ref=megalinter).\n\n"
         + f"Supports [**{count_active_linters(linters_by_type['language'])}** languages]"
@@ -4521,6 +4522,7 @@ def generate_home_page(linters_by_type):
     with open(f"{REPO_HOME}/docs/used-by-stats.md", "r", encoding="utf-8") as f:
         used_by_stats = f.read()
     stats = [
+        ("2020", "first release, maintained ever since"),
         (str(linters_number), "linters, and your own with plugins"),
         (
             str(languages_number),
@@ -4534,7 +4536,13 @@ def generate_home_page(linters_by_type):
             "No Used by badge in docs/used-by-stats.md: home page figure skipped"
         )
     else:
-        stats.append((f"{int(used_by_total.group('total')):,}", "repositories use it"))
+        # Public and private repositories, but only the ones of github.com
+        stats.append(
+            (
+                f"{int(used_by_total.group('total')):,}",
+                "repositories on GitHub alone",
+            )
+        )
     replace_in_doc_page(
         home_page,
         "home-stats",
