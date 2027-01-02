@@ -10,76 +10,76 @@
         {
           "archive": "none",
           "name": "osv-scanner",
-          "sha256": "b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b",
-          "size": 59352784,
-          "url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_darwin_amd64",
+          "sha256": "50661472be93586c427e9bcb285663570e1498f1fa6524e3de539cf6fe23b784",
+          "size": 63914528,
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_darwin_amd64",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2.7.1"
+      "version": "2.8.0"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "osv-scanner",
-          "sha256": "b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3",
-          "size": 55745714,
-          "url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_darwin_arm64",
+          "sha256": "43dae2cfd45e3ccddeef50218a098a89b35e6f72aad500b94095cea58fad3ee8",
+          "size": 60070594,
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_darwin_arm64",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2.7.1"
+      "version": "2.8.0"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "osv-scanner",
-          "sha256": "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8",
-          "size": 58187936,
-          "url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64",
+          "sha256": "8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494",
+          "size": 62714016,
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2.7.1"
+      "version": "2.8.0"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "none",
           "name": "osv-scanner",
-          "sha256": "983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81",
-          "size": 54198432,
-          "url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_arm64",
+          "sha256": "ec0fa80a543d7d932b9dbc2e8dab5ccf683a10ca236dde51070509bb04a43f63",
+          "size": 58523808,
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_arm64",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2.7.1"
+      "version": "2.8.0"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "none",
           "name": "osv-scanner.exe",
-          "sha256": "7121dcf420aefbbf89a7f0050c4d3094e079ff93afd334dfc96f16b02ec85800",
-          "size": 59462656,
-          "url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_windows_amd64.exe",
+          "sha256": "ab2fb619a98d3288f99d275e4076054abf70d0acdc79b27a88c083533d2aed47",
+          "size": 63972352,
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_windows_amd64.exe",
           "verification": [
             "checksums_url"
           ]
         }
       ],
-      "version": "2.7.1"
+      "version": "2.8.0"
     }
   },
-  "spec_hash": "5c6255e91d78e787f905a65e4783a61988df9839b94bdbc4ea1e2c4c50456b97"
+  "spec_hash": "1688f90e63b98c1319d8ac11d9dbd8fe2aabd5055d4df96246c86c08bdfee734"
 }
