@@ -247,7 +247,7 @@ Walk the user through the GitHub UI. Match the structure of the previous release
 Tell the user:
 
 - Publishing the GitHub release triggers the **deploy-RELEASE**, **deploy-RELEASE-linters**, and **deploy-RELEASE-flavors** workflows. Pushing the commit and the tag does not.
-- Go to **GitHub → Actions** and approve any runs awaiting manual approval.
+- Go to **GitHub → Actions** and approve any runs awaiting manual approval: one approval for each of these three workflows, in their `Approve the deployment` job.
 - Monitor those three workflows until they all complete green before announcing the release publicly.
 - Publishing the GitHub release also dispatches **Deploy mega-linter-runner** (npm) and **Deploy MegaLinter to PyPI** (`channel: stable`, the `megalinter` package of native mode). Each publish job waits for an approval in the `release-runner` environment, then only ends once the version is downloadable from the registry (with its provenance attestation): a red job there means the package is not available, not a flaky check.
 - The release build pins the native pre-commit hooks (`.pre-commit-hooks.yaml`, `megalinter-native-*`) to `mega-linter-runner@RELEASE_VERSION` and `--release RELEASE_VERSION` (without the `v`): check the release commit contains that change. Users with `rev: RELEASE_VERSION` then run that exact version.
