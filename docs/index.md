@@ -45,8 +45,8 @@ npx mega-linter-runner --install
 </div>
 <div class="ml-terminal" markdown="0">
 <div class="ml-terminal-bar"><span></span><span></span><span></span><em>megalinter-demo · bash</em></div>
-<pre><code><b>$</b> npx mega-linter-runner@beta --native
-<i> - Native mode (without Docker): MegaLinter 10.2.0 on windows/amd64</i>
+<pre><code><b>$</b> npx mega-linter-runner@latest --native
+<i> - Native mode (without Docker): MegaLinter 11.0.0 on windows/amd64</i>
 
 <u>✗ Linted [BASH] files with [shellcheck]:</u> Found 1 error(s) - (0.68s)
 <u>✗ Linted [DOCKERFILE] files with [hadolint]:</u> Found 1 error(s) - (0.68s)
@@ -180,7 +180,7 @@ Agents write more code, faster than anyone can review it. MegaLinter gives them 
 
     ---
 
-    [Native mode](install-native.md) <span class="ml-beta">beta</span> runs the linters on the machine, without Docker: 7 linters in 8 seconds on the [demo repository](https://github.com/oxsecurity/megalinter-demo), so the agent checks after every change.
+    [Native mode](install-native.md) runs the linters on the machine, without Docker: 7 linters in 8 seconds on the [demo repository](https://github.com/oxsecurity/megalinter-demo), so the agent checks after every change.
 
 -   :material-shield-check-outline:{ .lg .middle } **The same answer as CI**
 
@@ -246,14 +246,14 @@ claude plugin install megalinter@megalinter
 
     [:octicons-arrow-right-24: Assisted installation](install-assisted.md)
 
--   :material-laptop:{ .lg .middle } **On your machine, without Docker** <span class="ml-beta">beta</span>
+-   :material-laptop:{ .lg .middle } **On your machine, without Docker**
 
     ---
 
     Native mode installs only the linters your repository needs, then lints in seconds on Linux, macOS (Apple Silicon), Windows (Git Bash) or WSL.
 
     ```shell
-    npx mega-linter-runner@beta --native-setup
+    npx mega-linter-runner@latest --native-setup
     ```
 
     [:octicons-arrow-right-24: Native mode](install-native.md)

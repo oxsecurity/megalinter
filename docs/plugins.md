@@ -151,7 +151,7 @@ MegaLinter checks every plugin of the catalog each day, and shows the results on
 Run the same checks on your plugin before publishing it (without Docker, requires [uv](https://docs.astral.sh/uv/)), with the path or the URL of its descriptor:
 
 ```bash
-npx mega-linter-runner@beta --check-plugin mega-linter-plugin-example/example.megalinter-descriptor.yml
+npx mega-linter-runner@latest --check-plugin mega-linter-plugin-example/example.megalinter-descriptor.yml
 ```
 
 Required:

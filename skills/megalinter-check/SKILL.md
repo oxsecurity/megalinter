@@ -93,7 +93,7 @@ timeout 10 podman info --format '{{.Version.Version}}'
 - Chosen engine errors or times out → probe the other engine the same way; if it answers, use it instead.
 - Neither answers → do **not** start a run (it would hang the same way). Tell the user what you found ("Docker Desktop appears installed but is not responding - is it running?") and **ask** whether you should install or start an engine — then (and only then) load `container-engine.md` from this skill's directory for the setup instructions (prefer podman: free of charge even in enterprise contexts). If the user declines, offer **native mode** (see "Native mode" below). If the user also declines, fall back to watch mode.
 
-### Native mode (beta)
+### Native mode
 
 Native mode runs the linters directly on the user's machine, without Docker: no image to pull, and a warm run takes seconds. It is the local mode when `.mega-linter.yml` lists `NATIVE_LINTERS`, and the alternative to offer when no container engine answers (see the engine preflight): in that case the repository has no `NATIVE_LINTERS` yet, so run the "Native mode" setup of `megalinter-setup` first.
 

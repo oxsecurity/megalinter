@@ -14,7 +14,7 @@ banner again after a release to refresh them:
 
 | Figure                | Source                                                                      |
 |-----------------------|-----------------------------------------------------------------------------|
-| Major version (`v10`) | `version` of `mega-linter-runner/package.json`                              |
+| Major version (`v11`) | `DEFAULT_RELEASE` of `megalinter/constants.py`                              |
 | Number of linters     | `**N linters**` in `docs/index.md`                                          |
 | Downloads             | `DOCKER_PULLS_BADGE` of `.automation/build.py`, rounded down to the million |
 | Repositories          | `Used by` badge of `docs/used-by-stats.md`, rounded down to the hundred     |

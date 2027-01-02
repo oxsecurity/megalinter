@@ -10,7 +10,7 @@ description: A fair comparison of MegaLinter and Trunk Code Quality (linters, ne
 
 Its command line tool is still released, but in December 2026 the [Trunk home page](https://trunk.io/) puts forward other products, and its web issue browser [was shut down in 2025](https://docs.trunk.io/changelog/2025-05-09-sunsetting-ci-analytics-and-code-quality-web-issue-browser).
 
-This page compares **Trunk CLI 1.31.0** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+This page compares **Trunk CLI 1.31.0** with **MegaLinter v11**, as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
 
 ## When to choose Trunk Code Quality
 
@@ -30,14 +30,14 @@ This page compares **Trunk CLI 1.31.0** with **MegaLinter v11** (in beta at the 
 
 Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly, or with limits</span> <span class="ml-cmp-no">no</span> <span class="ml-cmp-na">not found, or not applicable</span>
 
-| Feature              | Trunk Code Quality                                                | MegaLinter                                                                                                                                     |
-|----------------------|-------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| Tools                | <span class="ml-cmp-yes">More than 100</span>                     | <span class="ml-cmp-yes">More than 100</span>                                                                                                  |
-| Installation         | <span class="ml-cmp-yes">Tools downloaded on demand</span>        | <span class="ml-cmp-yes">On your machine: linters installed on demand by [native mode](install-native.md) (beta). In CI: a Docker image</span> |
-| New issues only      | <span class="ml-cmp-yes">By default, on changed lines</span>      | <span class="ml-cmp-partial">Changed files, or [error thresholds](config-linters.md); not filtered by line</span>                              |
-| Fixes and formatting | <span class="ml-cmp-yes">`trunk check --fix`, `trunk fmt`</span>  | <span class="ml-cmp-yes">[`APPLY_FIXES`](config-apply-fixes.md)</span>                                                                         |
-| Git hooks            | <span class="ml-cmp-yes">Yes</span>                               | <span class="ml-cmp-yes">Yes, in [native mode](install-native.md#git-hooks)</span>                                                             |
-| Pull request reports | <span class="ml-cmp-partial">Inline annotations, on GitHub</span> | <span class="ml-cmp-yes">Comments on GitHub, GitLab, Azure and Bitbucket</span>                                                                |
+| Feature              | Trunk Code Quality                                                | MegaLinter                                                                                                                              |
+|----------------------|-------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| Tools                | <span class="ml-cmp-yes">More than 100</span>                     | <span class="ml-cmp-yes">More than 100</span>                                                                                           |
+| Installation         | <span class="ml-cmp-yes">Tools downloaded on demand</span>        | <span class="ml-cmp-yes">On your machine: linters installed on demand by [native mode](install-native.md). In CI: a Docker image</span> |
+| New issues only      | <span class="ml-cmp-yes">By default, on changed lines</span>      | <span class="ml-cmp-partial">Changed files, or [error thresholds](config-linters.md); not filtered by line</span>                       |
+| Fixes and formatting | <span class="ml-cmp-yes">`trunk check --fix`, `trunk fmt`</span>  | <span class="ml-cmp-yes">[`APPLY_FIXES`](config-apply-fixes.md)</span>                                                                  |
+| Git hooks            | <span class="ml-cmp-yes">Yes</span>                               | <span class="ml-cmp-yes">Yes, in [native mode](install-native.md#git-hooks)</span>                                                      |
+| Pull request reports | <span class="ml-cmp-partial">Inline annotations, on GitHub</span> | <span class="ml-cmp-yes">Comments on GitHub, GitLab, Azure and Bitbucket</span>                                                         |
 
 ## Tools MegaLinter no longer ships
 

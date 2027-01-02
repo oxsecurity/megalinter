@@ -271,7 +271,7 @@ def build_native_suggestion(request_id, native_mode):
 
 def build_native_suggestion_lines(suggestion):
     return [
-        "Lint faster on your machine with MegaLinter native mode (beta, without Docker): "
+        "Lint faster on your machine with MegaLinter native mode (without Docker): "
         "only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds. "
         "(Skip this info by defining `NATIVE_SUGGESTIONS: false`)",
         *_build_native_suggestion_bullets(suggestion),
@@ -413,7 +413,7 @@ def _build_markdown_native_block(reporter_self):
     return _build_collapsible_block(
         reporter_self,
         "Lint faster on your machine with native mode",
-        " (beta, without Docker)",
+        " (without Docker)",
         [
             "Only the linters you list in `NATIVE_LINTERS` are installed, and a run starts in seconds.",
             "",

@@ -8,7 +8,7 @@ description: A fair comparison of MegaLinter and Codacy (tools, pull requests, c
 
 [Codacy](https://www.codacy.com/) is a **code quality and security platform**: it runs open-source linters on its own servers, and shows the results in pull requests and dashboards. MegaLinter runs linters in your CI or on your machine, without a platform.
 
-This page compares the **Codacy documentation** with **MegaLinter v11** (in beta at the time of writing), as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
+This page compares the **Codacy documentation** with **MegaLinter v11**, as of December 2026. If something is wrong or outdated, please [open an issue](https://github.com/oxsecurity/megalinter/issues).
 
 ## When to choose Codacy
 
@@ -34,7 +34,7 @@ Colors: <span class="ml-cmp-yes">yes</span> <span class="ml-cmp-partial">partly,
 |---------------------------|--------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Tools                     | [About 50 analyzers](https://docs.codacy.com/getting-started/supported-languages-and-tools/), some to run yourself | <span class="ml-cmp-yes">More than 100 linters</span>                                                                                                                   |
 | Where it runs             | <span class="ml-cmp-partial">Codacy servers, self-hosted on Kubernetes, or a local command line tool</span>        | <span class="ml-cmp-yes">Your CI or your machine, [without external server](comparisons.md#no-external-server-easier-compliance)</span>                                 |
-| Installation on a machine | <span class="ml-cmp-yes">Tools installed by its command line tool</span>                                           | <span class="ml-cmp-yes">Linters installed on demand by [native mode](install-native.md) (beta)</span>                                                                  |
+| Installation on a machine | <span class="ml-cmp-yes">Tools installed by its command line tool</span>                                           | <span class="ml-cmp-yes">Linters installed on demand by [native mode](install-native.md)</span>                                                                         |
 | New issues only           | <span class="ml-cmp-yes">Yes</span>                                                                                | <span class="ml-cmp-partial">Changed files, or [error thresholds](config-linters.md); not filtered by line</span>                                                       |
 | Pull request reports      | <span class="ml-cmp-partial">Annotations on GitHub, GitLab and Bitbucket, summary on GitHub in paid plans</span>   | <span class="ml-cmp-partial">One summary comment on GitHub, GitLab, Azure and Bitbucket</span>                                                                          |
 | Dashboards, history       | <span class="ml-cmp-yes">Included</span>                                                                           | <span class="ml-cmp-yes">[Ready-to-use dashboards](observability.md) with history and A to E rating, in your own Grafana, Datadog, New Relic or Elastic (Kibana)</span> |

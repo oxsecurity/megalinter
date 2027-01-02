@@ -18150,12 +18150,12 @@
       "name": "MEGALINTER_VERSION",
       "type": "string",
       "title": "MegaLinter version",
-      "description": "MegaLinter version tag to use (e.g. latest, beta, v10, v10.0.0). Used by mega-linter-runner and coding agents to select the Docker image version.",
+      "description": "MegaLinter version tag to use (e.g. latest, beta, v11, v11.0.0). Used by mega-linter-runner and coding agents to select the Docker image version.",
       "default": "latest",
       "examples": [
         "latest",
         "beta",
-        "v10"
+        "v11"
       ],
       "category": "GENERAL",
       "section": "GENERAL"

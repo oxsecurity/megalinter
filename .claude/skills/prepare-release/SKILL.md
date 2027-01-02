@@ -31,14 +31,21 @@ The authoritative checklist is the **`MAJOR-RELEASE-IMPACTED` markers** left in 
 grep -rn "MAJOR-RELEASE-IMPACTED" . --include='*.py' --include='*.js' --include='*.yml' --include='*.md'
 ```
 
-Fix every marked spot, then sweep for leftovers (`grep -rn 'megalinter[@:]vP\b\|tag: vP\b\|DEFAULT_RELEASE'` excluding `docs/`, `CHANGELOG.md`, `node_modules`, `.claude/worktrees`, `megalinter-reports`, `linter-helps.json`). Known spots (as of v10):
+Fix every marked spot, then sweep for leftovers: many files, above all in `docs/`, have no marker. Replace `10` with the previous major, and read each line, as some must stay (history, other tools, behavior of older versions):
+
+```bash
+git grep -nE "\bv10\b" -- . ':!CHANGELOG.md' ':!docs/descriptors' ':!docs/json-schemas' ':!linters' ':!flavors' ':!.automation/generated' ':!*linter-helps*' ':!*lock*'
+```
+
+Known spots (as of v11):
 
 - **Core defaults**: `megalinter/constants.py` (`DEFAULT_RELEASE`), `mega-linter-runner/lib/config.js` (`DEFAULT_RELEASE`).
-- **Native mode, v11 only**: ask the user if native runs still use the beta by default (`NATIVE_DEFAULT_RELEASE` in `mega-linter-runner/lib/native.js`, its help text, and `docs/install-native.md`). The agent skills work in both cases.
+- **v11.0.0 only**: this step is done by [#10178](https://github.com/oxsecurity/megalinter/pull/10178), to merge just before the release build. Merge it only when the release follows within hours: its banner invites the users of older versions to upgrade as soon as it is on `main`. Then only check that nothing was missed.
 - **Runner upgrade rules**: add a new "VP to VN migration rules" block at the end of `getUpgradeItems()` in `mega-linter-runner/lib/upgrade.js`, mirroring the previous major's 8 rules (flavors `@vP`/`@vP.x`, docker flavors `:vP`/`:vP.x`, main action `@vP`/`@vP.x`, main image `:vP`/`:vP.x`). The bare `oxsecurity/...` regexes also match `ghcr.io/`-prefixed references and keep the prefix. Verify with `npx mocha test/megalinter-upgrade.test.js` (each rule has `test`/`testRes` self-checks).
 - **Release workflows**: `deploy-RELEASE.yml`, `deploy-RELEASE-flavors.yml`, `deploy-RELEASE-linters.yml` (moving `:vP` image tags, `type=raw,value=vP`, including the commented Docker-Hub mirror blocks), `mirror-docker-image.yml` (the `contains(...,'vP')` guard). Do **not** touch `actions/github-script@... # v9`-style pin comments — that's the github-script action's own version.
 - **Docs**: the pages of `docs/` are the source of truth (`docs/install-*.md`, `docs/quick-start.md`, `docs/reporters/AzureCommentReporter.md`...): edit all their `@vP` / `:vP` / `tag: vP` current-version references directly. Keep **historical** version mentions as-is (e.g. the Docker-Hub registry-freeze note's "since v9.5.0" / "frozen at v9.4.0"), but reword sentences that would become nonsensical with the new tag. `README.md` is a short introduction: check it too.
-- **Other standalone files**: `SECURITY.md` (supported versions), `TEMPLATES/mega-linter.yml` and the workflow of `docs/install-github.md` (never by hand: bump `DEFAULT_RELEASE` in `mega-linter-runner/lib/config.js`, then `npm run update-samples` in `mega-linter-runner`), `.automation/test/yaml_schema/good/action_good_*.yml` fixtures, `skills/megalinter-setup/SKILL.md` example tags, `mega-linter-runner/lib/options.js` help-text examples.
+- **Other standalone files**: `SECURITY.md` (supported versions), `TEMPLATES/mega-linter.yml` and the workflow of `docs/install-github.md` (never by hand: bump `DEFAULT_RELEASE` in `mega-linter-runner/lib/config.js`, then `npm run update-samples` in `mega-linter-runner`), `.automation/test/yaml_schema/good/action_good_*.yml` fixtures, the example tags of `skills/megalinter-setup/upgrade.md` and `skills/megalinter-setup/agents/megalinter-runner.md` (then `python .automation/agent_plugin_manifests.py`), the `linter_text` examples of the descriptors (`repository.megalinter-descriptor.yml`), `mega-linter-runner/lib/options.js` help-text examples.
+- **Home page banner**: the version is drawn in `docs/assets/images/megalinter-banner.png`. Once `DEFAULT_RELEASE` is bumped in `megalinter/constants.py`, run `python .automation/home-banner/render_banner.py`, and look at the image
 - **Config schema**: `megalinter/descriptors/schemas/megalinter-configuration.jsonschema.json` — the `MEGALINTER_VERSION` property's `description` example and `examples` array. Then regenerate the runner copy: `python .automation/generate_runner_vars.py` (also re-run automatically by the build).
 - **Runner tests**: tests must reference `DEFAULT_RELEASE` imported from `../lib/config.js`, never a hardcoded major (fix any that regressed). Run `cd mega-linter-runner && npx mocha "test/**/*.test.js"` — the Docker-based `(Module) run on own code base` test may fail locally on Windows (MSYS mount mangling), rely on CI for it.
 
@@ -102,7 +109,18 @@ This rewrites `CHANGELOG.md` in place. (For a dry run, add `--out /some/tmp/path
 
 ### 2d — Editorial pass for end users
 
-Reread the release entry against `.claude/rules/changelog.md`: the CHANGELOG is release notes for **end users**, not maintainers. In user-facing sections, rewrite entries that lead with implementation details so they lead with the user benefit or required action, and move internal/technical entries (refactors, test suite, repo CI, build tooling) under the `Dev`/`CI` sections — technical detail is fine there. Keep before/after tables for performance and size improvements (user-visible measures in the user-facing sections, CI job timings in the `CI` section). Check readability: key words/expressions in **bold** for scanning, and long entries split into a short lead line + sub-bullets rather than long sentences. The rewrites will appear in the Step 3 diff review.
+**The release entry must be easy to read by people who use MegaLinter, and mostly about what changes for them.** The entries were written one by one by each pull request: this pass turns them into release notes. Reread the whole release entry against `.claude/rules/changelog.md`, in this order:
+
+1. **Compare with the last release, not with the beta.** Remove the fixes of features that are new in this release, and the instructions for beta users. Check each doubtful fix against the last tag (`git grep <text> <PREV_TAG>`): a bug that was in the last release stays
+2. **Merge the entries on the same subject** into one, with all their pull request numbers, and move the details to the documentation page it links
+3. **Rewrite what leads with implementation details**, so that it leads with the user benefit or the required action
+4. **Put what needs an action under `Breaking changes`**: agents upgrading a repository read only this section and `Removed linters`. Start it with what concerns the most users
+5. **Keep `Dev` and `CI` last, grouped by theme** (architecture, security, contributing, builds...). Users read there how MegaLinter works and how its security is enforced: keep these entries, in plain words. Remove only the internals that say nothing about it
+6. **Group `Agent Skills` by skill**, and on a major version, make the highlights invite to **upgrade with a coding agent** and the MegaLinter skills, before the `--upgrade` command
+7. **MegaLinter server**: one short line at most
+8. **Check readability**: key words in **bold**, long entries split into a short lead line and sub-bullets, an empty line before and after each table
+
+Compare the number of words with the previous releases (without the linter versions). The rewrites will appear in the Step 3 diff review: tell the user what was removed, and why.
 
 ## Step 3 — Confirm the CHANGELOG
 
@@ -172,7 +190,14 @@ Tell the user to open another command line at the repo root and run:
 make megalinter-release RELEASE_VERSION=RELEASE_VERSION
 ```
 
-The Makefile activates the venv automatically. This runs:
+The Makefile activates the venv automatically. Before running it:
+
+- **Update the tools**: `uv pip install --requirement .config/python/dev/requirements.txt`. An old zensical builds the documentation without its pages
+- **Set `GITHUB_TOKEN`** (Git Bash: `export GITHUB_TOKEN="$(gh auth token)"`): without it, GitHub allows 60 requests an hour, and the license pages of the new linters are not created
+- **Behind HTTPS inspection** (company proxy, antivirus), set `REQUESTS_CA_BUNDLE` to a file with the public certificates and the one of the proxy. Without it, the build only prints warnings, and skips the licenses and the download counters
+
+It takes about 12 minutes, and runs:
+
 - `build.sh --doc --version RELEASE_VERSION` — regenerates docs/Dockerfiles stamped with the release version.
 - `build.sh --release RELEASE_VERSION` — stages all changed files, creates commit `"Release MegaLinter RELEASE_VERSION"`, and creates a git tag `RELEASE_VERSION`.
 
@@ -252,4 +277,4 @@ Tell the user:
 - Publishing the GitHub release also dispatches **Deploy mega-linter-runner** (npm) and **Deploy MegaLinter to PyPI** (`channel: stable`, the `megalinter` package of native mode). Each publish job waits for an approval in the `release-runner` environment, then only ends once the version is downloadable from the registry (with its provenance attestation): a red job there means the package is not available, not a flaky check.
 - The release build pins the native pre-commit hooks (`.pre-commit-hooks.yaml`, `megalinter-native-*`) to `mega-linter-runner@RELEASE_VERSION` and `--release RELEASE_VERSION` (without the `v`): check the release commit contains that change. Users with `rev: RELEASE_VERSION` then run that exact version.
 - Once both packages are published, smoke-test native mode in a throwaway repository: `npx mega-linter-runner@<version> --install-linters --release <version>` with one or two linters in `NATIVE_LINTERS`, then `--native`.
-- **v11.0.0 only**: once `https://megalinter.io/latest/install-native/` is online, ask the user to merge the draft pull request that replaces `docs/assets/images/ox-banner.png` with the invitation to upgrade. Merging it changes the comments of the versions already released.
+- **v11.0.0 only**: check that `https://megalinter.io/latest/install-native/` is online: the banner shown to the users of older versions gives this address.
