@@ -13091,6 +13091,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#v1101-2027-01-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        [v11.0.1] - 2027-01-02
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v1100-2027-01-02" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -14892,6 +14903,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#v1101-2027-01-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        [v11.0.1] - 2027-01-02
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v1100-2027-01-02" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -16654,10 +16676,7 @@
 <li>Linters enhancements</li>
 </ul>
 <ul>
-<li>Fixes<ul>
-<li><strong>Native mode</strong>: a linter that <strong>your system refuses to start</strong> (antivirus, missing permission, damaged file) is now in error with the likely cause, and the other linters give their results (<a href="https://github.com/oxsecurity/megalinter/issues/10371">#10371</a>)</li>
-</ul>
-</li>
+<li>Fixes</li>
 </ul>
 <ul>
 <li>Reporters</li>
@@ -16669,10 +16688,7 @@
 <li>Doc</li>
 </ul>
 <ul>
-<li>mega-linter-runner<ul>
-<li><strong>Native mode</strong> can be installed on computers with <strong>Python 3.15</strong>, or without Python: it uses Python 3.12 to 3.14, which <code>uv</code> downloads when it is missing (<a href="https://github.com/oxsecurity/megalinter/issues/10375">#10375</a>)</li>
-</ul>
-</li>
+<li>mega-linter-runner</li>
 </ul>
 <ul>
 <li>Agent Skills</li>
@@ -16688,6 +16704,20 @@
 </ul>
 <!-- linter-versions-end -->
 
+<h2 id="v1101-2027-01-02">[v11.0.1] - 2027-01-02</h2>
+<ul>
+<li>Fixes<ul>
+<li><strong>Native mode with Python 3.15</strong>: native mode can be installed on computers with Python 3.15, or without Python. It uses Python 3.12 to 3.14, which <code>uv</code> downloads when it is missing (<a href="https://github.com/oxsecurity/megalinter/issues/10375">#10375</a>, #10376)<ul>
+<li>With v11.0.0, the installation stopped with <code>pyyaml==6.0.3 has no usable wheels</code>: run the same command again with <code>npx mega-linter-runner@latest</code></li>
+</ul>
+</li>
+<li><strong>Programs that your system refuses to start</strong> (antivirus, missing permission, damaged file): in native mode, only this linter is in error, with the likely cause, and the other linters give their results (<a href="https://github.com/oxsecurity/megalinter/issues/10371">#10371</a>, #10372)<ul>
+<li>Such a linter now fails the run even below <code>&lt;LINTER_KEY&gt;_DISABLE_ERRORS_IF_LESS_THAN</code>, in Docker too, as nothing was linted</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
 <h2 id="v1100-2027-01-02">[v11.0.0] - 2027-01-02</h2>
 <ul>
 <li>Highlights<ul>

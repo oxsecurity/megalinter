@@ -13681,8 +13681,8 @@
 <p>Initialization writes a <code>.terraform</code> directory in every analyzed module directory, as any OpenTofu run does. Add <code>.terraform</code> to <code>EXCLUDED_DIRECTORIES</code> when your repository vendors modules there and you do not want their configuration validated as modules of their own.</p>
 <div class="ml-agent-fix">
 <p><strong>Fix tofu-validate errors with your coding agent</strong></p>
-<p>Ask your agent to <em>"fix the tofu-validate errors"</em>. With the <a href="https://megalinter.io/11.0.0/agent-plugins/">MegaLinter plugin</a>, it follows the <a href="https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tofu_validate.md" target="_blank">tofu-validate fix guide</a>: it fixes the errors from the rules documentation, and it asks you before disabling a rule.</p>
-<p>tofu-validate runs <a href="https://megalinter.io/11.0.0/install-native/">without Docker</a>: add <code>TERRAFORM_TOFU_VALIDATE</code> to <code>NATIVE_LINTERS</code> so your agent checks its changes in seconds.</p>
+<p>Ask your agent to <em>"fix the tofu-validate errors"</em>. With the <a href="https://megalinter.io/11.0.1/agent-plugins/">MegaLinter plugin</a>, it follows the <a href="https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tofu_validate.md" target="_blank">tofu-validate fix guide</a>: it fixes the errors from the rules documentation, and it asks you before disabling a rule.</p>
+<p>tofu-validate runs <a href="https://megalinter.io/11.0.1/install-native/">without Docker</a>: add <code>TERRAFORM_TOFU_VALIDATE</code> to <code>NATIVE_LINTERS</code> so your agent checks its changes in seconds.</p>
 </div>
 <h2 id="tofu-validate-documentation">tofu-validate documentation</h2>
 <ul>
@@ -13694,8 +13694,8 @@
 <p><a href="https://github.com/opentofu/opentofu" target="_blank"><img alt="opentofu - GitHub" src="https://github-stats-extended.vercel.app/api/pin/?username=opentofu&amp;repo=opentofu&amp;show_owner=true" /></a></p>
 <h2 id="configuration-in-megalinter">Configuration in MegaLinter</h2>
 <ul>
-<li>Enable tofu-validate by adding <code>TERRAFORM_TOFU_VALIDATE</code> in <a href="https://megalinter.io/11.0.0/config-activation/">ENABLE_LINTERS variable</a></li>
-<li>Disable tofu-validate by adding <code>TERRAFORM_TOFU_VALIDATE</code> in <a href="https://megalinter.io/11.0.0/config-activation/">DISABLE_LINTERS variable</a></li>
+<li>Enable tofu-validate by adding <code>TERRAFORM_TOFU_VALIDATE</code> in <a href="https://megalinter.io/11.0.1/config-activation/">ENABLE_LINTERS variable</a></li>
+<li>Disable tofu-validate by adding <code>TERRAFORM_TOFU_VALIDATE</code> in <a href="https://megalinter.io/11.0.1/config-activation/">DISABLE_LINTERS variable</a></li>
 </ul>
 <table>
 <thead>
@@ -13823,19 +13823,19 @@
 <tbody>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/supported-linters/">all</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.1/supported-linters/">all</a></td>
 <td style="text-align: left;">Default MegaLinter Flavor</td>
 <td style="text-align: center;">129</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/cupcake/">cupcake</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.1/flavors/cupcake/">cupcake</a></td>
 <td style="text-align: left;">MegaLinter for the most commonly used languages</td>
 <td style="text-align: center;">97</td>
 </tr>
 <tr>
 <td style="text-align: center;"><a class="glightbox" href="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" data-type="image"><img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a></a></td>
-<td style="text-align: left;"><a href="https://megalinter.io/11.0.0/flavors/terraform/">terraform</a></td>
+<td style="text-align: left;"><a href="https://megalinter.io/11.0.1/flavors/terraform/">terraform</a></td>
 <td style="text-align: left;">Optimized for TERRAFORM based projects</td>
 <td style="text-align: center;">57</td>
 </tr>
