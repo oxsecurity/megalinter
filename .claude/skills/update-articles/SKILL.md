@@ -32,12 +32,12 @@ With a URL in `$ARGUMENTS`, do only steps 2 (from "Read each candidate"), 3 and 
 
 Run `check --update`. It takes less than 2 minutes, and writes today in the `checked` field of the entries it could open. Then handle the other ones:
 
-| Status         | What to do                                                                                                                                                                                                                                                                         |
-|:---------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ok`           | Nothing                                                                                                                                                                                                                                                                            |
-| `moved`        | Read the new page with `inspect`. Same article: update `url`, and the title or author if they changed. A home page or a login page is not a move: search the title on the web to find where the article is now                                                                     |
-| `no mention`   | Open the page with WebFetch, as its text can be loaded with JavaScript. If it was replaced or no longer talks about MegaLinter, look for the article elsewhere on the site, then remove the entry                                                                                 |
-| `gone`         | HTTP 404, 410, unknown domain or deleted video. Confirm it with WebFetch **and** a web search of the title. Found elsewhere: update the URL. Otherwise remove the entry                                                                                                             |
+| Status         | What to do                                                                                                                                                                                                                                                                      |
+|:---------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ok`           | Nothing                                                                                                                                                                                                                                                                         |
+| `moved`        | Read the new page with `inspect`. Same article: update `url`, and the title or author if they changed. A home page or a login page is not a move: search the title on the web to find where the article is now                                                                  |
+| `no mention`   | Open the page with WebFetch, as its text can be loaded with JavaScript. If it was replaced or no longer talks about MegaLinter, look for the article elsewhere on the site, then remove the entry                                                                               |
+| `gone`         | HTTP 404, 410, unknown domain or deleted video. Confirm it with WebFetch **and** a web search of the title. Found elsewhere: update the URL. Otherwise remove the entry                                                                                                         |
 | `not verified` | HTTP 403, 429, bot protection or timeout. **Never a reason to remove.** Try WebFetch: when it opens the page, set `checked` yourself. Otherwise keep the entry as it is, and list it in the report. Medium often refuses several requests in a row: run the command again later |
 
 ## Step 2: Search for new entries
@@ -67,16 +67,16 @@ Read each candidate that is not in `articles.json`: run `inspect`, then read the
 
 Add the entries in `articles.json`. Their order does not matter: the page shows the most recent first.
 
-| Field      | Value                                                                                                                                                              |
-|:-----------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `type`     | `article`, `video` or `website` (list of tools where MegaLinter is)                                                                                                |
-| `title`    | Title shown on the page, in its language: `heading` of `inspect`, or `title` without the name of the site                                                          |
-| `url`      | Final URL, without tracking parameters                                                                                                                             |
-| `source`   | Name of the site, the publication or the YouTube channel, written on the cover                                                                                     |
-| `language` | Code of `LANGUAGES` in `articles.py`. Add the language there when it is missing                                                                                    |
-| `authors`  | List of `{"name": ..., "url": ...}`, `url` is optional. `[]` when unknown, or when it is the same as `source`. Not the people only thanked by the page             |
-| `date`     | First publication, not the last change: `YYYY-MM-DD`, `YYYY-MM`, `YYYY`, or `""`                                                                                   |
-| `checked`  | Last day when the page was opened and talked about MegaLinter                                                                                                      |
+| Field      | Value                                                                                                                                                  |
+|:-----------|:-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `type`     | `article`, `video` or `website` (list of tools where MegaLinter is)                                                                                    |
+| `title`    | Title shown on the page, in its language: `heading` of `inspect`, or `title` without the name of the site                                              |
+| `url`      | Final URL, without tracking parameters                                                                                                                 |
+| `source`   | Name of the site, the publication or the YouTube channel, written on the cover                                                                         |
+| `language` | Code of `LANGUAGES` in `articles.py`. Add the language there when it is missing                                                                        |
+| `authors`  | List of `{"name": ..., "url": ...}`, `url` is optional. `[]` when unknown, or when it is the same as `source`. Not the people only thanked by the page |
+| `date`     | First publication, not the last change: `YYYY-MM-DD`, `YYYY-MM`, `YYYY`, or `""`                                                                       |
+| `checked`  | Last day when the page was opened and talked about MegaLinter                                                                                          |
 
 No date before October 2020, the first release of MegaLinter: such an article was updated since to add MegaLinter. Leave its date empty.
 
