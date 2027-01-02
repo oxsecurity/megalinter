@@ -16,7 +16,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/oxsecurity/megalinter?maxAge=2592000)](https://GitHub.com/oxsecurity/megalinter/stargazers/)
 <!-- readme-header-start -->
 [![Docker Pulls](https://img.shields.io/badge/docker%20pulls-30.8M-blue)](https://megalinter.io/flavors/)
-[![MegaLinter](https://github.com/oxsecurity/megalinter/workflows/MegaLinter/badge.svg?branch=main)](https://megalinter.io)
+[![MegaLinter](https://github.com/oxsecurity/megalinter/actions/workflows/mega-linter.yml/badge.svg?branch=main)](https://megalinter.io)
 [![codecov](https://codecov.io/gh/oxsecurity/megalinter/branch/master/graph/badge.svg)](https://codecov.io/gh/oxsecurity/megalinter)
 [![Secured with Trivy](https://img.shields.io/badge/Trivy-secured-green?logo=docker)](https://github.com/aquasecurity/trivy)
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/nvuillam)](https://github.com/sponsors/nvuillam)
