@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import io
 import json
 import logging
 import os
@@ -47,6 +48,8 @@ LANGUAGES = {
 REQUIRED_KEYS = {"type", "title", "url", "source", "language", "authors", "date"}
 TYPES = ("article", "video", "website")
 DATE_REGEX = re.compile(r"\d{4}(-\d{2}(-\d{2})?)?")
+# First release of MegaLinter: an older date is the one of a page updated since
+FIRST_RELEASE_MONTH = "2020-10"
 TRACKING_REGEX = re.compile(r"utm_.*|gclid|fbclid|gi|si|feature|source|trk|ref")
 EXCERPTS_NUMBER = 5
 
@@ -111,6 +114,10 @@ def find_problems(entries: list[dict]) -> list[str]:
             problems.append(f"{name}: unknown language {entry['language']}")
         if not is_valid_date(entry["date"]):
             problems.append(f"{name}: not a valid YYYY, YYYY-MM or YYYY-MM-DD date")
+        elif (
+            entry["date"] and entry["date"] < FIRST_RELEASE_MONTH[: len(entry["date"])]
+        ):
+            problems.append(f"{name}: date before the first release of MegaLinter")
         links = [entry["url"], *[a["url"] for a in entry["authors"] if a.get("url")]]
         for link in links:
             if not re.fullmatch(r"https?://[^\s()<>]+", link):
@@ -404,5 +411,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
-    sys.stdout.reconfigure(encoding="utf-8")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main())

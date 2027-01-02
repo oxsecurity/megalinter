@@ -87,6 +87,9 @@ class ArticlesPageTest(unittest.TestCase):
             {"language": "xx"},
             {"date": "03/05/2026"},
             {"date": "2026-02-30"},
+            {"date": "2016-11-24"},
+            {"date": "2020-09"},
+            {"date": "2019"},
             {"url": f"{URL}?utm_source=x"},
             {"url": "javascript:alert(1)"},
         ):
@@ -96,6 +99,12 @@ class ArticlesPageTest(unittest.TestCase):
         self.assertEqual(
             1, len(self.articles.find_problems([self.entry(), self.entry()]))
         )
+
+    def test_dates_since_the_first_release(self):
+        for value in ("", "2020", "2020-10", "2020-10-01", "2027-01-02"):
+            self.assertEqual(
+                [], self.articles.find_problems([self.entry(date=value)]), value
+            )
 
     def test_only_tracking_parameters_are_removed(self):
         for query, expected in (

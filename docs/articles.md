@@ -343,7 +343,7 @@ Dan Rios · 25 Jul 2023
 
 [8 Tools to Scan Node.js Applications for Security Vulnerability](https://geekflare.com/cybersecurity/nodejs-security-scanner/){.ml-article-title target=_blank}
 
-Rishav Kumar · 24 Nov 2016
+Rishav Kumar
 
 </div>
 

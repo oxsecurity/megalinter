@@ -78,11 +78,13 @@ Add the entries in `articles.json`. Their order does not matter: the page shows 
 | `date`     | First publication, not the last change: `YYYY-MM-DD`, `YYYY-MM`, `YYYY`, or `""`                                                                                   |
 | `checked`  | Last day when the page was opened and talked about MegaLinter                                                                                                      |
 
+No date before October 2020, the first release of MegaLinter: such an article was updated since to add MegaLinter. Leave its date empty.
+
 The title of a video can be completed when it does not say that it is about MegaLinter: "DevSecOps Webinar using MegaLinter".
 
 ## Step 4: Generate the page and check it
 
-1. `python .claude/skills/update-articles/articles.py render`. It refuses invalid data: missing field, duplicate, tracking parameter, wrong date
+1. `python .claude/skills/update-articles/articles.py render`. It refuses invalid data: missing field, duplicate, tracking parameter, wrong date, date before October 2020
 2. `pytest megalinter/tests/test_megalinter/articles_page_test.py`
 3. When the title or the description of the page changed: `python .automation/generate_llms_txt.py`
 4. When the display changed (`render_*` functions, `.ml-article*` classes of `docs/stylesheets/extra.css`): build the site with `hatch run docs:build-only`, and look at `site/articles/index.html` on a desktop, a tablet and a phone, in light and dark modes
