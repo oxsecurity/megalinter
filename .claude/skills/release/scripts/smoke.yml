@@ -1,0 +1,84 @@
+---
+# Test of a released MegaLinter version, as users get it. Written by `release.py smoke vX.Y.Z`
+name: Released version {{VERSION}}
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native ${{ matrix.os }}, ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Without Python, uv downloads the version it chooses: v11.0.0 failed only there, and on macOS
+        python: [python of the machine, no python]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Hide the Python of the machine
+        if: matrix.python == 'no python'
+        run: echo "UV_PYTHON_PREFERENCE=only-managed" >> "$GITHUB_ENV"
+      - name: Install linters
+        run: npx --yes mega-linter-runner@latest --install-linters PYTHON_RUFF MARKDOWN_MARKDOWNLINT YAML_YAMLLINT
+      - name: The planted error is found by the released version
+        run: |
+          if npx --yes mega-linter-runner@latest --native > out.txt 2>&1; then
+            cat out.txt
+            echo "::error::No error found"
+            exit 1
+          fi
+          tail -40 out.txt
+          test -d ~/.megalinter/core/{{VERSION}}
+          grep -q "F401" out.txt
+      # A linter that can not start would also fail the run, and hide behind the planted error
+      - name: The other linters ran without error
+        run: |
+          ls megalinter-reports/linters_logs
+          test -f megalinter-reports/linters_logs/MARKDOWN_MARKDOWNLINT-SUCCESS.log
+          test -f megalinter-reports/linters_logs/YAML_YAMLLINT-SUCCESS.log
+
+  docker:
+    name: GitHub Action, and runner with Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: GitHub Action of the python flavor
+        id: action
+        uses: oxsecurity/megalinter/flavors/python@v{{VERSION}}
+        continue-on-error: true
+        env:
+          VALIDATE_ALL_CODEBASE: true
+      - name: The planted error is found by the released image
+        env:
+          OUTCOME: ${{ steps.action.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          grep -q "F401" megalinter-reports/linters_logs/PYTHON_RUFF-ERROR.log
+          grep -q "megalinter.io/{{VERSION}}" megalinter-reports/megalinter-report.md
+      - name: Runner with Docker
+        run: |
+          if npx --yes mega-linter-runner@latest --flavor python > out.txt 2>&1; then
+            cat out.txt
+            echo "::error::No error found"
+            exit 1
+          fi
+          tail -40 out.txt
+          grep -q "F401" out.txt
+          grep -q "megalinter.io/{{VERSION}}" out.txt

@@ -39,6 +39,8 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Dev
 
+  - New **`/release` skill** for maintainers: it guides a release step by step, and checks the release commit, the deployments, and everything that users download
+
 - CI
 
 - Linter versions upgrades (N)
