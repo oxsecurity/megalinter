@@ -3,14 +3,14 @@
 <!-- generated-descriptor-info-start -->
 - Linter: **zizmor** (MegaLinter key: `ACTION_ZIZMOR`)
 - Descriptor: **ACTION** (tooling_format)
-- MegaLinter documentation: <https://megalinter.io/beta/descriptors/action_zizmor/>
+- MegaLinter documentation: <https://megalinter.io/11.0.1/descriptors/action_zizmor/>
 - Official documentation: <https://zizmor.sh/>
 - Auto-fix support: **yes** — add `ACTION_ZIZMOR` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter ACTION_ZIZMOR --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Configuration file: `zizmor.yml` (else `zizmor.yaml`, in that order; custom path can be defined with `ACTION_ZIZMOR_CONFIG_FILE`)
 - Rules index: <https://docs.zizmor.sh/audits/>
 - Rules configuration: <https://docs.zizmor.sh/configuration/>
 - How to disable rules inline: <https://docs.zizmor.sh/usage/#with-comments>
-- Error line format (regex): `([0-9]+) findings?`
+- Error line format (regex): `(?m)([0-9]+) (?:informational|low|medium|high)(?=,|\s*$)`
 - MegaLinter tuning variables (in `.mega-linter.yml`):
   - `DISABLE_LINTERS`: add `ACTION_ZIZMOR` to fully disable this linter
   - `ACTION_ZIZMOR_DISABLE_ERRORS: true`: keep the linter active but non-blocking

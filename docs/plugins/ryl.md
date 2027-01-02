@@ -71,10 +71,10 @@ ryl enables no rules by default, so this linter runs only where MegaLinter finds
 
 ### Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `YAML_RYL` to `ENABLE_LINTERS` if needed.
-- Disable ryl by adding `YAML_RYL` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `YAML_RYL` to `ENABLE_LINTERS` if needed.
+- Disable ryl by adding `YAML_RYL` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
-- Enable **autofixes** by adding `YAML_RYL` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
+- Enable **autofixes** by adding `YAML_RYL` in [APPLY_FIXES variable](https://megalinter.io/11.0.1/config-apply-fixes/)
 
 | Variable                             | Description                                                                                                                                                                                                         | Default value       |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
@@ -188,8 +188,8 @@ The plugin declares the following installation details:
 
 ### Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/beta/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `YAML_RYL_FORMAT` to `ENABLE_LINTERS` if needed.
-- Disable ryl by adding `YAML_RYL_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `YAML_RYL_FORMAT` to `ENABLE_LINTERS` if needed.
+- Disable ryl by adding `YAML_RYL_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                    | Description                                                                                                                                                                                                         | Default value       |
 |---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|

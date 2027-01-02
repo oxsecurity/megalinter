@@ -740,6 +740,7 @@
         "endgroup",
         "endinput",
         "ENOENT",
+        "ENOEXEC",
         "ensuremath",
         "ENTRYPOINT",
         "entrypoint",

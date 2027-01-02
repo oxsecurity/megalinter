@@ -28,9 +28,9 @@ description: How to use checkstyle (configure, ignore files, ignore errors, help
 
 **Fix checkstyle errors with your coding agent**
 
-Ask your agent to _"fix the checkstyle errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [checkstyle fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/java_checkstyle.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the checkstyle errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [checkstyle fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/java_checkstyle.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-checkstyle runs [without Docker](https://megalinter.io/beta/install-native/): add `JAVA_CHECKSTYLE` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+checkstyle runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `JAVA_CHECKSTYLE` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -47,8 +47,8 @@ checkstyle runs [without Docker](https://megalinter.io/beta/install-native/): ad
 
 ## Configuration in MegaLinter
 
-- Enable checkstyle by adding `JAVA_CHECKSTYLE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable checkstyle by adding `JAVA_CHECKSTYLE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable checkstyle by adding `JAVA_CHECKSTYLE` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable checkstyle by adding `JAVA_CHECKSTYLE` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                     | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -84,11 +84,11 @@ Use checkstyle in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/beta/flavors/java/)       | Optimized for JAVA based projects               |        55        |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/11.0.1/flavors/java/)       | Optimized for JAVA based projects               |        55        |
 
 ## Behind the scenes
 

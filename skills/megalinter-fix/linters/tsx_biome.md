@@ -3,7 +3,7 @@
 <!-- generated-descriptor-info-start -->
 - Linter: **biome** (MegaLinter key: `TSX_BIOME`)
 - Descriptor: **TSX** (language)
-- MegaLinter documentation: <https://megalinter.io/beta/descriptors/tsx_biome/>
+- MegaLinter documentation: <https://megalinter.io/11.0.1/descriptors/tsx_biome/>
 - Official documentation: <https://biomejs.dev>
 - Auto-fix support: **yes** — add `TSX_BIOME` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter TSX_BIOME --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Configuration file: `biome.json` (else `biome.jsonc`, `.biome.json`, `.biome.jsonc`, in that order; custom path can be defined with `TSX_BIOME_CONFIG_FILE`)

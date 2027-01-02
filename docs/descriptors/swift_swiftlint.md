@@ -24,9 +24,9 @@ description: How to use swiftlint (configure, ignore files, ignore errors, help 
 
 **Fix swiftlint errors with your coding agent**
 
-Ask your agent to _"fix the swiftlint errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [swiftlint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/swift_swiftlint.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the swiftlint errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [swiftlint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/swift_swiftlint.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
 
-swiftlint also runs [without Docker](https://megalinter.io/beta/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+swiftlint also runs [without Docker](https://megalinter.io/11.0.1/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
 
 </div>
 
@@ -42,10 +42,10 @@ swiftlint also runs [without Docker](https://megalinter.io/beta/install-native/)
 
 ## Configuration in MegaLinter
 
-- Enable swiftlint by adding `SWIFT_SWIFTLINT` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable swiftlint by adding `SWIFT_SWIFTLINT` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable swiftlint by adding `SWIFT_SWIFTLINT` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable swiftlint by adding `SWIFT_SWIFTLINT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
-- Enable **autofixes** by adding `SWIFT_SWIFTLINT` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
+- Enable **autofixes** by adding `SWIFT_SWIFTLINT` in [APPLY_FIXES variable](https://megalinter.io/11.0.1/config-apply-fixes/)
 
 | Variable                                     | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -80,11 +80,11 @@ Use swiftlint in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" alt="" height="32px" class="megalinter-icon"></a>        | [swift](https://megalinter.io/beta/flavors/swift/)     | Optimized for SWIFT based projects              |        53        |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/swift.ico" alt="" height="32px" class="megalinter-icon"></a>        | [swift](https://megalinter.io/11.0.1/flavors/swift/)     | Optimized for SWIFT based projects              |        53        |
 
 ## Behind the scenes
 

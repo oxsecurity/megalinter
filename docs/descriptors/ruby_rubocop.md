@@ -29,9 +29,9 @@ description: How to use rubocop (configure, ignore files, ignore errors, help & 
 
 **Fix rubocop errors with your coding agent**
 
-Ask your agent to _"fix the rubocop errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [rubocop fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/ruby_rubocop.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the rubocop errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [rubocop fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/ruby_rubocop.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
 
-rubocop runs [without Docker](https://megalinter.io/beta/install-native/): add `RUBY_RUBOCOP` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+rubocop runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `RUBY_RUBOCOP` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -49,10 +49,10 @@ rubocop runs [without Docker](https://megalinter.io/beta/install-native/): add `
 
 ## Configuration in MegaLinter
 
-- Enable rubocop by adding `RUBY_RUBOCOP` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable rubocop by adding `RUBY_RUBOCOP` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable rubocop by adding `RUBY_RUBOCOP` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable rubocop by adding `RUBY_RUBOCOP` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
-- Enable **autofixes** by adding `RUBY_RUBOCOP` in [APPLY_FIXES variable](https://megalinter.io/beta/config-apply-fixes/)
+- Enable **autofixes** by adding `RUBY_RUBOCOP` in [APPLY_FIXES variable](https://megalinter.io/11.0.1/config-apply-fixes/)
 
 | Variable                                  | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |-------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -91,11 +91,11 @@ Use rubocop in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                 | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a>         | [ruby](https://megalinter.io/beta/flavors/ruby/)       | Optimized for RUBY based projects               |        53        |
+|                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/ruby.ico" alt="" height="32px" class="megalinter-icon"></a>         | [ruby](https://megalinter.io/11.0.1/flavors/ruby/)       | Optimized for RUBY based projects               |        53        |
 
 ## Behind the scenes
 

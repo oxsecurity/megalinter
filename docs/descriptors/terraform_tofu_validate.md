@@ -72,9 +72,9 @@ Initialization writes a `.terraform` directory in every analyzed module director
 
 **Fix tofu-validate errors with your coding agent**
 
-Ask your agent to _"fix the tofu-validate errors"_. With the [MegaLinter plugin](https://megalinter.io/beta/agent-plugins/), it follows the [tofu-validate fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tofu_validate.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the tofu-validate errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [tofu-validate fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/terraform_tofu_validate.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-tofu-validate runs [without Docker](https://megalinter.io/beta/install-native/): add `TERRAFORM_TOFU_VALIDATE` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+tofu-validate runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `TERRAFORM_TOFU_VALIDATE` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -89,8 +89,8 @@ tofu-validate runs [without Docker](https://megalinter.io/beta/install-native/):
 
 ## Configuration in MegaLinter
 
-- Enable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [ENABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
-- Disable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [DISABLE_LINTERS variable](https://megalinter.io/beta/config-activation/)
+- Enable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable tofu-validate by adding `TERRAFORM_TOFU_VALIDATE` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                            | Description                                                                                                                                                                                                         | Default value                           |
 |-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------|
@@ -123,11 +123,11 @@ Use tofu-validate in your favorite IDE to catch errors before MegaLinter !
 
 This linter is available in the following flavors
 
-|                                                                         <!-- -->                                                                         | Flavor                                                     | Description                                     | Embedded linters |
-|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/beta/supported-linters/)       | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/beta/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/beta/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        |
+|                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                     | Embedded linters |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:------------------------------------------------|:----------------:|
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)       | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/)     | MegaLinter for the most commonly used languages |        97        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/terraform.ico" alt="" height="32px" class="megalinter-icon"></a>      | [terraform](https://megalinter.io/11.0.1/flavors/terraform/) | Optimized for TERRAFORM based projects          |        57        |
 
 ## Behind the scenes
 

@@ -18,7 +18,7 @@ Supported platforms: Linux (x86-64 and ARM64), macOS (Apple Silicon), Windows wi
 
 Requirements:
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) (Windows: `winget install --id astral-sh.uv -e`, macOS: `brew install uv`)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (Windows: `winget install --id astral-sh.uv -e`, macOS: `brew install uv`). Python is not required: uv downloads a version between 3.12 and 3.14 when your computer has none of them
 - Node.js, to run `mega-linter-runner`, the launcher that downloads, verifies and calls the MegaLinter engine (see [how the pieces fit](#how-the-runner-and-megalinter-fit-together))
 - Windows only: [Git for Windows](https://git-scm.com/download/win) (Git Bash), `winget install --id Git.Git -e`
 
