@@ -23,11 +23,11 @@ from server.uploads import (
     DEFAULT_LIFETIME_SECONDS,
     UploadRefused,
     extract_archive,
-    get_upload_dir,
     keep_upload_after_analysis,
     remove_expired_folders,
     remove_folder,
     remove_git_repositories,
+    take_upload,
 )
 
 logger = logging.getLogger(__name__)
@@ -171,8 +171,8 @@ class MegaLinterAnalysis:
     # Init by getting uploaded file(s)
     def init_from_file_upload(self, file_upload_id):
         temp_dir = self.create_temp_dir()
-        upload_dir = get_upload_dir(file_upload_id)
-        if os.path.exists(upload_dir):
+        upload_dir = take_upload(file_upload_id)
+        if upload_dir:
             try:
                 self.copy_upload(upload_dir, temp_dir)
             finally:
@@ -203,6 +203,9 @@ class MegaLinterAnalysis:
         if len(zip_files) != 1:
             # No zip file
             shutil.copytree(upload_dir, temp_dir, dirs_exist_ok=True)
+            # copytree also copies the date of the upload: an old one would let another job
+            # remove this folder during the analysis
+            os.utime(temp_dir)
             return
         # Unique zip file
         try:
@@ -219,7 +222,8 @@ class MegaLinterAnalysis:
 
     # Init from user snippet
     def init_from_snippet(self):
-        logger.info(f"Input snippet:\n {self.request_input.snippet}")
+        # Not its content: the logs are kept after the analysis
+        logger.info(f"Input snippet: {len(self.request_input.snippet)} characters")
         if self.request_input.snippetExtension:
             snippet_file_name = "snippet" + self.request_input.snippetExtension
         elif self.request_input.snippetLanguage:

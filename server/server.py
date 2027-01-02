@@ -29,9 +29,11 @@ from rq import Queue
 from server.request_guard import RequestGuardMiddleware, list_allowed_origins
 from server.types import AnalysisRequestInput, AnalysisRequestOutput
 from server.uploads import (
+    DEFAULT_LIFETIME_SECONDS,
     MEGABYTE,
     get_upload_dir,
     get_upload_file_path,
+    get_upload_lifetime,
     get_upload_max_size,
     remove_expired_uploads,
 )
@@ -52,6 +54,8 @@ async def remove_expired_uploads_regularly():
 
 @contextlib.asynccontextmanager
 async def lifespan(_app):
+    # An invalid value stops the API, instead of silently keeping the uploads forever
+    get_upload_lifetime()
     task = asyncio.create_task(remove_expired_uploads_regularly())
     yield
     task.cancel()
@@ -143,6 +147,8 @@ async def request_analysis(
         item.model_dump(),
         request_id,
         server_id,
+        # RQ keeps the failed requests one year by default, with their snippet
+        failure_ttl=DEFAULT_LIFETIME_SECONDS,
     )
     result = AnalysisRequestOutput(
         request_id=request_id, server_id=server_id, job_id=str(job.id)

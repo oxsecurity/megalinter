@@ -207,6 +207,8 @@ docker run --rm --network <network-of-redis> -e MEGALINTER_SERVER=true --entrypo
 - **Sources and reports are deleted** at the end of each analysis, even when it fails. To keep the reports, receive them with a webhook or Redis, or set `REPORT_OUTPUT_FOLDER` in the environment of the worker to a folder outside of the sources (shared by all the analyses)
 - **An upload is deleted when its analysis starts**: upload the files again to analyze them again
 - An upload that is never analyzed is deleted after 24 hours. So are the sources left by an analysis whose process was killed, when the worker starts another one
+- **Redis keeps the requests**, with their `snippet`: a few minutes after a successful analysis, 24 hours after a failed one
+- `.zip` archives must use the standard compression (deflate): the other ones are refused (error `uploadedArchiveRefused`)
 
 These variables change it. Set them in the environment of **both the API and the worker**:
 

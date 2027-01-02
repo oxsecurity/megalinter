@@ -64,6 +64,7 @@ class WorkerRetentionTest(ServerRetentionTestCase):
         def run(analysis):
             seen["workspace"] = analysis.workspace
             seen["files"] = list_files(analysis.workspace)
+            seen["age"] = time.time() - os.path.getmtime(analysis.workspace)
             seen["uploads"] = (
                 list_files(uploads.UPLOAD_ROOT)
                 if os.path.isdir(uploads.UPLOAD_ROOT)
@@ -119,7 +120,9 @@ class WorkerRetentionTest(ServerRetentionTestCase):
             worker = importlib.import_module("server.server_worker")
         with (
             mock.patch.object(worker.git.Repo, "clone_from", side_effect=OSError),
-            mock.patch("socket.getaddrinfo", return_value=[(0, 0, 0, "", ("1.1.1.1",))]),
+            mock.patch(
+                "socket.getaddrinfo", return_value=[(0, 0, 0, "", ("1.1.1.1",))]
+            ),
         ):
             seen = self.analyze(repositoryUrl="https://example.test/repo")
         self.assertEqual(seen, {"error": "gitCloneError"})
@@ -138,6 +141,31 @@ class WorkerRetentionTest(ServerRetentionTestCase):
         seen = self.analyze(fileUploadId=file_upload_id)
         self.assertEqual(seen, {"error": "uploadedFileNotFound"})
 
+    # Two analyses of the same upload at the same time: never an analysis of no file
+    def test_upload_is_taken_by_a_single_analysis(self):
+        file_upload_id, upload_dir = self.add_upload()
+        taken_dir = uploads.take_upload(file_upload_id)
+        self.assertEqual(list_files(taken_dir), ["sources.zip"])
+        self.assertFalse(os.path.exists(upload_dir))
+        self.assertIsNone(uploads.take_upload(file_upload_id))
+        # Left by a killed process
+        make_old(taken_dir, 2 * DAY)
+        uploads.remove_expired_uploads()
+        self.assertFalse(os.path.exists(taken_dir))
+
+    def test_upload_of_a_read_only_volume_is_analyzed(self):
+        file_upload_id, upload_dir = self.add_upload()
+        with (
+            mock.patch("os.rename", side_effect=PermissionError("denied")),
+            self.assertLogs(level="WARNING"),
+        ):
+            self.assertEqual(uploads.take_upload(file_upload_id), upload_dir)
+
+    def test_snippet_is_not_logged(self):
+        with self.assertLogs(level="INFO") as logs:
+            self.analyze(snippet="secret = 1", snippetExtension=".py")
+        self.assertNotIn("secret", "\n".join(logs.output))
+
     def test_kept_upload_can_be_analyzed_again(self):
         self.set_variable("KEEP_AFTER_ANALYSIS", "true")
         file_upload_id, _upload_dir = self.add_upload()
@@ -150,6 +178,8 @@ class WorkerRetentionTest(ServerRetentionTestCase):
     def test_archives_over_the_limits_are_refused(self):
         for name, value, members in (
             ("MAX_FILES", "2", {"a": "", "b": "", "c": ""}),
+            # Folders that are not listed in the archive
+            ("MAX_FILES", "20", {"a/" * 20 + "b": ""}),
             ("MAX_EXTRACTED_SIZE_MB", "1", {"a": "0" * (uploads.MEGABYTE + 1)}),
             ("MAX_EXTRACTED_SIZE_MB", "1", {"a": "0" * 600_000, "b": "0" * 600_000}),
         ):
@@ -167,15 +197,33 @@ class WorkerRetentionTest(ServerRetentionTestCase):
         file_upload_id, _upload_dir = self.add_upload(
             {"a": "0" * (uploads.MEGABYTE - 1), "b": "0"}
         )
-        self.assertEqual(
-            self.analyze(fileUploadId=file_upload_id)["files"], ["a", "b"]
-        )
+        self.assertEqual(self.analyze(fileUploadId=file_upload_id)["files"], ["a", "b"])
 
     def test_invalid_archive_is_refused(self):
         file_upload_id, upload_dir = self.build_upload()
         write_files(upload_dir, {"sources.zip": "text"})
         seen = self.analyze(fileUploadId=file_upload_id)
         self.assertEqual(seen, {"error": "uploadedArchiveRefused"})
+
+    # Their decompression can use a lot of memory, even if the declared size is small
+    def test_other_compression_methods_are_refused(self):
+        for method in (zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA):
+            with self.subTest(method=method):
+                file_upload_id, upload_dir = self.build_upload()
+                archive_path = os.path.join(upload_dir, "sources.zip")
+                with zipfile.ZipFile(archive_path, "w", method) as archive:
+                    archive.writestr("a.py", "a = 1")
+                seen = self.analyze(fileUploadId=file_upload_id)
+                self.assertEqual(seen, {"error": "uploadedArchiveRefused"})
+
+    # Another job would remove the folder of the running analysis
+    def test_work_folder_does_not_have_the_date_of_the_upload(self):
+        file_upload_id, upload_dir = self.build_upload()
+        write_files(upload_dir, {"a.py": "a = 1"})
+        make_old(upload_dir, 2 * DAY)
+        seen = self.analyze(fileUploadId=file_upload_id)
+        self.assertEqual(seen["files"], ["a.py"])
+        self.assertLess(seen["age"], 3600)
 
     # The limit is checked on the sizes written in the archive
     def test_archive_lying_about_its_size(self):
@@ -193,8 +241,9 @@ class WorkerRetentionTest(ServerRetentionTestCase):
         self.assertLessEqual(os.path.getsize(os.path.join(folder, "a")), 100)
 
     def test_folders_left_by_killed_jobs(self):
-        old = self.add_folder(os.path.join(self.temp, "ct-megalinter-xabcdefg1"), 2 * DAY)
-        running = self.add_folder(os.path.join(self.temp, "ct-megalinter-xabcdefg2"))
+        prefix = os.path.join(self.temp, "ct-megalinter-x")
+        old = self.add_folder(f"{prefix}leftover", 2 * DAY)
+        running = self.add_folder(f"{prefix}running1")
         other = self.add_folder(os.path.join(self.temp, "other"), 2 * DAY)
         # The lifetime of the uploads can be shorter than an analysis
         self.set_variable("LIFETIME_SECONDS", "1")
@@ -291,7 +340,7 @@ class ApiRetentionTest(ServerRetentionTestCase):
             yield server
 
     def test_upload_is_written_by_parts(self):
-        content = os.urandom(2 * uploads.MEGABYTE + 10)
+        content = b"0123456789" * 300_000
         upload = FakeUpload(content)
         with self.server() as server:
             answer = asyncio.run(server.create_upload_file(upload))
@@ -338,6 +387,22 @@ class ApiRetentionTest(ServerRetentionTestCase):
         with self.server() as server:
             asyncio.run(run(server))
         self.assertFalse(os.path.exists(old))
+
+    def test_invalid_lifetime_stops_the_api(self):
+        self.set_variable("LIFETIME_SECONDS", "24h")
+
+        async def run(server):
+            async with server.app.options["lifespan"](server.app):
+                pass
+
+        with self.server() as server:
+            with self.assertRaises(ValueError):
+                asyncio.run(run(server))
+
+    def test_failed_requests_do_not_stay_in_redis(self):
+        with self.server() as server:
+            asyncio.run(server.request_analysis(build_request(snippet="a")))
+        self.assertEqual(server.q.enqueue.call_args.kwargs, {"failure_ttl": DAY})
 
 
 if __name__ == "__main__":
