@@ -12,9 +12,10 @@ import unittest
 import uuid
 from datetime import datetime
 from shutil import copytree
+from unittest import mock
 
 from git import Repo
-from megalinter import Megalinter, config, linter_factory, utils
+from megalinter import Megalinter, config, linter_factory, sarif_builder, utils
 from megalinter.constants import (
     DEFAULT_DOCKER_WORKSPACE_DIR,
     DEFAULT_REPORT_FOLDER_NAME,
@@ -668,6 +669,23 @@ def find_sarif_test_workspace(linter, workspace):
     return workspace
 
 
+# Collects the results holding the whole output of a linter that could not be converted.
+# They can not be recognized in the SARIF file, where they have been given a location
+@contextlib.contextmanager
+def collect_whole_output_results():
+    whole_output_results = []
+    add_whole_output_result = sarif_builder.add_whole_output_result
+
+    def add_and_collect(sarif_log, *args, **kwargs):
+        converted = sum(len(run.results) for run in sarif_log.runs)
+        add_whole_output_result(sarif_log, *args, **kwargs)
+        results = [result for run in sarif_log.runs for result in run.results]
+        whole_output_results.extend(results[converted:])
+
+    with mock.patch.object(sarif_builder, "add_whole_output_result", add_and_collect):
+        yield whole_output_results
+
+
 # Test that the linter provides a SARIF output if it's configured like that
 def test_linter_report_sarif(linter, test_self):
     if (
@@ -702,7 +720,8 @@ def test_linter_report_sarif(linter, test_self):
         "request_id": test_self.request_id,
     }
     env_vars.update(linter.test_variables)
-    mega_linter, output = call_mega_linter(env_vars)
+    with collect_whole_output_results() as whole_output_results:
+        mega_linter, output = call_mega_linter(env_vars)
     skip_if_ci_service_error(linter, output)
     test_self.assertTrue(
         len(mega_linter.linters) > 0, "Linters have been created and run"
@@ -730,6 +749,17 @@ def test_linter_report_sarif(linter, test_self):
         test_self.assertTrue(
             any(len(run["results"]) > 0 for run in sarif_content["runs"]),
             f"No result in the SARIF of the formatter: {str(sarif_content)}",
+        )
+    # When all the results hold a whole output, nothing has been converted: the format of the
+    # output is not the one that sarif_text_regex reads
+    sarif_results = [
+        result for run in sarif_content["runs"] for result in run["results"]
+    ]
+    if linter.sarif_text_regex is not None and len(sarif_results) > 0:
+        test_self.assertGreater(
+            len(sarif_results),
+            len(whole_output_results),
+            f"Output of {linter.name} not converted to SARIF: {str(sarif_content)}",
         )
     # Check number of errors and warnings is ok
     for linter in mega_linter.linters:

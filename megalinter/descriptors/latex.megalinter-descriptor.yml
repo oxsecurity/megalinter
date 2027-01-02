@@ -7,9 +7,11 @@ linters:
   # Check TEX
   - linter_name: chktex
     can_output_sarif: true
+    # The CmdLine section of the configuration files is applied after the arguments: -f would
+    # be replaced by the -v of .chktexrc, a second configuration file is not
     cli_sarif_args:
-      - -f
-      - "%f:%l:%c:%k:%n:%m\n"
+      - -l
+      - "{{DEFAULT_RULES_LOCATION}}/chktex-sarif.chktexrc"
     sarif_text_regex: '^(?P<path>.+?):(?P<line>\d+):(?P<column>\d+):(?P<severity>Warning|Error|Message):(?P<rule>\d+):(?P<message>.*)$'
     sarif_text_levels:
       Warning: warning
@@ -48,6 +50,10 @@ linters:
     cli_config_arg_name: "-l"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: "[0-9]+ in .* line [0-9]+:"
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     help_command_return_code: 1
     examples:
       - "chktex -q myfile.tex"

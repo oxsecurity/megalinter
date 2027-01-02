@@ -4,7 +4,7 @@ import os
 import re
 import shutil
 
-from common import FAIL, IMAGE_ROOT, SKIP, WARN, read_report
+from common import FAIL, IMAGE_ROOT, SKIP, WARN, read_file, read_report
 
 # renovate: datasource=pypi depName=pyyaml
 PYYAML_VERSION = "6.0.5"
@@ -93,8 +93,24 @@ def find_workspace(fixtures, settings):
     )
 
 
+# The configuration of some fixtures names files outside of their folder (vale: ../styles): the
+# container must see them too
+def needs_parent_folder(source, settings):
+    path = os.path.join(source, settings["config"] or "")
+    return os.path.isfile(path) and "../" in read_file(source, settings["config"])
+
+
 def filter_names(names):
     return [name for name in names if name]
+
+
+# Nothing could be read in the output: MegaLinter keeps all of it as a single error. The JSON
+# report has no findings at all when the output is not SARIF, or in the versions before v11
+def is_raw_output(lint, log):
+    findings = lint.get("findings") or []
+    if not findings:
+        return "stdout doesn't contain SARIF" in log
+    return len(findings) == 1 and findings[0].get("message", "").count("\n") > 4
 
 
 def check_linter(context, sources, linter, settings):
@@ -112,6 +128,10 @@ def check_linter(context, sources, linter, settings):
     if pull.code != 0 and re.search("(?i)denied|manifest unknown|not found", pull.log):
         context.record(linter, WARN, f"image not published: {pull.excerpt(lines=1)}")
         return
+    variables = dict(settings["variables"])
+    if source != fixtures and needs_parent_folder(source, settings):
+        variables["DEFAULT_WORKSPACE"] = f"/tmp/lint/{os.path.basename(source)}"
+        source = fixtures
     folder = context.workspace(linter, {}, commit=False)
     shutil.copytree(source, folder, dirs_exist_ok=True)
     context.git(folder, "add", "-f", ".")
@@ -123,7 +143,7 @@ def check_linter(context, sources, linter, settings):
         *["--timeout", str(LINT_TIMEOUT)],
         *[
             option
-            for name, value in settings["variables"].items()
+            for name, value in variables.items()
             for option in ("-e", f"{name}={value}")
         ],
         timeout=LINT_TIMEOUT + 600,
@@ -146,4 +166,11 @@ def check_linter(context, sources, linter, settings):
             f"{found or 0} problems in {lint.get('elapsed_time_s')} s, exit code {result.code}",
             otherwise=WARN,
         )
+        # The number of errors, the files and the rules are wrong
+        if found and is_raw_output(lint, result.log):
+            context.record(
+                f"{linter}-FINDINGS",
+                WARN,
+                "its output could not be read: one raw error",
+            )
     context.run(f"{linter}-clean", ["docker", "image", "rm", "-f", image])

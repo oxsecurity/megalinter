@@ -207,6 +207,18 @@ class DescriptorRegexTest(unittest.TestCase):
             ],
         )
 
+    # chktex applies the CmdLine section of a configuration file after the arguments: the
+    # format must come from the last configuration file, as .chktexrc defines its own
+    def test_chktex_format_is_in_the_last_configuration_file(self):
+        linter = descriptor_linter("latex.megalinter-descriptor.yml", "chktex")
+        option, config_file = linter["cli_sarif_args"]
+        self.assertEqual(option, linter["cli_config_arg_name"])
+        path = config_file.replace(
+            "{{DEFAULT_RULES_LOCATION}}", utils.get_default_rules_location()
+        )
+        with open(path, encoding="utf-8") as file:
+            self.assertIn('"-f%f:%l:%c:%k:%n:%m!n"', file.read())
+
     def test_luacheck(self):
         stdout = (
             "src/a.lua:3:7-9: (W211) unused variable 'x'\n"

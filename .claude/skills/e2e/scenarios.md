@@ -40,7 +40,7 @@ Each scenario is a list of checks. `OK`, `FAIL` and `WARN` speak for themselves.
 - **hooks**: the four hooks of `.pre-commit-hooks.yaml` with the pre-commit framework
 - **custom-flavor**: the generator, the builder, and a lint with the image it built
 - **flavors**: a flavor on every test fixture of the repository, against the reference version: linters that disappeared, find nothing anymore, or became slower
-- **standalone**: the image of single linters, each on the fixtures of its linter
+- **standalone**: the image of single linters, each on the fixtures of its linter. SARIF is active there: it must find problems, and MegaLinter must read them in its output (`<LINTER>-FINDINGS`)
 - **heavy-repository**: a real project of 7 500 files, [Apache Superset](https://github.com/apache/superset) at a fixed version. The time MegaLinter itself needs on all the files, then on a few changed files, against the reference version. Native mode on all the files, again with its cache, then on two files. In `full`, every linter of the main image on every file, compared like the flavors
 - **claude-plugin**: the MegaLinter plugin of Claude Code, installed from its marketplace. Three sessions with everyday requests: set MegaLinter up, list the errors, fix them. The right skills are used, nothing else is changed, MegaLinter passes at the end, and no rule was disabled to get there
 - **training**: the free course works for a learner. Every prompt gives what the lab says, every picture shows what the text describes, and the audit of each lab passes on the state the lab produces. Its own traps are in [its README](scenarios/training/README.md)
@@ -95,9 +95,11 @@ The scenarios run on published versions. A check of something that is not releas
 
 Once the fix is in the tested version, make the check strict and remove the line.
 
-| Finding                                                                                           | Issue | Check to make strict                                                           |
-|---------------------------------------------------------------------------------------------------|-------|--------------------------------------------------------------------------------|
-| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763 | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
+| Finding                                                                                           | Issue  | Check to make strict                                                           |
+|---------------------------------------------------------------------------------------------------|--------|--------------------------------------------------------------------------------|
+| With SARIF, black gives one finding on an unrelated file, instead of one on each file to reformat | #9763  | `FINDINGS-FILES` in `features.py`, `NATIVE-FINDINGS-FILES` in `native_mode.py` |
+| With SARIF, a Lua file that StyLua can not parse is a success                                     | #10344 | None: `LUA_STYLUA` of `standalone` must be OK                                  |
+| With SARIF, chktex gives one error with its whole output                                          | #10346 | `<LINTER>-FINDINGS` in `standalone.py`                                         |
 
 ## Expected behaviors
 
@@ -131,4 +133,6 @@ They can look like bugs. Never open an issue for them, and add here the ones the
 - On a pull request, `GITHUB_SHA` is the merge commit: MegaLinter posts its statuses there
 - `claude-plugin` depends on a model: the same request can take another path. Read the session in `logs/<name>.log` before calling a failure a bug of a skill
 - The plugin is the one of the default branch, what the users install, whatever the tested version
+- "The linter failed on its fixtures" is not enough: until 2027-01-02, vale failed because its styles were outside of the mounted folder, and the check was OK
+- After the first build of the images of single linters for a beta, their numbers of problems change: errors are counted, and with SARIF the warnings are apart (pylint, yamllint, powershell)
 - Docker writes files owned by root: `Context.own` takes them back before the next step
