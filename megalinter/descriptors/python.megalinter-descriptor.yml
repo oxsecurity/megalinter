@@ -563,6 +563,10 @@ linters:
       - "{{SARIF_OUTPUT_FILE}}"
     cli_lint_errors_count: regex_count
     cli_lint_errors_regex: ">> Issue: \\["
+    cli_lint_errors_levels:
+      - error
+      - warning
+      - note
     common_linter_errors:
       - identifier: PYTHON_BANDIT_ERROR_CONFIG_NOT_FOUND
         regex: "(Could not read config file|Unable to read config file|could not find config file)"
