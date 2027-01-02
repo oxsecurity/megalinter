@@ -41,11 +41,12 @@ class ApiProvider:
         # Imported on use: loading this library at startup slows down every run
         import requests
 
+        safe_url = config.hide_url_credentials(url)
         try:
             response = requests.post(url, headers=headers, json=body, timeout=30)
             if 200 <= response.status_code < 300:
                 logging.info(
-                    f"[Api Reporter] [{label}] Successfully posted data to {url}"
+                    f"[Api Reporter] [{label}] Successfully posted data to {safe_url}"
                 )
                 if self.is_debug():
                     logging.info(
@@ -53,12 +54,13 @@ class ApiProvider:
                     )
                 return True
             logging.warning(
-                f"[Api Reporter] [{label}] Error posting data to {url} ({response.status_code})\n"
+                f"[Api Reporter] [{label}] Error posting data to {safe_url} ({response.status_code})\n"
                 f"[Api Reporter] [{label}] API response: {response.text}"
             )
         except Exception as e:
             logging.warning(
-                f"[Api Reporter] [{label}] Error posting data to {url}: {str(e)}"
+                f"[Api Reporter] [{label}] Error posting data to {safe_url}: "
+                + config.describe_request_error(e)
             )
         return False
 
@@ -66,23 +68,25 @@ class ApiProvider:
         # Imported on use: loading this library at startup slows down every run
         import requests
 
+        safe_url = config.hide_url_credentials(url)
         try:
             requester = session if session is not None else requests
             response = requester.post(url, headers=headers, data=data, timeout=30)
             if 200 <= response.status_code < 300:
                 logging.info(
-                    f"[Api Reporter] [{label}] Successfully posted data to {url}"
+                    f"[Api Reporter] [{label}] Successfully posted data to {safe_url}"
                 )
                 if self.is_debug():
                     logging.info(f"[Api Reporter] [{label}] " + str(data))
                 return True
             logging.warning(
-                f"[Api Reporter] [{label}] Error posting data to {url} ({response.status_code})\n"
+                f"[Api Reporter] [{label}] Error posting data to {safe_url} ({response.status_code})\n"
                 f"[Api Reporter] [{label}] API response: {response.text}"
             )
         except Exception as e:
             logging.warning(
-                f"[Api Reporter] [{label}] Error posting data to {url}: {str(e)}"
+                f"[Api Reporter] [{label}] Error posting data to {safe_url}: "
+                + config.describe_request_error(e)
             )
         return False
 

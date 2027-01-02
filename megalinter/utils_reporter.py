@@ -756,7 +756,8 @@ def post_webhook_message(hook_url: str, payload: object, reporter, success_label
             )
     except requests.exceptions.RequestException as e:
         logging.warning(
-            f"[WebHook Reporter] Error posting {success_label}{context}: {str(e)}"
+            f"[WebHook Reporter] Error posting {success_label}{context}: "
+            + config.describe_request_error(e)
         )
 
 
