@@ -313,6 +313,102 @@ class LongCommandRuntimeRouteTest(unittest.TestCase):
             )
 
 
+# Names and arguments that cmd.exe, which runs the .cmd launchers, would interpret
+SCRIPT_ARGUMENTS = [
+    "a&echo marker&b.js",
+    "a|b",
+    "a>marker",
+    "a^b",
+    "^docs/",
+    "app/(group)/page.js",
+    "%USERNAME%.js",
+    "%PATH:~0,1%&echo marker",
+    "100%",
+    "a b&c.js",
+    "x;y,z=1",
+    "$(id)`id`",
+    "-x&y.js",
+    '{"key": "a b&c"}',
+    "C:\\a b&c\\",
+    "caf\u00e9&.js",
+    "",
+]
+
+
+class WindowsScriptCommandTest(unittest.TestCase):
+    def test_commands_without_special_character_are_unchanged(self):
+        for command in (
+            ["tool.cmd", "--fix", "a b.js", '{"key": "value"}'],
+            ["tool.exe", "a&b.js", "%USERNAME%"],
+        ):
+            self.assertIs(long_command.build_windows_command(command), command)
+
+    def test_special_characters_are_quoted(self):
+        for argument, quoted in (
+            ("a&b.js", '"a&b.js"'),
+            ("%A%", '"%%cd:~,%A%%cd:~,%"'),
+            ('a"b&c', '"a""b&c"'),
+            ("C:\\a&b\\", '"C:\\a&b\\\\"'),
+        ):
+            self.assertEqual(
+                long_command.build_windows_command(["C:\\R D\\tool.cmd", argument]),
+                f'"C:\\R D\\tool.cmd" {quoted}',
+            )
+
+    def test_length_is_the_one_of_the_quoted_command(self):
+        files = [f"a&{i}.js" for i in range(700)]
+        command = ["tool.cmd", *files]
+        self.assertLess(
+            len(subprocess.list2cmdline(command)),
+            long_command.WINDOWS_SCRIPT_COMMAND_LINE_MAX_CHARS,
+        )
+        self.assertNotEqual(
+            long_command.find_route(command), long_command.ROUTE_DIRECT
+        )
+
+    def test_every_windows_launch_is_protected(self):
+        linter = build_linter([])
+        with patch.object(
+            linter, "_run_lint_subprocess", return_value=(0, "")
+        ) as run:
+            linter.run_windows_lint_subprocess(["tool.cmd", "a&b.js"], {}, ".")
+            self.assertEqual(run.call_args[0][0], '"tool.cmd" "a&b.js"')
+            with (
+                patch.object(
+                    long_command, "find_route", return_value=long_command.ROUTE_PHP
+                ),
+                patch.object(
+                    long_command,
+                    "build_launch",
+                    return_value=(["tool.cmd", "--config", "a&b"], {}),
+                ),
+            ):
+                linter.run_windows_lint_subprocess(["tool.cmd", "a.php"], {}, ".")
+            self.assertEqual(run.call_args[0][0], '"tool.cmd" "--config" "a&b"')
+
+    @unittest.skipUnless(sys.platform == "win32", "cmd.exe")
+    def test_a_script_receives_the_arguments_as_they_are(self):
+        with tempfile.TemporaryDirectory() as folder:
+            show = os.path.join(folder, "show.py")
+            write_file(show, b"import json, sys; print(json.dumps(sys.argv[1:]))")
+            # Folder of a user named R&D
+            executable = os.path.join(folder, "R&D", "tool.cmd")
+            write_file(
+                executable,
+                f'@echo off\r\n"{sys.executable}" "{show}" %*\r\n'.encode(),
+            )
+            linter = build_linter([])
+            linter.timeout_seconds = None
+            linter.is_formatter = False
+            command = [executable, "--check", *SCRIPT_ARGUMENTS]
+            return_code, output = linter.run_windows_lint_subprocess(
+                command, {**os.environ}, folder
+            )
+            self.assertEqual(return_code, 0, output)
+            self.assertEqual(json.loads(output), command[1:])
+            self.assertFalse(os.path.exists(os.path.join(folder, "marker")))
+
+
 class LinterWindowsCommandLimitTest(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()

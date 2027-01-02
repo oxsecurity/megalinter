@@ -3,19 +3,31 @@
 Use dotnet-format to lint CSharp files
 """
 
+import re
+import shlex
+
 from megalinter import Linter
+
+OPTION_WITH_VALUE_REGEX = re.compile(r"--?[A-Za-z][\w-]*\s")
 
 
 class DotnetFormatLinter(Linter):
-    # Build the CLI command to call to lint a file
+    # Build the CLI command to call to lint the project
     def build_lint_command(self, file=None):
-        # cli_lint_mode = list_of_files or project
-        dotnet_format_command = " ".join(super().build_lint_command(None))
-        # No /dev/tty2 (Docker only), and the command runs in Git Bash on Windows
-        if self.native_toolchain is not None:
-            return dotnet_format_command
-        commands = [
-            dotnet_format_command + " | tee /dev/tty2 2>&1",
-            'exit "${PIPESTATUS[0]}"',
-        ]
-        return " && ".join(commands)
+        self.cli_lint_user_args = split_options(self.cli_lint_user_args)
+        self.cli_command_remove_args = split_options(self.cli_command_remove_args)
+        return super().build_lint_command(file)
+
+
+# Users can write an option and its value in a single item ("--severity warn"): without a
+# shell, dotnet must receive them as two arguments
+def split_options(arguments):
+    return [
+        part
+        for argument in arguments
+        for part in (
+            shlex.split(argument)
+            if OPTION_WITH_VALUE_REGEX.match(argument)
+            else [argument]
+        )
+    ]

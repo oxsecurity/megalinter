@@ -140,6 +140,9 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Fixes
 
   - **JSONC configuration values containing `,}` or `,]`** are no longer corrupted when a linter configuration file is read to forward excluded directories: only a real trailing comma is removed, never one inside a string
+  - **dotnet-format** (C#, VB.NET) receives the names of your folders as they are, whatever their characters: they are no longer read by a shell
+    - It now checks the files of **every folder**: some were skipped when a folder at the root of the repository contained source files, so new errors can appear
+  - **Native mode on Windows**: files and folders whose name contains `&`, `%`, `^` or parentheses are passed as they are to the linters started by a `.cmd` launcher, such as the npm ones
   - **`--native-setup <KEYS>`** adds the given linters to the `NATIVE_LINTERS` already configured instead of silently replacing them. `--native-setup-replace` replaces the list, and says which linters it removed ([#10207](https://github.com/oxsecurity/megalinter/issues/10207))
   - **Reporters no longer stop or block a run** when their server refuses the request or does not answer ([#10121](https://github.com/oxsecurity/megalinter/issues/10121))
   - **Pull request comments**
