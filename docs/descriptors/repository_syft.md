@@ -39,7 +39,7 @@ syft also runs [without Docker](https://megalinter.io/beta/install-native/), but
 
 ## syft documentation
 
-- Version in MegaLinter: **1.57.2**
+- Version in MegaLinter: **1.58.0**
 - Visit [Official Web Site](https://github.com/anchore/syft#readme){target=_blank}
 - MegaLinter uses `.syft.yaml` when found in the workspace or in its rules directories, otherwise the first of `.syft.yml` found there
 
@@ -195,7 +195,7 @@ Use "syft [command] --help" for more information about a command.
 - Dockerfile commands :
 ```dockerfile
 # renovate: datasource=github-tags depName=anchore/syft
-ARG REPOSITORY_SYFT_VERSION=1.57.2
+ARG REPOSITORY_SYFT_VERSION=1.58.0
 RUN curl --retry 5 --retry-delay 5 -fsSL -o /tmp/install-syft.sh https://raw.githubusercontent.com/anchore/syft/refs/tags/v${REPOSITORY_SYFT_VERSION}/install.sh \
     && sh /tmp/install-syft.sh -b /usr/local/bin "v${REPOSITORY_SYFT_VERSION}" \
     && rm /tmp/install-syft.sh
@@ -226,9 +226,9 @@ NATIVE_LINTERS: [REPOSITORY_SYFT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_SYFT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/syft_1.57.2_linux_amd64.tar.gz" https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/syft_1.57.2_linux_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/syft_1.57.2_linux_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/syft_1.58.0_linux_amd64.tar.gz" https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/syft_1.58.0_linux_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/syft_1.58.0_linux_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -237,9 +237,9 @@ NATIVE_LINTERS: [REPOSITORY_SYFT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_SYFT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/syft_1.57.2_linux_arm64.tar.gz" https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/syft_1.57.2_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/syft_1.57.2_linux_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/syft_1.58.0_linux_arm64.tar.gz" https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/syft_1.58.0_linux_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/syft_1.58.0_linux_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -248,9 +248,9 @@ NATIVE_LINTERS: [REPOSITORY_SYFT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_SYFT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/syft_1.57.2_darwin_amd64.tar.gz" https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_darwin_amd64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/syft_1.57.2_darwin_amd64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/syft_1.57.2_darwin_amd64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/syft_1.58.0_darwin_amd64.tar.gz" https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_darwin_amd64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/syft_1.58.0_darwin_amd64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/syft_1.58.0_darwin_amd64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -259,9 +259,9 @@ NATIVE_LINTERS: [REPOSITORY_SYFT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_SYFT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/syft_1.57.2_darwin_arm64.tar.gz" https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_darwin_arm64.tar.gz &&
-      tar -xzf "$INSTALL_DIR/syft_1.57.2_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/syft_1.57.2_darwin_arm64.tar.gz" &&
+    curl -fsSL -o "$INSTALL_DIR/syft_1.58.0_darwin_arm64.tar.gz" https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_darwin_arm64.tar.gz &&
+      tar -xzf "$INSTALL_DIR/syft_1.58.0_darwin_arm64.tar.gz" -C "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/syft_1.58.0_darwin_arm64.tar.gz" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
@@ -270,9 +270,9 @@ NATIVE_LINTERS: [REPOSITORY_SYFT]
     ```shell
     INSTALL_DIR="$HOME/.megalinter/linters/REPOSITORY_SYFT"
     mkdir -p "$INSTALL_DIR"
-    curl -fsSL -o "$INSTALL_DIR/syft_1.57.2_windows_amd64.zip" https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_windows_amd64.zip &&
-      unzip -q "$INSTALL_DIR/syft_1.57.2_windows_amd64.zip" -d "$INSTALL_DIR" &&
-      rm "$INSTALL_DIR/syft_1.57.2_windows_amd64.zip" &&
+    curl -fsSL -o "$INSTALL_DIR/syft_1.58.0_windows_amd64.zip" https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_windows_amd64.zip &&
+      unzip -q "$INSTALL_DIR/syft_1.58.0_windows_amd64.zip" -d "$INSTALL_DIR" &&
+      rm "$INSTALL_DIR/syft_1.58.0_windows_amd64.zip" &&
       export PATH="$INSTALL_DIR:$PATH"
     ```
 
