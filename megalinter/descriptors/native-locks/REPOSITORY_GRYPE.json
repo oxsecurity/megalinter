@@ -9,72 +9,72 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "8063aef11b52e6da342068aa6980e92f40b28849eff990c8375a0a8e6b6dfbc5",
-          "size": 32272846,
-          "url": "https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_darwin_amd64.tar.gz",
+          "sha256": "99d9e657523dd7299c7ec382ce1ee42749bbd8a1dce9f04dc4fcd4d35b83422e",
+          "size": 32688503,
+          "url": "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_darwin_amd64.tar.gz",
           "verification": [
-            "github_release_attestation:anchore/grype@v0.122.1"
+            "github_release_attestation:anchore/grype@v0.124.0"
           ]
         }
       ],
-      "version": "0.122.1"
+      "version": "0.124.0"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "8bbb3c01695d1e954875cf9f7403c5d3cdb652caf763867955fad520e3cd6c00",
-          "size": 29481244,
-          "url": "https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_darwin_arm64.tar.gz",
+          "sha256": "0b7a3ebc5060c8b5d45c3f888c8d51c7d07b722326618c4bd3b1cfcffc5ed2e8",
+          "size": 29789326,
+          "url": "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_darwin_arm64.tar.gz",
           "verification": [
-            "github_release_attestation:anchore/grype@v0.122.1"
+            "github_release_attestation:anchore/grype@v0.124.0"
           ]
         }
       ],
-      "version": "0.122.1"
+      "version": "0.124.0"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538",
-          "size": 32723797,
-          "url": "https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz",
+          "sha256": "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe",
+          "size": 33110825,
+          "url": "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz",
           "verification": [
-            "github_release_attestation:anchore/grype@v0.122.1"
+            "github_release_attestation:anchore/grype@v0.124.0"
           ]
         }
       ],
-      "version": "0.122.1"
+      "version": "0.124.0"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "819e5be3d9516432fedb7b6b56df7306c3a16607606dfc05826eefbb00e471da",
-          "size": 29818267,
-          "url": "https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_arm64.tar.gz",
+          "sha256": "aa47fcf12b17facbb55c7d620ce2eb819e2bc4a2fd3f1b5a67c416532cb5f145",
+          "size": 30097764,
+          "url": "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_arm64.tar.gz",
           "verification": [
-            "github_release_attestation:anchore/grype@v0.122.1"
+            "github_release_attestation:anchore/grype@v0.124.0"
           ]
         }
       ],
-      "version": "0.122.1"
+      "version": "0.124.0"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "24e19d6378782d2da343b80c632e342bcdd3bd1bf44e415a0ff81cf85ce1043a",
-          "size": 31617376,
-          "url": "https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_windows_amd64.zip",
+          "sha256": "e9d699622f579ee1b0d59b2bac2a1acdde839a47f7fe38226310c694c278bcbb",
+          "size": 32012927,
+          "url": "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_windows_amd64.zip",
           "verification": [
-            "github_release_attestation:anchore/grype@v0.122.1"
+            "github_release_attestation:anchore/grype@v0.124.0"
           ]
         }
       ],
-      "version": "0.122.1"
+      "version": "0.124.0"
     }
   },
-  "spec_hash": "0b8576240047d6bba58769d537bb4ec2480617e2722d5ed3f8012098ab692cb9"
+  "spec_hash": "9905f4b80b7ebe678193d2f42f23b67994f0a1c43d58c13325faad51cb679e5d"
 }

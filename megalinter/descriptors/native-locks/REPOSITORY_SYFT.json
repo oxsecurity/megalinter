@@ -9,72 +9,72 @@
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "73c6100bc43fbcc1c99aed3428d859c6289c4076be7e296dde7e427324c15908",
-          "size": 30934826,
-          "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_darwin_amd64.tar.gz",
+          "sha256": "2c9a9b71cc4437e3cf32a4f1ff05867cb4afc8a8f7fa93ee1dc4dcd6de632cc4",
+          "size": 31266177,
+          "url": "https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_darwin_amd64.tar.gz",
           "verification": [
-            "github_release_attestation:anchore/syft@v1.57.2"
+            "github_release_attestation:anchore/syft@v1.58.0"
           ]
         }
       ],
-      "version": "1.57.2"
+      "version": "1.58.0"
     },
     "darwin/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "38afbcc03a9d9afac2d7572432fd2c435e051e03930582ea90f4710ffb515224",
-          "size": 28288967,
-          "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_darwin_arm64.tar.gz",
+          "sha256": "24818be31c9473ad791e80802412e0942da8a2747facb53432b0c3053a699053",
+          "size": 28497959,
+          "url": "https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_darwin_arm64.tar.gz",
           "verification": [
-            "github_release_attestation:anchore/syft@v1.57.2"
+            "github_release_attestation:anchore/syft@v1.58.0"
           ]
         }
       ],
-      "version": "1.57.2"
+      "version": "1.58.0"
     },
     "linux/amd64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b",
-          "size": 31486443,
-          "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz",
+          "sha256": "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8",
+          "size": 31785991,
+          "url": "https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz",
           "verification": [
-            "github_release_attestation:anchore/syft@v1.57.2"
+            "github_release_attestation:anchore/syft@v1.58.0"
           ]
         }
       ],
-      "version": "1.57.2"
+      "version": "1.58.0"
     },
     "linux/arm64": {
       "assets": [
         {
           "archive": "tar.gz",
-          "sha256": "8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6",
-          "size": 28701732,
-          "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_arm64.tar.gz",
+          "sha256": "3d9c44f7ce58599d3bd81461dfec1db79d0df5590485376831b079896448b1e2",
+          "size": 28895079,
+          "url": "https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_arm64.tar.gz",
           "verification": [
-            "github_release_attestation:anchore/syft@v1.57.2"
+            "github_release_attestation:anchore/syft@v1.58.0"
           ]
         }
       ],
-      "version": "1.57.2"
+      "version": "1.58.0"
     },
     "windows/amd64": {
       "assets": [
         {
           "archive": "zip",
-          "sha256": "0a10e03ffd124c304fd7e7491262dba2e5f68eb12378b106d7525146675b2e3a",
-          "size": 30303984,
-          "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_windows_amd64.zip",
+          "sha256": "ded1dc54ffa38b527ec49d075ae3725ed1b772582c0388a848cfdaebbae73d5f",
+          "size": 30624992,
+          "url": "https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_windows_amd64.zip",
           "verification": [
-            "github_release_attestation:anchore/syft@v1.57.2"
+            "github_release_attestation:anchore/syft@v1.58.0"
           ]
         }
       ],
-      "version": "1.57.2"
+      "version": "1.58.0"
     }
   },
-  "spec_hash": "fb30a6d7d5f8a478112e407baf403f1a45c90441a0916f34e93139bc4198c3fb"
+  "spec_hash": "f4997ddc87b8d2878f645f4b4bf22d7597339f50228c2f5e89fd40348edca366"
 }

@@ -69,7 +69,7 @@ linters:
       dockerfile:
         - |-
           # renovate: datasource=npm depName=jscpd
-          ARG NPM_JSCPD_VERSION=5.4.3
+          ARG NPM_JSCPD_VERSION=5.4.4
       npm:
         - jscpd@${NPM_JSCPD_VERSION}
     supported_platforms:
