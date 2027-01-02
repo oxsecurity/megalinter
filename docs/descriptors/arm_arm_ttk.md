@@ -26,9 +26,9 @@ ARM TTK helps ensure your ARM templates are secure, maintainable, and follow Azu
 
 **Fix arm-ttk errors with your coding agent**
 
-Ask your agent to _"fix the arm-ttk errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [arm-ttk fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/arm_arm_ttk.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the arm-ttk errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [arm-ttk fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/arm_arm_ttk.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-arm-ttk runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `ARM_ARM_TTK` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+arm-ttk runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `ARM_ARM_TTK` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -42,8 +42,8 @@ arm-ttk runs [without Docker](https://megalinter.io/11.0.0/install-native/): add
 
 ## Configuration in MegaLinter
 
-- Enable arm-ttk by adding `ARM_ARM_TTK` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
-- Disable arm-ttk by adding `ARM_ARM_TTK` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Enable arm-ttk by adding `ARM_ARM_TTK` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable arm-ttk by adding `ARM_ARM_TTK` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                | Description                                                                                                                                                                                                         | Default value                                   |
 |-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -78,9 +78,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)       | Default MegaLinter Flavor                                |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/11.0.0/flavors/dotnet/)       | Optimized for C, C++, C# or VB based projects            |        65        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/11.0.0/flavors/dotnetweb/) | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)       | Default MegaLinter Flavor                                |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/11.0.1/flavors/dotnet/)       | Optimized for C, C++, C# or VB based projects            |        65        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/11.0.1/flavors/dotnetweb/) | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
 
 ## Behind the scenes
 

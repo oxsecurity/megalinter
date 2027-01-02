@@ -22,9 +22,9 @@ description: How to use dartanalyzer (configure, ignore files, ignore errors, he
 
 **Fix dartanalyzer errors with your coding agent**
 
-Ask your agent to _"fix the dartanalyzer errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [dartanalyzer fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/dart_dartanalyzer.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the dartanalyzer errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [dartanalyzer fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/dart_dartanalyzer.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-dartanalyzer runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `DART_DARTANALYZER` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+dartanalyzer runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `DART_DARTANALYZER` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -40,8 +40,8 @@ dartanalyzer runs [without Docker](https://megalinter.io/11.0.0/install-native/)
 
 ## Configuration in MegaLinter
 
-- Enable dartanalyzer by adding `DART_DARTANALYZER` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
-- Disable dartanalyzer by adding `DART_DARTANALYZER` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Enable dartanalyzer by adding `DART_DARTANALYZER` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable dartanalyzer by adding `DART_DARTANALYZER` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                       | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -78,7 +78,7 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description               | Embedded linters |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:--------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/) | Default MegaLinter Flavor |       129        |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 

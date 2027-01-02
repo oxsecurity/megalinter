@@ -3,7 +3,7 @@
 <!-- generated-descriptor-info-start -->
 - Linter: **protolint** (MegaLinter key: `PROTOBUF_PROTOLINT`)
 - Descriptor: **PROTOBUF** (format)
-- MegaLinter documentation: <https://megalinter.io/11.0.0/descriptors/protobuf_protolint/>
+- MegaLinter documentation: <https://megalinter.io/11.0.1/descriptors/protobuf_protolint/>
 - Official documentation: <https://github.com/yoheimuta/protolint>
 - Auto-fix support: **yes** — add `PROTOBUF_PROTOLINT` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter PROTOBUF_PROTOLINT --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Configuration file: `.protolintrc.yml` (else `.protolint.yaml`, `.protolint.yml`, `protolint.yaml`, `protolint.yml`, in that order; custom path can be defined with `PROTOBUF_PROTOLINT_CONFIG_FILE`)

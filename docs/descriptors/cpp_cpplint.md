@@ -23,9 +23,9 @@ description: How to use cpplint (configure, ignore files, ignore errors, help & 
 
 **Fix cpplint errors with your coding agent**
 
-Ask your agent to _"fix the cpplint errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [cpplint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/cpp_cpplint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the cpplint errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [cpplint fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/cpp_cpplint.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-cpplint runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `CPP_CPPLINT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+cpplint runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `CPP_CPPLINT` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -39,8 +39,8 @@ cpplint runs [without Docker](https://megalinter.io/11.0.0/install-native/): add
 
 ## Configuration in MegaLinter
 
-- Enable cpplint by adding `CPP_CPPLINT` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
-- Disable cpplint by adding `CPP_CPPLINT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Enable cpplint by adding `CPP_CPPLINT` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable cpplint by adding `CPP_CPPLINT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                | Description                                                                                                                                                                                                         | Default value                                                                         |
 |-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
@@ -65,12 +65,12 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                       | Description                                              | Embedded linters |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------------|:---------------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)       | Default MegaLinter Flavor                                |       129        |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/11.0.0/flavors/c_cpp/)         | Optimized for pure C/C++ projects                        |        58        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.0/flavors/cupcake/)     | MegaLinter for the most commonly used languages          |        97        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/11.0.0/flavors/dotnet/)       | Optimized for C, C++, C# or VB based projects            |        65        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/11.0.0/flavors/dotnetweb/) | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/11.0.0/flavors/python/)       | Optimized for PYTHON based projects                      |        69        |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)       | Default MegaLinter Flavor                                |       129        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/c_cpp.ico" alt="" height="32px" class="megalinter-icon"></a>        | [c_cpp](https://megalinter.io/11.0.1/flavors/c_cpp/)         | Optimized for pure C/C++ projects                        |        58        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/)     | MegaLinter for the most commonly used languages          |        97        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnet.ico" alt="" height="32px" class="megalinter-icon"></a>        | [dotnet](https://megalinter.io/11.0.1/flavors/dotnet/)       | Optimized for C, C++, C# or VB based projects            |        65        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/dotnetweb.ico" alt="" height="32px" class="megalinter-icon"></a>      | [dotnetweb](https://megalinter.io/11.0.1/flavors/dotnetweb/) | Optimized for C, C++, C# or VB based projects with JS/TS |        79        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/11.0.1/flavors/python/)       | Optimized for PYTHON based projects                      |        69        |
 
 ## Behind the scenes
 

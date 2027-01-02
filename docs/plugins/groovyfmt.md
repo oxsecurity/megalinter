@@ -72,10 +72,10 @@ A file it can&#x27;t parse is skipped and does not fail the run. Nextflow files 
 
 ### Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.0/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `GROOVY_GROOVYFMT` to `ENABLE_LINTERS` if needed.
-- Disable groovyfmt by adding `GROOVY_GROOVYFMT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `GROOVY_GROOVYFMT` to `ENABLE_LINTERS` if needed.
+- Disable groovyfmt by adding `GROOVY_GROOVYFMT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
-- Enable **autofixes** by adding `GROOVY_GROOVYFMT` in [APPLY_FIXES variable](https://megalinter.io/11.0.0/config-apply-fixes/)
+- Enable **autofixes** by adding `GROOVY_GROOVYFMT` in [APPLY_FIXES variable](https://megalinter.io/11.0.1/config-apply-fixes/)
 
 | Variable                                     | Description                                                                                                                                                                                                         | Default value                    |
 |----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|
@@ -190,8 +190,8 @@ A file it can&#x27;t parse is left alone and does not fail the run. Nextflow fil
 
 ### Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.0/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `GROOVY_GROOVYFMT_FORMAT` to `ENABLE_LINTERS` if needed.
-- Disable groovyfmt by adding `GROOVY_GROOVYFMT_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `GROOVY_GROOVYFMT_FORMAT` to `ENABLE_LINTERS` if needed.
+- Disable groovyfmt by adding `GROOVY_GROOVYFMT_FORMAT` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                            | Description                                                                                                                                                                                                         | Default value                    |
 |-----------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|

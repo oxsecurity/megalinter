@@ -32,9 +32,9 @@ See more details in [Help](#help-content)
 
 **Fix code-analyzer-apex errors with your coding agent**
 
-Ask your agent to _"fix the code-analyzer-apex errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [code-analyzer-apex fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/salesforce_code_analyzer_apex.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the code-analyzer-apex errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [code-analyzer-apex fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/salesforce_code_analyzer_apex.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-code-analyzer-apex also runs [without Docker](https://megalinter.io/11.0.0/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+code-analyzer-apex also runs [without Docker](https://megalinter.io/11.0.1/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
 
 </div>
 
@@ -52,8 +52,8 @@ code-analyzer-apex also runs [without Docker](https://megalinter.io/11.0.0/insta
 
 ## Configuration in MegaLinter
 
-- Enable code-analyzer-apex by adding `SALESFORCE_CODE_ANALYZER_APEX` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
-- Disable code-analyzer-apex by adding `SALESFORCE_CODE_ANALYZER_APEX` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Enable code-analyzer-apex by adding `SALESFORCE_CODE_ANALYZER_APEX` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable code-analyzer-apex by adding `SALESFORCE_CODE_ANALYZER_APEX` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                                   | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -91,8 +91,8 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                         | Description                             | Embedded linters |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------------|:----------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)         | Default MegaLinter Flavor               |       129        |
-|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/11.0.0/flavors/salesforce/) | Optimized for Salesforce based projects |        58        |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)         | Default MegaLinter Flavor               |       129        |
+|     <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/salesforce.ico" alt="" height="32px" class="megalinter-icon"></a>      | [salesforce](https://megalinter.io/11.0.1/flavors/salesforce/) | Optimized for Salesforce based projects |        58        |
 
 ## Behind the scenes
 

@@ -22,9 +22,9 @@ description: How to use ruff (configure, ignore files, ignore errors, help & ver
 
 **Fix ruff errors with your coding agent**
 
-Ask your agent to _"fix the ruff errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [ruff fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_ruff.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the ruff errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [ruff fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/python_ruff.md){target=_blank}: it applies the safe fixes of the linter, fixes the others from the rules documentation, and it asks you before disabling a rule.
 
-ruff runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `PYTHON_RUFF` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+ruff runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `PYTHON_RUFF` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -42,10 +42,10 @@ ruff runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `P
 
 ## Configuration in MegaLinter
 
-- Enable ruff by adding `PYTHON_RUFF` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
-- Disable ruff by adding `PYTHON_RUFF` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Enable ruff by adding `PYTHON_RUFF` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable ruff by adding `PYTHON_RUFF` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
-- Enable **autofixes** by adding `PYTHON_RUFF` in [APPLY_FIXES variable](https://megalinter.io/11.0.0/config-apply-fixes/)
+- Enable **autofixes** by adding `PYTHON_RUFF` in [APPLY_FIXES variable](https://megalinter.io/11.0.1/config-apply-fixes/)
 
 | Variable                                 | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -82,9 +82,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.0/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/11.0.0/flavors/python/)   | Optimized for PYTHON based projects             |        69        |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/python.ico" alt="" height="32px" class="megalinter-icon"></a>        | [python](https://megalinter.io/11.0.1/flavors/python/)   | Optimized for PYTHON based projects             |        69        |
 
 ## Behind the scenes
 

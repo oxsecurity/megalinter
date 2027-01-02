@@ -28,9 +28,9 @@ description: How to use chktex (configure, ignore files, ignore errors, help & v
 
 **Fix chktex errors with your coding agent**
 
-Ask your agent to _"fix the chktex errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [chktex fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/latex_chktex.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the chktex errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [chktex fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/latex_chktex.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-chktex runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `LATEX_CHKTEX` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+chktex runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `LATEX_CHKTEX` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -45,8 +45,8 @@ chktex runs [without Docker](https://megalinter.io/11.0.0/install-native/): add 
 
 ## Configuration in MegaLinter
 
-- Enable chktex by adding `LATEX_CHKTEX` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
-- Disable chktex by adding `LATEX_CHKTEX` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Enable chktex by adding `LATEX_CHKTEX` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable chktex by adding `LATEX_CHKTEX` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                 | Description                                                                                                                                                                                                         | Default value                                   |
 |------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -81,7 +81,7 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                 | Description               | Embedded linters |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-------------------------------------------------------|:--------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/) | Default MegaLinter Flavor |       129        |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/) | Default MegaLinter Flavor |       129        |
 
 ## Behind the scenes
 

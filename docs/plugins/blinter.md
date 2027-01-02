@@ -70,8 +70,8 @@ The descriptor followed by the catalog is [https://raw.githubusercontent.com/Bat
 
 ## Configuration in MegaLinter
 
-- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.0/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `BATCH_BLINTER` to `ENABLE_LINTERS` if needed.
-- Disable blinter by adding `BATCH_BLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- With default activation, leave [ENABLE_LINTERS](https://megalinter.io/11.0.1/config-activation/) unset. Listing only this linter turns off other default checks. If you already restrict checks with `ENABLE` or `ENABLE_LINTERS`, keep existing and inherited entries and add `BATCH_BLINTER` to `ENABLE_LINTERS` if needed.
+- Disable blinter by adding `BATCH_BLINTER` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                   | Description                                                                                                                                                                                                                                                             | Default value      |
 |--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|

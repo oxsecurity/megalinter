@@ -3,7 +3,7 @@
 <!-- generated-descriptor-info-start -->
 - Linter: **ty** (MegaLinter key: `PYTHON_TY`)
 - Descriptor: **PYTHON** (language)
-- MegaLinter documentation: <https://megalinter.io/11.0.0/descriptors/python_ty/>
+- MegaLinter documentation: <https://megalinter.io/11.0.1/descriptors/python_ty/>
 - Official documentation: <https://docs.astral.sh/ty/>
 - Auto-fix support: **yes** — add `PYTHON_TY` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter PYTHON_TY --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Configuration file: `ty.toml` (custom path can be defined with `PYTHON_TY_CONFIG_FILE`)

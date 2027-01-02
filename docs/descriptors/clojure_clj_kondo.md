@@ -34,9 +34,9 @@ description: How to use clj-kondo (configure, ignore files, ignore errors, help 
 
 **Fix clj-kondo errors with your coding agent**
 
-Ask your agent to _"fix the clj-kondo errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [clj-kondo fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/clojure_clj_kondo.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the clj-kondo errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [clj-kondo fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/clojure_clj_kondo.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-clj-kondo runs [without Docker](https://megalinter.io/11.0.0/install-native/): add `CLOJURE_CLJ_KONDO` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
+clj-kondo runs [without Docker](https://megalinter.io/11.0.1/install-native/): add `CLOJURE_CLJ_KONDO` to `NATIVE_LINTERS` so your agent checks its changes in seconds.
 
 </div>
 
@@ -54,8 +54,8 @@ clj-kondo runs [without Docker](https://megalinter.io/11.0.0/install-native/): a
 
 ## Configuration in MegaLinter
 
-- Enable clj-kondo by adding `CLOJURE_CLJ_KONDO` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
-- Disable clj-kondo by adding `CLOJURE_CLJ_KONDO` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Enable clj-kondo by adding `CLOJURE_CLJ_KONDO` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable clj-kondo by adding `CLOJURE_CLJ_KONDO` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                       | Description                                                                                                                                                                                                                                                             | Default value                                   |
 |------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -97,9 +97,9 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                   | Description                                     | Embedded linters |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:---------------------------------------------------------|:------------------------------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
-|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.0/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
-|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/11.0.0/flavors/java/)       | Optimized for JAVA based projects               |        55        |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)   | Default MegaLinter Flavor                       |       129        |
+|       <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/cupcake.ico" alt="" height="32px" class="megalinter-icon"></a>       | [cupcake](https://megalinter.io/11.0.1/flavors/cupcake/) | MegaLinter for the most commonly used languages |        97        |
+|        <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/java.ico" alt="" height="32px" class="megalinter-icon"></a>         | [java](https://megalinter.io/11.0.1/flavors/java/)       | Optimized for JAVA based projects               |        55        |
 
 ## Behind the scenes
 

@@ -23,7 +23,6 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Linters enhancements
 
 - Fixes
-  - **Native mode**: a linter that **your system refuses to start** (antivirus, missing permission, damaged file) is now in error with the likely cause, and the other linters give their results ([#10371](https://github.com/oxsecurity/megalinter/issues/10371))
 
 - Reporters
 
@@ -32,7 +31,6 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 - Doc
 
 - mega-linter-runner
-  - **Native mode** can be installed on computers with **Python 3.15**, or without Python: it uses Python 3.12 to 3.14, which `uv` downloads when it is missing ([#10375](https://github.com/oxsecurity/megalinter/issues/10375))
 
 - Agent Skills
 
@@ -42,6 +40,14 @@ Note: Can be used with `oxsecurity/megalinter@beta` in your GitHub Action mega-l
 
 - Linter versions upgrades (N)
 <!-- linter-versions-end -->
+
+## [v11.0.1] - 2027-01-02
+
+- Fixes
+  - **Native mode with Python 3.15**: native mode can be installed on computers with Python 3.15, or without Python. It uses Python 3.12 to 3.14, which `uv` downloads when it is missing ([#10375](https://github.com/oxsecurity/megalinter/issues/10375), #10376)
+    - With v11.0.0, the installation stopped with `pyyaml==6.0.3 has no usable wheels`: run the same command again with `npx mega-linter-runner@latest`
+  - **Programs that your system refuses to start** (antivirus, missing permission, damaged file): in native mode, only this linter is in error, with the likely cause, and the other linters give their results ([#10371](https://github.com/oxsecurity/megalinter/issues/10371), #10372)
+    - Such a linter now fails the run even below `<LINTER_KEY>_DISABLE_ERRORS_IF_LESS_THAN`, in Docker too, as nothing was linted
 
 ## [v11.0.0] - 2027-01-02
 

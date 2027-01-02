@@ -66,12 +66,12 @@
   entry: mega-linter-runner
   language: node
   additional_dependencies:
-    - mega-linter-runner@11.0.0
+    - mega-linter-runner@11.0.1
   require_serial: true
   args:
     - --native
     - --release
-    - 11.0.0
+    - 11.0.1
     - --fix
     - --env
     - "CLEAR_REPORT_FOLDER=true"
@@ -82,7 +82,7 @@
     Native mode: the linters run directly on your machine, without Docker,
     so the hook is much faster. Only the linters listed in NATIVE_LINTERS of
     .mega-linter.yml run. Install them once, with the version of the hook:
-    `npx mega-linter-runner@11.0.0 --install-linters --release 11.0.0` (it also offers
+    `npx mega-linter-runner@11.0.1 --install-linters --release 11.0.1` (it also offers
     to install the language runtimes they need), as a hook can not ask questions.
     See https://megalinter.io/latest/install-native/. Depends on Node.js and uv,
     plus Git Bash on Windows. Linter results are logged to the
@@ -96,12 +96,12 @@
   entry: mega-linter-runner
   language: node
   additional_dependencies:
-    - mega-linter-runner@11.0.0
+    - mega-linter-runner@11.0.1
   require_serial: true
   args:
     - --native
     - --release
-    - 11.0.0
+    - 11.0.1
     - --fix
     - --env
     - "CLEAR_REPORT_FOLDER=true"
@@ -111,7 +111,7 @@
     Native mode: the linters run directly on your machine, without Docker,
     so the hook is much faster. Only the linters listed in NATIVE_LINTERS of
     .mega-linter.yml run. Install them once, with the version of the hook:
-    `npx mega-linter-runner@11.0.0 --install-linters --release 11.0.0` (it also offers
+    `npx mega-linter-runner@11.0.1 --install-linters --release 11.0.1` (it also offers
     to install the language runtimes they need), as a hook can not ask questions.
     See https://megalinter.io/latest/install-native/. Depends on Node.js and uv,
     plus Git Bash on Windows. Linter results are logged to the

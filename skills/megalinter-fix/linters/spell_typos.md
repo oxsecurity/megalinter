@@ -3,7 +3,7 @@
 <!-- generated-descriptor-info-start -->
 - Linter: **typos** (MegaLinter key: `SPELL_TYPOS`)
 - Descriptor: **SPELL** (other)
-- MegaLinter documentation: <https://megalinter.io/11.0.0/descriptors/spell_typos/>
+- MegaLinter documentation: <https://megalinter.io/11.0.1/descriptors/spell_typos/>
 - Official documentation: <https://github.com/crate-ci/typos>
 - Auto-fix support: **yes** — add `SPELL_TYPOS` (or `all`) to the `APPLY_FIXES` variable, or run locally `npx mega-linter-runner --linter SPELL_TYPOS --fix` (runner and image versions follow `MEGALINTER_VERSION` of `.mega-linter.yml`: use `npx mega-linter-runner@beta` only when that property is `beta`)
 - Configuration file: `typos.toml` (else `_typos.toml`, `.typos.toml`, in that order; custom path can be defined with `SPELL_TYPOS_CONFIG_FILE`)

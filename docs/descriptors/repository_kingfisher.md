@@ -24,9 +24,9 @@ description: How to use kingfisher (configure, ignore files, ignore errors, help
 
 **Fix kingfisher errors with your coding agent**
 
-Ask your agent to _"fix the kingfisher errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.0/agent-plugins/), it follows the [kingfisher fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/repository_kingfisher.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
+Ask your agent to _"fix the kingfisher errors"_. With the [MegaLinter plugin](https://megalinter.io/11.0.1/agent-plugins/), it follows the [kingfisher fix guide](https://github.com/oxsecurity/megalinter/blob/main/skills/megalinter-fix/linters/repository_kingfisher.md){target=_blank}: it fixes the errors from the rules documentation, and it asks you before disabling a rule.
 
-kingfisher also runs [without Docker](https://megalinter.io/11.0.0/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
+kingfisher also runs [without Docker](https://megalinter.io/11.0.1/install-native/), but it scans the whole repository: it is usually left to CI, where every pull request is checked.
 
 </div>
 
@@ -41,8 +41,8 @@ kingfisher also runs [without Docker](https://megalinter.io/11.0.0/install-nativ
 
 ## Configuration in MegaLinter
 
-- Enable kingfisher by adding `REPOSITORY_KINGFISHER` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
-- Disable kingfisher by adding `REPOSITORY_KINGFISHER` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.0/config-activation/)
+- Enable kingfisher by adding `REPOSITORY_KINGFISHER` in [ENABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
+- Disable kingfisher by adding `REPOSITORY_KINGFISHER` in [DISABLE_LINTERS variable](https://megalinter.io/11.0.1/config-activation/)
 
 | Variable                                           | Description                                                                                                                                                                                                                                                             | Default value    |
 |----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------|
@@ -66,8 +66,8 @@ This linter is available in the following flavors
 
 |                                                                         <!-- -->                                                                         | Flavor                                                     | Description               | Embedded linters |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------|:--------------------------|:----------------:|
-| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.0/supported-linters/)     | Default MegaLinter Flavor |       129        |
-|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/11.0.0/flavors/security/) | Optimized for security    |        23        |
+| <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/images/mega-linter-square.png" alt="" height="32px" class="megalinter-icon"></a> | [all](https://megalinter.io/11.0.1/supported-linters/)     | Default MegaLinter Flavor |       129        |
+|      <img src="https://github.com/oxsecurity/megalinter/raw/main/docs/assets/icons/security.ico" alt="" height="32px" class="megalinter-icon"></a>       | [security](https://megalinter.io/11.0.1/flavors/security/) | Optimized for security    |        23        |
 
 ## Behind the scenes
 
